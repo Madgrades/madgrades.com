@@ -1,0 +1,132 @@
+/*
+ * Design tokens: the only place colors, type, spacing, radii and shadows are
+ * written as values. Components use these custom properties only.
+ * Light values match today's site (Semantic UI with the Madgrades red);
+ * dark values match its dark mode.
+ */
+:root {
+  color-scheme: light;
+
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f9fafb;
+  --color-surface-hover: #f3f3f3;
+  --color-header-bg: #1b1c1d;
+  --color-header-text: #ffffff;
+  --color-header-text-muted: rgba(255, 255, 255, 0.8);
+  --color-header-input-bg: #ffffff;
+  --color-header-input-text: rgba(0, 0, 0, 0.87);
+  --color-text: rgba(0, 0, 0, 0.87);
+  --color-text-muted: #695f5e;
+  --color-text-faint: #999999;
+  --color-heading: #1b1c1d;
+  --color-link: #4183c4;
+  --color-link-hover: #1e70bf;
+  --color-accent: #c5050c;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: rgba(197, 5, 12, 0.1);
+  --color-border: #d4d4d5;
+  --color-divider: rgba(34, 36, 38, 0.15);
+  --color-chip-bg: #e8e8e8;
+  --color-chip-text: rgba(0, 0, 0, 0.6);
+  --color-button-bg: #e0e1e2;
+  --color-button-text: rgba(0, 0, 0, 0.75);
+  --color-button-hover: #cacbcd;
+  --color-table-head: #f9fafb;
+  --color-table-head-sorted: #f2f2f2;
+  --color-chart-bar: #262626;
+  --color-chart-bar-compare: #c5050c;
+  --color-chart-grid: #e6e6e6;
+  --color-chart-axis: #333333;
+  --color-chart-line: #ff6b6b;
+  --color-chart-area: rgba(110, 110, 230, 0.07);
+  --color-badge-api: #00b5ad;
+  --color-badge-rev: #1b1c1d;
+  --color-badge-ok: #21ba45;
+  --color-badge-warn: #fbbd08;
+  --color-badge-orange: #f2711c;
+  --color-badge-bad: #db2828;
+  --color-badge-text: #ffffff;
+  --color-info-bg: #f8ffff;
+  --color-info-border: #a9d5de;
+  --color-info-text: #276f86;
+  --color-focus: #85b7d9;
+
+  --font-sans: "Lato", "Lato Fallback", "Helvetica Neue", Arial, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2rem;
+  --font-size-hero: 3.5rem;
+  --line-height: 1.4285;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.2857rem;
+  --radius-lg: 0.75rem;
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 0 0 1px var(--color-border);
+  --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-subtle: 0 1px 2px 0 rgba(34, 36, 38, 0.15);
+  --color-backdrop: rgba(0, 0, 0, 0.6);
+  --color-header-outline: rgba(255, 255, 255, 0.4);
+  --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
+  --container-width: 1127px;
+  --header-height: 6.93rem;
+  --duration-fast: 150ms;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #0a0a0a;
+  --color-surface: #1a1a1a;
+  --color-surface-muted: #1a1a1a;
+  --color-surface-hover: #212121;
+  --color-header-bg: #0a0a0a;
+  --color-header-input-bg: #2a2a2a;
+  --color-header-input-text: rgba(255, 255, 255, 0.9);
+  --color-text: rgba(255, 255, 255, 0.9);
+  --color-text-muted: #b3b3b3;
+  --color-text-faint: #888888;
+  --color-heading: rgba(255, 255, 255, 0.9);
+  --color-link: rgba(255, 255, 255, 0.9);
+  --color-link-hover: #ffffff;
+  --color-border: #303030;
+  --color-divider: #303030;
+  --color-chip-bg: #2a2a2a;
+  --color-chip-text: rgba(255, 255, 255, 0.75);
+  --color-button-bg: #2a2a2a;
+  --color-button-text: rgba(255, 255, 255, 0.9);
+  --color-button-hover: #3a3a3a;
+  --color-table-head: #1f1f1f;
+  --color-table-head-sorted: #262626;
+  --color-chart-bar: #8a8a8a;
+  --color-chart-bar-compare: #e0484e;
+  --color-chart-grid: #333333;
+  --color-chart-axis: #e0e0e0;
+  --color-chart-area: rgba(255, 107, 107, 0.06);
+  --color-info-bg: #10282d;
+  --color-info-border: #276f86;
+  --color-info-text: #a9d5de;
+  --shadow-card: 0 0 0 1px var(--color-border);
+  --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* Explore's and links' accent is the red in dark mode, as today. */
+:root[data-theme="dark"] {
+  --color-link-accent: var(--color-accent);
+}
+:root {
+  --color-link-accent: var(--color-link);
+}

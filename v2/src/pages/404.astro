@@ -1,0 +1,35 @@
+---
+import { apiForRequest } from "../api/server/site-api.ts";
+import { t } from "../i18n/i18n.ts";
+import { loadChrome } from "../site/load-chrome.ts";
+import { notFoundMessages as m } from "../site/not-found.messages.ts";
+import PageLayout from "../ui/page-layout/page-layout.astro";
+
+Astro.response.status = 404;
+const chrome = await loadChrome(
+  apiForRequest(Astro.request, Astro.clientAddress),
+);
+---
+
+<PageLayout
+  title={t(m.title)}
+  description={t(m.text)}
+  active={undefined}
+  chrome={chrome}
+  noindex
+>
+  <div class="container not-found">
+    <h1>{t(m.title)}</h1>
+    <p>{t(m.text)}</p>
+    <a class="button" href="/">
+      {t(m.home)}
+    </a>
+  </div>
+</PageLayout>
+
+<style>
+  .not-found {
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+</style>

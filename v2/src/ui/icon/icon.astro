@@ -1,0 +1,121 @@
+---
+// Small line icons drawn inline (no icon font, no request). Decorative unless
+// given a label.
+
+import type { IconName } from "./icon-name.ts";
+
+interface Props {
+  name: IconName;
+  size?: number;
+  label?: string;
+}
+const { name, size = 16, label } = Astro.props;
+---
+
+<svg
+  class="icon"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role={label === undefined ? undefined : "img"}
+  aria-label={label}
+  aria-hidden={label === undefined ? "true" : undefined}
+>
+  {name === "search" && (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </>
+  )}
+  {name === "moon" && (
+    <path
+      d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"
+      fill="currentColor"
+    />
+  )}
+  {name === "sun" && (
+    <>
+      <circle cx="12" cy="12" r="4" fill="currentColor" />
+      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </>
+  )}
+  {name === "menu" && <path d="M4 6h16M4 12h16M4 18h16" />}
+  {name === "external" && (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+    </>
+  )}
+  {name === "code" && <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />}
+  {name === "branch" && (
+    <>
+      <circle cx="6" cy="5" r="2" />
+      <circle cx="6" cy="19" r="2" />
+      <circle cx="18" cy="7" r="2" />
+      <path d="M6 7v10M18 9c0 5-6 4-12 8" />
+    </>
+  )}
+  {name === "thumbs-up" && (
+    <path
+      d="M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3v4h6a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.6 21H7"
+      fill="currentColor"
+    />
+  )}
+  {name === "thumbs-down" && (
+    <path
+      d="M17 14V3h4v11zM17 14l-4 8a3 3 0 0 1-3-3v-4H4a2 2 0 0 1-2-2.3l1.4-8A2 2 0 0 1 5.4 3H17"
+      fill="currentColor"
+    />
+  )}
+  {name === "database" && (
+    <>
+      <ellipse cx="12" cy="5" rx="8" ry="3" fill="currentColor" />
+      <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </>
+  )}
+  {name === "chart" && (
+    <path d="M3 3v18h18M8 17v-5M12 17V8M16 17v-8M20 17v-3" />
+  )}
+  {name === "users" && (
+    <>
+      <circle cx="12" cy="8" r="3" fill="currentColor" />
+      <circle cx="5" cy="10" r="2" fill="currentColor" />
+      <circle cx="19" cy="10" r="2" fill="currentColor" />
+      <path
+        d="M6 20a6 6 0 0 1 12 0zM1 19a4 4 0 0 1 5-4M23 19a4 4 0 0 0-5-4"
+        fill="currentColor"
+      />
+    </>
+  )}
+  {name === "caret-down" && (
+    <path d="M6 9h12l-6 7z" fill="currentColor" stroke="none" />
+  )}
+  {name === "caret-up" && (
+    <path d="M6 15h12l-6-7z" fill="currentColor" stroke="none" />
+  )}
+  {name === "chevron-left" && <path d="m15 6-6 6 6 6" />}
+  {name === "chevron-right" && <path d="m9 6 6 6-6 6" />}
+  {name === "help" && (
+    <>
+      <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
+      <path
+        d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"
+        stroke="var(--color-bg)"
+      />
+    </>
+  )}
+  {name === "download" && <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" />}
+</svg>
+
+<style>
+  .icon {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+</style>

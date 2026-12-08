@@ -1,0 +1,17 @@
+export const siteFooterMessages = {
+  madeBy: /*i18n*/ { id: "footer.madeBy", message: "Made by" },
+  unaffiliated: /*i18n*/ {
+    id: "footer.unaffiliated",
+    message: "Madgrades is unaffiliated with UW Madison.",
+  },
+  updated: /*i18n*/ {
+    id: "footer.updated",
+    message: "Courses updated {term}.",
+  },
+  api: /*i18n*/ { id: "footer.api", message: "API" },
+  revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },
+  uptime: /*i18n*/ { id: "footer.uptime", message: "{percent}% Uptime" },
+  down: /*i18n*/ { id: "footer.down", message: "API Down" },
+  unstable: /*i18n*/ { id: "footer.unstable", message: "API Unstable" },
+  unknown: /*i18n*/ { id: "footer.unknown", message: "Unknown Status" },
+};

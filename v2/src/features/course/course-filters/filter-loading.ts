@@ -1,0 +1,113 @@
+/**
+ * Keeps the course filters describing exactly the data shown. A change
+ * loads a new server-rendered page; until it arrives the charts are marked
+ * busy, and when it can't arrive (offline, or the load failed and the
+ * visitor came back) the pickers go back to what the page was rendered for.
+ *
+ * The forms are `form[data-auto-submit]`, the charts they drive
+ * `[data-filter-results]`, and each form's `[data-offline-message]` is a
+ * status line holding the translated text in that attribute.
+ */
+
+/** What a change can do now: load the new page, or not (offline). */
+export type ChangeOutcome = { kind: "load" } | { kind: "offline" };
+
+/** Whether a change can load, given the browser's own idea of the network. */
+export function changeOutcome(online: boolean): ChangeOutcome {
+  return online ? { kind: "load" } : { kind: "offline" };
+}
+
+function filterForms(): readonly HTMLFormElement[] {
+  return [
+    ...document.querySelectorAll<HTMLFormElement>("form[data-auto-submit]"),
+  ];
+}
+
+function results(): NodeListOf<HTMLElement> {
+  return document.querySelectorAll<HTMLElement>("[data-filter-results]");
+}
+
+function setBusy(busy: boolean): void {
+  for (const element of results()) {
+    if (busy) {
+      element.setAttribute("aria-busy", "true");
+    } else {
+      element.removeAttribute("aria-busy");
+    }
+  }
+}
+
+function isBusy(): boolean {
+  return [...results()].some((e) => e.getAttribute("aria-busy") === "true");
+}
+
+/** Writes or clears the form's status line; a screen reader reads it out. */
+function setMessage(form: HTMLFormElement, shown: boolean): void {
+  const status = form.querySelector<HTMLElement>("[data-offline-message]");
+  if (status !== null) {
+    status.textContent = shown ? (status.dataset.offlineMessage ?? "") : "";
+  }
+}
+
+/**
+ * Puts every picker back to the rendered choice and drops the busy mark.
+ * The native selects reset to their `selected` options and the pickers
+ * (OptionSelect) listen for the reset.
+ */
+function revert(forms: readonly HTMLFormElement[], offline: boolean): void {
+  setBusy(false);
+  for (const form of forms) {
+    // Empty choices were disabled to keep them out of the URL.
+    for (const select of form.querySelectorAll("select")) {
+      select.disabled = false;
+    }
+    form.reset();
+    setMessage(form, offline);
+  }
+}
+
+function load(form: HTMLFormElement, event: Event | undefined): void {
+  if (changeOutcome(navigator.onLine).kind === "offline") {
+    event?.preventDefault();
+    revert([form], true);
+    return;
+  }
+  setMessage(form, false);
+  setBusy(true);
+  if (event === undefined) {
+    // Empty choices stay out of the URL, as v1's links had them.
+    for (const select of form.querySelectorAll("select")) {
+      select.disabled = select.value === "";
+    }
+    form.submit();
+  }
+}
+
+/** Wires up the filter forms on this page. */
+export function watchFilterForms(): void {
+  for (const form of filterForms()) {
+    // A native select changed (before the picker hydrates, or without it).
+    form.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLSelectElement) {
+        load(form, undefined);
+      }
+    });
+    // A picker chose (it calls requestSubmit).
+    form.addEventListener("submit", (event) => {
+      load(form, event);
+    });
+  }
+  // The connection dropped while the new page loads: stop waiting for it.
+  addEventListener("offline", () => {
+    if (isBusy()) {
+      window.stop();
+      revert(filterForms(), true);
+    }
+  });
+  // Shown again, from the back-forward cache or after a failed load and
+  // Back: whatever the pickers said when the page was left, it shows the
+  // data it was rendered for.
+  addEventListener("pageshow", () => {
+    revert(filterForms(), !navigator.onLine && isBusy());
+  });
+}

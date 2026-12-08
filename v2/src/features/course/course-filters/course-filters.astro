@@ -1,7 +1,8 @@
 ---
 // The instructor and semester pickers, as a GET form so the choice lives in
-// the URL (`instructorId`, `termCode`) and works without JavaScript. A tiny
-// inline script submits on change; without it, the Show button does.
+// the URL (`instructorId`, `termCode`) and works without JavaScript. A script
+// (filter-loading.ts) submits on change, marks the charts busy and undoes a
+// change that can't load; without it, the Show button does.
 import type {
   InstructorOption,
   TermOption,
@@ -114,6 +115,7 @@ const noResults = t(entitySelectMessages.noResults);
       />
     </OptionSelect>
   </div>
+  <p class="offline" role="status" data-offline-message={t(m.offline)}></p>
   <noscript>
     <button class="button" type="submit">
       {t(m.show)}
@@ -122,16 +124,9 @@ const noResults = t(entitySelectMessages.noResults);
   <slot />
 </form>
 
-<script is:inline>
-  document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
-    form.addEventListener("change", () => {
-      // Empty choices stay out of the URL, as v1's links had them.
-      form.querySelectorAll("select").forEach((s) => {
-        s.disabled = s.value === "";
-      });
-      form.submit();
-    });
-  });
+<script>
+  import { watchFilterForms } from "./filter-loading.ts";
+  watchFilterForms();
 </script>
 
 <style>
@@ -143,5 +138,20 @@ const noResults = t(entitySelectMessages.noResults);
 
   .field {
     display: block;
+  }
+
+  .offline {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .offline:empty {
+    display: none;
+  }
+
+  /* The charts a change is replacing, until the new page arrives. */
+  :global([data-filter-results][aria-busy="true"]) {
+    opacity: 0.4;
   }
 </style>

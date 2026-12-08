@@ -1,7 +1,8 @@
 ---
 // The native select an OptionSelect island is given: the picker until the
 // island hydrates (and without JavaScript), and where the island reads its
-// choices from, so they are in the page once.
+// choices from, so they are in the page once. autocomplete="off" stops the
+// browser restoring an earlier choice over the one the page was rendered for.
 import type { SelectOption } from "./option-select.tsx";
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 const { name, label, all, options, selected } = Astro.props;
 ---
 
-<select class="field-input" name={name} aria-label={label}>
+<select class="field-input" name={name} aria-label={label} autocomplete="off">
   {[all, ...options].map((o) => (
     <option
       value={o.value}

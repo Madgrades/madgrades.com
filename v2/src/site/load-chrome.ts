@@ -1,6 +1,6 @@
 import { UPTIME_ROBOT_API_KEY } from "astro:env/server";
 import type { VisitorApi } from "../api/server/madgrades-api.ts";
-import type { CourseGrades } from "../domain/course/course.ts";
+import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { t } from "../i18n/i18n.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
@@ -27,23 +27,6 @@ export function searchBoxLabels(): SearchBoxLabels {
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),
   };
-}
-
-/**
- * The newest term any of `grades` has grades in. The API lists terms with
- * offerings, so the newest of those (such as a term in progress) can have
- * none yet; v1 named the newest term with grades.
- */
-export function newestGradedTerm(
-  terms: ReadonlyMap<number, Term>,
-  grades: readonly (CourseGrades | undefined)[],
-): Term | undefined {
-  const graded = grades.flatMap((g) =>
-    (g?.offerings ?? [])
-      .filter((o) => o.grades.kind === "graded")
-      .map((o) => o.termCode),
-  );
-  return graded.length === 0 ? undefined : terms.get(Math.max(...graded));
 }
 
 /**

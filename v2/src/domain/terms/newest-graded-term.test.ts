@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { CourseGrades } from "../domain/course/course.ts";
-import { gradesFromCounts, noGrades } from "../domain/grades/grades.ts";
-import type { Term } from "../domain/terms/term.ts";
-import { newestGradedTerm } from "./load-chrome.ts";
+import type { CourseGrades } from "../course/course.ts";
+import { gradesFromCounts, noGrades } from "../grades/grades.ts";
+import { newestGradedTerm } from "./newest-graded-term.ts";
+import type { Term } from "./term.ts";
 
 const term = (code: number, label: string): [number, Term] => [
   code,

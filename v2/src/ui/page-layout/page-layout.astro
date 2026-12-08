@@ -5,7 +5,8 @@
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
-import { GA4_ID } from "astro:env/server";
+import { ANALYTICS, GA4_ID } from "astro:env/server";
+import { analytics } from "../../site/analytics.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import {
@@ -52,6 +53,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
+const tracking = analytics(ANALYTICS, GA4_ID);
 ---
 
 <!doctype html>
@@ -107,13 +109,14 @@ const clean = Astro.locals.look === "clean";
         }
       })();
     </script>
-    {GA4_ID !== undefined && <script is:inline data-ga={GA4_ID} id="analytics">
+    {tracking.kind === "gtag" && <script
+      is:inline
+      id="analytics"
+      data-ga={tracking.ga4Id}
+    >
       (() => {
-        // gtag.js costs about 300 ms of main thread on a phone, so it loads
-        // once the page is loaded and idle, and only once a page prerendered
-        // on press is shown, so it counts no view for a press let go of
-        // without a click. The tag is configured now so events queued before
-        // it loads (web vitals) follow the config.
+        // The tag is configured now so events queued before gtag.js loads
+        // (web vitals) follow the config; gtag queues them itself.
         const { ga } = document.getElementById("analytics").dataset;
         window.dataLayer = window.dataLayer || [];
         // gtag reads an Arguments object, not an array.
@@ -123,13 +126,60 @@ const clean = Astro.locals.look === "clean";
         };
         gtag("js", new Date());
         gtag("config", ga);
+        window.analyticsEvent = (name, params) => {
+          gtag("event", name, params);
+        };
+        window.analyticsScript = {
+          src: `https://www.googletagmanager.com/gtag/js?id=${ga}`,
+        };
+      })();
+    </script>}
+    {tracking.kind === "zaraz" && <script is:inline>
+      (() => {
+        // Cloudflare Zaraz sends the page view and events to GA4 from its
+        // edge, so no gtag.js. Its loader refuses to run if window.zaraz
+        // already exists, so events wait here until it defines zaraz.track.
+        const waiting = [];
+        window.analyticsEvent = (name, params) => {
+          if (window.zaraz) {
+            zaraz.track(name, params);
+          } else {
+            waiting.push([name, params]);
+          }
+        };
+        window.analyticsScript = {
+          src: "/cdn-cgi/zaraz/i.js",
+          // As in Cloudflare's snippet for loading Zaraz by hand.
+          referrerPolicy: "origin",
+          loaded: () => {
+            for (const [name, params] of waiting.splice(0)) {
+              zaraz.track(name, params);
+            }
+          },
+        };
+      })();
+    </script>}
+    {tracking.kind !== "off" && <script is:inline>
+      (() => {
+        // The analytics script (gtag.js costs about 300 ms of main thread on
+        // a phone) loads once the page is loaded and idle, and only once a
+        // page prerendered on press is shown, so it counts no view for a
+        // press let go of without a click. Zaraz sends its page view as soon
+        // as it loads, so this wait is what keeps prerenders out of it.
+        const { src, referrerPolicy, loaded } = window.analyticsScript;
         const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
         const load = () =>
           idle(
             () => {
               const script = document.createElement("script");
               script.async = true;
-              script.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`;
+              script.src = src;
+              if (referrerPolicy) {
+                script.referrerPolicy = referrerPolicy;
+              }
+              if (loaded) {
+                script.addEventListener("load", loaded);
+              }
               document.head.append(script);
             },
             { timeout: 4000 },

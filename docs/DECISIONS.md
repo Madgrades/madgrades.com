@@ -387,3 +387,28 @@ a new entry, not an edit.
   (zero specificity, would change which rules win), external base CSS
   (slower first paint), keeping the map in props but shorter (still on
   every page for a box most visitors don't type in).
+- **Cloudflare Zaraz as an analytics option, tried on staging**
+  (2026-12-08, owner approved the trial, #258). `ANALYTICS` picks `gtag`
+  (the default: gtag.js when `GA4_ID` is set, as before), `zaraz` or
+  `off`. With `zaraz` the layout loads Zaraz's loader from
+  `/cdn-cgi/zaraz/i.js` (about 2 KB, same origin) instead of gtag.js
+  (about 190 KB and one 150 to 280 ms long task), and Cloudflare sends the
+  page view and events to GA4 from its edge; the GA4 property lives in the
+  Zaraz dashboard, not in `GA4_ID`. Zaraz's auto-inject is off for the
+  zone, so only pages that include the loader get it (production v1 does
+  not), and the GA4 tool has a blocking trigger for every host other than
+  staging.madgrades.com, sending to a separate "Madgrades staging (test)"
+  property. The loader waits for load, idle and, on a page prerendered on
+  press, activation, as gtag.js did: Zaraz sends its page view as soon as
+  the loader runs, so loading it earlier would count prerenders. Web
+  vitals go through one `window.analyticsEvent`, which calls gtag or
+  `zaraz.track`, holding events until Zaraz's loader has defined it (the
+  loader refuses to run if `window.zaraz` already exists, so the page
+  cannot stub it). Zaraz's data layer compatibility and SPA page views are
+  off: the site uses neither. Cost: 1,000,000 Zaraz events a month free
+  per Cloudflare account, then Zaraz stops until the next month unless paid
+  usage ($5 per extra million) is turned on; each page view and each
+  `zaraz.track` call is one event. Sources: developers.cloudflare.com
+  zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
+  zaraz/reference/settings, and the GA4 managed component
+  (github.com/managed-components/google-analytics-4).

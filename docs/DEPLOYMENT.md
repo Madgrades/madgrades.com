@@ -155,6 +155,9 @@ them is the owner's call.
   second, answered with 429 and `Retry-After`. robots.txt asks for
   `Crawl-delay: 1`, so a crawler that honors it is never refused; pages
   served from the edge cost no API calls at all.
+- robots.txt disallows AI training crawlers (GPTBot, ClaudeBot, CCBot and
+  others, docs/DECISIONS.md "No AI training") and says `ai-train=no`;
+  search and answer crawlers stay allowed.
 - Zone madgrades.com, Free plan, as found:
   - AI Crawl Control: Search, Training and Agents policies all "Allow (do
     not block)", every personal agent allowed, no crawler blocked. Bot

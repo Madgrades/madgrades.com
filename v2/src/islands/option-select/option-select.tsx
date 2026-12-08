@@ -3,10 +3,14 @@ import { useEffect, useId, useRef, useState } from "preact/hooks";
 import "../entity-select/entity-select.css";
 import "./option-select.css";
 
-/** A choice: the value submitted, its name, and a note shown beside it. */
+/**
+ * A choice: the value submitted, its name, a detail shown under the name
+ * (such as the years an instructor taught), and a note at the right (a GPA).
+ */
 export interface SelectOption {
   readonly value: string;
   readonly label: string;
+  readonly detail?: string | undefined;
   readonly note?: string | undefined;
 }
 
@@ -195,7 +199,12 @@ export function OptionSelect(props: OptionSelectProps) {
               choose(option);
             }}
           >
-            <span>{option.label}</span>
+            <span className="option-select-name">
+              {option.label}
+              {option.detail !== undefined && (
+                <span className="option-select-detail">{option.detail}</span>
+              )}
+            </span>
             {option.note !== undefined && (
               <span className="option-select-note">{option.note}</span>
             )}

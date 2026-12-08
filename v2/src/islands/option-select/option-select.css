@@ -14,7 +14,20 @@
 .option-select-option {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--space-4);
+}
+
+.option-select-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.option-select-detail {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .option-select-option.is-chosen {

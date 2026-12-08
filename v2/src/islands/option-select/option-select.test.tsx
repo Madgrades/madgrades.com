@@ -7,13 +7,33 @@ Element.prototype.scrollIntoView = () => undefined;
 
 const ann = { value: "1", label: "ANN SMITH", note: "3.50" };
 
-const props = {
-  name: "instructorId",
-  label: "Instructors",
-  all: { value: "", label: "All instructors" },
-  options: [ann, { value: "2", label: "ZED JONES", note: "2.98" }],
-  noResults: "No results found.",
-};
+const choices = [
+  { value: "", label: "All instructors" },
+  ann,
+  { value: "2", label: "ZED JONES", note: "2.98" },
+];
+
+/** What option-select-native.astro renders on the server. */
+function NativeSelect({ selected }: { selected: string }) {
+  return (
+    <select
+      className="field-input"
+      name="instructorId"
+      aria-label="Instructors"
+    >
+      {choices.map((o) => (
+        <option
+          key={o.value}
+          value={o.value}
+          selected={o.value === selected}
+          data-note={"note" in o ? o.note : undefined}
+        >
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 function renderInForm(selected: string) {
   const submitted: string[] = [];
@@ -31,7 +51,13 @@ function renderInForm(selected: string) {
         );
       }}
     >
-      <OptionSelect {...props} selected={selected} />
+      <OptionSelect
+        name="instructorId"
+        label="Instructors"
+        noResults="No results found."
+      >
+        <NativeSelect selected={selected} />
+      </OptionSelect>
     </form>,
   );
   return { ...result, submitted };
@@ -45,6 +71,16 @@ describe("matches", () => {
 });
 
 describe("OptionSelect", () => {
+  it("reads its choices and the chosen one from the native select", async () => {
+    renderInForm("1");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    expect(box).toHaveValue("ANN SMITH");
+    fireEvent.focus(box);
+    expect(screen.getByRole("option", { name: /ZED JONES/ })).toHaveTextContent(
+      "2.98",
+    );
+  });
+
   it("filters as you type and submits the choice", async () => {
     const { submitted } = renderInForm("");
     const box = await screen.findByRole("combobox", { name: "Instructors" });

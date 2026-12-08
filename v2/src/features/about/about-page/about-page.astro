@@ -1,11 +1,14 @@
 ---
-// Today's about page: About, Help out! with the feedback button, and
-// Advertisements, in a narrow text column.
+// Today's about page: About, Help out! with the feedback button, Data and
+// accuracy (the footer links to it as #data), and Advertisements, in a
+// narrow text column.
 import { t } from "../../../i18n/i18n.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionDivider from "../section-divider/section-divider.astro";
 import { aboutMessages as m } from "./about-page.messages.ts";
+
+const feedbackUrl = "https://form.jotform.com/80705132647151";
 ---
 
 <div class="container about-page">
@@ -22,7 +25,7 @@ import { aboutMessages as m } from "./about-page.messages.ts";
   <p class="feedback">
     <a
       class="button"
-      href="https://form.jotform.com/80705132647151"
+      href={feedbackUrl}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -30,6 +33,36 @@ import { aboutMessages as m } from "./about-page.messages.ts";
       {t(m.feedback)}
     </a>
   </p>
+  <section id="data" class="data">
+    <SectionDivider label={t(m.data)} />
+    <p>
+      <RichText
+        message={t(m.dataSource)}
+        links={[
+          {
+            href: "https://keenant.com/articles/madgrades-transparency-report-2026",
+            external: true,
+          },
+          { href: "https://registrar.wisc.edu/grade-reports/", external: true },
+        ]}
+      />
+    </p>
+    <p>{t(m.dataNotOfficial)}</p>
+    <p>{t(m.dataErrors)}</p>
+    <p>{t(m.dataAsIs)}</p>
+    <p>
+      <RichText
+        message={t(m.dataReport)}
+        links={[
+          {
+            href: "https://github.com/Madgrades/madgrades.com/issues",
+            external: true,
+          },
+          { href: feedbackUrl, external: true },
+        ]}
+      />
+    </p>
+  </section>
   <SectionDivider label={t(m.ads)} />
   <p>{t(m.adsText)}</p>
 </div>
@@ -45,5 +78,10 @@ import { aboutMessages as m } from "./about-page.messages.ts";
 
   .feedback {
     text-align: center;
+  }
+
+  /* The footer's link lands here; keep the heading clear of the top edge. */
+  .data {
+    scroll-margin-top: var(--space-4);
   }
 </style>

@@ -17,7 +17,7 @@ production build, on home, search, a course page and explore.
 | Total Blocking Time | under 100 ms | `npm run lighthouse` |
 | Lighthouse performance score | 95 or more | `npm run lighthouse` |
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
-| JavaScript per island, gzipped, with what it loads up front | 30 KB at most | `npm run budgets` (CI) |
+| JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
 | HTML of one page, gzipped, CSS included | about 50 KB at most | `curl` and `gzip -9` on the largest course page |
 
@@ -124,12 +124,29 @@ fixed, not added.
   timing library with GA4 on (2.3 KB gzipped, loaded after the page). Islands hydrate
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
-- Lato is self-hosted, subset to Latin, `font-display: swap`, preloaded,
-  with a size-adjusted fallback so the swap does not shift layout.
-- HTML: `Cache-Control: private, max-age=300`, never stored by a shared
-  cache, because pages vary by language and Cloudflare ignores `Vary`
-  (#207). Every page view renders at the origin. Fingerprinted `/_astro/` assets:
-  `public, max-age=31536000, immutable` (the Node adapter sets it).
+- Islands share one runtime chunk (Preact, hooks, the JSX runtime, the
+  suggestions client, Vite's preload helper;
+  `integrations/island-runtime-chunk.ts`), which the layout's script
+  imports, so it downloads with the page and a hydrating island fetches
+  only its own file and the renderer, in parallel. Without it Rolldown
+  split that code into five files of 0.3 to 4.6 KB fetched one round after
+  the island's file.
+- Third parties stay off the critical path (#233). gtag.js loads after the
+  load event, when the browser is idle. AdSense loads only on pages with
+  an ad slot (search), after load and once the slot is within 400 px of
+  the screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
+- A picker's choices are in the page once: the island reads them from the
+  native select the server renders (`option-select-native.astro`), not
+  from props as well.
+- No web fonts: text uses the system font stack (`--font-sans`), so there
+  is no font file to download and no font swap to shift layout.
+- HTML: English pages are `public, max-age=0, s-maxage=300,
+  stale-while-revalidate=60`, so on staging Cloudflare's nearest location
+  answers repeat loads (a Cache Rule makes HTML cacheable; Chinese pages,
+  cookies, errors and `/lang` are `private, no-store`; docs/DEPLOYMENT.md,
+  "Edge cache"). Fingerprinted `/_astro/` assets: `public,
+  max-age=31536000, immutable` (the Node adapter sets it), and each image
+  keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
 - No link prefetch or prerender (see "Click to first paint").
@@ -155,3 +172,29 @@ lists; explore sorted by average class size is the slowest (199 ms) because
 the API cannot sort by it and the site reads the whole list.
 
 Lighthouse needs the API and a data release, so it runs locally, not in CI.
+With `GA4_ID` and `ADSENSE_CLIENT` set on the server it measures analytics
+and ads too (GA4's hits are blocked) and prints, per page, what blocked the
+main thread by script. Its JS budget counts the site's own scripts.
+
+### Total Blocking Time, 2026-12-08 (#233)
+
+Local Lighthouse 13.6, mobile, simulated throttling, median of three runs.
+Staging is the site as deployed; "before" and "after" are this machine's
+production build with GA4 and AdSense configured.
+
+| Page | Staging | Before | After | After, no GA4 or AdSense |
+| --- | --- | --- | --- | --- |
+| Home | 807 ms | 540 ms | 146 ms | 0 ms |
+| Course (PSYCH 202) | 668 ms | 598 ms | 167 ms | 0 ms |
+| Explore | 945 ms | 505 ms | 275 ms | 27 ms |
+| Search | 783 ms | 261 ms | 280 ms | 24 ms |
+| About | 467 ms | 228 ms | 159 ms | 0 ms |
+
+Before, nearly all of it was third-party: gtag.js 150 to 390 ms and
+AdSense (adsbygoogle.js, show_ads_impl loaded two or three times, Funding
+Choices, lidar) 200 to 750 ms on every page. The site's own scripts had no
+long tasks. After, AdSense runs on search only, and what remains is
+gtag.js's single long task (150 to 280 ms, parsing and running about
+190 KB). Loading it later still lands inside Lighthouse's trace; it is
+over budget until GA4 is loaded on interaction, in a worker, or not at
+all, which is the owner's call.

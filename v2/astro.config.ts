@@ -1,6 +1,7 @@
 import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
+import { islandRuntimeChunk } from "./integrations/island-runtime-chunk.ts";
 import { preloadPages } from "./integrations/preload-pages.ts";
 
 // Server-rendered pages on Node, with Preact only for the islands that are
@@ -11,6 +12,7 @@ export default defineConfig({
   integrations: [
     preact({ include: ["**/islands/**/*.tsx"] }),
     preloadPages(),
+    islandRuntimeChunk(),
   ],
   // Read at run time (secret access), so one image runs anywhere.
   env: {

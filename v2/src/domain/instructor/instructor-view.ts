@@ -18,7 +18,7 @@ export interface InstructorCourse {
 export interface InstructorView {
   readonly instructor: Instructor;
   readonly grades: Grades;
-  /** The first and last terms they're credited with grade reports in. */
+  /** The first and last terms they taught. */
   readonly range: { readonly first: Term; readonly last: Term } | undefined;
   /** Their GPA over time, oldest first: only terms with grades. */
   readonly gpaSeries: readonly GpaPoint[];

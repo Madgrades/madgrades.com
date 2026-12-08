@@ -15,7 +15,13 @@
   Where it runs is an owner decision (needs an issue before the first
   deploy).
 
-No staging until there are many users. Then it gets its own cloud project.
+- Staging for v2: staging.madgrades.com, on the staging host
+  dev.keenant.com (OVH, Virginia), shared with the owner's other apps. The
+  site image runs beside its own api-v2 (own `api.sqlite`, own site key for
+  `https://staging.madgrades.com`, course data from course-db's releases),
+  behind the host's Caddy and Cloudflare (Flexible SSL, proxied A record).
+  Madgrades/dockerfiles `staging/` defines it and its README covers
+  installing and operating it. Search engines are asked not to index it.
 
 ## Resources
 
@@ -24,11 +30,13 @@ No staging until there are many users. Then it gets its own cloud project.
 | Surge project | v1's static hosting | `prod.yml` and `staging.yml` |
 | GHCR `madgrades/madgrades.com` | v1 image | `build-and-publish.yml` |
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
+| Staging host dev.keenant.com | v2 staging stack, `madgrades-staging` Compose project | Madgrades/dockerfiles `staging/` |
 
 ## Secrets
 
-All secrets live in GitHub Actions secrets today; v2's will live in the
-secret store the production host uses. Never commit them, paste them into
+v1's secrets live in GitHub Actions secrets. Staging v2's live in
+`staging/.env` on the staging host (mode 600); production v2's will live in
+the secret store the production host uses. Never commit them, paste them into
 chats or logs, or keep the only copy in a file.
 
 | Secret | Becomes | Read by |
@@ -53,10 +61,16 @@ open PRs; only the coordinator deploys.
 Only the coordinator deploys, in batches.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
-- v2: `docker build --build-arg PUBLIC_GIT_REV=$(git rev-parse --short HEAD) v2`,
-  then run the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
-  `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. Not wired
-  to a workflow yet.
+- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main.
+  Pinning its digest in Madgrades/dockerfiles `docker-compose.yml` deploys
+  it: the staging host's timer pulls that repo every five minutes and runs
+  the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
+  `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. Staging's
+  api-v2 runs the api-v2 digest pinned there too.
+- Deploys don't drop requests: Madgrades/dockerfiles `deploy/rollout.sh`
+  starts the new container, waits for the image's healthcheck (`/healthz`,
+  200 when the server is up and api-v2 answers), then stops the old one,
+  which finishes its requests in flight on SIGTERM (docs/DECISIONS.md).
 - Deploy the API before site code that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
@@ -75,16 +89,59 @@ The site stores no data. Course data releases belong to the API
 
 The v2 server reports its commit in the footer's revision badge
 (`PUBLIC_GIT_REV`, set at build). Fingerprinted assets under `/_astro/` are
-immutable for a year; HTML is cached for five minutes in the visitor's
-browser only (`private, max-age=300`) and never at the edge.
+immutable for a year. HTML is revalidated by browsers every time and, for
+English pages on staging, kept by Cloudflare for five minutes (see "Edge
+cache").
+
+## Edge cache
+
+Approved by the owner for staging.madgrades.com only (2026-12-08, #240).
+Repeat page loads come from Cloudflare's nearest location instead of the
+origin in Virginia.
 
 Pages render in English or Simplified Chinese from the `lang` cookie or
 `Accept-Language`, at the same URL, with `Vary: Accept-Language, Cookie`.
-Cloudflare ignores that `Vary` for HTML, so every HTML page, in every
-language, is sent as `private` and Cloudflare never stores it (it reports
-`cf-cache-status: DYNAMIC`). No cache rule is needed, and one added later
-still cannot store a `private` page unless it overrides the origin's
-Cache-Control (#206, #207).
+Cloudflare ignores that `Vary` for HTML, so two pieces keep a Chinese page
+out of an English visitor's cache entry and the other way round:
+
+- The site (`v2/src/site/cache-control.ts`): an English `GET` 200 HTML page
+  is `public, max-age=0, s-maxage=300, stale-while-revalidate=60`. Chinese
+  pages, any response that sets a cookie, `/lang`, 404, 429, every other
+  non-200 status and non-`GET` methods are `private, no-store`. Other
+  types (JSON from `/suggest`, `/healthz`) keep their route's own header.
+- The zone: one Cache Rule, "staging HTML edge cache", that makes HTML
+  eligible for cache only where no visitor could get Chinese:
+
+  ```
+  (http.host eq "staging.madgrades.com"
+    and not starts_with(http.request.uri.path, "/api")
+    and not starts_with(http.request.uri.path, "/lang")
+    and not http.cookie contains "lang="
+    and not any(lower(http.request.accepted_languages[*])[*] contains "zh"))
+  ```
+
+  Action: eligible for cache; edge TTL "use cache-control header if
+  present, bypass cache if not"; browser TTL, cache key (query string
+  included) and Vary handling left at their defaults. Production's
+  hosts are not matched.
+
+The rule skips a request when `zh` appears anywhere in `Accept-Language`,
+not only first, because the site picks Chinese when it is the best
+supported language by quality, so `fr, zh` renders Chinese. Without the
+rule Cloudflare does not cache HTML at all, whatever the header says.
+
+There is no API token, so deploys do not purge the cache: a page can be up
+to 6 minutes old after a deploy (5 minutes fresh, 1 stale while
+refetching). That HTML names the previous build's `/_astro/` files, so each
+image carries the previous image's `/_astro/` files forward for a week
+(`v2/scripts/carry-assets.ts`, the `previous` stage in `v2/Dockerfile`,
+ages in `dist/asset-ages.tsv`). CSS is inlined in every page, so only
+scripts depend on this.
+
+Check after a change, with a browser's headers (`curl -A 'Mozilla/5.0 ...
+Chrome/131...' -H 'Accept: text/html'`): a course page's second fetch says
+`cf-cache-status: HIT`; with `Accept-Language: zh-CN` or `Cookie:
+lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 
 ## Monitoring and alerts
 

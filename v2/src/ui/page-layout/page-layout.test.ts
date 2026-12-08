@@ -20,6 +20,7 @@ async function render(locale: RenderLocale): Promise<string> {
           search: { subjects: {}, labels: {} as never },
           updatedTerm: termName({ season: "fall", year: 2025 }),
           uptime: { kind: "up", percent: 99.9 },
+          now: new Date("2026-06-15T12:00:00Z"),
         },
       },
     }),

@@ -40,24 +40,39 @@ export function selectionFromUrl(
   };
 }
 
+const leadingUuid =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
 /**
- * Where a course URL goes when it, or the course it's compared with, used a
- * legacy (v1) ID: the same URL with the current IDs. Undefined when neither
- * moved.
+ * The course ID in a course URL's path segment. Links pasted into comments
+ * often run into the next words ("<id> Hey ever since..."), so a segment
+ * that starts with a UUID means that UUID.
+ */
+export function courseIdFromSegment(segment: string): string {
+  return leadingUuid.exec(segment)?.[0] ?? segment;
+}
+
+/**
+ * Where a course URL goes when its path had text after the course ID, or
+ * when it or the course it's compared with used a legacy (v1) ID: the same
+ * URL with the current IDs. Undefined when the URL is already right.
  */
 export function movedCourseUrl(
-  id: string,
+  segment: string,
   search: string,
   first: CoursePageData,
   second: CoursePageData | undefined,
 ): string | undefined {
+  const id = courseIdFromSegment(segment);
   const path = `/courses/${first.kind === "moved" ? first.id : id}`;
   if (second?.kind === "moved") {
     const params = new URLSearchParams(search);
     params.set("compareWith", second.id);
     return `${path}?${params.toString()}`;
   }
-  return first.kind === "moved" ? `${path}${search}` : undefined;
+  return first.kind === "moved" || id !== segment
+    ? `${path}${search}`
+    : undefined;
 }
 
 /**

@@ -32,3 +32,8 @@ export function apiForRequest(
     }),
   );
 }
+
+/** Whether api-v2 answers within 2 s, for the /healthz route. */
+export function apiAnswers(): Promise<boolean> {
+  return api.answers(2_000);
+}

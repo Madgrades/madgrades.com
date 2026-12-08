@@ -14,6 +14,7 @@ import {
   OptionSelect,
   type SelectOption,
 } from "../../../islands/option-select/option-select.tsx";
+import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
@@ -85,11 +86,16 @@ const noResults = t(entitySelectMessages.noResults);
       client:idle
       name={name("instructorId")}
       label={t(m.instructors)}
-      all={{ value: "", label: allInstructors }}
-      options={instructorOptions}
-      selected={instructorId ?? ""}
       noResults={noResults}
-    />
+    >
+      <OptionSelectNative
+        name={name("instructorId")}
+        label={t(m.instructors)}
+        all={{ value: "", label: allInstructors }}
+        options={instructorOptions}
+        selected={instructorId ?? ""}
+      />
+    </OptionSelect>
   </div>
   <div class="field">
     <span class="field-label">{t(m.semesters)}</span>
@@ -97,11 +103,16 @@ const noResults = t(entitySelectMessages.noResults);
       client:idle
       name={name("termCode")}
       label={t(m.semesters)}
-      all={{ value: "", label: allSemesters }}
-      options={termOptions}
-      selected={termCode === undefined ? "" : String(termCode)}
       noResults={noResults}
-    />
+    >
+      <OptionSelectNative
+        name={name("termCode")}
+        label={t(m.semesters)}
+        all={{ value: "", label: allSemesters }}
+        options={termOptions}
+        selected={termCode === undefined ? "" : String(termCode)}
+      />
+    </OptionSelect>
   </div>
   <noscript>
     <button class="button" type="submit">

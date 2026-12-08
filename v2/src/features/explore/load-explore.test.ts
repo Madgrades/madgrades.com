@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { paged, type ExploreRow } from "./load-explore.ts";
+import type { ListQuery, VisitorApi } from "../../api/server/madgrades-api.ts";
+import type { Course, Instructor } from "../../domain/course/course.ts";
+import { exploreQueryFromUrl } from "./explore-query.ts";
+import { loadExplore, paged, type ExploreRow } from "./load-explore.ts";
 
 const row = (
   key: string,
@@ -45,5 +48,68 @@ describe("paged", () => {
     const third = paged(many, { sort: "gpa_total", order: "asc", page: 3 });
     expect(third.pages).toBe(3);
     expect(third.rows.map((r) => r.key)).toEqual(["30"]);
+  });
+});
+
+describe("loadExplore's instructors", () => {
+  const instructor = (id: string, graded: number): Instructor => ({
+    id,
+    name: id,
+    graded,
+    averageGraded: 30,
+    gpa: 3,
+  });
+  // Instructors by subject: "a" and "b" taught in 266, "b" and "c" in 320;
+  // picked instructor 1 taught in 266, any other in 320.
+  const bySubject: Readonly<Record<string, readonly Instructor[]>> = {
+    '"subjects/266"': [instructor("a", 900), instructor("b", 800)],
+    '"subjects/320"': [instructor("b", 800), instructor("c", 700)],
+  };
+  const fakeApi = (calls: string[]) =>
+    ({
+      subjects: () => Promise.resolve(new Map()),
+      instructors: (ids: readonly string[]) =>
+        Promise.resolve(new Map(ids.map((id) => [id, instructor(id, 1)]))),
+      listInstructors: (q: ListQuery) => {
+        calls.push(q.filter);
+        const subject = /subjects:(\S+)/.exec(q.filter)?.[1] ?? "";
+        const items = bySubject[subject] ?? [];
+        return Promise.resolve({ items, total: items.length });
+      },
+      taughtCourses: (id: string) =>
+        Promise.resolve([
+          { courseId: `course-of-${id}`, grades: { kind: "none" }, reports: 0 },
+        ]),
+      course: (id: string) =>
+        Promise.resolve({
+          id,
+          subjectCodes: id === "course-of-1" ? ["266"] : ["320"],
+        } as unknown as Course),
+    }) as unknown as VisitorApi;
+  const load = async (search: string, calls: string[] = []) =>
+    (
+      await loadExplore(
+        fakeApi(calls),
+        exploreQueryFromUrl("instructor", new URLSearchParams(search)),
+      )
+    ).rows.map((r) => r.key);
+
+  it("filters by one subject through the API", async () => {
+    const calls: string[] = [];
+    expect(await load("subjects=320", calls)).toEqual(["b", "c"]);
+    expect(calls).toEqual([
+      'subjects:"subjects/320" AND graded >= 500 AND average_graded >= 25',
+    ]);
+  });
+
+  it("merges several subjects, as v1 did", async () => {
+    expect(await load("subjects=266&subjects=320")).toEqual(["a", "b", "c"]);
+  });
+
+  it("keeps picked instructors who taught in a picked subject", async () => {
+    expect(await load("subjects=266&instructors=1&instructors=2")).toEqual([
+      "1",
+    ]);
+    expect(await load("instructors=1&instructors=2")).toEqual(["1", "2"]);
   });
 });

@@ -22,11 +22,17 @@ export type GpaPoint =
     }
   | { readonly kind: "no-grades"; readonly term: Term };
 
-/** A choice in the instructor picker, with the instructor's GPA in the course. */
+/**
+ * A choice in the instructor picker: the instructor's GPA in the course and
+ * the first and last years they taught it.
+ */
 export interface InstructorOption {
   readonly id: string;
   readonly name: string;
   readonly gpa: number | undefined;
+  readonly years: { readonly first: number; readonly last: number } | undefined;
+  /** The code of the last term they taught it, for ordering latest first. */
+  readonly lastTermCode: number;
 }
 
 /** A choice in the term picker, with the offering's GPA that term. */
@@ -119,14 +125,29 @@ export function buildCourseView(input: {
   const taught = (id: string) =>
     termOffering === undefined ||
     termOffering.sections.some((s) => s.instructorIds.includes(id));
+  // Latest to earliest: whoever taught the course most recently comes first.
   const instructorOptions = [...grades.instructors]
     .filter(([id]) => taught(id))
-    .map(([id, total]) => ({
-      id,
-      name: instructors.get(id)?.name ?? id,
-      gpa: gpaOrUndefined(total),
-    }))
-    .sort((a, b) => input.compare(a.name, b.name));
+    .map(([id, total]): InstructorOption => {
+      const codes = grades.offerings
+        .filter((o) => o.sections.some((s) => s.instructorIds.includes(id)))
+        .map((o) => o.termCode)
+        .sort((a, b) => a - b);
+      const first = terms.get(codes[0] ?? -1);
+      const last = terms.get(codes.at(-1) ?? -1);
+      return {
+        id,
+        name: instructors.get(id)?.name ?? id,
+        gpa: gpaOrUndefined(total),
+        years:
+          first && last ? { first: first.year, last: last.year } : undefined,
+        lastTermCode: codes.at(-1) ?? 0,
+      };
+    })
+    .sort(
+      (a, b) =>
+        b.lastTermCode - a.lastTermCode || input.compare(a.name, b.name),
+    );
 
   const selected =
     termCode === undefined

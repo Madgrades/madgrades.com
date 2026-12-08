@@ -2,10 +2,6 @@
   cursor: pointer;
 }
 
-.option-select-input:focus {
-  cursor: text;
-}
-
 /* The chosen value reads as the field's text, not a faint placeholder. */
 .option-select-input::placeholder {
   color: var(--color-text);

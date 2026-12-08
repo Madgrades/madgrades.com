@@ -67,6 +67,10 @@ Only the coordinator deploys, in batches.
   the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
   `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. Staging's
   api-v2 runs the api-v2 digest pinned there too.
+- Deploys don't drop requests: Madgrades/dockerfiles `deploy/rollout.sh`
+  starts the new container, waits for the image's healthcheck (`/healthz`,
+  200 when the server is up and api-v2 answers), then stops the old one,
+  which finishes its requests in flight on SIGTERM (docs/DECISIONS.md).
 - Deploy the API before site code that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.

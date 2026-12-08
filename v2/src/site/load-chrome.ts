@@ -1,5 +1,7 @@
 import { UPTIME_ROBOT_API_KEY } from "astro:env/server";
 import type { VisitorApi } from "../api/server/madgrades-api.ts";
+import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
+import type { Term } from "../domain/terms/term.ts";
 import { t } from "../i18n/i18n.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
@@ -27,14 +29,33 @@ export function searchBoxLabels(): SearchBoxLabels {
   };
 }
 
-/** Loads the header's and footer's data; both calls are cached. */
-export async function loadChrome(api: VisitorApi): Promise<Chrome> {
-  const [subjects, terms, uptime] = await Promise.all([
-    api.subjects(),
+/**
+ * The most graded courses, which run every fall and spring, so their grades
+ * show the newest term with grades without reading every course.
+ */
+async function newestGradedTermOf(api: VisitorApi): Promise<Term | undefined> {
+  const [terms, top] = await Promise.all([
     api.terms(),
+    api.listCourses({
+      filter: "",
+      orderBy: "graded desc",
+      offset: 0,
+      pageSize: 3,
+    }),
+  ]);
+  const grades = await Promise.all(
+    top.items.map((c) => api.courseGrades(c.id)),
+  );
+  return newestGradedTerm(terms, grades);
+}
+
+/** Loads the header's and footer's data; the API calls are cached. */
+export async function loadChrome(api: VisitorApi): Promise<Chrome> {
+  const [subjects, updated, uptime] = await Promise.all([
+    api.subjects(),
+    newestGradedTermOf(api),
     currentUptime(UPTIME_ROBOT_API_KEY, Date.now()),
   ]);
-  const newest = Math.max(...terms.keys());
   return {
     search: {
       subjects: Object.fromEntries(
@@ -42,7 +63,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
       ),
       labels: searchBoxLabels(),
     },
-    updatedTerm: terms.get(newest)?.label,
+    updatedTerm: updated?.label,
     uptime,
   };
 }

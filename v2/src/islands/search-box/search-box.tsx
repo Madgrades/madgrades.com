@@ -24,6 +24,8 @@ export interface SearchBoxProps {
   readonly subjects: Readonly<Record<string, string>>;
   readonly labels: SearchBoxLabels;
   readonly initialQuery?: string;
+  /** Focus the box when the page loads, as the home page's does. */
+  readonly autoFocus?: boolean;
   /** Rotating examples typed into the hero's placeholder. */
   readonly examples?: readonly string[];
   /** Kept on the results page while picking a course to compare with. */
@@ -127,6 +129,7 @@ export function SearchBox(props: SearchBoxProps) {
       action="/search"
       method="get"
       role="search"
+      aria-busy={suggestions.kind === "loading"}
     >
       <label className="visually-hidden" htmlFor={`${id}-input`}>
         {labels.label}
@@ -138,6 +141,9 @@ export function SearchBox(props: SearchBoxProps) {
         name="query"
         enterKeyHint="search"
         autoComplete="off"
+        // Only the home page's box asks for it, as v1's did: it's the page's one task.
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus={props.autoFocus}
         placeholder={placeholder}
         value={query}
         role="combobox"
@@ -168,22 +174,26 @@ export function SearchBox(props: SearchBoxProps) {
         type="submit"
         aria-label={labels.submit}
       >
-        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-          <circle
-            cx="11"
-            cy="11"
-            r="7"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-          />
-          <path
-            d="m20 20-3.5-3.5"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-        </svg>
+        {suggestions.kind === "loading" ? (
+          <span className="spinner" aria-hidden="true" />
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+            <circle
+              cx="11"
+              cy="11"
+              r="7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            />
+            <path
+              d="m20 20-3.5-3.5"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        )}
       </button>
       <div
         className="search-box-results"

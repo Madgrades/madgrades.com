@@ -88,31 +88,13 @@ async function loadRows(
           query,
         );
       }
-      const filters = query.subjects.map(
-        (code) => `subjects:"subjects/${code}"`,
+      return listAny(
+        (q) => api.listCourses(q),
+        subjectFilters(query),
+        query,
+        (c) => c.id,
+        (c) => toCourseRow(c),
       );
-      if (filters.length > 1 || query.sort === "count_avg") {
-        const lists = await Promise.all(
-          (filters.length === 0 ? [""] : filters).map((f) =>
-            readAll((q) => api.listCourses(q), withFilter(f, query)),
-          ),
-        );
-        const seen = new Set<string>();
-        const courses = lists
-          .flat()
-          .filter((c) => !seen.has(c.id) && seen.add(c.id));
-        return paged(
-          await Promise.all(courses.map((c) => toCourseRow(c))),
-          query,
-        );
-      }
-      const page = await api.listCourses(
-        listQuery(withFilter(filters[0] ?? "", query), query),
-      );
-      return {
-        rows: await Promise.all(page.items.map((c) => toCourseRow(c))),
-        pages: pagesOf(page),
-      };
     }
     case "instructor": {
       const toRow = (i: Instructor): ExploreRow => ({
@@ -125,20 +107,21 @@ async function loadRows(
         gpa: i.gpa,
       });
       if (query.instructors.length > 0) {
-        const picked = await api.instructors(query.instructors);
-        return paged([...picked.values()].map(toRow), query);
-      }
-      if (query.sort === "count_avg") {
-        const all = await readAll(
-          (q) => api.listInstructors(q),
-          minimumFilter(query),
+        const picked = [...(await api.instructors(query.instructors)).values()];
+        const kept = await Promise.all(
+          picked.map(async (i) =>
+            (await taughtInAny(api, i.id, query.subjects)) ? [i] : [],
+          ),
         );
-        return paged(all.map(toRow), query);
+        return paged(kept.flat().map(toRow), query);
       }
-      const page = await api.listInstructors(
-        listQuery(minimumFilter(query), query),
+      return listAny(
+        (q) => api.listInstructors(q),
+        subjectFilters(query),
+        query,
+        (i) => i.id,
+        (i) => Promise.resolve(toRow(i)),
       );
-      return { rows: page.items.map(toRow), pages: pagesOf(page) };
     }
     case "subject": {
       const toRow = (s: Subject): ExploreRow => ({
@@ -150,17 +133,13 @@ async function loadRows(
         graded: s.graded,
         gpa: s.gpa,
       });
-      if (query.sort === "count_avg") {
-        const all = await readAll(
-          (q) => api.listSubjects(q),
-          minimumFilter(query),
-        );
-        return paged(all.map(toRow), query);
-      }
-      const page = await api.listSubjects(
-        listQuery(minimumFilter(query), query),
+      return listAny(
+        (q) => api.listSubjects(q),
+        [],
+        query,
+        (s) => s.code,
+        (s) => Promise.resolve(toRow(s)),
       );
-      return { rows: page.items.map(toRow), pages: pagesOf(page) };
     }
   }
 }
@@ -195,6 +174,60 @@ async function instructorCourseRows(
     }),
   );
   return rows.filter((row) => row !== undefined);
+}
+
+/** One filter per picked subject; the API takes each field once, so they're separate calls. */
+function subjectFilters(query: ExploreQuery): string[] {
+  return query.subjects.map((code) => `subjects:"subjects/${code}"`);
+}
+
+/**
+ * The entries matching any of `filters` (all entries without one), with the
+ * query's minimums. One filter sorted by total grades or GPA pages through
+ * the API; otherwise every match is read, merged and paged here.
+ */
+async function listAny<T>(
+  list: (query: ListQuery) => Promise<ListPage<T>>,
+  filters: readonly string[],
+  query: ExploreQuery,
+  keyOf: (item: T) => string,
+  toRow: (item: T) => Promise<ExploreRow>,
+): Promise<{ rows: readonly ExploreRow[]; pages: number }> {
+  if (filters.length > 1 || query.sort === "count_avg") {
+    const lists = await Promise.all(
+      (filters.length === 0 ? [""] : filters).map((f) =>
+        readAll(list, withFilter(f, query)),
+      ),
+    );
+    const seen = new Set<string>();
+    const items = lists
+      .flat()
+      .filter((item) => !seen.has(keyOf(item)) && seen.add(keyOf(item)));
+    return paged(await Promise.all(items.map(toRow)), query);
+  }
+  const page = await list(
+    listQuery(withFilter(filters[0] ?? "", query), query),
+  );
+  return {
+    rows: await Promise.all(page.items.map(toRow)),
+    pages: pagesOf(page),
+  };
+}
+
+/** Whether the instructor taught a course listed in any of `subjects`, or there are none. */
+async function taughtInAny(
+  api: VisitorApi,
+  instructorId: string,
+  subjects: readonly string[],
+): Promise<boolean> {
+  if (subjects.length === 0) {
+    return true;
+  }
+  const taught = (await api.taughtCourses(instructorId)) ?? [];
+  const courses = await Promise.all(taught.map((t) => api.course(t.courseId)));
+  return courses.some(
+    (c) => c?.subjectCodes.some((s) => subjects.includes(s)) === true,
+  );
 }
 
 function withFilter(filter: string, query: ExploreQuery): string {

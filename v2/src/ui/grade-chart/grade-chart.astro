@@ -119,40 +119,42 @@ const bars = graded.flatMap((s, seriesIndex) =>
           </li>
         ))}
       </ul>
-      <table class="visually-hidden">
-        <caption>{title}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{t(m.grade)}</th>
-            {graded.map((s) => (
-              <>
-                <th scope="col">{t(m.share, { name: s.name })}</th>
-                <th scope="col">{t(m.count, { name: s.name })}</th>
-              </>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {gpaGrades.map((grade, index) => (
+      <div class="visually-hidden">
+        <table>
+          <caption>{title}</caption>
+          <thead>
             <tr>
-              <th scope="row">{grade}</th>
-              {graded.map((s) => {
-                const share = sharesOf(s.counts)[index];
-                return (
-                  <>
-                    <td>
-                      {share === undefined ? "" : formatPercent(share.share)}
-                    </td>
-                    <td>
-                      {share === undefined ? "" : formatCount(share.count)}
-                    </td>
-                  </>
-                );
-              })}
+              <th scope="col">{t(m.grade)}</th>
+              {graded.map((s) => (
+                <>
+                  <th scope="col">{t(m.share, { name: s.name })}</th>
+                  <th scope="col">{t(m.count, { name: s.name })}</th>
+                </>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {gpaGrades.map((grade, index) => (
+              <tr>
+                <th scope="row">{grade}</th>
+                {graded.map((s) => {
+                  const share = sharesOf(s.counts)[index];
+                  return (
+                    <>
+                      <td>
+                        {share === undefined ? "" : formatPercent(share.share)}
+                      </td>
+                      <td>
+                        {share === undefined ? "" : formatCount(share.count)}
+                      </td>
+                    </>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   )}
 </figure>

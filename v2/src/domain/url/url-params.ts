@@ -20,6 +20,32 @@ export function listParam(params: URLSearchParams, name: string): string[] {
   ].filter((v) => v !== "");
 }
 
+/**
+ * An instructor ID as the API names it: ten digits, zero-padded. v1 wrote
+ * them without leading zeros (`309711` for `0000309711`), so both read the
+ * same; anything else, including all zeros, is no instructor.
+ */
+export function instructorId(value: string): string | undefined {
+  if (!/^\d{1,10}$/.test(value) || /^0+$/.test(value)) {
+    return undefined;
+  }
+  return value.padStart(10, "0");
+}
+
+/** The instructor IDs in a list parameter, padded as the API names them. */
+export function instructorsParam(
+  params: URLSearchParams,
+  name: string,
+): string[] {
+  return [
+    ...new Set(
+      listParam(params, name)
+        .map(instructorId)
+        .filter((id) => id !== undefined),
+    ),
+  ];
+}
+
 /** A positive whole number from the query, or the fallback. */
 export function pageParam(params: URLSearchParams, name = "page"): number {
   const value = Number(params.get(name) ?? "");

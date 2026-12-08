@@ -15,6 +15,7 @@ import type {
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
+import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import {
   Term_Season,
   type Term as WireTerm,
@@ -28,6 +29,7 @@ import type {
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
+import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import {
   gradesFromCounts,
   noGrades,
@@ -241,5 +243,26 @@ export function instructorPageFromWire(
             },
           ],
     ),
+  };
+}
+
+/** The subject page from its method's response; undefined without a subject. */
+export function subjectPageFromWire(
+  page: ShowSubjectPageResponse,
+): SubjectView | undefined {
+  if (page.subject === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    subject: subjectFromWire(page.subject),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: { items: page.courses.map(courseFromWire), total: page.totalSize },
   };
 }

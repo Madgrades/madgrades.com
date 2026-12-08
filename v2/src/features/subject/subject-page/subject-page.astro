@@ -1,0 +1,159 @@
+---
+// The subject page: its name and terms, its cumulative grade chart and GPA
+// over time, then its courses in the explore table, sorted and paged the
+// same way, each linking to its course page.
+import type { Subject } from "../../../domain/course/course.ts";
+import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
+import { formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import ExploreTable from "../../explore/explore-table/explore-table.astro";
+import {
+  nextSort,
+  rowsPerPage,
+  type ExploreSort,
+} from "../../explore/explore-query.ts";
+import { courseRow } from "../../explore/load-explore.ts";
+import type { SubjectQuery } from "../subject-query.ts";
+import { subjectPageMessages as m } from "./subject-page.messages.ts";
+
+interface Props {
+  view: SubjectView;
+  query: SubjectQuery;
+  subjects: ReadonlyMap<string, Subject>;
+}
+const { view, query, subjects } = Astro.props;
+const { subject } = view;
+const range =
+  view.range === undefined
+    ? undefined
+    : view.range.first.code === view.range.last.code
+      ? termName(view.range.first)
+      : t(m.range, {
+          first: termName(view.range.first),
+          last: termName(view.range.last),
+        });
+const gpa = alignGpa([view.gpaSeries]);
+const urlFor = (changes: Partial<SubjectQuery>) => {
+  const next = { ...query, ...changes };
+  return `/subjects/${subject.code}${queryString({
+    page: next.page === 1 ? undefined : next.page,
+    sort: next.sort === "gpa_total" ? undefined : next.sort,
+    order: next.order === "desc" ? undefined : next.order,
+  })}`;
+};
+const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
+---
+
+<div class="container subject-page">
+  <div class="heading">
+    <h1>{subject.name}</h1>
+    <p class="meta">
+      <span class="abbreviation">{subject.abbreviation}</span>
+      {range !== undefined && <span>{range}</span>}
+    </p>
+  </div>
+  {view.grades.kind === "none" ? (
+    <p class="no-grades">{t(m.noGrades)}</p>
+  ) : (
+    <>
+      <section class="chart">
+        <GradeChart
+          id="grade-chart"
+          title={t(m.chartTitle, { subject: subject.name })}
+          series={[
+            { name: t(m.cumulative), tone: "primary", grades: view.grades },
+          ]}
+        />
+      </section>
+      {gpa.terms.length > 0 && (
+        <section class="gpa">
+          <h2>{t(m.gpaTitle)}</h2>
+          <GpaChart
+            terms={gpa.terms.map(termName)}
+            series={[
+              {
+                name: t(m.cumulative),
+                tone: "primary",
+                values: gpa.values[0] ?? [],
+              },
+            ]}
+          />
+        </section>
+      )}
+    </>
+  )}
+  {view.courses.total > 0 && (
+    <section class="courses">
+      <h2>{t(m.courses, { count: formatCount(view.courses.total) })}</h2>
+      <ExploreTable
+        entity="course"
+        rows={view.courses.items.map((c) => courseRow(c, subjects))}
+        sort={query.sort}
+        order={query.order}
+        page={query.page}
+        pages={pages}
+        sortHref={(sort: ExploreSort) =>
+          urlFor({ ...nextSort(query, sort), page: 1 })
+        }
+        pageHref={(page: number) => urlFor({ page })}
+      />
+    </section>
+  )}
+</div>
+
+<style>
+  .subject-page {
+    padding-top: var(--space-5);
+  }
+
+  .heading {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .abbreviation {
+    font-weight: 700;
+  }
+
+  .chart,
+  .gpa,
+  .courses {
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-4);
+    text-align: center;
+    font-size: 1.07rem;
+    font-weight: 400;
+  }
+
+  .courses h2 {
+    text-align: left;
+    font-size: 1.28rem;
+    font-weight: 700;
+  }
+
+  .no-grades {
+    padding: var(--space-7) 0;
+    color: var(--color-text-muted);
+  }
+</style>

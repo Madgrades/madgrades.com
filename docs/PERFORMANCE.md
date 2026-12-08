@@ -218,6 +218,12 @@ held back 50 or 150 ms to stand in for the network, median of 5:
 | 50 ms | 100 ms | 21 ms | 28 ms |
 | 150 ms | 198 ms | 97 ms | 88 ms |
 
+On staging (site-v2 2d2bfe7, through Cloudflare from the development
+machine, release 100 ms after press, 7 runs), click to first paint was
+85 ms median loading on click and 30 ms prerendering on press; the
+pressed page's request started 2 to 6 ms after the press and its
+response arrived 80 to 90 ms later, before the release.
+
 The client router was tried and not kept (docs/DECISIONS.md).
 
 Total Blocking Time with GA4 and AdSense configured, local Lighthouse,
@@ -234,3 +240,28 @@ first page): no `page_view` for either page, no other vitals and no
 `user_engagement`, where the idle loader sends all of them. Audience
 numbers matter more than TBT, so gtag.js stays on the main thread, loaded
 after the load event when idle.
+
+### Edge cache, 2026-12-08 (#242)
+
+Time to first byte for an English course page on staging
+(`/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943`), fetched with curl from
+the development machine with a Chrome User-Agent and `Accept: text/html`,
+a new connection each time. MISS is 10 fetches, each with its own `?v=N`
+so the edge passes it to the origin; HIT is 10 fetches of one URL already
+in the edge cache.
+
+| | Median TTFB | Range | Median after the TLS handshake |
+| --- | --- | --- | --- |
+| MISS (origin renders) | 158 ms | 113 to 200 ms | 87 ms |
+| HIT (Cloudflare answers) | 97 ms | 71 to 115 ms | 31 ms |
+
+The handshake to Cloudflare is about 50 ms either way, so a HIT saves the
+origin round trip and render, about 55 ms here and more for visitors
+farther from Virginia.
+
+Cloudflare raises the browser `max-age=0` to `max-age=3600` (the Cache
+Rule leaves browser TTL at the zone default), so a browser can reuse an
+English page for an hour, not the 6 minutes the edge keeps it. `Vary:
+Accept-Language, Cookie` still makes a browser refetch when its language
+or `lang` cookie changes, and carried `/_astro/` files keep that page's
+scripts loading.

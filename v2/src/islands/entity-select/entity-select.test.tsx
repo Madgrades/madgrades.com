@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/preact";
+import { act, fireEvent, render, screen } from "@testing-library/preact";
 import { EntitySelect } from "./entity-select.tsx";
 import { fakeSubjectApi, subjectLabels } from "./entity-select.fixtures.ts";
 
@@ -45,6 +45,28 @@ describe("EntitySelect", () => {
     expect(
       screen.getByText("Start typing to see results."),
     ).toBeInTheDocument();
+  });
+
+  it("empties when its form is reset, without submitting", async () => {
+    const form = document.createElement("form");
+    document.body.append(form);
+    const submit = vi.spyOn(form, "requestSubmit");
+    const { container } = render(
+      <EntitySelect
+        kind="subject"
+        name="subjects"
+        selected={[{ id: "266", label: "COMP SCI" }]}
+        labels={subjectLabels}
+        client={fakeSubjectApi()}
+      />,
+      { container: form },
+    );
+    await act(() => {
+      form.reset();
+    });
+    expect(container.querySelector('input[name="subjects"]')).toBeNull();
+    expect(submit).not.toHaveBeenCalled();
+    form.remove();
   });
 
   it("removes a choice with its button", () => {

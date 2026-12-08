@@ -53,11 +53,6 @@ msgid "search.count"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.countMore"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr ""
@@ -756,6 +751,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sortBy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sortOptions"
 msgstr ""
 
 #. js-lingui-explicit-id

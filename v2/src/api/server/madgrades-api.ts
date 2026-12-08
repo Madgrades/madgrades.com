@@ -305,17 +305,26 @@ export class VisitorApi {
     );
   }
 
-  /** The best matches for a search, at most the API's largest page. */
-  searchCourses(
-    query: string,
-  ): Promise<{ courses: readonly Course[]; more: boolean }> {
-    return this.#cached(`search-courses:${query}`, (o) =>
-      this.#api.clients.courses
-        .searchCourses({ query, pageSize: maxPageSize }, o)
-        .then((r) => ({
-          courses: r.courses.map(courseFromWire),
-          more: r.nextPageToken !== "",
-        })),
+  /**
+   * A page of the courses that match a search's words, filtered and sorted
+   * as `list` says (best match first for an empty `orderBy`), with how many
+   * match in all.
+   */
+  searchCourses(query: string, list: ListQuery): Promise<ListPage<Course>> {
+    return this.#list(
+      `search-courses:${JSON.stringify(query)}`,
+      list,
+      async (request, o) => {
+        const r = await this.#api.clients.courses.searchCourses(
+          { query, ...request },
+          o,
+        );
+        return {
+          items: r.courses.map(courseFromWire),
+          total: r.totalSize,
+          next: r.nextPageToken,
+        };
+      },
     );
   }
 

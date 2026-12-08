@@ -17,7 +17,6 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { pagesToSkip } from "../../domain/paging/page-numbers.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import {
   courseFromWire,
@@ -322,7 +321,6 @@ export class VisitorApi {
         return {
           items: r.courses.map(courseFromWire),
           total: r.totalSize,
-          next: r.nextPageToken,
         };
       },
     );
@@ -357,7 +355,6 @@ export class VisitorApi {
       return {
         items: r.courses.map(courseFromWire),
         total: r.totalSize,
-        next: r.nextPageToken,
       };
     });
   }
@@ -368,7 +365,6 @@ export class VisitorApi {
       return {
         items: r.instructors.map(instructorFromWire),
         total: r.totalSize,
-        next: r.nextPageToken,
       };
     });
   }
@@ -379,15 +375,13 @@ export class VisitorApi {
       return {
         items: r.subjects.map(subjectFromWire),
         total: r.totalSize,
-        next: r.nextPageToken,
       };
     });
   }
 
   /**
-   * A page of a List at any offset. Page tokens only go forward, so this
-   * walks there with the largest pages first; each step is cached, so later
-   * pages of the same list reuse the walk.
+   * A page of a List at any offset, in one call: `skip` (AIP-158) starts it
+   * that many items in, so a deep page costs the same as the first.
    */
   #list<T>(
     method: string,
@@ -397,44 +391,20 @@ export class VisitorApi {
         filter: string;
         orderBy: string;
         pageSize: number;
-        pageToken: string;
+        skip: number;
       },
       options: CallOptions,
-    ) => Promise<{ items: readonly T[]; total: number; next: string }>,
+    ) => Promise<{ items: readonly T[]; total: number }>,
   ): Promise<ListPage<T>> {
-    const base = `${method}:${query.filter}:${query.orderBy}`;
     return this.#cached(
-      `${base}:${query.offset}:${query.pageSize}`,
+      `${method}:${query.filter}:${query.orderBy}:${query.offset}:${query.pageSize}`,
       async (o) => {
-        let pageToken = "";
-        let offset = 0;
-        for (const size of pagesToSkip(query.offset, maxPageSize)) {
-          const token = pageToken;
-          const step = await this.#cached(
-            `${base}:skip:${offset}:${size}`,
-            () =>
-              call(
-                {
-                  filter: query.filter,
-                  orderBy: query.orderBy,
-                  pageSize: size,
-                  pageToken: token,
-                },
-                o,
-              ),
-          );
-          offset += size;
-          pageToken = step.next;
-          if (pageToken === "") {
-            return { items: [], total: step.total };
-          }
-        }
         const page = await call(
           {
             filter: query.filter,
             orderBy: query.orderBy,
             pageSize: query.pageSize,
-            pageToken,
+            skip: query.offset,
           },
           o,
         );

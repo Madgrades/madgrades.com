@@ -28,18 +28,25 @@ export interface OptionSelectProps {
   readonly children: ComponentChildren;
 }
 
-/** The choices in a native select: the first submits no value ("All"). */
+/**
+ * The choices in a native select: the first submits no value ("All"). The
+ * chosen one is the one the server rendered as selected, not the select's
+ * current value, which a browser may have restored from an earlier visit
+ * and which would then name data the page doesn't show.
+ */
 export function readOptions(select: HTMLSelectElement): {
   readonly all: readonly SelectOption[];
   readonly selected: string;
 } {
-  const all = [...select.options].map((o) => ({
+  const options = [...select.options];
+  const all = options.map((o) => ({
     value: o.value,
     label: o.text,
     detail: o.dataset.detail,
     note: o.dataset.note,
   }));
-  return { all, selected: select.value };
+  const rendered = options.find((o) => o.defaultSelected) ?? options[0];
+  return { all, selected: rendered?.value ?? "" };
 }
 
 const nearest: ScrollIntoViewOptions = { block: "nearest" };
@@ -68,6 +75,8 @@ export function OptionSelect(props: OptionSelectProps) {
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [chosen, setChosen] = useState("");
+  // What the page was rendered for, which a form reset puts back.
+  const [rendered, setRendered] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const submitRef = useRef(false);
@@ -77,9 +86,30 @@ export function OptionSelect(props: OptionSelectProps) {
     if (select !== null && select !== undefined) {
       const native = readOptions(select);
       setChosen(native.selected);
+      setRendered(native.selected);
       setAll(native.all);
     }
   }, []);
+
+  // The form resets when a choice can't load (offline, or the page load
+  // failed) and when the page is shown again from the back-forward cache,
+  // so the picker names what the page shows. The form lives outside Preact.
+  useEffect(() => {
+    const form = rootRef.current?.closest("form");
+    if (form === null || form === undefined) {
+      return undefined;
+    }
+    const revert = () => {
+      submitRef.current = false;
+      setChosen(rendered);
+      setOpen(false);
+      setText("");
+    };
+    form.addEventListener("reset", revert);
+    return () => {
+      form.removeEventListener("reset", revert);
+    };
+  }, [rendered]);
 
   // Submitting needs the hidden field Preact just rendered.
   useEffect(() => {
@@ -169,6 +199,8 @@ export function OptionSelect(props: OptionSelectProps) {
           }
           placeholder={current.label}
           value={open ? text : current.label}
+          // What a form reset puts back, so it never blanks the field.
+          defaultValue={current.label}
           autoComplete="off"
           onFocus={openList}
           onClick={() => {

@@ -50,7 +50,7 @@
   --shadow-raised-hover: none;
   --shadow-subtle: none;
   --container-width: 56rem;
-  --header-height: 4.5rem;
+  --header-height: 63px;
 }
 
 :root[data-look="clean"][data-theme="dark"] {

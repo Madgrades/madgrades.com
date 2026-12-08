@@ -90,7 +90,12 @@
   --color-header-outline: rgba(255, 255, 255, 0.4);
   --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
   --container-width: 1127px;
-  --header-height: 6.93rem;
+  /* The header bar and everything in it, in pixels (the 14px root font makes
+     rem misleading here). The bar is today's: 14px of padding around its
+     69px menu. Every link, button and the search box in it is one control
+     height, centred on the bar's centre line by flex, never by font metrics. */
+  --header-height: 97px;
+  --header-control-height: 40px;
   --duration-fast: 150ms;
 }
 

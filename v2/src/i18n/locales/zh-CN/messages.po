@@ -1079,6 +1079,11 @@ msgid "rateLimited.text"
 msgstr "页面加载过快，请几秒后再试。"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.offline"
+msgstr "你已离线，无法加载所选内容。"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title3.prefix"
 msgstr "每位 "

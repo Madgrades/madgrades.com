@@ -26,6 +26,9 @@ export default defineConfig({
       GA4_ID: envField.string({ context: "server", access: "secret", optional: true }),
       // gtag.js (with GA4_ID), Cloudflare Zaraz, or off (src/site/analytics.ts).
       ANALYTICS: envField.enum({ context: "server", access: "secret", values: [...analyticsKinds], default: "gtag" }),
+      // Share of page views, 0 to 1, that send web vitals; by default 0.2 with
+      // zaraz and 1 with gtag (src/site/analytics.ts).
+      WEB_VITALS_SAMPLE: envField.number({ context: "server", access: "secret", optional: true, min: 0, max: 1 }),
       ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
       ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
     },

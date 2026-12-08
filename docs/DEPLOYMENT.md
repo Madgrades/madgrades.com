@@ -143,6 +143,56 @@ Chrome/131...' -H 'Accept: text/html'`): a course page's second fetch says
 `cf-cache-status: HIT`; with `Accept-Language: zh-CN` or `Cookie:
 lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 
+## Zaraz in production
+
+Approved by the owner on 2026-12-08 for when v2 launches on madgrades.com
+(#264, trial in #258). Nothing here is done yet: Cloudflare and production
+are unchanged until the cut-over, and production v1 keeps loading gtag.js.
+Staging already runs this setup against the "Madgrades staging (test)"
+property.
+
+1. **Zaraz tool.** In the madgrades.com zone's Zaraz, add a second Google
+   Analytics 4 tool, "GA4 production", with measurement ID
+   `G-B98Z7LLBL2` (the property v1 sends to). Give it its own blocking
+   trigger, "Not production host": Hostname does not match
+   `^madgrades\.com$` (www.madgrades.com redirects at the edge, so no page
+   is served there). Fire it on the built-in Pageview trigger and send
+   `zaraz.track` events through a custom action without "Mark as
+   conversion", as the staging tool does. Leave the staging tool and its
+   "Not staging host" trigger as they are, and keep auto-inject, data
+   layer compatibility and SPA page views off, so v1's HTML gets no Zaraz.
+2. **GA4.** In the production property, register `metric_rating` and
+   `navigation_type` as event-scoped custom dimensions and `sample_rate`
+   as an event-scoped custom metric (docs/PERFORMANCE.md).
+3. **Compose.** In Madgrades/dockerfiles `docker-compose.yml`, set
+   `ANALYTICS: zaraz` on the site-v2 service (`site`) and drop its
+   `GA4_ID`, which Zaraz does not read; the property lives in the Zaraz
+   tool. Leave `WEB_VITALS_SAMPLE` unset for 0.2.
+4. **No double counting at cut-over.** v1 pages load gtag.js and send to
+   `G-B98Z7LLBL2` themselves; v2 pages load only Zaraz. Each page comes
+   from one of the two, so a view is counted once, as long as:
+   - a v2 production page loads `/cdn-cgi/zaraz/i.js` and no
+     `googletagmanager.com/gtag/js`, and the browser makes no request to
+     `google-analytics.com/g/collect` (DevTools, Network);
+   - v1 HTML, still in browsers' or Cloudflare's caches during the switch,
+     has no `/cdn-cgi/zaraz` (`curl -s https://madgrades.com/ | grep -c
+     zaraz` is 0 while v1 serves);
+   - GA4 DebugView or Realtime shows one `page_view` per page load of a v2
+     page, including one pressed (prerendered) and then clicked, and none
+     for a page pressed but not clicked.
+   Expect fewer GA4 views per day than v1 had: v1 counts each landing page
+   view twice, v2 once. Note the cut-over date in GA4 as an annotation so
+   the step is not read as lost traffic.
+5. **Budget.** In the first week, read Zaraz's monthly usage (zone,
+   Zaraz, Monitoring) and project the month. Over 1,000,000 projected:
+   lower `WEB_VITALS_SAMPLE` in the compose file (docs/DECISIONS.md, "Web
+   vitals sampled at 20%"). Paid usage stays off unless the owner turns it
+   on.
+
+Rolling back: set `ANALYTICS: gtag` and `GA4_ID: G-B98Z7LLBL2` on the
+site service again; the Zaraz tool can stay, since no page loads Zaraz
+then.
+
 ## Crawlers
 
 Checked 2026-12-08 (#249). What crawlers and AI assistants get, and the
@@ -155,6 +205,9 @@ them is the owner's call.
   second, answered with 429 and `Retry-After`. robots.txt asks for
   `Crawl-delay: 1`, so a crawler that honors it is never refused; pages
   served from the edge cost no API calls at all.
+- robots.txt disallows AI training crawlers (GPTBot, ClaudeBot, CCBot and
+  others, docs/DECISIONS.md "No AI training") and says `ai-train=no`;
+  search and answer crawlers stay allowed.
 - Zone madgrades.com, Free plan, as found:
   - AI Crawl Control: Search, Training and Agents policies all "Allow (do
     not block)", every personal agent allowed, no crawler blocked. Bot

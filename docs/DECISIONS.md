@@ -263,8 +263,8 @@ a new entry, not an edit.
     unofficial, so nothing reads as an affiliation.
   - robots.txt allows everything but `/lang` and `/suggest/` (not pages),
     with `Crawl-delay: 1` to match the per-visitor page rate, and
-    `Content-Signal: search=yes, ai-input=yes`; `ai-train` is left unset
-    for the owner to decide. Sources: RFC 9309, llmstxt.org,
+    `Content-Signal: search=yes, ai-input=yes`; `ai-train` was left unset
+    for the owner to decide (now `no`, see "No AI training" below). Sources: RFC 9309, llmstxt.org,
     schema.org Course, Person and Dataset, Google's Course structured data
     docs, Cloudflare's Content Signals Policy.
 
@@ -412,3 +412,70 @@ a new entry, not an edit.
   zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
   zaraz/reference/settings, and the GA4 managed component
   (github.com/managed-components/google-analytics-4).
+- **Web vitals sampled at 20% with Zaraz; production v2 to use Zaraz**
+  (2026-12-08, owner approved Zaraz for production when v2 launches, with
+  vitals sampled at about 20% so usage stays inside Zaraz's free 1,000,000
+  events a month, #264). `WEB_VITALS_SAMPLE` (0 to 1) is the share of page
+  views that report web vitals; unset it is 0.2 with `ANALYTICS=zaraz` and
+  1 with gtag, where events cost nothing. `src/site/web-vitals.ts` draws
+  `Math.random()` once per page view and sends all of that page's vitals or
+  none, so a sampled page's FCP, LCP and TTFB stay together; the web-vitals
+  library is not even downloaded for a page sampled out. Page views are
+  never sampled: Zaraz or gtag.js sends them itself. Every vitals event carries
+  `sample_rate`, so a report can divide event counts by it (medians and
+  percentiles need no scaling). Per page view only, not per visitor: a
+  visitor's later pages are drawn again, which keeps the sample spread
+  over all kinds of pages. Alternatives: sampling per metric (a page could
+  report LCP without its TTFB), per visitor in storage (more code, and a
+  visitor's own vitals would all be in or all out), GA4's
+  own sampling (Zaraz counts the event before GA4 sees it).
+  - **Budget.** Zaraz events = page views + 0.2 x about 3 vitals events
+    per page view = 1.6 x page views. The peak month so far is November
+    2026, about 1,050,000 GA4 page views on v1. Taken at face value that
+    is 1,680,000 events, over the allowance, and page views alone would
+    use all of it. But v1 counts each landing page view twice, so v2's
+    count of the same traffic is lower. With vitals at 20% the allowance
+    holds up to 625,000 v2 page views a month, so it fits if at least 40%
+    of v1's November views were those double counts (a two-page visit is
+    three v1 views, one of them doubled). If v2's first weeks project past
+    1,000,000 events, lower `WEB_VITALS_SAMPLE` (0.1 holds 770,000 page
+    views, 0 holds 1,000,000) before turning on paid usage ($5 per extra
+    million). Over the allowance Zaraz stops for the rest of the month and
+    page views stop being counted. docs/DEPLOYMENT.md, "Zaraz in
+    production", has the switch-over steps.
+- **No AI training; search and AI answers stay allowed** (2026-12-08,
+  owner). robots.txt says `Content-Signal: search=yes, ai-input=yes,
+  ai-train=no` and gives the crawlers and tokens whose job is training data
+  their own `Disallow: /` group: GPTBot, ClaudeBot, anthropic-ai,
+  Google-Extended, Applebot-Extended, CCBot, Bytespider and
+  meta-externalagent (`trainingCrawlers` in
+  `v2/src/site/machine-readable/robots-txt.ts`). Search and answer agents
+  stay in the open group: Googlebot, Bingbot, Applebot, DuckDuckBot,
+  OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User,
+  PerplexityBot and Perplexity-User.
+  - ClaudeBot is Anthropic's training crawler; Claude-SearchBot (search)
+    and Claude-User (fetches for a user's question) are separate, so
+    blocking ClaudeBot keeps Claude's answers. anthropic-ai is Anthropic's
+    older token, no longer in its docs, kept as harmless.
+  - GPTBot is OpenAI's training crawler, independent of OAI-SearchBot and
+    ChatGPT-User. Applebot-Extended doesn't crawl; it only stops Applebot's
+    pages being used to train Apple's models, and Apple search ignores it.
+  - Google-Extended also covers grounding in Google's generative AI
+    products outside Search (Gemini answering from the page at prompt
+    time), so it blocks a little more than training. It does not affect
+    Google Search, ranking, AI Overviews or AI Mode.
+  - meta-externalagent is Meta's bulk crawler for training "or improving
+    products by indexing content directly"; Meta's AI search crawler is
+    Meta-WebIndexer and user fetches are Meta-ExternalFetcher, both left
+    open. CCBot builds Common Crawl's public archive, the most common
+    training corpus, and powers no search. ByteDance publishes no clear
+    docs for Bytespider; it is widely reported as its training crawler.
+  - Cloudflare's AI Crawl Control "Training" policy is still "Allow"
+    (docs/DEPLOYMENT.md "Crawlers"); blocking there is a separate owner
+    call because it also applies to production v1.
+  Sources: developers.openai.com/api/docs/bots, Anthropic's "Does
+  Anthropic crawl data from the web" help article,
+  developers.google.com/crawling/docs/google-extended,
+  support.apple.com/en-us/119829, developers.facebook.com
+  docs/sharing/webmasters/web-crawlers, commoncrawl.org/ccbot,
+  Cloudflare's Content Signals Policy.

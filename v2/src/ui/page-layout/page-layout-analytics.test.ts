@@ -6,9 +6,14 @@ import { termName } from "../../i18n/term-name.ts";
 import PageLayout from "./page-layout.astro";
 
 const env = vi.hoisted(
-  (): { analytics: AnalyticsKind; ga4Id: string | undefined } => ({
+  (): {
+    analytics: AnalyticsKind;
+    ga4Id: string | undefined;
+    vitalsSample: number | undefined;
+  } => ({
     analytics: "gtag",
     ga4Id: undefined,
+    vitalsSample: undefined,
   }),
 );
 
@@ -20,14 +25,19 @@ vi.mock("astro:env/server", async (original) => ({
   get GA4_ID() {
     return env.ga4Id;
   },
+  get WEB_VITALS_SAMPLE() {
+    return env.vitalsSample;
+  },
 }));
 
 async function render(
   analytics: AnalyticsKind,
   ga4Id: string | undefined,
+  vitalsSample?: number,
 ): Promise<string> {
   env.analytics = analytics;
   env.ga4Id = ga4Id;
+  env.vitalsSample = vitalsSample;
   const container = await AstroContainer.create();
   return container.renderToString(PageLayout, {
     partial: false,
@@ -54,6 +64,7 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain('data-ga="G-TEST"');
     expect(html).toContain("googletagmanager.com/gtag/js");
     expect(html).not.toContain("/cdn-cgi/zaraz");
+    expect(html).toContain('data-vitals-sample="1"');
   });
 
   it("loads Zaraz and no gtag.js with ANALYTICS=zaraz", async () => {
@@ -62,6 +73,12 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain("prerenderingchange");
     expect(html).not.toContain("googletagmanager");
     expect(html).not.toContain("G-TEST");
+    expect(html).toContain('data-vitals-sample="0.2"');
+  });
+
+  it("passes WEB_VITALS_SAMPLE to the page", async () => {
+    const html = await render("zaraz", undefined, 0.5);
+    expect(html).toContain('data-vitals-sample="0.5"');
   });
 
   it("loads nothing when off or without a GA4 property for gtag", async () => {
@@ -72,6 +89,7 @@ describe("PageLayout's analytics", () => {
       expect(html).not.toContain("analyticsScript");
       expect(html).not.toContain("googletagmanager");
       expect(html).not.toContain("/cdn-cgi/zaraz");
+      expect(html).not.toContain("data-vitals-sample");
     }
   });
 });

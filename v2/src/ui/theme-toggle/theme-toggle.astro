@@ -53,12 +53,13 @@ import { themeToggleMessages as m } from "./theme-toggle.messages.ts";
 </script>
 
 <style>
+  /* One header control: the bar's control height, icon centred by flex. */
   .theme-toggle {
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: 3rem;
-    padding: 12px 16px;
+    height: var(--header-control-height);
+    padding: 0 16px;
     color: var(--color-header-text-muted);
     background: none;
     border: 0;
@@ -69,12 +70,22 @@ import { themeToggleMessages as m } from "./theme-toggle.messages.ts";
     color: var(--color-header-text);
   }
 
+  .moon,
+  .sun {
+    display: flex;
+  }
+
+  .moon :global(svg),
+  .sun :global(svg) {
+    display: block;
+  }
+
   .sun,
   :global([data-theme="dark"]) .moon {
     display: none;
   }
 
   :global([data-theme="dark"]) .sun {
-    display: inline;
+    display: flex;
   }
 </style>

@@ -99,13 +99,13 @@ const gpaSeries: GpaSeries[] = [
             </div>
           </CourseFilters>
         </div>
-        <div class="chart">
+        <div class="chart" data-filter-results>
           <GradeChart id="grade-chart" title={chartTitle} series={series} />
           {range !== undefined && <p class="range">{range}</p>}
         </div>
       </section>
       {gpa.terms.length > 0 && (
-        <section class="gpa">
+        <section class="gpa" data-filter-results>
           {instructorName !== undefined && (
             <h2 class="gpa-title">
               {t(m.gpaTitle, { instructor: instructorName })}

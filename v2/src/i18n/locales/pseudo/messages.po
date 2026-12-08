@@ -1076,6 +1076,11 @@ msgid "rateLimited.text"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.offline"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title3.prefix"
 msgstr ""

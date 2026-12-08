@@ -1,53 +1,87 @@
 /**
- * Number formatting for every page, through Intl so a locale change follows.
- * Never format numbers by hand elsewhere.
+ * Number formatting for every page, through Intl in the request's locale.
+ * Never format numbers by hand elsewhere. Islands run in the browser with
+ * no request, so there it stays English, which writes numbers the same way.
  */
-const locale = "en-US";
+type FormatLocale = "en" | "zh-CN";
 
-const integer = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-const oneDecimal = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
-const gpa = new Intl.NumberFormat(locale, {
-  minimumFractionDigits: 3,
-  maximumFractionDigits: 3,
-});
-const shortGpa = new Intl.NumberFormat(locale, {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const percent = new Intl.NumberFormat(locale, {
-  style: "percent",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-});
+let localeSource: () => FormatLocale = () => "en";
+
+/** Lets the server's i18n module say which locale a request renders in. */
+export function setLocaleSource(source: () => FormatLocale): void {
+  localeSource = source;
+}
+
+interface Formats {
+  integer: Intl.NumberFormat;
+  oneDecimal: Intl.NumberFormat;
+  gpa: Intl.NumberFormat;
+  shortGpa: Intl.NumberFormat;
+  percent: Intl.NumberFormat;
+  uptime: Intl.NumberFormat;
+}
+
+function formatsFor(locale: FormatLocale): Formats {
+  return {
+    integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
+    oneDecimal: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    gpa: new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 3,
+      maximumFractionDigits: 3,
+    }),
+    shortGpa: new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    percent: new Intl.NumberFormat(locale, {
+      style: "percent",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+    uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+  };
+}
+
+// Built on first use per locale and kept, since Intl formatters are slow to
+// make and cheap to reuse.
+const cache = new Map<FormatLocale, Formats>();
+
+function formats(): Formats {
+  const locale = localeSource();
+  let found = cache.get(locale);
+  if (found === undefined) {
+    found = formatsFor(locale);
+    cache.set(locale, found);
+  }
+  return found;
+}
 
 /** A count, such as `52,865`. */
 export function formatCount(value: number): string {
-  return integer.format(value);
+  return formats().integer.format(value);
 }
 
 /** An average count, such as `316.6`. */
 export function formatAverage(value: number): string {
-  return oneDecimal.format(value);
+  return formats().oneDecimal.format(value);
 }
 
 /** A GPA in tables, such as `2.978`. */
 export function formatGpa(value: number): string {
-  return gpa.format(value);
+  return formats().gpa.format(value);
 }
 
 /** A GPA in chart labels, such as `3.04`. */
 export function formatShortGpa(value: number): string {
-  return shortGpa.format(value);
+  return formats().shortGpa.format(value);
 }
 
 /** A share of students, such as `27.4%`, from a fraction. */
 export function formatPercent(fraction: number): string {
-  return percent.format(fraction);
+  return formats().percent.format(fraction);
 }
-
-const uptime = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
 /** An uptime percentage as v1 showed it: `100` or `99.98`. */
 export function formatUptime(percent: number): string {
-  return uptime.format(Math.min(100, percent));
+  return formats().uptime.format(Math.min(100, percent));
 }

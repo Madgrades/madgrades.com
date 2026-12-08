@@ -1,6 +1,7 @@
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
 /** The course's codes, such as ["COMP SCI 577"], one per subject. */
@@ -22,8 +23,12 @@ export function selectionLabel(view: CourseView): string {
   if (instructor !== undefined && term !== undefined) {
     return t(m.instructorAndTerm, {
       instructor: instructor.name,
-      term: term.label,
+      term: termName(term),
     });
   }
-  return instructor?.name ?? term?.label ?? t(m.cumulative);
+  return (
+    instructor?.name ??
+    (term === undefined ? undefined : termName(term)) ??
+    t(m.cumulative)
+  );
 }

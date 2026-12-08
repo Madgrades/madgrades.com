@@ -6,7 +6,7 @@ import { formatter } from "@lingui/format-po";
 // files and React islands share them without a compile-time macro.
 export default defineConfig({
   sourceLocale: "en",
-  locales: ["en", "pseudo"],
+  locales: ["en", "zh-CN", "pseudo"],
   pseudoLocale: "pseudo",
   fallbackLocales: { default: "en" },
   catalogs: [

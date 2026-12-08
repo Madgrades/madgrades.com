@@ -52,7 +52,11 @@
   --color-info-text: #276f86;
   --color-focus: #85b7d9;
 
-  --font-sans: "Lato", "Lato Fallback", "Helvetica Neue", Arial, sans-serif;
+  /* Lato has no Chinese glyphs; those fall through to the CJK system fonts
+     (macOS, Windows, Linux), so no Chinese web font is downloaded. */
+  --font-sans:
+    "Lato", "Lato Fallback", "Helvetica Neue", Arial, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;

@@ -4,6 +4,7 @@ import {
   SITE_ORIGIN,
   TRUSTED_PROXY,
 } from "astro:env/server";
+import type { ApiTiming } from "./api-timing.ts";
 import { MadgradesApi, type VisitorApi } from "./madgrades-api.ts";
 import { createServerTransport } from "./transport.ts";
 import { visitorAddress } from "./visitor-address.ts";
@@ -19,10 +20,14 @@ const api = new MadgradesApi(
 // to api-v2 open and the data version known.
 api.dataVersion({});
 
-/** The API for a page request, limited per visitor by the API. */
+/**
+ * The API for a page request, limited per visitor by the API. Its calls go
+ * in `timing`, the request's `Server-Timing` (src/middleware.ts).
+ */
 export function apiForRequest(
   request: Request,
   clientAddress: string | undefined,
+  timing: ApiTiming,
 ): VisitorApi {
   return api.forVisitor(
     visitorAddress({
@@ -30,6 +35,7 @@ export function apiForRequest(
       connectionAddress: clientAddress,
       trustedProxy: TRUSTED_PROXY,
     }),
+    timing,
   );
 }
 

@@ -15,7 +15,11 @@ import { loadChrome } from "../../site/load-chrome.ts";
 
 const segment = Astro.params.id ?? "";
 const id = courseIdFromSegment(segment);
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
 const params = Astro.url.searchParams;
 const compareWith = params.get("compareWith") ?? "";
 // One call loads the course and the one it's compared with; a compared

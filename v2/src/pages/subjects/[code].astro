@@ -11,7 +11,11 @@ import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
 const code = Astro.params.code ?? "";
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
 const query = subjectQueryFromUrl(Astro.url.searchParams);
 // One call loads the page; the subjects (for course codes) are cached.
 const [chrome, view, subjects] = await Promise.all([

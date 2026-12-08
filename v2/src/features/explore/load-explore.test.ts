@@ -151,4 +151,19 @@ describe("loadExplore's instructors", () => {
       "0000000002",
     ]);
   });
+
+  it("links each instructor to their page", async () => {
+    const data = await loadExplore(
+      fakeApi([], []),
+      exploreQueryFromUrl(
+        "instructor",
+        new URLSearchParams("subjects=320"),
+        new Map(),
+      ),
+    );
+    expect(data.rows.map((r) => r.href)).toEqual([
+      "/instructors/b",
+      "/instructors/c",
+    ]);
+  });
 });

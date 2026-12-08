@@ -14,6 +14,7 @@ import type {
   InstructorGrades as WireInstructorGrades,
 } from "../../gen/madgrades/v2/grades_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
+import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
 import {
   Term_Season,
@@ -27,6 +28,7 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
+import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import {
   gradesFromCounts,
   noGrades,
@@ -241,5 +243,36 @@ export function coursePageCourseFromWire(
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
     },
+  };
+}
+
+/** The instructor page, as the API's page method shaped it. */
+export function instructorPageFromWire(
+  page: ShowInstructorPageResponse,
+): InstructorView | undefined {
+  if (page.instructor === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    instructor: instructorFromWire(page.instructor),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: page.courses.flatMap((c) =>
+      c.course === undefined
+        ? []
+        : [
+            {
+              course: courseFromWire(c.course),
+              grades: gpaGradesFromWire(c.grades),
+              years: { first: c.firstYear, last: c.lastYear },
+            },
+          ],
+    ),
   };
 }

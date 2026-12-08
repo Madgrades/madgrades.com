@@ -9,6 +9,7 @@ import {
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
+import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
@@ -22,12 +23,14 @@ import type {
   CourseSelection,
   CourseView,
 } from "../../domain/course/course-view.ts";
+import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import {
   courseFromWire,
   courseGradesFromWire,
   coursePageCourseFromWire,
   instructorFromWire,
+  instructorPageFromWire,
   subjectFromWire,
   taughtCoursesFromWire,
   termFromWire,
@@ -81,6 +84,7 @@ export class MadgradesApi {
   readonly #courses;
   readonly #coursePages;
   readonly #instructors;
+  readonly #instructorPages;
   readonly #subjects;
   readonly #terms;
   readonly #version;
@@ -96,6 +100,7 @@ export class MadgradesApi {
     this.#courses = createClient(CourseService, transport);
     this.#coursePages = createClient(CoursePageService, transport);
     this.#instructors = createClient(InstructorService, transport);
+    this.#instructorPages = createClient(InstructorPageService, transport);
     this.#subjects = createClient(SubjectService, transport);
     this.#terms = createClient(TermService, transport);
     this.#version = createClient(VersionService, transport);
@@ -151,6 +156,7 @@ export class MadgradesApi {
       courses: this.#courses,
       coursePages: this.#coursePages,
       instructors: this.#instructors,
+      instructorPages: this.#instructorPages,
       subjects: this.#subjects,
       terms: this.#terms,
     };
@@ -269,6 +275,20 @@ export class VisitorApi {
                   : coursePageCourseFromWire(r.compared),
             };
           }),
+      ),
+    );
+  }
+
+  /**
+   * Everything the instructor page shows, in one call. Undefined when the
+   * instructor doesn't exist.
+   */
+  instructorPage(id: string): Promise<InstructorView | undefined> {
+    return this.#cached(`instructor-page:${id}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.instructorPages
+          .showInstructorPage({ name: `instructors/${id}` }, o)
+          .then(instructorPageFromWire),
       ),
     );
   }

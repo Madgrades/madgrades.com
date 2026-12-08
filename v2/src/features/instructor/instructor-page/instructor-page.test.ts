@@ -1,0 +1,111 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import type { Subject } from "../../../domain/course/course.ts";
+import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
+import InstructorPage from "./instructor-page.astro";
+
+const counts = { A: 3, AB: 0, B: 1, BC: 0, C: 0, D: 0, F: 0 };
+const fall = {
+  code: 1252,
+  season: "fall",
+  year: 2024,
+  label: "Fall 2024",
+} as const;
+const spring = {
+  code: 1254,
+  season: "spring",
+  year: 2025,
+  label: "Spring 2025",
+} as const;
+const subjects = new Map<string, Subject>([
+  [
+    "266",
+    {
+      code: "266",
+      name: "Computer Sciences",
+      abbreviation: "COMP SCI",
+      graded: 0,
+      averageGraded: 0,
+      gpa: undefined,
+    },
+  ],
+]);
+const course = {
+  number: "577",
+  subjectCodes: ["266"],
+  title: "Introduction to Algorithms",
+  graded: 4,
+  averageGraded: 4,
+  gpa: 3.75,
+};
+const view: InstructorView = {
+  instructor: {
+    id: "7",
+    name: "MARC RENAULT",
+    graded: 4,
+    averageGraded: 4,
+    gpa: 3.75,
+  },
+  grades: { kind: "graded", counts },
+  range: { first: fall, last: spring },
+  gpaSeries: [
+    { kind: "graded", term: fall, counts },
+    { kind: "graded", term: spring, counts },
+  ],
+  courses: [
+    {
+      course: { ...course, id: "c1" },
+      grades: { kind: "graded", counts },
+      years: { first: 2024, last: 2025 },
+    },
+    {
+      course: { ...course, id: "c2", number: "699", title: "Directed Study" },
+      grades: { kind: "none" },
+      years: { first: 2025, last: 2025 },
+    },
+  ],
+};
+
+async function render(props: { view: InstructorView }) {
+  const container = await AstroContainer.create();
+  return container.renderToString(InstructorPage, {
+    props: { ...props, subjects },
+  });
+}
+
+describe("InstructorPage", () => {
+  it("shows the instructor's terms, charts and courses", async () => {
+    const html = await render({ view });
+    expect(html).toContain("<h1");
+    expect(html).toContain("MARC RENAULT");
+    expect(html).toContain("Fall 2024 to Spring 2025");
+    expect(html).toContain("MARC RENAULT: Cumulative");
+    expect(html).toContain("Average GPA over time");
+    // Each course links to its page narrowed to the instructor.
+    expect(html).toContain('href="/courses/c1?instructorId=7"');
+    expect(html).toContain("COMP SCI 577");
+    expect(html).toContain("GPA 3.750, 2024 to 2025");
+    expect(html).toContain("No A to F grades, 2025");
+  });
+
+  it("says when there are no grades, and still lists courses", async () => {
+    const html = await render({
+      view: {
+        ...view,
+        grades: { kind: "none" },
+        range: undefined,
+        gpaSeries: [],
+        courses: view.courses.slice(1),
+      },
+    });
+    expect(html).toContain("No grades have been reported for this instructor.");
+    expect(html).not.toContain("Average GPA over time");
+    expect(html).toContain("Directed Study");
+  });
+
+  it("names an instructor without a name", async () => {
+    const html = await render({
+      view: { ...view, instructor: { ...view.instructor, name: "" } },
+    });
+    expect(html).toContain("(Unknown name)");
+  });
+});

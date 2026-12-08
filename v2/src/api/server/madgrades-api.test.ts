@@ -1,4 +1,4 @@
-import { createRouterTransport } from "@connectrpc/connect";
+import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
@@ -236,5 +236,19 @@ describe("MadgradesApi data version", () => {
     await api.course("c2");
 
     expect(fake.counts.getVersion).toBe(2);
+  });
+});
+
+describe("MadgradesApi health", () => {
+  it("answers when GetVersion does", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(true);
+  });
+
+  it("does not answer when GetVersion fails", async () => {
+    const fake = fakeApi(() =>
+      Promise.reject(new ConnectError("no data yet", Code.Unavailable)),
+    );
+    expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(false);
   });
 });

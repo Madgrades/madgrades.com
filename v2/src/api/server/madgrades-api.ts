@@ -132,6 +132,17 @@ export class MadgradesApi {
     return known?.value;
   }
 
+  /**
+   * Whether api-v2 answers GetVersion within `timeoutMs`, for the health
+   * check. It fails while api-v2 is down or has no course data yet.
+   */
+  answers(timeoutMs: number): Promise<boolean> {
+    return this.#version.getVersion({ name: "version" }, { timeoutMs }).then(
+      () => true,
+      () => false,
+    );
+  }
+
   /** @internal */
   cached<T>(
     version: string | undefined,

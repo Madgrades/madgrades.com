@@ -141,8 +141,11 @@ export function OptionSelect(props: OptionSelectProps) {
       {chosen !== "" && (
         <input type="hidden" name={props.name} value={chosen} />
       )}
-      <div className="entity-select-box">
+      {/* A label, so a press on the arrow (drawn on the box, outside the
+          field) opens the list, as in the entity select. */}
+      <label htmlFor={`${id}-input`} className="entity-select-box">
         <input
+          id={`${id}-input`}
           className="entity-select-input option-select-input"
           aria-label={props.label}
           role="combobox"
@@ -174,7 +177,7 @@ export function OptionSelect(props: OptionSelectProps) {
             setText("");
           }}
         />
-      </div>
+      </label>
       <ul
         className="entity-select-list"
         id={`${id}-list`}

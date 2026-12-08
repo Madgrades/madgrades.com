@@ -24,4 +24,4 @@ COPY --from=build --chown=nonroot:nonroot /app/package.json ./
 ENV HOST=0.0.0.0 PORT=8080 NODE_ENV=production
 EXPOSE 8080
 USER nonroot
-CMD ["dist/server/entry.mjs"]
+CMD ["dist/server/start.mjs"]

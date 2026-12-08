@@ -15,6 +15,9 @@ const api = new MadgradesApi(
     siteOrigin: SITE_ORIGIN,
   }),
 );
+// Started as the server loads, so the first visitor finds the connection
+// to api-v2 open and the data version known.
+api.dataVersion({});
 
 /** The API for a page request, limited per visitor by the API. */
 export function apiForRequest(

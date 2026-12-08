@@ -1,6 +1,7 @@
 import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
+import { preloadPages } from "./integrations/preload-pages.ts";
 
 // Server-rendered pages on Node, with Preact only for the islands that are
 // dynamic in the browser (docs/DECISIONS.md).
@@ -9,6 +10,7 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   integrations: [
     preact({ include: ["**/islands/**/*.tsx"] }),
+    preloadPages(),
   ],
   // Read at run time (secret access), so one image runs anywhere.
   env: {

@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from "@testing-library/preact";
+import { matches, OptionSelect } from "./option-select.tsx";
+
+// jsdom doesn't lay out, so it has no scrollIntoView.
+Element.prototype.scrollIntoView = () => undefined;
+
+const ann = { value: "1", label: "ANN SMITH", note: "3.50" };
+
+const props = {
+  name: "instructorId",
+  label: "Instructors",
+  all: { value: "", label: "All instructors" },
+  options: [ann, { value: "2", label: "ZED JONES", note: "2.98" }],
+  noResults: "No results found.",
+};
+
+function renderInForm(selected: string) {
+  const submitted: string[] = [];
+  const result = render(
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        submitted.push(
+          new URLSearchParams(
+            new FormData(event.currentTarget) as unknown as Record<
+              string,
+              string
+            >,
+          ).toString(),
+        );
+      }}
+    >
+      <OptionSelect {...props} selected={selected} />
+    </form>,
+  );
+  return { ...result, submitted };
+}
+
+describe("matches", () => {
+  it("matches every typed word, in any order, ignoring case", () => {
+    expect(matches(ann, "smith ann")).toBe(true);
+    expect(matches(ann, "jones")).toBe(false);
+  });
+});
+
+describe("OptionSelect", () => {
+  it("filters as you type and submits the choice", async () => {
+    const { submitted } = renderInForm("");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    fireEvent.focus(box);
+    fireEvent.input(box, { target: { value: "zed" } });
+    expect(screen.queryByRole("option", { name: /ANN SMITH/ })).toBeNull();
+    fireEvent.mouseDown(screen.getByRole("option", { name: /ZED JONES/ }));
+    await vi.waitFor(() => {
+      expect(submitted).toEqual(["instructorId=2"]);
+    });
+  });
+
+  it("picks with the keyboard and leaves All out of the URL", async () => {
+    const { submitted } = renderInForm("1");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    expect(box).toHaveValue("ANN SMITH");
+    fireEvent.focus(box);
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    await vi.waitFor(() => {
+      expect(submitted).toEqual([""]);
+    });
+  });
+
+  it("says when nothing matches", async () => {
+    renderInForm("");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    fireEvent.focus(box);
+    fireEvent.input(box, { target: { value: "nobody" } });
+    expect(screen.getByText("No results found.")).toBeInTheDocument();
+  });
+});

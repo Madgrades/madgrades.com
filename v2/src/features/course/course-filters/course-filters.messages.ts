@@ -7,7 +7,15 @@ export const courseFiltersMessages = {
     id: "courseFilters.allInstructors",
     message: "All instructors",
   },
+  allInstructorsIn: /*i18n*/ {
+    id: "courseFilters.allInstructorsIn",
+    message: "All instructors ({term})",
+  },
   semesters: /*i18n*/ { id: "courseFilters.semesters", message: "Semesters" },
+  allSemestersFor: /*i18n*/ {
+    id: "courseFilters.allSemestersFor",
+    message: "All semesters ({name})",
+  },
   allSemesters: /*i18n*/ {
     id: "courseFilters.allSemesters",
     message: "All semesters",

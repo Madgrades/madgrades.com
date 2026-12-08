@@ -159,7 +159,17 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructorsIn"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemestersFor"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -283,13 +293,13 @@ msgid "project.madspace"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.courses"
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.courses"
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -413,13 +423,13 @@ msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.instructors"
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.instructors"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.instructors"
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.instructors"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -748,13 +758,13 @@ msgid "explore.entity.subject"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.subjects"
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.subjects"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.subjects"
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.subjects"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -2,14 +2,22 @@
 // The instructor and semester pickers, as a GET form so the choice lives in
 // the URL (`instructorId`, `termCode`) and works without JavaScript. A tiny
 // inline script submits on change; without it, the Show button does.
-import type { InstructorOption } from "../../../domain/course/course-view.ts";
-import type { Term } from "../../../domain/terms/term.ts";
+import type {
+  InstructorOption,
+  TermOption,
+} from "../../../domain/course/course-view.ts";
+import { formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { entitySelectMessages } from "../../../islands/entity-select/entity-select.messages.ts";
+import {
+  OptionSelect,
+  type SelectOption,
+} from "../../../islands/option-select/option-select.tsx";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
   instructors: readonly InstructorOption[];
-  terms: readonly Term[];
+  terms: readonly TermOption[];
   instructorId: string | undefined;
   termCode: number | undefined;
   /** Kept when picking inside a comparison. */
@@ -29,38 +37,60 @@ const name = (field: string) =>
   prefix === ""
     ? field
     : `${prefix}${field[0]?.toUpperCase()}${field.slice(1)}`;
+const note = (gpa: number | undefined) =>
+  gpa === undefined ? undefined : formatShortGpa(gpa);
+const instructorOptions: SelectOption[] = instructors.map((i) => ({
+  value: i.id,
+  label: i.name,
+  note: note(i.gpa),
+}));
+const termOptions: SelectOption[] = terms.map((term) => ({
+  value: String(term.code),
+  label: term.label,
+  note: note(term.gpa),
+}));
+// As v1 did, each "All" choice names what the other picker narrows it to.
+const chosenTerm = terms.find((term) => term.code === termCode);
+const chosenInstructor = instructors.find((i) => i.id === instructorId);
+const allInstructors =
+  chosenTerm === undefined
+    ? t(m.allInstructors)
+    : t(m.allInstructorsIn, { term: chosenTerm.label });
+const allSemesters =
+  chosenInstructor === undefined
+    ? t(m.allSemesters)
+    : t(m.allSemestersFor, { name: chosenInstructor.name });
+const noResults = t(entitySelectMessages.noResults);
 ---
 
 <form class="course-filters" method="get" data-auto-submit>
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
-  <label class="field">
+  <div class="field">
     <span class="field-label">{t(m.instructors)}</span>
-    <select class="field-input" name={name("instructorId")}>
-      <option value="" selected={instructorId === undefined}>
-        {t(m.allInstructors)}
-      </option>
-      {instructors.map((i) => (
-        <option value={i.id} selected={i.id === instructorId}>
-          {i.name}
-        </option>
-      ))}
-    </select>
-  </label>
-  <label class="field">
+    <OptionSelect
+      client:idle
+      name={name("instructorId")}
+      label={t(m.instructors)}
+      all={{ value: "", label: allInstructors }}
+      options={instructorOptions}
+      selected={instructorId ?? ""}
+      noResults={noResults}
+    />
+  </div>
+  <div class="field">
     <span class="field-label">{t(m.semesters)}</span>
-    <select class="field-input" name={name("termCode")}>
-      <option value="" selected={termCode === undefined}>
-        {t(m.allSemesters)}
-      </option>
-      {terms.map((term) => (
-        <option value={term.code} selected={term.code === termCode}>
-          {term.label}
-        </option>
-      ))}
-    </select>
-  </label>
+    <OptionSelect
+      client:idle
+      name={name("termCode")}
+      label={t(m.semesters)}
+      all={{ value: "", label: allSemesters }}
+      options={termOptions}
+      selected={termCode === undefined ? "" : String(termCode)}
+      noResults={noResults}
+    />
+  </div>
   <noscript>
     <button class="button" type="submit">
       {t(m.show)}

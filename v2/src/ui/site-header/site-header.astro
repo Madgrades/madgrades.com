@@ -7,6 +7,7 @@ import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
 import Logo from "../logo/logo.astro";
 import Icon from "../icon/icon.astro";
+import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
 import type { NavItem } from "./nav-item.ts";
 import { siteHeaderMessages as m } from "./site-header.messages.ts";
@@ -53,6 +54,9 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
         ))}
         <ThemeToggle />
       </nav>
+      <div class="menu-languages">
+        <LanguageSwitcher place="menu" />
+      </div>
     </div>
   </div>
 </header>
@@ -94,6 +98,11 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 
   .search {
     width: 250px;
+  }
+
+  /* Desktop has the footer's switcher; the phone menu gets its own. */
+  .menu-languages {
+    display: none;
   }
 
   .links {
@@ -185,6 +194,11 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     .link {
       min-height: 3rem;
       border-bottom: 0;
+    }
+
+    .menu-languages {
+      display: block;
+      border-top: 1px solid var(--color-header-outline);
     }
   }
 </style>

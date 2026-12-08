@@ -102,11 +102,18 @@ a:hover {
   padding-inline: var(--space-4);
 }
 
+/* Read by screen readers, never drawn or scrolled to. A table ignores a
+   1px width, so wrap tables in a div with this class rather than putting it
+   on the table. */
 .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
+  clip: rect(0 0 0 0);
   clip-path: inset(50%);
   white-space: nowrap;
 }

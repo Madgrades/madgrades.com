@@ -1,10 +1,10 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import * as lang from "./lang.ts";
+import * as endpoint from "./language-switch-endpoint.ts";
 
 async function switchTo(query: string): Promise<Response> {
   const container = await AstroContainer.create();
-  return container.renderToResponse(lang as never, {
+  return container.renderToResponse(endpoint as never, {
     routeType: "endpoint",
     request: new Request(`http://localhost:4321/lang?${query}`),
   });

@@ -74,8 +74,8 @@ jobs:
     name: Docker image
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Main publishes the image the Compose stack pins by digest; pull
-    # requests build it without pushing, so a Dockerfile break shows there.
+    # Main publishes the image the Compose stack pins by digest, only after
+    # it boots; pull requests build and boot it without pushing.
     permissions:
       contents: read
       packages: write
@@ -91,12 +91,35 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build image, and push it from main
+      - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: v2
-          push: ${{ github.event_name == 'push' }}
+          load: true
           build-args: PUBLIC_GIT_REV=${{ github.sha }}
           tags: |
             ghcr.io/madgrades/site-v2:latest
             ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
+      # The server loads every route before it listens, so a missing
+      # production dependency crashes it at startup (#209). Boot the exact
+      # image with dummy settings and check it answers /lang, which needs
+      # no API, before anything is pushed.
+      - name: Boot the image and check it serves a page
+        run: |
+          docker run -d --name site-smoke -p 8080:8080 \
+            -e API_URL=http://127.0.0.1:1 -e SITE_KEY=smoke \
+            -e SITE_ORIGIN=http://localhost:8080 \
+            ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
+          status=""
+          for _ in $(seq 30); do
+            status=$(curl -s -o /dev/null -w '%{http_code}' \
+              'http://localhost:8080/lang?to=en&back=/') && break
+            sleep 1
+          done
+          docker logs site-smoke
+          test "$status" = 303
+      - name: Push the checked image from main
+        if: github.event_name == 'push'
+        run: |
+          docker push ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
+          docker push ghcr.io/madgrades/site-v2:latest

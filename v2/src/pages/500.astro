@@ -1,26 +1,41 @@
 ---
 // Shown when the API fails. It renders without the API, so the header has
-// no search suggestions and the footer no term.
+// no search suggestions and the footer no term. For the API's rate limit it
+// says to slow down and sets the API's wait as Retry-After, which the
+// middleware answers as a 429, since Astro fixes this page's status at 500.
+import { rateLimitRetryAfter } from "../api/server/rate-limit.ts";
 import { t } from "../i18n/i18n.ts";
 import { searchBoxLabels } from "../site/load-chrome.ts";
 import { notFoundMessages as m } from "../site/not-found.messages.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
+
+interface Props {
+  readonly error: unknown;
+}
+
+const retryAfter = rateLimitRetryAfter(Astro.props.error);
+if (retryAfter !== undefined) {
+  Astro.response.headers.set("retry-after", String(retryAfter));
+}
+const title = t(retryAfter === undefined ? m.errorTitle : m.rateLimitedTitle);
+const text = t(retryAfter === undefined ? m.errorText : m.rateLimitedText);
 ---
 
 <PageLayout
-  title={t(m.errorTitle)}
-  description={t(m.errorText)}
+  title={title}
+  description={text}
   active={undefined}
   chrome={{
     search: { subjects: {}, labels: searchBoxLabels() },
     updatedTerm: undefined,
     uptime: { kind: "unknown" },
+    now: new Date(),
   }}
   noindex
 >
   <div class="container error">
-    <h1>{t(m.errorTitle)}</h1>
-    <p>{t(m.errorText)}</p>
+    <h1>{title}</h1>
+    <p>{text}</p>
   </div>
 </PageLayout>
 

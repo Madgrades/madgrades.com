@@ -8,10 +8,30 @@ const pagePrefix = "\0virtual:astro:page:src/";
 const middleware = "\0virtual:astro:middleware";
 
 /**
+ * Docker stops the container with SIGTERM, which Node, as PID 1 with no
+ * handler, ignores until Docker kills it mid-request. Instead the server stops
+ * accepting connections, so new ones go to the container replacing it,
+ * finishes the requests in flight, closes keep-alive connections as they go
+ * idle, and exits; at the latest after 25 s, within the 30 s stop grace
+ * period the deploy gives it.
+ */
+const gracefulShutdown = [
+  'process.once("SIGTERM", () => {',
+  "  const http = server.server;",
+  "  http.close();",
+  "  http.closeIdleConnections();",
+  "  setInterval(() => http.closeIdleConnections(), 250).unref();",
+  "  setTimeout(() => process.exit(0), 25_000).unref();",
+  "  void done.then(() => process.exit(0));",
+  "});",
+];
+
+/**
  * Writes `dist/server/start.mjs`, which loads the middleware and every
  * page's code, then starts the server. Astro loads them on a route's first
  * request, which cost the first visitor after a restart about 65 ms
  * (madgrades.com#195); loaded before listening, no visitor waits on it.
+ * It also shuts the server down gracefully on SIGTERM.
  */
 export function preloadPages(): AstroIntegration {
   let serverDir: URL | undefined;
@@ -43,10 +63,12 @@ export function preloadPages(): AstroIntegration {
             "await Promise.all([",
             imports,
             "]);",
-            "startServer().done.catch((error) => {",
+            "const { server, done } = startServer();",
+            "done.catch((error) => {",
             "  console.error(error);",
             "  process.exit(1);",
             "});",
+            ...gracefulShutdown,
             "",
           ].join("\n"),
         );

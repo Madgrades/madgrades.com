@@ -300,3 +300,17 @@ describe("MadgradesApi data version", () => {
     expect(fake.counts.getVersion).toBe(2);
   });
 });
+
+describe("MadgradesApi health", () => {
+  it("answers when GetVersion does", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(true);
+  });
+
+  it("does not answer when GetVersion fails", async () => {
+    const fake = fakeApi(() =>
+      Promise.reject(new ConnectError("no data yet", Code.Unavailable)),
+    );
+    expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(false);
+  });
+});

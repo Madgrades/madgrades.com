@@ -93,12 +93,12 @@ The one module for each concern. Code that needs the concern goes through it.
 | API client (server) | `src/api/server/madgrades-api.ts` via `apiForRequest` in `site-api.ts` |
 | API client (browser) | `src/api/browser/browser-api.ts`; raw `fetch` is banned elsewhere |
 | Response cache | `src/api/server/response-cache.ts`, keyed by the data version |
-| Visitor address for rate limits | `src/api/server/visitor-address.ts` |
+| Visitor address and page for rate limits | `src/api/server/visitor-address.ts`; the page ID is made in `forVisitor` and sent by `siteHeaders` in `src/api/server/transport.ts` |
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
 | Language switcher | `src/ui/language-switcher/`, including the `/lang` endpoint (`language-switch-endpoint.ts`, re-exported by `src/pages/lang.ts`) |
-| Errors shown to users | `src/pages/500.astro` and `404.astro`; loaders return `not-found` instead of throwing |
+| Errors shown to users | `src/pages/500.astro` and `404.astro`, copy in `src/site/not-found.messages.ts`; loaders return `not-found` instead of throwing; the API's rate limit (`src/api/server/rate-limit.ts`) is a 429 with `Retry-After`, set in `src/middleware.ts` |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
@@ -108,7 +108,10 @@ The one module for each concern. Code that needs the concern goes through it.
 No accounts. The site calls api-v2 with its site key
 (`authorization: Bearer`), `Origin` set to the site's origin, and
 `X-Forwarded-For` set to the visitor's address, so the API's per-visitor
-limits apply to people, not to the site. The key never reaches the
+limits apply to people, not to the site, and `madgrades-page` set to one new
+UUID per page render, so the API counts that visitor's pages rather than
+calls. When the API says a visitor is over the limit, the page answers 429
+with the API's wait as `Retry-After` and says to slow down. The key never reaches the
 browser: islands ask this site's `/suggest/*` routes.
 
 ## Constraints to know before changing things

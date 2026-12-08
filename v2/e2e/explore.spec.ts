@@ -10,6 +10,11 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     await expect(
       page.getByText("Some entries are omitted due to small class sizes."),
     ).toBeVisible();
+    await expect(
+      page.getByText(
+        /^Totals count every term since Fall \d{4}, summers included\.$/,
+      ),
+    ).toBeVisible();
     await page.getByRole("link", { name: "Next page" }).click();
     await expect(page).toHaveURL(/page=2/);
   });

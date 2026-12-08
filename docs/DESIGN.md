@@ -50,9 +50,10 @@ only.
 
 - Color roles: background, surface, surface raised, text, text muted,
   accent, success, warning, danger, each in light and dark.
-- Typography: Lato 400 and 700, self-hosted woff2 subset to Latin with
-  `font-display: swap`, preloaded, and a size-adjusted local fallback so
-  the swap does not shift layout. Sizes `--font-size-xs` to
+- Typography: the system font stack, as on keenant.com (Tailwind's
+  default): `--font-sans` for text, `--font-mono` for code. SF Pro on
+  Apple devices, Segoe UI on Windows, Roboto on Android; no font file is
+  downloaded. Number columns in tables use `tabular-nums`. Sizes `--font-size-xs` to
   `--font-size-hero`.
 - Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
   `--container-width` 1127px as today.
@@ -130,7 +131,7 @@ was machine-translated by Claude and needs review by a native speaker; its
 header says so. Course titles, subjects and instructor names come from data
 and stay in English; term names go through `termName` (2025年秋季). The
 switcher names each language in its own language (English, 简体中文). Chinese
-text uses CJK system fonts after Lato (`--font-sans`), never a web font.
+text uses CJK system fonts listed in `--font-sans`, never a web font.
 
 - One message per full sentence with named placeholders. Never join
   translated pieces or add an "s" in code.

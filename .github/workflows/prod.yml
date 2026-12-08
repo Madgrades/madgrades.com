@@ -2,6 +2,7 @@ name: Build and deploy to prod
 on:
   push:
     branches: main
+    paths: ["v1/**", ".github/workflows/prod.yml"]
   pull_request_review:
     types: [submitted]
     branches: main
@@ -9,6 +10,9 @@ jobs:
   build:
     if: github.event_name == 'push' || github.event.review.state == 'approved'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v1
     steps:
       - name: Checkout
         uses: actions/checkout@master
@@ -16,6 +20,7 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: v1/package-lock.json
       - name: "Create env file"
         run: |
           echo "${{ secrets.ENV_FILE }}" > .env
@@ -31,4 +36,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: build
-          path: build
+          path: v1/build

@@ -36,10 +36,17 @@ export interface ExploreData {
   readonly instructors: ReadonlyMap<string, Instructor>;
 }
 
-const orderBy: Readonly<Record<Exclude<ExploreSort, "count_avg">, string>> = {
+const orderBy: Readonly<Record<ExploreSort, string>> = {
   gpa_total: "graded",
+  count_avg: "average_graded",
   gpa: "gpa",
 };
+
+/**
+ * The most subjects one List call's filter can match, as one `OR` group: the
+ * API takes 10 restrictions, and the minimums can use 2.
+ */
+const subjectsPerCall = 8;
 
 type Entry = Pick<ExploreRow, "averageGraded" | "graded" | "gpa">;
 
@@ -176,15 +183,27 @@ async function instructorCourseRows(
   return rows.filter((row) => row !== undefined);
 }
 
-/** One filter per picked subject; the API takes each field once, so they're separate calls. */
+/**
+ * The filters for the picked subjects: one `OR` group, so the API pages
+ * them, or, past what one call takes, one group per call.
+ */
 function subjectFilters(query: ExploreQuery): string[] {
-  return query.subjects.map((code) => `subjects:"subjects/${code}"`);
+  const filters: string[] = [];
+  for (let i = 0; i < query.subjects.length; i += subjectsPerCall) {
+    const group = query.subjects
+      .slice(i, i + subjectsPerCall)
+      .map((code) => `subjects:"subjects/${code}"`);
+    filters.push(
+      group.length === 1 ? group.join("") : `(${group.join(" OR ")})`,
+    );
+  }
+  return filters;
 }
 
 /**
  * The entries matching any of `filters` (all entries without one), with the
- * query's minimums. One filter sorted by total grades or GPA pages through
- * the API; otherwise every match is read, merged and paged here.
+ * query's minimums. Up to one filter pages through the API, one call per
+ * page at any depth; with more, every match is read, merged and paged here.
  */
 async function listAny<T>(
   list: (query: ListQuery) => Promise<ListPage<T>>,
@@ -193,7 +212,7 @@ async function listAny<T>(
   keyOf: (item: T) => string,
   toRow: (item: T) => Promise<ExploreRow>,
 ): Promise<{ rows: readonly ExploreRow[]; pages: number }> {
-  if (filters.length > 1 || query.sort === "count_avg") {
+  if (filters.length > 1) {
     const lists = await Promise.all(
       (filters.length === 0 ? [""] : filters).map((f) =>
         readAll(list, withFilter(f, query)),
@@ -235,10 +254,9 @@ function withFilter(filter: string, query: ExploreQuery): string {
 }
 
 function listQuery(filter: string, query: ExploreQuery): ListQuery {
-  const sort = query.sort === "count_avg" ? "gpa_total" : query.sort;
   return {
     filter,
-    orderBy: `${orderBy[sort]}${query.order === "desc" ? " desc" : ""}`,
+    orderBy: `${orderBy[query.sort]}${query.order === "desc" ? " desc" : ""}`,
     offset: (query.page - 1) * rowsPerPage,
     pageSize: rowsPerPage,
   };

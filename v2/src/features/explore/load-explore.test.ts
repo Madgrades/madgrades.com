@@ -65,15 +65,18 @@ describe("loadExplore's instructors", () => {
     '"subjects/266"': [instructor("a", 900), instructor("b", 800)],
     '"subjects/320"': [instructor("b", 800), instructor("c", 700)],
   };
-  const fakeApi = (calls: string[]) =>
+  const fakeApi = (calls: string[], orders: string[]) =>
     ({
       subjects: () => Promise.resolve(new Map()),
       instructors: (ids: readonly string[]) =>
         Promise.resolve(new Map(ids.map((id) => [id, instructor(id, 1)]))),
       listInstructors: (q: ListQuery) => {
         calls.push(q.filter);
-        const subject = /subjects:(\S+)/.exec(q.filter)?.[1] ?? "";
-        const items = bySubject[subject] ?? [];
+        orders.push(q.orderBy);
+        const seen = new Set<string>();
+        const items = [...q.filter.matchAll(/subjects:("[^"]*")/g)]
+          .flatMap((m) => bySubject[m[1] ?? ""] ?? [])
+          .filter((i) => !seen.has(i.id) && seen.add(i.id));
         return Promise.resolve({ items, total: items.length });
       },
       taughtCourses: (id: string) =>
@@ -86,14 +89,18 @@ describe("loadExplore's instructors", () => {
           subjectCodes: id === "course-of-0000000001" ? ["266"] : ["320"],
         } as unknown as Course),
     }) as unknown as VisitorApi;
-  const load = async (search: string, calls: string[] = []) => {
+  const load = async (
+    search: string,
+    calls: string[] = [],
+    orders: string[] = [],
+  ) => {
     const params = new URLSearchParams(search);
     const picked = params
       .getAll("instructors")
       .map((id) => id.padStart(10, "0"));
     const known = new Map(picked.map((id) => [id, instructor(id, 1)]));
     const data = await loadExplore(
-      fakeApi(calls),
+      fakeApi(calls, orders),
       exploreQueryFromUrl("instructor", params, known),
     );
     return data.rows.map((r) => r.key);
@@ -107,8 +114,32 @@ describe("loadExplore's instructors", () => {
     ]);
   });
 
-  it("merges several subjects, as v1 did", async () => {
-    expect(await load("subjects=266&subjects=320")).toEqual(["a", "b", "c"]);
+  it("matches several subjects in one call, as v1 did", async () => {
+    const calls: string[] = [];
+    expect(await load("subjects=266&subjects=320", calls)).toEqual([
+      "a",
+      "b",
+      "c",
+    ]);
+    expect(calls).toEqual([
+      '(subjects:"subjects/266" OR subjects:"subjects/320") AND graded >= 500 AND average_graded >= 25',
+    ]);
+  });
+
+  it("sorts by average grades through the API", async () => {
+    const orders: string[] = [];
+    await load("sort=count_avg&order=asc", [], orders);
+    expect(orders).toEqual(["average_graded"]);
+  });
+
+  it("merges more subjects than one call takes", async () => {
+    const many = Array.from(
+      { length: 9 },
+      (_, i) => `subjects=${String(300 + i)}`,
+    );
+    const calls: string[] = [];
+    await load(["subjects=266", ...many].join("&"), calls);
+    expect(calls).toHaveLength(2);
   });
 
   it("keeps picked instructors who taught in a picked subject", async () => {

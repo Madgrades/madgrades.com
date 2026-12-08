@@ -147,12 +147,13 @@ a new entry, not an edit.
   `SearchPageService.ShowSearchPage`, which returns the rows, page count,
   chips and (search) the corrected query, so the site only renders. URLs
   and parameters are v1's as before. `npm run perf`, same machine and
-  release, main against this change with each side's API image: explore
-  pages 11 to 13 ms median before and after (the list API had already
-  fixed deep pages and sorts), explore courses for an instructor 48 to
-  13 ms (main before #232), search 11 to 13 ms before and after. Most of the win is the
-  instructor case and less code; the explore and search known exceptions
-  are gone. A misspelled search says which words it used ("Showing
+  release, current main against this change with each side's API image:
+  medians stay within the render floor's noise (explore 12 to 15 ms
+  before, 12.6 to 15.1 after; search 13.1 to 14.8 before, 12.1 to 13.6
+  after; the typical page 13.9 to 13.2 ms). Against main before #232,
+  explore's courses for an instructor went from 48 to 13 ms. The win is
+  less site code, one cached call per page and no known exceptions,
+  rather than speed. A misspelled search says which words it used ("Showing
   results for theatre 100").
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.

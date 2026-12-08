@@ -97,9 +97,9 @@ export const searchExampleCourses: readonly SearchExample[] = [
   { query: "Linear Algebra", number: "341", title: "Linear Algebra" },
   { query: "Comp Sci 300", number: "300", title: "Programming II" },
   { query: "CS 200", number: "200", title: "Programming I" },
-  { query: "Programming I", number: "220", title: "Data Sci Programming I" },
+  { query: "Programming I", number: "200", title: "Programming I" },
   { query: "CS 400", number: "400", title: "Programming III" },
-  { query: "Machine Learning", number: "451", title: "Machine Learning" },
+  { query: "Machine Learning", number: "760", title: "Machine Learning" },
   {
     query: "Introduction to Artificial Intelligence",
     number: "540",
@@ -135,9 +135,13 @@ export const searchExampleCourses: readonly SearchExample[] = [
   {
     query: "Gender & Women's Studies 103",
     number: "103",
-    title: "Gender Women Bodies and",
+    title: "Gender, Women, Bodies, and Health",
   },
-  { query: "Soc 134", number: "134", title: "Soc of Race & Ethnicity in US" },
+  {
+    query: "Soc 134",
+    number: "134",
+    title: "Sociology of Race & Ethnicity in the United States",
+  },
   { query: "Marriage and Family", number: "120", title: "Marriage and Family" },
   {
     query: "Political Science 104",
@@ -205,8 +209,8 @@ export const searchExampleCourses: readonly SearchExample[] = [
   },
   {
     query: "African American Studies",
-    number: "271",
-    title: "Selected Topics in African American Culture",
+    number: "231",
+    title: "Introduction to African American History",
   },
   { query: "Folklore", number: "100", title: "Introduction to Folklore" },
   {
@@ -241,13 +245,13 @@ export const searchExampleCourses: readonly SearchExample[] = [
   {
     query: "Operations Management",
     number: "300",
-    title: "Operations & Supply Chain Mgmt",
+    title: "Operations and Supply Chain Management",
   },
   { query: "Consumer Science", number: "657", title: "Consumer Behavior" },
   {
     query: "Personal Finance",
     number: "275",
-    title: "Intro to Personal Fin Planning",
+    title: "Introduction to Personal Financial Planning",
   },
   {
     query: "Nutritional Sciences 132",
@@ -302,9 +306,9 @@ export const searchExampleCourses: readonly SearchExample[] = [
   { query: "Statics", number: "201", title: "Statics" },
   { query: "Thermodynamics", number: "361", title: "Thermodynamics" },
   {
-    query: "Manufacturing: Polymers",
+    query: "Polymer Processing",
     number: "310",
-    title: "Manufacturing: Polymers",
+    title: "Manufacturing: Polymer Processing and Engineering",
   },
   {
     query: "Global Change: Atmospheric Issues",

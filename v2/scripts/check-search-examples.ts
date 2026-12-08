@@ -9,6 +9,9 @@ import { searchExampleCourses } from "../src/features/home/home-hero/search-exam
 
 const site = process.argv[2] ?? "https://staging.madgrades.com";
 const recentYear = new Date().getFullYear() - 2;
+// An extra parameter the site ignores makes each URL new to an edge cache,
+// whose copies can be from before the last deploy.
+const fresh = String(Date.now());
 
 interface Found {
   readonly id: string;
@@ -28,15 +31,16 @@ async function get(path: string): Promise<Response> {
 
 /** The last term with grades, as the course page's range shows it. */
 async function lastGraded(id: string): Promise<string | undefined> {
-  const page = await (await get(`/courses/${id}`)).text();
-  const range = /class="range"[^>]*>([^<]+)</.exec(page)?.[1];
+  const page = await (await get(`/courses/${id}?fresh=${fresh}`)).text();
+  // Astro adds a scope class: class="range astro-...".
+  const range = /class="range[" ][^>]*>([^<]+)</.exec(page)?.[1];
   return range?.split(" to ").at(-1)?.trim();
 }
 
 let failed = 0;
 for (const example of searchExampleCourses) {
   const response = await get(
-    `/suggest/courses?${new URLSearchParams({ query: example.query }).toString()}`,
+    `/suggest/courses?${new URLSearchParams({ query: example.query, fresh }).toString()}`,
   );
   const top = response.ok ? ((await response.json()) as Found[])[0] : undefined;
   let problem: string | undefined;

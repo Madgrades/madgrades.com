@@ -89,6 +89,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
 | `ExploreView`, `SearchView` (`src/domain/listing/list-views.ts`) | explore and search | shaped by api-v2's `ShowExplorePage` and `ShowSearchPage`; `exploreViewFromWire` and `searchViewFromWire` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
+| Content-hashed JSON files | `/subject-names/<hash>.json`, `/search-examples/<hash>.json` | written by `src/site/hashed-json.ts`, fetched by `src/api/browser/json-file.ts`, parsed by the search box (`lazy-data.ts`) |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
 
 ## Shared mechanisms
@@ -120,7 +121,8 @@ limits apply to people, not to the site, and `madgrades-page` set to one new
 UUID per page render, so the API counts that visitor's pages rather than
 calls. When the API says a visitor is over the limit, the page answers 429
 with the API's wait as `Retry-After` and says to slow down. The key never reaches the
-browser: islands ask this site's `/suggest/*` routes.
+browser: islands ask this site's `/suggest/*` routes and content-hashed
+JSON files.
 
 ## Constraints to know before changing things
 

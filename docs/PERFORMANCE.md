@@ -18,6 +18,10 @@ production build, on home, search, a course page and explore.
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most | `npm run budgets` (CI) |
 | All CSS, gzipped | 20 KB at most | `npm run budgets` (CI) |
 
+Page loads uncached on the VPS, server side (set by the owner 2026-12-08):
+20 to 50 ms typical, 250 ms at worst. Every page's API calls fit inside
+that, so a page makes one call per list it shows, never one per item.
+
 ## Rules that keep pages inside them
 
 - Pages ship no JavaScript unless an island is on screen. Islands hydrate

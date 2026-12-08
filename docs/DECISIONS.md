@@ -236,3 +236,18 @@ a new entry, not an edit.
   reads as each platform's own UI font, and drops the two Lato woff2 files
   (and their preloads) from every page load. This departs from v1's Lato,
   which the parity rule would otherwise keep; the owner chose to try it.
+
+- **AdSense only where an ad shows; gtag on idle; one island runtime
+  chunk** (2026-12-08, #233). PageSpeed Insights showed 380 ms TBT on
+  staging; Lighthouse put nearly all of it on AdSense, loaded on every
+  page though only search has a slot, and gtag.js. AdSense's script now
+  comes with the ad slot (`ui/ad-slot/ad-slot.astro`), after the load
+  event and when the slot nears the screen; gtag.js loads after the load
+  event on idle. A Rolldown `codeSplitting` group in the client build puts
+  the islands' shared code in one chunk, which the layout script imports
+  so it arrives with the page. Islands keep using the site's `/suggest`
+  JSON route (0.3 KB of client code), not gRPC-Web from the browser,
+  which would add the protobuf runtime and Connect transport to every
+  island. Alternatives for the remaining gtag.js cost: Partytown (a
+  worker), loading GA4 on first interaction (loses page views of visits
+  that leave without one), or server-side tagging; none chosen yet.

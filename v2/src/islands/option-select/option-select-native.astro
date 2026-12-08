@@ -1,0 +1,29 @@
+---
+// The native select an OptionSelect island is given: the picker until the
+// island hydrates (and without JavaScript), and where the island reads its
+// choices from, so they are in the page once.
+import type { SelectOption } from "./option-select.tsx";
+
+interface Props {
+  name: string;
+  label: string;
+  /** The first choice, which submits no value, such as "All instructors". */
+  all: SelectOption;
+  options: readonly SelectOption[];
+  selected: string;
+}
+const { name, label, all, options, selected } = Astro.props;
+---
+
+<select class="field-input" name={name} aria-label={label}>
+  {[all, ...options].map((o) => (
+    <option
+      value={o.value}
+      selected={o.value === selected}
+      data-detail={o.detail}
+      data-note={o.note}
+    >
+      {o.label}
+    </option>
+  ))}
+</select>

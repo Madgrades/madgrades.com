@@ -3,7 +3,9 @@ on:
   push:
     branches:
       - main
+    paths: ["v1/**", ".github/workflows/build-and-publish.yml"]
   pull_request:
+    paths: ["v1/**", ".github/workflows/build-and-publish.yml"]
 jobs:
   build-and-push-docker-image:
     name: Build Docker image and publish
@@ -20,7 +22,7 @@ jobs:
       - name: Build image and push
         uses: docker/build-push-action@v2
         with:
-          context: ./
+          context: ./v1
           tags: |
             ghcr.io/madgrades/madgrades.com:latest
           push: ${{ github.ref == 'refs/heads/main' }}

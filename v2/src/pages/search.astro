@@ -4,14 +4,19 @@ import { loadSearch } from "../features/search/load-search.ts";
 import SearchPage from "../features/search/search-page/search-page.astro";
 import { searchPageMessages as m } from "../features/search/search-page/search-page.messages.ts";
 import { searchQueryFromUrl } from "../features/search/search-query.ts";
+import { instructorsParam } from "../domain/url/url-params.ts";
 import { t } from "../i18n/i18n.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
 const api = apiForRequest(Astro.request, Astro.clientAddress);
-const query = searchQueryFromUrl(Astro.url.searchParams);
+const params = Astro.url.searchParams;
+const chromePromise = loadChrome(api);
+// Unknown instructors are ignored, as v1 did, so they're looked up first.
+const known = await api.instructors(instructorsParam(params, "instructors"));
+const query = searchQueryFromUrl(params, known);
 const [chrome, results] = await Promise.all([
-  loadChrome(api),
+  chromePromise,
   loadSearch(api, query),
 ]);
 ---

@@ -163,14 +163,13 @@ const audit182 = "Madgrades/api.madgrades.com#182";
  * new slow page is fixed rather than added here.
  */
 export const knownExceptions: Readonly<Record<string, KnownException>> = {
-  "home, cold process": { issue: audit182, ceilingMs: 220 },
   "search words, instructor": { issue: audit182, ceilingMs: 90 },
   "course CHEM 103": { issue: audit182, ceilingMs: 70 },
-  "course Research 990": { issue: audit182, ceilingMs: 360 },
+  "course Research 990": { issue: audit182, ceilingMs: 125 },
   "course CHEM 103, instructor": { issue: audit182, ceilingMs: 70 },
   "course CHEM 103, instructor and term": { issue: audit182, ceilingMs: 90 },
   "course comparison": { issue: audit182, ceilingMs: 90 },
-  "course comparison, Research 990": { issue: audit182, ceilingMs: 280 },
+  "course comparison, Research 990": { issue: audit182, ceilingMs: 145 },
   "explore courses gpa_total last": { issue: list183, ceilingMs: 90 },
   "explore courses count_avg last": { issue: list183, ceilingMs: 90 },
   "explore courses gpa last": { issue: list183, ceilingMs: 90 },

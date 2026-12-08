@@ -125,14 +125,26 @@ export function buildCourseView(input: {
   const taught = (id: string) =>
     termOffering === undefined ||
     termOffering.sections.some((s) => s.instructorIds.includes(id));
+  // The terms each instructor taught, in one pass over the sections rather
+  // than one per instructor, which a course with hundreds of instructors
+  // and offerings (Research 990) spent most of its render on.
+  const taughtTerms = new Map<string, number[]>();
+  for (const offering of grades.offerings) {
+    const ids = new Set(offering.sections.flatMap((s) => s.instructorIds));
+    for (const id of ids) {
+      const codes = taughtTerms.get(id);
+      if (codes === undefined) {
+        taughtTerms.set(id, [offering.termCode]);
+      } else {
+        codes.push(offering.termCode);
+      }
+    }
+  }
   // Latest to earliest: whoever taught the course most recently comes first.
   const instructorOptions = [...grades.instructors]
     .filter(([id]) => taught(id))
     .map(([id, total]): InstructorOption => {
-      const codes = grades.offerings
-        .filter((o) => o.sections.some((s) => s.instructorIds.includes(id)))
-        .map((o) => o.termCode)
-        .sort((a, b) => a - b);
+      const codes = [...(taughtTerms.get(id) ?? [])].sort((a, b) => a - b);
       const first = terms.get(codes[0] ?? -1);
       const last = terms.get(codes.at(-1) ?? -1);
       return {

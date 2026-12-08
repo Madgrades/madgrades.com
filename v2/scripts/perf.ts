@@ -170,7 +170,7 @@ async function startSite(
 ): Promise<Site> {
   const child: ChildProcess = spawn(
     process.execPath,
-    ["dist/server/entry.mjs"],
+    ["dist/server/start.mjs"],
     {
       env: { ...process.env, ...env, HOST: "127.0.0.1", PORT: String(port) },
       stdio: ["ignore", "ignore", "inherit"],

@@ -36,6 +36,22 @@ const maxPageSize = 100;
 /** How long the data version is trusted before asking the API again. */
 const versionTtlMs = 60_000;
 
+/**
+ * Every item of a List: the first page says how many there are, then every
+ * other page is read at once with `skip` (AIP-158), not one after another.
+ */
+async function readAll<T>(
+  page: (skip: number) => Promise<ListPage<T>>,
+): Promise<T[]> {
+  const first = await page(0);
+  const skips: number[] = [];
+  for (let skip = maxPageSize; skip < first.total; skip += maxPageSize) {
+    skips.push(skip);
+  }
+  const rest = await Promise.all(skips.map(page));
+  return [first, ...rest].flatMap((p) => p.items);
+}
+
 /** A page of a list, with how many items match in all. */
 export interface ListPage<T> {
   readonly items: readonly T[];
@@ -62,9 +78,15 @@ export class MadgradesApi {
   readonly #subjects;
   readonly #terms;
   readonly #version;
-  #dataVersion: { value: Promise<string>; checkedAt: number } | undefined;
+  /** The last version GetVersion answered, and when that check started. */
+  #dataVersion: { value: string; checkedAt: number } | undefined;
+  #checkingVersion = false;
 
-  constructor(transport: Transport) {
+  readonly #now: () => number;
+
+  /** `now` is the clock the version check goes by, in milliseconds. */
+  constructor(transport: Transport, now: () => number = Date.now) {
+    this.#now = now;
     this.#courses = createClient(CourseService, transport);
     this.#instructors = createClient(InstructorService, transport);
     this.#subjects = createClient(SubjectService, transport);
@@ -78,26 +100,41 @@ export class MadgradesApi {
     });
   }
 
-  /** @internal Used by VisitorApi. */
-  dataVersion(options: CallOptions, now: number): Promise<string> {
-    const current = this.#dataVersion;
-    if (current !== undefined && now - current.checkedAt < versionTtlMs) {
-      return current.value;
+  /**
+   * @internal The data version to cache under, or undefined until the first
+   * GetVersion answers. Never waits: when a check is due, it starts in the
+   * background and this request uses what is known, so no page waits on it.
+   */
+  dataVersion(options: CallOptions): string | undefined {
+    const now = this.#now();
+    const known = this.#dataVersion;
+    const due = known === undefined || now - known.checkedAt >= versionTtlMs;
+    if (due && !this.#checkingVersion) {
+      this.#checkingVersion = true;
+      this.#version
+        .getVersion({ name: "version" }, options)
+        .then(
+          (v) => {
+            this.#dataVersion = { value: v.dataVersion, checkedAt: now };
+          },
+          (error: unknown) => {
+            // Cached answers keep serving; the next request checks again.
+            console.error("GetVersion failed", error);
+          },
+        )
+        .finally(() => {
+          this.#checkingVersion = false;
+        });
     }
-    const value = this.#version
-      .getVersion({ name: "version" }, options)
-      .then((v) => v.dataVersion);
-    this.#dataVersion = { value, checkedAt: now };
-    value.catch(() => {
-      if (this.#dataVersion?.value === value) {
-        this.#dataVersion = undefined;
-      }
-    });
-    return value;
+    return known?.value;
   }
 
   /** @internal */
-  cached<T>(version: string, key: string, load: () => Promise<T>): Promise<T> {
+  cached<T>(
+    version: string | undefined,
+    key: string,
+    load: () => Promise<T>,
+  ): Promise<T> {
     return this.#cache.get(version, key, load);
   }
 
@@ -131,17 +168,12 @@ export class VisitorApi {
     this.#options = options;
   }
 
-  async #cached<T>(
+  #cached<T>(
     key: string,
     load: (options: CallOptions) => Promise<T>,
   ): Promise<T> {
-    const version = await this.#api.dataVersion(this.#options, Date.now());
+    const version = this.#api.dataVersion(this.#options);
     return this.#api.cached(version, key, () => load(this.#options));
-  }
-
-  /** The data's version, such as `db-2026-12-07-d145580`. */
-  dataVersion(): Promise<string> {
-    return this.#api.dataVersion(this.#options, Date.now());
   }
 
   /** A course by a current or legacy ID. */
@@ -171,22 +203,16 @@ export class VisitorApi {
    */
   offeredTermCodes(id: string): Promise<readonly number[]> {
     return this.#cached(`offered-terms:${id}`, async (o) => {
-      const codes: number[] = [];
-      let pageToken = "";
-      do {
+      const offerings = await readAll(async (skip) => {
         const page = await this.#api.clients.courses.listCourseOfferings(
-          { parent: `courses/${id}`, pageSize: maxPageSize, pageToken },
+          { parent: `courses/${id}`, pageSize: maxPageSize, skip },
           o,
         );
-        for (const offering of page.courseOfferings) {
-          const code = termCodeOf(offering.term);
-          if (code !== undefined) {
-            codes.push(code);
-          }
-        }
-        pageToken = page.nextPageToken;
-      } while (pageToken !== "");
-      return codes;
+        return { items: page.courseOfferings, total: page.totalSize };
+      });
+      return offerings
+        .map((offering) => termCodeOf(offering.term))
+        .filter((code) => code !== undefined);
     }).then(
       (codes) => codes,
       (error: unknown) => {
@@ -201,21 +227,20 @@ export class VisitorApi {
   /** Every term, by code. */
   terms(): Promise<ReadonlyMap<number, Term>> {
     return this.#cached("terms", async (o) => {
-      const terms = new Map<number, Term>();
-      let pageToken = "";
-      do {
+      const wires = await readAll(async (skip) => {
         const page = await this.#api.clients.terms.listTerms(
-          { pageSize: maxPageSize, pageToken },
+          { pageSize: maxPageSize, skip },
           o,
         );
-        for (const wire of page.terms) {
-          const term = termFromWire(wire);
-          if (term !== undefined) {
-            terms.set(term.code, term);
-          }
+        return { items: page.terms, total: page.totalSize };
+      });
+      const terms = new Map<number, Term>();
+      for (const wire of wires) {
+        const term = termFromWire(wire);
+        if (term !== undefined) {
+          terms.set(term.code, term);
         }
-        pageToken = page.nextPageToken;
-      } while (pageToken !== "");
+      }
       return terms;
     });
   }
@@ -223,20 +248,16 @@ export class VisitorApi {
   /** Every subject, by code. */
   subjects(): Promise<ReadonlyMap<string, Subject>> {
     return this.#cached("subjects", async (o) => {
-      const subjects = new Map<string, Subject>();
-      let pageToken = "";
-      do {
+      const wires = await readAll(async (skip) => {
         const page = await this.#api.clients.subjects.listSubjects(
-          { pageSize: maxPageSize, pageToken },
+          { pageSize: maxPageSize, skip },
           o,
         );
-        for (const wire of page.subjects) {
-          const subject = subjectFromWire(wire);
-          subjects.set(subject.code, subject);
-        }
-        pageToken = page.nextPageToken;
-      } while (pageToken !== "");
-      return subjects;
+        return { items: page.subjects, total: page.totalSize };
+      });
+      return new Map(
+        wires.map(subjectFromWire).map((subject) => [subject.code, subject]),
+      );
     });
   }
 

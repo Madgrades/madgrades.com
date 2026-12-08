@@ -57,7 +57,20 @@ a new entry, not an edit.
 - **Response cache keyed by the data version** (2026-12-08, #135). API
   answers are cached in memory (LRU, 5,000 entries) under the data version
   from `GetVersion`, rechecked every minute, so a new data release replaces
-  cached answers without a restart.
+  cached answers without a restart. No call waits on `GetVersion` (#195):
+  the check runs in the background, a stale version serves until it
+  answers, and what loads before the first answer is kept under it.
+- **Lists read their pages at once** (2026-12-08, #195). api-v2 pages are
+  at most 100 items; a full list reads the first page for `total_size`,
+  then every other page in parallel with AIP-158 `skip`. The course page
+  keeps `ListCourseOfferings`, because `GetCourseGrades` lists only graded
+  offerings and the GPA chart shows offered terms without grades as gaps.
+- **Page code loads before the server listens** (2026-12-08, #195). Astro
+  imports a route's code on its first request, which cost the first visitor
+  after a restart about 65 ms. The `preload-pages` integration writes
+  `dist/server/start.mjs`, which imports the middleware and every page, then
+  starts the server; the image and `npm run perf` run it. `site-api.ts`
+  starts the version check at load, so the connection to api-v2 is open too.
 - **Explore with what api-v2 can sort and filter** (2026-12-08, #139).
   api-v2 lists cannot order by average class size or filter courses by
   instructor, and page tokens are opaque; explore walks pages with the

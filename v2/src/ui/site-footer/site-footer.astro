@@ -1,6 +1,7 @@
 ---
-// Today's footer: the muted logo, who made it, the data note, the sponsor,
-// and the API, revision and uptime badges. Uptime is read on the server
+// Today's footer: the muted logo, who made it, the data note with its link to
+// the about page's data section, the sponsor, and the API, revision and
+// uptime badges. Uptime is read on the server
 // (site/uptime.ts), so the footer needs no JavaScript.
 import { formatUptime } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -16,8 +17,12 @@ interface Props {
   /** The newest term with grades, such as "Spring 2026". */
   updatedTerm: string | undefined;
   uptime: Uptime;
+  /** The request's clock, so the copyright's end year is never stale. */
+  now: Date;
 }
-const { updatedTerm, uptime } = Astro.props;
+const { updatedTerm, uptime, now } = Astro.props;
+// The year is passed as text, like term names, so it never gets a separator.
+const year = String(now.getUTCFullYear());
 const uptimeText =
   uptime.kind === "up"
     ? t(m.uptime, { percent: formatUptime(uptime.percent) })
@@ -44,9 +49,11 @@ const shortRevision = revision.slice(0, 7);
           {t(m.madeBy)} <a href="https://keenant.com">Keenan Thompson</a>
         </div>
         <small>
-          {t(m.unaffiliated)}
+          {t(m.unaffiliated)} <a href="/about#data">{t(m.dataErrors)}</a>
           {updatedTerm !== undefined && <br />}
           {updatedTerm !== undefined && t(m.updated, { term: updatedTerm })}
+          <br />
+          {t(m.copyright, { year })}
         </small>
         <div class="languages">
           <LanguageSwitcher place="footer" />

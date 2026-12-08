@@ -1,0 +1,35 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
+import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
+import SiteFooter from "./site-footer.astro";
+
+async function render(locale: RenderLocale, now: Date): Promise<string> {
+  const container = await AstroContainer.create();
+  return withLocale(locale, () =>
+    container.renderToString(SiteFooter, {
+      props: {
+        updatedTerm: "Fall 2025",
+        uptime: { kind: "up", percent: 99.9 },
+        now,
+      },
+    }),
+  );
+}
+
+describe("SiteFooter copyright", () => {
+  it("ends at the year of the clock it is given", async () => {
+    const html = await render("en", new Date("2031-03-01T12:00:00Z"));
+    expect(html).toContain("© 2018–2031 Madgrades");
+    expect(html).not.toContain("2,031");
+  });
+
+  it("follows the clock to the next year", async () => {
+    const html = await render("en", new Date("2032-01-01T00:00:00Z"));
+    expect(html).toContain("© 2018–2032 Madgrades");
+  });
+
+  it("is translated for Chinese visitors", async () => {
+    const html = await render("zh-CN", new Date("2031-03-01T12:00:00Z"));
+    expect(html).toContain("© 2018–2031 Madgrades 版权所有");
+  });
+});

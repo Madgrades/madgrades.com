@@ -10,4 +10,9 @@ export const notFoundMessages = {
     id: "error.text",
     message: "Course data is unavailable right now. Try again in a minute.",
   },
+  rateLimitedTitle: /*i18n*/ { id: "rateLimited.title", message: "Slow down" },
+  rateLimitedText: /*i18n*/ {
+    id: "rateLimited.text",
+    message: "You're loading pages too quickly. Try again in a few seconds.",
+  },
 };

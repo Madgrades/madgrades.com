@@ -165,6 +165,11 @@ msgid "explore.omitted"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.copyright"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
 msgstr ""
@@ -381,8 +386,13 @@ msgid "course.cumulative"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.sourced.text"
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.data"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.dataErrors"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -438,6 +448,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataReport"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -553,6 +568,11 @@ msgid "about.aboutText"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataNotOfficial"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.warning"
 msgstr ""
@@ -560,6 +580,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataSource"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -671,6 +696,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataErrors"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -804,6 +839,11 @@ msgid "site.skip"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title4.highlight"
 msgstr ""
@@ -904,6 +944,11 @@ msgid "explore.help.countAvg"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataAsIs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr ""
@@ -921,6 +966,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.total"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.coverage"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -971,6 +1021,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.text"
 msgstr ""
 
 #. js-lingui-explicit-id

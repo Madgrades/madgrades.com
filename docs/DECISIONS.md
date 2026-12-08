@@ -179,7 +179,43 @@ a new entry, not an edit.
   and the repo rule is that tests sit next to the code they test, which is
   the feature module, not the thin route.
 
+- **Deploys replace the site and api-v2 with a rolling update, not a
+  restart** (2026-12-08, #220). A deploy starts the new container beside the
+  old one, waits for its Docker healthcheck (`/healthz`: up and api-v2
+  answers), then stops the old one, which stops accepting connections and
+  finishes its requests in flight on SIGTERM. Caddy and the site reach a
+  service by its Docker DNS name, and Go and Node both try the next address
+  when one refuses, so new connections land on whichever container is up.
+  The site also retries UNAVAILABLE calls to api-v2 for about 3 s.
+  Alternatives: the docker-rollout plugin (the same steps, but a third-party
+  plugin to install on every host; Madgrades/dockerfiles `deploy/rollout.sh`
+  is those steps in about 60 lines), blue and green services behind Caddy
+  with `lb_policy first` and active health checks (two services per app and
+  Caddy config per stack, and the site reaches api-v2 without Caddy), and
+  only Caddy's `lb_try_duration` (holds requests through a restart, but
+  can't cover the site's calls to api-v2 or a container that is up but not
+  ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
+  docs, wowu/docker-rollout's README.
+
 ## Product
+
+- **Explore totals count every term, so lists differ from v1's** (2026-12-08,
+  #218). v2's explore totals count every term in course-db, fall 1996 on,
+  summers included; v1 counted fall and spring from fall 2006. So the same
+  shared link shows larger totals and a different order: Concert Band
+  (MUSIC 41) has 2,326 graded in v1 and 7,805 in v2, which is exactly v1's
+  2,326 plus 5,479 from before fall 2006. On v1's terms the same filters
+  give 698 courses to v1's 702 and the same top 30 by total. The filters
+  mean what v1's did: `minGpaTotal` is the least A to F grades in all
+  (`graded`), `minCountAvg` the least per section's grade report on
+  average (`average_graded`); v1's page always applied its defaults (25 and
+  1,500 for courses) whatever the URL said, and so does v2. `sort=gpa_total`,
+  `count_avg` and `gpa` map to `graded`, `average_graded` and `gpa`. The page
+  says which terms the totals cover. Why not match v1's terms: the older
+  and summer grades are real data people search for, and a course's page
+  counts them too. Two courses with one title (MUSIC 113 and 114, both
+  "Music in Performance") are two rows with their own codes, not a
+  duplicate.
 
 - **Look-and-feel trial: "clean" alongside "parity" (open)** (2026-12-08).
   Parity, matching today's site, is the default and the only look visitors

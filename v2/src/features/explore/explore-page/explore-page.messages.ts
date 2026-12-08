@@ -31,4 +31,8 @@ export const explorePageMessages = {
     id: "explore.omitted",
     message: "* Some entries are omitted due to small class sizes.",
   },
+  coverage: /*i18n*/ {
+    id: "explore.coverage",
+    message: "Totals count every term since {term}, summers included.",
+  },
 };

@@ -353,3 +353,20 @@ a new entry, not an edit.
   island. Alternatives for the remaining gtag.js cost: Partytown (a
   worker), loading GA4 on first interaction (loses page views of visits
   that leave without one), or server-side tagging; none chosen yet.
+
+- **Lighter pages: CSS stays inlined; island data loads on use** (2026-12-08,
+  #253). An immutable external stylesheet for the CSS every page shares
+  (2.9 KB gzipped) was measured against inlining it: a first visit's first
+  paint came 72 to 152 ms later and later pages only up to 12 ms sooner
+  (docs/PERFORMANCE.md, "Page weight"), so all CSS stays in the page. The
+  search box's subject abbreviations and the home box's typed examples
+  moved out of island props into JSON files named by a hash of their
+  contents (`/subject-names/<hash>.json`, `/search-examples/<hash>.json`,
+  immutable for a year), which the box fetches on focus or after hydration;
+  `/suggest` and the browser API are unchanged. Why a route and not a
+  build asset: the subjects come from the API at run time. Scoped styles
+  use Astro's `scopedStyleStrategy: "class"`, the same specificity as the
+  default attribute with shorter markup. Alternatives: `:where()` scoping
+  (zero specificity, would change which rules win), external base CSS
+  (slower first paint), keeping the map in props but shorter (still on
+  every page for a box most visitors don't type in).

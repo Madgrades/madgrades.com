@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  courseIdFromSegment,
   movedCourseUrl,
   selectionFromUrl,
   type CoursePageData,
@@ -33,7 +34,37 @@ describe("selectionFromUrl", () => {
   });
 });
 
+const calculus = "6a44f01b-2a3a-31c2-913d-2aa593d3a352";
+
+describe("courseIdFromSegment", () => {
+  it("keeps a bare ID or anything that isn't one", () => {
+    expect(courseIdFromSegment(calculus)).toBe(calculus);
+    expect(courseIdFromSegment("not-a-course")).toBe("not-a-course");
+    expect(courseIdFromSegment(calculus.slice(0, 30))).toBe(
+      calculus.slice(0, 30),
+    );
+  });
+
+  it("drops text stuck to the ID", () => {
+    expect(courseIdFromSegment(`${calculus} Hey ever since the pandemic`)).toBe(
+      calculus,
+    );
+    expect(courseIdFromSegment(`${calculus}%20%20According`)).toBe(calculus);
+    expect(courseIdFromSegment(`${calculus}).`)).toBe(calculus);
+    expect(courseIdFromSegment(`${calculus}abc`)).toBe(calculus);
+  });
+});
+
 describe("movedCourseUrl", () => {
+  it("drops text stuck to the ID, keeping the query", () => {
+    expect(
+      movedCourseUrl(`${calculus} Hey`, "?termCode=1172", notFound, undefined),
+    ).toBe(`/courses/${calculus}?termCode=1172`);
+    expect(movedCourseUrl(`${calculus}.`, "", moved("new"), undefined)).toBe(
+      "/courses/new",
+    );
+  });
+
   it("stays put when neither course moved", () => {
     expect(movedCourseUrl("a", "?compareWith=b", notFound, undefined)).toBe(
       undefined,

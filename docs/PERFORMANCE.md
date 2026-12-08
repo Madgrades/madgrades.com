@@ -10,7 +10,7 @@ production build, on home, search, a course page and explore.
 
 | Measure | Budget | Checked by |
 | --- | --- | --- |
-| Click to first paint, real visitors | 50 ms median | GA4 `FCP` events (`navigation_type` splits prerendered clicks from cold loads) |
+| Click to first paint, real visitors | 50 ms median | GA4 `FCP` events (`navigation_type` splits clicks within the site from reloads and back-forward visits) |
 | Server render on the VPS, uncached | 10 to 20 ms median, 250 ms worst | `npm run perf` (CI), scaled to the machine running it |
 | Largest Contentful Paint | under 1.5 s | `npm run lighthouse` |
 | Cumulative Layout Shift | 0 | `npm run lighthouse` |
@@ -27,22 +27,20 @@ tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
 call per list it shows, never one per item.
 
 Click to first paint (set by the owner 2026-12-08): 50 ms median, measured
-from real visits (FCP from the click; for a prerendered page, from its
-activation). See "Click to first paint" below.
+from real visits (FCP from the click), reached through fast server
+renders, never by loading pages ahead of the click. See "Click to first
+paint" below.
 
 ## Click to first paint
 
-A click should show the next page without waiting on the network. Three
-things do it (#196, docs/DECISIONS.md):
+A click should show the next page about as soon as its HTML arrives
+(#196, #199, docs/DECISIONS.md):
 
-- **Prerender on intent.** Every internal link starts loading after 80 ms
-  of hover, on keyboard focus and on touchstart (`src/site/prefetch-on-touch.ts`;
-  Astro's hover strategy never fires on touch). Chromium browsers prerender
-  the page through Speculation Rules (`experimental.clientPrerender`), so
-  the click only activates it. Other browsers prefetch the HTML, and the
-  click reuses it from the HTTP cache (`public, max-age=300`). Nothing is
-  fetched for links merely on screen, which would spend the API's rate
-  limits. A link opts out with `data-astro-prefetch="false"`.
+- **Fast server renders, no prefetching.** Pages render on the server in
+  10 to 20 ms median (`npm run perf`). Links are never prefetched or
+  prerendered, on hover, focus, touch or on screen (#199): that downloads
+  and renders pages visitors do not open, spending their data and the
+  site's and API's capacity.
 - **No stylesheet requests.** Each page's CSS is inlined in its HTML
   (`build.inlineStylesheets: "always"`), so first paint needs only the
   HTML.
@@ -53,14 +51,8 @@ things do it (#196, docs/DECISIONS.md):
 
 Measured 2026-12-08 on the development machine, production build, headless
 Chromium with 50 ms of added latency, click on a course link (PSYCH 202)
-from `/explore`, median of 5 (FCP from the click). DevTools disables
-prerendering, so these are the prefetch path; a prerendered click paints
-sooner still.
-
-| | Before (main) | After |
-| --- | --- | --- |
-| Hovered 1 s, then clicked | 76 ms | 32 ms |
-| Clicked without hovering | 148 ms | 100 ms |
+from `/explore`, median of 5 (FCP from the click), without prefetch:
+148 ms before inlining CSS, 100 ms after.
 
 HTML per page, gzipped, before and after inlining CSS (the stylesheets it
 replaced were 2 to 4 requests per page):
@@ -129,8 +121,7 @@ fixed, not added.
 ## Rules that keep pages inside them
 
 - Pages ship no JavaScript unless an island is on screen, apart from the
-  link prefetch script (about 3 KB gzipped) and, with GA4 on, the timing
-  library (2.3 KB gzipped, loaded after the page). Islands hydrate
+  timing library with GA4 on (2.3 KB gzipped, loaded after the page). Islands hydrate
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
 - Lato is self-hosted, subset to Latin, `font-display: swap`, preloaded,
@@ -140,7 +131,7 @@ fixed, not added.
   `public, max-age=31536000, immutable` (the Node adapter sets it).
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
-- Links prerender on hover, focus and touch (see "Click to first paint").
+- No link prefetch or prerender (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
 

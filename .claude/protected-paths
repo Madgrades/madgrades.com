@@ -1,0 +1,7 @@
+# Paths agents may not edit (read by .claude/hooks/guard-edit.sh).
+# Each line: <kind> <glob relative to the repo root>. ** and * match across
+# folders.
+#   generated  never edited by hand: change the source and regenerate.
+#   merged     edits blocked once the file exists on origin/main (migrations).
+generated v2/src/gen/**
+generated v2/src/i18n/locales/*/messages.ts

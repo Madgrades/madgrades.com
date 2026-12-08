@@ -1,0 +1,56 @@
+import type { Grades } from "../grades/grades.ts";
+
+/** A course across its terms, such as COMP SCI 577. */
+export interface Course {
+  /** The current ID; links use it. */
+  readonly id: string;
+  readonly number: string;
+  /** Subject codes, such as `266`, by code. */
+  readonly subjectCodes: readonly string[];
+  readonly title: string;
+  readonly graded: number;
+  /** Average class size: A to F grades per grade report. */
+  readonly averageGraded: number;
+  /** Unset when the course never gave A to F grades. */
+  readonly gpa: number | undefined;
+}
+
+/** A subject, such as COMP SCI. */
+export interface Subject {
+  readonly code: string;
+  readonly name: string;
+  readonly abbreviation: string;
+  readonly graded: number;
+  readonly averageGraded: number;
+  readonly gpa: number | undefined;
+}
+
+/** An instructor; data on them starts in Summer 2006. */
+export interface Instructor {
+  readonly id: string;
+  readonly name: string;
+  readonly graded: number;
+  readonly averageGraded: number;
+  readonly gpa: number | undefined;
+}
+
+/** One section's grades in an offering. Before Summer 2006 it has no instructors. */
+export interface SectionGrades {
+  readonly section: string;
+  readonly instructorIds: readonly string[];
+  readonly grades: Grades;
+}
+
+/** A course's grades in one term. */
+export interface OfferingGrades {
+  readonly termCode: number;
+  readonly grades: Grades;
+  readonly sections: readonly SectionGrades[];
+}
+
+/** Everything the course page charts: totals, per term and per instructor. */
+export interface CourseGrades {
+  readonly total: Grades;
+  readonly offerings: readonly OfferingGrades[];
+  readonly instructors: ReadonlyMap<string, Grades>;
+}

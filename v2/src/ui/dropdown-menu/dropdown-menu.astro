@@ -1,0 +1,103 @@
+---
+// An inline dropdown of links, like Semantic UI's inline dropdown that
+// today's "Sort by" and "Explore ▾" use. Native details element, no
+// JavaScript; each choice is a link so it has its own URL.
+import Icon from "../icon/icon.astro";
+
+interface Props {
+  label: string;
+  choices: readonly { label: string; href: string; selected: boolean }[];
+  /** Today's explore picker is large and accented. */
+  variant?: "inline" | "title";
+  align?: "left" | "right";
+}
+const { label, choices, variant = "inline", align = "left" } = Astro.props;
+---
+
+<details class:list={["dropdown-menu", variant, align]}>
+  <summary>
+    <span class="label">{label}</span>
+    <Icon name="caret-down" size={variant === "title" ? 22 : 14} />
+  </summary>
+  <ul>
+    {choices.map((choice) => (
+      <li>
+        <a
+          href={choice.href}
+          class:list={{ selected: choice.selected }}
+          aria-current={choice.selected ? "true" : undefined}
+        >
+          {choice.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>
+
+<style>
+  .dropdown-menu {
+    position: relative;
+    display: inline-block;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .title summary {
+    gap: 0.4em;
+  }
+
+  .title .label {
+    color: var(--color-link-accent);
+    border-bottom: 2px solid var(--color-link-accent);
+  }
+
+  ul {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    z-index: 20;
+    min-width: 100%;
+    margin: 0;
+    padding: var(--space-1) 0;
+    list-style: none;
+    font-size: 1rem;
+    font-weight: 400;
+    white-space: nowrap;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .left ul {
+    left: 0;
+  }
+
+  .right ul {
+    right: 0;
+  }
+
+  a {
+    display: block;
+    padding: 0.75rem 1.1rem;
+    color: var(--color-text);
+  }
+
+  a:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .selected {
+    font-weight: 700;
+  }
+</style>

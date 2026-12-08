@@ -1,0 +1,300 @@
+---
+// A grade distribution as bars, one group per grade, with each bar's share
+// and count above it, as today's course chart. Bars are SVG in a stretched
+// view box; text is HTML over it so it stays readable at any width. A table
+// carries the same numbers for screen readers. Two series compare courses.
+import { gpaGrades, gpaOf, sharesOf } from "../../domain/grades/grades.ts";
+import {
+  formatCount,
+  formatPercent,
+  formatShortGpa,
+} from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import { gradeChartMessages as m } from "./grade-chart.messages.ts";
+import type { GradeSeries } from "./grade-series.ts";
+
+interface Props {
+  title: string;
+  series: readonly GradeSeries[];
+  /** The ID the "Save image" button finds the chart by. */
+  id?: string;
+}
+const { title, series, id } = Astro.props;
+
+const width = 700;
+const height = 240;
+const ticks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+const graded = series.flatMap((s) =>
+  s.grades.kind === "graded" ? [{ ...s, counts: s.grades.counts }] : [],
+);
+const groupWidth = width / gpaGrades.length;
+const barWidth = Math.min(
+  groupWidth * 0.48,
+  (groupWidth * 0.8) / Math.max(1, graded.length),
+);
+
+const bars = graded.flatMap((s, seriesIndex) =>
+  sharesOf(s.counts).map((share, gradeIndex) => {
+    const offset = (seriesIndex - (graded.length - 1) / 2) * barWidth;
+    const center = groupWidth * gradeIndex + groupWidth / 2 + offset;
+    return {
+      ...share,
+      tone: s.tone,
+      x: center - barWidth / 2,
+      center,
+      barHeight: share.share * height,
+    };
+  }),
+);
+---
+
+<figure class:list={["grade-chart", { paired: graded.length > 1 }]} id={id}>
+  <figcaption class="title">{title}</figcaption>
+  {graded.length === 0 ? (
+    <p class="empty">{t(m.empty)}</p>
+  ) : (
+    <>
+      <div class="chart" aria-hidden="true">
+        <div class="axis-title">{t(m.axis)}</div>
+        <div class="y-ticks">
+          {ticks.map((tick) => (
+            <span style={`top: ${100 - tick}%`}>{tick}</span>
+          ))}
+        </div>
+        <div class="plot">
+          <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+            {ticks.map((tick) => (
+              <line
+                class="grid"
+                x1="0"
+                x2={width}
+                y1={height - (tick / 100) * height}
+                y2={height - (tick / 100) * height}
+              />
+            ))}
+            {bars.map((bar) => (
+              <rect
+                class:list={["bar", bar.tone]}
+                x={bar.x}
+                y={height - bar.barHeight}
+                width={barWidth}
+                height={bar.barHeight}
+              >
+                <title>
+                    {t(m.bar, {
+                      grade: bar.grade,
+                      share: formatPercent(bar.share),
+                      count: formatCount(bar.count),
+                    })}
+                  </title>
+              </rect>
+            ))}
+          </svg>
+          {bars.map((bar) => (
+            <span
+              class="bar-label"
+              style={`left: ${(bar.center / width) * 100}%; bottom: ${(bar.barHeight / height) * 100}%`}
+            >
+              <strong>{formatPercent(bar.share)}</strong>
+              <small>{formatCount(bar.count)}</small>
+            </span>
+          ))}
+        </div>
+        <div class="x-ticks">
+          {gpaGrades.map((grade, index) => (
+            <span style={`left: ${((index + 0.5) / gpaGrades.length) * 100}%`}>
+              {grade}
+            </span>
+          ))}
+        </div>
+      </div>
+      <ul class="legend" aria-hidden="true">
+        {graded.map((s) => (
+          <li>
+            <span class:list={["swatch", s.tone]} />
+            {t(m.legend, {
+              name: s.name,
+              gpa: formatShortGpa(gpaOf(s.counts)),
+            })}
+          </li>
+        ))}
+      </ul>
+      <table class="visually-hidden">
+        <caption>{title}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{t(m.grade)}</th>
+            {graded.map((s) => (
+              <>
+                <th scope="col">{t(m.share, { name: s.name })}</th>
+                <th scope="col">{t(m.count, { name: s.name })}</th>
+              </>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {gpaGrades.map((grade, index) => (
+            <tr>
+              <th scope="row">{grade}</th>
+              {graded.map((s) => {
+                const share = sharesOf(s.counts)[index];
+                return (
+                  <>
+                    <td>
+                      {share === undefined ? "" : formatPercent(share.share)}
+                    </td>
+                    <td>
+                      {share === undefined ? "" : formatCount(share.count)}
+                    </td>
+                  </>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  )}
+</figure>
+
+<style>
+  .grade-chart {
+    margin: 0;
+    color: var(--color-chart-axis);
+    background: var(--color-bg);
+  }
+
+  .title {
+    margin-bottom: var(--space-6);
+    text-align: center;
+    font-size: 1.07rem;
+    color: var(--color-text);
+  }
+
+  .empty {
+    padding: var(--space-7) 0;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  .chart {
+    display: grid;
+    grid-template-columns: 1.5rem 2.25rem 1fr;
+    grid-template-rows: 240px 2rem;
+    font-size: 0.857rem;
+  }
+
+  .axis-title {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+  }
+
+  .y-ticks {
+    position: relative;
+  }
+
+  .y-ticks span {
+    position: absolute;
+    right: var(--space-3);
+    transform: translateY(-50%);
+  }
+
+  .plot {
+    position: relative;
+    min-width: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 240px;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--color-chart-grid);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bar {
+    fill: var(--color-chart-bar);
+  }
+
+  .bar.compare {
+    fill: var(--color-chart-bar-compare);
+  }
+
+  .bar-label {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 0.2rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    transform: translateX(-50%);
+  }
+
+  .bar-label strong {
+    font-size: 0.75rem;
+  }
+
+  .bar-label small {
+    font-size: 0.6rem;
+    color: var(--color-text-muted);
+  }
+
+  .x-ticks {
+    position: relative;
+    grid-column: 3;
+  }
+
+  .x-ticks span {
+    position: absolute;
+    top: 0.4rem;
+    transform: translateX(-50%);
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-5);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.857rem;
+    color: var(--color-text);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 1.8rem;
+    height: 0.9rem;
+    border-radius: 3px;
+    background: var(--color-chart-bar);
+  }
+
+  .swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  @media (max-width: 767px) {
+    .bar-label strong {
+      font-size: 0.7rem;
+    }
+
+    /* Two courses' labels can't fit side by side on a phone; each bar's
+       title and the table below still carry the numbers. */
+    .paired .bar-label {
+      display: none;
+    }
+  }
+</style>

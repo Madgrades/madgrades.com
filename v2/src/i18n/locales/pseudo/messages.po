@@ -1,0 +1,338 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 11:16-0500\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: pseudo\n"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unknownName"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.range"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.bar"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAndTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legend"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.share"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.count"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.uptime"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.point"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.titleSuffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.about"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.api"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.down"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unstable"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.axis"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.compare"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.courses"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.updated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.explore"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.export"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.home"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.grade"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.madeBy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.name"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.home"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unaffiliated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.navigation"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.menu"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.next"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.page"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.previous"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.revision"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.saving"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.submit"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.placeholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.seeAll"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.semesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.show"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.skip"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.sponsoredBy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axis"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.unavailable"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toDark"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toLight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.term"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResultsHint"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unknown"
+msgstr ""

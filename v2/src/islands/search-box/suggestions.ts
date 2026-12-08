@@ -1,0 +1,38 @@
+import type { Course } from "../../domain/course/course.ts";
+
+/** The search box's suggestions for what was typed. */
+export type Suggestions =
+  | { readonly kind: "closed" }
+  | { readonly kind: "loading"; readonly query: string }
+  | {
+      readonly kind: "ready";
+      readonly query: string;
+      readonly courses: readonly Course[];
+    }
+  | { readonly kind: "failed"; readonly query: string };
+
+/** The course's subjects and number, such as "COMP SCI 577". */
+export function courseCode(
+  course: Pick<Course, "subjectCodes" | "number">,
+  abbreviations: Readonly<Record<string, string>>,
+): string {
+  const subjects = course.subjectCodes.map(
+    (code) => abbreviations[code] ?? code,
+  );
+  return subjects.map((s) => `${s} ${course.number}`).join(", ");
+}
+
+/** The option a key press moves to, wrapping around; -1 is the input. */
+export function moveActive(
+  active: number,
+  count: number,
+  key: "ArrowDown" | "ArrowUp",
+): number {
+  if (count === 0) {
+    return -1;
+  }
+  if (key === "ArrowDown") {
+    return active + 1 >= count ? -1 : active + 1;
+  }
+  return active <= -1 ? count - 1 : active - 1;
+}

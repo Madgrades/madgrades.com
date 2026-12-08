@@ -1,0 +1,27 @@
+# name	color	description (tab separated; bin/new-project.sh creates these)
+P0	b60205	Drop everything. Bugs: fixed within a day.
+P1	d93f0b	Next. Bugs: within a week. Features: this month.
+P2	fbca04	Normal backlog, not committed.
+P3	c5def5	Nice to have, not committed.
+S0	5c0011	Data exposure, account takeover, data loss, or down for everyone.
+S1	b60205	Serious harm to some users, or a core flow broken.
+S2	e99695	Limited harm, or a workaround exists.
+S3	f9d0c4	Minor.
+area: app	1d76db	The app or client.
+area: web	1d76db	The website and web build.
+area: server	1d76db	The backend service.
+area: api	1d76db	The API contract.
+area: database	1d76db	Schema, migrations, queries.
+area: infra	1d76db	Cloud config, deploys, CI runners.
+area: testing	1d76db	Test suites and tooling.
+area: docs	1d76db	Documentation.
+cleanup	cfd3d7	Refactor or tidy, no behavior change.
+design	d4c5f9	Design or UI work.
+idea	fef2c0	Not committed; needs requirements and the owner's go.
+needs decision	e4e669	A human decision is needed; recommendation in the body.
+waiting on owner	f7c6c7	Only the owner can act.
+status: in progress	0e8a16	Someone is working on it.
+native release	5319e7	Waits on its branch for the next store release.
+agent: claude	ededed	Claude Code is working on it.
+agent: copilot	ededed	GitHub Copilot coding agent is working on it.
+agent: codex	ededed	Codex is working on it.

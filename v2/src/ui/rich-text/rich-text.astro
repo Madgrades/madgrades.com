@@ -1,0 +1,26 @@
+---
+// A translated sentence whose numbered tags become links (see rich-text.ts).
+import { richParts } from "./rich-text.ts";
+
+interface Props {
+  message: string;
+  links: readonly { href: string; external?: boolean }[];
+}
+const { message, links } = Astro.props;
+---
+
+{richParts(message).map((part) => {
+  if (part.kind === "text") {
+    return part.text;
+  }
+  const link = links[part.index];
+  return link === undefined ? (
+    part.text
+  ) : link.external === true ? (
+    <a href={link.href} target="_blank" rel="noopener noreferrer">
+      {part.text}
+    </a>
+  ) : (
+    <a href={link.href}>{part.text}</a>
+  );
+})}

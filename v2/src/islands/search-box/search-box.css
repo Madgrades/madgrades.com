@@ -1,0 +1,146 @@
+.search-box {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+.search-box-input {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.6em 2.6em 0.6em 1em;
+  font: inherit;
+  color: var(--color-header-input-text);
+  background: var(--color-header-input-bg);
+  border: 0;
+  border-radius: var(--radius-sm);
+  appearance: none;
+}
+
+.search-box-input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.search-box-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-box-submit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-faint);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.search-box-hero .search-box-input {
+  min-height: 4.2rem;
+  padding: 1.2rem 3.5rem 1.2rem 1.5rem;
+  font-size: var(--font-size-lg);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.search-box-hero .search-box-input:focus {
+  outline: none;
+  box-shadow: var(--shadow-raised-hover);
+}
+
+.search-box-hero .search-box-submit {
+  width: 3.5rem;
+  opacity: 0.6;
+}
+
+.search-box-hero .search-box-submit svg {
+  width: 22px;
+  height: 22px;
+}
+
+.search-box-results {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 10;
+  width: max(100%, 22rem);
+  max-height: 20rem;
+  overflow-y: auto;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised-hover);
+}
+
+.search-box-results[hidden] {
+  display: none;
+}
+
+.search-box-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.6rem 0.9rem;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.search-box-option:last-child {
+  border-bottom: 0;
+}
+
+.search-box-option:hover,
+.search-box-option[aria-selected="true"] {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.search-box-option-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.search-box-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-box-gpa {
+  flex-shrink: 0;
+  padding: 0.15em 0.5em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-chip-text);
+  background: var(--color-chip-bg);
+  border-radius: var(--radius-md);
+}
+
+.search-box-code {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.search-box-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--color-text-muted);
+}
+
+.search-box-message strong {
+  color: var(--color-text);
+}

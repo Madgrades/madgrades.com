@@ -1,0 +1,94 @@
+---
+// The instructor and semester pickers, as a GET form so the choice lives in
+// the URL (`instructorId`, `termCode`) and works without JavaScript. A tiny
+// inline script submits on change; without it, the Show button does.
+import type { InstructorOption } from "../../../domain/course/course-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { courseFiltersMessages as m } from "./course-filters.messages.ts";
+
+interface Props {
+  instructors: readonly InstructorOption[];
+  terms: readonly Term[];
+  instructorId: string | undefined;
+  termCode: number | undefined;
+  /** Kept when picking inside a comparison. */
+  hidden?: Readonly<Record<string, string>>;
+  /** Prefix of the parameters, `course2` for the second compared course. */
+  prefix?: string;
+}
+const {
+  instructors,
+  terms,
+  instructorId,
+  termCode,
+  hidden = {},
+  prefix = "",
+} = Astro.props;
+const name = (field: string) =>
+  prefix === ""
+    ? field
+    : `${prefix}${field[0]?.toUpperCase()}${field.slice(1)}`;
+---
+
+<form class="course-filters" method="get" data-auto-submit>
+  {Object.entries(hidden).map(([key, value]) => (
+    <input type="hidden" name={key} value={value} />
+  ))}
+  <label class="field">
+    <span class="field-label">{t(m.instructors)}</span>
+    <select class="field-input" name={name("instructorId")}>
+      <option value="" selected={instructorId === undefined}>
+        {t(m.allInstructors)}
+      </option>
+      {instructors.map((i) => (
+        <option value={i.id} selected={i.id === instructorId}>
+          {i.name}
+        </option>
+      ))}
+    </select>
+  </label>
+  <label class="field">
+    <span class="field-label">{t(m.semesters)}</span>
+    <select class="field-input" name={name("termCode")}>
+      <option value="" selected={termCode === undefined}>
+        {t(m.allSemesters)}
+      </option>
+      {terms.map((term) => (
+        <option value={term.code} selected={term.code === termCode}>
+          {term.label}
+        </option>
+      ))}
+    </select>
+  </label>
+  <noscript>
+    <button class="button" type="submit">
+      {t(m.show)}
+    </button>
+  </noscript>
+  <slot />
+</form>
+
+<script is:inline>
+  document.querySelectorAll("form[data-auto-submit]").forEach((form) => {
+    form.addEventListener("change", () => {
+      // Empty choices stay out of the URL, as v1's links had them.
+      form.querySelectorAll("select").forEach((s) => {
+        s.disabled = s.value === "";
+      });
+      form.submit();
+    });
+  });
+</script>
+
+<style>
+  .course-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .field {
+    display: block;
+  }
+</style>

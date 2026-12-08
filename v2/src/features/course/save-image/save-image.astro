@@ -1,0 +1,85 @@
+---
+// Today's "Save image" export: a PNG of the grade chart. The drawing code
+// loads only when the button is clicked, so the page ships almost no
+// JavaScript for it.
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import { gpaOf, sharesOf } from "../../../domain/grades/grades.ts";
+import {
+  formatCount,
+  formatPercent,
+  formatShortGpa,
+} from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
+import type { ChartImage } from "./chart-image.ts";
+import { saveImageMessages as m } from "./save-image.messages.ts";
+
+interface Props {
+  title: string;
+  series: readonly GradeSeries[];
+}
+const { title, series } = Astro.props;
+const chart: ChartImage = {
+  title,
+  series: series.flatMap((s) =>
+    s.grades.kind === "graded"
+      ? [
+          {
+            legend: t(gradeChartMessages.legend, {
+              name: s.name,
+              gpa: formatShortGpa(gpaOf(s.grades.counts)),
+            }),
+            tone: s.tone,
+            bars: sharesOf(s.grades.counts).map((b) => ({
+              grade: b.grade,
+              share: b.share,
+              percent: formatPercent(b.share),
+              count: formatCount(b.count),
+            })),
+          },
+        ]
+      : [],
+  ),
+};
+---
+
+{chart.series.length > 0 && (
+  <button
+    type="button"
+    class="button save-image"
+    data-save-chart
+    data-chart={JSON.stringify(chart)}
+    data-saving={t(m.saving)}
+  >
+    <Icon name="download" size={14} />
+    <span>{t(m.save)}</span>
+  </button>
+)}
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-save-chart]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const label = button.querySelector("span");
+        const before = label?.textContent ?? "";
+        if (label) {
+          label.textContent = button.dataset.saving ?? before;
+        }
+        void import("./save-chart.ts")
+          .then(({ saveChart }) => saveChart(button))
+          .finally(() => {
+            if (label) {
+              label.textContent = before;
+            }
+          });
+      });
+    });
+</script>
+
+<style>
+  .save-image {
+    align-self: flex-start;
+  }
+</style>

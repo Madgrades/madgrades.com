@@ -1,0 +1,9 @@
+# Fast checks the Stop hook runs (read by .claude/hooks/fast-checks.sh).
+# Each line: <glob> <command>. The command runs once, from the repo root,
+# when any file changed on this branch (or uncommitted) matches the glob.
+# Keep these fast: typecheck, build, lint. Slow suites stay in CLAUDE.md
+# "Before you say done" and CI.
+**/*.sh shellcheck -x $(git ls-files '*.sh')
+v2/**/*.ts npm --prefix v2 run --silent typecheck
+v2/**/*.tsx npm --prefix v2 run --silent typecheck
+v2/**/*.astro npm --prefix v2 run --silent typecheck

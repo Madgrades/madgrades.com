@@ -18,7 +18,11 @@ type Story = StoryObj<typeof SearchBox>;
 
 export const Header: Story = {};
 export const Hero: Story = {
-  args: { variant: "hero", examples: ["COMP SCI 577", "Calculus"] },
+  args: {
+    variant: "hero",
+    autoFocus: true,
+    examples: ["COMP SCI 577", "Calculus"],
+  },
 };
 export const NoResults: Story = { args: { client: fakeApi([]) } };
 export const Unavailable: Story = { args: { client: fakeApi([], true) } };

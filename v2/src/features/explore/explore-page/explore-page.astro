@@ -66,22 +66,20 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
       {query.order !== "desc" && (
         <input type="hidden" name="order" value={query.order} />
       )}
-      {query.entity === "course" && (
-        <div class="field">
-          <span class="field-label">{t(m.filterSubjects)}</span>
-          <EntitySelect
-            client:visible
-            kind="subject"
-            name="subjects"
-            submitOnChange
-            selected={query.subjects.map((code) => ({
-              id: code,
-              label: data.subjects.get(code)?.name ?? code,
-            }))}
-            labels={entitySelectLabels("subject", t(m.filterSubjects))}
-          />
-        </div>
-      )}
+      <div class="field">
+        <span class="field-label">{t(m.filterSubjects)}</span>
+        <EntitySelect
+          client:visible
+          kind="subject"
+          name="subjects"
+          submitOnChange
+          selected={query.subjects.map((code) => ({
+            id: code,
+            label: data.subjects.get(code)?.name ?? code,
+          }))}
+          labels={entitySelectLabels("subject", t(m.filterSubjects))}
+        />
+      </div>
       <div class="field">
         <span class="field-label">{t(m.filterInstructors)}</span>
         <EntitySelect

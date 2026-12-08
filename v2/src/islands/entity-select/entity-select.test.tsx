@@ -42,4 +42,22 @@ describe("EntitySelect", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove COMP SCI" }));
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
+
+  it("shows a spinner while a search runs, then the results", async () => {
+    const { container } = render(
+      <EntitySelect
+        kind="subject"
+        name="subjects"
+        selected={[]}
+        labels={subjectLabels}
+        client={fakeSubjectApi()}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "comp" },
+    });
+    expect(container.querySelector(".spinner")).not.toBeNull();
+    await screen.findByRole("option", { name: "Computer Sciences" });
+    expect(container.querySelector(".spinner")).toBeNull();
+  });
 });

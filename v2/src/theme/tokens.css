@@ -91,7 +91,8 @@
   --color-bg: #0a0a0a;
   --color-surface: #1a1a1a;
   --color-surface-muted: #1a1a1a;
-  --color-surface-hover: #212121;
+  /* Hovered and keyboard-highlighted rows; must stand out from surface. */
+  --color-surface-hover: #3a3a3a;
   --color-header-bg: #0a0a0a;
   --color-header-input-bg: #2a2a2a;
   --color-header-input-text: rgba(255, 255, 255, 0.9);

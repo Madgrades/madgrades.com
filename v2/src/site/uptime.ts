@@ -46,16 +46,20 @@ export function uptimeFromResponse(body: unknown): Uptime {
   if (monitor.status === 8) {
     return { kind: "unstable" };
   }
+  // v1 showed the percentage for paused and not yet checked monitors too.
   const percent = Number.parseFloat(monitor.custom_uptime_ranges ?? "");
-  if (monitor.status !== 2 || Number.isNaN(percent)) {
+  if (Number.isNaN(percent)) {
     return { kind: "unknown" };
   }
   return { kind: "up", percent: Math.min(100, percent) };
 }
 
 const ttlMs = 15 * 60_000;
+// A failed or slow read is retried sooner, so one timeout doesn't hide the
+// badge for the whole 15 minutes.
+const retryMs = 60_000;
 const timeoutMs = 800;
-let cached: { value: Promise<Uptime>; at: number } | undefined;
+let cached: { value: Promise<Uptime>; at: number; ttl: number } | undefined;
 
 /** The current uptime, cached; unknown without a key or when it's slow. */
 export function currentUptime(
@@ -65,7 +69,7 @@ export function currentUptime(
   if (apiKey === undefined || apiKey === "") {
     return Promise.resolve({ kind: "unknown" });
   }
-  if (cached !== undefined && now - cached.at < ttlMs) {
+  if (cached !== undefined && now - cached.at < cached.ttl) {
     return cached.value;
   }
   const week = Math.floor(now / 1000);
@@ -82,6 +86,12 @@ export function currentUptime(
     .then((response) => response.json() as Promise<unknown>)
     .then(uptimeFromResponse)
     .catch((): Uptime => ({ kind: "unknown" }));
-  cached = { value, at: now };
+  const entry = { value, at: now, ttl: ttlMs };
+  cached = entry;
+  void value.then((uptime) => {
+    if (uptime.kind === "unknown") {
+      entry.ttl = retryMs;
+    }
+  });
   return value;
 }

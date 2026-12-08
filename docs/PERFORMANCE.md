@@ -140,10 +140,13 @@ fixed, not added.
   from props as well.
 - No web fonts: text uses the system font stack (`--font-sans`), so there
   is no font file to download and no font swap to shift layout.
-- HTML: `Cache-Control: private, max-age=300`, never stored by a shared
-  cache, because pages vary by language and Cloudflare ignores `Vary`
-  (#207). Every page view renders at the origin. Fingerprinted `/_astro/` assets:
-  `public, max-age=31536000, immutable` (the Node adapter sets it).
+- HTML: English pages are `public, max-age=0, s-maxage=300,
+  stale-while-revalidate=60`, so on staging Cloudflare's nearest location
+  answers repeat loads (a Cache Rule makes HTML cacheable; Chinese pages,
+  cookies, errors and `/lang` are `private, no-store`; docs/DEPLOYMENT.md,
+  "Edge cache"). Fingerprinted `/_astro/` assets: `public,
+  max-age=31536000, immutable` (the Node adapter sets it), and each image
+  keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
 - No link prefetch or prerender (see "Click to first paint").

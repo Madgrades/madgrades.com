@@ -89,16 +89,59 @@ The site stores no data. Course data releases belong to the API
 
 The v2 server reports its commit in the footer's revision badge
 (`PUBLIC_GIT_REV`, set at build). Fingerprinted assets under `/_astro/` are
-immutable for a year; HTML is cached for five minutes in the visitor's
-browser only (`private, max-age=300`) and never at the edge.
+immutable for a year. HTML is revalidated by browsers every time and, for
+English pages on staging, kept by Cloudflare for five minutes (see "Edge
+cache").
+
+## Edge cache
+
+Approved by the owner for staging.madgrades.com only (2026-12-08, #240).
+Repeat page loads come from Cloudflare's nearest location instead of the
+origin in Virginia.
 
 Pages render in English or Simplified Chinese from the `lang` cookie or
 `Accept-Language`, at the same URL, with `Vary: Accept-Language, Cookie`.
-Cloudflare ignores that `Vary` for HTML, so every HTML page, in every
-language, is sent as `private` and Cloudflare never stores it (it reports
-`cf-cache-status: DYNAMIC`). No cache rule is needed, and one added later
-still cannot store a `private` page unless it overrides the origin's
-Cache-Control (#206, #207).
+Cloudflare ignores that `Vary` for HTML, so two pieces keep a Chinese page
+out of an English visitor's cache entry and the other way round:
+
+- The site (`v2/src/site/cache-control.ts`): an English `GET` 200 HTML page
+  is `public, max-age=0, s-maxage=300, stale-while-revalidate=60`. Chinese
+  pages, any response that sets a cookie, `/lang`, 404, 429, every other
+  non-200 status and non-`GET` methods are `private, no-store`. Other
+  types (JSON from `/suggest`, `/healthz`) keep their route's own header.
+- The zone: one Cache Rule, "staging HTML edge cache", that makes HTML
+  eligible for cache only where no visitor could get Chinese:
+
+  ```
+  (http.host eq "staging.madgrades.com"
+    and not starts_with(http.request.uri.path, "/api")
+    and not starts_with(http.request.uri.path, "/lang")
+    and not http.cookie contains "lang="
+    and not any(lower(http.request.accepted_languages[*])[*] contains "zh"))
+  ```
+
+  Action: eligible for cache; edge TTL "use cache-control header if
+  present, bypass cache if not"; browser TTL, cache key (query string
+  included) and Vary handling left at their defaults. Production's
+  hosts are not matched.
+
+The rule skips a request when `zh` appears anywhere in `Accept-Language`,
+not only first, because the site picks Chinese when it is the best
+supported language by quality, so `fr, zh` renders Chinese. Without the
+rule Cloudflare does not cache HTML at all, whatever the header says.
+
+There is no API token, so deploys do not purge the cache: a page can be up
+to 6 minutes old after a deploy (5 minutes fresh, 1 stale while
+refetching). That HTML names the previous build's `/_astro/` files, so each
+image carries the previous image's `/_astro/` files forward for a week
+(`v2/scripts/carry-assets.ts`, the `previous` stage in `v2/Dockerfile`,
+ages in `dist/asset-ages.tsv`). CSS is inlined in every page, so only
+scripts depend on this.
+
+Check after a change, with a browser's headers (`curl -A 'Mozilla/5.0 ...
+Chrome/131...' -H 'Accept: text/html'`): a course page's second fetch says
+`cf-cache-status: HIT`; with `Accept-Language: zh-CN` or `Cookie:
+lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 
 ## Monitoring and alerts
 

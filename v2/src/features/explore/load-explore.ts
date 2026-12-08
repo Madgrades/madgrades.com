@@ -9,6 +9,7 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
+import { byCode, type Term } from "../../domain/terms/term.ts";
 import { queryString } from "../../domain/url/url-params.ts";
 import {
   minimumFilter,
@@ -32,6 +33,8 @@ export interface ExploreRow {
 export interface ExploreData {
   readonly rows: readonly ExploreRow[];
   readonly pages: number;
+  /** The oldest term the totals count, since they count every term. */
+  readonly firstTerm: Term | undefined;
   readonly subjects: ReadonlyMap<string, Subject>;
   readonly instructors: ReadonlyMap<string, Instructor>;
 }
@@ -59,12 +62,14 @@ export async function loadExplore(
   api: VisitorApi,
   query: ExploreQuery,
 ): Promise<ExploreData> {
-  const [subjects, instructors, rows] = await Promise.all([
+  const [subjects, instructors, rows, terms] = await Promise.all([
     api.subjects(),
     api.instructors(query.instructors),
     loadRows(api, query),
+    api.terms(),
   ]);
-  return { ...rows, subjects, instructors };
+  const firstTerm = [...terms.values()].sort(byCode)[0];
+  return { ...rows, firstTerm, subjects, instructors };
 }
 
 async function loadRows(

@@ -74,8 +74,10 @@ export const onRequest = defineMiddleware((context, next) => {
       response.headers.set("cache-control", cacheControl.value);
     }
     if (contentType?.startsWith("text/html") === true) {
-      // The language comes from the cookie or the browser, not the URL.
-      response.headers.set("vary", "Accept-Language, Cookie");
+      // The language comes from the cookie or the browser, not the URL, and
+      // `Accept: text/markdown` gets course, instructor and subject pages
+      // as markdown.
+      response.headers.set("vary", "Accept, Accept-Language, Cookie");
     }
     response.headers.set(
       "server-timing",

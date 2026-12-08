@@ -237,6 +237,36 @@ a new entry, not an edit.
   can't cover the site's calls to api-v2 or a container that is up but not
   ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
   docs, wowu/docker-rollout's README.
+- **Pages for crawlers and AI assistants: robots.txt, llms.txt, a
+  sitemap, JSON-LD and markdown pages, all in English** (2026-12-08, #249).
+  Everything is in `v2/src/site/machine-readable/` and each page's
+  `*-markdown.ts`.
+  - Markdown has its own URL (`/courses/<id>.md`, `/instructors/<id>.md`,
+    `/subjects/<code>.md`), which caches like a page, and is also served
+    for `Accept: text/markdown` at the HTML URL, as `private, no-store`
+    with `Vary: Accept`. Why both: the `.md` URL is what a link or llms.txt
+    can name and what Cloudflare can cache; content negotiation is what
+    agents such as Claude Code send. Cloudflare's cache key has no Accept,
+    so the negotiated answer must never be stored there, and an English
+    HTML page already at the edge can still answer a negotiated request
+    (docs/DEPLOYMENT.md, "Crawlers").
+  - Machine text is English only, whatever the visitor's language: models
+    read and cite it, citations should match across users, and `.md` URLs
+    can then be shared at the edge. It is built inside `withLocale("en")`,
+    so numbers still go through `src/i18n/format.ts`.
+  - The sitemap lists the fixed pages and every subject with grades, from
+    the one cached `subjects()` call. Subject pages link every course and
+    courses link their instructors, so crawlers find the rest without the
+    site paging through every course on each sitemap request.
+  - JSON-LD names UW-Madison only as a course's `provider` and an
+    instructor's `worksFor`, by name, and the Dataset says it is
+    unofficial, so nothing reads as an affiliation.
+  - robots.txt allows everything but `/lang` and `/suggest/` (not pages),
+    with `Crawl-delay: 1` to match the per-visitor page rate, and
+    `Content-Signal: search=yes, ai-input=yes`; `ai-train` is left unset
+    for the owner to decide. Sources: RFC 9309, llmstxt.org,
+    schema.org Course, Person and Dataset, Google's Course structured data
+    docs, Cloudflare's Content Signals Policy.
 
 - **Links prerender on press, not hover; no client router; gtag.js stays
   on the main thread** (2026-12-08, owner, #241). Hover loading stays off

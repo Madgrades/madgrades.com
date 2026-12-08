@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import type { Subject } from "../../domain/course/course.ts";
+import { sitemapXml } from "./sitemap-xml.ts";
+
+function subject(code: string, graded: number): [string, Subject] {
+  return [
+    code,
+    { code, name: code, abbreviation: code, graded, averageGraded: 0, gpa: 3 },
+  ];
+}
+
+describe("sitemapXml", () => {
+  it("lists the fixed pages and every subject with grades", () => {
+    const xml = sitemapXml(
+      "https://staging.madgrades.com",
+      new Map([subject("266", 100), subject("999", 0), subject("A&B", 5)]),
+    );
+    const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toEqual([
+      "https://staging.madgrades.com/",
+      "https://staging.madgrades.com/about",
+      "https://staging.madgrades.com/explore/course",
+      "https://staging.madgrades.com/explore/instructor",
+      "https://staging.madgrades.com/explore/subject",
+      "https://staging.madgrades.com/subjects/266",
+      "https://staging.madgrades.com/subjects/A%26B",
+    ]);
+    expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset /);
+  });
+});

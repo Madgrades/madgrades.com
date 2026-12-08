@@ -1,5 +1,9 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import {
+  loadSubjectMarkdown,
+  subjectPath,
+} from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
 import { subjectPageMessages as m } from "../../features/subject/subject-page/subject-page.messages.ts";
 import {
@@ -7,6 +11,11 @@ import {
   subjectQueryFromUrl,
 } from "../../features/subject/subject-query.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  markdownPath,
+  markdownResponse,
+  prefersMarkdown,
+} from "../../site/machine-readable/markdown-response.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
@@ -16,6 +25,9 @@ const api = apiForRequest(
   Astro.clientAddress,
   Astro.locals.apiTiming,
 );
+if (prefersMarkdown(Astro.request.headers.get("accept"))) {
+  return markdownResponse(await loadSubjectMarkdown(api, code), "negotiated");
+}
 const query = subjectQueryFromUrl(Astro.url.searchParams);
 // One call loads the page; the subjects (for course codes) are cached.
 const [chrome, view, subjects] = await Promise.all([
@@ -33,6 +45,7 @@ if (view === undefined) {
   description={t(m.description, { name: view.subject.name })}
   active="explore"
   chrome={chrome}
+  markdownPath={markdownPath(subjectPath(view.subject.code))}
 >
   <SubjectPage view={view} query={query} subjects={subjects} />
 </PageLayout>

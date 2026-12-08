@@ -3,6 +3,7 @@ import { apiForRequest } from "../api/server/site-api.ts";
 import AboutPage from "../features/about/about-page/about-page.astro";
 import { aboutMessages as m } from "../features/about/about-page/about-page.messages.ts";
 import { t } from "../i18n/i18n.ts";
+import { datasetData } from "../site/machine-readable/structured-data.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -16,6 +17,7 @@ const chrome = await loadChrome(
   description={t(m.description)}
   active="about"
   chrome={chrome}
+  structuredData={[datasetData]}
 >
   <AboutPage />
 </PageLayout>

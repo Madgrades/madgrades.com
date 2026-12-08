@@ -386,7 +386,7 @@ if (process.env.GITHUB_STEP_SUMMARY !== undefined) {
 }
 for (const line of fixed) {
   console.log(
-    `::notice::Now under budget; remove its known exception in scripts/perf-budget.ts: ${line}`,
+    `::notice::Under budget this run; remove its known exception in scripts/perf-budget.ts once it passes steadily: ${line}`,
   );
 }
 if (failures.length > 0) {

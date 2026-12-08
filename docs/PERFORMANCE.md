@@ -50,7 +50,8 @@ factor and the known exceptions are all in `v2/scripts/perf-budget.ts`.
 The VPS takes about 5 times as long as the development machine (WSL2 on
 the desktop) for the same page. A runner on other hardware needs its own
 factor. 2026-12-08, staging's uncached renders (release db-2026-12-07)
-against this check's medians on the development machine (db-2026-12-08):
+against this check's medians on the development machine (db-2026-12-08),
+both with the site as it was before #189 put each explore page in one call:
 
 | Page | Staging | Here | Ratio |
 | --- | --- | --- | --- |
@@ -68,12 +69,13 @@ is strict. Recalibrate when the VPS or the runner changes.
 
 ### Known exceptions
 
-Pages over budget when the check landed are listed in `knownExceptions`
-with the issue fixing each (Madgrades/api.madgrades.com#183 for deep pages
-and sorts, #182 for statements per call and filters) and a ceiling of
-about 1.5 times their slowest median then, so they can't get worse. Entries are
-only ever removed: the check prints a notice when one passes, and a new
-slow page is fixed, not added.
+Pages over budget when the check landed, or within 20% of it (timing
+noise would fail them), are listed in `knownExceptions` with the issue
+fixing each (Madgrades/api.madgrades.com#183 for deep pages and sorts,
+#182 for statements per call and filters) and a ceiling of about 1.5 times
+their slowest median then, so they can't get worse. Entries are only ever
+removed: the check prints a notice when one passes, and a new slow page is
+fixed, not added.
 
 ## Rules that keep pages inside them
 

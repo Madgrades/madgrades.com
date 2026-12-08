@@ -16,7 +16,11 @@ const entity = entityFromPath(Astro.params.entity);
 if (entity === undefined) {
   return Astro.rewrite("/404");
 }
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
 const params = Astro.url.searchParams;
 const chromePromise = loadChrome(api);
 // Unknown instructors are ignored, as v1 did, so they're looked up first.

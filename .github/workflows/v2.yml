@@ -1,6 +1,6 @@
 # Checks for the new site in v2/: types, lint, unit and component tests, the
-# production build and its size budgets. E2e, screenshots and Lighthouse
-# need the API and its data, so they run locally (docs/TESTING.md).
+# production build and its size budgets, and server render times against
+# the API. E2e, screenshots and Lighthouse run locally (docs/TESTING.md).
 name: v2
 
 on:
@@ -40,6 +40,35 @@ jobs:
         env:
           PUBLIC_GIT_REV: ${{ github.sha }}
       - run: npm run budgets
+
+  perf:
+    name: Server render times
+    # Times every page type's server render on a cache miss against api-v2
+    # and the latest course-db release (docs/PERFORMANCE.md). It needs
+    # Docker and steady timings, so it runs on the self-hosted runner, and
+    # only once one is registered (the PERF_RUNNER variable); never for a
+    # fork's pull request, since this repository is public.
+    if: >-
+      vars.PERF_RUNNER == 'true' &&
+      (github.event_name == 'push' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, madgrades]
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: v2/.nvmrc
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run perf
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
   docker:
     name: Docker image

@@ -9,6 +9,14 @@ export const coursePageMessages = {
     id: "course.chartTitle",
     message: "{course}: {selection}",
   },
+  chartTitleCompare: /*i18n*/ {
+    id: "course.chartTitleCompare",
+    message: "{course}: Cumulative vs. {selection}",
+  },
+  gpaTitle: /*i18n*/ {
+    id: "course.gpaTitle",
+    message: "Average GPA: Course vs. {instructor}",
+  },
   instructorAndTerm: /*i18n*/ {
     id: "course.instructorAndTerm",
     message: "{instructor}, {term}",

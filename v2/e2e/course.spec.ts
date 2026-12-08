@@ -27,7 +27,9 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await page.getByLabel("Semesters").selectOption({ label: "Fall 2024" });
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
-      page.getByText("Introduction to Algorithms: Fall 2024").first(),
+      page
+        .getByText("Introduction to Algorithms: Cumulative vs. Fall 2024")
+        .first(),
     ).toBeVisible();
   });
 

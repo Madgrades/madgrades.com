@@ -2,11 +2,12 @@
 // The course page: heading, pickers and the cumulative grade chart, then
 // the GPA over time, as today's layout.
 import type { Course, Subject } from "../../../domain/course/course.ts";
+import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
-import { gpaOf } from "../../../domain/grades/grades.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import { courseFiltersMessages } from "../course-filters/course-filters.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
@@ -23,10 +24,20 @@ interface Props {
 const { course, subjects, view } = Astro.props;
 const title = course.title === "" ? t(m.unknownName) : course.title;
 const selection = selectionLabel(view);
-const series: GradeSeries[] = [
-  { name: selection, tone: "primary", grades: view.grades },
-];
-const chartTitle = t(m.chartTitle, { course: title, selection });
+const cumulative = t(m.cumulative);
+const comparing =
+  view.selection.instructorId !== undefined ||
+  view.selection.termCode !== undefined;
+// As v1: a selection is drawn beside the whole course, red against grey.
+const series: GradeSeries[] = comparing
+  ? [
+      { name: cumulative, tone: "primary", grades: view.cumulative },
+      { name: selection, tone: "compare", grades: view.grades },
+    ]
+  : [{ name: cumulative, tone: "primary", grades: view.grades }];
+const chartTitle = comparing
+  ? t(m.chartTitleCompare, { course: title, selection })
+  : t(m.chartTitle, { course: title, selection });
 const range =
   view.range === undefined
     ? undefined
@@ -36,10 +47,27 @@ const range =
           first: view.range.first.label,
           last: view.range.last.label,
         });
-const gpaTerms = view.gpaSeries.map((p) => p.term.label);
-const gpaValues = view.gpaSeries.map((p) =>
-  p.kind === "graded" ? gpaOf(p.counts) : undefined,
-);
+// With an instructor picked, v1 drew the course's line over every term and
+// the instructor's beside it, with gaps where they didn't teach.
+const instructorName = view.instructorOptions.find(
+  (i) => i.id === view.selection.instructorId,
+)?.name;
+const gpa =
+  instructorName === undefined
+    ? alignGpa([view.gpaSeries])
+    : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
+const gpaSeries: GpaSeries[] = [
+  { name: cumulative, tone: "primary", values: gpa.values[0] ?? [] },
+  ...(instructorName === undefined
+    ? []
+    : [
+        {
+          name: instructorName,
+          tone: "compare" as const,
+          values: gpa.values[1] ?? [],
+        },
+      ]),
+];
 ---
 
 <div class="container course-page">
@@ -71,11 +99,16 @@ const gpaValues = view.gpaSeries.map((p) =>
           {range !== undefined && <p class="range">{range}</p>}
         </div>
       </section>
-      {view.gpaSeries.length > 1 && (
+      {gpa.terms.length > 0 && (
         <section class="gpa">
+          {instructorName !== undefined && (
+            <h2 class="gpa-title">
+              {t(m.gpaTitle, { instructor: instructorName })}
+            </h2>
+          )}
           <GpaChart
-            terms={gpaTerms}
-            series={[{ name: selection, tone: "primary", values: gpaValues }]}
+            terms={gpa.terms.map((term) => term.label)}
+            series={gpaSeries}
           />
         </section>
       )}
@@ -94,6 +127,13 @@ const gpaValues = view.gpaSeries.map((p) =>
     gap: var(--space-6);
     padding: var(--space-5) 0 var(--space-6);
     border-bottom: 1px solid var(--color-divider);
+  }
+
+  .gpa-title {
+    margin: var(--space-5) 0 0;
+    text-align: center;
+    font-size: 1.07rem;
+    font-weight: 400;
   }
 
   .range {

@@ -69,6 +69,11 @@ msgstr "{course}: {selection}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitleCompare"
+msgstr "{course}: Cumulative vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
 msgstr "{first} to {last}"
 
@@ -93,6 +98,16 @@ msgid "gradeChart.legend"
 msgstr "{name} - {gpa} GPA"
 
 #. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipValue"
+msgstr "{name}: {gpa}"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipNoGrades"
+msgstr "{name}: no grades"
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.share"
 msgstr "{name}: share"
@@ -106,11 +121,6 @@ msgstr "{name}: students"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
-
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.point"
-msgstr "{term}: {gpa} GPA"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -211,6 +221,11 @@ msgstr "Average GPA by term, from {first} to {last}."
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gpaTitle"
 msgstr "Average GPA: {first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "Average GPA: Course vs. {instructor}"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

@@ -151,7 +151,8 @@ a new entry, not an edit.
   Cloudflare ignores `Vary` on HTML (docs/DEPLOYMENT.md). Sources:
   [Node AsyncLocalStorage](https://nodejs.org/api/async_context.html),
   [Cloudflare and Vary](https://developers.cloudflare.com/cache/concepts/cache-control/).
-- **No HTML in shared caches** (2026-12-08, #207). Every HTML response is
+- **No HTML in shared caches** (2026-12-08, #207; replaced for English
+  pages by "English HTML at the edge", #240). Every HTML response was
   `Cache-Control: private, max-age=300` (server errors `no-store`), with
   `Vary: Accept-Language, Cookie`; no `s-maxage` or
   `stale-while-revalidate`. Why: pages vary by language at the same URL
@@ -163,6 +164,26 @@ a new entry, not an edit.
   which the response cache keyed by data version keeps cheap. `/_astro/`
   assets stay `public, max-age=31536000, immutable`. Source:
   [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/).
+- **English HTML at the edge, with a cache rule that skips Chinese**
+  (2026-12-08, owner approval, #240). English `GET` 200 pages are `public,
+  max-age=0, s-maxage=300, stale-while-revalidate=60`; Chinese pages,
+  responses that set a cookie, `/lang`, 404, 429 and other errors are
+  `private, no-store`. A Cloudflare Cache Rule on staging.madgrades.com
+  makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
+  any `zh` in `Accept-Language` (docs/DEPLOYMENT.md, "Edge cache"). Why:
+  repeat loads then come from the nearest Cloudflare location (about 10 to
+  20 ms) instead of the origin in Virginia. The origin's `private` on
+  Chinese pages means a rule that drifts can at worst serve an English page
+  to a Chinese reader, never the reverse. No API token, so no purge on
+  deploy: the edge TTL is 5 minutes, browsers revalidate every time
+  (`max-age=0`), and each image carries the previous week's `/_astro/`
+  files so HTML cached before a deploy still loads its scripts. The rule
+  matches any `zh` rather than the first language because the site picks
+  Chinese by quality, not position. Sources:
+  [Cloudflare Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/),
+  [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/),
+  [RFC 9111 s-maxage](https://www.rfc-editor.org/rfc/rfc9111#name-s-maxage),
+  [RFC 5861 stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861).
 - **Nothing but routes under `src/pages`; tests sit with the module the
   route re-exports** (2026-12-08, #209). Astro builds every `.ts` file
   there into the server as a route, and the server loads every route before
@@ -227,3 +248,27 @@ a new entry, not an edit.
   Picked only in development with `?theme=clean` (remembered in a cookie).
   Screenshots of both are in the PR. Open: the owner chooses after seeing
   both.
+
+- **System font stack instead of Lato** (2026-12-08, owner request, #235).
+  Site v2 uses the same fonts as keenant.com, Tailwind's default stacks:
+  `ui-sans-serif, system-ui, sans-serif` plus the emoji fonts for text and
+  `ui-monospace, SFMono-Regular, Menlo, ...` for code, with the CJK system
+  fonts kept before `sans-serif` for `zh-CN`. Why: it matches keenant.com,
+  reads as each platform's own UI font, and drops the two Lato woff2 files
+  (and their preloads) from every page load. This departs from v1's Lato,
+  which the parity rule would otherwise keep; the owner chose to try it.
+
+- **AdSense only where an ad shows; gtag on idle; one island runtime
+  chunk** (2026-12-08, #233). PageSpeed Insights showed 380 ms TBT on
+  staging; Lighthouse put nearly all of it on AdSense, loaded on every
+  page though only search has a slot, and gtag.js. AdSense's script now
+  comes with the ad slot (`ui/ad-slot/ad-slot.astro`), after the load
+  event and when the slot nears the screen; gtag.js loads after the load
+  event on idle. A Rolldown `codeSplitting` group in the client build puts
+  the islands' shared code in one chunk, which the layout script imports
+  so it arrives with the page. Islands keep using the site's `/suggest`
+  JSON route (0.3 KB of client code), not gRPC-Web from the browser,
+  which would add the protobuf runtime and Connect transport to every
+  island. Alternatives for the remaining gtag.js cost: Partytown (a
+  worker), loading GA4 on first interaction (loses page views of visits
+  that leave without one), or server-side tagging; none chosen yet.

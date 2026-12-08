@@ -18,7 +18,7 @@ added here in the same PR.
 | `v2/src/domain/` | Pure models and rules: grades, terms, the course view, paging, URL parameters |
 | `v2/src/i18n/` | Lingui setup, the visitor's locale (cookie, then Accept-Language), number formats and term names, and the committed `.po` catalogs |
 | `v2/src/site/` | Site-wide data and settings: header and footer data, uptime, cache headers, sponsorship, the look trial |
-| `v2/src/theme/` | Tokens, global CSS, the trial "clean" look, self-hosted Lato |
+| `v2/src/theme/` | Tokens, global CSS, the trial "clean" look |
 | `v2/e2e/` | Playwright journeys and the page screenshot spec |
 | `v2/scripts/` | The bundle budget check and the Lighthouse run |
 | `v2/integrations/` | Astro build integrations: `preload-pages` writes the server start file that loads every page before listening |

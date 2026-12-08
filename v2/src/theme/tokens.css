@@ -52,11 +52,17 @@
   --color-info-text: #276f86;
   --color-focus: #85b7d9;
 
-  /* Lato has no Chinese glyphs; those fall through to the CJK system fonts
-     (macOS, Windows, Linux), so no Chinese web font is downloaded. */
+  /* The system font stack, as on keenant.com (Tailwind's default): SF Pro on
+     Apple devices, Segoe UI on Windows, Roboto on Android, and no font file
+     to download. The CJK names keep Chinese text in Simplified Chinese forms
+     where the system UI font has no Chinese glyphs. */
   --font-sans:
-    "Lato", "Lato Fallback", "Helvetica Neue", Arial, "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;

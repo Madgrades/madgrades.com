@@ -22,7 +22,8 @@ function withRateLimitStatus(response: Response): Response {
 
 /**
  * Every request: the visitor's language, the look switch, the error page's
- * status, and the Cache-Control that keeps pages out of shared caches.
+ * status, and the Cache-Control that lets Cloudflare share English pages and
+ * keeps everything else out of shared caches (src/site/cache-control.ts).
  */
 export const onRequest = defineMiddleware((context, next) => {
   const locale: RenderLocale =
@@ -50,9 +51,22 @@ export const onRequest = defineMiddleware((context, next) => {
   return withLocale(locale, async () => {
     const response = withRateLimitStatus(await next());
     const contentType = response.headers.get("content-type");
-    const cacheControl = cacheControlFor(response.status, contentType);
-    if (cacheControl !== undefined && !response.headers.has("cache-control")) {
-      response.headers.set("cache-control", cacheControl);
+    const cacheControl = cacheControlFor({
+      method: context.request.method,
+      path: context.url.pathname,
+      status: response.status,
+      contentType,
+      locale,
+      // Cookies set through Astro join the response after this runs.
+      setsCookie:
+        response.headers.has("set-cookie") ||
+        !context.cookies.headers().next().done,
+    });
+    if (
+      cacheControl !== undefined &&
+      (cacheControl.force || !response.headers.has("cache-control"))
+    ) {
+      response.headers.set("cache-control", cacheControl.value);
     }
     if (contentType?.startsWith("text/html") === true) {
       // The language comes from the cookie or the browser, not the URL.

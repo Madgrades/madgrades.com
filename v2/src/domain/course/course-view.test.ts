@@ -21,7 +21,7 @@ const counts = (a: number, f = 0): GradeCounts => ({
 const term = (code: number, label: string): Term => {
   const season =
     code % 10 === 2 ? "fall" : code % 10 === 4 ? "spring" : "summer";
-  return { code, season, year: 0, label };
+  return { code, season, year: Number(label.split(" ")[1]), label };
 };
 
 const terms = new Map(
@@ -114,7 +114,8 @@ describe("buildCourseView", () => {
     expect(view.grades).toEqual(grades.total);
     expect(view.range?.first.label).toBe("Fall 2004");
     expect(view.range?.last.label).toBe("Fall 2007");
-    expect(view.instructorOptions.map((i) => i.name)).toEqual(["ANN", "ZED"]);
+    // ZED taught it last (Fall 2007), so ZED comes first.
+    expect(view.instructorOptions.map((i) => i.name)).toEqual(["ZED", "ANN"]);
     expect(view.termOptions.map((t) => t.code)).toEqual([1082, 1072, 1052]);
   });
 
@@ -164,12 +165,29 @@ describe("buildCourseView", () => {
     expect(view.instructorOptions.map((i) => i.id)).toEqual(["i2"]);
   });
 
+  it("gives each instructor the first and last years they taught it", () => {
+    const view = buildCourseView({
+      ...base,
+      selection: { instructorId: undefined, termCode: undefined },
+    });
+    expect(
+      view.instructorOptions.map((i) => [
+        i.name,
+        i.years?.first,
+        i.years?.last,
+      ]),
+    ).toEqual([
+      ["ZED", 2006, 2007],
+      ["ANN", 2006, 2006],
+    ]);
+  });
+
   it("puts each instructor's and term's GPA on its option", () => {
     const view = buildCourseView({
       ...base,
       selection: { instructorId: undefined, termCode: undefined },
     });
-    expect(view.instructorOptions.map((i) => i.gpa)).toEqual([4, 2]);
+    expect(view.instructorOptions.map((i) => i.gpa)).toEqual([2, 4]);
     expect(view.termOptions[0]?.gpa).toBeTypeOf("number");
   });
 

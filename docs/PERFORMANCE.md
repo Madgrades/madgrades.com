@@ -28,19 +28,26 @@ call per list it shows, never one per item.
 
 Click to first paint (set by the owner 2026-12-08): 50 ms median, measured
 from real visits (FCP from the click), reached through fast server
-renders, never by loading pages ahead of the click. See "Click to first
-paint" below.
+renders and loading a link when it is pressed, never earlier (hover,
+focus or on screen; owner, 2026-12-08). See "Click to first paint" below.
 
 ## Click to first paint
 
 A click should show the next page about as soon as its HTML arrives
 (#196, #199, docs/DECISIONS.md):
 
-- **Fast server renders, no prefetching.** Pages render on the server in
-  10 to 20 ms median (`npm run perf`). Links are never prefetched or
-  prerendered, on hover, focus, touch or on screen (#199): that downloads
-  and renders pages visitors do not open, spending their data and the
-  site's and API's capacity.
+- **Fast server renders.** Pages render on the server in 10 to 20 ms
+  median (`npm run perf`).
+- **Prerender on press, not hover** (#241). A pointerdown (mouse, pen or
+  touch) on an internal link prerenders its page through the Speculation
+  Rules API (`src/site/load-on-press.ts`), so the 80 to 150 ms between
+  press and click overlaps the wait for the server, and the click shows a
+  page already rendered. A press almost always becomes a click, so pages
+  visitors do not open are not downloaded; hover, focus and on-screen
+  loading stay off (#199). Skipped: other sites, downloads, `/lang`, other
+  mouse buttons and presses with a modifier key. Chromium browsers only;
+  Safari and Firefox load on click as before (docs/DECISIONS.md says why).
+  A prerendered page loads GA4 and AdSense only once shown.
 - **No stylesheet requests.** Each page's CSS is inlined in its HTML
   (`build.inlineStylesheets: "always"`), so first paint needs only the
   HTML.
@@ -149,7 +156,7 @@ fixed, not added.
   keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
-- No link prefetch or prerender (see "Click to first paint").
+- Links load on press only (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
 
@@ -198,3 +205,32 @@ gtag.js's single long task (150 to 280 ms, parsing and running about
 190 KB). Loading it later still lands inside Lighthouse's trace; it is
 over budget until GA4 is loaded on interaction, in a worker, or not at
 all, which is the owner's call.
+
+### Press to paint and gtag.js in a worker, 2026-12-08 (#241)
+
+Click to first paint, local production build, headless Chromium with no
+DevTools attached (DevTools turns prerendering off), a course link pressed
+on `/explore/courses` and released 100 ms later, the course page's HTML
+held back 50 or 150 ms to stand in for the network, median of 5:
+
+| Server and network wait | Load on click | Prerender on press | Client router with tap prefetch |
+| --- | --- | --- | --- |
+| 50 ms | 100 ms | 21 ms | 28 ms |
+| 150 ms | 198 ms | 97 ms | 88 ms |
+
+The client router was tried and not kept (docs/DECISIONS.md).
+
+Total Blocking Time with GA4 and AdSense configured, local Lighthouse,
+median of three, before and after this change (gtag.js still on the main
+thread): home 181 to 165 ms, search 266 to 269 ms, course 623 to 169 ms
+(the 623 was one noisy run), explore 163 to 169 ms, about 200 to 163 ms.
+The press script adds 0.5 KB gzipped to the layout's script, which puts
+home and about at 30.4 KB of the site's own JavaScript (uncompressed) in
+Lighthouse's check, just over its 30 KB.
+
+Partytown was tried for gtag.js and not kept: with gtag.js in its worker,
+a two-page visit sent GA4 one event in all (a web vital forwarded from the
+first page): no `page_view` for either page, no other vitals and no
+`user_engagement`, where the idle loader sends all of them. Audience
+numbers matter more than TBT, so gtag.js stays on the main thread, loaded
+after the load event when idle.

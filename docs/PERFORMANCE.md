@@ -124,7 +124,9 @@ fixing each (Madgrades/api.madgrades.com#183 for deep pages and sorts,
 #182 for statements per call and filters) and a ceiling of about 1.5 times
 their slowest median then, so they can't get worse. Entries are only ever
 removed: the check prints a notice when one passes, and a new slow page is
-fixed, not added.
+fixed, not added. The explore and search entries went on 2026-12-08, when
+those pages moved to one page method each (DECISIONS.md, "Explore and
+search get page methods").
 
 ## Rules that keep pages inside them
 

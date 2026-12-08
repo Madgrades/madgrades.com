@@ -23,6 +23,10 @@ export const searchPageMessages = {
     id: "search.sort.numberDesc",
     message: "Number (Highest First)",
   },
+  corrected: /*i18n*/ {
+    id: "search.corrected",
+    message: "Showing results for {query}",
+  },
   empty: /*i18n*/ {
     id: "search.empty",
     message: "No courses match. Try fewer words or filters.",

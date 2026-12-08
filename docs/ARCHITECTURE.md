@@ -71,10 +71,12 @@ indexed reads.
 - Built: the course page, `CoursePageService.ShowCoursePage`, through
   `VisitorApi.coursePage`, the instructor page,
   `InstructorPageService.ShowInstructorPage`, through
-  `VisitorApi.instructorPage`, and the subject page,
+  `VisitorApi.instructorPage`, the subject page,
   `SubjectPageService.ShowSubjectPage`, through `VisitorApi.subjectPage`,
-  which also pages and sorts the subject's courses. Next: the explore lists,
-  the same way.
+  which also pages and sorts the subject's courses, explore,
+  `ExplorePageService.ShowExplorePage`, through `VisitorApi.explorePage`,
+  and search, `SearchPageService.ShowSearchPage`, through
+  `VisitorApi.searchPage`.
 
 ## Representations
 
@@ -85,6 +87,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | Protobuf messages (`src/gen/`) | gRPC from api-v2 | `src/api/wire/wire-conversion.ts` into domain models |
 | Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
+| `ExploreView`, `SearchView` (`src/domain/listing/list-views.ts`) | explore and search | shaped by api-v2's `ShowExplorePage` and `ShowSearchPage`; `exploreViewFromWire` and `searchViewFromWire` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
 | Content-hashed JSON files | `/subject-names/<hash>.json`, `/search-examples/<hash>.json` | written by `src/site/hashed-json.ts`, fetched by `src/api/browser/json-file.ts`, parsed by the search box (`lazy-data.ts`) |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |

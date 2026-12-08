@@ -865,6 +865,11 @@ msgid "courseFilters.show"
 msgstr "Show"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.corrected"
+msgstr "Showing results for {query}"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollbadge"
 msgstr "Sign up today to receive real-time notifications when classes open!"

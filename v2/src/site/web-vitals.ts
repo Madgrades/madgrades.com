@@ -2,8 +2,12 @@ import type { Metric } from "web-vitals";
 
 declare global {
   interface Window {
-    /** Defined by the page layout's third-party script when GA4 is on. */
-    gtag?: (command: "event", name: string, params: GaVitalParams) => void;
+    /**
+     * Defined by the page layout's analytics script when analytics is on:
+     * sends a GA4 event through gtag.js or Cloudflare Zaraz, holding it until
+     * the analytics script has loaded.
+     */
+    analyticsEvent?: (name: string, params: GaVitalParams) => void;
   }
 }
 
@@ -33,15 +37,15 @@ export function gaVitalParams(metric: Metric): GaVitalParams {
 /**
  * Reports first contentful paint, largest contentful paint and time to first
  * byte from real visits to GA4, one event each, named FCP, LCP and TTFB. The
- * library loads only when GA4 is on.
+ * library loads only when analytics is on.
  */
 export function reportWebVitals(): void {
-  const gtag = window.gtag;
-  if (gtag === undefined) {
+  const analyticsEvent = window.analyticsEvent;
+  if (analyticsEvent === undefined) {
     return;
   }
   const send = (metric: Metric) => {
-    gtag("event", metric.name, gaVitalParams(metric));
+    analyticsEvent(metric.name, gaVitalParams(metric));
   };
   import("web-vitals")
     .then(({ onFCP, onLCP, onTTFB }) => {

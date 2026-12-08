@@ -138,6 +138,23 @@ a new entry, not an edit.
   a fresh process, against the same local api-v2: PSYCH 202 24 to 21 ms,
   CHEM 103 37 to 19 ms, 990 Research 82 to 27 ms. Rule in
   [ARCHITECTURE.md](ARCHITECTURE.md#page-methods).
+- **Explore and search get page methods** (2026-12-08). Explore made up to
+  three calls (a list, then the names of the subjects and instructors
+  picked; until #232, an instructor's courses also read every offering's
+  grades to find which courses they taught) and search up to four (results, chips, the
+  compared course), and both built their rows in Node. Each now makes one
+  call, `ExplorePageService.ShowExplorePage` or
+  `SearchPageService.ShowSearchPage`, which returns the rows, page count,
+  chips and (search) the corrected query, so the site only renders. URLs
+  and parameters are v1's as before. `npm run perf`, same machine and
+  release, current main against this change with each side's API image:
+  medians stay within the render floor's noise (explore 12 to 15 ms
+  before, 12.6 to 15.1 after; search 13.1 to 14.8 before, 12.1 to 13.6
+  after; the typical page 13.9 to 13.2 ms). Against main before #232,
+  explore's courses for an instructor went from 48 to 13 ms. The win is
+  less site code, one cached call per page and no known exceptions,
+  rather than speed. A misspelled search says which words it used ("Showing
+  results for theatre 100").
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 
@@ -370,3 +387,28 @@ a new entry, not an edit.
   (zero specificity, would change which rules win), external base CSS
   (slower first paint), keeping the map in props but shorter (still on
   every page for a box most visitors don't type in).
+- **Cloudflare Zaraz as an analytics option, tried on staging**
+  (2026-12-08, owner approved the trial, #258). `ANALYTICS` picks `gtag`
+  (the default: gtag.js when `GA4_ID` is set, as before), `zaraz` or
+  `off`. With `zaraz` the layout loads Zaraz's loader from
+  `/cdn-cgi/zaraz/i.js` (about 2 KB, same origin) instead of gtag.js
+  (about 190 KB and one 150 to 280 ms long task), and Cloudflare sends the
+  page view and events to GA4 from its edge; the GA4 property lives in the
+  Zaraz dashboard, not in `GA4_ID`. Zaraz's auto-inject is off for the
+  zone, so only pages that include the loader get it (production v1 does
+  not), and the GA4 tool has a blocking trigger for every host other than
+  staging.madgrades.com, sending to a separate "Madgrades staging (test)"
+  property. The loader waits for load, idle and, on a page prerendered on
+  press, activation, as gtag.js did: Zaraz sends its page view as soon as
+  the loader runs, so loading it earlier would count prerenders. Web
+  vitals go through one `window.analyticsEvent`, which calls gtag or
+  `zaraz.track`, holding events until Zaraz's loader has defined it (the
+  loader refuses to run if `window.zaraz` already exists, so the page
+  cannot stub it). Zaraz's data layer compatibility and SPA page views are
+  off: the site uses neither. Cost: 1,000,000 Zaraz events a month free
+  per Cloudflare account, then Zaraz stops until the next month unless paid
+  usage ($5 per extra million) is turned on; each page view and each
+  `zaraz.track` call is one event. Sources: developers.cloudflare.com
+  zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
+  zaraz/reference/settings, and the GA4 managed component
+  (github.com/managed-components/google-analytics-4).

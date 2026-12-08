@@ -1,0 +1,91 @@
+import type { Term } from "../terms/term.ts";
+
+/**
+ * The explore and search pages' views, as the API's page methods return
+ * them: rows and cards shaped as the pages show them, with their filters'
+ * chips.
+ */
+
+/** A picked subject or instructor, as its filter chip shows it. */
+export interface FilterChoice {
+  /** The subject's code or the instructor's ID. */
+  readonly id: string;
+  readonly label: string;
+}
+
+/** A row of the explore table: a course, an instructor or a subject. */
+export interface ExploreRowView {
+  /** The course's or instructor's ID, or the subject's code. */
+  readonly id: string;
+  /** The course's or instructor's short code, which their URLs use; empty for subjects. */
+  readonly code: string;
+  readonly name: string;
+  /** A course's codes, such as "COMP SCI 577"; none for the others. */
+  readonly codes: readonly string[];
+  readonly graded: number;
+  readonly averageGraded: number;
+  readonly gpa: number | undefined;
+}
+
+/** A page of the explore table, with what its filters and notes show. */
+export interface ExploreView {
+  readonly rows: readonly ExploreRowView[];
+  readonly pages: number;
+  /** The filters' subjects that exist. */
+  readonly subjects: readonly FilterChoice[];
+  /** The filters' instructors that exist; the others are ignored, as v1. */
+  readonly instructors: readonly FilterChoice[];
+  /** The oldest term the totals count, since they count every term. */
+  readonly firstTerm: Term | undefined;
+}
+
+/** A course as a search result's card shows it. */
+export interface CourseCardView {
+  readonly id: string;
+  /** The course's short code, which its URL uses. */
+  readonly code: string;
+  readonly title: string;
+  /** Such as "COMP SCI 577", one per subject. */
+  readonly codes: readonly string[];
+}
+
+/** A page of search results, with what the page's filters and banners show. */
+export interface SearchView {
+  readonly courses: readonly CourseCardView[];
+  /** How many courses match in all. */
+  readonly total: number;
+  readonly pages: number;
+  readonly subjects: readonly FilterChoice[];
+  readonly instructors: readonly FilterChoice[];
+  readonly compareCourse: CourseCardView | undefined;
+  /** What the search corrected misspelled words to, such as "theatre 100". */
+  readonly correctedQuery: string | undefined;
+}
+
+/** What an explore page asks for. */
+export interface ExploreRequest {
+  readonly entity: "course" | "instructor" | "subject";
+  readonly sort: "graded" | "gpa" | "averageGraded";
+  readonly ascending: boolean;
+  readonly subjects: readonly string[];
+  readonly instructors: readonly string[];
+  /** Unset for v1's default, which the API applies. */
+  readonly minGraded: number | undefined;
+  /** Unset for v1's default, which the API applies. */
+  readonly minAverageGraded: number | undefined;
+  /** From 1. */
+  readonly page: number;
+}
+
+/** What a search page asks for. */
+export interface SearchRequest {
+  /** The words; empty lists every course. */
+  readonly query: string;
+  readonly subjects: readonly string[];
+  readonly instructors: readonly string[];
+  readonly sort: "relevance" | "number" | "number_desc";
+  /** From 1. */
+  readonly page: number;
+  /** The course being compared, if any. */
+  readonly compareWith: string | undefined;
+}

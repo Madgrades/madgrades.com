@@ -52,7 +52,8 @@ A click should show the next page about as soon as its HTML arrives
   (`build.inlineStylesheets: "always"`), so first paint needs only the
   HTML. A long-cached external stylesheet for the shared CSS was measured
   against it and lost (see "Page weight" below).
-- **Real-user timing.** With `GA4_ID` set, `src/site/web-vitals.ts` sends
+- **Real-user timing.** With analytics on (`GA4_ID` for gtag.js, or
+  `ANALYTICS=zaraz`), `src/site/web-vitals.ts` sends
   `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
   `navigation_type`). Register `metric_rating` and `navigation_type` as
   event-scoped custom dimensions in GA4 to split the medians.
@@ -124,7 +125,9 @@ fixing each (Madgrades/api.madgrades.com#183 for deep pages and sorts,
 #182 for statements per call and filters) and a ceiling of about 1.5 times
 their slowest median then, so they can't get worse. Entries are only ever
 removed: the check prints a notice when one passes, and a new slow page is
-fixed, not added.
+fixed, not added. The explore and search entries went on 2026-12-08, when
+those pages moved to one page method each (DECISIONS.md, "Explore and
+search get page methods").
 
 ## Rules that keep pages inside them
 

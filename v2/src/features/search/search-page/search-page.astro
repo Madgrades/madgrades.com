@@ -7,7 +7,6 @@ import { t } from "../../../i18n/i18n.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
-import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import type { SearchResults } from "../load-search.ts";
@@ -63,12 +62,9 @@ const compareHrefFor = (code: string) =>
         query={query.query}
         subjects={query.subjects.map((code) => ({
           id: code,
-          label: results.subjects.get(code)?.name ?? code,
+          label: results.subjects.find((s) => s.id === code)?.label ?? code,
         }))}
-        instructors={query.instructors.map((id) => ({
-          id,
-          label: results.instructors.get(id)?.name ?? id,
-        }))}
+        instructors={results.instructors}
         hidden={{
           ...(query.compareWith === undefined
             ? {}
@@ -94,12 +90,17 @@ const compareHrefFor = (code: string) =>
           }))}
         />
       </div>
+      {results.correctedQuery !== undefined && (
+        <p class="corrected">
+          {t(m.corrected, { query: results.correctedQuery })}
+        </p>
+      )}
       {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
       <div class="cards">
         {results.courses.map((course) => (
           <CourseCard
             title={course.title}
-            codes={subjectCodes(course, results.subjects)}
+            codes={course.codes}
             href={coursePath(course)}
             compareHref={compareHrefFor(course.code)}
           />
@@ -151,6 +152,11 @@ const compareHrefFor = (code: string) =>
     flex-direction: column;
     gap: 0.75rem;
     margin-bottom: 0.75rem;
+  }
+
+  .corrected {
+    margin-bottom: var(--space-4);
+    color: var(--color-text-muted);
   }
 
   .empty {

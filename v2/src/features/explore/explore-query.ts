@@ -4,7 +4,6 @@ import {
   listParam,
   pageParam,
 } from "../../domain/url/url-params.ts";
-import type { Instructor } from "../../domain/course/course.ts";
 
 export type ExploreEntity = "course" | "instructor" | "subject";
 export type ExploreSort = "gpa_total" | "count_avg" | "gpa";
@@ -17,23 +16,22 @@ export interface ExploreQuery {
   readonly sort: ExploreSort;
   readonly order: SortOrder;
   readonly subjects: readonly string[];
+  /**
+   * The URL's instructors; once the API answers, those that exist, since
+   * v1 ignored the others.
+   */
   readonly instructors: readonly string[];
-  /** Entries need at least this many A to F grades per report on average. */
-  readonly minCountAvg: number;
-  /** And at least this many in all. */
-  readonly minGpaTotal: number;
+  /**
+   * Entries need at least this many A to F grades per report on average;
+   * unset for v1's default, which the API applies.
+   */
+  readonly minCountAvg: number | undefined;
+  /** And at least this many in all; unset for v1's default. */
+  readonly minGpaTotal: number | undefined;
 }
 
+/** Rows on a page of a sorted table such as the subject page's courses. */
 export const rowsPerPage = 15;
-
-/** v1's minimums, which hide small classes unless instructors are picked. */
-const minimums: Readonly<
-  Record<ExploreEntity, { countAvg: number; gpaTotal: number }>
-> = {
-  course: { countAvg: 25, gpaTotal: 1500 },
-  instructor: { countAvg: 25, gpaTotal: 500 },
-  subject: { countAvg: 1, gpaTotal: 500 },
-};
 
 /** The entity in `/explore/{entity}`; v1 used the singular, plurals work too. */
 export function entityFromPath(
@@ -55,38 +53,25 @@ export function entityFromPath(
   }
 }
 
-/**
- * Parses an explore URL. Instructors the API doesn't know are left out, as
- * v1 ignored them; `known` is what the API returned for the URL's IDs.
- */
+/** Parses an explore URL. */
 export function exploreQueryFromUrl(
   entity: ExploreEntity,
   params: URLSearchParams,
-  known: ReadonlyMap<string, Instructor>,
 ): ExploreQuery {
-  const instructors = instructorsParam(params, "instructors").filter((id) =>
-    known.has(id),
-  );
-  const unfiltered = instructors.length === 0;
-  const minimum = (name: string, fallback: number) => {
+  const minimum = (name: string) => {
     const value = Number(params.get(name) ?? "");
     return Number.isInteger(value) && value >= 0 && params.has(name)
       ? value
-      : fallback;
+      : undefined;
   };
   return {
     entity,
     ...sortFromUrl(params),
     subjects: entity === "subject" ? [] : listParam(params, "subjects"),
-    instructors: entity === "subject" ? [] : instructors,
-    minCountAvg: minimum(
-      "min_count_avg",
-      unfiltered ? minimums[entity].countAvg : 0,
-    ),
-    minGpaTotal: minimum(
-      "min_gpa_total",
-      unfiltered ? minimums[entity].gpaTotal : 0,
-    ),
+    instructors:
+      entity === "subject" ? [] : instructorsParam(params, "instructors"),
+    minCountAvg: minimum("min_count_avg"),
+    minGpaTotal: minimum("min_gpa_total"),
   };
 }
 
@@ -114,18 +99,6 @@ const orderBy: Readonly<Record<ExploreSort, string>> = {
 /** The API's `order_by` for a sort and order. */
 export function orderByOf(sort: ExploreSort, order: SortOrder): string {
   return `${orderBy[sort]}${order === "desc" ? " desc" : ""}`;
-}
-
-/** The API filter for the minimums, as AIP-160. */
-export function minimumFilter(query: ExploreQuery): string {
-  return [
-    query.minGpaTotal > 0 ? `graded >= ${String(query.minGpaTotal)}` : "",
-    query.minCountAvg > 0
-      ? `average_graded >= ${String(query.minCountAvg)}`
-      : "",
-  ]
-    .filter((part) => part !== "")
-    .join(" AND ");
 }
 
 /** Clicking a column sorts by it ascending, and again flips the order, as v1. */

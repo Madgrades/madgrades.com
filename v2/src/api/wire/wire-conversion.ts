@@ -12,7 +12,16 @@ import type {
   CourseGrades as WireCourseGrades,
   GradeDistribution,
 } from "../../gen/madgrades/v2/grades_pb.ts";
+import type {
+  ExploreRow as WireExploreRow,
+  FilterChoice as WireFilterChoice,
+  ShowExplorePageResponse,
+} from "../../gen/madgrades/v2/explore_page_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
+import type {
+  SearchPageCourse,
+  ShowSearchPageResponse,
+} from "../../gen/madgrades/v2/search_page_pb.ts";
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
 import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
@@ -28,6 +37,13 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
+import type {
+  CourseCardView,
+  ExploreRowView,
+  ExploreView,
+  FilterChoice,
+  SearchView,
+} from "../../domain/listing/list-views.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import {
@@ -215,6 +231,60 @@ export function coursePageCourseFromWire(
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
     },
+  };
+}
+
+function filterChoiceFromWire(choice: WireFilterChoice): FilterChoice {
+  return { id: idOf(choice.resource), label: choice.displayName };
+}
+
+function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
+  return {
+    id: idOf(row.resource),
+    code: row.code,
+    name: row.displayName,
+    codes: row.codes,
+    graded: row.graded,
+    averageGraded: row.averageGraded,
+    gpa: row.gpa,
+  };
+}
+
+export function exploreViewFromWire(
+  page: ShowExplorePageResponse,
+): ExploreView {
+  return {
+    rows: page.rows.map(exploreRowFromWire),
+    pages: page.pageCount,
+    subjects: page.subjects.map(filterChoiceFromWire),
+    instructors: page.instructors.map(filterChoiceFromWire),
+    firstTerm:
+      page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm),
+  };
+}
+
+function courseCardFromWire(course: SearchPageCourse): CourseCardView {
+  return {
+    id: idOf(course.course),
+    code: course.code,
+    title: course.title,
+    codes: course.codes,
+  };
+}
+
+export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
+  return {
+    courses: page.courses.map(courseCardFromWire),
+    total: page.totalCount,
+    pages: page.pageCount,
+    subjects: page.subjects.map(filterChoiceFromWire),
+    instructors: page.instructors.map(filterChoiceFromWire),
+    compareCourse:
+      page.compareCourse === undefined
+        ? undefined
+        : courseCardFromWire(page.compareCourse),
+    correctedQuery:
+      page.correctedQuery === "" ? undefined : page.correctedQuery,
   };
 }
 

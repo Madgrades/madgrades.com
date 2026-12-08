@@ -8,7 +8,16 @@ import {
 } from "@connectrpc/connect";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
+import {
+  ExploreEntity,
+  ExplorePageService,
+  ExploreSort,
+} from "../../gen/madgrades/v2/explore_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
+import {
+  SearchPageService,
+  SearchPageSort,
+} from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
@@ -24,6 +33,12 @@ import type {
   CourseSelection,
   CourseView,
 } from "../../domain/course/course-view.ts";
+import type {
+  ExploreRequest,
+  ExploreView,
+  SearchRequest,
+  SearchView,
+} from "../../domain/listing/list-views.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
@@ -31,7 +46,9 @@ import {
   courseFromWire,
   courseGradesFromWire,
   coursePageCourseFromWire,
+  exploreViewFromWire,
   instructorFromWire,
+  searchViewFromWire,
   instructorPageFromWire,
   subjectPageFromWire,
   subjectFromWire,
@@ -85,7 +102,9 @@ export class MadgradesApi {
   readonly #cache = new ResponseCache(5_000);
   readonly #courses;
   readonly #coursePages;
+  readonly #explorePages;
   readonly #instructors;
+  readonly #searchPages;
   readonly #instructorPages;
   readonly #subjects;
   readonly #subjectPages;
@@ -102,7 +121,9 @@ export class MadgradesApi {
     this.#now = now;
     this.#courses = createClient(CourseService, transport);
     this.#coursePages = createClient(CoursePageService, transport);
+    this.#explorePages = createClient(ExplorePageService, transport);
     this.#instructors = createClient(InstructorService, transport);
+    this.#searchPages = createClient(SearchPageService, transport);
     this.#instructorPages = createClient(InstructorPageService, transport);
     this.#subjects = createClient(SubjectService, transport);
     this.#subjectPages = createClient(SubjectPageService, transport);
@@ -176,7 +197,9 @@ export class MadgradesApi {
     return {
       courses: this.#courses,
       coursePages: this.#coursePages,
+      explorePages: this.#explorePages,
       instructors: this.#instructors,
+      searchPages: this.#searchPages,
       instructorPages: this.#instructorPages,
       subjects: this.#subjects,
       subjectPages: this.#subjectPages,
@@ -184,6 +207,26 @@ export class MadgradesApi {
     };
   }
 }
+
+const exploreEntities: Readonly<
+  Record<ExploreRequest["entity"], ExploreEntity>
+> = {
+  course: ExploreEntity.COURSES,
+  instructor: ExploreEntity.INSTRUCTORS,
+  subject: ExploreEntity.SUBJECTS,
+};
+
+const exploreSorts: Readonly<Record<ExploreRequest["sort"], ExploreSort>> = {
+  graded: ExploreSort.UNSPECIFIED,
+  gpa: ExploreSort.GPA,
+  averageGraded: ExploreSort.AVERAGE_GRADED,
+};
+
+const searchSorts: Readonly<Record<SearchRequest["sort"], SearchPageSort>> = {
+  relevance: SearchPageSort.UNSPECIFIED,
+  number: SearchPageSort.NUMBER,
+  number_desc: SearchPageSort.NUMBER_DESCENDING,
+};
 
 /** One course on its page: the course and its view. */
 export interface CoursePageCourse {
@@ -241,17 +284,6 @@ export class VisitorApi {
         missed();
         return load(this.#options);
       }),
-    );
-  }
-
-  /** A course by its code, a retired code, or a current or legacy ID. */
-  course(id: string): Promise<Course | undefined> {
-    return this.#cached(`course:${id}`, (o) =>
-      notFoundAsUndefined(
-        this.#api.clients.courses
-          .getCourse({ name: `courses/${id}` }, o)
-          .then(courseFromWire),
-      ),
     );
   }
 
@@ -407,54 +439,6 @@ export class VisitorApi {
     });
   }
 
-  instructor(id: string): Promise<Instructor | undefined> {
-    return this.#cached(`instructor:${id}`, (o) =>
-      notFoundAsUndefined(
-        this.#api.clients.instructors
-          .getInstructor({ name: `instructors/${id}` }, o)
-          .then(instructorFromWire),
-      ),
-    );
-  }
-
-  /**
-   * Instructors by ID, in batches of the API's limit, in parallel. IDs the
-   * API doesn't know are left out: a batch with one fails as a whole, so it
-   * is looked up one by one instead.
-   */
-  async instructors(
-    ids: readonly string[],
-  ): Promise<ReadonlyMap<string, Instructor>> {
-    const sorted = [...new Set(ids)].sort();
-    const batches: string[][] = [];
-    for (let i = 0; i < sorted.length; i += maxPageSize) {
-      batches.push(sorted.slice(i, i + maxPageSize));
-    }
-    const results = await Promise.all(
-      batches.map((batch) =>
-        this.#cached(`instructors:${batch.join(",")}`, (o) =>
-          this.#api.clients.instructors
-            .batchGetInstructors(
-              { names: batch.map((id) => `instructors/${id}`) },
-              o,
-            )
-            .then((r) => r.instructors.map(instructorFromWire)),
-        ).catch(async (error: unknown) => {
-          if (!(
-            error instanceof ConnectError && error.code === Code.NotFound
-          )) {
-            throw error;
-          }
-          const found = await Promise.all(
-            batch.map((id) => this.instructor(id)),
-          );
-          return found.filter((i) => i !== undefined);
-        }),
-      ),
-    );
-    return new Map(results.flat().map((i) => [i.id, i]));
-  }
-
   /**
    * A page of the courses that match a search's words, filtered and sorted
    * as `list` says (best match first for an empty `orderBy`), with how many
@@ -510,24 +494,49 @@ export class VisitorApi {
     });
   }
 
-  listInstructors(query: ListQuery): Promise<ListPage<Instructor>> {
-    return this.#list(`list-instructors`, query, async (request, o) => {
-      const r = await this.#api.clients.instructors.listInstructors(request, o);
-      return {
-        items: r.instructors.map(instructorFromWire),
-        total: r.totalSize,
-      };
-    });
+  /**
+   * A page of the explore table, with its filters' chips and the oldest
+   * term, in one call.
+   */
+  explorePage(request: ExploreRequest): Promise<ExploreView> {
+    const wire = {
+      entity: exploreEntities[request.entity],
+      sort: exploreSorts[request.sort],
+      ascending: request.ascending,
+      subjects: request.subjects.map((code) => `subjects/${code}`),
+      instructors: request.instructors.map((id) => `instructors/${id}`),
+      minGraded: request.minGraded,
+      minAverageGraded: request.minAverageGraded,
+      page: request.page,
+    };
+    return this.#cached(`explore-page:${JSON.stringify(wire)}`, (o) =>
+      this.#api.clients.explorePages
+        .showExplorePage(wire, o)
+        .then(exploreViewFromWire),
+    );
   }
 
-  listSubjects(query: ListQuery): Promise<ListPage<Subject>> {
-    return this.#list(`list-subjects`, query, async (request, o) => {
-      const r = await this.#api.clients.subjects.listSubjects(request, o);
-      return {
-        items: r.subjects.map(subjectFromWire),
-        total: r.totalSize,
-      };
-    });
+  /**
+   * A page of search results, with the filters' chips, the course being
+   * compared and the query search corrected, in one call.
+   */
+  searchPage(request: SearchRequest): Promise<SearchView> {
+    const wire = {
+      query: request.query,
+      subjects: request.subjects.map((code) => `subjects/${code}`),
+      instructors: request.instructors.map((id) => `instructors/${id}`),
+      sort: searchSorts[request.sort],
+      page: request.page,
+      compareCourse:
+        request.compareWith === undefined
+          ? ""
+          : `courses/${request.compareWith}`,
+    };
+    return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
+      this.#api.clients.searchPages
+        .showSearchPage(wire, o)
+        .then(searchViewFromWire),
+    );
   }
 
   /**

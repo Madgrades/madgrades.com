@@ -69,6 +69,11 @@ msgstr "{course}: {selection}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitleCompare"
+msgstr "{course}: Cumulative vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
 msgstr "{first} to {last}"
 
@@ -80,7 +85,7 @@ msgstr "{grade}: {share} ({count} students)"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorAndTerm"
-msgstr "{instructor}, {term}"
+msgstr "{instructor} ({term})"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -91,6 +96,16 @@ msgstr "{label}:"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} - {gpa} GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipValue"
+msgstr "{name}: {gpa}"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipNoGrades"
+msgstr "{name}: no grades"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -106,11 +121,6 @@ msgstr "{name}: students"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
-
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.point"
-msgstr "{term}: {gpa} GPA"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -213,6 +223,11 @@ msgid "compare.gpaTitle"
 msgstr "Average GPA: {first} vs {second}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "Average GPA: Course vs {instructor}"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.countAvg"
 msgstr "Avg. # Grades"
@@ -281,6 +296,12 @@ msgstr "Continue"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entity.course"
 msgstr "Course"
+
+#. The whole course's line on the GPA chart, beside an instructor's.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.courseCumulative"
+msgstr "Course cumulative"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

@@ -9,9 +9,23 @@ export const coursePageMessages = {
     id: "course.chartTitle",
     message: "{course}: {selection}",
   },
+  chartTitleCompare: /*i18n*/ {
+    id: "course.chartTitleCompare",
+    message: "{course}: Cumulative vs. {selection}",
+  },
+  gpaTitle: /*i18n*/ {
+    id: "course.gpaTitle",
+    message: "Average GPA: Course vs {instructor}",
+  },
+  courseCumulative: /*i18n*/ {
+    id: "course.courseCumulative",
+    message: "Course cumulative",
+    comment:
+      "The whole course's line on the GPA chart, beside an instructor's.",
+  },
   instructorAndTerm: /*i18n*/ {
     id: "course.instructorAndTerm",
-    message: "{instructor}, {term}",
+    message: "{instructor} ({term})",
   },
   range: /*i18n*/ { id: "course.range", message: "{first} to {last}" },
   noGrades: /*i18n*/ {

@@ -39,11 +39,15 @@ export interface CourseView {
   /** Terms with grades for the selected instructor, newest first. */
   readonly termOptions: readonly TermOption[];
   readonly selection: CourseSelection;
+  /** The whole course's grades, which a selection is compared against. */
+  readonly cumulative: Grades;
   readonly grades: Grades;
   /** The first and last terms with grades in the selection. */
   readonly range: { readonly first: Term; readonly last: Term } | undefined;
-  /** Offered fall and spring terms, oldest first; gaps where none were given. */
+  /** The selection's GPA over time, oldest first; gaps where none were given. */
   readonly gpaSeries: readonly GpaPoint[];
+  /** The whole course's GPA over time, drawn behind a selected instructor's. */
+  readonly cumulativeGpaSeries: readonly GpaPoint[];
 }
 
 function instructorGradesIn(
@@ -147,9 +151,11 @@ export function buildCourseView(input: {
     instructorOptions,
     termOptions,
     selection: { instructorId, termCode },
+    cumulative: grades.total,
     grades: shown,
     range: first && last ? { first, last } : undefined,
     gpaSeries: gpaSeries(input, instructorId),
+    cumulativeGpaSeries: gpaSeries(input, undefined),
   };
 }
 

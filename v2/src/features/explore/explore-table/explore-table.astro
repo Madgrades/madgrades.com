@@ -53,7 +53,7 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     <thead>
       <tr>
         <th scope="col">{names[entity]}</th>
-        {columns.map((column) => (
+        {columns.map((column, index) => (
           <th
             scope="col"
             class:list={{ sorted: column.sort === sort }}
@@ -72,7 +72,10 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
               >
                 {column.label}
               </a>
-              <HelpTip text={column.help} />
+              <HelpTip
+                text={column.help}
+                align={index === columns.length - 1 ? "end" : "center"}
+              />
               {column.sort === sort && (
                 <Icon
                   name={order === "asc" ? "caret-up" : "caret-down"}
@@ -270,6 +273,12 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
 
     .mobile-label {
       display: inline;
+    }
+
+    /* The tip's bubble spans the header cell (help-tip.astro); as a flex
+       item the tip still sits above the stretched sort link. */
+    .head :global(.help-tip) {
+      position: static;
     }
   }
 </style>

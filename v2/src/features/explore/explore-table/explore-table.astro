@@ -168,6 +168,29 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
 
   thead a {
     color: var(--color-text);
+    text-decoration: none;
+  }
+
+  /* As in v1, the whole header cell sorts: the link stretches over it, and
+     the help tip sits above the stretched link so it still opens. */
+  thead th:has(a) {
+    position: relative;
+    cursor: pointer;
+  }
+
+  thead th:has(a):hover {
+    background: var(--color-table-head-sorted);
+  }
+
+  thead th a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .head :global(.help-tip) {
+    position: relative;
+    z-index: 1;
   }
 
   .head {

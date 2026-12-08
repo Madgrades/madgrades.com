@@ -29,6 +29,24 @@ describe("EntitySelect", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens on focus and says to start typing, as v1 did", () => {
+    render(
+      <EntitySelect
+        kind="subject"
+        name="subjects"
+        selected={[]}
+        labels={subjectLabels}
+        client={fakeSubjectApi()}
+      />,
+    );
+    const box = screen.getByRole("combobox", { name: "Filter subjects" });
+    fireEvent.focus(box);
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByText("Start typing to see results."),
+    ).toBeInTheDocument();
+  });
+
   it("removes a choice with its button", () => {
     const { container } = render(
       <EntitySelect

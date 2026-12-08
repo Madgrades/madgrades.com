@@ -19,6 +19,7 @@ export interface EntitySelectLabels {
   readonly remove: string;
   readonly noResults: string;
   readonly unavailable: string;
+  readonly startTyping: string;
 }
 
 export interface EntitySelectProps {
@@ -35,6 +36,8 @@ export interface EntitySelectProps {
 
 type Options =
   | { readonly kind: "closed" }
+  /** Open with nothing typed yet: says to start typing, as v1 did. */
+  | { readonly kind: "hint" }
   /** A search is running; the last results stay listed until it answers. */
   | { readonly kind: "loading"; readonly options: readonly EntityOption[] }
   | { readonly kind: "ready"; readonly options: readonly EntityOption[] }
@@ -81,15 +84,15 @@ export function EntitySelect(props: EntitySelectProps) {
     clearTimeout(timerRef.current);
     requestRef.current?.abort();
     if (value.trim() === "") {
-      setOptions({ kind: "closed" });
+      setOptions({ kind: "hint" });
       return;
     }
     setOptions((current) => ({
       kind: "loading",
       options:
-        current.kind === "closed" || current.kind === "failed"
-          ? []
-          : current.options,
+        current.kind === "ready" || current.kind === "loading"
+          ? current.options
+          : [],
     }));
     timerRef.current = setTimeout(() => {
       const controller = new AbortController();
@@ -135,9 +138,18 @@ export function EntitySelect(props: EntitySelectProps) {
       ? options.options
       : [];
   const open =
+    options.kind === "hint" ||
     options.kind === "ready" ||
     options.kind === "failed" ||
     (options.kind === "loading" && list.length > 0);
+
+  // Opened by focus (the keyboard) or a click anywhere in the box, which
+  // the label passes to the input.
+  function showHint() {
+    if (text.trim() === "" && options.kind === "closed") {
+      setOptions({ kind: "hint" });
+    }
+  }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
@@ -173,7 +185,10 @@ export function EntitySelect(props: EntitySelectProps) {
           value={option.id}
         />
       ))}
-      <div
+      {/* A label for the input, so a click anywhere in the box (the caret
+          included) focuses it and opens the list. */}
+      <label
+        htmlFor={`${id}-input`}
         className={`entity-select-box${
           options.kind === "loading" ? " is-loading" : ""
         }`}
@@ -193,6 +208,7 @@ export function EntitySelect(props: EntitySelectProps) {
           </span>
         ))}
         <input
+          id={`${id}-input`}
           className="entity-select-input"
           aria-label={labels.label}
           role="combobox"
@@ -209,6 +225,8 @@ export function EntitySelect(props: EntitySelectProps) {
             search(event.currentTarget.value);
           }}
           onKeyDown={onKeyDown}
+          onFocus={showHint}
+          onClick={showHint}
           onBlur={() => {
             setOptions({ kind: "closed" });
           }}
@@ -216,7 +234,7 @@ export function EntitySelect(props: EntitySelectProps) {
         {options.kind === "loading" && (
           <span className="spinner entity-select-spinner" aria-hidden="true" />
         )}
-      </div>
+      </label>
       <ul
         className="entity-select-list"
         id={`${id}-list`}
@@ -224,6 +242,9 @@ export function EntitySelect(props: EntitySelectProps) {
         hidden={!open}
         aria-busy={options.kind === "loading"}
       >
+        {options.kind === "hint" && (
+          <li className="entity-select-message">{labels.startTyping}</li>
+        )}
         {options.kind === "failed" && (
           <li className="entity-select-message">{labels.unavailable}</li>
         )}

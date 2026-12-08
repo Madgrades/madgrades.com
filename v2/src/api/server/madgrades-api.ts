@@ -251,7 +251,11 @@ export class VisitorApi {
     );
   }
 
-  /** Instructors by ID, in batches of the API's limit, in parallel. */
+  /**
+   * Instructors by ID, in batches of the API's limit, in parallel. IDs the
+   * API doesn't know are left out: a batch with one fails as a whole, so it
+   * is looked up one by one instead.
+   */
   async instructors(
     ids: readonly string[],
   ): Promise<ReadonlyMap<string, Instructor>> {
@@ -269,7 +273,17 @@ export class VisitorApi {
               o,
             )
             .then((r) => r.instructors.map(instructorFromWire)),
-        ),
+        ).catch(async (error: unknown) => {
+          if (!(
+            error instanceof ConnectError && error.code === Code.NotFound
+          )) {
+            throw error;
+          }
+          const found = await Promise.all(
+            batch.map((id) => this.instructor(id)),
+          );
+          return found.filter((i) => i !== undefined);
+        }),
       ),
     );
     return new Map(results.flat().map((i) => [i.id, i]));

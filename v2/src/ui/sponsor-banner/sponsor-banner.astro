@@ -30,21 +30,13 @@ const tagline =
 <script is:inline>
   document.querySelectorAll("[data-sponsor-banner]").forEach((banner) => {
     const key = banner.dataset.sponsorBanner;
-    const show = () => {
-      let dismissed = false;
-      try {
-        dismissed = localStorage.getItem(key) === "true";
-      } catch {
-        // Without storage the banner shows each visit.
-      }
-      banner.hidden = dismissed;
-    };
-    show();
-    // A prerendered page may have been made before the visitor dismissed the
-    // banner on the page they came from.
-    if (document.prerendering) {
-      document.addEventListener("prerenderingchange", show, { once: true });
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(key) === "true";
+    } catch {
+      // Without storage the banner shows each visit.
     }
+    banner.hidden = dismissed;
     banner.querySelector("button").addEventListener("click", () => {
       banner.hidden = true;
       try {

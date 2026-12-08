@@ -103,6 +103,16 @@ a new entry, not an edit.
   back-forward cache and LCP finalization). Sources: Astro prefetch guide
   (docs.astro.build/en/guides/prefetch), MDN Speculation Rules API,
   web.dev "Prerender pages in Chrome".
+- **No link prefetching or prerendering** (2026-12-08, owner, #199).
+  Reverts the "prerender on intent" part of #196: no `prefetchAll`, no
+  `experimental.clientPrerender`, no touchstart prefetch. Loading a page
+  on hover, focus or touch downloads and server-renders pages the visitor
+  never opens, which costs their data and the site's and API's capacity.
+  Speed comes from fast server renders instead: the target stays 50 ms
+  median click to first paint, from server renders of 10 to 20 ms median.
+  Inlined CSS and real-user timing from #196 stay. With nothing
+  prerendered, the GA4/AdSense loader, theme, theme toggle and sponsor
+  banner no longer wait for `prerenderingchange`.
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 

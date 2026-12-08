@@ -1,4 +1,9 @@
-import { sumGrades, type GradeCounts, type Grades } from "../grades/grades.ts";
+import {
+  gpaOf,
+  sumGrades,
+  type GradeCounts,
+  type Grades,
+} from "../grades/grades.ts";
 import { byCode, type Term } from "../terms/term.ts";
 import type { CourseGrades, Instructor, OfferingGrades } from "./course.ts";
 
@@ -17,16 +22,22 @@ export type GpaPoint =
     }
   | { readonly kind: "no-grades"; readonly term: Term };
 
+/** A choice in the instructor picker, with the instructor's GPA in the course. */
 export interface InstructorOption {
   readonly id: string;
   readonly name: string;
+  readonly gpa: number | undefined;
 }
+
+/** A choice in the term picker, with the offering's GPA that term. */
+export type TermOption = Term & { readonly gpa: number | undefined };
 
 /** The course page's state for a selection, ready to render. */
 export interface CourseView {
+  /** Instructors with grades, only those who taught the selected term. */
   readonly instructorOptions: readonly InstructorOption[];
   /** Terms with grades for the selected instructor, newest first. */
-  readonly termOptions: readonly Term[];
+  readonly termOptions: readonly TermOption[];
   readonly selection: CourseSelection;
   readonly grades: Grades;
   /** The first and last terms with grades in the selection. */
@@ -44,6 +55,10 @@ function instructorGradesIn(
       .filter((s) => s.instructorIds.includes(instructorId))
       .map((s) => s.grades),
   );
+}
+
+function gpaOrUndefined(grades: Grades | undefined): number | undefined {
+  return grades?.kind === "graded" ? gpaOf(grades.counts) : undefined;
 }
 
 /** The grades of an offering for the selection's instructor, if any. */
@@ -71,10 +86,6 @@ export function buildCourseView(input: {
 }): CourseView {
   const { grades, terms, instructors } = input;
 
-  const instructorOptions = [...grades.instructors.keys()]
-    .map((id) => ({ id, name: instructors.get(id)?.name ?? id }))
-    .sort((a, b) => input.compare(a.name, b.name));
-
   const instructorId = grades.instructors.has(
     input.selection.instructorId ?? "",
   )
@@ -85,15 +96,33 @@ export function buildCourseView(input: {
     .map((o) => ({ offering: o, grades: offeringGrades(o, instructorId) }))
     .filter((o) => o.grades.kind === "graded");
 
-  const termOptions = gradedOfferings
-    .map((o) => terms.get(o.offering.termCode))
-    .filter((t) => t !== undefined)
+  const termOptions: TermOption[] = gradedOfferings
+    .flatMap((o) => {
+      const term = terms.get(o.offering.termCode);
+      return term === undefined
+        ? []
+        : [{ ...term, gpa: gpaOrUndefined(o.offering.grades) }];
+    })
     .sort(byCode)
     .reverse();
 
   const termCode = termOptions.some((t) => t.code === input.selection.termCode)
     ? input.selection.termCode
     : undefined;
+
+  // As v1 did: once a term is chosen, only its instructors are offered.
+  const termOffering = grades.offerings.find((o) => o.termCode === termCode);
+  const taught = (id: string) =>
+    termOffering === undefined ||
+    termOffering.sections.some((s) => s.instructorIds.includes(id));
+  const instructorOptions = [...grades.instructors]
+    .filter(([id]) => taught(id))
+    .map(([id, total]) => ({
+      id,
+      name: instructors.get(id)?.name ?? id,
+      gpa: gpaOrUndefined(total),
+    }))
+    .sort((a, b) => input.compare(a.name, b.name));
 
   const selected =
     termCode === undefined

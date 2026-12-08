@@ -151,6 +151,23 @@ describe("buildCourseView", () => {
     expect(view.range?.first.code).toBe(1072);
   });
 
+  it("offers only a chosen term's instructors, as v1 did", () => {
+    const view = buildCourseView({
+      ...base,
+      selection: { instructorId: undefined, termCode: 1082 },
+    });
+    expect(view.instructorOptions.map((i) => i.id)).toEqual(["i2"]);
+  });
+
+  it("puts each instructor's and term's GPA on its option", () => {
+    const view = buildCourseView({
+      ...base,
+      selection: { instructorId: undefined, termCode: undefined },
+    });
+    expect(view.instructorOptions.map((i) => i.gpa)).toEqual([4, 2]);
+    expect(view.termOptions[0]?.gpa).toBeTypeOf("number");
+  });
+
   it("drops a term without grades from the selection, never charting zeros", () => {
     const view = buildCourseView({
       ...base,

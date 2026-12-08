@@ -118,6 +118,10 @@ jobs:
           done
           docker logs site-smoke
           test "$status" = 303
+          # Deploys stop the old container with SIGTERM; the server must
+          # exit cleanly on it, not wait for Docker's SIGKILL (#220).
+          docker stop -t 20 site-smoke
+          test "$(docker inspect -f '{{.State.ExitCode}}' site-smoke)" = 0
       - name: Push the checked image from main
         if: github.event_name == 'push'
         run: |

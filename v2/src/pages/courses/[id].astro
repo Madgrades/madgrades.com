@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import CoursePage from "../../features/course/course-page/course-page.astro";
 import { coursePageMessages as m } from "../../features/course/course-page/course-page.messages.ts";
 import {
@@ -12,9 +13,16 @@ import { loadChrome } from "../../site/load-chrome.ts";
 
 const id = Astro.params.id ?? "";
 const api = apiForRequest(Astro.request, Astro.clientAddress);
-const [chrome, data] = await Promise.all([
+const params = Astro.url.searchParams;
+const compareWith = params.get("compareWith") ?? "";
+// A comparison loads both courses at once; a second course that doesn't
+// exist leaves the first on its own.
+const [chrome, data, second] = await Promise.all([
   loadChrome(api),
-  loadCourse(api, id, selectionFromUrl(Astro.url.searchParams)),
+  loadCourse(api, id, selectionFromUrl(params)),
+  compareWith === "" || compareWith === id
+    ? undefined
+    : loadCourse(api, compareWith, selectionFromUrl(params, "course2")),
 ]);
 if (data.kind === "not-found") {
   return Astro.rewrite("/404");
@@ -35,5 +43,13 @@ const codes = `${abbreviations.join(", ")} ${data.course.number}`;
   active="courses"
   chrome={chrome}
 >
-  <CoursePage course={data.course} subjects={data.subjects} view={data.view} />
+  {second?.kind === "ready" ? (
+    <CourseComparison first={data} second={second} />
+  ) : (
+    <CoursePage
+      course={data.course}
+      subjects={data.subjects}
+      view={data.view}
+    />
+  )}
 </PageLayout>

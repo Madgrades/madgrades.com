@@ -1,0 +1,204 @@
+---
+// Two courses side by side, as today's comparison: the combined GPA and
+// grade charts on top, then each course with its own pickers. The second
+// course's choices live in `course2InstructorId` and `course2TermCode`.
+import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import type { CoursePageData } from "../load-course.ts";
+import { t } from "../../../i18n/i18n.ts";
+import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import CourseFilters from "../course-filters/course-filters.astro";
+import { selectionLabel, subjectCodes } from "../course-page/course-labels.ts";
+import { coursePageMessages } from "../course-page/course-page.messages.ts";
+import SaveImage from "../save-image/save-image.astro";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import { courseComparisonMessages as m } from "./course-comparison.messages.ts";
+
+type Ready = Extract<CoursePageData, { kind: "ready" }>;
+interface Props {
+  first: Ready;
+  second: Ready;
+}
+const { first, second } = Astro.props;
+const courses = [first, second].map((data, index) => {
+  const title =
+    data.course.title === ""
+      ? t(coursePageMessages.unknownName)
+      : data.course.title;
+  const selection = selectionLabel(data.view);
+  return {
+    data,
+    title,
+    selection,
+    legend: t(m.legend, { course: title, selection }),
+    tone: index === 0 ? ("primary" as const) : ("compare" as const),
+  };
+});
+const [one, two] = courses as [(typeof courses)[0], (typeof courses)[0]];
+
+const series: GradeSeries[] = courses.map((c) => ({
+  name: c.legend,
+  tone: c.tone,
+  grades: c.data.view.grades,
+}));
+const gradeTitle = t(m.gradeTitle, { first: one.legend, second: two.legend });
+const gpa = alignGpa(courses.map((c) => c.data.view.gpaSeries));
+
+const firstSelection = first.view.selection;
+const secondSelection = second.view.selection;
+const keep = (entries: Record<string, string | number | undefined>) =>
+  Object.fromEntries(
+    Object.entries(entries).flatMap(([k, v]) =>
+      v === undefined ? [] : [[k, String(v)]],
+    ),
+  );
+const firstParams = new URLSearchParams(
+  keep({
+    instructorId: firstSelection.instructorId,
+    termCode: firstSelection.termCode,
+  }),
+).toString();
+const removeHref = `/courses/${first.course.id}${firstParams === "" ? "" : `?${firstParams}`}`;
+const columns = [
+  {
+    course: one,
+    prefix: "",
+    hidden: keep({
+      compareWith: second.course.id,
+      course2InstructorId: secondSelection.instructorId,
+      course2TermCode: secondSelection.termCode,
+    }),
+    replaceHref: `/search?compareWith=${second.course.id}&replacing=1`,
+  },
+  {
+    course: two,
+    prefix: "course2",
+    hidden: keep({
+      instructorId: firstSelection.instructorId,
+      termCode: firstSelection.termCode,
+      compareWith: second.course.id,
+    }),
+    replaceHref: `/search?compareWith=${first.course.id}&replacing=2`,
+  },
+];
+---
+
+<div class="container course-comparison">
+  <div class="actions">
+    <a class="button" href={removeHref}>
+      {t(m.remove)}
+    </a>
+    <SaveImage title={gradeTitle} series={series} />
+  </div>
+  {gpa.terms.length > 1 && (
+    <section class="combined">
+      <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
+      <GpaChart
+        terms={gpa.terms.map((term) => term.label)}
+        series={courses.map((c, i) => ({
+          name: c.legend,
+          tone: c.tone,
+          values: gpa.values[i] ?? [],
+        }))}
+      />
+    </section>
+  )}
+  <section class="combined">
+    <GradeChart id="grade-chart" title={gradeTitle} series={series} />
+  </section>
+  <div class="columns">
+    {columns.map((column) => (
+      <section class="column">
+        <h2 class="course-title">{column.course.title}</h2>
+        <div class="codes">
+          {subjectCodes(
+            column.course.data.course,
+            column.course.data.subjects,
+          ).map((code) => (
+            <SubjectChip label={code} size="md" />
+          ))}
+        </div>
+        <a class="button replace" href={column.replaceHref}>
+          {t(m.replace)}
+        </a>
+        <CourseFilters
+          instructors={column.course.data.view.instructorOptions}
+          terms={column.course.data.view.termOptions}
+          instructorId={column.course.data.view.selection.instructorId}
+          termCode={column.course.data.view.selection.termCode}
+          hidden={column.hidden}
+          prefix={column.prefix}
+        />
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .course-comparison {
+    padding-top: var(--space-5);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+
+  .combined {
+    padding-bottom: var(--space-5);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-lg);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .column {
+    padding: var(--space-5) var(--space-5) var(--space-5) 0;
+  }
+
+  .column + .column {
+    padding: var(--space-5) 0 var(--space-5) var(--space-5);
+    border-left: 1px solid var(--color-divider);
+  }
+
+  .course-title {
+    font-size: var(--font-size-2xl);
+  }
+
+  .codes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+
+  .replace {
+    margin-bottom: var(--space-4);
+  }
+
+  @media (max-width: 767px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .column,
+    .column + .column {
+      padding: var(--space-5) 0;
+      border-left: 0;
+    }
+
+    .column + .column {
+      border-top: 1px solid var(--color-divider);
+    }
+  }
+</style>

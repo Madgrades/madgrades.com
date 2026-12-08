@@ -8,6 +8,36 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.suffix"
+msgstr " compass."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.suffix"
+msgstr " enrollment."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.suffix"
+msgstr " your semester."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.suffix"
+msgstr "."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.suffix"
+msgstr "."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.suffix"
+msgstr "."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.unknownName"
 msgstr "(Unknown name)"
@@ -16,6 +46,21 @@ msgstr "(Unknown name)"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
 msgstr "{codes} UW Madison course grade distribution and average GPA over time or by instructor."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.count"
+msgstr "{count, plural, one {# course} other {# courses}}"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.countMore"
+msgstr "{count}+ courses"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.legend"
+msgstr "{course} ({selection})"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -68,9 +113,34 @@ msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.title"
+msgstr "About"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.about"
+msgstr "About"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
 msgstr "About"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.description"
+msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.ads"
+msgstr "Advertisements"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.badgerbase"
+msgstr "Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ratings into a single connected dataset for advanced querying."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -81,6 +151,11 @@ msgstr "All instructors"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
 msgstr "All semesters"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.text"
+msgstr "An independent, open-source project built by Badgers to help Badgers."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -108,14 +183,74 @@ msgid "gpaChart.summary"
 msgstr "Average GPA by term, from {first} to {last}."
 
 #. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gpaTitle"
+msgstr "Average GPA: {first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.highlight"
+msgstr "Badger"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.relevance"
+msgstr "Best Match"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.cancel"
+msgstr "Cancel"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "Check out these helpful tools built by UW Madison students. These projects are not affiliated with Madgrades. Use at your own risk."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.clear"
+msgstr "Clear"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.close"
+msgstr "Close"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.compare"
 msgstr "Compare with another course"
 
 #. js-lingui-explicit-id
+#: src/features/search/course-card/course-card.messages.ts
+msgid "courseCard.compare"
+msgstr "Compare with this course"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr "Comparison Mode"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.highlight"
+msgstr "confidence"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.continue"
+msgstr "Continue"
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.text"
 msgstr "Course data is unavailable right now. Try again in a minute."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madspace"
+msgstr "Course review platform for UW-Madison with searchable reviews, multi‑dimension ratings, and GPA/grade-distribution context."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -133,9 +268,24 @@ msgid "course.cumulative"
 msgstr "Cumulative"
 
 #. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.text"
+msgstr "Directly sourced from UW-Madison Registrar reports dating back to 1996."
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.dismiss"
 msgstr "Dismiss"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr "Do you have issues, questions, or suggestions regarding the website? Click the 'Provide Feedback' link and we can get back to you soon."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.prefix"
+msgstr "Enroll with "
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -148,6 +298,16 @@ msgid "courseFilters.export"
 msgstr "Export"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.filter"
+msgstr "Filter"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollalert"
+msgstr "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class."
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "Go home"
@@ -158,9 +318,59 @@ msgid "gradeChart.grade"
 msgstr "Grade"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeTitle"
+msgstr "Grade distribution: {first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.prefix"
+msgstr "Grade distributions, "
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.help"
+msgstr "Help out!"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madlease"
+msgstr "Helping the campus community find and post available sublease listings."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.adsText"
+msgstr "Hosting this website costs money: server costs, domain fees, and engineering efforts. There is a single ad on the search page that helps fund the project. We do not sell any other ad slots, but we are happy to link out to support other student projects. Feel free to reach out!"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.placeholder"
+msgstr "i.e. Math 222, Music in Performance"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.instructors"
+msgstr "Instructors"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
 msgstr "Instructors"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr "Leave Comparison Mode"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.title"
+msgstr "Leaving madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madhousing"
+msgstr "Love your dorm or don't? Come share your opinion! Review UW-Madison dorms and help future students make informed housing decisions."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -178,6 +388,16 @@ msgid "header.home"
 msgstr "Madgrades home"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades is a small, open source project created by a UW Madison student with the goal of making it easier to understand course grade distributions. The office of the registrar publishes PDF files which document GPA and grade reports for almost every course from each semester since 1996, and this website makes sense of that data."
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.warning"
+msgstr "Madgrades is not affiliated with this site and cannot guarantee its security, privacy, or integrity. Please proceed at your own risk. Do not enter personal information unless you trust the destination."
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades is unaffiliated with UW Madison."
@@ -193,6 +413,16 @@ msgid "header.menu"
 msgstr "Menu"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.highlight"
+msgstr "Navigate"
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.new"
+msgstr "New!"
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr "Next page"
@@ -201,6 +431,11 @@ msgstr "Next page"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"
 msgstr "No courses found"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.empty"
+msgstr "No courses match. Try fewer words or filters."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -218,6 +453,31 @@ msgid "course.noGrades"
 msgstr "No grades have been reported for this course."
 
 #. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.noResults"
+msgstr "No results found."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.numberDesc"
+msgstr "Number (Highest First)"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.number"
+msgstr "Number (Lowest First)"
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.external"
+msgstr "Opens an external site"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.title"
+msgstr "Other UW Madison Student Projects"
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "Page {page}"
@@ -233,9 +493,39 @@ msgid "pagination.label"
 msgstr "Pages"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.highlight"
+msgstr "peace of mind"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.prefix"
+msgstr "Plan with "
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr "Previous page"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "Provide Feedback"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.remove"
+msgstr "Remove {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.remove"
+msgstr "Remove comparison"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.replace"
+msgstr "Replace course"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -253,14 +543,49 @@ msgid "saveImage.saving"
 msgstr "Saving..."
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.search"
+msgstr "Search"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.submit"
+msgstr "Search"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
 msgstr "Search"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.description"
+msgstr "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions."
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
 msgstr "Search courses"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.instructors"
+msgstr "Search instructors..."
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.subjects"
+msgstr "Search subjects..."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.pageTitle"
+msgstr "Search UW Madison Courses"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.description"
+msgstr "Search UW Madison courses by number, subject, title or instructor."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -273,6 +598,11 @@ msgid "searchBox.seeAll"
 msgstr "See all results"
 
 #. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.pick"
+msgstr "Select a course to compare with {course}."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semesters"
@@ -283,9 +613,19 @@ msgid "courseFilters.show"
 msgstr "Show"
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollbadge"
+msgstr "Sign up today to receive real-time notifications when classes open!"
+
+#. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.skip"
 msgstr "Skip to content"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.highlight"
+msgstr "Smarter"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -293,14 +633,39 @@ msgid "error.title"
 msgstr "Something went wrong"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sortBy"
+msgstr "Sort by: {sort}"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.title"
+msgstr "Sourced from Official Records"
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.sponsoredBy"
 msgstr "Sponsored by"
 
 #. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.title"
+msgstr "Student & Alumni Driven"
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
 msgstr "Students (%)"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.subjects"
+msgstr "Subjects"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.unavailable"
+msgstr "Suggestions are unavailable right now."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -328,6 +693,16 @@ msgid "notFound.text"
 msgstr "This page doesn't exist or has moved."
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr "This project is <0>open source</0>. Pull requests are welcome, as I am sure there are awesome features yet to add and plenty of bugs to fix."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madenroll"
+msgstr "Track UW course and section availability with email alerts for seat openings."
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr "Try a course number, subject or title."
@@ -336,3 +711,43 @@ msgstr "Try a course number, subject or title."
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "Unknown Status"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.pageTitle"
+msgstr "UW Madison Grade Distributions"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.uwcoursemap"
+msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000+ courses, view detailed course info, and check professor ratings all in one place."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subtitle"
+msgstr "Visualize historical grade data for UW-Madison to compare course and section difficulty. Pick your classes with confidence."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.highlight"
+msgstr "visualized"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.title"
+msgstr "Visualized"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.text"
+msgstr "We transform millions of rows of raw PDF data into simple, readable charts."
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.intro"
+msgstr "You are about to visit an external website:"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.prefix"
+msgstr "Your "

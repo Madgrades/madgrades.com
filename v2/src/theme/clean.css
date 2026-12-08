@@ -8,7 +8,6 @@
 :root[data-look="clean"] {
   --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f4f4f5;
   --color-surface-hover: #f4f4f5;
   --color-header-bg: #ffffff;
   --color-header-text: #1f1f1f;
@@ -47,7 +46,6 @@
   --line-height: 1.6;
   --radius-md: 6px;
   --radius-lg: 6px;
-  --shadow-card: none;
   --shadow-raised: none;
   --shadow-raised-hover: none;
   --shadow-subtle: none;
@@ -58,7 +56,6 @@
 :root[data-look="clean"][data-theme="dark"] {
   --color-bg: #18181b;
   --color-surface: #18181b;
-  --color-surface-muted: #27272a;
   --color-surface-hover: #3f3f46;
   --color-header-bg: #18181b;
   --color-header-text: #ededed;

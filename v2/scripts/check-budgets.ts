@@ -3,7 +3,8 @@
 // Preact renderer included) is at most 30 KB gzipped in at most 3 files
 // fetched in at most 2 rounds, and the CSS each page carries (inlined in its
 // HTML, plus any stylesheet files) is at most 20 KB gzipped. Run after
-// `npm run build`.
+// `npm run build`. With BUDGET_SITE_URL set to a running production build
+// (`npm run preview` with the API), it also checks each page type's HTML.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
@@ -179,6 +180,60 @@ for (const [route, css] of inlineCss) {
 const raster = files.filter((f) => /\.(png|jpe?g|gif|webp|avif)$/.test(f));
 if (raster.length > 0) {
   console.log(`  note: raster images in the build: ${raster.join(", ")}`);
+}
+
+/**
+ * Each page type's HTML, gzipped, CSS included: the sizes on 2026-12-08
+ * (#253) plus 10%, so a change that grows a page fails here. Course and
+ * subject pages grow a little with each term of data.
+ */
+const htmlBudgets: readonly { name: string; path: string; budget: number }[] = [
+  { name: "home", path: "/", budget: 13.2 },
+  {
+    name: "course PSYCH 202",
+    path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
+    budget: 22.4,
+  },
+  { name: "explore courses", path: "/explore/courses", budget: 14.4 },
+  { name: "search", path: "/search?query=psych", budget: 14.1 },
+  { name: "about", path: "/about", budget: 11.6 },
+  { name: "subject COMP SCI", path: "/subjects/266", budget: 19.5 },
+  { name: "instructor", path: "/instructors/0001036355", budget: 12.3 },
+];
+
+/** Where a page's bytes go, raw, for the line under each HTML check. */
+function htmlParts(html: string): string {
+  const parts: Record<string, RegExp> = {
+    CSS: /<style[^>]*>[\s\S]*?<\/style>/g,
+    scripts: /<script[^>]*>[\s\S]*?<\/script>/g,
+    "island props": /\s(?:props|opts)="[^"]*"/g,
+    SVG: /<svg[\s\S]*?<\/svg>/g,
+  };
+  return Object.entries(parts)
+    .map(([name, pattern]) => {
+      const bytes = (html.match(pattern) ?? []).join("").length;
+      return `${name} ${kb(bytes)}`;
+    })
+    .join(", ");
+}
+
+const site = process.env.BUDGET_SITE_URL;
+if (site === undefined) {
+  console.log(
+    "- HTML: not checked; set BUDGET_SITE_URL to a running production build",
+  );
+} else {
+  for (const page of htmlBudgets) {
+    const response = await fetch(new URL(page.path, site));
+    const html = await response.text();
+    const size = gzipSync(html, { level: 9 }).length;
+    const ok = response.ok && size <= page.budget * 1024;
+    failed ||= !ok;
+    console.log(
+      `${ok ? "✓" : "✘"} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budget * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
+    );
+    console.log(`    raw: ${htmlParts(html)}`);
+  }
 }
 
 process.exitCode = failed ? 1 : 0;

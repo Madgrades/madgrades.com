@@ -771,6 +771,11 @@ msgid "courseFilters.show"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.corrected"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollbadge"
 msgstr ""

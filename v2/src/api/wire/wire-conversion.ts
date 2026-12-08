@@ -11,9 +11,17 @@ import type {
 import type {
   CourseGrades as WireCourseGrades,
   GradeDistribution,
-  InstructorGrades as WireInstructorGrades,
 } from "../../gen/madgrades/v2/grades_pb.ts";
+import type {
+  ExploreRow as WireExploreRow,
+  FilterChoice as WireFilterChoice,
+  ShowExplorePageResponse,
+} from "../../gen/madgrades/v2/explore_page_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
+import type {
+  SearchPageCourse,
+  ShowSearchPageResponse,
+} from "../../gen/madgrades/v2/search_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
 import {
   Term_Season,
@@ -27,10 +35,16 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
+import type {
+  CourseCardView,
+  ExploreRowView,
+  ExploreView,
+  FilterChoice,
+  SearchView,
+} from "../../domain/listing/list-views.ts";
 import {
   gradesFromCounts,
   noGrades,
-  sumGrades,
   type Grades,
 } from "../../domain/grades/grades.ts";
 import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
@@ -38,11 +52,6 @@ import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
 /** The ID in a resource name, such as `266` in `subjects/266`. */
 export function idOf(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);
-}
-
-/** The course ID in a course offering's name, `courses/{id}/offerings/{o}`. */
-export function courseIdOfOffering(name: string): string {
-  return name.split("/")[1] ?? "";
 }
 
 function average(graded: number, reports: number): number {
@@ -144,32 +153,6 @@ export function courseGradesFromWire(grades: WireCourseGrades): CourseGrades {
   };
 }
 
-/** One course an instructor taught, with their grades in it. */
-export interface TaughtCourse {
-  readonly courseId: string;
-  readonly grades: Grades;
-  readonly reports: number;
-}
-
-/** An instructor's grades per course, summing their offerings of each. */
-export function taughtCoursesFromWire(
-  grades: WireInstructorGrades,
-): readonly TaughtCourse[] {
-  const byCourse = new Map<string, { grades: Grades[]; reports: number }>();
-  for (const offering of grades.courseOfferings) {
-    const id = courseIdOfOffering(offering.courseOffering);
-    const entry = byCourse.get(id) ?? { grades: [], reports: 0 };
-    entry.grades.push(gradesFromWire(offering.distribution));
-    entry.reports += offering.sections.length;
-    byCourse.set(id, entry);
-  }
-  return [...byCourse].map(([courseId, entry]) => ({
-    courseId,
-    grades: sumGrades(entry.grades),
-    reports: entry.reports,
-  }));
-}
-
 function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
   if (counts === undefined) {
     return noGrades;
@@ -241,5 +224,53 @@ export function coursePageCourseFromWire(
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
     },
+  };
+}
+
+function filterChoiceFromWire(choice: WireFilterChoice): FilterChoice {
+  return { id: idOf(choice.resource), label: choice.displayName };
+}
+
+function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
+  return {
+    id: idOf(row.resource),
+    name: row.displayName,
+    codes: row.codes,
+    graded: row.graded,
+    averageGraded: row.averageGraded,
+    gpa: row.gpa,
+  };
+}
+
+export function exploreViewFromWire(
+  page: ShowExplorePageResponse,
+): ExploreView {
+  return {
+    rows: page.rows.map(exploreRowFromWire),
+    pages: page.pageCount,
+    subjects: page.subjects.map(filterChoiceFromWire),
+    instructors: page.instructors.map(filterChoiceFromWire),
+    firstTerm:
+      page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm),
+  };
+}
+
+function courseCardFromWire(course: SearchPageCourse): CourseCardView {
+  return { id: idOf(course.course), title: course.title, codes: course.codes };
+}
+
+export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
+  return {
+    courses: page.courses.map(courseCardFromWire),
+    total: page.totalCount,
+    pages: page.pageCount,
+    subjects: page.subjects.map(filterChoiceFromWire),
+    instructors: page.instructors.map(filterChoiceFromWire),
+    compareCourse:
+      page.compareCourse === undefined
+        ? undefined
+        : courseCardFromWire(page.compareCourse),
+    correctedQuery:
+      page.correctedQuery === "" ? undefined : page.correctedQuery,
   };
 }

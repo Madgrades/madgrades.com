@@ -54,6 +54,22 @@ function freePort(): Promise<number> {
   });
 }
 
+/**
+ * Pulls `image`, or uses the local one when it has no registry to come from,
+ * such as an API branch built with `docker build -t madgrades-api-v2:branch`.
+ */
+function pullUnlessLocal(image: string): void {
+  try {
+    docker(["pull", "--quiet", image]);
+  } catch (error) {
+    try {
+      docker(["image", "inspect", image]);
+    } catch {
+      throw error;
+    }
+  }
+}
+
 function docker(args: string[]): string {
   return execFileSync("docker", args, { encoding: "utf8" }).trim();
 }
@@ -112,7 +128,7 @@ function startApi(origin: string): {
     "-e",
     "MADGRADES_CONFIG=/state/config.textproto",
   ];
-  docker(["pull", "--quiet", image]);
+  pullUnlessLocal(image);
   const siteKey = docker([
     "run",
     "--rm",

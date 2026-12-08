@@ -1,169 +1,77 @@
 import { describe, expect, it } from "vitest";
-import type { ListQuery, VisitorApi } from "../../api/server/madgrades-api.ts";
-import type { Course, Instructor } from "../../domain/course/course.ts";
+import type {
+  ExploreRequest,
+  ExploreView,
+} from "../../domain/listing/list-views.ts";
 import { exploreQueryFromUrl } from "./explore-query.ts";
-import { loadExplore, paged, type ExploreRow } from "./load-explore.ts";
+import { loadExplore } from "./load-explore.ts";
 
-const row = (
-  key: string,
-  averageGraded: number,
-  graded: number,
-  gpa?: number,
-): ExploreRow => ({
-  key,
-  name: key,
-  href: "",
-  codes: [],
-  averageGraded,
-  graded,
-  gpa,
-});
+const view: ExploreView = {
+  rows: [
+    {
+      id: "c1",
+      name: "Algorithms",
+      codes: ["COMP SCI 577"],
+      graded: 900,
+      averageGraded: 45,
+      gpa: 3.1,
+    },
+  ],
+  pages: 3,
+  subjects: [{ id: "266", label: "Computer Sciences" }],
+  instructors: [],
+  firstTerm: undefined,
+};
 
-describe("paged", () => {
-  const rows = [row("a", 10, 100, 3), row("b", 30, 50), row("c", 20, 200, 2.5)];
-
-  it("sorts by average grades either way", () => {
-    expect(
-      paged(rows, { sort: "count_avg", order: "desc", page: 1 }).rows.map(
-        (r) => r.key,
-      ),
-    ).toEqual(["b", "c", "a"]);
-    expect(
-      paged(rows, { sort: "count_avg", order: "asc", page: 1 }).rows.map(
-        (r) => r.key,
-      ),
-    ).toEqual(["a", "c", "b"]);
-  });
-
-  it("puts entries without a GPA last", () => {
-    expect(
-      paged(rows, { sort: "gpa", order: "asc", page: 1 }).rows.map(
-        (r) => r.key,
-      ),
-    ).toEqual(["c", "a", "b"]);
-  });
-
-  it("pages by fifteen", () => {
-    const many = Array.from({ length: 31 }, (_, i) => row(String(i), i, i));
-    const third = paged(many, { sort: "gpa_total", order: "asc", page: 3 });
-    expect(third.pages).toBe(3);
-    expect(third.rows.map((r) => r.key)).toEqual(["30"]);
-  });
-});
-
-describe("loadExplore's instructors", () => {
-  const instructor = (id: string, graded: number): Instructor => ({
-    id,
-    name: id,
-    graded,
-    averageGraded: 30,
-    gpa: 3,
-  });
-  // Instructors by subject: "a" and "b" taught in 266, "b" and "c" in 320;
-  // picked instructor 1 taught in 266, any other in 320.
-  const bySubject: Readonly<Record<string, readonly Instructor[]>> = {
-    '"subjects/266"': [instructor("a", 900), instructor("b", 800)],
-    '"subjects/320"': [instructor("b", 800), instructor("c", 700)],
-  };
-  const fakeApi = (calls: string[], orders: string[]) =>
-    ({
-      subjects: () => Promise.resolve(new Map()),
-      terms: () =>
-        Promise.resolve(
-          new Map([
-            [1272, { code: 1272, season: "spring", year: 2027, label: "" }],
-            [972, { code: 972, season: "fall", year: 1996, label: "" }],
-          ]),
-        ),
-      instructors: (ids: readonly string[]) =>
-        Promise.resolve(new Map(ids.map((id) => [id, instructor(id, 1)]))),
-      listInstructors: (q: ListQuery) => {
-        calls.push(q.filter);
-        orders.push(q.orderBy);
-        const seen = new Set<string>();
-        const items = [...q.filter.matchAll(/subjects:("[^"]*")/g)]
-          .flatMap((m) => bySubject[m[1] ?? ""] ?? [])
-          .filter((i) => !seen.has(i.id) && seen.add(i.id));
-        return Promise.resolve({ items, total: items.length });
+/** The explore page one call loads, and the request it made. */
+async function load(entity: "course" | "instructor" | "subject", url: string) {
+  const requests: ExploreRequest[] = [];
+  const data = await loadExplore(
+    {
+      explorePage: (request) => {
+        requests.push(request);
+        return Promise.resolve(view);
       },
-      taughtCourses: (id: string) =>
-        Promise.resolve([
-          { courseId: `course-of-${id}`, grades: { kind: "none" }, reports: 0 },
-        ]),
-      course: (id: string) =>
-        Promise.resolve({
-          id,
-          subjectCodes: id === "course-of-0000000001" ? ["266"] : ["320"],
-        } as unknown as Course),
-    }) as unknown as VisitorApi;
-  const load = async (
-    search: string,
-    calls: string[] = [],
-    orders: string[] = [],
-  ) => {
-    const params = new URLSearchParams(search);
-    const picked = params
-      .getAll("instructors")
-      .map((id) => id.padStart(10, "0"));
-    const known = new Map(picked.map((id) => [id, instructor(id, 1)]));
-    const data = await loadExplore(
-      fakeApi(calls, orders),
-      exploreQueryFromUrl("instructor", params, known),
+    },
+    exploreQueryFromUrl(entity, new URLSearchParams(url)),
+  );
+  return { data, requests };
+}
+
+describe("loadExplore", () => {
+  it("asks for the page in one call, as the URL says", async () => {
+    const { requests } = await load(
+      "course",
+      "sort=count_avg&order=asc&page=2&subjects[0]=266&instructors[0]=6043085&min_gpa_total=0",
     );
-    return data.rows.map((r) => r.key);
-  };
+    expect(requests).toEqual([
+      {
+        entity: "course",
+        sort: "averageGraded",
+        ascending: true,
+        subjects: ["266"],
+        instructors: ["0006043085"],
+        minGraded: 0,
+        minAverageGraded: undefined,
+        page: 2,
+      },
+    ]);
+  });
 
-  it("names the oldest term the totals count", async () => {
-    const data = await loadExplore(
-      fakeApi([], []),
-      exploreQueryFromUrl("instructor", new URLSearchParams(), new Map()),
+  it("links each row as v1 did", async () => {
+    expect((await load("course", "")).data.rows[0]?.href).toBe("/courses/c1");
+    expect((await load("instructor", "")).data.rows[0]?.href).toBe(
+      "/search?instructors=c1",
     );
-    expect(data.firstTerm?.code).toBe(972);
-  });
-
-  it("filters by one subject through the API", async () => {
-    const calls: string[] = [];
-    expect(await load("subjects=320", calls)).toEqual(["b", "c"]);
-    expect(calls).toEqual([
-      'subjects:"subjects/320" AND graded >= 500 AND average_graded >= 25',
-    ]);
-  });
-
-  it("matches several subjects in one call, as v1 did", async () => {
-    const calls: string[] = [];
-    expect(await load("subjects=266&subjects=320", calls)).toEqual([
-      "a",
-      "b",
-      "c",
-    ]);
-    expect(calls).toEqual([
-      '(subjects:"subjects/266" OR subjects:"subjects/320") AND graded >= 500 AND average_graded >= 25',
-    ]);
-  });
-
-  it("sorts by average grades through the API", async () => {
-    const orders: string[] = [];
-    await load("sort=count_avg&order=asc", [], orders);
-    expect(orders).toEqual(["average_graded"]);
-  });
-
-  it("merges more subjects than one call takes", async () => {
-    const many = Array.from(
-      { length: 9 },
-      (_, i) => `subjects=${String(300 + i)}`,
+    expect((await load("subject", "")).data.rows[0]?.href).toBe(
+      "/search?subjects=c1",
     );
-    const calls: string[] = [];
-    await load(["subjects=266", ...many].join("&"), calls);
-    expect(calls).toHaveLength(2);
   });
 
-  it("keeps picked instructors who taught in a picked subject", async () => {
-    expect(await load("subjects=266&instructors=1&instructors=2")).toEqual([
-      "0000000001",
-    ]);
-    expect(await load("instructors=1&instructors=2")).toEqual([
-      "0000000001",
-      "0000000002",
-    ]);
+  it("passes the pages and chips through", async () => {
+    const { data } = await load("course", "");
+    expect(data.pages).toBe(3);
+    expect(data.subjects).toEqual([{ id: "266", label: "Computer Sciences" }]);
+    expect(data.rows[0]?.codes).toEqual(["COMP SCI 577"]);
   });
 });

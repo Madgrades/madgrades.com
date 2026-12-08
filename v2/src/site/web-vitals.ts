@@ -8,6 +8,11 @@ declare global {
      * the analytics script has loaded.
      */
     analyticsEvent?: (name: string, params: GaVitalParams) => void;
+    /**
+     * Set with analyticsEvent: the share of page views, 0 to 1, that report
+     * web vitals (WEB_VITALS_SAMPLE). Unset means all of them.
+     */
+    webVitalsSample?: number;
   }
 }
 
@@ -21,9 +26,17 @@ export interface GaVitalParams {
   /** Separates clicks within the site from reloads and back-forward visits. */
   navigation_type: Metric["navigationType"];
   non_interaction: true;
+  /**
+   * The share of page views that report vitals, so a report can divide
+   * event counts by it; medians and percentiles need no scaling.
+   */
+  sample_rate: number;
 }
 
-export function gaVitalParams(metric: Metric): GaVitalParams {
+export function gaVitalParams(
+  metric: Metric,
+  sampleRate: number,
+): GaVitalParams {
   return {
     value: Math.round(metric.value),
     metric_id: metric.id,
@@ -31,21 +44,33 @@ export function gaVitalParams(metric: Metric): GaVitalParams {
     metric_rating: metric.rating,
     navigation_type: metric.navigationType,
     non_interaction: true,
+    sample_rate: sampleRate,
   };
+}
+
+/**
+ * Whether this page view reports its vitals: `draw` is one Math.random()
+ * per page view, in [0, 1), so a rate of 1 always reports and 0 never does.
+ */
+export function sampledIn(sampleRate: number, draw: number): boolean {
+  return draw < sampleRate;
 }
 
 /**
  * Reports first contentful paint, largest contentful paint and time to first
  * byte from real visits to GA4, one event each, named FCP, LCP and TTFB. The
- * library loads only when analytics is on.
+ * page view is sampled once, here: it sends all its vitals or none, and the
+ * library loads only when analytics is on and this page view is sampled in.
+ * The page view itself is never sampled; the analytics script sends it.
  */
 export function reportWebVitals(): void {
   const analyticsEvent = window.analyticsEvent;
-  if (analyticsEvent === undefined) {
+  const sampleRate = window.webVitalsSample ?? 1;
+  if (analyticsEvent === undefined || !sampledIn(sampleRate, Math.random())) {
     return;
   }
   const send = (metric: Metric) => {
-    analyticsEvent(metric.name, gaVitalParams(metric));
+    analyticsEvent(metric.name, gaVitalParams(metric, sampleRate));
   };
   import("web-vitals")
     .then(({ onFCP, onLCP, onTTFB }) => {

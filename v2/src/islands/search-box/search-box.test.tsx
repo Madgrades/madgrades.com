@@ -20,6 +20,30 @@ describe("SearchBox", () => {
     ).toHaveAttribute("name", "query");
   });
 
+  it("is focused on load only when asked, as the home page's is", () => {
+    const { container } = render(
+      <SearchBox
+        variant="hero"
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus
+        subjects={{}}
+        labels={searchBoxLabels}
+        client={fakeApi([])}
+      />,
+    );
+    expect(screen.getByRole("combobox")).toHaveAttribute("autofocus");
+    render(
+      <SearchBox
+        variant="header"
+        subjects={{}}
+        labels={searchBoxLabels}
+        client={fakeApi([])}
+      />,
+      { container: container.appendChild(document.createElement("div")) },
+    );
+    expect(screen.getAllByRole("combobox")[1]).not.toHaveAttribute("autofocus");
+  });
+
   it("suggests courses with their codes as you type", async () => {
     render(
       <SearchBox

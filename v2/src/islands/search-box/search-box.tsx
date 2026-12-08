@@ -24,6 +24,8 @@ export interface SearchBoxProps {
   readonly subjects: Readonly<Record<string, string>>;
   readonly labels: SearchBoxLabels;
   readonly initialQuery?: string;
+  /** Focus the box when the page loads, as the home page's does. */
+  readonly autoFocus?: boolean;
   /** Rotating examples typed into the hero's placeholder. */
   readonly examples?: readonly string[];
   /** Kept on the results page while picking a course to compare with. */
@@ -138,6 +140,9 @@ export function SearchBox(props: SearchBoxProps) {
         name="query"
         enterKeyHint="search"
         autoComplete="off"
+        // Only the home page's box asks for it, as v1's did: it's the page's one task.
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus={props.autoFocus}
         placeholder={placeholder}
         value={query}
         role="combobox"

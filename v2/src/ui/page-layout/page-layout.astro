@@ -188,7 +188,9 @@ const clean = Astro.locals.look === "clean";
     <SiteFooter updatedTerm={chrome.updatedTerm} uptime={chrome.uptime} />
     <script>
       import { prefetchOnTouch } from "../../site/prefetch-on-touch.ts";
+      import { reportWebVitals } from "../../site/web-vitals.ts";
       prefetchOnTouch();
+      reportWebVitals();
     </script>
   </body>
 </html>

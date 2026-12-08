@@ -1,24 +1,56 @@
+import type { RenderLocale } from "../i18n/i18n.ts";
+
 /**
- * Every HTML page stays fresh for 5 minutes in the visitor's browser and is
- * never stored by a shared cache. Pages render in English or Chinese at the
- * same URL, chosen from the `lang` cookie or `Accept-Language`, and
- * Cloudflare ignores `Vary: Accept-Language, Cookie`, so an edge copy would
- * be served to every visitor of that URL (docs/DEPLOYMENT.md, #207).
+ * English pages that every visitor sees the same: browsers revalidate each
+ * time, and Cloudflare keeps a copy for 5 minutes (plus a minute served
+ * stale while it refetches). Pages render in English or Chinese at the same
+ * URL and Cloudflare ignores `Vary`, so only English is ever shared, and the
+ * zone's cache rule skips every request that could render Chinese
+ * (docs/DEPLOYMENT.md, "Edge cache").
  */
-export const pageCacheControl = "private, max-age=300";
+export const sharedPageCacheControl =
+  "public, max-age=0, s-maxage=300, stale-while-revalidate=60";
 
-/** Server errors are never cached. */
-export const errorCacheControl = "no-store";
+/** Never stored anywhere: errors, cookies, Chinese pages, /lang. */
+export const noStoreCacheControl = "private, no-store";
 
+/** What a response's Cache-Control depends on. */
+export interface CacheInput {
+  method: string;
+  path: string;
+  status: number;
+  contentType: string | null;
+  /** The language the page rendered in. */
+  locale: RenderLocale;
+  /** True when the response sets a cookie. */
+  setsCookie: boolean;
+}
+
+/** The language switcher's route, which sets the `lang` cookie. */
+function isLanguageSwitch(path: string): boolean {
+  return path === "/lang" || path.startsWith("/lang/");
+}
+
+/**
+ * The Cache-Control a response must carry, or undefined to keep the
+ * route's own (non-HTML answers such as `/suggest` and `/healthz`).
+ * `force` is true when the value replaces one the route set.
+ */
 export function cacheControlFor(
-  status: number,
-  contentType: string | null,
-): string | undefined {
-  if (contentType?.startsWith("text/html") !== true) {
+  input: CacheInput,
+): { value: string; force: boolean } | undefined {
+  if (input.setsCookie || isLanguageSwitch(input.path)) {
+    return { value: noStoreCacheControl, force: true };
+  }
+  if (input.contentType?.startsWith("text/html") !== true) {
     return undefined;
   }
-  if (status === 200 || status === 404) {
-    return pageCacheControl;
-  }
-  return errorCacheControl;
+  const shareable =
+    (input.method === "GET" || input.method === "HEAD") &&
+    input.status === 200 &&
+    input.locale === "en";
+  return {
+    value: shareable ? sharedPageCacheControl : noStoreCacheControl,
+    force: false,
+  };
 }

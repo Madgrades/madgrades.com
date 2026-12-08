@@ -781,6 +781,11 @@ msgid "site.skip"
 msgstr "Skip to content"
 
 #. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.title"
+msgstr "Slow down"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title4.highlight"
 msgstr "Smarter"
@@ -959,6 +964,11 @@ msgstr "We transform millions of rows of raw PDF data into simple, readable char
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "You are about to visit an external website:"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.text"
+msgstr "You're loading pages too quickly. Try again in a few seconds."
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts

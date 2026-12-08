@@ -5,8 +5,24 @@ import { cacheControlFor } from "./site/cache-control.ts";
 import { lookCookie, lookFor } from "./site/look.ts";
 
 /**
- * Every request: the visitor's language, the look switch, and the
- * Cache-Control that keeps pages out of shared caches.
+ * Astro always answers its 500 page with 500, so the error page marks the
+ * API's rate limit with Retry-After (src/pages/500.astro), and this answers
+ * it as the 429 it is.
+ */
+function withRateLimitStatus(response: Response): Response {
+  if (response.status !== 500 || !response.headers.has("retry-after")) {
+    return response;
+  }
+  return new Response(response.body, {
+    status: 429,
+    statusText: "Too Many Requests",
+    headers: response.headers,
+  });
+}
+
+/**
+ * Every request: the visitor's language, the look switch, the error page's
+ * status, and the Cache-Control that keeps pages out of shared caches.
  */
 export const onRequest = defineMiddleware((context, next) => {
   const locale: RenderLocale =
@@ -32,7 +48,7 @@ export const onRequest = defineMiddleware((context, next) => {
   }
   // The whole render, streamed body included, runs inside the locale.
   return withLocale(locale, async () => {
-    const response = await next();
+    const response = withRateLimitStatus(await next());
     const contentType = response.headers.get("content-type");
     const cacheControl = cacheControlFor(response.status, contentType);
     if (cacheControl !== undefined && !response.headers.has("cache-control")) {

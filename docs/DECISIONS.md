@@ -170,6 +170,24 @@ a new entry, not an edit.
   and the repo rule is that tests sit next to the code they test, which is
   the feature module, not the thin route.
 
+- **Deploys replace the site and api-v2 with a rolling update, not a
+  restart** (2026-12-08, #220). A deploy starts the new container beside the
+  old one, waits for its Docker healthcheck (`/healthz`: up and api-v2
+  answers), then stops the old one, which stops accepting connections and
+  finishes its requests in flight on SIGTERM. Caddy and the site reach a
+  service by its Docker DNS name, and Go and Node both try the next address
+  when one refuses, so new connections land on whichever container is up.
+  The site also retries UNAVAILABLE calls to api-v2 for about 3 s.
+  Alternatives: the docker-rollout plugin (the same steps, but a third-party
+  plugin to install on every host; Madgrades/dockerfiles `deploy/rollout.sh`
+  is those steps in about 60 lines), blue and green services behind Caddy
+  with `lb_policy first` and active health checks (two services per app and
+  Caddy config per stack, and the site reaches api-v2 without Caddy), and
+  only Caddy's `lb_try_duration` (holds requests through a restart, but
+  can't cover the site's calls to api-v2 or a container that is up but not
+  ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
+  docs, wowu/docker-rollout's README.
+
 ## Product
 
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,

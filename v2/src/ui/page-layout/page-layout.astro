@@ -25,6 +25,11 @@ interface Props {
   headerSearch?: boolean;
   /** Search engines skip pages such as filtered explore pages. */
   noindex?: boolean;
+  /**
+   * The path search engines should index this page under, such as a
+   * course's `/courses/<code>`; the page's own path when unset.
+   */
+  canonicalPath?: string;
 }
 const {
   title,
@@ -33,10 +38,14 @@ const {
   chrome,
   headerSearch = true,
   noindex = false,
+  canonicalPath,
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
-const canonical = new URL(Astro.url.pathname, "https://madgrades.com");
+const canonical = new URL(
+  canonicalPath ?? Astro.url.pathname,
+  "https://madgrades.com",
+);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";

@@ -1,28 +1,38 @@
 ---
-// The course's title, its subject and number chips, and the button that
-// starts a comparison, as today's course page.
+// The course's title, its main listing's chip and its other listings, and
+// the button that starts a comparison.
+import type { HeadingListings } from "../course-page/course-labels.ts";
+import { formatList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
 interface Props {
   title: string;
-  codes: readonly string[];
-  courseId: string;
+  listings: HeadingListings;
+  /** The course's code, which the comparison search starts from. */
+  courseCode: string;
 }
-const { title, codes, courseId } = Astro.props;
+const { title, listings, courseCode } = Astro.props;
+const others = [...listings.also, ...listings.more];
 ---
 
 <div class="course-heading">
   <div>
     <h1>{title}</h1>
     <div class="codes">
-      {codes.map((code) => (
-        <SubjectChip label={code} size="md" />
-      ))}
+      <SubjectChip label={listings.main} size="md" />
+      {others.length > 0 && (
+        <span class="also" title={formatList(others)}>
+          {t(m.also, {
+            listings: formatList(listings.also),
+            more: listings.more.length,
+          })}
+        </span>
+      )}
     </div>
   </div>
-  <a class="button" href={`/search?compareWith=${courseId}`}>
+  <a class="button" href={`/search?compareWith=${courseCode}`}>
     {t(m.compare)}
   </a>
 </div>
@@ -46,6 +56,11 @@ const { title, codes, courseId } = Astro.props;
   .codes {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
+  }
+
+  .also {
+    color: var(--color-text-muted);
   }
 </style>

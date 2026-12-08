@@ -54,6 +54,7 @@ describe("paged", () => {
 describe("loadExplore's instructors", () => {
   const instructor = (id: string, graded: number): Instructor => ({
     id,
+    code: "abcd",
     name: id,
     graded,
     averageGraded: 30,
@@ -177,8 +178,8 @@ describe("loadExplore's instructors", () => {
       ),
     );
     expect(data.rows.map((r) => r.href)).toEqual([
-      "/instructors/b",
-      "/instructors/c",
+      "/instructors/abcd/b",
+      "/instructors/abcd/c",
     ]);
   });
 });

@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
+import type { VisitorApi } from "../../api/server/madgrades-api.ts";
+import type { Course } from "../../domain/course/course.ts";
 import {
-  courseIdFromSegment,
+  listingUrl,
   movedCourseUrl,
+  parseCourseSegment,
   selectionFromUrl,
-  type CoursePageData,
 } from "./load-course.ts";
-
-const moved = (id: string): CoursePageData => ({ kind: "moved", id });
-const notFound: CoursePageData = { kind: "not-found" };
 
 describe("selectionFromUrl", () => {
   it("pads v1's instructor IDs", () => {
@@ -36,63 +35,143 @@ describe("selectionFromUrl", () => {
 
 const calculus = "6a44f01b-2a3a-31c2-913d-2aa593d3a352";
 
-describe("courseIdFromSegment", () => {
-  it("keeps a bare ID or anything that isn't one", () => {
-    expect(courseIdFromSegment(calculus)).toBe(calculus);
-    expect(courseIdFromSegment("not-a-course")).toBe("not-a-course");
-    expect(courseIdFromSegment(calculus.slice(0, 30))).toBe(
-      calculus.slice(0, 30),
-    );
+describe("parseCourseSegment", () => {
+  it("reads a code in any case", () => {
+    expect(parseCourseSegment("ngri")).toEqual({ kind: "course", key: "ngri" });
+    expect(parseCourseSegment("NGri")).toEqual({ kind: "course", key: "ngri" });
   });
 
-  it("drops text stuck to the ID", () => {
-    expect(courseIdFromSegment(`${calculus} Hey ever since the pandemic`)).toBe(
-      calculus,
-    );
-    expect(courseIdFromSegment(`${calculus}%20%20According`)).toBe(calculus);
-    expect(courseIdFromSegment(`${calculus}).`)).toBe(calculus);
-    expect(courseIdFromSegment(`${calculus}abc`)).toBe(calculus);
+  it("reads a UUID, dropping text stuck to it", () => {
+    expect(parseCourseSegment(calculus)).toEqual({
+      kind: "course",
+      key: calculus,
+    });
+    for (const stuck of [" Hey ever since", "%20%20According", ").", "abc"]) {
+      expect(parseCourseSegment(`${calculus}${stuck}`)).toEqual({
+        kind: "course",
+        key: calculus,
+      });
+    }
+    expect(parseCourseSegment(calculus.toUpperCase())).toEqual({
+      kind: "course",
+      key: calculus,
+    });
+  });
+
+  it("reads a listing: letters, then a number", () => {
+    for (const listing of [
+      "psych-202",
+      "PSYCH-202",
+      "comp sci 577",
+      "f&w-ecol-100",
+      "cs400",
+    ]) {
+      expect(parseCourseSegment(listing)).toEqual({ kind: "listing", listing });
+    }
+  });
+
+  it("finds nothing in anything else", () => {
+    for (const segment of [
+      "",
+      "202",
+      "psych-",
+      "a-b-c",
+      calculus.slice(0, 30),
+      "psych-202x",
+    ]) {
+      expect(parseCourseSegment(segment)).toEqual({ kind: "not-found" });
+    }
   });
 });
 
+const psych = { code: "ngri", title: "Introduction to Psychology" };
+const current = "/courses/ngri/introduction-to-psychology";
+
 describe("movedCourseUrl", () => {
-  it("drops text stuck to the ID, keeping the query", () => {
+  const url = (segment: string, label = "", search = "") => ({
+    segment,
+    label,
+    search,
+  });
+
+  it("stays at the code alone, the canonical URL", () => {
+    expect(movedCourseUrl(url("ngri"), psych, undefined)).toBeUndefined();
+  });
+
+  it("stays at the code with the current label", () => {
     expect(
-      movedCourseUrl(`${calculus} Hey`, "?termCode=1172", notFound, undefined),
-    ).toBe(`/courses/${calculus}?termCode=1172`);
-    expect(movedCourseUrl(`${calculus}.`, "", moved("new"), undefined)).toBe(
-      "/courses/new",
+      movedCourseUrl(
+        url("ngri", "introduction-to-psychology"),
+        psych,
+        undefined,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("moves a renamed course's old label, or any other, to the current one", () => {
+    for (const label of [
+      "intro-to-psych",
+      "Introduction-To-Psychology",
+      "junk/more",
+    ]) {
+      expect(movedCourseUrl(url("ngri", label), psych, undefined)).toBe(
+        current,
+      );
+    }
+  });
+
+  it("moves an old v2 or v1 UUID, keeping the query", () => {
+    expect(
+      movedCourseUrl(url(calculus, "", "?termCode=1172"), psych, undefined),
+    ).toBe(`${current}?termCode=1172`);
+    expect(movedCourseUrl(url(`${calculus} Hey`), psych, undefined)).toBe(
+      current,
     );
   });
 
-  it("stays put when neither course moved", () => {
-    expect(movedCourseUrl("a", "?compareWith=b", notFound, undefined)).toBe(
-      undefined,
+  it("moves a retired code or one in capitals", () => {
+    expect(movedCourseUrl(url("qqqq"), psych, undefined)).toBe(current);
+    expect(movedCourseUrl(url("NGRI"), psych, undefined)).toBe(current);
+  });
+
+  it("swaps in the compared course's current code, keeping other parameters", () => {
+    expect(
+      movedCourseUrl(
+        url("ngri", "", `?compareWith=${calculus}&termCode=0`),
+        psych,
+        { code: "eyxc" },
+      ),
+    ).toBe(`${current}?compareWith=eyxc&termCode=0`);
+    expect(
+      movedCourseUrl(url("ngri", "", "?compareWith=eyxc"), psych, {
+        code: "eyxc",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("links a course without a title by its code alone", () => {
+    expect(
+      movedCourseUrl(url(calculus), { code: "abcd", title: "" }, undefined),
+    ).toBe("/courses/abcd");
+  });
+});
+
+describe("listingUrl", () => {
+  const api = (found: Pick<Course, "code" | "title"> | undefined) =>
+    ({
+      resolveCourseListing: (listing: string) =>
+        Promise.resolve(listing === "psych-202" ? found : undefined),
+    }) as unknown as VisitorApi;
+
+  it("goes to the course listed that way, keeping the query", async () => {
+    expect(await listingUrl(api(psych), "psych-202", "?termCode=1252")).toBe(
+      `${current}?termCode=1252`,
     );
   });
 
-  it("keeps the query when only the first course moved", () => {
-    expect(
-      movedCourseUrl(
-        "old",
-        "?instructorId=1&compareWith=b",
-        moved("new"),
-        notFound,
-      ),
-    ).toBe("/courses/new?instructorId=1&compareWith=b");
-  });
-
-  it("swaps in the compared course's new ID, keeping other parameters", () => {
-    expect(
-      movedCourseUrl(
-        "a",
-        "?compareWith=old2&termCode=0",
-        notFound,
-        moved("new2"),
-      ),
-    ).toBe("/courses/a?compareWith=new2&termCode=0");
-    expect(
-      movedCourseUrl("old", "?compareWith=old2", moved("new"), moved("new2")),
-    ).toBe("/courses/new?compareWith=new2");
+  it("searches for a listing no course has", async () => {
+    expect(await listingUrl(api(psych), "psych-999", "")).toBe(
+      "/search?query=psych+999",
+    );
   });
 });

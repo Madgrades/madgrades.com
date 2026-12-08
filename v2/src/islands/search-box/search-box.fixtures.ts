@@ -14,6 +14,7 @@ export const searchBoxLabels: SearchBoxLabels = {
 
 export const algorithms: Course = {
   id: "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a",
+  code: "gxsj",
   number: "577",
   subjectCodes: ["266"],
   title: "Introduction to Algorithms",

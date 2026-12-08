@@ -85,6 +85,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
+| Course and instructor URLs | every link to a course or instructor page, and their canonical URLs | `src/domain/url/entity-path.ts` |
 
 ## Shared mechanisms
 
@@ -118,8 +119,15 @@ browser: islands ask this site's `/suggest/*` routes.
 
 ## Constraints to know before changing things
 
-- URLs, parameter names and page titles match v1, so old links and search
-  results keep working. `/courses/<v1 uuid>` answers 301 to the current ID.
+- Parameter names and page titles match v1, so old links and search
+  results keep working. Course and instructor pages live at
+  `/courses/<code>/<title-label>` and `/instructors/<code>/<name-label>`
+  (#229): only the code, course-db's permanent short code, is looked up;
+  `/courses/<code>` alone is the canonical URL, and any other label 301s
+  to the current one. `/courses/<v1 or v2 uuid>`, a retired code and
+  `/instructors/<employee id>` answer 301 to the current URL, and a
+  listing such as `/courses/psych-202` answers 302 to the course listed
+  that way now. Links are made only by `src/domain/url/entity-path.ts`.
 - A term without grades is never 0% or a 0.0 GPA (#133). Grades start in
   Fall 1996; instructors start in Fall 2006; summers and the current term
   have no grades; Spring 2021 has no grade report.

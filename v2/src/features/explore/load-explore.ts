@@ -1,3 +1,4 @@
+import { coursePath, instructorPath } from "../../domain/url/entity-path.ts";
 import type {
   ListPage,
   ListQuery,
@@ -85,7 +86,7 @@ async function loadRows(
     return {
       key: course.id,
       name: course.title,
-      href: `/courses/${course.id}`,
+      href: coursePath(course),
       codes: course.subjectCodes.map(
         (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
       ),
@@ -112,7 +113,7 @@ async function loadRows(
       const toRow = (i: Instructor): ExploreRow => ({
         key: i.id,
         name: i.name,
-        href: `/instructors/${i.id}`,
+        href: instructorPath(i),
         codes: [],
         averageGraded: i.averageGraded,
         graded: i.graded,

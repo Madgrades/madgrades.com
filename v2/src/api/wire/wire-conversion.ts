@@ -71,6 +71,7 @@ export function gradesFromWire(
 export function courseFromWire(course: WireCourse): Course {
   return {
     id: idOf(course.name),
+    code: course.code,
     number: course.number,
     subjectCodes: course.subjects.map(idOf),
     title: course.title,
@@ -94,6 +95,7 @@ export function subjectFromWire(subject: WireSubject): Subject {
 export function instructorFromWire(instructor: WireInstructor): Instructor {
   return {
     id: idOf(instructor.name),
+    code: instructor.code,
     name: instructor.displayName,
     graded: instructor.graded,
     averageGraded: average(instructor.graded, instructor.gradeReports),
@@ -231,6 +233,7 @@ export function coursePageCourseFromWire(
         const option = term(t.term);
         return option === undefined ? [] : [{ ...option, gpa: t.gpa }];
       }),
+      latestSubjectCodes: page.latestSubjects.map(idOf),
       cumulative: gpaGradesFromWire(page.cumulative),
       grades: gpaGradesFromWire(page.grades),
       range:

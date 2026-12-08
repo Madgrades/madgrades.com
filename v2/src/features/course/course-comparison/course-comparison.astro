@@ -3,6 +3,7 @@
 // time (the course page's order), then each course with its own pickers.
 // The second course's choices live in `course2InstructorId` and
 // `course2TermCode`.
+import { coursePath } from "../../../domain/url/entity-path.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CoursePageData } from "../load-course.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -61,17 +62,17 @@ const firstParams = new URLSearchParams(
     termCode: firstSelection.termCode,
   }),
 ).toString();
-const removeHref = `/courses/${first.course.id}${firstParams === "" ? "" : `?${firstParams}`}`;
+const removeHref = `${coursePath(first.course)}${firstParams === "" ? "" : `?${firstParams}`}`;
 const columns = [
   {
     course: one,
     prefix: "",
     hidden: keep({
-      compareWith: second.course.id,
+      compareWith: second.course.code,
       course2InstructorId: secondSelection.instructorId,
       course2TermCode: secondSelection.termCode,
     }),
-    replaceHref: `/search?compareWith=${second.course.id}&replacing=1`,
+    replaceHref: `/search?compareWith=${second.course.code}&replacing=1`,
   },
   {
     course: two,
@@ -79,9 +80,9 @@ const columns = [
     hidden: keep({
       instructorId: firstSelection.instructorId,
       termCode: firstSelection.termCode,
-      compareWith: second.course.id,
+      compareWith: second.course.code,
     }),
-    replaceHref: `/search?compareWith=${first.course.id}&replacing=2`,
+    replaceHref: `/search?compareWith=${first.course.code}&replacing=2`,
   },
 ];
 ---

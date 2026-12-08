@@ -12,7 +12,14 @@ function known(...ids: string[]): ReadonlyMap<string, Instructor> {
   return new Map(
     ids.map((id) => [
       id,
-      { id, name: id, graded: 0, averageGraded: 0, gpa: undefined },
+      {
+        id,
+        code: "abcd",
+        name: id,
+        graded: 0,
+        averageGraded: 0,
+        gpa: undefined,
+      },
     ]),
   );
 }

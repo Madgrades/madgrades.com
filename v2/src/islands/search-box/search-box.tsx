@@ -4,6 +4,8 @@ import {
   createBrowserApi,
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
+import type { Course } from "../../domain/course/course.ts";
+import { coursePath } from "../../domain/url/entity-path.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import { courseCode, moveActive, type Suggestions } from "./suggestions.ts";
 import "./search-box.css";
@@ -103,10 +105,10 @@ export function SearchBox(props: SearchBoxProps) {
   const open = suggestions.kind === "ready" || suggestions.kind === "failed";
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-option-${String(index)}`;
-  const hrefOf = (courseId: string) =>
+  const hrefOf = (course: Course) =>
     props.compareWith === undefined
-      ? `/courses/${courseId}`
-      : `/courses/${props.compareWith}?compareWith=${courseId}`;
+      ? coursePath(course)
+      : `/courses/${props.compareWith}?compareWith=${course.code}`;
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -118,7 +120,7 @@ export function SearchBox(props: SearchBoxProps) {
       const course = courses[active];
       if (course !== undefined) {
         event.preventDefault();
-        window.location.assign(hrefOf(course.id));
+        window.location.assign(hrefOf(course));
       }
     }
   }
@@ -217,7 +219,7 @@ export function SearchBox(props: SearchBoxProps) {
             role="option"
             aria-selected={index === active}
             className="search-box-option"
-            href={hrefOf(course.id)}
+            href={hrefOf(course)}
           >
             <span className="search-box-option-top">
               <span className="search-box-title">{course.title}</span>

@@ -19,7 +19,7 @@ describe("GpaChart", () => {
     expect(html).toContain("No grades");
     expect(html).not.toMatch(/>0\.00?</);
     // Two runs, one per side of the gap.
-    expect(html.match(/class="line"/g)).toHaveLength(2);
+    expect(html.match(/class="line[ "]/g)).toHaveLength(2);
   });
 
   it("shows a legend only when comparing", async () => {
@@ -72,7 +72,7 @@ describe("GpaChart tooltips", () => {
         series: [{ name: "Cumulative", tone: "primary", values: [3.2] }],
       },
     });
-    expect(html).toContain('class="dot"');
+    expect(html).toMatch(/class="dot[ "]/);
     expect(html).toContain("Average GPA: 3.20");
   });
 });

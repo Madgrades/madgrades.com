@@ -17,11 +17,6 @@ const { name, size = 16, label } = Astro.props;
   width={size}
   height={size}
   viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
   role={label === undefined ? undefined : "img"}
   aria-label={label}
   aria-hidden={label === undefined ? "true" : undefined}
@@ -119,9 +114,16 @@ const { name, size = 16, label } = Astro.props;
 </svg>
 
 <style>
+  /* The stroke settings are here, not attributes on every icon, so each
+     icon's markup is shorter; shapes that fill still say so themselves. */
   .icon {
     display: inline-block;
     flex-shrink: 0;
     vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 </style>

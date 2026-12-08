@@ -76,11 +76,7 @@ export function exploreQueryFromUrl(
   };
   return {
     entity,
-    page: pageParam(params),
-    sort:
-      choiceParam(params, "sort", ["gpa_total", "count_avg", "gpa"] as const) ??
-      "gpa_total",
-    order: choiceParam(params, "order", ["asc", "desc"] as const) ?? "desc",
+    ...sortFromUrl(params),
     subjects: entity === "subject" ? [] : listParam(params, "subjects"),
     instructors: entity === "subject" ? [] : instructors,
     minCountAvg: minimum(
@@ -92,6 +88,32 @@ export function exploreQueryFromUrl(
       unfiltered ? minimums[entity].gpaTotal : 0,
     ),
   };
+}
+
+/** A sorted table's page, sort and order from v1's parameters. */
+export function sortFromUrl(params: URLSearchParams): {
+  page: number;
+  sort: ExploreSort;
+  order: SortOrder;
+} {
+  return {
+    page: pageParam(params),
+    sort:
+      choiceParam(params, "sort", ["gpa_total", "count_avg", "gpa"] as const) ??
+      "gpa_total",
+    order: choiceParam(params, "order", ["asc", "desc"] as const) ?? "desc",
+  };
+}
+
+const orderBy: Readonly<Record<ExploreSort, string>> = {
+  gpa_total: "graded",
+  count_avg: "average_graded",
+  gpa: "gpa",
+};
+
+/** The API's `order_by` for a sort and order. */
+export function orderByOf(sort: ExploreSort, order: SortOrder): string {
+  return `${orderBy[sort]}${order === "desc" ? " desc" : ""}`;
 }
 
 /** The API filter for the minimums, as AIP-160. */
@@ -108,7 +130,7 @@ export function minimumFilter(query: ExploreQuery): string {
 
 /** Clicking a column sorts by it ascending, and again flips the order, as v1. */
 export function nextSort(
-  query: ExploreQuery,
+  query: Pick<ExploreQuery, "sort" | "order">,
   sort: ExploreSort,
 ): { sort: ExploreSort; order: SortOrder } {
   if (query.sort !== sort) {

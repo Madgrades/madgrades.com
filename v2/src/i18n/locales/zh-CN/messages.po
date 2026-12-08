@@ -76,6 +76,11 @@ msgid "course.chartTitleCompare"
 msgstr "{course}：全部累计 vs. {selection}"
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.range"
+msgstr "{first} 至 {last}"
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.range"
 msgstr "{first} 至 {last}"
@@ -147,6 +152,11 @@ msgid "instructor.description"
 msgstr "{name}：威斯康星大学麦迪逊分校成绩分布、各学期平均 GPA 及所授课程。"
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.description"
+msgstr "{name}：威斯康星大学麦迪逊分校成绩分布、各学期平均 GPA 及该学科的所有课程。"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "在线率 {percent}%"
@@ -156,6 +166,11 @@ msgstr "在线率 {percent}%"
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
 msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer {{year}年夏季} other {{year}年}}"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.chartTitle"
+msgstr "{subject}：累计"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -256,6 +271,11 @@ msgstr "平均 GPA"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
 msgstr "各学期平均 GPA，从 {first} 到 {last}。"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.gpaTitle"
+msgstr "各学期平均 GPA"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -368,6 +388,12 @@ msgstr "课程"
 msgid "explore.col.courses"
 msgstr "课程"
 
+#. The subject page's course table heading, with how many courses the subject has.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "课程（{count}）"
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
@@ -377,6 +403,11 @@ msgstr "所授课程"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cumulative"
+msgstr "累计"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -650,6 +681,11 @@ msgstr "这门课程尚未公布任何成绩。"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.noGrades"
 msgstr "这位教师尚未公布任何成绩。"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noGrades"
+msgstr "这个学科尚未公布任何成绩。"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts

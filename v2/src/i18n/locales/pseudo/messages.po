@@ -73,6 +73,11 @@ msgid "course.chartTitleCompare"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.range"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.range"
 msgstr ""
@@ -144,6 +149,11 @@ msgid "instructor.description"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.description"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr ""
@@ -152,6 +162,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.chartTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -252,6 +267,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.gpaTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -365,6 +385,12 @@ msgstr ""
 msgid "explore.col.courses"
 msgstr ""
 
+#. The subject page's course table heading, with how many courses the subject has.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
@@ -373,6 +399,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cumulative"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -646,6 +677,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noGrades"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -11,6 +11,7 @@ import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
+import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
 import type {
@@ -24,6 +25,7 @@ import type {
   CourseView,
 } from "../../domain/course/course-view.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
+import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import {
   courseFromWire,
@@ -31,6 +33,7 @@ import {
   coursePageCourseFromWire,
   instructorFromWire,
   instructorPageFromWire,
+  subjectPageFromWire,
   subjectFromWire,
   termFromWire,
 } from "../wire/wire-conversion.ts";
@@ -84,6 +87,7 @@ export class MadgradesApi {
   readonly #instructors;
   readonly #instructorPages;
   readonly #subjects;
+  readonly #subjectPages;
   readonly #terms;
   readonly #version;
   /** The last version GetVersion answered, and when that check started. */
@@ -100,6 +104,7 @@ export class MadgradesApi {
     this.#instructors = createClient(InstructorService, transport);
     this.#instructorPages = createClient(InstructorPageService, transport);
     this.#subjects = createClient(SubjectService, transport);
+    this.#subjectPages = createClient(SubjectPageService, transport);
     this.#terms = createClient(TermService, transport);
     this.#version = createClient(VersionService, transport);
   }
@@ -170,6 +175,7 @@ export class MadgradesApi {
       instructors: this.#instructors,
       instructorPages: this.#instructorPages,
       subjects: this.#subjects,
+      subjectPages: this.#subjectPages,
       terms: this.#terms,
     };
   }
@@ -301,6 +307,30 @@ export class VisitorApi {
         this.#api.clients.instructorPages
           .showInstructorPage({ name: `instructors/${id}` }, o)
           .then(instructorPageFromWire),
+      ),
+    );
+  }
+
+  /**
+   * Everything the subject page shows, with the page of its courses `query`
+   * asks for (its filter is ignored), in one call. Undefined when the
+   * subject doesn't exist.
+   */
+  subjectPage(
+    code: string,
+    query: Omit<ListQuery, "filter">,
+  ): Promise<SubjectView | undefined> {
+    const request = {
+      name: `subjects/${code}`,
+      orderBy: query.orderBy,
+      skip: query.offset,
+      pageSize: query.pageSize,
+    };
+    return this.#cached(`subject-page:${JSON.stringify(request)}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.subjectPages
+          .showSubjectPage(request, o)
+          .then(subjectPageFromWire),
       ),
     );
   }

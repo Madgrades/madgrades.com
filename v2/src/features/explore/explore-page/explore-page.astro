@@ -1,0 +1,149 @@
+---
+// "Explore [Course ▾] GPA Statistics": the entity picker, the subject and
+// instructor filters, and the sortable table, as today's explore page.
+import { queryString } from "../../../domain/url/url-params.ts";
+import { EntitySelect } from "../../../islands/entity-select/entity-select.tsx";
+import { t } from "../../../i18n/i18n.ts";
+import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
+import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
+import ExploreTable from "../explore-table/explore-table.astro";
+import {
+  nextSort,
+  type ExploreEntity,
+  type ExploreQuery,
+  type ExploreSort,
+} from "../explore-query.ts";
+import type { ExploreData } from "../load-explore.ts";
+import { explorePageMessages as m } from "./explore-page.messages.ts";
+
+interface Props {
+  query: ExploreQuery;
+  data: ExploreData;
+}
+const { query, data } = Astro.props;
+
+const entities: readonly { entity: ExploreEntity; label: string }[] = [
+  { entity: "course", label: t(m.course) },
+  { entity: "instructor", label: t(m.instructor) },
+  { entity: "subject", label: t(m.subject) },
+];
+const urlFor = (changes: Partial<ExploreQuery>) => {
+  const next = { ...query, ...changes };
+  return `/explore/${next.entity}${queryString({
+    page: next.page === 1 ? undefined : next.page,
+    sort: next.sort === "gpa_total" ? undefined : next.sort,
+    order: next.order === "desc" ? undefined : next.order,
+    subjects: next.subjects,
+    instructors: next.instructors,
+  })}`;
+};
+// The heading is one sentence with the picker in it: "Explore {entity} GPA Statistics".
+const [before = "", after = ""] = t(m.heading, { entity: "\u0000" }).split(
+  "\u0000",
+);
+const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
+---
+
+<div class="container explore-page">
+  <h1>
+    {before}
+    <DropdownMenu
+      variant="title"
+      label={current}
+      choices={entities.map((e) => ({
+        label: e.label,
+        href: `/explore/${e.entity}`,
+        selected: e.entity === query.entity,
+      }))}
+    />
+    {after}
+  </h1>
+  {query.entity !== "subject" && (
+    <form class="filters" method="get" action={`/explore/${query.entity}`}>
+      {query.sort !== "gpa_total" && (
+        <input type="hidden" name="sort" value={query.sort} />
+      )}
+      {query.order !== "desc" && (
+        <input type="hidden" name="order" value={query.order} />
+      )}
+      {query.entity === "course" && (
+        <div class="field">
+          <span class="field-label">{t(m.filterSubjects)}</span>
+          <EntitySelect
+            client:visible
+            kind="subject"
+            name="subjects"
+            submitOnChange
+            selected={query.subjects.map((code) => ({
+              id: code,
+              label: data.subjects.get(code)?.name ?? code,
+            }))}
+            labels={entitySelectLabels("subject", t(m.filterSubjects))}
+          />
+        </div>
+      )}
+      <div class="field">
+        <span class="field-label">{t(m.filterInstructors)}</span>
+        <EntitySelect
+          client:visible
+          kind="instructor"
+          name="instructors"
+          submitOnChange
+          selected={query.instructors.map((id) => ({
+            id,
+            label: data.instructors.get(id)?.name ?? id,
+          }))}
+          labels={entitySelectLabels("instructor", t(m.filterInstructors))}
+        />
+      </div>
+      <noscript>
+        <button class="button" type="submit">
+          {t(m.apply)}
+        </button>
+      </noscript>
+    </form>
+  )}
+  <ExploreTable
+    entity={query.entity}
+    rows={data.rows}
+    sort={query.sort}
+    order={query.order}
+    page={query.page}
+    pages={data.pages}
+    sortHref={(sort: ExploreSort) =>
+      urlFor({ ...nextSort(query, sort), page: 1 })
+    }
+    pageHref={(page: number) => urlFor({ page })}
+  />
+  <p class="note">{t(m.omitted)}</p>
+</div>
+
+<style>
+  .explore-page {
+    padding-top: var(--space-5);
+  }
+
+  h1 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+    font-size: 2rem;
+  }
+
+  .filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .note {
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 767px) {
+    .filters {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

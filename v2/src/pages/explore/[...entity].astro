@@ -1,0 +1,33 @@
+---
+import { apiForRequest } from "../../api/server/site-api.ts";
+import ExplorePage from "../../features/explore/explore-page/explore-page.astro";
+import { explorePageMessages as m } from "../../features/explore/explore-page/explore-page.messages.ts";
+import {
+  entityFromPath,
+  exploreQueryFromUrl,
+} from "../../features/explore/explore-query.ts";
+import { loadExplore } from "../../features/explore/load-explore.ts";
+import { t } from "../../i18n/i18n.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+const entity = entityFromPath(Astro.params.entity);
+if (entity === undefined) {
+  return Astro.rewrite("/404");
+}
+const api = apiForRequest(Astro.request, Astro.clientAddress);
+const query = exploreQueryFromUrl(entity, Astro.url.searchParams);
+const [chrome, data] = await Promise.all([
+  loadChrome(api),
+  loadExplore(api, query),
+]);
+---
+
+<PageLayout
+  title={t(m.pageTitle)}
+  description={t(m.description)}
+  active="explore"
+  chrome={chrome}
+>
+  <ExplorePage query={query} data={data} />
+</PageLayout>

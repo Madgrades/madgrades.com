@@ -83,6 +83,11 @@ msgid "course.instructorAndTerm"
 msgstr "{instructor}, {term}"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.valueLabel"
+msgstr "{label}:"
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} - {gpa} GPA"
@@ -113,6 +118,16 @@ msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.omitted"
+msgstr "* Some entries are omitted due to small class sizes."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.about"
+msgstr "About"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr "About"
@@ -120,11 +135,6 @@ msgstr "About"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.about"
-msgstr "About"
-
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.about"
 msgstr "About"
 
 #. js-lingui-explicit-id
@@ -173,6 +183,11 @@ msgid "footer.unstable"
 msgstr "API Unstable"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.apply"
+msgstr "Apply filters"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "Average GPA"
@@ -186,6 +201,16 @@ msgstr "Average GPA by term, from {first} to {last}."
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gpaTitle"
 msgstr "Average GPA: {first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.countAvg"
+msgstr "Avg. # Grades"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.gpa"
+msgstr "Avg. GPA"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -243,6 +268,11 @@ msgid "leave.continue"
 msgstr "Continue"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.course"
+msgstr "Course"
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.text"
 msgstr "Course data is unavailable right now. Try again in a minute."
@@ -251,6 +281,11 @@ msgstr "Course data is unavailable right now. Try again in a minute."
 #: src/features/home/student-projects/projects.ts
 msgid "project.madspace"
 msgstr "Course review platform for UW-Madison with searchable reviews, multi‑dimension ratings, and GPA/grade-distribution context."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.courses"
+msgstr "Courses"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -293,6 +328,21 @@ msgid "header.explore"
 msgstr "Explore"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.heading"
+msgstr "Explore {entity} GPA Statistics"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.pageTitle"
+msgstr "Explore UW Madison Courses"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.description"
+msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.export"
 msgstr "Export"
@@ -301,6 +351,16 @@ msgstr "Export"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.filter"
 msgstr "Filter"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterInstructors"
+msgstr "Filter instructors"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterSubjects"
+msgstr "Filter subjects"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -346,6 +406,16 @@ msgstr "Hosting this website costs money: server costs, domain fees, and enginee
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.placeholder"
 msgstr "i.e. Math 222, Music in Performance"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.instructor"
+msgstr "Instructor"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.instructors"
+msgstr "Instructors"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -458,6 +528,16 @@ msgid "entitySelect.noResults"
 msgstr "No results found."
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.noGpa"
+msgstr "None"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.none"
+msgstr "Nothing matches these filters."
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.numberDesc"
 msgstr "Number (Highest First)"
@@ -543,6 +623,11 @@ msgid "saveImage.saving"
 msgstr "Saving..."
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.submit"
+msgstr "Search"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.search"
 msgstr "Search"
@@ -550,11 +635,6 @@ msgstr "Search"
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.submit"
-msgstr "Search"
-
-#. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.submit"
 msgstr "Search"
 
 #. js-lingui-explicit-id
@@ -633,6 +713,11 @@ msgid "error.title"
 msgstr "Something went wrong"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.sortBy"
+msgstr "Sort by {column}"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sortBy"
 msgstr "Sort by: {sort}"
@@ -656,6 +741,16 @@ msgstr "Student & Alumni Driven"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
 msgstr "Students (%)"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.subject"
+msgstr "Subject"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.subjects"
+msgstr "Subjects"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -688,6 +783,21 @@ msgid "gpaChart.term"
 msgstr "Term"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.gpa"
+msgstr "The average GPA given to students."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.countAvg"
+msgstr "The average number of students per grade distribution entry. This is often equivalent to the average number of students per course section."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.total"
+msgstr "The total number of students with grades reported."
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "This page doesn't exist or has moved."
@@ -696,6 +806,11 @@ msgstr "This page doesn't exist or has moved."
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.openSource"
 msgstr "This project is <0>open source</0>. Pull requests are welcome, as I am sure there are awesome features yet to add and plenty of bugs to fix."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.total"
+msgstr "Total # Grades"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

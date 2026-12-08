@@ -39,28 +39,21 @@ const name = (field: string) =>
     : `${prefix}${field[0]?.toUpperCase()}${field.slice(1)}`;
 const note = (gpa: number | undefined) =>
   gpa === undefined ? undefined : formatShortGpa(gpa);
-// The years they taught the course, then their GPA in it.
-const instructorNote = (i: InstructorOption) => {
-  const gpa = note(i.gpa);
-  const years =
-    i.years === undefined
-      ? undefined
-      : i.years.first === i.years.last
-        ? String(i.years.first)
-        : t(m.yearsTaught, {
-            first: String(i.years.first),
-            last: String(i.years.last),
-          });
-  return years === undefined
-    ? gpa
-    : gpa === undefined
-      ? years
-      : t(m.instructorNote, { years, gpa });
-};
+// The years they taught the course, such as "2020–2026".
+const yearsTaught = (i: InstructorOption) =>
+  i.years === undefined
+    ? undefined
+    : i.years.first === i.years.last
+      ? String(i.years.first)
+      : t(m.yearsTaught, {
+          first: String(i.years.first),
+          last: String(i.years.last),
+        });
 const instructorOptions: SelectOption[] = instructors.map((i) => ({
   value: i.id,
   label: i.name,
-  note: instructorNote(i),
+  detail: yearsTaught(i),
+  note: note(i.gpa),
 }));
 const termOptions: SelectOption[] = terms.map((term) => ({
   value: String(term.code),

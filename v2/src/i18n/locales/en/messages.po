@@ -133,11 +133,6 @@ msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
 #. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructorNote"
-msgstr "{years} · {gpa}"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.omitted"
 msgstr "* Some entries are omitted due to small class sizes."

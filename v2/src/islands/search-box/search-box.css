@@ -16,6 +16,19 @@
   appearance: none;
 }
 
+/* In the header it is one header control: a fixed height, text centred by
+   the input itself, not by padding around a font's line. */
+.search-box-header .search-box-input {
+  height: var(--header-control-height);
+  min-height: 0;
+  padding-block: 0;
+  line-height: normal;
+}
+
+.search-box-submit svg {
+  display: block;
+}
+
 .search-box-input::placeholder {
   color: var(--color-text-faint);
 }

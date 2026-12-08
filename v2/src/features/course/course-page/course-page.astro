@@ -57,7 +57,11 @@ const gpa =
     ? alignGpa([view.gpaSeries])
     : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
 const gpaSeries: GpaSeries[] = [
-  { name: cumulative, tone: "primary", values: gpa.values[0] ?? [] },
+  {
+    name: instructorName === undefined ? cumulative : t(m.courseCumulative),
+    tone: "primary",
+    values: gpa.values[0] ?? [],
+  },
   ...(instructorName === undefined
     ? []
     : [

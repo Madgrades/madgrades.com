@@ -1,5 +1,5 @@
 ---
-// Average GPA over time as a smoothed line, rendered on the server. Shapes
+// Average GPA over time as a line, rendered on the server. Shapes
 // are SVG in a stretched view box (strokes don't scale), text is HTML laid
 // over it, so the chart fills any width with readable labels. Terms without
 // grades break the line and are never drawn as 0. Each term's column shows
@@ -9,13 +9,7 @@ import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
-import {
-  gpaAxis,
-  lineRuns,
-  monotonePath,
-  xOf,
-  type LinePoint,
-} from "./gpa-scale.ts";
+import { gpaAxis, lineRuns, xOf, type LinePoint } from "./gpa-scale.ts";
 
 interface Props {
   terms: readonly string[];
@@ -38,9 +32,9 @@ const drawn = series.map((s) => {
     value === undefined ? { kind: "gap" } : { kind: "value", value },
   );
   const runs = lineRuns(points).map((run) => {
-    const line = monotonePath(
-      run.map((p) => ({ x: p.x * width, y: yOf(p.value) })),
-    );
+    const line = run
+      .map((p, i) => `${i === 0 ? "M" : "L"}${p.x * width},${yOf(p.value)}`)
+      .join(" ");
     const first = run[0];
     const last = run.at(-1);
     const area =
@@ -279,7 +273,7 @@ const lastTerm = terms.at(-1) ?? "";
     top: 0;
     bottom: 0;
     left: var(--at);
-    border-left: 1px solid var(--color-chart-axis);
+    border-left: 1px dashed var(--color-chart-axis);
     opacity: 0;
   }
 

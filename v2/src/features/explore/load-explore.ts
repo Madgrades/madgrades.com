@@ -112,7 +112,7 @@ async function loadRows(
       const toRow = (i: Instructor): ExploreRow => ({
         key: i.id,
         name: i.name,
-        href: `/search${queryString({ instructors: [i.id] })}`,
+        href: `/instructors/${i.id}`,
         codes: [],
         averageGraded: i.averageGraded,
         graded: i.graded,

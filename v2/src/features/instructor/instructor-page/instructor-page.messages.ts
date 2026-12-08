@@ -1,0 +1,43 @@
+export const instructorPageMessages = {
+  description: /*i18n*/ {
+    id: "instructor.description",
+    message:
+      "{name}: UW Madison grade distribution, average GPA over time and courses taught.",
+  },
+  cumulative: /*i18n*/ { id: "instructor.cumulative", message: "Cumulative" },
+  chartTitle: /*i18n*/ {
+    id: "instructor.chartTitle",
+    message: "{instructor}: Cumulative",
+  },
+  range: /*i18n*/ { id: "instructor.range", message: "{first} to {last}" },
+  gpaTitle: /*i18n*/ {
+    id: "instructor.gpaTitle",
+    message: "Average GPA over time",
+  },
+  courses: /*i18n*/ { id: "instructor.courses", message: "Courses taught" },
+  courseDetail: /*i18n*/ {
+    id: "instructor.courseDetail",
+    message: "GPA {gpa}, {years}",
+    comment:
+      "Under a course on the instructor page: their GPA in it and the years they taught it.",
+  },
+  courseDetailNoGpa: /*i18n*/ {
+    id: "instructor.courseDetailNoGpa",
+    message: "No A to F grades, {years}",
+    comment:
+      "Under a course whose grade reports had no A to F grades, then the years taught.",
+  },
+  years: /*i18n*/ {
+    id: "instructor.years",
+    message: "{first} to {last}",
+    comment: "The first and last years an instructor taught a course.",
+  },
+  noGrades: /*i18n*/ {
+    id: "instructor.noGrades",
+    message: "No grades have been reported for this instructor.",
+  },
+  unknownName: /*i18n*/ {
+    id: "instructor.unknownName",
+    message: "(Unknown name)",
+  },
+};

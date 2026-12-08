@@ -31,4 +31,17 @@ describe("CourseCard", () => {
     expect(html).toContain('href="/courses/1?compareWith=2"');
     expect(html).toContain("Compare with this course");
   });
+
+  it("shows a line of detail", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCard, {
+      props: {
+        title: "Linear Algebra",
+        codes: ["MATH 340"],
+        href: "/courses/2",
+        detail: "GPA 3.12",
+      },
+    });
+    expect(html).toMatch(/<span class="detail[^"]*"[^>]*>GPA 3.12<\/span>/);
+  });
 });

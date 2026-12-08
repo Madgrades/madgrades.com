@@ -1,0 +1,247 @@
+---
+// Today's explore table: the entity's name, then average grades, total
+// grades and GPA, each column sortable by a link and explained by a help
+// tip. On phones each row stacks its values with labels.
+import { formatAverage, formatCount, formatGpa } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import Pagination from "../../../ui/pagination/pagination.astro";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import type {
+  ExploreEntity,
+  ExploreSort,
+  SortOrder,
+} from "../explore-query.ts";
+import HelpTip from "../help-tip/help-tip.astro";
+import type { ExploreRow } from "../load-explore.ts";
+import { exploreTableMessages as m } from "./explore-table.messages.ts";
+
+interface Props {
+  entity: ExploreEntity;
+  rows: readonly ExploreRow[];
+  sort: ExploreSort;
+  order: SortOrder;
+  page: number;
+  pages: number;
+  sortHref: (sort: ExploreSort) => string;
+  pageHref: (page: number) => string;
+}
+const { entity, rows, sort, order, page, pages, sortHref, pageHref } =
+  Astro.props;
+const names = {
+  course: t(m.courses),
+  instructor: t(m.instructors),
+  subject: t(m.subjects),
+};
+const columns: readonly { sort: ExploreSort; label: string; help: string }[] = [
+  { sort: "count_avg", label: t(m.countAvg), help: t(m.countAvgHelp) },
+  { sort: "gpa_total", label: t(m.total), help: t(m.totalHelp) },
+  { sort: "gpa", label: t(m.gpa), help: t(m.gpaHelp) },
+];
+const valueOf = (row: ExploreRow, column: ExploreSort) =>
+  column === "count_avg"
+    ? formatAverage(row.averageGraded)
+    : column === "gpa_total"
+      ? formatCount(row.graded)
+      : row.gpa === undefined
+        ? t(m.noGpa)
+        : formatGpa(row.gpa);
+---
+
+<div class="explore-table">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">{names[entity]}</th>
+        {columns.map((column) => (
+          <th
+            scope="col"
+            class:list={{ sorted: column.sort === sort }}
+            aria-sort={
+              column.sort === sort
+                ? order === "asc"
+                  ? "ascending"
+                  : "descending"
+                : undefined
+            }
+          >
+            <span class="head">
+              <a
+                href={sortHref(column.sort)}
+                aria-label={t(m.sortBy, { column: column.label })}
+              >
+                {column.label}
+              </a>
+              <HelpTip text={column.help} />
+              {column.sort === sort && (
+                <Icon
+                  name={order === "asc" ? "caret-up" : "caret-down"}
+                  size={14}
+                />
+              )}
+            </span>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.length === 0 && (
+        <tr>
+          <td colspan="4" class="none">
+            {t(m.none)}
+          </td>
+        </tr>
+      )}
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">
+            <a class="name" href={row.href}>
+              {row.name}
+            </a>
+            {row.codes.length > 0 && (
+              <span class="codes">
+                {row.codes.map((code) => (
+                  <SubjectChip label={code} />
+                ))}
+              </span>
+            )}
+          </th>
+          {columns.map((column) => (
+            <td>
+              <strong class="mobile-label">
+                {t(m.valueLabel, { label: column.label })}{" "}
+              </strong>
+              {valueOf(row, column.sort)}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">
+          <Pagination page={page} pages={pages} href={pageHref} />
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<style>
+  .explore-table {
+    margin: var(--space-4) 0;
+  }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  th,
+  td {
+    padding: 0.79rem 0.79rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
+  }
+
+  th:first-child,
+  td:first-child {
+    border-left: 0;
+  }
+
+  thead th {
+    padding-block: 1rem;
+    background: var(--color-table-head);
+    font-weight: 700;
+  }
+
+  thead th.sorted {
+    background: var(--color-table-head-sorted);
+  }
+
+  thead a {
+    color: var(--color-text);
+  }
+
+  .head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+
+  .name {
+    display: block;
+    font-size: 1.07rem;
+    font-weight: 700;
+    color: var(--color-link);
+  }
+
+  .codes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+  }
+
+  .mobile-label {
+    display: none;
+  }
+
+  .none {
+    padding: var(--space-6);
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  tfoot td {
+    background: var(--color-table-head);
+    border-bottom: 0;
+  }
+
+  @media (max-width: 767px) {
+    table,
+    thead,
+    tbody,
+    tfoot,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    th,
+    td {
+      border-left: 0;
+      border-bottom: 0;
+      padding: 0.4rem 0.8rem;
+    }
+
+    tr {
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    thead tr {
+      padding: 0.6rem 0;
+    }
+
+    thead th {
+      padding: 0.3rem 0.8rem;
+    }
+
+    .mobile-label {
+      display: inline;
+    }
+  }
+</style>

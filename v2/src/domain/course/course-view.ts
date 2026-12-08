@@ -1,0 +1,164 @@
+import { sumGrades, type GradeCounts, type Grades } from "../grades/grades.ts";
+import { byCode, type Term } from "../terms/term.ts";
+import type { CourseGrades, Instructor, OfferingGrades } from "./course.ts";
+
+/** What the course page shows: everything, one instructor, one term, or both. */
+export interface CourseSelection {
+  readonly instructorId: string | undefined;
+  readonly termCode: number | undefined;
+}
+
+/** A point of the GPA over time chart. */
+export type GpaPoint =
+  | {
+      readonly kind: "graded";
+      readonly term: Term;
+      readonly counts: GradeCounts;
+    }
+  | { readonly kind: "no-grades"; readonly term: Term };
+
+export interface InstructorOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+/** The course page's state for a selection, ready to render. */
+export interface CourseView {
+  readonly instructorOptions: readonly InstructorOption[];
+  /** Terms with grades for the selected instructor, newest first. */
+  readonly termOptions: readonly Term[];
+  readonly selection: CourseSelection;
+  readonly grades: Grades;
+  /** The first and last terms with grades in the selection. */
+  readonly range: { readonly first: Term; readonly last: Term } | undefined;
+  /** Offered fall and spring terms, oldest first; gaps where none were given. */
+  readonly gpaSeries: readonly GpaPoint[];
+}
+
+function instructorGradesIn(
+  offering: OfferingGrades,
+  instructorId: string,
+): Grades {
+  return sumGrades(
+    offering.sections
+      .filter((s) => s.instructorIds.includes(instructorId))
+      .map((s) => s.grades),
+  );
+}
+
+/** The grades of an offering for the selection's instructor, if any. */
+function offeringGrades(
+  offering: OfferingGrades,
+  instructorId: string | undefined,
+): Grades {
+  return instructorId === undefined
+    ? offering.grades
+    : instructorGradesIn(offering, instructorId);
+}
+
+/**
+ * Builds the course page for a selection. An instructor or term that the
+ * course doesn't have is dropped from the selection, so a stale link shows
+ * the whole course rather than an empty chart.
+ */
+export function buildCourseView(input: {
+  grades: CourseGrades;
+  terms: ReadonlyMap<number, Term>;
+  instructors: ReadonlyMap<string, Instructor>;
+  offeredTermCodes: readonly number[];
+  selection: CourseSelection;
+  compare: (a: string, b: string) => number;
+}): CourseView {
+  const { grades, terms, instructors } = input;
+
+  const instructorOptions = [...grades.instructors.keys()]
+    .map((id) => ({ id, name: instructors.get(id)?.name ?? id }))
+    .sort((a, b) => input.compare(a.name, b.name));
+
+  const instructorId = grades.instructors.has(
+    input.selection.instructorId ?? "",
+  )
+    ? input.selection.instructorId
+    : undefined;
+
+  const gradedOfferings = grades.offerings
+    .map((o) => ({ offering: o, grades: offeringGrades(o, instructorId) }))
+    .filter((o) => o.grades.kind === "graded");
+
+  const termOptions = gradedOfferings
+    .map((o) => terms.get(o.offering.termCode))
+    .filter((t) => t !== undefined)
+    .sort(byCode)
+    .reverse();
+
+  const termCode = termOptions.some((t) => t.code === input.selection.termCode)
+    ? input.selection.termCode
+    : undefined;
+
+  const selected =
+    termCode === undefined
+      ? gradedOfferings
+      : gradedOfferings.filter((o) => o.offering.termCode === termCode);
+
+  const shown: Grades =
+    termCode === undefined && instructorId === undefined
+      ? grades.total
+      : instructorId !== undefined && termCode === undefined
+        ? (grades.instructors.get(instructorId) ?? sumGrades([]))
+        : sumGrades(selected.map((o) => o.grades));
+
+  const selectedTerms = selected
+    .map((o) => terms.get(o.offering.termCode))
+    .filter((t) => t !== undefined)
+    .sort(byCode);
+  const first = selectedTerms[0];
+  const last = selectedTerms.at(-1);
+
+  return {
+    instructorOptions,
+    termOptions,
+    selection: { instructorId, termCode },
+    grades: shown,
+    range: first && last ? { first, last } : undefined,
+    gpaSeries: gpaSeries(input, instructorId),
+  };
+}
+
+/**
+ * The GPA over time: every fall and spring term the course was offered in,
+ * oldest first. Terms with grades are points; offered terms without grades
+ * (the current term, before grades are published) are gaps, never zeros.
+ * Summers never have grade reports, so they are left out unless graded.
+ */
+function gpaSeries(
+  input: {
+    grades: CourseGrades;
+    terms: ReadonlyMap<number, Term>;
+    offeredTermCodes: readonly number[];
+  },
+  instructorId: string | undefined,
+): readonly GpaPoint[] {
+  const byTerm = new Map(input.grades.offerings.map((o) => [o.termCode, o]));
+  const codes = new Set([...input.offeredTermCodes, ...byTerm.keys()]);
+  const points: GpaPoint[] = [];
+  for (const code of [...codes].sort((a, b) => a - b)) {
+    const term = input.terms.get(code);
+    if (term === undefined) {
+      continue;
+    }
+    const offering = byTerm.get(code);
+    const grades =
+      offering === undefined
+        ? undefined
+        : offeringGrades(offering, instructorId);
+    if (grades?.kind === "graded") {
+      points.push({ kind: "graded", term, counts: grades.counts });
+    } else if (instructorId === undefined && term.season !== "summer") {
+      points.push({ kind: "no-grades", term });
+    }
+  }
+  // Leading terms without grades say nothing; trailing ones (the current
+  // term) say grades aren't published yet.
+  const firstGraded = points.findIndex((p) => p.kind === "graded");
+  return firstGraded === -1 ? [] : points.slice(firstGraded);
+}

@@ -69,9 +69,11 @@ indexed reads.
   its pages. The resource methods (`GetCourse`, `ListCourses`, ...) stay the
   stable, AIP-compliant API for everyone else.
 - Built: the course page, `CoursePageService.ShowCoursePage`, through
-  `VisitorApi.coursePage`, and the instructor page,
+  `VisitorApi.coursePage`, the instructor page,
   `InstructorPageService.ShowInstructorPage`, through
-  `VisitorApi.instructorPage`. Next: the explore lists and the subject page,
+  `VisitorApi.instructorPage`, and the subject page,
+  `SubjectPageService.ShowSubjectPage`, through `VisitorApi.subjectPage`,
+  which also pages and sorts the subject's courses. Next: the explore lists,
   the same way.
 
 ## Representations

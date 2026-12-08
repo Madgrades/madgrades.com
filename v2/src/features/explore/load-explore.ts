@@ -8,12 +8,11 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { queryString } from "../../domain/url/url-params.ts";
 import {
   minimumFilter,
+  orderByOf,
   rowsPerPage,
   type ExploreQuery,
-  type ExploreSort,
 } from "./explore-query.ts";
 
 /** One row of the explore table. */
@@ -34,12 +33,6 @@ export interface ExploreData {
   readonly subjects: ReadonlyMap<string, Subject>;
   readonly instructors: ReadonlyMap<string, Instructor>;
 }
-
-const orderBy: Readonly<Record<ExploreSort, string>> = {
-  gpa_total: "graded",
-  count_avg: "average_graded",
-  gpa: "gpa",
-};
 
 /**
  * The most restrictions one List call's filter can have besides the
@@ -66,6 +59,24 @@ export async function loadExplore(
   return { ...rows, subjects, instructors };
 }
 
+/** A course's row, with its own totals and codes such as "COMP SCI 577". */
+export function courseRow(
+  course: Course,
+  subjects: ReadonlyMap<string, Subject>,
+): ExploreRow {
+  return {
+    key: course.id,
+    name: course.title,
+    href: `/courses/${course.id}`,
+    codes: course.subjectCodes.map(
+      (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
+    ),
+    averageGraded: course.averageGraded,
+    graded: course.graded,
+    gpa: course.gpa,
+  };
+}
+
 async function loadRows(
   api: VisitorApi,
   query: ExploreQuery,
@@ -74,18 +85,10 @@ async function loadRows(
   const toCourseRow = async (
     course: Course,
     entry: Entry = course,
-  ): Promise<ExploreRow> => {
-    const subjects = await subjectsPromise;
-    return {
-      key: course.id,
-      name: course.title,
-      href: `/courses/${course.id}`,
-      codes: course.subjectCodes.map(
-        (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
-      ),
-      ...entry,
-    };
-  };
+  ): Promise<ExploreRow> => ({
+    ...courseRow(course, await subjectsPromise),
+    ...entry,
+  });
   switch (query.entity) {
     case "course": {
       // As v1: the courses the picked instructors taught, in the picked
@@ -129,7 +132,7 @@ async function loadRows(
       const toRow = (s: Subject): ExploreRow => ({
         key: s.code,
         name: s.name,
-        href: `/search${queryString({ subjects: [s.code] })}`,
+        href: `/subjects/${s.code}`,
         codes: [],
         averageGraded: s.averageGraded,
         graded: s.graded,
@@ -248,7 +251,7 @@ function withFilter(filter: string, query: ExploreQuery): string {
 function listQuery(filter: string, query: ExploreQuery): ListQuery {
   return {
     filter,
-    orderBy: `${orderBy[query.sort]}${query.order === "desc" ? " desc" : ""}`,
+    orderBy: orderByOf(query.sort, query.order),
     offset: (query.page - 1) * rowsPerPage,
     pageSize: rowsPerPage,
   };

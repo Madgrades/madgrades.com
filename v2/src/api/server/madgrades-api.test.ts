@@ -4,6 +4,7 @@ import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
+import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
 import { MadgradesApi } from "./madgrades-api.ts";
@@ -162,6 +163,46 @@ function fakeApi(version: () => Promise<string>) {
         };
       },
     });
+    service(SubjectPageService, {
+      showSubjectPage: (request) => {
+        requests.push({ method: "showSubjectPage", request });
+        if (request.name !== "subjects/266") {
+          throw new ConnectError("no such subject", Code.NotFound);
+        }
+        const spring = {
+          name: "terms/1254",
+          displayName: "Spring 2025",
+          season: Term_Season.SPRING,
+          year: 2025,
+        };
+        const counts = { a: 3n, ab: 0n, b: 1n, bc: 0n, c: 0n, d: 0n, f: 0n };
+        return {
+          subject: {
+            name: "subjects/266",
+            displayName: "Computer Sciences",
+            abbreviation: "COMP SCI",
+            graded: 4,
+            gradeReports: 1,
+            gpa: 3.75,
+          },
+          grades: counts,
+          firstTerm: spring,
+          lastTerm: spring,
+          gpaSeries: [{ term: spring, grades: counts }],
+          courses: [
+            {
+              name: "courses/c1",
+              number: "577",
+              subjects: ["subjects/266"],
+              graded: 4,
+              gradeReports: 1,
+              gpa: 3.75,
+            },
+          ],
+          totalSize: 31,
+        };
+      },
+    });
     service(CourseService, {
       getCourse: (request) => {
         counts.getCourse++;
@@ -288,6 +329,50 @@ describe("MadgradesApi instructor page", () => {
     const api = new MadgradesApi(fake.transport).forVisitor(undefined);
 
     expect(await api.instructorPage("8")).toBeUndefined();
+  });
+});
+
+describe("MadgradesApi subject page", () => {
+  it("reads the subject page's page of courses in one call", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+
+    const page = await api.subjectPage("266", {
+      orderBy: "gpa desc",
+      offset: 15,
+      pageSize: 15,
+    });
+
+    expect(fake.requests).toContainEqual({
+      method: "showSubjectPage",
+      request: expect.objectContaining({
+        name: "subjects/266",
+        orderBy: "gpa desc",
+        skip: 15,
+        pageSize: 15,
+      }) as unknown,
+    });
+    expect(page?.subject).toMatchObject({
+      code: "266",
+      name: "Computer Sciences",
+      abbreviation: "COMP SCI",
+    });
+    expect(page?.grades.kind).toBe("graded");
+    expect(page?.range?.last.code).toBe(1254);
+    expect(page?.gpaSeries.map((p) => p.kind)).toEqual(["graded"]);
+    expect(page?.courses.items.map((c) => [c.id, c.gpa])).toEqual([
+      ["c1", 3.75],
+    ]);
+    expect(page?.courses.total).toBe(31);
+  });
+
+  it("is undefined for a subject that doesn't exist", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+
+    expect(
+      await api.subjectPage("999", { orderBy: "", offset: 0, pageSize: 15 }),
+    ).toBeUndefined();
   });
 });
 

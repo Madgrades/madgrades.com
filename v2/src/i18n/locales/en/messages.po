@@ -73,6 +73,11 @@ msgid "course.chartTitleCompare"
 msgstr "{course}: Cumulative vs. {selection}"
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.range"
+msgstr "{first} to {last}"
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.range"
 msgstr "{first} to {last}"
@@ -144,6 +149,11 @@ msgid "instructor.description"
 msgstr "{name}: UW Madison grade distribution, average GPA over time and courses taught."
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.description"
+msgstr "{name}: UW Madison grade distribution, average GPA over time and every course in the subject."
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
@@ -153,6 +163,11 @@ msgstr "{percent}% Uptime"
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
 msgstr "{season, select, fall {Fall {year}} spring {Spring {year}} summer {Summer {year}} other {{year}}}"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.chartTitle"
+msgstr "{subject}: Cumulative"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -248,6 +263,11 @@ msgstr "Average GPA"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
 msgstr "Average GPA by term, from {first} to {last}."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.gpaTitle"
+msgstr "Average GPA over time"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -360,6 +380,12 @@ msgstr "Courses"
 msgid "explore.col.courses"
 msgstr "Courses"
 
+#. The subject page's course table heading, with how many courses the subject has.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "Courses ({count})"
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
@@ -369,6 +395,11 @@ msgstr "Courses taught"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
 msgstr "Courses updated {term}."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cumulative"
+msgstr "Cumulative"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -622,6 +653,11 @@ msgstr "No grades have been reported for this course."
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.noGrades"
 msgstr "No grades have been reported for this instructor."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noGrades"
+msgstr "No grades have been reported for this subject."
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts

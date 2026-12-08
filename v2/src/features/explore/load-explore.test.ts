@@ -178,6 +178,32 @@ describe("loadExplore's instructors", () => {
     ]);
   });
 
+  it("links each subject to its page", async () => {
+    const api = {
+      subjects: () => Promise.resolve(new Map()),
+      instructors: () => Promise.resolve(new Map()),
+      listSubjects: () =>
+        Promise.resolve({
+          items: [
+            {
+              code: "266",
+              name: "Computer Sciences",
+              abbreviation: "COMP SCI",
+              graded: 900,
+              averageGraded: 30,
+              gpa: 3,
+            },
+          ],
+          total: 1,
+        }),
+    } as unknown as VisitorApi;
+    const data = await loadExplore(
+      api,
+      exploreQueryFromUrl("subject", new URLSearchParams(), new Map()),
+    );
+    expect(data.rows.map((r) => r.href)).toEqual(["/subjects/266"]);
+  });
+
   it("lists the courses picked instructors taught through the API, as v1", async () => {
     const filters: string[] = [];
     const api = {

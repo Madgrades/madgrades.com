@@ -6,7 +6,7 @@ export const featureCardsMessages = {
   sourcedText: /*i18n*/ {
     id: "home.sourced.text",
     message:
-      "Directly sourced from UW-Madison Registrar reports dating back to 1996.",
+      "Parsed from public UW-Madison Registrar reports dating back to 1996.",
   },
   visualizedTitle: /*i18n*/ {
     id: "home.visualized.title",

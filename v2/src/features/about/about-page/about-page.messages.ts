@@ -23,6 +23,31 @@ export const aboutMessages = {
       "This project is <0>open source</0>. Pull requests are welcome, as I am sure there are awesome features yet to add and plenty of bugs to fix.",
   },
   feedback: /*i18n*/ { id: "about.feedback", message: "Provide Feedback" },
+  data: /*i18n*/ { id: "about.data", message: "Data and accuracy" },
+  dataSource: /*i18n*/ {
+    id: "about.dataSource",
+    message:
+      "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically.",
+  },
+  dataNotOfficial: /*i18n*/ {
+    id: "about.dataNotOfficial",
+    message:
+      "Madgrades is not affiliated with or endorsed by UW Madison, and this is not official university data.",
+  },
+  dataErrors: /*i18n*/ {
+    id: "about.dataErrors",
+    message:
+      "Parsing and matching can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone.",
+  },
+  dataAsIs: /*i18n*/ {
+    id: "about.dataAsIs",
+    message: "The data is provided as is, without warranty of any kind.",
+  },
+  dataReport: /*i18n*/ {
+    id: "about.dataReport",
+    message:
+      "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>.",
+  },
   ads: /*i18n*/ { id: "about.ads", message: "Advertisements" },
   adsText: /*i18n*/ {
     id: "about.adsText",

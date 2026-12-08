@@ -412,6 +412,37 @@ a new entry, not an edit.
   zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
   zaraz/reference/settings, and the GA4 managed component
   (github.com/managed-components/google-analytics-4).
+- **Web vitals sampled at 20% with Zaraz; production v2 to use Zaraz**
+  (2026-12-08, owner approved Zaraz for production when v2 launches, with
+  vitals sampled at about 20% so usage stays inside Zaraz's free 1,000,000
+  events a month, #264). `WEB_VITALS_SAMPLE` (0 to 1) is the share of page
+  views that report web vitals; unset it is 0.2 with `ANALYTICS=zaraz` and
+  1 with gtag, where events cost nothing. `src/site/web-vitals.ts` draws
+  `Math.random()` once per page view and sends all of that page's vitals or
+  none, so a sampled page's FCP, LCP and TTFB stay together; the web-vitals
+  library is not even downloaded for a page sampled out. Page views are
+  never sampled: Zaraz or gtag.js sends them itself. Every vitals event carries
+  `sample_rate`, so a report can divide event counts by it (medians and
+  percentiles need no scaling). Per page view only, not per visitor: a
+  visitor's later pages are drawn again, which keeps the sample spread
+  over all kinds of pages. Alternatives: sampling per metric (a page could
+  report LCP without its TTFB), per visitor in storage (more code, and a
+  visitor's own vitals would all be in or all out), GA4's
+  own sampling (Zaraz counts the event before GA4 sees it).
+  - **Budget.** Zaraz events = page views + 0.2 x about 3 vitals events
+    per page view = 1.6 x page views. The peak month so far is November
+    2026, about 1,050,000 GA4 page views on v1. Taken at face value that
+    is 1,680,000 events, over the allowance, and page views alone would
+    use all of it. But v1 counts each landing page view twice, so v2's
+    count of the same traffic is lower. With vitals at 20% the allowance
+    holds up to 625,000 v2 page views a month, so it fits if at least 40%
+    of v1's November views were those double counts (a two-page visit is
+    three v1 views, one of them doubled). If v2's first weeks project past
+    1,000,000 events, lower `WEB_VITALS_SAMPLE` (0.1 holds 770,000 page
+    views, 0 holds 1,000,000) before turning on paid usage ($5 per extra
+    million). Over the allowance Zaraz stops for the rest of the month and
+    page views stop being counted. docs/DEPLOYMENT.md, "Zaraz in
+    production", has the switch-over steps.
 - **No AI training; search and AI answers stay allowed** (2026-12-08,
   owner). robots.txt says `Content-Signal: search=yes, ai-input=yes,
   ai-train=no` and gives the crawlers and tokens whose job is training data

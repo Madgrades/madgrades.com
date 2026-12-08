@@ -5,7 +5,7 @@
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
-import { ANALYTICS, GA4_ID } from "astro:env/server";
+import { ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
@@ -53,7 +53,7 @@ const canonical = canonicalUrl(Astro.url.pathname);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
-const tracking = analytics(ANALYTICS, GA4_ID);
+const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
 ---
 
 <!doctype html>
@@ -159,8 +159,16 @@ const tracking = analytics(ANALYTICS, GA4_ID);
         };
       })();
     </script>}
-    {tracking.kind !== "off" && <script is:inline>
+    {tracking.kind !== "off" && <script
+      is:inline
+      data-vitals-sample={tracking.vitalsSample}
+    >
       (() => {
+        // The share of page views that report web vitals
+        // (src/site/web-vitals.ts decides once per page view).
+        window.webVitalsSample = Number(
+          document.currentScript.dataset.vitalsSample,
+        );
         // The analytics script (gtag.js costs about 300 ms of main thread on
         // a phone) loads once the page is loaded and idle, and only once a
         // page prerendered on press is shown, so it counts no view for a

@@ -56,7 +56,15 @@ A click should show the next page about as soon as its HTML arrives
   `ANALYTICS=zaraz`), `src/site/web-vitals.ts` sends
   `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
   `navigation_type`). Register `metric_rating` and `navigation_type` as
-  event-scoped custom dimensions in GA4 to split the medians.
+  event-scoped custom dimensions in GA4 to split the medians. Vitals are
+  sampled per page view (`WEB_VITALS_SAMPLE`: 0.2 with Zaraz, 1 with
+  gtag.js): a page view sends all three events or none, each with a
+  `sample_rate` parameter, so event counts are divided by it and medians
+  need no change. Zaraz's budget at 20%: page views + 0.2 x 3 vitals
+  events = 1.6 events per page view, so the free 1,000,000 a month holds
+  625,000 page views. November 2026, the peak month, had about 1,050,000
+  GA4 views on v1, which counts each landing page view twice, so v2's
+  count is lower; see docs/DECISIONS.md, "Web vitals sampled at 20%".
 
 Measured 2026-12-08 on the development machine, production build, headless
 Chromium with 50 ms of added latency, click on a course link (PSYCH 202)

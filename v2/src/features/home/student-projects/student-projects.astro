@@ -1,0 +1,60 @@
+---
+// "Other UW Madison Student Projects": the promo cards, as today's home page.
+import { t } from "../../../i18n/i18n.ts";
+import LeaveSiteDialog from "../leave-site-dialog/leave-site-dialog.astro";
+import PromoCard from "../promo-card/promo-card.astro";
+import { isNew, projects } from "./projects.ts";
+import { studentProjectsMessages as m } from "./student-projects.messages.ts";
+
+interface Props {
+  now: Date;
+}
+const { now } = Astro.props;
+---
+
+<section class="container student-projects">
+  <h2>{t(m.title)}</h2>
+  <p class="subtitle">{t(m.subtitle)}</p>
+  <div class="grid">
+    {projects.map((project) => (
+      <PromoCard
+        name={project.name}
+        description={t(project.description)}
+        url={project.url}
+        isNew={isNew(project.added, now)}
+      />
+    ))}
+  </div>
+  <LeaveSiteDialog />
+</section>
+
+<style>
+  .student-projects {
+    padding-top: 3rem;
+  }
+
+  h2 {
+    margin-bottom: var(--space-1);
+    font-size: var(--font-size-xl);
+  }
+
+  .subtitle {
+    max-width: 700px;
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-5);
+    margin: var(--space-6) 0 var(--space-7);
+  }
+
+  @media (max-width: 600px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

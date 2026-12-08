@@ -8,6 +8,36 @@ msgstr ""
 "Language: pseudo\n"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.suffix"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.unknownName"
 msgstr ""
@@ -15,6 +45,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.count"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.countMore"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.legend"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -68,8 +113,33 @@ msgid "site.titleSuffix"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.about"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.ads"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.badgerbase"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -80,6 +150,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.text"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -108,13 +183,73 @@ msgid "gpaChart.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gpaTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.highlight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.relevance"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.cancel"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.clear"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.close"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.compare"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/course-card/course-card.messages.ts
+msgid "courseCard.compare"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.highlight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.continue"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madspace"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -133,8 +268,23 @@ msgid "course.cumulative"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.text"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.dismiss"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.prefix"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -148,6 +298,16 @@ msgid "courseFilters.export"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.filter"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollalert"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr ""
@@ -158,8 +318,58 @@ msgid "gradeChart.grade"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.prefix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.help"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madlease"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.adsText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.placeholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madhousing"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -178,6 +388,16 @@ msgid "header.home"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.warning"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr ""
@@ -193,6 +413,16 @@ msgid "header.menu"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.highlight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.new"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr ""
@@ -200,6 +430,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -218,6 +453,31 @@ msgid "course.noGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.numberDesc"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.number"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.external"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr ""
@@ -233,8 +493,38 @@ msgid "pagination.label"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.highlight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.prefix"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.replace"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -253,13 +543,48 @@ msgid "saveImage.saving"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.search"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.submit"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.description"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.pageTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.description"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -273,6 +598,11 @@ msgid "searchBox.seeAll"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.pick"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr ""
@@ -283,8 +613,18 @@ msgid "courseFilters.show"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollbadge"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.skip"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -293,13 +633,38 @@ msgid "error.title"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sortBy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.sponsoredBy"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.unavailable"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -328,6 +693,16 @@ msgid "notFound.text"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madenroll"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr ""
@@ -335,4 +710,44 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.pageTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.uwcoursemap"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.highlight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.prefix"
 msgstr ""

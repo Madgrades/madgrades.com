@@ -1,0 +1,28 @@
+---
+// A heading between two rules, as Semantic UI's horizontal divider.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+
+<h2 class="section-divider">{label}</h2>
+
+<style>
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    margin: var(--space-7) 0 var(--space-4);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .section-divider::before,
+  .section-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--color-divider);
+  }
+</style>

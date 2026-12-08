@@ -1,0 +1,172 @@
+---
+// The search page: filters on the left, the count, sort and result cards
+// on the right, as today's layout. Every control is a link or a GET form.
+import { queryString } from "../../../domain/url/url-params.ts";
+import { formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
+import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
+import Pagination from "../../../ui/pagination/pagination.astro";
+import { subjectCodes } from "../../course/course-page/course-labels.ts";
+import CompareBanner from "../compare-banner/compare-banner.astro";
+import CourseCard from "../course-card/course-card.astro";
+import type { SearchResults } from "../load-search.ts";
+import SearchFilters from "../search-filters/search-filters.astro";
+import {
+  sortParams,
+  type SearchQuery,
+  type SearchSort,
+} from "../search-query.ts";
+import { searchPageMessages as m } from "./search-page.messages.ts";
+
+interface Props {
+  query: SearchQuery;
+  results: SearchResults;
+}
+const { query, results } = Astro.props;
+
+const urlFor = (changes: Partial<SearchQuery>) => {
+  const next = { ...query, ...changes };
+  return `/search${queryString({
+    query: next.query,
+    subjects: next.subjects,
+    instructors: next.instructors,
+    ...sortParams(next.sort),
+    compareWith: next.compareWith,
+    page: next.page === 1 ? undefined : next.page,
+  })}`;
+};
+const sorts: readonly { sort: SearchSort; label: string }[] = [
+  { sort: "relevance", label: t(m.relevance) },
+  { sort: "number", label: t(m.number) },
+  { sort: "number_desc", label: t(m.numberDesc) },
+];
+const count = results.more
+  ? t(m.countMore, { count: formatCount(results.total) })
+  : t(m.count, { count: results.total });
+// As v1: the card opens the course; while comparing, its button opens the
+// comparison with the course the visitor started from.
+const compareHrefFor = (id: string) =>
+  query.compareWith === undefined
+    ? undefined
+    : `/courses/${query.compareWith}${queryString({ compareWith: id })}`;
+---
+
+<div class="container search-page">
+  {results.compareCourse !== undefined && (
+    <CompareBanner
+      courseTitle={results.compareCourse.title}
+      leaveHref={`/courses/${results.compareCourse.id}`}
+    />
+  )}
+  <div class="columns">
+    <aside class="filters">
+      <SearchFilters
+        query={query.query}
+        subjects={query.subjects.map((code) => ({
+          id: code,
+          label: results.subjects.get(code)?.name ?? code,
+        }))}
+        instructors={query.instructors.map((id) => ({
+          id,
+          label: results.instructors.get(id)?.name ?? id,
+        }))}
+        hidden={{
+          ...(query.compareWith === undefined
+            ? {}
+            : { compareWith: query.compareWith }),
+          ...sortParams(query.sort),
+        }}
+        clearHref={urlFor({
+          query: "",
+          subjects: [],
+          instructors: [],
+          page: 1,
+        })}
+      />
+      <AdSlot />
+    </aside>
+    <section class="results">
+      <div class="heading">
+        <h2>{count}</h2>
+        <DropdownMenu
+          label={t(m.sortBy, {
+            sort: sorts.find((s) => s.sort === query.sort)?.label ?? "",
+          })}
+          align="right"
+          choices={sorts.map((s) => ({
+            label: s.label,
+            href: urlFor({ sort: s.sort, page: 1 }),
+            selected: s.sort === query.sort,
+          }))}
+        />
+      </div>
+      {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
+      <div class="cards">
+        {results.courses.map((course) => (
+          <CourseCard
+            title={course.title}
+            codes={subjectCodes(course, results.subjects)}
+            href={`/courses/${course.id}`}
+            compareHref={compareHrefFor(course.id)}
+          />
+        ))}
+      </div>
+      <Pagination
+        page={query.page}
+        pages={results.pages}
+        href={(page: number) => urlFor({ page })}
+      />
+    </section>
+  </div>
+</div>
+
+<style>
+  .search-page {
+    padding-top: var(--space-5);
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: var(--space-4);
+  }
+
+  .filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+    font-weight: 700;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.71rem;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,94 @@
+---
+// One student project: a whole-card link to the project. The leave-site
+// dialog asks before it opens, as today's card does.
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import { promoCardMessages as m } from "./promo-card.messages.ts";
+
+interface Props {
+  name: string;
+  description: string;
+  url: string;
+  isNew: boolean;
+}
+const { name, description, url, isNew } = Astro.props;
+---
+
+<a
+  class="promo-card"
+  href={url}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-external
+>
+  <span class="header">
+    <span class="name">
+      {name}
+      {isNew && <span class="new">{t(m.new)}</span>}
+    </span>
+    <span class="external">
+      <Icon name="external" size={16} label={t(m.external)} />
+    </span>
+  </span>
+  <span class="description">{description}</span>
+</a>
+
+<style>
+  .promo-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 100%;
+    padding: var(--space-5);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+    transition: transform var(--duration-fast);
+  }
+
+  .promo-card:hover {
+    color: var(--color-text);
+    border-color: var(--color-accent);
+    transform: translateY(-4px);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
+  .new {
+    padding: 2px 6px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .external {
+    color: var(--color-accent);
+    opacity: 0.5;
+  }
+
+  .promo-card:hover .external {
+    opacity: 1;
+  }
+
+  .description {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+</style>

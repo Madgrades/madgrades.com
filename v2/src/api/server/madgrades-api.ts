@@ -54,6 +54,7 @@ import {
   subjectFromWire,
   termFromWire,
 } from "../wire/wire-conversion.ts";
+import type { ApiTiming } from "./api-timing.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { pageKey, visitorKey } from "./transport.ts";
 
@@ -130,9 +131,12 @@ export class MadgradesApi {
     this.#version = createClient(VersionService, transport);
   }
 
-  /** The API for one page render by the visitor at `address`. */
-  forVisitor(address: string | undefined): VisitorApi {
-    return new VisitorApi(this, {
+  /**
+   * The API for one page render by the visitor at `address`, whose calls
+   * `timing` records.
+   */
+  forVisitor(address: string | undefined, timing: ApiTiming): VisitorApi {
+    return new VisitorApi(this, timing, {
       contextValues: createContextValues()
         .set(visitorKey, address)
         .set(pageKey, crypto.randomUUID()),
@@ -261,10 +265,12 @@ function notFoundAsUndefined<T>(promise: Promise<T>): Promise<T | undefined> {
 /** The API for one page request. Calls with no dependency run in parallel. */
 export class VisitorApi {
   readonly #api: MadgradesApi;
+  readonly #timing: ApiTiming;
   readonly #options: CallOptions;
 
-  constructor(api: MadgradesApi, options: CallOptions) {
+  constructor(api: MadgradesApi, timing: ApiTiming, options: CallOptions) {
     this.#api = api;
+    this.#timing = timing;
     this.#options = options;
   }
 
@@ -273,7 +279,12 @@ export class VisitorApi {
     load: (options: CallOptions) => Promise<T>,
   ): Promise<T> {
     const version = this.#api.dataVersion(this.#options);
-    return this.#api.cached(version, key, () => load(this.#options));
+    return this.#timing.record((missed) =>
+      this.#api.cached(version, key, () => {
+        missed();
+        return load(this.#options);
+      }),
+    );
   }
 
   courseGrades(id: string): Promise<CourseGrades | undefined> {

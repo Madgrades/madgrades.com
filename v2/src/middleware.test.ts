@@ -91,6 +91,13 @@ describe("onRequest", () => {
     expect(fromAstro.headers.get("cache-control")).toBe("private, no-store");
   });
 
+  it("says how long the render and its API calls took", async () => {
+    const response = await request({ "accept-language": "en" });
+    expect(response.headers.get("server-timing")).toMatch(
+      /^render;dur=\d+\.\d, api;dur=0\.0;desc="0 calls", api-cache;desc=none$/,
+    );
+  });
+
   it("never stores a missing page", async () => {
     const missing = await request(
       {},

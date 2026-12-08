@@ -11,7 +11,7 @@ import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
 const chrome = await loadChrome(
-  apiForRequest(Astro.request, Astro.clientAddress),
+  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
 );
 // v1 picked a title per visit; pages are cached at the edge, so this rotates
 // as the cache refreshes.

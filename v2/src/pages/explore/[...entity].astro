@@ -15,7 +15,11 @@ const entity = entityFromPath(Astro.params.entity);
 if (entity === undefined) {
   return Astro.rewrite("/404");
 }
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
 const asked = exploreQueryFromUrl(entity, Astro.url.searchParams);
 const [chrome, data] = await Promise.all([
   loadChrome(api),

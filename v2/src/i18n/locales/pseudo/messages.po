@@ -78,6 +78,11 @@ msgid "course.range"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.yearsTaught"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.bar"
 msgstr ""
@@ -125,6 +130,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructorNote"
 msgstr ""
 
 #. js-lingui-explicit-id

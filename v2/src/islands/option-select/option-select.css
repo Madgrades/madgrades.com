@@ -22,6 +22,8 @@
 }
 
 .option-select-note {
+  flex-shrink: 0;
+  white-space: nowrap;
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }

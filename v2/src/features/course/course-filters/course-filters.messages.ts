@@ -11,6 +11,14 @@ export const courseFiltersMessages = {
     id: "courseFilters.allInstructorsIn",
     message: "All instructors ({term})",
   },
+  yearsTaught: /*i18n*/ {
+    id: "courseFilters.yearsTaught",
+    message: "{first}–{last}",
+  },
+  instructorNote: /*i18n*/ {
+    id: "courseFilters.instructorNote",
+    message: "{years} · {gpa}",
+  },
   semesters: /*i18n*/ { id: "courseFilters.semesters", message: "Semesters" },
   allSemestersFor: /*i18n*/ {
     id: "courseFilters.allSemestersFor",

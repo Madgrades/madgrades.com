@@ -19,6 +19,7 @@ const subjects = new Map<string, Subject>(
 );
 const course: Course = {
   id: "c1",
+  code: "aaaa",
   number: "577",
   subjectCodes: ["266", "600"],
   title: "Introduction to Algorithms",
@@ -35,6 +36,7 @@ const series: GpaPoint[] = [
   { kind: "no-grades", term: term(10, "Summer 2010") },
 ];
 const view: CourseView = {
+  latestSubjectCodes: [],
   instructorOptions: Array.from({ length: instructorLimit + 3 }, (_, i) => ({
     id: String(i),
     name: i === 0 ? "MARC | RENAULT" : `PERSON ${String(i)}`,
@@ -59,7 +61,7 @@ describe("courseMarkdown", () => {
     expect(markdown).toMatch(
       /^# COMP SCI 577, MATH 577: Introduction to Algorithms\n/,
     );
-    expect(markdown).toContain("- Page: https://madgrades.com/courses/c1\n");
+    expect(markdown).toContain("- Page: https://madgrades.com/courses/aaaa\n");
     expect(markdown).toContain(
       "- Listed as: COMP SCI 577 ([Computer Sciences](https://madgrades.com/subjects/266)); MATH 577 ([Mathematics](https://madgrades.com/subjects/600))",
     );

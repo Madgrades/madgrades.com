@@ -36,6 +36,11 @@ interface Props {
   structuredData?: readonly StructuredData[];
   /** The path of the page's markdown version, for assistants (llms.txt). */
   markdownPath?: string;
+  /**
+   * The path search engines should index this page under, such as a
+   * course's `/courses/<code>`; the page's own path when unset.
+   */
+  canonicalPath?: string;
 }
 const {
   title,
@@ -46,10 +51,11 @@ const {
   noindex = false,
   structuredData = [],
   markdownPath,
+  canonicalPath,
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
-const canonical = canonicalUrl(Astro.url.pathname);
+const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";

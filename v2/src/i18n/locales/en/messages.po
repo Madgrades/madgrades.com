@@ -118,6 +118,12 @@ msgstr "{instructor}: Cumulative"
 msgid "explore.valueLabel"
 msgstr "{label}:"
 
+#. A cross-listed course's other listings after its main one, such as 'Also E C E 252, MATH 252 +3 more'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.also"
+msgstr "{more, plural, =0 {Also {listings}} other {Also {listings} +# more}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"

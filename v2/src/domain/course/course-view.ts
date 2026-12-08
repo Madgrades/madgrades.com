@@ -41,6 +41,11 @@ export interface CourseView {
   /** Terms with grades for the selected instructor, newest first. */
   readonly termOptions: readonly TermOption[];
   readonly selection: CourseSelection;
+  /**
+   * The subject codes of the course's listings in its latest term, for the
+   * heading: the one most students took first.
+   */
+  readonly latestSubjectCodes: readonly string[];
   /** The whole course's grades, which a selection is compared against. */
   readonly cumulative: Grades;
   readonly grades: Grades;

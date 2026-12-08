@@ -1,11 +1,13 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type {
   ExploreRequest,
+  ExploreRowView,
   ExploreView,
   FilterChoice,
 } from "../../domain/listing/list-views.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import type { Term } from "../../domain/terms/term.ts";
+import { coursePath } from "../../domain/url/entity-path.ts";
 import { queryString } from "../../domain/url/url-params.ts";
 import type {
   ExploreEntity,
@@ -33,7 +35,7 @@ export function courseRow(
   return {
     key: course.id,
     name: course.title,
-    href: `/courses/${course.id}`,
+    href: coursePath(course),
     codes: course.subjectCodes.map(
       (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
     ),
@@ -61,14 +63,14 @@ const sorts: Readonly<Record<ExploreSort, ExploreRequest["sort"]>> = {
 };
 
 /** Where a row links: a course's page, or a search for the others. */
-function hrefOf(entity: ExploreEntity, id: string): string {
+function hrefOf(entity: ExploreEntity, row: ExploreRowView): string {
   switch (entity) {
     case "course":
-      return `/courses/${id}`;
+      return coursePath({ code: row.code, title: row.name });
     case "instructor":
-      return `/search${queryString({ instructors: [id] })}`;
+      return `/search${queryString({ instructors: [row.id] })}`;
     case "subject":
-      return `/search${queryString({ subjects: [id] })}`;
+      return `/search${queryString({ subjects: [row.id] })}`;
   }
 }
 
@@ -91,7 +93,7 @@ export async function loadExplore(
     rows: view.rows.map((row) => ({
       key: row.id,
       name: row.name,
-      href: hrefOf(query.entity, row.id),
+      href: hrefOf(query.entity, row),
       codes: row.codes,
       averageGraded: row.averageGraded,
       graded: row.graded,

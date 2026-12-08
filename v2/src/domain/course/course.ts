@@ -2,8 +2,10 @@ import type { Grades } from "../grades/grades.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
 export interface Course {
-  /** The current ID; links use it. */
+  /** The current ID, which the API's other calls take. */
   readonly id: string;
+  /** The permanent short code, which its URL uses. */
+  readonly code: string;
   readonly number: string;
   /** Subject codes, such as `266`, by code. */
   readonly subjectCodes: readonly string[];
@@ -28,6 +30,8 @@ export interface Subject {
 /** An instructor; data on them starts in Summer 2006. */
 export interface Instructor {
   readonly id: string;
+  /** The permanent short code, which their URL uses. */
+  readonly code: string;
   readonly name: string;
   readonly graded: number;
   readonly averageGraded: number;

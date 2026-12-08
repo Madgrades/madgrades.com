@@ -28,6 +28,7 @@ const view: SubjectView = {
     items: [
       {
         id: "c1",
+        code: "aaaa",
         number: "577",
         subjectCodes: ["266"],
         title: "Introduction to Algorithms",
@@ -56,7 +57,7 @@ describe("subjectMarkdown", () => {
     expect(markdown).toContain("## Cumulative grades");
     expect(markdown).toContain("## Recent terms");
     expect(markdown).toContain(
-      "| [COMP SCI 577](https://madgrades.com/courses/c1) | Introduction to Algorithms | 3.400 | 1,234 |",
+      "| [COMP SCI 577](https://madgrades.com/courses/aaaa/introduction-to-algorithms) | Introduction to Algorithms | 3.400 | 1,234 |",
     );
     expect(markdown).toContain("250 courses in all");
   });

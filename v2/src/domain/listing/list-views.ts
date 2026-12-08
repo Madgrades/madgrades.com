@@ -17,6 +17,8 @@ export interface FilterChoice {
 export interface ExploreRowView {
   /** The course's or instructor's ID, or the subject's code. */
   readonly id: string;
+  /** The course's or instructor's short code, which their URLs use; empty for subjects. */
+  readonly code: string;
   readonly name: string;
   /** A course's codes, such as "COMP SCI 577"; none for the others. */
   readonly codes: readonly string[];
@@ -40,6 +42,8 @@ export interface ExploreView {
 /** A course as a search result's card shows it. */
 export interface CourseCardView {
   readonly id: string;
+  /** The course's short code, which its URL uses. */
+  readonly code: string;
   readonly title: string;
   /** Such as "COMP SCI 577", one per subject. */
   readonly codes: readonly string[];

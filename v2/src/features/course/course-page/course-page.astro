@@ -14,7 +14,7 @@ import { courseFiltersMessages } from "../course-filters/course-filters.messages
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
 import SaveImage from "../save-image/save-image.astro";
-import { selectionLabel, subjectCodes } from "./course-labels.ts";
+import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
 interface Props {
@@ -78,8 +78,8 @@ const gpaSeries: GpaSeries[] = [
 <div class="container course-page">
   <CourseHeading
     title={title}
-    codes={subjectCodes(course, subjects)}
-    courseId={course.id}
+    listings={headingListings(course, view.latestSubjectCodes, subjects)}
+    courseCode={course.code}
   />
   {view.range === undefined ? (
     <p class="no-grades">{t(m.noGrades)}</p>

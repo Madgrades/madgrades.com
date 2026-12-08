@@ -10,6 +10,7 @@ const view: ExploreView = {
   rows: [
     {
       id: "c1",
+      code: "gxsj",
       name: "Algorithms",
       codes: ["COMP SCI 577"],
       graded: 900,
@@ -58,8 +59,10 @@ describe("loadExplore", () => {
     ]);
   });
 
-  it("links each row as v1 did", async () => {
-    expect((await load("course", "")).data.rows[0]?.href).toBe("/courses/c1");
+  it("links a course to its page and the others to a search, as v1", async () => {
+    expect((await load("course", "")).data.rows[0]?.href).toBe(
+      "/courses/gxsj/algorithms",
+    );
     expect((await load("instructor", "")).data.rows[0]?.href).toBe(
       "/search?instructors=c1",
     );

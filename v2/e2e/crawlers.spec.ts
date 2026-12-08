@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const algorithms = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
+const algorithms = "gxsj";
 const legacyAlgorithms = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
 
 // What a crawler or an AI assistant gets with plain HTTP: no browser, no

@@ -29,10 +29,10 @@ describe("llmsTxt", () => {
   });
 
   it("gives the URL patterns of course, instructor and subject pages", () => {
-    expect(text).toContain(`${origin}/courses/{id}`);
-    expect(text).toContain(`${origin}/instructors/{id}`);
+    expect(text).toContain(`${origin}/courses/{code}`);
+    expect(text).toContain(`${origin}/instructors/{code}`);
     expect(text).toContain(`${origin}/subjects/{code}`);
-    expect(text).toContain(`${origin}/courses/{id}.md`);
+    expect(text).toContain(`${origin}/courses/{code}.md`);
     expect(text).toContain("Accept: text/markdown");
   });
 

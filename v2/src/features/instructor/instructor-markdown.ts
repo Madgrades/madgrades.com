@@ -15,16 +15,14 @@ import {
   recentTerms,
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
-import { coursePath } from "../course/course-markdown.ts";
+import {
+  coursePath,
+  instructorCanonicalPath,
+} from "../../domain/url/entity-path.ts";
 import { subjectCodes } from "../course/course-page/course-labels.ts";
 
 /** How many courses the markdown lists, the latest taught first. */
 export const courseLimit = 30;
-
-/** An instructor's path. */
-export function instructorPath(id: string): string {
-  return `/instructors/${encodeURIComponent(id)}`;
-}
 
 /** The instructor page as markdown, in English. */
 export function instructorMarkdown(
@@ -35,7 +33,7 @@ export function instructorMarkdown(
   const more = view.courses.length - courses.length;
   return markdownDocument([
     [
-      pageIntro(view.instructor.name, instructorPath(view.instructor.id)),
+      pageIntro(view.instructor.name, instructorCanonicalPath(view.instructor)),
       gradeSummary(view.grades, view.range),
     ].join("\n"),
     gradeTable(view.grades),
@@ -50,7 +48,7 @@ export function instructorMarkdown(
             courses.map((c) => [
               markdownLink(
                 subjectCodes(c.course, subjects).join(", "),
-                coursePath(c.course.id),
+                coursePath(c.course),
               ),
               markdownText(c.course.title),
               c.grades.kind === "graded"
@@ -76,9 +74,13 @@ export async function loadInstructorMarkdown(
   if (view === undefined) {
     return { kind: "not-found" };
   }
+  // An employee ID moves to the instructor's code.
+  if (view.instructor.code !== id) {
+    return { kind: "moved", path: instructorCanonicalPath(view.instructor) };
+  }
   return {
     kind: "ready",
-    path: instructorPath(view.instructor.id),
+    path: instructorCanonicalPath(view.instructor),
     markdown: withLocale("en", () => instructorMarkdown(view, subjects)),
   };
 }

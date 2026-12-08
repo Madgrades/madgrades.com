@@ -14,7 +14,7 @@ import {
   recentTerms,
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
-import { coursePath } from "../course/course-markdown.ts";
+import { coursePath } from "../../domain/url/entity-path.ts";
 import { subjectCodes } from "../course/course-page/course-labels.ts";
 import { subjectPageRequest, subjectQueryFromUrl } from "./subject-query.ts";
 
@@ -46,10 +46,7 @@ export function subjectMarkdown(
           markdownTable(
             ["Course", "Title", "GPA", "Students"],
             courses.items.map((c) => [
-              markdownLink(
-                subjectCodes(c, subjects).join(", "),
-                coursePath(c.id),
-              ),
+              markdownLink(subjectCodes(c, subjects).join(", "), coursePath(c)),
               markdownText(c.title),
               c.gpa === undefined ? "" : formatGpa(c.gpa),
               formatCount(c.graded),

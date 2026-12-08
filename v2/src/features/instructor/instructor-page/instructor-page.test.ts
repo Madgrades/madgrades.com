@@ -40,6 +40,7 @@ const course = {
 const view: InstructorView = {
   instructor: {
     id: "7",
+    code: "vzghw",
     name: "MARC RENAULT",
     graded: 4,
     averageGraded: 4,
@@ -53,12 +54,18 @@ const view: InstructorView = {
   ],
   courses: [
     {
-      course: { ...course, id: "c1" },
+      course: { ...course, id: "c1", code: "aaaa" },
       grades: { kind: "graded", counts },
       years: { first: 2024, last: 2025 },
     },
     {
-      course: { ...course, id: "c2", number: "699", title: "Directed Study" },
+      course: {
+        ...course,
+        id: "c2",
+        code: "bbbb",
+        number: "699",
+        title: "Directed Study",
+      },
       grades: { kind: "none" },
       years: { first: 2025, last: 2025 },
     },
@@ -81,7 +88,9 @@ describe("InstructorPage", () => {
     expect(html).toContain("MARC RENAULT: Cumulative");
     expect(html).toContain("Average GPA over time");
     // Each course links to its page narrowed to the instructor.
-    expect(html).toContain('href="/courses/c1?instructorId=7"');
+    expect(html).toContain(
+      'href="/courses/aaaa/introduction-to-algorithms?instructorId=7"',
+    );
     expect(html).toContain("COMP SCI 577");
     expect(html).toContain("GPA 3.750, 2024 to 2025");
     expect(html).toContain("No A to F grades, 2025");

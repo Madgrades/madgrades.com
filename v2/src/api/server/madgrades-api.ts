@@ -287,6 +287,30 @@ export class VisitorApi {
     );
   }
 
+  /**
+   * The course listed as `listing`, such as `psych-202`, most recently.
+   * Undefined when none was, or when `listing` isn't one.
+   */
+  resolveCourseListing(listing: string): Promise<Course | undefined> {
+    return this.#cached(`course-listing:${listing}`, (o) =>
+      this.#api.clients.courses
+        .resolveCourseListing({ listing }, o)
+        .then((r) =>
+          r.course === undefined ? undefined : courseFromWire(r.course),
+        )
+        .catch((error: unknown) => {
+          if (
+            error instanceof ConnectError &&
+            (error.code === Code.NotFound ||
+              error.code === Code.InvalidArgument)
+          ) {
+            return undefined;
+          }
+          throw error;
+        }),
+    );
+  }
+
   courseGrades(id: string): Promise<CourseGrades | undefined> {
     return this.#cached(`course-grades:${id}`, (o) =>
       notFoundAsUndefined(

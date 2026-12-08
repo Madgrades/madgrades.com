@@ -8,7 +8,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     const suggestion = page.getByRole("option").first();
     await expect(suggestion).toBeVisible();
     await suggestion.click();
-    await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}/);
+    await expect(page).toHaveURL(/\/courses\/[a-z]{4,5}\/[a-z0-9-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 

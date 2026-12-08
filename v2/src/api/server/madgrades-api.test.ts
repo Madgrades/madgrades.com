@@ -139,6 +139,7 @@ function fakeApi(version: () => Promise<string>) {
           rows: [
             {
               resource: "courses/c1",
+              code: "gxsj",
               displayName: "Algorithms",
               codes: ["COMP SCI 577"],
               graded: 900,
@@ -166,7 +167,12 @@ function fakeApi(version: () => Promise<string>) {
         pageRequests.push(request);
         return {
           courses: [
-            { course: "courses/c1", title: "Theatre", codes: ["THEATRE 100"] },
+            {
+              course: "courses/c1",
+              code: "abcd",
+              title: "Theatre",
+              codes: ["THEATRE 100"],
+            },
           ],
           totalCount: 1,
           pageCount: 1,
@@ -400,6 +406,7 @@ describe("MadgradesApi page methods", () => {
       rows: [
         {
           id: "c1",
+          code: "gxsj",
           name: "Algorithms",
           codes: ["COMP SCI 577"],
           graded: 900,
@@ -439,7 +446,9 @@ describe("MadgradesApi page methods", () => {
       compareCourse: "courses/c9",
     });
     expect(corrected).toEqual({
-      courses: [{ id: "c1", title: "Theatre", codes: ["THEATRE 100"] }],
+      courses: [
+        { id: "c1", code: "abcd", title: "Theatre", codes: ["THEATRE 100"] },
+      ],
       total: 1,
       pages: 1,
       subjects: [],

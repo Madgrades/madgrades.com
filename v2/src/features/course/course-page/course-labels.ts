@@ -14,6 +14,46 @@ export function subjectCodes(
   );
 }
 
+/** The listings a course page's heading shows. */
+export interface HeadingListings {
+  /** The main listing, such as `COMP SCI 252`: the one most students took. */
+  readonly main: string;
+  /** The next listings, shown after "Also". */
+  readonly also: readonly string[];
+  /** The rest, counted as "+N more". */
+  readonly more: readonly string[];
+}
+
+/** How many listings "Also" names before "+N more". */
+const alsoShown = 2;
+
+/**
+ * The heading's listings: the latest term's, the one most students took
+ * first, as the API orders `latestSubjectCodes`. A course without them
+ * falls back to every subject it was listed under.
+ */
+export function headingListings(
+  course: Pick<Course, "subjectCodes" | "number">,
+  latestSubjectCodes: readonly string[],
+  subjects: ReadonlyMap<string, Subject>,
+): HeadingListings {
+  const listings = subjectCodes(
+    {
+      subjectCodes:
+        latestSubjectCodes.length > 0
+          ? latestSubjectCodes
+          : course.subjectCodes,
+      number: course.number,
+    },
+    subjects,
+  );
+  return {
+    main: listings[0] ?? course.number,
+    also: listings.slice(1, 1 + alsoShown),
+    more: listings.slice(1 + alsoShown),
+  };
+}
+
 /** What the chart shows: "Cumulative", an instructor, a term, or both. */
 export function selectionLabel(view: CourseView): string {
   const instructor = view.instructorOptions.find(

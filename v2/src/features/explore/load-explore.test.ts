@@ -197,6 +197,7 @@ describe("loadExplore's instructors", () => {
     const api = {
       subjects: () => Promise.resolve(new Map()),
       instructors: () => Promise.resolve(new Map()),
+      terms: () => Promise.resolve(new Map()),
       listSubjects: () =>
         Promise.resolve({
           items: [

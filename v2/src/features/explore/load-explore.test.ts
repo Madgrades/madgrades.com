@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ListQuery, VisitorApi } from "../../api/server/madgrades-api.ts";
-import type { Course, Instructor } from "../../domain/course/course.ts";
+import type { Instructor } from "../../domain/course/course.ts";
+import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import { exploreQueryFromUrl } from "./explore-query.ts";
 import { loadExplore, paged, type ExploreRow } from "./load-explore.ts";
 
@@ -79,15 +80,25 @@ describe("loadExplore's instructors", () => {
           .filter((i) => !seen.has(i.id) && seen.add(i.id));
         return Promise.resolve({ items, total: items.length });
       },
-      taughtCourses: (id: string) =>
-        Promise.resolve([
-          { courseId: `course-of-${id}`, grades: { kind: "none" }, reports: 0 },
-        ]),
-      course: (id: string) =>
+      instructorPage: (id: string) =>
         Promise.resolve({
-          id,
-          subjectCodes: id === "course-of-0000000001" ? ["266"] : ["320"],
-        } as unknown as Course),
+          courses: [
+            {
+              course: {
+                id: `course-of-${id}`,
+                title: `Course of ${id}`,
+                number: "300",
+                subjectCodes: id === "0000000001" ? ["266"] : ["320"],
+              },
+              grades: {
+                kind: "graded",
+                counts: { A: 2, AB: 0, B: 2, BC: 0, C: 0, D: 0, F: 0 },
+              },
+              reports: 2,
+              years: { first: 2024, last: 2025 },
+            },
+          ],
+        } as unknown as InstructorView),
     }) as unknown as VisitorApi;
   const load = async (
     search: string,
@@ -164,6 +175,28 @@ describe("loadExplore's instructors", () => {
     expect(data.rows.map((r) => r.href)).toEqual([
       "/instructors/b",
       "/instructors/c",
+    ]);
+  });
+
+  it("lists a picked instructor's courses from their page, with their grades in each", async () => {
+    const data = await loadExplore(
+      fakeApi([], []),
+      exploreQueryFromUrl(
+        "course",
+        new URLSearchParams("instructors=1"),
+        new Map([["0000000001", instructor("0000000001", 1)]]),
+      ),
+    );
+    expect(data.rows).toEqual([
+      {
+        key: "course-of-0000000001",
+        name: "Course of 0000000001",
+        href: "/courses/course-of-0000000001",
+        codes: ["266 300"],
+        graded: 4,
+        averageGraded: 2,
+        gpa: 3.5,
+      },
     ]);
   });
 });

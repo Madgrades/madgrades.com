@@ -56,11 +56,13 @@ const view: InstructorView = {
       course: { ...course, id: "c1" },
       grades: { kind: "graded", counts },
       years: { first: 2024, last: 2025 },
+      reports: 1,
     },
     {
       course: { ...course, id: "c2", number: "699", title: "Directed Study" },
       grades: { kind: "none" },
       years: { first: 2025, last: 2025 },
+      reports: 1,
     },
   ],
 };

@@ -9,6 +9,8 @@ export interface InstructorCourse {
   readonly grades: Grades;
   /** The first and last years they taught it. */
   readonly years: { readonly first: number; readonly last: number };
+  /** Their grade reports with grades in it: `grades` over this is their average class size. */
+  readonly reports: number;
 }
 
 /**

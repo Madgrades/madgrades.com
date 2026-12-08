@@ -151,36 +151,40 @@ async function loadRows(
   }
 }
 
-/** The courses a picked instructor taught, with their grades in each. */
+/**
+ * The courses the picked instructors taught, with their grades in each, from
+ * each one's instructor page: one call per instructor.
+ */
 async function instructorCourseRows(
   api: VisitorApi,
   query: ExploreQuery,
   toCourseRow: (course: Course, entry: Entry) => Promise<ExploreRow>,
 ): Promise<ExploreRow[]> {
-  const taught = (
-    await Promise.all(query.instructors.map((id) => api.taughtCourses(id)))
-  ).flatMap((list) => list ?? []);
-  const rows = await Promise.all(
-    taught.map(async (entry) => {
-      const course = await api.course(entry.courseId);
-      if (course === undefined || entry.grades.kind === "none") {
-        return undefined;
-      }
-      if (
-        query.subjects.length > 0 &&
-        !course.subjectCodes.some((s) => query.subjects.includes(s))
-      ) {
-        return undefined;
-      }
-      const graded = gradedTotal(entry.grades.counts);
-      return toCourseRow(course, {
-        graded,
-        averageGraded: entry.reports === 0 ? 0 : graded / entry.reports,
-        gpa: gpaOf(entry.grades.counts),
-      });
-    }),
+  const pages = await Promise.all(
+    query.instructors.map((id) => api.instructorPage(id)),
   );
-  return rows.filter((row) => row !== undefined);
+  return Promise.all(
+    pages
+      .flatMap((page) => page?.courses ?? [])
+      .filter(
+        (c) =>
+          query.subjects.length === 0 ||
+          c.course.subjectCodes.some((s) => query.subjects.includes(s)),
+      )
+      .flatMap((c) => {
+        if (c.grades.kind === "none") {
+          return [];
+        }
+        const graded = gradedTotal(c.grades.counts);
+        return [
+          toCourseRow(c.course, {
+            graded,
+            averageGraded: c.reports === 0 ? 0 : graded / c.reports,
+            gpa: gpaOf(c.grades.counts),
+          }),
+        ];
+      }),
+  );
 }
 
 /**
@@ -242,10 +246,9 @@ async function taughtInAny(
   if (subjects.length === 0) {
     return true;
   }
-  const taught = (await api.taughtCourses(instructorId)) ?? [];
-  const courses = await Promise.all(taught.map((t) => api.course(t.courseId)));
-  return courses.some(
-    (c) => c?.subjectCodes.some((s) => subjects.includes(s)) === true,
+  const page = await api.instructorPage(instructorId);
+  return (page?.courses ?? []).some((c) =>
+    c.course.subjectCodes.some((s) => subjects.includes(s)),
   );
 }
 

@@ -98,19 +98,19 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 
   .links {
     display: flex;
-    align-items: stretch;
-    align-self: stretch;
+    align-items: center;
     margin-left: auto;
   }
 
+  /* The whole box is the hit target, as on today's site: 40px tall with the
+     underline at its bottom edge. */
   .link {
     display: flex;
     align-items: center;
-    padding: 0 1.1em;
+    padding: var(--space-3) var(--space-4);
+    line-height: 1;
     color: var(--color-header-text-muted);
     border-bottom: 2px solid transparent;
-    margin-bottom: 1.85rem;
-    margin-top: 1.85rem;
   }
 
   .link:hover {
@@ -182,7 +182,6 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     }
 
     .link {
-      margin: 0;
       min-height: 3rem;
       border-bottom: 0;
     }

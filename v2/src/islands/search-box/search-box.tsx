@@ -5,6 +5,11 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
+import {
+  loadExamples,
+  loadSubjectNames,
+  type SubjectNames,
+} from "./lazy-data.ts";
 import { courseCode, moveActive, type Suggestions } from "./suggestions.ts";
 import "./search-box.css";
 
@@ -20,14 +25,17 @@ export interface SearchBoxLabels {
 
 export interface SearchBoxProps {
   readonly variant: "header" | "hero";
-  /** Subject abbreviations by code, for the suggestions' course codes. */
-  readonly subjects: Readonly<Record<string, string>>;
+  /**
+   * Where the subject abbreviations for the suggestions' course codes are,
+   * loaded when the box is first used so pages don't carry them.
+   */
+  readonly subjectNamesUrl: string;
   readonly labels: SearchBoxLabels;
   readonly initialQuery?: string;
   /** Focus the box when the page loads, as the home page's does. */
   readonly autoFocus?: boolean;
-  /** Rotating examples typed into the hero's placeholder. */
-  readonly examples?: readonly string[];
+  /** Where the rotating examples typed into the hero's placeholder are. */
+  readonly examplesUrl?: string;
   /** Kept on the results page while picking a course to compare with. */
   readonly compareWith?: string;
   /** For tests and stories: the API to call instead of the real one. */
@@ -41,18 +49,19 @@ const debounceMs = 200;
  * JavaScript, plus suggestions as you type once hydrated.
  */
 export function SearchBox(props: SearchBoxProps) {
-  const { variant, labels, subjects } = props;
+  const { variant, labels } = props;
   const id = useId();
   const [query, setQuery] = useState(props.initialQuery ?? "");
   const [suggestions, setSuggestions] = useState<Suggestions>({
     kind: "closed",
   });
   const [active, setActive] = useState(-1);
+  const [subjects, setSubjects] = useState<SubjectNames>({});
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestRef = useRef<AbortController | undefined>(undefined);
   const clientRef = useRef<BrowserApi | undefined>(props.client);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const placeholder = useTypedExample(props.examples) ?? labels.placeholder;
+  const placeholder = useTypedExample(props.examplesUrl) ?? labels.placeholder;
 
   useEffect(() => {
     // The box is server-rendered and hydrates when the page is idle; keep
@@ -85,8 +94,12 @@ export function SearchBox(props: SearchBoxProps) {
       const controller = new AbortController();
       requestRef.current = controller;
       clientRef.current ??= createBrowserApi();
-      clientRef.current.searchCourses(trimmed, controller.signal).then(
-        (courses) => {
+      Promise.all([
+        clientRef.current.searchCourses(trimmed, controller.signal),
+        loadSubjectNames(props.subjectNamesUrl),
+      ]).then(
+        ([courses, names]) => {
+          setSubjects(names);
           setSuggestions({ kind: "ready", query: trimmed, courses });
           setActive(-1);
         },
@@ -156,6 +169,10 @@ export function SearchBox(props: SearchBoxProps) {
           search(event.currentTarget.value);
         }}
         onKeyDown={onKeyDown}
+        onFocus={() => {
+          // Fetched while the visitor types, so suggestions don't wait on it.
+          void loadSubjectNames(props.subjectNamesUrl);
+        }}
         onBlur={(event) => {
           const next = event.relatedTarget;
           if (!(
@@ -239,50 +256,52 @@ export function SearchBox(props: SearchBoxProps) {
 
 /**
  * Types the examples into the placeholder one letter at a time, as today's
- * home page does. Without examples, or with reduced motion, it does nothing.
+ * home page does, once they have loaded. Without examples it does nothing;
+ * with reduced motion it shows the first one.
  */
-function useTypedExample(
-  examples: readonly string[] | undefined,
-): string | undefined {
+function useTypedExample(examplesUrl: string | undefined): string | undefined {
   const [text, setText] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    if (examples === undefined || examples.length === 0) {
+    if (examplesUrl === undefined) {
       return undefined;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const still = setTimeout(() => {
-        setText(examples[0]);
-      }, 0);
-      return () => {
-        clearTimeout(still);
-      };
-    }
-    const order = [...examples].sort(() => Math.random() - 0.5);
-    let index = 0;
-    let length = 0;
-    let deleting = false;
-    let handle: ReturnType<typeof setTimeout>;
-    const step = () => {
-      const full = order[index % order.length] ?? "";
-      length += deleting ? -1 : 1;
-      setText(full.slice(0, length));
-      let delay = deleting ? 30 : 150;
-      if (!deleting && length >= full.length) {
-        deleting = true;
-        delay = 2000;
-      } else if (deleting && length <= 0) {
-        deleting = false;
-        index += 1;
-        delay = 500;
+    let stopped = false;
+    let handle: ReturnType<typeof setTimeout> | undefined;
+    void loadExamples(examplesUrl).then((examples) => {
+      if (stopped || examples.length === 0) {
+        return;
       }
-      handle = setTimeout(step, delay);
-    };
-    handle = setTimeout(step, 500);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setText(examples[0]);
+        return;
+      }
+      const order = [...examples].sort(() => Math.random() - 0.5);
+      let index = 0;
+      let length = 0;
+      let deleting = false;
+      const step = () => {
+        const full = order[index % order.length] ?? "";
+        length += deleting ? -1 : 1;
+        setText(full.slice(0, length));
+        let delay = deleting ? 30 : 150;
+        if (!deleting && length >= full.length) {
+          deleting = true;
+          delay = 2000;
+        } else if (deleting && length <= 0) {
+          deleting = false;
+          index += 1;
+          delay = 500;
+        }
+        handle = setTimeout(step, delay);
+      };
+      handle = setTimeout(step, 500);
+    });
     return () => {
+      stopped = true;
       clearTimeout(handle);
     };
-  }, [examples]);
+  }, [examplesUrl]);
 
   return text;
 }

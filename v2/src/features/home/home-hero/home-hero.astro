@@ -6,7 +6,7 @@ import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import FeatureCards from "../feature-cards/feature-cards.astro";
 import { heroTitles, homeHeroMessages as m } from "./home-hero.messages.ts";
-import { searchExamples } from "./search-examples.ts";
+import { searchExamplesFile } from "./search-examples-file.ts";
 
 interface Props {
   search: Chrome["search"];
@@ -31,7 +31,7 @@ const title = heroTitles[titleIndex % heroTitles.length] ?? heroTitles[2];
         variant="hero"
         autoFocus
         {...search}
-        examples={searchExamples}
+        examplesUrl={searchExamplesFile.url}
       />
     </div>
     <FeatureCards />

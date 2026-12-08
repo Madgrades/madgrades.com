@@ -6,6 +6,7 @@
 import { rateLimitRetryAfter } from "../api/server/rate-limit.ts";
 import { t } from "../i18n/i18n.ts";
 import { searchBoxLabels } from "../site/load-chrome.ts";
+import { subjectNames } from "../site/subject-names.ts";
 import { notFoundMessages as m } from "../site/not-found.messages.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
@@ -26,7 +27,10 @@ const text = t(retryAfter === undefined ? m.errorText : m.rateLimitedText);
   description={text}
   active={undefined}
   chrome={{
-    search: { subjects: {}, labels: searchBoxLabels() },
+    search: {
+      subjectNamesUrl: subjectNames(new Map()).url,
+      labels: searchBoxLabels(),
+    },
     updatedTerm: undefined,
     uptime: { kind: "unknown" },
     now: new Date(),

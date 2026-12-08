@@ -769,6 +769,11 @@ msgid "sponsor.sponsoredBy"
 msgstr "Sponsored by"
 
 #. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.startTyping"
+msgstr "Start typing to see results."
+
+#. js-lingui-explicit-id
 #: src/features/home/feature-cards/feature-cards.messages.ts
 msgid "home.student.title"
 msgstr "Student & Alumni Driven"

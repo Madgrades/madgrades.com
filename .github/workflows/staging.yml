@@ -2,6 +2,7 @@ name: Build and deploy to staging
 on:
   push:
     branches: staging
+    paths: ["v1/**", ".github/workflows/staging.yml"]
   pull_request_review:
     types: [submitted]
     branches: staging
@@ -9,6 +10,9 @@ jobs:
   build:
     if: github.event_name == 'push' || github.event.review.state == 'approved'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v1
     steps:
       - name: Checkout
         uses: actions/checkout@master
@@ -30,4 +34,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: build
-          path: build
+          path: v1/build

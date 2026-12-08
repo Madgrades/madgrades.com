@@ -1,7 +1,8 @@
 ---
-// Two courses side by side, as today's comparison: the combined GPA and
-// grade charts on top, then each course with its own pickers. The second
-// course's choices live in `course2InstructorId` and `course2TermCode`.
+// Two courses side by side: the combined grade distribution, then GPA over
+// time (the course page's order), then each course with its own pickers.
+// The second course's choices live in `course2InstructorId` and
+// `course2TermCode`.
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CoursePageData } from "../load-course.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -91,6 +92,9 @@ const columns = [
     </a>
     <SaveImage title={gradeTitle} series={series} />
   </div>
+  <section class="combined">
+    <GradeChart id="grade-chart" title={gradeTitle} series={series} />
+  </section>
   {gpa.terms.length > 0 && (
     <section class="combined">
       <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
@@ -104,9 +108,6 @@ const columns = [
       />
     </section>
   )}
-  <section class="combined">
-    <GradeChart id="grade-chart" title={gradeTitle} series={series} />
-  </section>
   <div class="columns">
     {columns.map((column) => (
       <section class="column">

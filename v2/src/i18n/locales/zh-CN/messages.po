@@ -909,6 +909,11 @@ msgid "explore.col.total"
 msgstr "成绩总数"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.coverage"
+msgstr "总计涵盖自{term}以来的每个学期，包括夏季学期。"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madenroll"
 msgstr "跟踪威斯康星大学麦迪逊分校课程和班级的名额，有空位时发邮件提醒。"

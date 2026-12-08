@@ -906,6 +906,11 @@ msgid "explore.col.total"
 msgstr "Total # Grades"
 
 #. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.coverage"
+msgstr "Totals count every term since {term}, summers included."
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madenroll"
 msgstr "Track UW course and section availability with email alerts for seat openings."

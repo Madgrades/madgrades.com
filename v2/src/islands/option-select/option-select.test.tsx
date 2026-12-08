@@ -69,6 +69,17 @@ describe("OptionSelect", () => {
     });
   });
 
+  it("opens from the arrow beside the field", async () => {
+    renderInForm("");
+    const field = await screen.findByRole("combobox", { name: "Instructors" });
+    const box = field.closest("label");
+    if (box === null) {
+      throw new Error("the field has no box");
+    }
+    fireEvent.click(box);
+    expect(field).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("says when nothing matches", async () => {
     renderInForm("");
     const box = await screen.findByRole("combobox", { name: "Instructors" });

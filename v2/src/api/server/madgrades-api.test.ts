@@ -7,6 +7,7 @@ import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
+import { ApiTiming } from "./api-timing.ts";
 import { MadgradesApi } from "./madgrades-api.ts";
 
 interface Page {
@@ -220,7 +221,10 @@ afterEach(() => {
 describe("MadgradesApi lists", () => {
   it("reads the first page, then every other page at once with skip", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const subjects = await api.subjects();
 
@@ -237,7 +241,10 @@ describe("MadgradesApi lists", () => {
 
   it("reads every term", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect((await api.terms()).size).toBe(205);
     expect(fake.requests).toHaveLength(3);
@@ -248,8 +255,8 @@ describe("MadgradesApi lists", () => {
     const api = new MadgradesApi(fake.transport);
 
     const [a, b] = await Promise.all([
-      api.forVisitor("10.0.0.1").subjects(),
-      api.forVisitor("10.0.0.2").subjects(),
+      api.forVisitor("10.0.0.1", new ApiTiming()).subjects(),
+      api.forVisitor("10.0.0.2", new ApiTiming()).subjects(),
     ]);
 
     expect(a).toBe(b);
@@ -260,7 +267,10 @@ describe("MadgradesApi lists", () => {
 describe("MadgradesApi course page", () => {
   it("converts the page the API shapes", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.coursePage(
       "c1",
@@ -285,7 +295,10 @@ describe("MadgradesApi course page", () => {
 
   it("is undefined for a course that doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(
       await api.coursePage(
@@ -300,7 +313,10 @@ describe("MadgradesApi course page", () => {
 describe("MadgradesApi instructor page", () => {
   it("converts the page the API shapes", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.instructorPage("7");
 
@@ -326,7 +342,10 @@ describe("MadgradesApi instructor page", () => {
 
   it("is undefined for an instructor who doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(await api.instructorPage("8")).toBeUndefined();
   });
@@ -335,7 +354,10 @@ describe("MadgradesApi instructor page", () => {
 describe("MadgradesApi subject page", () => {
   it("reads the subject page's page of courses in one call", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.subjectPage("266", {
       orderBy: "gpa desc",
@@ -368,7 +390,10 @@ describe("MadgradesApi subject page", () => {
 
   it("is undefined for a subject that doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(
       await api.subjectPage("999", { orderBy: "", offset: 0, pageSize: 15 }),
@@ -383,7 +408,10 @@ describe("MadgradesApi data version", () => {
       await version.promise;
       return "v1";
     });
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(await api.course("c1")).toMatchObject({ id: "c1" });
 
@@ -399,7 +427,10 @@ describe("MadgradesApi data version", () => {
       await version.promise;
       return "v1";
     });
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     await api.course("c1");
     version.open();
@@ -418,6 +449,7 @@ describe("MadgradesApi data version", () => {
     const fake = fakeApi(() => answer());
     const api = new MadgradesApi(fake.transport, () => now).forVisitor(
       undefined,
+      new ApiTiming(),
     );
     await api.course("c1");
     await vi.waitFor(() => {
@@ -453,7 +485,10 @@ describe("MadgradesApi data version", () => {
     const fake = fakeApi(() =>
       fail ? Promise.reject(new Error("down")) : Promise.resolve("v1"),
     );
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     await api.course("c1");
     await vi.waitFor(() => {

@@ -27,8 +27,19 @@ const gracefulShutdown = [
 ];
 
 /**
+ * Caddy keeps idle connections to the site for 2 minutes (its default
+ * `keepalive`); Node closes them after 5 s, so Caddy would reconnect after
+ * any pause and could send a request on a connection Node is closing. The
+ * server keeps them a little longer than Caddy instead, so Caddy decides.
+ */
+const keepAlive = [
+  "server.server.keepAliveTimeout = 125_000;",
+  "server.server.headersTimeout = 126_000;",
+];
+
+/**
  * Writes `dist/server/start.mjs`, which loads the middleware and every
- * page's code, then starts the server. Astro loads them on a route's first
+ * page's code, then starts the server, with keep-alive longer than Caddy's. Astro loads them on a route's first
  * request, which cost the first visitor after a restart about 65 ms
  * (madgrades.com#195); loaded before listening, no visitor waits on it.
  * It also shuts the server down gracefully on SIGTERM.
@@ -68,6 +79,7 @@ export function preloadPages(): AstroIntegration {
             "  console.error(error);",
             "  process.exit(1);",
             "});",
+            ...keepAlive,
             ...gracefulShutdown,
             "",
           ].join("\n"),

@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
+import { ApiTiming } from "./api-timing.ts";
 import { MadgradesApi } from "./madgrades-api.ts";
 import { retryUnavailable, siteHeaders } from "./transport.ts";
 
@@ -96,8 +97,8 @@ function recordingApi() {
 describe("siteHeaders", () => {
   it("sends the site key, origin, visitor and one page ID per render", async () => {
     const { api, calls } = recordingApi();
-    const first = api.forVisitor("203.0.113.9");
-    const second = api.forVisitor(undefined);
+    const first = api.forVisitor("203.0.113.9", new ApiTiming());
+    const second = api.forVisitor(undefined, new ApiTiming());
     await first.searchSubjects("comp", 8);
     await first.searchSubjects("math", 8);
     await second.searchSubjects("chem", 8);

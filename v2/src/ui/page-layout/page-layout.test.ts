@@ -1,3 +1,4 @@
+import { ApiTiming } from "../../api/server/api-timing.ts";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
@@ -10,7 +11,7 @@ async function render(locale: RenderLocale): Promise<string> {
     container.renderToString(PageLayout, {
       partial: false,
       request: new Request("http://localhost:4321/search?query=calc"),
-      locals: { look: "parity" },
+      locals: { look: "parity", apiTiming: new ApiTiming() },
       props: {
         title: "COMP SCI 577",
         description: "",

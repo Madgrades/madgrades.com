@@ -76,6 +76,33 @@ a new entry, not an edit.
   pages over it when it landed are known exceptions with ceilings that
   only get removed. A plain Node script rather than Playwright or
   Lighthouse, since only the server's time is measured.
+- **Links prerender on intent; CSS is inlined; real-user timing goes to
+  GA4** (2026-12-08, #196). Target: 50 ms median from click to first
+  paint. Internal links start loading on hover (80 ms), focus and
+  touchstart, never on entering the viewport, so the API's rate limits see
+  one page request per link a visitor reaches for. Astro's
+  `experimental.clientPrerender` turns each into a Speculation Rules
+  prerender in Chromium browsers, so the click activates a page that is
+  already rendered; where Speculation Rules are missing, Astro falls back to
+  `<link rel="prefetch">` (or a low-priority fetch in Safari), which the
+  click reuses from the HTTP cache because HTML is `public, max-age=300`.
+  No Cache-Control change was needed. A prerendered page waits for
+  activation before loading GA4 and AdSense (no page view or ad impression
+  for a link only hovered), and re-reads the theme and the dismissed
+  sponsor banner from storage on activation. Touchstart has its own
+  listener (`src/site/prefetch-on-touch.ts`) because Astro's hover strategy
+  never fires on touch screens. Each page's CSS (4 to 6 KB gzipped) is
+  inlined with `build.inlineStylesheets: "always"`, which removes 2 to 4
+  render-blocking requests per page; "auto" inlined nothing because
+  `vite.build.assetsInlineLimit` is 0. FCP, LCP and TTFB go to GA4 as
+  events through `web-vitals` 6 (2.3 KB gzipped, loaded only when GA4 is
+  on), which measures prerendered pages from activation. Alternatives:
+  viewport or eager prefetch (too many API calls), Speculation Rules with
+  Chrome's own "moderate" eagerness (on Android it now also uses viewport
+  heuristics), a hand-written timing script (misses prerender activation,
+  back-forward cache and LCP finalization). Sources: Astro prefetch guide
+  (docs.astro.build/en/guides/prefetch), MDN Speculation Rules API,
+  web.dev "Prerender pages in Chrome".
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 

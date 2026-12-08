@@ -1,0 +1,34 @@
+import node from "@astrojs/node";
+import preact from "@astrojs/preact";
+import { defineConfig, envField } from "astro/config";
+
+// Server-rendered pages on Node, with Preact only for the islands that are
+// dynamic in the browser (docs/DECISIONS.md).
+export default defineConfig({
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+  integrations: [
+    preact({ include: ["**/islands/**/*.tsx"] }),
+  ],
+  // Read at run time (secret access), so one image runs anywhere.
+  env: {
+    schema: {
+      API_URL: envField.string({ context: "server", access: "secret" }),
+      SITE_KEY: envField.string({ context: "server", access: "secret" }),
+      SITE_ORIGIN: envField.string({ context: "server", access: "secret" }),
+      TRUSTED_PROXY: envField.boolean({ context: "server", access: "secret", default: false }),
+      UPTIME_ROBOT_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      GA4_ID: envField.string({ context: "server", access: "secret", optional: true }),
+      ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
+      ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
+    },
+  },
+  devToolbar: { enabled: false },
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  build: { inlineStylesheets: "auto" },
+  server: { port: 4321, host: true },
+  security: { checkOrigin: true },
+  vite: {
+    build: { assetsInlineLimit: 0 },
+  },
+});

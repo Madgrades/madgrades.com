@@ -1,0 +1,16 @@
+# Generates the Protobuf-ES code for the v2 API into src/gen (gitignored).
+# The input is the API's descriptor set, copied from
+# api.madgrades.com/v2/proto/descriptor.binpb by `npm run proto:sync`.
+version: v2
+inputs:
+  - binary_image: proto/descriptor.binpb
+    exclude_paths:
+      - madgrades/config
+clean: true
+plugins:
+  - local: protoc-gen-es
+    out: src/gen
+    include_imports: true
+    opt:
+      - target=ts
+      - import_extension=js

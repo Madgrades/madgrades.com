@@ -1,0 +1,9 @@
+dist
+node_modules
+src/gen
+src/i18n/locales
+storybook-static
+coverage
+playwright-report
+test-results
+*.po

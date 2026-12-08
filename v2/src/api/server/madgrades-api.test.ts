@@ -354,7 +354,10 @@ describe("MadgradesApi instructor page", () => {
 describe("MadgradesApi subject page", () => {
   it("reads the subject page's page of courses in one call", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.subjectPage("266", {
       orderBy: "gpa desc",
@@ -387,7 +390,10 @@ describe("MadgradesApi subject page", () => {
 
   it("is undefined for a subject that doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(
       await api.subjectPage("999", { orderBy: "", offset: 0, pageSize: 15 }),

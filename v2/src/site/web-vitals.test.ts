@@ -27,7 +27,7 @@ vi.mock("web-vitals", () => ({
 }));
 
 afterEach(() => {
-  delete window.gtag;
+  delete window.analyticsEvent;
 });
 
 describe("gaVitalParams", () => {
@@ -45,25 +45,24 @@ describe("gaVitalParams", () => {
 
 describe("reportWebVitals", () => {
   it("sends FCP, LCP and TTFB as GA4 events", async () => {
-    const gtag = vi.fn();
-    window.gtag = gtag;
+    const analyticsEvent = vi.fn();
+    window.analyticsEvent = analyticsEvent;
     reportWebVitals();
     await vi.waitFor(() => {
-      expect(gtag).toHaveBeenCalledTimes(3);
+      expect(analyticsEvent).toHaveBeenCalledTimes(3);
     });
-    expect(gtag.mock.calls.map((call) => call[1] as string)).toEqual([
+    expect(analyticsEvent.mock.calls.map((call) => call[0] as string)).toEqual([
       "FCP",
       "LCP",
       "TTFB",
     ]);
-    expect(gtag).toHaveBeenCalledWith(
-      "event",
+    expect(analyticsEvent).toHaveBeenCalledWith(
       "LCP",
       expect.objectContaining({ value: 90 }),
     );
   });
 
-  it("does nothing without GA4", () => {
+  it("does nothing without analytics", () => {
     expect(() => {
       reportWebVitals();
     }).not.toThrow();

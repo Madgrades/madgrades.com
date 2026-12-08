@@ -52,7 +52,8 @@ A click should show the next page about as soon as its HTML arrives
   (`build.inlineStylesheets: "always"`), so first paint needs only the
   HTML. A long-cached external stylesheet for the shared CSS was measured
   against it and lost (see "Page weight" below).
-- **Real-user timing.** With `GA4_ID` set, `src/site/web-vitals.ts` sends
+- **Real-user timing.** With analytics on (`GA4_ID` for gtag.js, or
+  `ANALYTICS=zaraz`), `src/site/web-vitals.ts` sends
   `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
   `navigation_type`). Register `metric_rating` and `navigation_type` as
   event-scoped custom dimensions in GA4 to split the medians.

@@ -25,7 +25,9 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
-  build: { inlineStylesheets: "auto" },
+  // Each page's CSS goes in its HTML, so first paint waits on no stylesheet
+  // request. "auto" would inline nothing, as assetsInlineLimit below is 0.
+  build: { inlineStylesheets: "always" },
   server: { port: 4321, host: true },
   security: { checkOrigin: true },
   vite: {

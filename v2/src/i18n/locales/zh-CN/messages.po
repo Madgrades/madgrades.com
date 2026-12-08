@@ -348,9 +348,14 @@ msgid "course.cumulative"
 msgstr "累计"
 
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.sourced.text"
-msgstr "数据直接来自威斯康星大学麦迪逊分校注册处的报告，最早可追溯到 1996 年。"
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.data"
+msgstr "数据与准确性"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.dataErrors"
+msgstr "数据可能有误。"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -406,6 +411,11 @@ msgstr "筛选教师"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr "筛选学科"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataReport"
+msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发送反馈</1>。"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -514,6 +524,11 @@ msgid "about.aboutText"
 msgstr "Madgrades 是一个由威斯康星大学麦迪逊分校学生创建的小型开源项目，目的是让课程成绩分布更容易理解。注册处会发布 PDF 文件，记录自 1996 年以来每个学期几乎所有课程的 GPA 和成绩报告，而本网站将这些数据整理得一目了然。"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataNotOfficial"
+msgstr "Madgrades 与威斯康星大学麦迪逊分校没有关联，也未获其认可，这些数据并非大学官方数据。"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.warning"
 msgstr "Madgrades 与该网站无关，无法保证其安全性、隐私或完整性。请自行承担风险。除非你信任该网站，否则不要输入个人信息。"
@@ -522,6 +537,11 @@ msgstr "Madgrades 与该网站无关，无法保证其安全性、隐私或完�
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades 与威斯康星大学麦迪逊分校无隶属关系。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataSource"
+msgstr "Madgrades 本着<0>开放数据</0>的精神重新发布公开记录。成绩数据来自威斯康星大学麦迪逊分校注册处公开的<1>成绩分布报告</1>，经自动解析得到。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -622,6 +642,16 @@ msgstr "页面未找到"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.label"
 msgstr "分页"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.text"
+msgstr "数据解析自威斯康星大学麦迪逊分校注册处的公开报告，最早可追溯到 1996 年。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataErrors"
+msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -852,6 +882,11 @@ msgstr "授予学生的平均 GPA。"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.countAvg"
 msgstr "每条成绩分布记录的平均学生人数，通常相当于每个课程班级的平均学生人数。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataAsIs"
+msgstr "数据按“原样”提供，不作任何形式的保证。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

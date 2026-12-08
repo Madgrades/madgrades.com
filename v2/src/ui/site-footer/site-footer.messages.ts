@@ -4,6 +4,10 @@ export const siteFooterMessages = {
     id: "footer.unaffiliated",
     message: "Madgrades is unaffiliated with UW Madison.",
   },
+  dataErrors: /*i18n*/ {
+    id: "footer.dataErrors",
+    message: "Data may contain errors.",
+  },
   updated: /*i18n*/ {
     id: "footer.updated",
     message: "Courses updated {term}.",

@@ -1,12 +1,14 @@
 ---
 // The one ad slot, in the search sidebar, as v1 had it. Its size is
 // reserved so the ad never moves the page, and nothing renders until
-// AdSense is configured.
+// AdSense is configured. AdSense's script loads only on pages with this
+// slot, after the page has loaded and once the slot comes near the screen,
+// because it costs several hundred milliseconds of main thread on a phone.
 import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 ---
 
 {ADSENSE_CLIENT !== undefined && ADSENSE_SEARCH_SLOT !== undefined && (
-  <div class="ad-slot">
+  <div class="ad-slot" id="ad-slot">
     <ins
       class="adsbygoogle"
       style="display:block;width:300px;height:250px"
@@ -14,9 +16,30 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
       data-ad-slot={ADSENSE_SEARCH_SLOT}
     />
     <script is:inline>
-      addEventListener("load", () => {
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      });
+      (() => {
+        const slot = document.getElementById("ad-slot");
+        const client = slot.querySelector("ins").dataset.adClient;
+        const show = () => {
+          const script = document.createElement("script");
+          script.async = true;
+          script.crossOrigin = "anonymous";
+          script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+          document.head.append(script);
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        };
+        addEventListener("load", () => {
+          const watcher = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                watcher.disconnect();
+                show();
+              }
+            },
+            { rootMargin: "400px" },
+          );
+          watcher.observe(slot);
+        });
+      })();
     </script>
   </div>
 )}

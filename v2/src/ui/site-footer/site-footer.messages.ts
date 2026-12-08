@@ -8,6 +8,10 @@ export const siteFooterMessages = {
     id: "footer.updated",
     message: "Courses updated {term}.",
   },
+  copyright: /*i18n*/ {
+    id: "footer.copyright",
+    message: "© 2018–{year} Madgrades",
+  },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },
   uptime: /*i18n*/ { id: "footer.uptime", message: "{percent}% Uptime" },

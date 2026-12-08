@@ -139,6 +139,11 @@ msgid "explore.omitted"
 msgstr "* Some entries are omitted due to small class sizes."
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.copyright"
+msgstr "© 2018–{year} Madgrades"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
 msgstr "About"

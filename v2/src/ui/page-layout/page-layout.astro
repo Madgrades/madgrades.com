@@ -162,7 +162,11 @@ const clean = Astro.locals.look === "clean";
     <main id="content">
       <slot />
     </main>
-    <SiteFooter updatedTerm={chrome.updatedTerm} uptime={chrome.uptime} />
+    <SiteFooter
+      updatedTerm={chrome.updatedTerm}
+      uptime={chrome.uptime}
+      now={chrome.now}
+    />
     <script>
       import { reportWebVitals } from "../../site/web-vitals.ts";
       reportWebVitals();

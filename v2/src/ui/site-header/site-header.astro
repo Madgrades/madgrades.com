@@ -62,6 +62,11 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 </header>
 
 <style>
+  /* One centre line: the bar is one fixed height, every row in it is a flex
+     row centred on it, and every control is --header-control-height tall
+     with its text or icon centred by flex. Text is trimmed to its capitals
+     (text-box), so no font's ascent or descent moves it; browsers without
+     text-box fall back to line-height 1 in a flex box, at most a pixel off. */
   .site-header {
     background: var(--color-header-bg);
     color: var(--color-header-text);
@@ -71,13 +76,20 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    min-height: var(--header-height);
+    height: var(--header-height);
+  }
+
+  /* Icons are boxes, never text on a baseline. */
+  .bar :global(svg) {
+    display: block;
   }
 
   .home {
     display: flex;
+    align-items: center;
+    height: var(--header-control-height);
+    padding-inline: 14px;
     color: var(--color-header-text);
-    padding: var(--space-4);
   }
 
   .home:hover {
@@ -97,6 +109,8 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   }
 
   .search {
+    display: flex;
+    align-items: center;
     width: 250px;
   }
 
@@ -111,16 +125,18 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     margin-left: auto;
   }
 
-  /* The whole box is the hit target, as on today's site: 40px tall with the
-     underline at its bottom edge. */
+  /* The whole box is the hit target, as on today's site, with the active
+     underline drawn on its bottom edge (a shadow, so it takes no height and
+     doesn't push the text up). */
   .link {
     display: flex;
     align-items: center;
-    /* Pixels, not rem: the root font is 14px and these copy today's box. */
-    padding: 12px 16px;
+    height: var(--header-control-height);
+    padding: 0 16px;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
     color: var(--color-header-text-muted);
-    border-bottom: 2px solid transparent;
   }
 
   .link:hover {
@@ -130,31 +146,34 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   .link.active {
     color: var(--color-header-text);
     font-weight: 700;
-    border-bottom-color: var(--color-accent);
+    box-shadow: inset 0 -2px 0 var(--color-accent);
   }
 
+  /* Phones: the menu button, the logo in the middle and an empty column of
+     the same width, so the logo is centred on the page and the button sits
+     on the content's gutter. The menu opens below as a second row. */
   @media (max-width: 767px) {
     .bar {
-      flex-wrap: wrap;
-      justify-content: center;
-      position: relative;
-      min-height: 0;
-      padding-block: var(--space-4);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      grid-template-rows: var(--header-height);
+      grid-auto-rows: auto;
+      align-items: center;
+      gap: 0;
+      height: auto;
     }
 
     .menu {
       display: block;
-      position: absolute;
-      left: var(--space-5);
-      top: var(--space-6);
+      justify-self: start;
     }
 
     .menu-button {
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 2.85rem;
-      height: 2.85rem;
+      width: var(--header-control-height);
+      height: var(--header-control-height);
       list-style: none;
       cursor: pointer;
       color: var(--color-header-text);
@@ -166,16 +185,13 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       display: none;
     }
 
-    .home {
-      padding: var(--space-2);
-    }
-
     .collapsible {
       display: none;
-      flex-basis: 100%;
+      grid-column: 1 / -1;
       flex-direction: column;
       align-items: stretch;
-      padding: 0;
+      gap: var(--space-2);
+      padding: 0 0 var(--space-4);
     }
 
     .menu[open] ~ .collapsible {
@@ -188,12 +204,21 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 
     .links {
       flex-direction: column;
+      align-items: stretch;
       margin-left: 0;
     }
 
     .link {
-      min-height: 3rem;
-      border-bottom: 0;
+      justify-content: center;
+      height: 42px;
+    }
+
+    .link.active {
+      box-shadow: none;
+    }
+
+    .links :global(.theme-toggle) {
+      height: 42px;
     }
 
     .menu-languages {

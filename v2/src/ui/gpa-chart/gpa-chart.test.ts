@@ -43,3 +43,36 @@ describe("GpaChart", () => {
     expect(two).toMatch(/class="legend[^"]*"/);
   });
 });
+
+describe("GpaChart tooltips", () => {
+  it("gives each term a focusable column with every line's GPA", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2020", "Spring 2021"],
+        series: [
+          { name: "Cumulative", tone: "primary", values: [3.04, 3.1] },
+          { name: "OLSON", tone: "compare", values: [undefined, 3.5] },
+        ],
+      },
+    });
+    expect(html.match(/class="column (start|end)/g)).toHaveLength(2);
+    // One tab stop; arrow keys move between terms.
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+    expect(html).toContain("Cumulative: 3.04");
+    expect(html).toContain("OLSON: no grades");
+    expect(html).toContain("OLSON: 3.50");
+  });
+
+  it("draws a single term as a dot with its tooltip", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2020"],
+        series: [{ name: "Cumulative", tone: "primary", values: [3.2] }],
+      },
+    });
+    expect(html).toContain('class="dot"');
+    expect(html).toContain("Average GPA: 3.20");
+  });
+});

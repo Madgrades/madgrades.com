@@ -140,6 +140,11 @@ describe("buildCourseView", () => {
     expect(view.termOptions.map((t) => t.code)).toEqual([1082, 1072]);
     expect(view.grades).toEqual(grades.instructors.get("i2"));
     expect(view.gpaSeries.map((p) => p.term.code)).toEqual([1072, 1082]);
+    // The course's own line still spans every term, as v1 drew it behind.
+    expect(view.cumulative).toEqual(grades.total);
+    expect(view.cumulativeGpaSeries.map((p) => p.term.code)).toEqual([
+      1052, 1072, 1074, 1082, 1272,
+    ]);
   });
 
   it("combines an instructor and a term", () => {

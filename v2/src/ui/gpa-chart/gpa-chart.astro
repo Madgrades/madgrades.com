@@ -1,9 +1,10 @@
 ---
-// Average GPA over time as a line, rendered on the server. Shapes are SVG in
-// a stretched view box (strokes don't scale), text is HTML laid over it, so
-// the chart fills any width with readable labels and no JavaScript. Terms
-// without grades break the line and are never drawn as 0. A table carries
-// the same numbers for screen readers.
+// Average GPA over time as a line, rendered on the server. Shapes
+// are SVG in a stretched view box (strokes don't scale), text is HTML laid
+// over it, so the chart fills any width with readable labels. Terms without
+// grades break the line and are never drawn as 0. Each term's column shows
+// a tooltip with every line's GPA on hover or focus (CSS; a small script
+// only adds arrow keys). A table carries the same numbers for screen readers.
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
@@ -31,18 +32,40 @@ const drawn = series.map((s) => {
     value === undefined ? { kind: "gap" } : { kind: "value", value },
   );
   const runs = lineRuns(points).map((run) => {
-    const line = run.map(
-      (p, i) => `${i === 0 ? "M" : "L"}${p.x * width},${yOf(p.value)}`,
-    );
+    const line = run
+      .map((p, i) => `${i === 0 ? "M" : "L"}${p.x * width},${yOf(p.value)}`)
+      .join(" ");
     const first = run[0];
     const last = run.at(-1);
     const area =
-      first && last
-        ? `${line.join(" ")} L${last.x * width},${height} L${first.x * width},${height} Z`
+      first && last && run.length > 1
+        ? `${line} L${last.x * width},${height} L${first.x * width},${height} Z`
         : "";
-    return { line: line.join(" "), area, dots: run };
+    return { line, area, dots: run };
   });
   return { ...s, runs };
+});
+
+// One hover column per term, as wide as the gap between terms and clipped
+// to the plot so it never widens the page.
+const step = terms.length > 1 ? 1 / (terms.length - 1) : 1;
+const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
+const columns = terms.map((term, index) => {
+  const center = xOf(index, terms.length);
+  const left = Math.max(0, center - step / 2);
+  const right = Math.min(1, center + step / 2);
+  return {
+    term,
+    id: `${idPrefix}-${String(index)}`,
+    style: `left: ${left * 100}%; width: ${(right - left) * 100}%; --at: ${((center - left) / (right - left)) * 100}%`,
+    side: center > 0.5 ? "end" : "start",
+    values: series.map((s) => ({
+      // One line is just "Average GPA", as v1's tooltip said.
+      name: series.length > 1 ? s.name : t(m.axis),
+      tone: s.tone,
+      value: s.values[index],
+    })),
+  };
 });
 const firstTerm = terms[0] ?? "";
 const lastTerm = terms.at(-1) ?? "";
@@ -73,19 +96,47 @@ const lastTerm = terms.at(-1) ?? "";
             <path class="area" d={run.area} />
             <path class="line" d={run.line} />
             {run.dots.map((dot) => (
-              <path class="dot" d={`M${dot.x * width},${yOf(dot.value)} h0`}>
-                <title>
-                    {t(m.point, {
-                      term: terms[Math.round(dot.x * (terms.length - 1))] ?? "",
-                      gpa: formatShortGpa(dot.value),
-                    })}
-                  </title>
-              </path>
+              <path class="dot" d={`M${dot.x * width},${yOf(dot.value)} h0`} />
             ))}
           </g>
         )),
       )}
     </svg>
+    <div class="columns">
+      {columns.map((column, index) => (
+        <div
+          class:list={["column", column.side]}
+          style={column.style}
+          role="img"
+          tabindex={index === 0 ? 0 : -1}
+          aria-labelledby={column.id}
+        >
+          {column.values.map(
+            (v) =>
+              v.value !== undefined && (
+                <span
+                  class:list={["mark", v.tone]}
+                  style={`top: ${(yOf(v.value) / height) * 100}%`}
+                />
+              ),
+          )}
+          <div class="tip" id={column.id}>
+            <strong>{column.term}</strong>
+            {column.values.map((v) => (
+              <span class="tip-row">
+                <span class:list={["swatch", v.tone]} />
+                {v.value === undefined
+                  ? t(m.tipNoGrades, { name: v.name })
+                  : t(m.tipValue, {
+                      name: v.name,
+                      gpa: formatShortGpa(v.value),
+                    })}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
   <div class="x-ticks" aria-hidden="true">
     {terms.map((term, index) => (
@@ -110,32 +161,62 @@ const lastTerm = terms.at(-1) ?? "";
       ))}
     </ul>
   )}
-  <table class="visually-hidden">
-    <thead>
-      <tr>
-        <th scope="col">{t(m.term)}</th>
-        {series.map((s) => (
-          <th scope="col">{s.name}</th>
-        ))}
-      </tr>
-    </thead>
-    <tbody>
-      {terms.map((term, index) => (
+  <div class="visually-hidden">
+    <table>
+      <thead>
         <tr>
-          <th scope="row">{term}</th>
-          {series.map((s) => {
-            const value = s.values[index];
-            return (
-              <td>
-                {value === undefined ? t(m.noGrades) : formatShortGpa(value)}
-              </td>
-            );
-          })}
+          <th scope="col">{t(m.term)}</th>
+          {series.map((s) => (
+            <th scope="col">{s.name}</th>
+          ))}
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {terms.map((term, index) => (
+          <tr>
+            <th scope="row">{term}</th>
+            {series.map((s) => {
+              const value = s.values[index];
+              return (
+                <td>
+                  {value === undefined ? t(m.noGrades) : formatShortGpa(value)}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
 </figure>
+
+<script>
+  // Arrow keys move between term columns; only one is in the tab order.
+  for (const group of document.querySelectorAll(".gpa-chart .columns")) {
+    group.addEventListener("keydown", (event) => {
+      if (!(event instanceof KeyboardEvent)) {
+        return;
+      }
+      const columns = [...group.querySelectorAll<HTMLElement>(".column")];
+      const current = columns.findIndex((c) => c === document.activeElement);
+      const moves: Record<string, number> = {
+        ArrowLeft: current - 1,
+        ArrowRight: current + 1,
+        Home: 0,
+        End: columns.length - 1,
+      };
+      const next = columns[moves[event.key] ?? -1];
+      if (current === -1 || next === undefined) {
+        return;
+      }
+      event.preventDefault();
+      for (const column of columns) {
+        column.tabIndex = column === next ? 0 : -1;
+      }
+      next.focus();
+    });
+  }
+</script>
 
 <style>
   .gpa-chart {
@@ -167,9 +248,121 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   .plot {
+    position: relative;
     grid-row: 1;
     grid-column: 3;
     min-width: 0;
+  }
+
+  .columns {
+    position: absolute;
+    inset: 0;
+  }
+
+  .column {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    outline: none;
+  }
+
+  /* The term's guide line, its points and its tooltip, on hover or focus. */
+  .column::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--at);
+    border-left: 1px dashed var(--color-chart-axis);
+    opacity: 0;
+  }
+
+  .mark {
+    position: absolute;
+    left: var(--at);
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--color-chart-line);
+    border-radius: 50%;
+    background: var(--color-bg);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+
+  .paired .mark.primary {
+    border-color: var(--color-chart-bar);
+  }
+
+  .mark.compare {
+    border-color: var(--color-chart-bar-compare);
+  }
+
+  .tip {
+    position: absolute;
+    top: 0;
+    z-index: 1;
+    display: none;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-text);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .start .tip {
+    left: calc(var(--at) + var(--space-3));
+  }
+
+  .end .tip {
+    right: calc(100% - var(--at) + var(--space-3));
+  }
+
+  .tip-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tip .swatch {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--color-chart-line);
+  }
+
+  .paired .tip .swatch.primary {
+    background: var(--color-chart-bar);
+  }
+
+  .tip .swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  .column:hover::before,
+  .column:focus-visible::before,
+  .column:hover .mark,
+  .column:focus-visible .mark {
+    opacity: 1;
+  }
+
+  .column:hover .tip,
+  .column:focus-visible .tip {
+    display: flex;
+  }
+
+  /* The pointer wins over a column left focused by the keyboard. */
+  .columns:hover .column:not(:hover)::before,
+  .columns:hover .column:not(:hover) .mark {
+    opacity: 0;
+  }
+
+  .columns:hover .column:not(:hover) .tip {
+    display: none;
   }
 
   svg {

@@ -91,7 +91,7 @@ const columns = [
     </a>
     <SaveImage title={gradeTitle} series={series} />
   </div>
-  {gpa.terms.length > 1 && (
+  {gpa.terms.length > 0 && (
     <section class="combined">
       <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
       <GpaChart

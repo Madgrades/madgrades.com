@@ -99,28 +99,18 @@ const clean = Astro.locals.look === "clean";
     )}
     <script is:inline>
       (() => {
-        const apply = () => {
-          let theme = null;
-          try {
-            theme = localStorage.getItem("madgrades-theme");
-          } catch {
-            // Storage may be blocked; fall back to the system setting.
-          }
-          if (theme !== "dark" && theme !== "light") {
-            theme = matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          }
-          document.documentElement.dataset.theme = theme;
-        };
-        apply();
-        // A prerendered page may have been made before the visitor switched
-        // theme on the page they came from.
-        if (document.prerendering) {
-          document.addEventListener("prerenderingchange", apply, {
-            once: true,
-          });
+        let theme = null;
+        try {
+          theme = localStorage.getItem("madgrades-theme");
+        } catch {
+          // Storage may be blocked; fall back to the system setting.
         }
+        if (theme !== "dark" && theme !== "light") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        document.documentElement.dataset.theme = theme;
       })();
     </script>
     {(GA4_ID !== undefined || ADSENSE_CLIENT !== undefined) && <script
@@ -130,10 +120,9 @@ const clean = Astro.locals.look === "clean";
       id="third-party"
     >
       (() => {
-        // Analytics and ads load after the page, so they never block it, and
-        // only once a prerendered page is shown, so a link the visitor only
-        // hovered counts no page view or ad impression. The tag is configured
-        // now so events queued before it loads (web vitals) follow the config.
+        // Analytics and ads load after the page, so they never block it. The
+        // tag is configured now so events queued before it loads (web vitals)
+        // follow the config.
         const { ga, adsense } = document.getElementById("third-party").dataset;
         if (ga) {
           window.dataLayer = window.dataLayer || [];
@@ -153,7 +142,7 @@ const clean = Astro.locals.look === "clean";
           Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
           document.head.append(script);
         };
-        const load = () => {
+        addEventListener("load", () => {
           if (ga) {
             add(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
           }
@@ -162,15 +151,6 @@ const clean = Astro.locals.look === "clean";
               `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`,
               { crossorigin: "anonymous" },
             );
-          }
-        };
-        addEventListener("load", () => {
-          if (document.prerendering) {
-            document.addEventListener("prerenderingchange", load, {
-              once: true,
-            });
-          } else {
-            load();
           }
         });
       })();
@@ -187,9 +167,7 @@ const clean = Astro.locals.look === "clean";
     </main>
     <SiteFooter updatedTerm={chrome.updatedTerm} uptime={chrome.uptime} />
     <script>
-      import { prefetchOnTouch } from "../../site/prefetch-on-touch.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
-      prefetchOnTouch();
       reportWebVitals();
     </script>
   </body>

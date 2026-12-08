@@ -14,7 +14,7 @@ export interface GaVitalParams {
   metric_id: string;
   metric_value: number;
   metric_rating: Metric["rating"];
-  /** "prerender" separates clicks on prerendered links from cold loads. */
+  /** Separates clicks within the site from reloads and back-forward visits. */
   navigation_type: Metric["navigationType"];
   non_interaction: true;
 }
@@ -32,9 +32,8 @@ export function gaVitalParams(metric: Metric): GaVitalParams {
 
 /**
  * Reports first contentful paint, largest contentful paint and time to first
- * byte from real visits to GA4, one event each, named FCP, LCP and TTFB. For
- * a prerendered page the times count from the click, not from the prerender.
- * The library loads only when GA4 is on.
+ * byte from real visits to GA4, one event each, named FCP, LCP and TTFB. The
+ * library loads only when GA4 is on.
  */
 export function reportWebVitals(): void {
   const gtag = window.gtag;

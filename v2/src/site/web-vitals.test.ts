@@ -11,7 +11,7 @@ const fcp: Metric = {
   id: "v5-1",
   navigationId: 1,
   entries: [],
-  navigationType: "prerender",
+  navigationType: "navigate",
 };
 
 vi.mock("web-vitals", () => ({
@@ -37,7 +37,7 @@ describe("gaVitalParams", () => {
       metric_id: "v5-1",
       metric_value: 41.7,
       metric_rating: "good",
-      navigation_type: "prerender",
+      navigation_type: "navigate",
       non_interaction: true,
     });
   });

@@ -80,6 +80,8 @@ The one module for each concern. Code that needs the concern goes through it.
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Errors shown to users | `src/pages/500.astro` and `404.astro`; loaders return `not-found` instead of throwing |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
+| Link prefetch and prerender | Astro's `prefetch` config in `astro.config.ts`; touch in `src/site/prefetch-on-touch.ts` |
+| Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 
 ## Identity and access
@@ -97,8 +99,11 @@ browser: islands ask this site's `/suggest/*` routes.
 - A term without grades is never 0% or a 0.0 GPA (#133). Grades start in
   Fall 1996; instructors start in Fall 2006; summers and the current term
   have no grades; Spring 2021 has no grade report.
-- Pages without an island on screen ship no JavaScript; budgets in
+- Pages without an island on screen ship only the link prefetch script
+  (about 3 KB gzipped) and, with GA4 on, the timing library; budgets in
   [PERFORMANCE.md](PERFORMANCE.md) are checked in CI.
 - HTML is cached at the edge for a day, so anything per-visitor (theme,
   dark mode) is applied in the browser before first paint, never on the
-  server.
+  server. A prerendered page also re-applies anything read from storage
+  when it is shown (`prerenderingchange`), since the visitor may have
+  changed it on the page they came from.

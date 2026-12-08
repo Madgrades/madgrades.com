@@ -238,7 +238,6 @@ export function instructorPageFromWire(
               course: courseFromWire(c.course),
               grades: gpaGradesFromWire(c.grades),
               years: { first: c.firstYear, last: c.lastYear },
-              reports: Number(c.gradeReports),
             },
           ],
     ),

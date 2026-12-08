@@ -178,25 +178,32 @@ describe("loadExplore's instructors", () => {
     ]);
   });
 
-  it("lists a picked instructor's courses from their page, with their grades in each", async () => {
-    const data = await loadExplore(
-      fakeApi([], []),
-      exploreQueryFromUrl(
-        "course",
-        new URLSearchParams("instructors=1"),
-        new Map([["0000000001", instructor("0000000001", 1)]]),
-      ),
-    );
-    expect(data.rows).toEqual([
-      {
-        key: "course-of-0000000001",
-        name: "Course of 0000000001",
-        href: "/courses/course-of-0000000001",
-        codes: ["266 300"],
-        graded: 4,
-        averageGraded: 2,
-        gpa: 3.5,
+  it("lists the courses picked instructors taught through the API, as v1", async () => {
+    const filters: string[] = [];
+    const api = {
+      subjects: () => Promise.resolve(new Map()),
+      instructors: () => Promise.resolve(new Map()),
+      listCourses: (q: ListQuery) => {
+        filters.push(q.filter);
+        return Promise.resolve({ items: [], total: 0 });
       },
+    } as unknown as VisitorApi;
+    const load = (search: string) =>
+      loadExplore(
+        api,
+        exploreQueryFromUrl(
+          "course",
+          new URLSearchParams(search),
+          new Map(
+            ["0000000001", "0000000002"].map((id) => [id, instructor(id, 1)]),
+          ),
+        ),
+      );
+    await load("instructors=1&instructors=2");
+    await load("subjects=266&instructors=1");
+    expect(filters).toEqual([
+      '(instructors:"instructors/0000000001" OR instructors:"instructors/0000000002")',
+      'subjects:"subjects/266" AND instructors:"instructors/0000000001"',
     ]);
   });
 });

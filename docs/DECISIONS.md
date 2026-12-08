@@ -76,7 +76,10 @@ a new entry, not an edit.
   instructor, and page tokens are opaque; explore walks pages with the
   largest page size to reach an offset, sorts "average # grades" after
   reading the list, and filters courses by instructor through the
-  instructor's grades. Instructor explore has no subject filter until the
+  instructor's grades. Since #231, courses by instructor are one
+  ListCourses call with an `instructors` filter, as v1 listed them: each
+  course with its own totals, and v1's average class size (A to F grades
+  per grade report with grades). Instructor explore has no subject filter until the
   API has one.
 - **Search shows "N courses" or "100+ courses"** (2026-12-08, #137).
   `SearchCourses` returns no total and no filters, so the site reads the

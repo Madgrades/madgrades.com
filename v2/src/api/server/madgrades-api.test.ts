@@ -152,7 +152,6 @@ function fakeApi(version: () => Promise<string>) {
               grades: counts,
               firstYear: 2025,
               lastYear: 2025,
-              gradeReports: 2n,
             },
             {
               course: { name: "courses/c2", number: "699" },
@@ -277,11 +276,10 @@ describe("MadgradesApi instructor page", () => {
         c.course.subjectCodes,
         c.grades.kind,
         c.years,
-        c.reports,
       ]),
     ).toEqual([
-      ["c1", ["266"], "graded", { first: 2025, last: 2025 }, 2],
-      ["c2", [], "none", { first: 2024, last: 2025 }, 0],
+      ["c1", ["266"], "graded", { first: 2025, last: 2025 }],
+      ["c2", [], "none", { first: 2024, last: 2025 }],
     ]);
   });
 

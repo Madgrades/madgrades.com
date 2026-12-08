@@ -8,7 +8,6 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
 import { queryString } from "../../domain/url/url-params.ts";
 import {
   minimumFilter,
@@ -43,10 +42,10 @@ const orderBy: Readonly<Record<ExploreSort, string>> = {
 };
 
 /**
- * The most subjects one List call's filter can match, as one `OR` group: the
- * API takes 10 restrictions, and the minimums can use 2.
+ * The most restrictions one List call's filter can have besides the
+ * minimums: the API takes 10, and the minimums can use 2.
  */
-const subjectsPerCall = 8;
+const restrictionsPerCall = 8;
 
 type Entry = Pick<ExploreRow, "averageGraded" | "graded" | "gpa">;
 
@@ -89,15 +88,11 @@ async function loadRows(
   };
   switch (query.entity) {
     case "course": {
-      if (query.instructors.length > 0) {
-        return paged(
-          await instructorCourseRows(api, query, toCourseRow),
-          query,
-        );
-      }
+      // As v1: the courses the picked instructors taught, in the picked
+      // subjects, each with its own totals.
       return listAny(
         (q) => api.listCourses(q),
-        subjectFilters(query),
+        courseFilters(query),
         query,
         (c) => c.id,
         (c) => toCourseRow(c),
@@ -152,39 +147,24 @@ async function loadRows(
 }
 
 /**
- * The courses the picked instructors taught, with their grades in each, from
- * each one's instructor page: one call per instructor.
+ * `values` of a filter field as `OR` groups of up to `size`, such as
+ * `(subjects:"subjects/266" OR subjects:"subjects/600")`.
  */
-async function instructorCourseRows(
-  api: VisitorApi,
-  query: ExploreQuery,
-  toCourseRow: (course: Course, entry: Entry) => Promise<ExploreRow>,
-): Promise<ExploreRow[]> {
-  const pages = await Promise.all(
-    query.instructors.map((id) => api.instructorPage(id)),
-  );
-  return Promise.all(
-    pages
-      .flatMap((page) => page?.courses ?? [])
-      .filter(
-        (c) =>
-          query.subjects.length === 0 ||
-          c.course.subjectCodes.some((s) => query.subjects.includes(s)),
-      )
-      .flatMap((c) => {
-        if (c.grades.kind === "none") {
-          return [];
-        }
-        const graded = gradedTotal(c.grades.counts);
-        return [
-          toCourseRow(c.course, {
-            graded,
-            averageGraded: c.reports === 0 ? 0 : graded / c.reports,
-            gpa: gpaOf(c.grades.counts),
-          }),
-        ];
-      }),
-  );
+function groups(
+  field: string,
+  values: readonly string[],
+  size: number,
+): string[] {
+  const filters: string[] = [];
+  for (let i = 0; i < values.length; i += size) {
+    const group = values
+      .slice(i, i + size)
+      .map((value) => `${field}:"${field}/${value}"`);
+    filters.push(
+      group.length === 1 ? group.join("") : `(${group.join(" OR ")})`,
+    );
+  }
+  return filters;
 }
 
 /**
@@ -192,16 +172,25 @@ async function instructorCourseRows(
  * them, or, past what one call takes, one group per call.
  */
 function subjectFilters(query: ExploreQuery): string[] {
-  const filters: string[] = [];
-  for (let i = 0; i < query.subjects.length; i += subjectsPerCall) {
-    const group = query.subjects
-      .slice(i, i + subjectsPerCall)
-      .map((code) => `subjects:"subjects/${code}"`);
-    filters.push(
-      group.length === 1 ? group.join("") : `(${group.join(" OR ")})`,
-    );
+  return groups("subjects", query.subjects, restrictionsPerCall);
+}
+
+/**
+ * The filters for courses in any picked subject taught by any picked
+ * instructor: one call with a group of each when they fit, else a call for
+ * each pair of groups.
+ */
+function courseFilters(query: ExploreQuery): string[] {
+  const size =
+    query.subjects.length > 0 && query.instructors.length > 0
+      ? restrictionsPerCall / 2
+      : restrictionsPerCall;
+  const subjects = groups("subjects", query.subjects, size);
+  const instructors = groups("instructors", query.instructors, size);
+  if (subjects.length === 0 || instructors.length === 0) {
+    return [...subjects, ...instructors];
   }
-  return filters;
+  return subjects.flatMap((s) => instructors.map((i) => `${s} AND ${i}`));
 }
 
 /**

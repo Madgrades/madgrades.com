@@ -85,6 +85,7 @@ export const pages: readonly TimedPage[] = [
     name: "search words, instructor",
     path: `/search?query=chemistry&instructors[]=${chem103Instructor}`,
   },
+  { name: "search words, typo", path: "/search?query=theatrre+100" },
   { name: "search number sort, no words", path: "/search?sort=number" },
   {
     name: "search words, last page",
@@ -150,8 +151,6 @@ export interface KnownException {
   readonly ceilingMs: number;
 }
 
-/** Deep pages and sorts. */
-const list183 = "Madgrades/api.madgrades.com#183";
 /** Statements per call and filters. */
 const audit182 = "Madgrades/api.madgrades.com#182";
 
@@ -163,37 +162,11 @@ const audit182 = "Madgrades/api.madgrades.com#182";
  * new slow page is fixed rather than added here.
  */
 export const knownExceptions: Readonly<Record<string, KnownException>> = {
-  "search words, instructor": { issue: audit182, ceilingMs: 90 },
   "course CHEM 103": { issue: audit182, ceilingMs: 70 },
   "course Research 990": { issue: audit182, ceilingMs: 125 },
   "course CHEM 103, instructor": { issue: audit182, ceilingMs: 70 },
   "course CHEM 103, instructor and term": { issue: audit182, ceilingMs: 90 },
   "course comparison": { issue: audit182, ceilingMs: 90 },
   "course comparison, Research 990": { issue: audit182, ceilingMs: 145 },
-  "explore courses gpa_total last": { issue: list183, ceilingMs: 90 },
-  "explore courses count_avg last": { issue: list183, ceilingMs: 90 },
-  "explore courses gpa last": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa_total first": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa_total middle": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa_total last": { issue: list183, ceilingMs: 90 },
-  "explore instructors count_avg first": { issue: list183, ceilingMs: 90 },
-  "explore instructors count_avg middle": { issue: list183, ceilingMs: 90 },
-  "explore instructors count_avg last": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa first": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa middle": { issue: list183, ceilingMs: 90 },
-  "explore instructors gpa last": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa_total first": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa_total middle": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa_total last": { issue: list183, ceilingMs: 90 },
-  "explore subjects count_avg first": { issue: list183, ceilingMs: 90 },
-  "explore subjects count_avg middle": { issue: list183, ceilingMs: 90 },
-  "explore subjects count_avg last": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa first": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa middle": { issue: list183, ceilingMs: 90 },
-  "explore subjects gpa last": { issue: list183, ceilingMs: 90 },
-  "explore courses, no minimums, last": { issue: list183, ceilingMs: 90 },
-  "explore instructors, no minimums, last": { issue: list183, ceilingMs: 90 },
-  "explore instructors, subject": { issue: audit182, ceilingMs: 90 },
-  "explore courses, instructor": { issue: audit182, ceilingMs: 140 },
   [typicalCheck]: { issue: audit182, ceilingMs: 25 },
 };

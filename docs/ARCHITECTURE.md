@@ -69,8 +69,10 @@ indexed reads.
   its pages. The resource methods (`GetCourse`, `ListCourses`, ...) stay the
   stable, AIP-compliant API for everyone else.
 - Built: the course page, `CoursePageService.ShowCoursePage`, through
-  `VisitorApi.coursePage`. Next: the instructor page, the explore lists and
-  the subject page, the same way.
+  `VisitorApi.coursePage`; explore, `ExplorePageService.ShowExplorePage`
+  through `VisitorApi.explorePage`; search,
+  `SearchPageService.ShowSearchPage` through `VisitorApi.searchPage`. Next:
+  the instructor page and the subject page, the same way.
 
 ## Representations
 
@@ -81,6 +83,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | Protobuf messages (`src/gen/`) | gRPC from api-v2 | `src/api/wire/wire-conversion.ts` into domain models |
 | Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
+| `ExploreView`, `SearchView` (`src/domain/listing/list-views.ts`) | explore and search | shaped by api-v2's `ShowExplorePage` and `ShowSearchPage`; `exploreViewFromWire` and `searchViewFromWire` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
 

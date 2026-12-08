@@ -293,7 +293,7 @@ describe("MadgradesApi page methods", () => {
       minAverageGraded: 0,
       page: 2,
     });
-    expect(fake.pageRequests[0]?.minGraded).toBeUndefined();
+    expect(fake.pageRequests[0]).not.toHaveProperty("minGraded");
     expect(view).toEqual({
       rows: [
         {

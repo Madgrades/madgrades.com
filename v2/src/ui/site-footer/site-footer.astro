@@ -16,8 +16,12 @@ interface Props {
   /** The newest term with grades, such as "Spring 2026". */
   updatedTerm: string | undefined;
   uptime: Uptime;
+  /** The request's clock, so the copyright's end year is never stale. */
+  now: Date;
 }
-const { updatedTerm, uptime } = Astro.props;
+const { updatedTerm, uptime, now } = Astro.props;
+// The year is passed as text, like term names, so it never gets a separator.
+const year = String(now.getUTCFullYear());
 const uptimeText =
   uptime.kind === "up"
     ? t(m.uptime, { percent: formatUptime(uptime.percent) })
@@ -47,6 +51,8 @@ const shortRevision = revision.slice(0, 7);
           {t(m.unaffiliated)}
           {updatedTerm !== undefined && <br />}
           {updatedTerm !== undefined && t(m.updated, { term: updatedTerm })}
+          <br />
+          {t(m.copyright, { year })}
         </small>
         <div class="languages">
           <LanguageSwitcher place="footer" />

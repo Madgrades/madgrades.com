@@ -1,0 +1,27 @@
+.option-select-input {
+  cursor: pointer;
+}
+
+.option-select-input:focus {
+  cursor: text;
+}
+
+/* The chosen value reads as the field's text, not a faint placeholder. */
+.option-select-input::placeholder {
+  color: var(--color-text);
+}
+
+.option-select-option {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.option-select-option.is-chosen {
+  font-weight: 700;
+}
+
+.option-select-note {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

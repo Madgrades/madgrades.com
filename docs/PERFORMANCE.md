@@ -19,7 +19,7 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | about 50 KB at most | `curl` and `gzip -9` on the largest course page |
+| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
@@ -50,7 +50,8 @@ A click should show the next page about as soon as its HTML arrives
   A prerendered page loads GA4 and AdSense only once shown.
 - **No stylesheet requests.** Each page's CSS is inlined in its HTML
   (`build.inlineStylesheets: "always"`), so first paint needs only the
-  HTML.
+  HTML. A long-cached external stylesheet for the shared CSS was measured
+  against it and lost (see "Page weight" below).
 - **Real-user timing.** With `GA4_ID` set, `src/site/web-vitals.ts` sends
   `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
   `navigation_type`). Register `metric_rating` and `navigation_type` as
@@ -145,6 +146,17 @@ fixed, not added.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not
   from props as well.
+- Islands get only what first paint needs as props. Data used later (the
+  search box's subject abbreviations, the home box's typed examples) is a
+  JSON file named by a hash of its contents (`src/site/hashed-json.ts`),
+  immutable for a year, fetched on focus or after hydration.
+- Chart markup keeps coordinates to a tenth of a view box unit and
+  percentages to a hundredth (`src/ui/chart-geometry`), draws repeated
+  shapes (grid lines, dots) as one path, and leaves values most elements
+  share to the stylesheet.
+- Scoped styles use Astro's `class` strategy: an `astro-*` class joins
+  each element's class attribute instead of a `data-astro-cid-*`
+  attribute, with the same specificity.
 - No web fonts: text uses the system font stack (`--font-sans`), so there
   is no font file to download and no font swap to shift layout.
 - HTML: English pages are `public, max-age=0, s-maxage=300,
@@ -234,3 +246,53 @@ first page): no `page_view` for either page, no other vitals and no
 `user_engagement`, where the idle loader sends all of them. Audience
 numbers matter more than TBT, so gtag.js stays on the main thread, loaded
 after the load event when idle.
+
+### Page weight, 2026-12-08 (#253)
+
+HTML per page type, production build against a local api-v2 with
+release db-2026-12-08, before and after (`gzip -9`):
+
+| Page | Raw before | Raw after | Gzipped before | Gzipped after |
+| --- | --- | --- | --- | --- |
+| Home | 61.7 KB | 43.5 KB | 16.8 KB | 12.0 KB |
+| Course (PSYCH 202) | 136.9 KB | 104.5 KB | 25.6 KB | 20.4 KB |
+| Explore courses | 70.5 KB | 54.7 KB | 16.9 KB | 13.1 KB |
+| Search ("psych") | 64.9 KB | 49.8 KB | 16.6 KB | 12.8 KB |
+| About | 47.3 KB | 33.9 KB | 13.0 KB | 10.5 KB |
+| Subject (COMP SCI) | 132.9 KB | 98.8 KB | 23.3 KB | 17.7 KB |
+| Instructor | 54.5 KB | 39.9 KB | 13.7 KB | 11.2 KB |
+
+Where it came from: the search box's props (the subject map, 9 KB raw
+of HTML-escaped JSON on every page, 12 KB with the home page's examples)
+now load on use; chart coordinates with 15 digits, one element per grid
+line and per dot, and per-column styles most columns share (the course
+page's GPA chart went from about 42 KB to 30 KB raw); a
+`data-astro-cid-*` attribute on each of 540 elements; five stroke
+attributes on every icon; the logo's path twice per page at three
+decimals; three unused tokens.
+
+Per-page CSS already works: each page carries only the styles of the
+components it imports. What remains is used, apart from components a
+page imports but renders only sometimes (the course comparison, the
+sponsor banner, the search page's compare banner, 0.3 to 1.3 KB raw
+each), which Astro cannot tell apart.
+
+**Inline CSS or a cached base stylesheet.** The CSS all pages share
+(tokens, the reset, header, footer, search box) is 11.5 KB raw, 2.9 KB
+gzipped. Moved into one immutable external stylesheet, it takes 2.1 to
+2.5 KB gzipped off every page's HTML and adds a render-blocking request on
+a first visit. Measured with the saved pages served gzipped, headless
+Chromium at a phone viewport with DevTools throttling, FCP of PSYCH 202,
+median of 9:
+
+| Network | Inline, first visit | External, first visit | Inline, after explore | External, after explore |
+| --- | --- | --- | --- | --- |
+| 60 ms, 9 Mbps | 72 ms | 144 ms | 72 ms | 72 ms |
+| 150 ms, 1.6 Mbps | 192 ms | 344 ms | 200 ms | 188 ms |
+
+The external sheet costs a round trip on a first visit (72 to 152 ms) and
+saves at most 12 ms on later ones, so on a slow phone network a visitor
+would need about 13 later pages per first visit to come out ahead. Most
+visits start from a search engine on one course page, so CSS stays
+inlined. The edge cache shortens both round trips alike and does not
+change the answer.

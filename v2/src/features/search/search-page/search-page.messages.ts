@@ -12,8 +12,8 @@ export const searchPageMessages = {
     id: "search.count",
     message: "{count, plural, one {# course} other {# courses}}",
   },
-  countMore: /*i18n*/ { id: "search.countMore", message: "{count}+ courses" },
   sortBy: /*i18n*/ { id: "search.sortBy", message: "Sort by: {sort}" },
+  sortOptions: /*i18n*/ { id: "search.sortOptions", message: "Sort options" },
   relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },
   number: /*i18n*/ {
     id: "search.sort.number",

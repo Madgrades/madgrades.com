@@ -1,19 +1,22 @@
-import type { ListPage, VisitorApi } from "../../api/server/madgrades-api.ts";
+import type { ListQuery, VisitorApi } from "../../api/server/madgrades-api.ts";
 import type {
   Course,
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { compareNumbers, type SearchQuery } from "./search-query.ts";
+import type { SearchQuery, SearchSort } from "./search-query.ts";
 
-export const resultsPerPage = 10;
+/** v1's page of results. */
+export const resultsPerPage = 25;
+
+/** The API's limit on a filter's restrictions, counting each of a group's. */
+const maxRestrictions = 10;
 
 /** What the search page shows. */
 export interface SearchResults {
   readonly courses: readonly Course[];
-  /** How many courses match; `more` when a search found more than it read. */
+  /** How many courses match in all. */
   readonly total: number;
-  readonly more: boolean;
   readonly pages: number;
   readonly subjects: ReadonlyMap<string, Subject>;
   /** The filters' instructors, for their chips. */
@@ -22,128 +25,81 @@ export interface SearchResults {
 }
 
 /**
- * Finds the courses for a search. The API's search takes words only, so
- * the subject and instructor filters narrow its best 100 matches; without
- * words, the filters list courses directly. Calls run in parallel.
+ * Finds a page of courses for a search: the API's search when there are
+ * words, with the filters and sort in the same call, and its course list
+ * otherwise. Either way it's one call for the page, with an exact count.
  */
 export async function loadSearch(
-  api: VisitorApi,
+  api: Pick<
+    VisitorApi,
+    "subjects" | "instructors" | "course" | "listCourses" | "searchCourses"
+  >,
   query: SearchQuery,
 ): Promise<SearchResults> {
-  const taught = Promise.all(
-    query.instructors.map((id) => api.taughtCourses(id)),
-  ).then((lists) =>
-    query.instructors.length === 0
-      ? undefined
-      : new Set(lists.flatMap((list) => (list ?? []).map((c) => c.courseId))),
-  );
-  const [subjects, instructors, taughtIds, compareCourse, found] =
-    await Promise.all([
-      api.subjects(),
-      api.instructors(query.instructors),
-      taught,
-      query.compareWith === undefined
-        ? undefined
-        : api.course(query.compareWith),
-      taught.then((ids) => find(api, query, ids)),
-    ]);
-  if (found.kind === "page") {
-    const pages = Math.max(1, Math.ceil(found.total / resultsPerPage));
-    return {
-      courses: found.courses,
-      total: found.total,
-      more: false,
-      pages,
-      subjects,
-      instructors,
-      compareCourse,
-    };
-  }
-  const courses = found.courses.filter(
-    (c) =>
-      (query.subjects.length === 0 ||
-        c.subjectCodes.some((s) => query.subjects.includes(s))) &&
-      (taughtIds === undefined || taughtIds.has(c.id)),
-  );
-  if (query.sort !== "relevance") {
-    courses.sort((a, b) => compareNumbers(a.number, b.number));
-    if (query.sort === "number_desc") {
-      courses.reverse();
-    }
-  }
-  const start = (query.page - 1) * resultsPerPage;
+  const list: ListQuery = {
+    filter: searchFilter(query),
+    orderBy: orderBy(query.sort, query.query !== ""),
+    offset: (query.page - 1) * resultsPerPage,
+    pageSize: resultsPerPage,
+  };
+  const [subjects, instructors, compareCourse, found] = await Promise.all([
+    api.subjects(),
+    api.instructors(query.instructors),
+    query.compareWith === undefined ? undefined : api.course(query.compareWith),
+    query.query === ""
+      ? api.listCourses(list)
+      : api.searchCourses(query.query, list),
+  ]);
   return {
-    courses: courses.slice(start, start + resultsPerPage),
-    total: courses.length,
-    more: found.kind === "search" && found.more,
-    pages: Math.max(1, Math.ceil(courses.length / resultsPerPage)),
+    courses: found.items,
+    total: found.total,
+    pages: Math.max(1, Math.ceil(found.total / resultsPerPage)),
     subjects,
     instructors,
     compareCourse,
   };
 }
 
-type Found =
-  | { kind: "search"; courses: Course[]; more: boolean }
-  | { kind: "list"; courses: Course[] }
-  | { kind: "page"; courses: readonly Course[]; total: number };
-
-/** The candidates: search matches, a subject's or instructor's courses, or a page of all. */
-async function find(
-  api: VisitorApi,
-  query: SearchQuery,
-  taughtIds: ReadonlySet<string> | undefined,
-): Promise<Found> {
-  if (query.query !== "") {
-    const found = await api.searchCourses(query.query);
-    return { kind: "search", courses: [...found.courses], more: found.more };
+/**
+ * The API's `order_by` for a sort. Without words, "Best Match" is v1's
+ * default, the most graded courses first.
+ */
+export function orderBy(sort: SearchSort, hasWords: boolean): string {
+  switch (sort) {
+    case "relevance":
+      return hasWords ? "" : "graded desc";
+    case "number":
+      return "number";
+    case "number_desc":
+      return "number desc";
   }
-  if (query.subjects.length > 0) {
-    const lists = await Promise.all(
-      query.subjects.map((code) =>
-        allCourses(api, `subjects:"subjects/${code}"`),
-      ),
-    );
-    const seen = new Set<string>();
-    return {
-      kind: "list",
-      courses: lists.flat().filter((c) => !seen.has(c.id) && seen.add(c.id)),
-    };
-  }
-  if (taughtIds !== undefined) {
-    const courses = await Promise.all(
-      [...taughtIds].map((id) => api.course(id)),
-    );
-    const found = courses
-      .filter((c) => c !== undefined)
-      .sort((a, b) => b.graded - a.graded);
-    return { kind: "list", courses: found };
-  }
-  const page: ListPage<Course> = await api.listCourses({
-    filter: "",
-    orderBy: "graded desc",
-    offset: (query.page - 1) * resultsPerPage,
-    pageSize: resultsPerPage,
-  });
-  return { kind: "page", courses: page.items, total: page.total };
 }
 
-async function allCourses(api: VisitorApi, filter: string): Promise<Course[]> {
-  const first = await api.listCourses({
-    filter,
-    orderBy: "graded desc",
-    offset: 0,
-    pageSize: 100,
-  });
-  const rest = await Promise.all(
-    Array.from({ length: Math.ceil(first.total / 100) - 1 }, (_, i) =>
-      api.listCourses({
-        filter,
-        orderBy: "graded desc",
-        offset: (i + 1) * 100,
-        pageSize: 100,
-      }),
-    ),
-  );
-  return [...first.items, ...rest.flatMap((p) => p.items)];
+/**
+ * The AIP-160 filter for the picked subjects and instructors: courses in
+ * any of the subjects and taught by any of the instructors, as v1 matched
+ * them. The API takes at most 10 restrictions, so later picks past that
+ * are left out.
+ */
+export function searchFilter(query: SearchQuery): string {
+  const subjects = query.subjects.filter(isPlainId).slice(0, maxRestrictions);
+  const instructors = query.instructors
+    .filter(isPlainId)
+    .slice(0, maxRestrictions - subjects.length);
+  return [anyOf("subjects", subjects), anyOf("instructors", instructors)]
+    .filter((group) => group !== "")
+    .join(" AND ");
+}
+
+/** `field` has any of `ids`, as one restriction or a parenthesized group. */
+function anyOf(field: string, ids: readonly string[]): string {
+  const restrictions = ids.map((id) => `${field}:"${field}/${id}"`);
+  return restrictions.length > 1
+    ? `(${restrictions.join(" OR ")})`
+    : (restrictions[0] ?? "");
+}
+
+/** An ID that can go in a filter's quoted resource name as is. */
+function isPlainId(id: string): boolean {
+  return /^[\w-]+$/.test(id);
 }

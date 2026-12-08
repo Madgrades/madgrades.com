@@ -1,0 +1,49 @@
+---
+// Today's about page: About, Help out! with the feedback button, and
+// Advertisements, in a narrow text column.
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionDivider from "../section-divider/section-divider.astro";
+import { aboutMessages as m } from "./about-page.messages.ts";
+---
+
+<div class="container about-page">
+  <SectionDivider label={t(m.about)} />
+  <p>{t(m.aboutText)}</p>
+  <SectionDivider label={t(m.help)} />
+  <p>{t(m.helpText)}</p>
+  <p>
+    <RichText
+      message={t(m.openSource)}
+      links={[{ href: "https://github.com/Madgrades", external: true }]}
+    />
+  </p>
+  <p class="feedback">
+    <a
+      class="button"
+      href="https://form.jotform.com/80705132647151"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <Icon name="thumbs-up" size={14} />
+      {t(m.feedback)}
+    </a>
+  </p>
+  <SectionDivider label={t(m.ads)} />
+  <p>{t(m.adsText)}</p>
+</div>
+
+<style>
+  .about-page {
+    max-width: calc(700px + 2 * var(--space-4));
+    padding-top: var(--space-7);
+    font-size: 1.07rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  .feedback {
+    text-align: center;
+  }
+</style>

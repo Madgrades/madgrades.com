@@ -10,8 +10,16 @@ interface Props {
   /** Today's explore picker is large and accented. */
   variant?: "inline" | "title";
   align?: "left" | "right";
+  /** A heading above the choices, as v1's "Sort options". */
+  header?: string | undefined;
 }
-const { label, choices, variant = "inline", align = "left" } = Astro.props;
+const {
+  label,
+  choices,
+  variant = "inline",
+  align = "left",
+  header,
+} = Astro.props;
 ---
 
 <details class:list={["dropdown-menu", variant, align]}>
@@ -20,6 +28,11 @@ const { label, choices, variant = "inline", align = "left" } = Astro.props;
     <Icon name="caret-down" size={variant === "title" ? 22 : 14} />
   </summary>
   <ul>
+    {header !== undefined && (
+      <li class="header" role="presentation">
+        {header}
+      </li>
+    )}
     {choices.map((choice) => (
       <li>
         <a
@@ -99,5 +112,14 @@ const { label, choices, variant = "inline", align = "left" } = Astro.props;
 
   .selected {
     font-weight: 700;
+  }
+
+  /* Semantic UI's dropdown header: small, bold, uppercase. */
+  .header {
+    padding: 0.75rem 1.1rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--color-heading);
   }
 </style>

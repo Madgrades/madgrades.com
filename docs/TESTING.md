@@ -52,7 +52,7 @@ tests.
 
 Every e2e test names the user journey it protects, from one registry
 (the `@journey:<name>` tags on `test.describe` in `v2/e2e/`: search,
-course, explore). A check fails on an untagged test or a journey with no
+course, explore, language). A check fails on an untagged test or a journey with no
 test.
 
 ## Flakes

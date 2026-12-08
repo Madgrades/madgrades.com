@@ -1,0 +1,924 @@
+# Simplified Chinese (zh-CN) catalog for madgrades.com.
+# Machine-translated by Claude (Anthropic); not yet reviewed. A native
+# speaker should review every entry before the language is promoted.
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 14:11-0500\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: zh-CN\n"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.suffix"
+msgstr " 的选课指南。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.suffix"
+msgstr "地选课。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.suffix"
+msgstr "你的学期。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.suffix"
+msgstr "。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.suffix"
+msgstr "。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.suffix"
+msgstr "。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unknownName"
+msgstr "（名称未知）"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.description"
+msgstr "{codes}：威斯康星大学麦迪逊分校课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.count"
+msgstr "{count, plural, other {# 门课程}}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.legend"
+msgstr "{course}（{selection}）"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitle"
+msgstr "{course}：{selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitleCompare"
+msgstr "{course}：全部累计 vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.range"
+msgstr "{first} 至 {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.yearsTaught"
+msgstr "{first}–{last}"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.bar"
+msgstr "{grade}：{share}（{count} 名学生）"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAndTerm"
+msgstr "{instructor}（{term}）"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.valueLabel"
+msgstr "{label}："
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legend"
+msgstr "{name} - GPA {gpa}"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipValue"
+msgstr "{name}：{gpa}"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipNoGrades"
+msgstr "{name}：无成绩"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.share"
+msgstr "{name}：占比"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.count"
+msgstr "{name}：学生人数"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.uptime"
+msgstr "在线率 {percent}%"
+
+#. A semester, such as Fall 2025. {year} is the four-digit year.
+#. js-lingui-explicit-id
+#: src/i18n/term-name.messages.ts
+msgid "term.name"
+msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer {{year}年夏季} other {{year}年}}"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.titleSuffix"
+msgstr "{title} - Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.omitted"
+msgstr "* 部分条目因班级人数过少而未显示。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.about"
+msgstr "关于"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.title"
+msgstr "关于"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.about"
+msgstr "关于"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.description"
+msgstr "关于 Madgrades：一个展示威斯康星大学麦迪逊分校课程成绩分布的开源项目。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.ads"
+msgstr "广告"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.badgerbase"
+msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructors"
+msgstr "所有教师"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructorsIn"
+msgstr "所有教师（{term}）"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemesters"
+msgstr "所有学期"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemestersFor"
+msgstr "所有学期（{name}）"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.text"
+msgstr "由 Badger 打造、为 Badger 服务的独立开源项目。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.api"
+msgstr "API"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.down"
+msgstr "API 宕机"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unstable"
+msgstr "API 不稳定"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.apply"
+msgstr "应用筛选"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.axis"
+msgstr "平均 GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.summary"
+msgstr "各学期平均 GPA，从 {first} 到 {last}。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gpaTitle"
+msgstr "平均 GPA：{first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "平均 GPA：课程 vs {instructor}"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.countAvg"
+msgstr "平均成绩数"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.gpa"
+msgstr "平均 GPA"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.highlight"
+msgstr "Badger"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.relevance"
+msgstr "最佳匹配"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.cancel"
+msgstr "取消"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "看看这些由威斯康星大学麦迪逊分校学生开发的实用工具。这些项目与 Madgrades 无关，使用风险自负。"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.clear"
+msgstr "清除"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.close"
+msgstr "关闭"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.compare"
+msgstr "与其他课程对比"
+
+#. js-lingui-explicit-id
+#: src/features/search/course-card/course-card.messages.ts
+msgid "courseCard.compare"
+msgstr "与此课程对比"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr "对比模式"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.highlight"
+msgstr "更有把握"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.continue"
+msgstr "继续"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.course"
+msgstr "课程"
+
+#. The whole course's line on the GPA chart, beside an instructor's.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.courseCumulative"
+msgstr "课程累计"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.text"
+msgstr "课程数据暂时无法获取，请稍后再试。"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madspace"
+msgstr "威斯康星大学麦迪逊分校课程评价平台，提供可搜索的评价、多维度评分以及 GPA 和成绩分布参考。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.courses"
+msgstr "课程"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.courses"
+msgstr "课程"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.updated"
+msgstr "课程数据更新至{term}。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr "累计"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.text"
+msgstr "数据直接来自威斯康星大学麦迪逊分校注册处的报告，最早可追溯到 1996 年。"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
+msgstr "关闭"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr "对网站有问题、疑问或建议吗？点击“提供反馈”链接，我们会尽快回复你。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title1.prefix"
+msgstr "选课"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.explore"
+msgstr "探索"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.heading"
+msgstr "探索{entity} GPA 统计"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.pageTitle"
+msgstr "探索威斯康星大学麦迪逊分校课程"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.description"
+msgstr "按 GPA 和成绩数量探索威斯康星大学麦迪逊分校的课程、教师和学科。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.export"
+msgstr "导出"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.filter"
+msgstr "筛选"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterInstructors"
+msgstr "筛选教师"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterSubjects"
+msgstr "筛选学科"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollalert"
+msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.home"
+msgstr "返回首页"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.grade"
+msgstr "成绩"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeTitle"
+msgstr "成绩分布：{first} vs {second}"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.prefix"
+msgstr "成绩分布，"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.help"
+msgstr "帮帮我们！"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madlease"
+msgstr "帮助校园社区查找和发布转租房源。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.adsText"
+msgstr "运营这个网站需要花钱：服务器费用、域名费用以及开发投入。搜索页面上有一个广告位，用来帮助项目维持运营。我们不出售其他广告位，但很乐意链接其他学生项目来支持他们。欢迎随时联系我们！"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.placeholder"
+msgstr "例如 Math 222、Music in Performance"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.instructor"
+msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "教师"
+
+#. Accessible name of the list of languages a visitor can pick.
+#. js-lingui-explicit-id
+#: src/ui/language-switcher/language-switcher.messages.ts
+msgid "language.label"
+msgstr "语言"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr "退出对比模式"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.title"
+msgstr "即将离开 madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madhousing"
+msgstr "喜欢你的宿舍吗？来分享你的看法吧！评价威斯康星大学麦迪逊分校的宿舍，帮助未来的同学做出明智的住宿选择。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.madeBy"
+msgstr "作者"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.name"
+msgstr "Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.home"
+msgstr "Madgrades 首页"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades 是一个由威斯康星大学麦迪逊分校学生创建的小型开源项目，目的是让课程成绩分布更容易理解。注册处会发布 PDF 文件，记录自 1996 年以来每个学期几乎所有课程的 GPA 和成绩报告，而本网站将这些数据整理得一目了然。"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.warning"
+msgstr "Madgrades 与该网站无关，无法保证其安全性、隐私或完整性。请自行承担风险。除非你信任该网站，否则不要输入个人信息。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unaffiliated"
+msgstr "Madgrades 与威斯康星大学麦迪逊分校无隶属关系。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.navigation"
+msgstr "主导航"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.menu"
+msgstr "菜单"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title5.highlight"
+msgstr "规划"
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.new"
+msgstr "新！"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.next"
+msgstr "下一页"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResults"
+msgstr "未找到课程"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.empty"
+msgstr "没有匹配的课程。请减少关键词或筛选条件。"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.noGrades"
+msgstr "无成绩"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.empty"
+msgstr "所选范围内没有成绩。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.noGrades"
+msgstr "这门课程尚未公布任何成绩。"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.noResults"
+msgstr "未找到结果。"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.noGpa"
+msgstr "无"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.none"
+msgstr "没有符合这些筛选条件的结果。"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.numberDesc"
+msgstr "课号（从高到低）"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.number"
+msgstr "课号（从低到高）"
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.external"
+msgstr "打开外部网站"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.title"
+msgstr "其他威斯康星大学麦迪逊分校学生项目"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.page"
+msgstr "第 {page} 页"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.title"
+msgstr "页面未找到"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.label"
+msgstr "分页"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.highlight"
+msgstr "更安心"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title2.prefix"
+msgstr "规划"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.previous"
+msgstr "上一页"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "提供反馈"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.remove"
+msgstr "移除 {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.remove"
+msgstr "移除对比"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.replace"
+msgstr "更换课程"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.revision"
+msgstr "版本 {revision}"
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "保存图片"
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.saving"
+msgstr "正在保存..."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.submit"
+msgstr "搜索"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.search"
+msgstr "搜索"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.submit"
+msgstr "搜索"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.description"
+msgstr "搜索并可视化威斯康星大学麦迪逊分校（UW Madison）的课程成绩分布。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.label"
+msgstr "搜索课程"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.instructors"
+msgstr "搜索教师..."
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.subjects"
+msgstr "搜索学科..."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.pageTitle"
+msgstr "搜索威斯康星大学麦迪逊分校课程"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.description"
+msgstr "按课号、学科、课程名称或教师搜索威斯康星大学麦迪逊分校的课程。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.placeholder"
+msgstr "搜索..."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.seeAll"
+msgstr "查看全部结果"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.pick"
+msgstr "选择一门课程与 {course} 对比。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.semesters"
+msgstr "学期"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.show"
+msgstr "显示"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollbadge"
+msgstr "立即注册，课程开放时实时收到通知！"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.skip"
+msgstr "跳到正文"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title4.highlight"
+msgstr "更聪明"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.title"
+msgstr "出错了"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.sortBy"
+msgstr "按{column}排序"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sortBy"
+msgstr "排序：{sort}"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sortOptions"
+msgstr "排序选项"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.sourced.title"
+msgstr "源自官方记录"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.sponsoredBy"
+msgstr "赞助方"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.startTyping"
+msgstr "输入文字即可查看结果。"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.student.title"
+msgstr "由学生和校友推动"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axis"
+msgstr "学生（%）"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.subject"
+msgstr "学科"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.unavailable"
+msgstr "暂时无法提供建议。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.unavailable"
+msgstr "暂时无法提供建议。按回车键搜索。"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toDark"
+msgstr "切换到深色模式"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toLight"
+msgstr "切换到浅色模式"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.term"
+msgstr "学期"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.gpa"
+msgstr "授予学生的平均 GPA。"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.countAvg"
+msgstr "每条成绩分布记录的平均学生人数，通常相当于每个课程班级的平均学生人数。"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.total"
+msgstr "有成绩记录的学生总数。"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.text"
+msgstr "此页面不存在或已移动。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr "本项目是<0>开源</0>的。欢迎提交 Pull Request，相信还有很多很棒的功能有待添加，也有不少 bug 等着修复。"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.total"
+msgstr "成绩总数"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madenroll"
+msgstr "跟踪威斯康星大学麦迪逊分校课程和班级的名额，有空位时发邮件提醒。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResultsHint"
+msgstr "试试课号、学科或课程名称。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unknown"
+msgstr "状态未知"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.pageTitle"
+msgstr "威斯康星大学麦迪逊分校成绩分布"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.uwcoursemap"
+msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课程，查看详细课程信息和教授评分，一站搞定。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subtitle"
+msgstr "查看威斯康星大学麦迪逊分校的历史成绩数据，比较课程和班级的难度。选课更有把握。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title6.highlight"
+msgstr "一目了然"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.title"
+msgstr "可视化"
+
+#. js-lingui-explicit-id
+#: src/features/home/feature-cards/feature-cards.messages.ts
+msgid "home.visualized.text"
+msgstr "我们把数百万行原始 PDF 数据转换成简洁易读的图表。"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.intro"
+msgstr "你即将访问一个外部网站："
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.title3.prefix"
+msgstr "每位 "

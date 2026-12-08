@@ -129,6 +129,20 @@ a new entry, not an edit.
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 
+- **Locale per request in async context, no URL prefix** (2026-12-08,
+  #197). The language comes from the `lang` cookie, then `Accept-Language`,
+  then English, and URLs stay as v1's (parity). Requests render
+  concurrently and await the API midway, so the locale lives in an
+  `AsyncLocalStorage` set by the middleware, not in Lingui's global active
+  locale, which another request could flip mid-render. One Lingui instance
+  per locale is built at startup, so a request only picks one. The
+  switcher is plain links to `/lang`, which sets the cookie and redirects
+  back (no JavaScript; links rather than a POST form so a proxy's protocol
+  never trips the origin check). Chinese pages are `private` because
+  Cloudflare ignores `Vary` on HTML (docs/DEPLOYMENT.md). Sources:
+  [Node AsyncLocalStorage](https://nodejs.org/api/async_context.html),
+  [Cloudflare and Vary](https://developers.cloudflare.com/cache/concepts/cache-control/).
+
 ## Product
 
 - **Look-and-feel trial: "clean" alongside "parity" (open)** (2026-12-08).

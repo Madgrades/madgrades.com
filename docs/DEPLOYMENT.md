@@ -78,6 +78,14 @@ The v2 server reports its commit in the footer's revision badge
 immutable for a year; HTML is cached for five minutes in browsers and a day
 at the edge, refreshed in the background for a week.
 
+Pages render in English or Simplified Chinese from the `lang` cookie or
+`Accept-Language`, at the same URL, with `Vary: Accept-Language, Cookie`.
+Cloudflare ignores that `Vary` for HTML, so Chinese pages are sent as
+`private` and never stored at the edge. Before v2 serves visitors, add a
+Cloudflare cache rule that bypasses the edge cache when the `lang` cookie
+is `zh-CN` or `Accept-Language` starts with `zh`; without it a Chinese
+browser can get an English page cached at the edge.
+
 ## Monitoring and alerts
 
 UptimeRobot watches the site and the API; the footer shows its uptime

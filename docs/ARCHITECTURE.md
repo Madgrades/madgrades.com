@@ -55,6 +55,23 @@ The site stores nothing. Every page reads api-v2, which serves one
 immutable course data release; the release's data version (`GetVersion`)
 keys the response cache, so a new release replaces cached answers.
 
+### Page methods
+
+Each page gets one page method on api-v2 that returns its view model:
+everything the page renders, shaped as it renders it. The site awaits that
+one call (plus the header's cached data) and renders; it does almost no data
+processing, since Node has one thread for CPU work. api-v2 does any fan-out,
+in parallel, and reads course-db's materialized views, so a page is a few
+indexed reads.
+
+- Page methods are internal to the site: api-v2 allows them only for the
+  site key, they're versioned with the site, and their messages change with
+  its pages. The resource methods (`GetCourse`, `ListCourses`, ...) stay the
+  stable, AIP-compliant API for everyone else.
+- Built: the course page, `CoursePageService.ShowCoursePage`, through
+  `VisitorApi.coursePage`. Next: the instructor page, the explore lists and
+  the subject page, the same way.
+
 ## Representations
 
 Each thing has one shape per layer and one conversion per boundary.
@@ -63,7 +80,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | --- | --- | --- |
 | Protobuf messages (`src/gen/`) | gRPC from api-v2 | `src/api/wire/wire-conversion.ts` into domain models |
 | Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
-| `CourseView` | the course page | `buildCourseView` in `src/domain/course/course-view.ts` |
+| `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
 

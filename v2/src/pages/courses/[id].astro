@@ -16,14 +16,18 @@ const id = Astro.params.id ?? "";
 const api = apiForRequest(Astro.request, Astro.clientAddress);
 const params = Astro.url.searchParams;
 const compareWith = params.get("compareWith") ?? "";
-// A comparison loads both courses at once; a second course that doesn't
-// exist leaves the first on its own.
-const [chrome, data, second] = await Promise.all([
+// One call loads the course and the one it's compared with; a compared
+// course that doesn't exist leaves the first on its own.
+const [chrome, { first: data, second }] = await Promise.all([
   loadChrome(api),
-  loadCourse(api, id, selectionFromUrl(params)),
-  compareWith === "" || compareWith === id
-    ? undefined
-    : loadCourse(api, compareWith, selectionFromUrl(params, "course2")),
+  loadCourse(
+    api,
+    id,
+    selectionFromUrl(params),
+    compareWith === "" || compareWith === id
+      ? undefined
+      : { id: compareWith, selection: selectionFromUrl(params, "course2") },
+  ),
 ]);
 // Old v1 links name either course, or both, by legacy IDs.
 const moved = movedCourseUrl(id, Astro.url.search, data, second);

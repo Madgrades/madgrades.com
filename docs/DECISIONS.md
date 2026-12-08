@@ -126,6 +126,15 @@ a new entry, not an edit.
   Inlined CSS and real-user timing from #196 stay. With nothing
   prerendered, the GA4/AdSense loader, theme, theme toggle and sponsor
   banner no longer wait for `prerenderingchange`.
+- **One page method per page** (2026-12-08). The course page took up to
+  seven API calls, some paged in series, and built its view in Node from
+  every section's grades (990 Research: about 80 ms server time, 541 KB of
+  grades decoded). It now makes one call, api-v2's site-only
+  `CoursePageService.ShowCoursePage`, which reads course-db's materialized
+  views and returns the view model; the page renders it. Server renders on
+  a fresh process, against the same local api-v2: PSYCH 202 24 to 21 ms,
+  CHEM 103 37 to 19 ms, 990 Research 82 to 27 ms. Rule in
+  [ARCHITECTURE.md](ARCHITECTURE.md#page-methods).
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 

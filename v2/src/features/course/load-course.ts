@@ -1,11 +1,12 @@
-import type { VisitorApi } from "../../api/server/madgrades-api.ts";
+import type {
+  CoursePageCourse,
+  VisitorApi,
+} from "../../api/server/madgrades-api.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
-import {
-  buildCourseView,
-  type CourseSelection,
-  type CourseView,
+import type {
+  CourseSelection,
+  CourseView,
 } from "../../domain/course/course-view.ts";
-import type { Term } from "../../domain/terms/term.ts";
 import { instructorId } from "../../domain/url/url-params.ts";
 
 /** What a course URL leads to. */
@@ -17,7 +18,6 @@ export type CoursePageData =
       readonly course: Course;
       readonly subjects: ReadonlyMap<string, Subject>;
       readonly view: CourseView;
-      readonly newestTerm: Term | undefined;
     };
 
 /**
@@ -61,51 +61,43 @@ export function movedCourseUrl(
 }
 
 /**
- * Loads a course page. Every call runs in parallel; only the instructors'
- * names wait for the grades, which say who taught. A legacy (v1) ID loads
- * the course and says where it moved.
+ * Loads a course page, and the course it's compared with, in one call: the
+ * API shapes the view. A legacy (v1) ID loads the course and says where it
+ * moved; a compared course that doesn't exist is not found.
  */
 export async function loadCourse(
   api: VisitorApi,
   id: string,
   selection: CourseSelection,
-): Promise<CoursePageData> {
-  const gradesWithNames = api.courseGrades(id).then(async (grades) => ({
-    grades,
-    instructors: await api.instructors(
-      grades === undefined ? [] : [...grades.instructors.keys()],
-    ),
-  }));
-  const [course, { grades, instructors }, offered, terms, subjects] =
-    await Promise.all([
-      api.course(id),
-      gradesWithNames,
-      api.offeredTermCodes(id),
-      api.terms(),
-      api.subjects(),
-    ]);
-  if (course === undefined || grades === undefined) {
-    return { kind: "not-found" };
+  compare:
+    { readonly id: string; readonly selection: CourseSelection } | undefined,
+): Promise<{ first: CoursePageData; second: CoursePageData | undefined }> {
+  const [page, subjects] = await Promise.all([
+    api.coursePage(id, selection, compare),
+    api.subjects(),
+  ]);
+  if (page === undefined) {
+    return { first: { kind: "not-found" }, second: undefined };
   }
-  if (course.id !== id) {
-    return { kind: "moved", id: course.id };
-  }
-  const collator = new Intl.Collator("en");
-  const view = buildCourseView({
-    grades,
-    terms,
-    instructors,
-    offeredTermCodes: offered,
-    selection,
-    compare: (a, b) => collator.compare(a, b),
-  });
-  return { kind: "ready", course, subjects, view, newestTerm: newest(terms) };
-}
-
-function newest(terms: ReadonlyMap<number, Term>): Term | undefined {
-  return [...terms.values()].reduce<Term | undefined>(
-    (latest, term) =>
-      latest === undefined || term.code > latest.code ? term : latest,
-    undefined,
-  );
+  const data = (
+    asked: string,
+    course: CoursePageCourse | undefined,
+  ): CoursePageData => {
+    if (course === undefined) {
+      return { kind: "not-found" };
+    }
+    if (course.course.id !== asked) {
+      return { kind: "moved", id: course.course.id };
+    }
+    return {
+      kind: "ready",
+      course: course.course,
+      subjects,
+      view: course.view,
+    };
+  };
+  return {
+    first: data(id, page.course),
+    second: compare === undefined ? undefined : data(compare.id, page.compared),
+  };
 }

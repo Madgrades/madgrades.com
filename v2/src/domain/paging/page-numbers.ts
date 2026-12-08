@@ -32,22 +32,3 @@ export function pageItems(current: number, total: number): readonly PageItem[] {
   });
   return items;
 }
-
-/**
- * The page sizes to request to reach `offset` with the API's page tokens,
- * which only go forward: the largest pages the API allows, then the page
- * itself. Page 3 of 15 per page is `[30]` then `15`.
- */
-export function pagesToSkip(
-  offset: number,
-  maxPageSize: number,
-): readonly number[] {
-  const sizes: number[] = [];
-  let left = offset;
-  while (left > 0) {
-    const size = Math.min(left, maxPageSize);
-    sizes.push(size);
-    left -= size;
-  }
-  return sizes;
-}

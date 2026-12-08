@@ -15,7 +15,13 @@
   Where it runs is an owner decision (needs an issue before the first
   deploy).
 
-No staging until there are many users. Then it gets its own cloud project.
+- Staging for v2: staging.madgrades.com, on the staging host
+  dev.keenant.com (OVH, Virginia), shared with the owner's other apps. The
+  site image runs beside its own api-v2 (own `api.sqlite`, own site key for
+  `https://staging.madgrades.com`, course data from course-db's releases),
+  behind the host's Caddy and Cloudflare (Flexible SSL, proxied A record).
+  Madgrades/dockerfiles `staging/` defines it and its README covers
+  installing and operating it. Search engines are asked not to index it.
 
 ## Resources
 
@@ -24,11 +30,13 @@ No staging until there are many users. Then it gets its own cloud project.
 | Surge project | v1's static hosting | `prod.yml` and `staging.yml` |
 | GHCR `madgrades/madgrades.com` | v1 image | `build-and-publish.yml` |
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
+| Staging host dev.keenant.com | v2 staging stack, `madgrades-staging` Compose project | Madgrades/dockerfiles `staging/` |
 
 ## Secrets
 
-All secrets live in GitHub Actions secrets today; v2's will live in the
-secret store the production host uses. Never commit them, paste them into
+v1's secrets live in GitHub Actions secrets. Staging v2's live in
+`staging/.env` on the staging host (mode 600); production v2's will live in
+the secret store the production host uses. Never commit them, paste them into
 chats or logs, or keep the only copy in a file.
 
 | Secret | Becomes | Read by |
@@ -53,10 +61,12 @@ open PRs; only the coordinator deploys.
 Only the coordinator deploys, in batches.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
-- v2: `docker build --build-arg PUBLIC_GIT_REV=$(git rev-parse --short HEAD) v2`,
-  then run the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
-  `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. Not wired
-  to a workflow yet.
+- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main.
+  Pinning its digest in Madgrades/dockerfiles `docker-compose.yml` deploys
+  it: the staging host's timer pulls that repo every five minutes and runs
+  the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
+  `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. Staging's
+  api-v2 runs the api-v2 digest pinned there too.
 - Deploy the API before site code that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.

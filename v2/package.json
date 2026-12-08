@@ -22,7 +22,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "budgets": "node scripts/check-budgets.ts",
-    "lighthouse": "node scripts/lighthouse.ts"
+    "lighthouse": "node scripts/lighthouse.ts",
+    "perf": "node --disable-warning=ExperimentalWarning scripts/perf.ts"
   },
   "dependencies": {
     "@astrojs/node": "11.1.14",

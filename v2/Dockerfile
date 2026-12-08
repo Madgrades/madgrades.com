@@ -24,4 +24,9 @@ COPY --from=build --chown=nonroot:nonroot /app/package.json ./
 ENV HOST=0.0.0.0 PORT=8080 NODE_ENV=production
 EXPOSE 8080
 USER nonroot
+# Healthy while /healthz answers 200: the server is up and reaches api-v2.
+# Deploys wait for it before they stop the old container. The image has no
+# shell or curl, so Node asks.
+HEALTHCHECK --interval=10s --timeout=6s --start-period=2m --start-interval=1s --retries=3 \
+  CMD ["/nodejs/bin/node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/healthz`, { signal: AbortSignal.timeout(5000) }).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["dist/server/start.mjs"]

@@ -6,6 +6,7 @@
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CoursePageData } from "../load-course.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
@@ -99,7 +100,7 @@ const columns = [
     <section class="combined">
       <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
       <GpaChart
-        terms={gpa.terms.map((term) => term.label)}
+        terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({
           name: c.legend,
           tone: c.tone,

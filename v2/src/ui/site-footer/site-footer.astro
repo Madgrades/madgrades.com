@@ -8,6 +8,7 @@ import { sponsor } from "../../site/sponsorship.ts";
 import { uptimeTone, type Uptime } from "../../site/uptime.ts";
 import { sponsorMessages } from "../sponsor-banner/sponsor-banner.messages.ts";
 import Icon from "../icon/icon.astro";
+import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import Logo from "../logo/logo.astro";
 import { siteFooterMessages as m } from "./site-footer.messages.ts";
 
@@ -47,6 +48,9 @@ const shortRevision = revision.slice(0, 7);
           {updatedTerm !== undefined && <br />}
           {updatedTerm !== undefined && t(m.updated, { term: updatedTerm })}
         </small>
+        <div class="languages">
+          <LanguageSwitcher place="footer" />
+        </div>
       </div>
     </div>
     {sponsor !== undefined && (
@@ -111,6 +115,10 @@ const shortRevision = revision.slice(0, 7);
 
   .about small {
     font-size: 0.8rem;
+  }
+
+  .languages {
+    margin-top: var(--space-2);
   }
 
   .logo {

@@ -16,7 +16,7 @@ added here in the same PR.
 | `v2/src/islands/` | The only browser components (Preact): the search box and the subject and instructor pickers |
 | `v2/src/api/` | The API client: `server/` (gRPC to api-v2, cache, visitor address) and `browser/` (suggestions from this site) |
 | `v2/src/domain/` | Pure models and rules: grades, terms, the course view, paging, URL parameters |
-| `v2/src/i18n/` | Lingui setup, number formats, and the committed `.po` catalogs |
+| `v2/src/i18n/` | Lingui setup, the visitor's locale (cookie, then Accept-Language), number formats and term names, and the committed `.po` catalogs |
 | `v2/src/site/` | Site-wide data and settings: header and footer data, uptime, cache headers, sponsorship, the look trial |
 | `v2/src/theme/` | Tokens, global CSS, the trial "clean" look, self-hosted Lato |
 | `v2/e2e/` | Playwright journeys and the page screenshot spec |
@@ -79,6 +79,8 @@ The one module for each concern. Code that needs the concern goes through it.
 | Visitor address for rate limits | `src/api/server/visitor-address.ts` |
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
+| Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
+| Language switcher | `src/ui/language-switcher/` and the `/lang` endpoint (`src/pages/lang.ts`) |
 | Errors shown to users | `src/pages/500.astro` and `404.astro`; loaders return `not-found` instead of throwing |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |

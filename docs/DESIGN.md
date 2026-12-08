@@ -121,9 +121,16 @@ One word per meaning, on every screen and in every language.
 
 Lingui 6. Messages are descriptors with explicit IDs in `*.messages.ts`
 beside each component; `npm run messages` extracts them into
-`v2/src/i18n/locales/{en,pseudo}/messages.po` (committed) and
+`v2/src/i18n/locales/{en,zh-CN,pseudo}/messages.po` (committed) and
 `npm run prepare` compiles them. `?lang=pseudo` in development shows the
 pseudo-locale.
+
+Languages: English and Simplified Chinese (`zh-CN`). The `zh-CN` catalog
+was machine-translated by Claude and needs review by a native speaker; its
+header says so. Course titles, subjects and instructor names come from data
+and stay in English; term names go through `termName` (2025年秋季). The
+switcher names each language in its own language (English, 简体中文). Chinese
+text uses CJK system fonts after Lato (`--font-sans`), never a web font.
 
 - One message per full sentence with named placeholders. Never join
   translated pieces or add an "s" in code.

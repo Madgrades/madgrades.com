@@ -8,7 +8,7 @@ import latoRegular from "../../theme/fonts/lato-400.woff2?url";
 import latoBold from "../../theme/fonts/lato-700.woff2?url";
 import cleanLook from "../../theme/clean.css?url";
 import { ADSENSE_CLIENT, GA4_ID } from "astro:env/server";
-import { i18n, t } from "../../i18n/i18n.ts";
+import { htmlLang, t } from "../../i18n/i18n.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
@@ -45,10 +45,7 @@ const clean = Astro.locals.look === "clean";
 ---
 
 <!doctype html>
-<html
-  lang={i18n.locale === "pseudo" ? "en" : i18n.locale}
-  data-look={clean ? "clean" : undefined}
->
+<html lang={htmlLang()} data-look={clean ? "clean" : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

@@ -122,6 +122,12 @@ msgstr "{name}: students"
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
 
+#. A semester, such as Fall 2025. {year} is the four-digit year.
+#. js-lingui-explicit-id
+#: src/i18n/term-name.messages.ts
+msgid "term.name"
+msgstr "{season, select, fall {Fall {year}} spring {Spring {year}} summer {Summer {year}} other {{year}}}"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
@@ -457,6 +463,12 @@ msgstr "Instructors"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
 msgstr "Instructors"
+
+#. Accessible name of the list of languages a visitor can pick.
+#. js-lingui-explicit-id
+#: src/ui/language-switcher/language-switcher.messages.ts
+msgid "language.label"
+msgstr "Language"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts

@@ -58,10 +58,19 @@ for (const island of islands) {
 
 /**
  * Each page route's inline CSS, read from the server build's manifest, where
- * `build.inlineStylesheets: "always"` puts it.
+ * `build.inlineStylesheets: "always"` puts it. Rollup may put the manifest
+ * in the entry or in a shared chunk, so both are read.
  */
 function inlineCssByRoute(): Map<string, string> {
-  const entry = readFileSync("dist/server/entry.mjs", "utf8");
+  const chunks = "dist/server/chunks";
+  const entry = [
+    "dist/server/entry.mjs",
+    ...readdirSync(chunks)
+      .filter((f) => f.endsWith(".mjs"))
+      .map((f) => join(chunks, f)),
+  ]
+    .map((f) => readFileSync(f, "utf8"))
+    .join("\n");
   const byRoute = new Map<string, string>();
   const stylesKey = '"styles":';
   for (let at = entry.indexOf(stylesKey); at !== -1;) {
@@ -115,7 +124,7 @@ const cssFiles = files.filter((f) => f.endsWith(".css"));
 const cssFileSize = cssFiles.reduce((sum, f) => sum + gzipped(f), 0);
 const inlineCss = inlineCssByRoute();
 if (inlineCss.size === 0) {
-  console.error("✘ CSS: no inline styles found in dist/server/entry.mjs");
+  console.error("✘ CSS: no inline styles found in the server build");
   failed = true;
 }
 for (const [route, css] of inlineCss) {

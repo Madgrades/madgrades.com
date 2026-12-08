@@ -3,6 +3,7 @@ import type { VisitorApi } from "../api/server/madgrades-api.ts";
 import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { t } from "../i18n/i18n.ts";
+import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
 import { currentUptime, type Uptime } from "./uptime.ts";
@@ -63,7 +64,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
       ),
       labels: searchBoxLabels(),
     },
-    updatedTerm: updated?.label,
+    updatedTerm: updated === undefined ? undefined : termName(updated),
     uptime,
   };
 }

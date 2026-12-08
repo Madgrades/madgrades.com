@@ -110,6 +110,12 @@ const { name, size = 16, label } = Astro.props;
     </>
   )}
   {name === "download" && <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" />}
+  {name === "globe" && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+    </>
+  )}
 </svg>
 
 <style>

@@ -1,8 +1,10 @@
 import {
   choiceParam,
+  instructorsParam,
   listParam,
   pageParam,
 } from "../../domain/url/url-params.ts";
+import type { Instructor } from "../../domain/course/course.ts";
 
 export type ExploreEntity = "course" | "instructor" | "subject";
 export type ExploreSort = "gpa_total" | "count_avg" | "gpa";
@@ -53,12 +55,17 @@ export function entityFromPath(
   }
 }
 
+/**
+ * Parses an explore URL. Instructors the API doesn't know are left out, as
+ * v1 ignored them; `known` is what the API returned for the URL's IDs.
+ */
 export function exploreQueryFromUrl(
   entity: ExploreEntity,
   params: URLSearchParams,
+  known: ReadonlyMap<string, Instructor>,
 ): ExploreQuery {
-  const instructors = listParam(params, "instructors").filter((id) =>
-    /^\d{1,12}$/.test(id),
+  const instructors = instructorsParam(params, "instructors").filter((id) =>
+    known.has(id),
   );
   const unfiltered = instructors.length === 0;
   const minimum = (name: string, fallback: number) => {

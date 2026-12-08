@@ -5,6 +5,7 @@ import CoursePage from "../../features/course/course-page/course-page.astro";
 import { coursePageMessages as m } from "../../features/course/course-page/course-page.messages.ts";
 import {
   loadCourse,
+  movedCourseUrl,
   selectionFromUrl,
 } from "../../features/course/load-course.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -24,11 +25,13 @@ const [chrome, data, second] = await Promise.all([
     ? undefined
     : loadCourse(api, compareWith, selectionFromUrl(params, "course2")),
 ]);
-if (data.kind === "not-found") {
-  return Astro.rewrite("/404");
+// Old v1 links name either course, or both, by legacy IDs.
+const moved = movedCourseUrl(id, Astro.url.search, data, second);
+if (moved !== undefined) {
+  return Astro.redirect(moved, 301);
 }
-if (data.kind === "moved") {
-  return Astro.redirect(`/courses/${data.id}${Astro.url.search}`, 301);
+if (data.kind !== "ready") {
+  return Astro.rewrite("/404");
 }
 // As v1 wrote it: up to three subjects, then the number ("COMP SCI 577").
 const abbreviations = data.course.subjectCodes

@@ -1,0 +1,8 @@
+# Formatters the PostToolUse hook runs on each edited file (read by
+# .claude/hooks/format-edit.sh). Each line: <glob> <command>. The file's
+# path is appended as the last argument. Failures are ignored; the Stop
+# hook's checks report real errors.
+**/*.ts v2/node_modules/.bin/prettier --write --ignore-unknown
+**/*.tsx v2/node_modules/.bin/prettier --write --ignore-unknown
+**/*.css v2/node_modules/.bin/prettier --write --ignore-unknown
+**/*.astro v2/node_modules/.bin/prettier --write --ignore-unknown

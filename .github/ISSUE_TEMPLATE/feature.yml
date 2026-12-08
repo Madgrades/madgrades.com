@@ -1,0 +1,32 @@
+name: Feature
+description: New user-facing behavior. The body is the brief an agent works from.
+type: Feature
+labels: ["P2"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Who wants this and why. What the user does today, and what changes.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Existing screens or components to follow, platforms, data or API limits, decisions already made.
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: Checkable outcomes, one per line. Include loading, empty and error states, light and dark, and the Back contract row for any new screen or popup.
+      placeholder: |
+        - [ ] ...
+        - [ ] Screenshot at Pixel 7, light and dark
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Related ideas this feature should not include.

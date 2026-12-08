@@ -1,0 +1,164 @@
+# madgrades.com design system
+
+Principles, tokens, components and copy. Each principle ends with a rule a
+reviewer can check.
+
+## 1. Principles
+
+The site is a reference tool people open from search results on a phone
+between classes. Parity with today's site is the bar: every page, URL and
+feature it has, faster.
+
+1. **Rank, don't list.** Every row, card and header has one most important
+   fact, shown biggest or on a fill. *So in practice:* no `" · "` joined
+   facts in UI text.
+2. **One atomic change per action.** Cached data on the first frame, or a
+   skeleton then one fade in. *So in practice:* no default that is replaced
+   a moment later.
+3. **Few words, plain words.** *So in practice:* no paragraph under a title,
+   no em-dash, button labels start with a verb, 1 to 4 words.
+4. **Symbols at rest, words on tap.** *So in practice:* a persistent helper
+   paragraph is a bug; make it a symbol with a label and a tap.
+5. **Thumbs first.** *So in practice:* a screen's primary button is never
+   only in the header on a phone.
+6. **Native, not web.** 48px rows, press feedback everywhere, one Back closes
+   one popup, animation is opacity and transform only.
+7. **One mechanism per concern.** *So in practice:* a second component for
+   an existing catalog row is rejected.
+8. **Data honesty.** A term without grades is a gap, never 0% or 0.0 GPA;
+   totals name their range ("Fall 1996 to Spring 2026"). *So in practice:*
+   no chart or table renders `noGrades` as a number (Container API tests).
+9. **HTML first.** A page works with JavaScript off; JavaScript only
+   enhances. *So in practice:* every control is a link or a GET form, and
+   islands exist only for typing-driven suggestions.
+
+## 2. References
+
+- Today's madgrades.com (v1, Semantic UI with the Madgrades red): the
+  parity look. Reference screenshots of every page were taken before v2.
+- The api.madgrades.com account pages
+  (`api.madgrades.com/v2/templates/base.html`): the "clean" look on trial.
+- [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+  for the search box and pickers.
+
+## 3. Foundations
+
+Tokens live in `v2/src/theme/tokens.css` (light on `:root`, dark on
+`:root[data-theme="dark"]`); the trial look overrides them in
+`v2/src/theme/clean.css` under `[data-look="clean"]`. Components use tokens
+only.
+
+- Color roles: background, surface, surface raised, text, text muted,
+  accent, success, warning, danger, each in light and dark.
+- Typography: Lato 400 and 700, self-hosted woff2 subset to Latin with
+  `font-display: swap`, preloaded, and a size-adjusted local fallback so
+  the swap does not shift layout. Sizes `--font-size-xs` to
+  `--font-size-hero`.
+- Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
+  `--container-width` 1127px as today.
+- Radii `--radius-sm|md|lg`; shadows `--shadow-subtle|card|raised`;
+  motion `--duration-fast`, turned off under reduced motion in
+  `global.css`; no z-index scale beyond the header and dialogs.
+
+## 4. Components
+
+| Need | Component | Path |
+| --- | --- | --- |
+| Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
+| Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
+| Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
+| Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
+| GPA over time | `GpaChart` | `v2/src/ui/gpa-chart/` |
+| Pages of results | `Pagination` | `v2/src/ui/pagination/` |
+| Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
+| Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
+| Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
+| Ad slot with reserved size | `AdSlot` | `v2/src/ui/ad-slot/` |
+| Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
+| Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
+
+### Usage rules
+
+- Buttons: one primary per screen and per sheet, at the bottom on phones.
+  Destructive only as the confirm inside a dialog.
+- Where a task happens: inline for one value; a bottom sheet for a focused
+  task or any text entry; a centered dialog for a decision only, no fields;
+  a full screen for a place with its own Back entry.
+- Feedback: toast for news with no place on screen, one at a time; the
+  control itself confirms in-place actions ("Copied"); a banner for a state
+  that lasts; inline errors under the field.
+- Rows: the whole row is the target.
+
+## 5. Patterns
+
+- Loading: none on the page; HTML arrives complete. Suggestions show a
+  quiet loading row while a search runs.
+- Empty: a short line ("No grades for this selection.", "No results
+  found.") where the content would be.
+- Error: the API being down renders the 500 page with the header search;
+  a failed suggestion says search is unavailable. A missing course is the
+  404 page.
+- No sign-in: the site has no accounts.
+
+## 6. Copy voice
+
+- Plain words that say what the tap does. Sentence case.
+- No em-dashes; use a period or a colon.
+- Numbers and names over adjectives.
+- Errors say what happened and what to do.
+
+### Glossary
+
+One word per meaning, on every screen and in every language.
+
+| Meaning | Say | Not |
+| --- | --- | --- |
+| A term (Fall 2024) | semester in pickers, term in data | session |
+| A to F grades given | grades | students (except the chart axis, as today) |
+| Average GPA | GPA | grade point |
+
+### Translations
+
+Lingui 6. Messages are descriptors with explicit IDs in `*.messages.ts`
+beside each component; `npm run messages` extracts them into
+`v2/src/i18n/locales/{en,pseudo}/messages.po` (committed) and
+`npm run prepare` compiles them. `?lang=pseudo` in development shows the
+pseudo-locale.
+
+- One message per full sentence with named placeholders. Never join
+  translated pieces or add an "s" in code.
+- Plurals and selects inside the message.
+- A translator note on anything short or ambiguous.
+- Leave room: other languages run about 30% longer.
+- A pseudo-locale in dev builds shows untranslated text.
+- Sorting and matching names use a collator, not `<`.
+
+## 7. Enforcement
+
+| Rule | Guard |
+| --- | --- |
+| Press feedback on every tappable | `.button:active` and link hover styles in `global.css`; reviewed |
+| No color literals | review; literals live only in `v2/src/theme/` |
+| Back lands where expected | back-contract e2e spec |
+| Every island has stories; every server component a Container API test or page screenshot | `*.stories.tsx` beside each island; `e2e/screenshots.spec.ts` |
+| Light and dark look right | screenshot tests |
+| Every string translated | i18n lint and catalog test |
+
+## 8. For agents doing design work
+
+Before adding any UI:
+
+1. Find the pattern in section 4. Use it; if it almost fits, extend it.
+2. Name the one most important fact on the screen or row; rank the rest.
+3. Tokens only (section 3).
+4. One primary button, at the bottom on phones, verb-first label.
+5. Pick inline, sheet, dialog or screen by the rules in section 4.
+6. Every tappable thing: press class, 48px target, label if icon-only.
+7. Loading: cached instantly, or skeleton then one fade. No replaced
+   defaults.
+8. Copy: one short line max, no em-dashes, errors from the error-copy
+   module, every string through i18n.
+9. Animate only opacity and transform; check reduced motion.
+10. Add the back-contract row, run the guards, screenshot light and dark at
+    a phone viewport. A new or changed component gets its stories and
+    baselines.

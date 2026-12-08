@@ -1,0 +1,104 @@
+# madgrades.com architecture
+
+How the system is put together. Written for an engineer who has not read
+the code. Keep it current: a new top-level folder, layer or boundary is
+added here in the same PR.
+
+## Repo map
+
+| Path | What it is |
+| --- | --- |
+| `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` and `staging.yml` until v2 replaces it |
+| `v2/` | The new site: Astro, server-rendered on Node, reading api-v2 |
+| `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature |
+| `v2/src/features/` | One folder per page area (home, search, course, explore, about): its loader and components |
+| `v2/src/ui/` | Shared server components: layout, header, footer, charts, pagination, chips |
+| `v2/src/islands/` | The only browser components (Preact): the search box and the subject and instructor pickers |
+| `v2/src/api/` | The API client: `server/` (gRPC to api-v2, cache, visitor address) and `browser/` (suggestions from this site) |
+| `v2/src/domain/` | Pure models and rules: grades, terms, the course view, paging, URL parameters |
+| `v2/src/i18n/` | Lingui setup, number formats, and the committed `.po` catalogs |
+| `v2/src/site/` | Site-wide data and settings: header and footer data, uptime, cache headers, sponsorship, the look trial |
+| `v2/src/theme/` | Tokens, global CSS, the trial "clean" look, self-hosted Lato |
+| `v2/e2e/` | Playwright journeys and the page screenshot spec |
+| `v2/scripts/` | The bundle budget check and the Lighthouse run |
+| `v2/proto/descriptor.binpb` | The api-v2 descriptor, vendored from the API repo; `buf generate` makes `src/gen/` from it |
+| `docs/` | Architecture, decisions, design, testing, deployment, performance |
+
+## System diagram
+
+```mermaid
+flowchart LR
+  Browser -- "HTML (cached by Cloudflare)" --> Site["v2 site (Astro on Node)"]
+  Browser -- "GET /suggest/* JSON" --> Site
+  Site -- "gRPC over HTTP/2, site key" --> API["api-v2"]
+  API --> Data[("course data release (SQLite)")]
+  Site -. "footer badge" .-> Uptime["UptimeRobot"]
+```
+
+## Layers
+
+Imports point down only; `eslint.config.js` enforces it with
+`no-restricted-imports`.
+
+`pages -> features -> ui -> (site, islands) -> api -> i18n -> domain`
+
+- `domain` imports nothing from the app. `api` converts wire messages into
+  domain models and never imports UI. `islands` may use `api/browser` but
+  never `api/server`.
+- Pages are thin: read the URL, call a feature's loader with
+  `apiForRequest`, render the feature inside `PageLayout`.
+
+## Data model
+
+The site stores nothing. Every page reads api-v2, which serves one
+immutable course data release; the release's data version (`GetVersion`)
+keys the response cache, so a new release replaces cached answers.
+
+## Representations
+
+Each thing has one shape per layer and one conversion per boundary.
+
+| Shape | Where | Converted by |
+| --- | --- | --- |
+| Protobuf messages (`src/gen/`) | gRPC from api-v2 | `src/api/wire/wire-conversion.ts` into domain models |
+| Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
+| `CourseView` | the course page | `buildCourseView` in `src/domain/course/course-view.ts` |
+| Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
+| URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
+
+## Shared mechanisms
+
+The one module for each concern. Code that needs the concern goes through it.
+
+| Concern | Module |
+| --- | --- |
+| API client (server) | `src/api/server/madgrades-api.ts` via `apiForRequest` in `site-api.ts` |
+| API client (browser) | `src/api/browser/browser-api.ts`; raw `fetch` is banned elsewhere |
+| Response cache | `src/api/server/response-cache.ts`, keyed by the data version |
+| Visitor address for rate limits | `src/api/server/visitor-address.ts` |
+| Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
+| Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
+| Errors shown to users | `src/pages/500.astro` and `404.astro`; loaders return `not-found` instead of throwing |
+| Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
+| Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
+
+## Identity and access
+
+No accounts. The site calls api-v2 with its site key
+(`authorization: Bearer`), `Origin` set to the site's origin, and
+`X-Forwarded-For` set to the visitor's address, so the API's per-visitor
+limits apply to people, not to the site. The key never reaches the
+browser: islands ask this site's `/suggest/*` routes.
+
+## Constraints to know before changing things
+
+- URLs, parameter names and page titles match v1, so old links and search
+  results keep working. `/courses/<v1 uuid>` answers 301 to the current ID.
+- A term without grades is never 0% or a 0.0 GPA (#133). Grades start in
+  Fall 1996; instructors start in Fall 2006; summers and the current term
+  have no grades; Spring 2021 has no grade report.
+- Pages without an island on screen ship no JavaScript; budgets in
+  [PERFORMANCE.md](PERFORMANCE.md) are checked in CI.
+- HTML is cached at the edge for a day, so anything per-visitor (theme,
+  dark mode) is applied in the browser before first paint, never on the
+  server.

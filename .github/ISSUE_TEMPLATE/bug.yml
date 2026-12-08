@@ -1,0 +1,57 @@
+name: Bug
+description: Something is broken. The body is the brief an agent works from.
+type: Bug
+labels: ["P2"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened instead. Paste errors and screenshots.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and version
+      description: App version or browser, and device.
+      placeholder: Pixel 7, app 1.4.2 (build 42)
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: How often, since when, anything already ruled out.
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Shared mechanism the fix belongs in, files that must not change.
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: Usually a failing test that now passes, plus the original steps no longer reproducing.
+      placeholder: |
+        - [ ] New test reproducing the bug fails before the fix and passes after
+        - [ ] The steps above no longer reproduce it
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope

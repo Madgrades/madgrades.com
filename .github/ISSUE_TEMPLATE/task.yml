@@ -1,0 +1,32 @@
+name: Task
+description: A piece of work with a clear outcome. The body is the brief an agent works from.
+type: Task
+labels: ["P2"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this matters and what an agent cannot see from the code. Link related issues, files, screenshots.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints
+      description: Patterns to follow (e.g. "like the share sheet in ui/"), files that must not change, decisions already made.
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: Checkable outcomes, one per line, ideally a command or test that passes.
+      placeholder: |
+        - [ ] A command or test that passes, e.g. a new test for ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: Related work this task should not do.

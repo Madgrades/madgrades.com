@@ -1,8 +1,17 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 const algorithms = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
 const legacyAlgorithms = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
 const linearAlgebra = "d7d1cfd4-742a-30c0-997e-00a3ce4c6086";
+
+/** Picks `label` in a searchable picker (the OptionSelect combobox). */
+async function pick(picker: Locator, label: string) {
+  await picker.click();
+  // The list opens only once the island has hydrated.
+  await expect(picker).toHaveAttribute("aria-expanded", "true");
+  await picker.fill(label);
+  await picker.press("Enter");
+}
 
 test.describe("course", { tag: "@journey:course" }, () => {
   test("shows the grade chart, the GPA over time and the range", async ({
@@ -24,7 +33,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
 
   test("picking a semester puts termCode in the URL", async ({ page }) => {
     await page.goto(`/courses/${algorithms}`);
-    await page.getByLabel("Semesters").selectOption({ label: "Fall 2024" });
+    await pick(page.getByRole("combobox", { name: "Semesters" }), "Fall 2024");
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
       page
@@ -64,10 +73,10 @@ test.describe("course", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: "Replace course" }),
     ).toHaveCount(2);
     await page.goto(`/courses/${algorithms}?compareWith=${linearAlgebra}`);
-    await page
-      .getByLabel("Semesters")
-      .nth(1)
-      .selectOption({ label: "Fall 2025" });
+    await pick(
+      page.getByRole("combobox", { name: "Semesters" }).nth(1),
+      "Fall 2025",
+    );
     await expect(page).toHaveURL(/course2TermCode=1262/);
     await expect(page).toHaveURL(new RegExp(`compareWith=${linearAlgebra}`));
   });

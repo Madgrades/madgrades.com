@@ -4,10 +4,8 @@
 // visitor chose or their system setting.
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
-import latoRegular from "../../theme/fonts/lato-400.woff2?url";
-import latoBold from "../../theme/fonts/lato-700.woff2?url";
 import cleanLook from "../../theme/clean.css?url";
-import { ADSENSE_CLIENT, GA4_ID } from "astro:env/server";
+import { GA4_ID } from "astro:env/server";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
@@ -74,26 +72,7 @@ const clean = Astro.locals.look === "clean";
         },
       })}
     />
-    {clean ? (
-      <link rel="stylesheet" href={cleanLook} />
-    ) : (
-      <>
-        <link
-          rel="preload"
-          href={latoRegular}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-        <link
-          rel="preload"
-          href={latoBold}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-      </>
-    )}
+    {clean && <link rel="stylesheet" href={cleanLook} />}
     <script is:inline>
       (() => {
         let theme = null;
@@ -110,46 +89,32 @@ const clean = Astro.locals.look === "clean";
         document.documentElement.dataset.theme = theme;
       })();
     </script>
-    {(GA4_ID !== undefined || ADSENSE_CLIENT !== undefined) && <script
-      is:inline
-      data-ga={GA4_ID ?? ""}
-      data-adsense={ADSENSE_CLIENT ?? ""}
-      id="third-party"
-    >
+    {GA4_ID !== undefined && <script is:inline data-ga={GA4_ID} id="analytics">
       (() => {
-        // Analytics and ads load after the page, so they never block it. The
-        // tag is configured now so events queued before it loads (web vitals)
-        // follow the config.
-        const { ga, adsense } = document.getElementById("third-party").dataset;
-        if (ga) {
-          window.dataLayer = window.dataLayer || [];
-          // gtag reads an Arguments object, not an array.
-          window.gtag = function () {
-            // eslint-disable-next-line prefer-rest-params
-            dataLayer.push(arguments);
-          };
-          gtag("js", new Date());
-          gtag("config", ga);
-        }
-        const add = (src, attrs = {}) => {
-          const script = Object.assign(document.createElement("script"), {
-            src,
-            async: true,
-          });
-          Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
-          document.head.append(script);
+        // gtag.js costs about 300 ms of main thread on a phone, so it loads
+        // once the page is loaded and idle. The tag is configured now so
+        // events queued before it loads (web vitals) follow the config.
+        const { ga } = document.getElementById("analytics").dataset;
+        window.dataLayer = window.dataLayer || [];
+        // gtag reads an Arguments object, not an array.
+        window.gtag = function () {
+          // eslint-disable-next-line prefer-rest-params
+          dataLayer.push(arguments);
         };
-        addEventListener("load", () => {
-          if (ga) {
-            add(`https://www.googletagmanager.com/gtag/js?id=${ga}`);
-          }
-          if (adsense) {
-            add(
-              `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsense}`,
-              { crossorigin: "anonymous" },
-            );
-          }
-        });
+        gtag("js", new Date());
+        gtag("config", ga);
+        const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+        addEventListener("load", () =>
+          idle(
+            () => {
+              const script = document.createElement("script");
+              script.async = true;
+              script.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`;
+              document.head.append(script);
+            },
+            { timeout: 4000 },
+          ),
+        );
       })();
     </script>}
   </head>
@@ -162,7 +127,11 @@ const clean = Astro.locals.look === "clean";
     <main id="content">
       <slot />
     </main>
-    <SiteFooter updatedTerm={chrome.updatedTerm} uptime={chrome.uptime} />
+    <SiteFooter
+      updatedTerm={chrome.updatedTerm}
+      uptime={chrome.uptime}
+      now={chrome.now}
+    />
     <script>
       import { reportWebVitals } from "../../site/web-vitals.ts";
       reportWebVitals();

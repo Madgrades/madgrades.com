@@ -22,6 +22,7 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "budgets": "node scripts/check-budgets.ts",
+    "check-examples": "node scripts/check-search-examples.ts",
     "lighthouse": "node scripts/lighthouse.ts",
     "perf": "node --disable-warning=ExperimentalWarning scripts/perf.ts"
   },

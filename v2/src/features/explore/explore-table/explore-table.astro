@@ -151,6 +151,11 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     border-left: 1px solid var(--color-border);
   }
 
+  /* System fonts default to proportional digits; keep grade columns lined up. */
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
   th:first-child,
   td:first-child {
     border-left: 0;

@@ -35,7 +35,7 @@ import {
   termFromWire,
 } from "../wire/wire-conversion.ts";
 import { ResponseCache } from "./response-cache.ts";
-import { visitorKey } from "./transport.ts";
+import { pageKey, visitorKey } from "./transport.ts";
 
 /** The API's largest page. */
 const maxPageSize = 100;
@@ -75,7 +75,7 @@ export interface ListQuery {
 /**
  * The site's server-side API: each method returns site models, cached by
  * the API's data version. One instance per process; `forVisitor` binds a
- * request's visitor address. Not found is `undefined`; other errors throw.
+ * request's visitor address and a new page ID. Not found is `undefined`; other errors throw.
  */
 export class MadgradesApi {
   readonly #cache = new ResponseCache(5_000);
@@ -104,9 +104,12 @@ export class MadgradesApi {
     this.#version = createClient(VersionService, transport);
   }
 
+  /** The API for one page render by the visitor at `address`. */
   forVisitor(address: string | undefined): VisitorApi {
     return new VisitorApi(this, {
-      contextValues: createContextValues().set(visitorKey, address),
+      contextValues: createContextValues()
+        .set(visitorKey, address)
+        .set(pageKey, crypto.randomUUID()),
     });
   }
 
@@ -137,6 +140,17 @@ export class MadgradesApi {
         });
     }
     return known?.value;
+  }
+
+  /**
+   * Whether api-v2 answers GetVersion within `timeoutMs`, for the health
+   * check. It fails while api-v2 is down or has no course data yet.
+   */
+  answers(timeoutMs: number): Promise<boolean> {
+    return this.#version.getVersion({ name: "version" }, { timeoutMs }).then(
+      () => true,
+      () => false,
+    );
   }
 
   /** @internal */

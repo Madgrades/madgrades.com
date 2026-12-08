@@ -1,44 +1,9 @@
 /*
- * The site's one global stylesheet: fonts, the reset, page-wide type and the
+ * The site's one global stylesheet: the reset, page-wide type and the
  * few primitives that Astro components and React islands both use (fields,
  * buttons). Everything else is scoped in its component.
  */
 @import "./tokens.css";
-
-@font-face {
-  font-family: "Lato";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("./fonts/lato-400.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
-@font-face {
-  font-family: "Lato";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("./fonts/lato-700.woff2") format("woff2");
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
-    U+2215, U+FEFF, U+FFFD;
-}
-
-/* Metric-matched to Lato (same average width, ascent and descent), so
-   swapping the web font in moves nothing. Values from Lato's hhea table. */
-@font-face {
-  font-family: "Lato Fallback";
-  src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
-  size-adjust: 100%;
-  ascent-override: 98.7%;
-  descent-override: 21.3%;
-  line-gap-override: 0%;
-}
 
 *,
 *::before,
@@ -79,6 +44,13 @@ h4 {
 
 p {
   margin: 0 0 var(--space-4);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
 }
 
 a {

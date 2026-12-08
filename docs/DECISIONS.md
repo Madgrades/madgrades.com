@@ -154,7 +154,8 @@ a new entry, not an edit.
   Cloudflare ignores `Vary` on HTML (docs/DEPLOYMENT.md). Sources:
   [Node AsyncLocalStorage](https://nodejs.org/api/async_context.html),
   [Cloudflare and Vary](https://developers.cloudflare.com/cache/concepts/cache-control/).
-- **No HTML in shared caches** (2026-12-08, #207). Every HTML response is
+- **No HTML in shared caches** (2026-12-08, #207; replaced for English
+  pages by "English HTML at the edge", #240). Every HTML response was
   `Cache-Control: private, max-age=300` (server errors `no-store`), with
   `Vary: Accept-Language, Cookie`; no `s-maxage` or
   `stale-while-revalidate`. Why: pages vary by language at the same URL
@@ -166,6 +167,26 @@ a new entry, not an edit.
   which the response cache keyed by data version keeps cheap. `/_astro/`
   assets stay `public, max-age=31536000, immutable`. Source:
   [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/).
+- **English HTML at the edge, with a cache rule that skips Chinese**
+  (2026-12-08, owner approval, #240). English `GET` 200 pages are `public,
+  max-age=0, s-maxage=300, stale-while-revalidate=60`; Chinese pages,
+  responses that set a cookie, `/lang`, 404, 429 and other errors are
+  `private, no-store`. A Cloudflare Cache Rule on staging.madgrades.com
+  makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
+  any `zh` in `Accept-Language` (docs/DEPLOYMENT.md, "Edge cache"). Why:
+  repeat loads then come from the nearest Cloudflare location (about 10 to
+  20 ms) instead of the origin in Virginia. The origin's `private` on
+  Chinese pages means a rule that drifts can at worst serve an English page
+  to a Chinese reader, never the reverse. No API token, so no purge on
+  deploy: the edge TTL is 5 minutes, browsers revalidate every time
+  (`max-age=0`), and each image carries the previous week's `/_astro/`
+  files so HTML cached before a deploy still loads its scripts. The rule
+  matches any `zh` rather than the first language because the site picks
+  Chinese by quality, not position. Sources:
+  [Cloudflare Cache Rules](https://developers.cloudflare.com/cache/how-to/cache-rules/),
+  [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/),
+  [RFC 9111 s-maxage](https://www.rfc-editor.org/rfc/rfc9111#name-s-maxage),
+  [RFC 5861 stale-while-revalidate](https://www.rfc-editor.org/rfc/rfc5861).
 - **Nothing but routes under `src/pages`; tests sit with the module the
   route re-exports** (2026-12-08, #209). Astro builds every `.ts` file
   there into the server as a route, and the server loads every route before
@@ -182,7 +203,43 @@ a new entry, not an edit.
   and the repo rule is that tests sit next to the code they test, which is
   the feature module, not the thin route.
 
+- **Deploys replace the site and api-v2 with a rolling update, not a
+  restart** (2026-12-08, #220). A deploy starts the new container beside the
+  old one, waits for its Docker healthcheck (`/healthz`: up and api-v2
+  answers), then stops the old one, which stops accepting connections and
+  finishes its requests in flight on SIGTERM. Caddy and the site reach a
+  service by its Docker DNS name, and Go and Node both try the next address
+  when one refuses, so new connections land on whichever container is up.
+  The site also retries UNAVAILABLE calls to api-v2 for about 3 s.
+  Alternatives: the docker-rollout plugin (the same steps, but a third-party
+  plugin to install on every host; Madgrades/dockerfiles `deploy/rollout.sh`
+  is those steps in about 60 lines), blue and green services behind Caddy
+  with `lb_policy first` and active health checks (two services per app and
+  Caddy config per stack, and the site reaches api-v2 without Caddy), and
+  only Caddy's `lb_try_duration` (holds requests through a restart, but
+  can't cover the site's calls to api-v2 or a container that is up but not
+  ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
+  docs, wowu/docker-rollout's README.
+
 ## Product
+
+- **Explore totals count every term, so lists differ from v1's** (2026-12-08,
+  #218). v2's explore totals count every term in course-db, fall 1996 on,
+  summers included; v1 counted fall and spring from fall 2006. So the same
+  shared link shows larger totals and a different order: Concert Band
+  (MUSIC 41) has 2,326 graded in v1 and 7,805 in v2, which is exactly v1's
+  2,326 plus 5,479 from before fall 2006. On v1's terms the same filters
+  give 698 courses to v1's 702 and the same top 30 by total. The filters
+  mean what v1's did: `minGpaTotal` is the least A to F grades in all
+  (`graded`), `minCountAvg` the least per section's grade report on
+  average (`average_graded`); v1's page always applied its defaults (25 and
+  1,500 for courses) whatever the URL said, and so does v2. `sort=gpa_total`,
+  `count_avg` and `gpa` map to `graded`, `average_graded` and `gpa`. The page
+  says which terms the totals cover. Why not match v1's terms: the older
+  and summer grades are real data people search for, and a course's page
+  counts them too. Two courses with one title (MUSIC 113 and 114, both
+  "Music in Performance") are two rows with their own codes, not a
+  duplicate.
 
 - **Look-and-feel trial: "clean" alongside "parity" (open)** (2026-12-08).
   Parity, matching today's site, is the default and the only look visitors
@@ -194,3 +251,27 @@ a new entry, not an edit.
   Picked only in development with `?theme=clean` (remembered in a cookie).
   Screenshots of both are in the PR. Open: the owner chooses after seeing
   both.
+
+- **System font stack instead of Lato** (2026-12-08, owner request, #235).
+  Site v2 uses the same fonts as keenant.com, Tailwind's default stacks:
+  `ui-sans-serif, system-ui, sans-serif` plus the emoji fonts for text and
+  `ui-monospace, SFMono-Regular, Menlo, ...` for code, with the CJK system
+  fonts kept before `sans-serif` for `zh-CN`. Why: it matches keenant.com,
+  reads as each platform's own UI font, and drops the two Lato woff2 files
+  (and their preloads) from every page load. This departs from v1's Lato,
+  which the parity rule would otherwise keep; the owner chose to try it.
+
+- **AdSense only where an ad shows; gtag on idle; one island runtime
+  chunk** (2026-12-08, #233). PageSpeed Insights showed 380 ms TBT on
+  staging; Lighthouse put nearly all of it on AdSense, loaded on every
+  page though only search has a slot, and gtag.js. AdSense's script now
+  comes with the ad slot (`ui/ad-slot/ad-slot.astro`), after the load
+  event and when the slot nears the screen; gtag.js loads after the load
+  event on idle. A Rolldown `codeSplitting` group in the client build puts
+  the islands' shared code in one chunk, which the layout script imports
+  so it arrives with the page. Islands keep using the site's `/suggest`
+  JSON route (0.3 KB of client code), not gRPC-Web from the browser,
+  which would add the protobuf runtime and Connect transport to every
+  island. Alternatives for the remaining gtag.js cost: Partytown (a
+  worker), loading GA4 on first interaction (loses page views of visits
+  that leave without one), or server-side tagging; none chosen yet.

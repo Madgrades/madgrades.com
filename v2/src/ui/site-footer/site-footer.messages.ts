@@ -4,9 +4,17 @@ export const siteFooterMessages = {
     id: "footer.unaffiliated",
     message: "Madgrades is unaffiliated with UW Madison.",
   },
+  dataErrors: /*i18n*/ {
+    id: "footer.dataErrors",
+    message: "Data may contain errors.",
+  },
   updated: /*i18n*/ {
     id: "footer.updated",
     message: "Courses updated {term}.",
+  },
+  copyright: /*i18n*/ {
+    id: "footer.copyright",
+    message: "© 2018–{year} Madgrades",
   },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },

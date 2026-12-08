@@ -69,6 +69,13 @@ describe("loadExplore's instructors", () => {
   const fakeApi = (calls: string[], orders: string[]) =>
     ({
       subjects: () => Promise.resolve(new Map()),
+      terms: () =>
+        Promise.resolve(
+          new Map([
+            [1272, { code: 1272, season: "spring", year: 2027, label: "" }],
+            [972, { code: 972, season: "fall", year: 1996, label: "" }],
+          ]),
+        ),
       instructors: (ids: readonly string[]) =>
         Promise.resolve(new Map(ids.map((id) => [id, instructor(id, 1)]))),
       listInstructors: (q: ListQuery) => {
@@ -116,6 +123,14 @@ describe("loadExplore's instructors", () => {
     );
     return data.rows.map((r) => r.key);
   };
+
+  it("names the oldest term the totals count", async () => {
+    const data = await loadExplore(
+      fakeApi([], []),
+      exploreQueryFromUrl("instructor", new URLSearchParams(), new Map()),
+    );
+    expect(data.firstTerm?.code).toBe(972);
+  });
 
   it("filters by one subject through the API", async () => {
     const calls: string[] = [];

@@ -1,14 +1,21 @@
 // Checks the production build against the size budgets in
 // docs/PERFORMANCE.md: each island (with everything it loads up front, the
-// Preact renderer included) is at most 30 KB gzipped, and the CSS each page
-// carries (inlined in its HTML, plus any stylesheet files) is at most 20 KB
-// gzipped. Run after `npm run build`.
+// Preact renderer included) is at most 30 KB gzipped in at most 3 files
+// fetched in at most 2 rounds, and the CSS each page carries (inlined in its
+// HTML, plus any stylesheet files) is at most 20 KB gzipped. Run after
+// `npm run build`.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const assets = "dist/client/_astro";
 const islandBudget = 30 * 1024;
+// The island's file and the renderer, then the shared runtime they import
+// (integrations/island-runtime-chunk.ts). On a phone's slow network each
+// round of imports costs a round trip, so more files or rounds than this
+// mean Rolldown split the runtime again.
+const islandFilesBudget = 3;
+const islandRoundsBudget = 2;
 const cssBudget = 20 * 1024;
 // Every folder in src/islands is one island, built as a chunk of the same name.
 const islands = readdirSync("src/islands");
@@ -18,22 +25,41 @@ const gzipped = (file: string) =>
   gzipSync(readFileSync(join(assets, file)), { level: 9 }).length;
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
-/** A chunk and the chunks it imports statically, which load with it. */
-function closure(file: string, seen: Set<string>): void {
-  if (seen.has(file)) {
+/** The chunks a chunk imports statically, which load with it. */
+function staticImports(file: string): string[] {
+  const code = readFileSync(join(assets, file), "utf8");
+  return [...code.matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g)].flatMap(
+    (match) => (match[1] === undefined ? [] : [match[1]]),
+  );
+}
+
+/**
+ * A chunk and the chunks it imports statically, each with the round of
+ * requests it is fetched in: the browser learns of an import only once the
+ * file importing it has arrived.
+ */
+function closure(
+  file: string,
+  round: number,
+  rounds: Map<string, number>,
+): void {
+  const known = rounds.get(file);
+  if (known !== undefined && known <= round) {
     return;
   }
-  seen.add(file);
-  const code = readFileSync(join(assets, file), "utf8");
-  for (const match of code.matchAll(/(?:from|import)\s*"\.\/([^"]+\.js)"/g)) {
-    const imported = match[1];
-    if (imported !== undefined) {
-      closure(imported, seen);
-    }
+  rounds.set(file, round);
+  for (const imported of staticImports(file)) {
+    closure(imported, round + 1, rounds);
   }
 }
 
 const renderer = files.filter((f) => /^client\.[\w-]+\.js$/.test(f));
+// Every page's layout script loads with the HTML; what it imports is in the
+// browser before an island hydrates, so the island waits on one round only.
+const layoutScript = files.find((f) => f.startsWith("page-layout.astro_"));
+const withPage = new Set(
+  layoutScript === undefined ? [] : staticImports(layoutScript),
+);
 let failed = false;
 for (const island of islands) {
   const entry = files.find(
@@ -44,16 +70,30 @@ for (const island of islands) {
     failed = true;
     continue;
   }
-  const loaded = new Set<string>();
+  const loaded = new Map<string, number>();
   for (const start of [entry, ...renderer]) {
-    closure(start, loaded);
+    closure(start, 1, loaded);
   }
-  const size = [...loaded].reduce((sum, f) => sum + gzipped(f), 0);
-  const ok = size <= islandBudget;
+  const size = [...loaded.keys()].reduce((sum, f) => sum + gzipped(f), 0);
+  const rounds = Math.max(...loaded.values());
+  const ok =
+    size <= islandBudget &&
+    loaded.size <= islandFilesBudget &&
+    rounds <= islandRoundsBudget;
   failed ||= !ok;
   console.log(
-    `${ok ? "✓" : "✘"} island ${island}: ${kb(size)} gzipped (budget ${kb(islandBudget)})`,
+    `${ok ? "✓" : "✘"} island ${island}: ${kb(size)} gzipped in ${String(loaded.size)} files over ${String(rounds)} rounds (budget ${kb(islandBudget)}, ${String(islandFilesBudget)} files, ${String(islandRoundsBudget)} rounds)`,
   );
+  for (const [file, round] of [...loaded].sort((a, b) => a[1] - b[1])) {
+    const early = round > 1 && withPage.has(file);
+    console.log(
+      `    round ${String(round)}: ${file} ${kb(gzipped(file))}${early ? " (already loaded with the page)" : ""}`,
+    );
+    if (round > 1 && !early) {
+      console.log(`    ✘ ${file} is not loaded with the page`);
+      failed = true;
+    }
+  }
 }
 
 /**

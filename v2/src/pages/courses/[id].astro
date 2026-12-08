@@ -4,6 +4,7 @@ import CourseComparison from "../../features/course/course-comparison/course-com
 import CoursePage from "../../features/course/course-page/course-page.astro";
 import { coursePageMessages as m } from "../../features/course/course-page/course-page.messages.ts";
 import {
+  courseIdFromSegment,
   loadCourse,
   movedCourseUrl,
   selectionFromUrl,
@@ -12,7 +13,8 @@ import { t } from "../../i18n/i18n.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
-const id = Astro.params.id ?? "";
+const segment = Astro.params.id ?? "";
+const id = courseIdFromSegment(segment);
 const api = apiForRequest(Astro.request, Astro.clientAddress);
 const params = Astro.url.searchParams;
 const compareWith = params.get("compareWith") ?? "";
@@ -29,8 +31,9 @@ const [chrome, { first: data, second }] = await Promise.all([
       : { id: compareWith, selection: selectionFromUrl(params, "course2") },
   ),
 ]);
-// Old v1 links name either course, or both, by legacy IDs.
-const moved = movedCourseUrl(id, Astro.url.search, data, second);
+// Old v1 links name either course, or both, by legacy IDs, and links
+// pasted into comments can have words stuck to the ID.
+const moved = movedCourseUrl(segment, Astro.url.search, data, second);
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }

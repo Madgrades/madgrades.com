@@ -1,0 +1,34 @@
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import type { Course } from "../../domain/course/course.ts";
+import type { SearchBoxLabels } from "./search-box.tsx";
+
+/** English labels, as the server passes them. */
+export const searchBoxLabels: SearchBoxLabels = {
+  label: "Search courses",
+  placeholder: "Search...",
+  submit: "Search",
+  noResults: "No results found.",
+  noResultsHint: "Try a course name or number.",
+  unavailable: "Search is unavailable right now.",
+};
+
+export const algorithms: Course = {
+  id: "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a",
+  number: "577",
+  subjectCodes: ["266"],
+  title: "Introduction to Algorithms",
+  graded: 11070,
+  averageGraded: 120.3,
+  gpa: 3.09,
+};
+
+/** A fake API: answers every course search with the given courses. */
+export function fakeApi(courses: readonly Course[], fail = false): BrowserApi {
+  const answer = <T>(value: T) =>
+    fail ? Promise.reject(new Error("offline")) : Promise.resolve(value);
+  return {
+    searchCourses: () => answer(courses),
+    searchInstructors: () => answer([]),
+    searchSubjects: () => answer([]),
+  };
+}

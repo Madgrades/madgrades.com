@@ -1,0 +1,34 @@
+# Secrets: local copies only, written from the secret store.
+.env
+.env.*
+!.env.example
+secrets/
+release-secrets/
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
+
+# typescript
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.astro/
+storybook-static/
+lighthouse/
+
+# v2 generated code: rebuilt by `npm run prepare`
+v2/src/gen/
+v2/src/i18n/locales/*/messages.ts

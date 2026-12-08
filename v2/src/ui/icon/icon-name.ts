@@ -1,0 +1,20 @@
+/** The icons Icon draws. */
+export type IconName =
+  | "search"
+  | "moon"
+  | "sun"
+  | "menu"
+  | "external"
+  | "code"
+  | "branch"
+  | "thumbs-up"
+  | "thumbs-down"
+  | "database"
+  | "chart"
+  | "users"
+  | "caret-down"
+  | "caret-up"
+  | "chevron-left"
+  | "chevron-right"
+  | "help"
+  | "download";

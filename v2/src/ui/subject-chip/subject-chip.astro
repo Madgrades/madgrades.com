@@ -1,0 +1,31 @@
+---
+// A course's subject and number, such as "COMP SCI 577", in a grey chip,
+// as today's result cards and course pages show it.
+interface Props {
+  label: string;
+  size?: "sm" | "md";
+}
+const { label, size = "sm" } = Astro.props;
+---
+
+<span class:list={["subject-chip", size]}>{label}</span>
+
+<style>
+  .subject-chip {
+    display: inline-block;
+    padding: 0.3em 0.6em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-chip-text);
+    background: var(--color-chip-bg);
+    border-radius: var(--radius-md);
+    white-space: nowrap;
+  }
+
+  .md {
+    font-size: 0.95rem;
+    font-weight: 400;
+    padding: 0.35em 0.5em;
+  }
+</style>

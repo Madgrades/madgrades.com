@@ -1,0 +1,287 @@
+---
+// Average GPA over time as a line, rendered on the server. Shapes are SVG in
+// a stretched view box (strokes don't scale), text is HTML laid over it, so
+// the chart fills any width with readable labels and no JavaScript. Terms
+// without grades break the line and are never drawn as 0. A table carries
+// the same numbers for screen readers.
+import { formatShortGpa } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
+import type { GpaSeries } from "./gpa-series.ts";
+import { gpaAxis, lineRuns, xOf, type LinePoint } from "./gpa-scale.ts";
+
+interface Props {
+  terms: readonly string[];
+  series: readonly GpaSeries[];
+}
+const { terms, series } = Astro.props;
+
+const width = 1000;
+const height = 250;
+const all = series.flatMap((s) => s.values.filter((v) => v !== undefined));
+const axis = gpaAxis(all);
+const yOf = (value: number) =>
+  height - ((value - axis.min) / (axis.max - axis.min)) * height;
+// Every term label fits on a desktop up to about 40 terms; phones show about 8.
+const desktopEvery = Math.max(1, Math.ceil(terms.length / 40));
+const phoneEvery = Math.max(1, Math.ceil(terms.length / 8));
+
+const drawn = series.map((s) => {
+  const points: LinePoint[] = s.values.map((value) =>
+    value === undefined ? { kind: "gap" } : { kind: "value", value },
+  );
+  const runs = lineRuns(points).map((run) => {
+    const line = run.map(
+      (p, i) => `${i === 0 ? "M" : "L"}${p.x * width},${yOf(p.value)}`,
+    );
+    const first = run[0];
+    const last = run.at(-1);
+    const area =
+      first && last
+        ? `${line.join(" ")} L${last.x * width},${height} L${first.x * width},${height} Z`
+        : "";
+    return { line: line.join(" "), area, dots: run };
+  });
+  return { ...s, runs };
+});
+const firstTerm = terms[0] ?? "";
+const lastTerm = terms.at(-1) ?? "";
+---
+
+<figure class:list={["gpa-chart", { paired: series.length > 1 }]}>
+  <div class="axis-title" aria-hidden="true">
+    {t(m.axis)}
+  </div>
+  <div class="y-ticks" aria-hidden="true">
+    {axis.ticks.map((tick) => (
+      <span style={`top: ${(yOf(tick) / height) * 100}%`}>{tick}</span>
+    ))}
+  </div>
+  <div class="plot">
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={t(m.summary, { first: firstTerm, last: lastTerm })}
+    >
+      {axis.ticks.map((tick) => (
+        <line class="grid" x1="0" x2={width} y1={yOf(tick)} y2={yOf(tick)} />
+      ))}
+      {drawn.map((s) =>
+        s.runs.map((run) => (
+          <g class:list={["series", s.tone]}>
+            <path class="area" d={run.area} />
+            <path class="line" d={run.line} />
+            {run.dots.map((dot) => (
+              <path class="dot" d={`M${dot.x * width},${yOf(dot.value)} h0`}>
+                <title>
+                    {t(m.point, {
+                      term: terms[Math.round(dot.x * (terms.length - 1))] ?? "",
+                      gpa: formatShortGpa(dot.value),
+                    })}
+                  </title>
+              </path>
+            ))}
+          </g>
+        )),
+      )}
+    </svg>
+  </div>
+  <div class="x-ticks" aria-hidden="true">
+    {terms.map((term, index) => (
+      <span
+        class:list={{
+          thin: index % desktopEvery !== 0,
+          minor: index % phoneEvery !== 0,
+        }}
+        style={`left: ${xOf(index, terms.length) * 100}%`}
+      >
+        {term}
+      </span>
+    ))}
+  </div>
+  {series.length > 1 && (
+    <ul class="legend" aria-hidden="true">
+      {series.map((s) => (
+        <li>
+          <span class:list={["swatch", s.tone]} />
+          {s.name}
+        </li>
+      ))}
+    </ul>
+  )}
+  <table class="visually-hidden">
+    <thead>
+      <tr>
+        <th scope="col">{t(m.term)}</th>
+        {series.map((s) => (
+          <th scope="col">{s.name}</th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {terms.map((term, index) => (
+        <tr>
+          <th scope="row">{term}</th>
+          {series.map((s) => {
+            const value = s.values[index];
+            return (
+              <td>
+                {value === undefined ? t(m.noGrades) : formatShortGpa(value)}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</figure>
+
+<style>
+  .gpa-chart {
+    display: grid;
+    grid-template-columns: 1.5rem 2.25rem 1fr;
+    grid-template-rows: 250px 5.5rem auto;
+    margin: var(--space-5) 0 0;
+    padding-right: 2.5rem;
+    font-size: 0.857rem;
+    color: var(--color-chart-axis);
+  }
+
+  .axis-title {
+    grid-row: 1;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+  }
+
+  .y-ticks {
+    position: relative;
+    grid-row: 1;
+  }
+
+  .y-ticks span {
+    position: absolute;
+    right: var(--space-3);
+    transform: translateY(-50%);
+  }
+
+  .plot {
+    grid-row: 1;
+    grid-column: 3;
+    min-width: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 250px;
+    overflow: visible;
+  }
+
+  .grid {
+    stroke: var(--color-chart-grid);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .area {
+    fill: var(--color-chart-area);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--color-chart-line);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .dot {
+    stroke: var(--color-chart-line);
+    stroke-width: 6;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .compare .line,
+  .compare .dot {
+    stroke: var(--color-chart-bar-compare);
+  }
+
+  /* Compared courses take the grade chart's colors: dark, then red. */
+  .paired .primary .line,
+  .paired .primary .dot {
+    stroke: var(--color-chart-bar);
+  }
+
+  .paired .compare .area {
+    fill: none;
+  }
+
+  .legend {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 1.8rem;
+    height: 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-chart-bar);
+  }
+
+  .swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  .compare .area {
+    fill: none;
+  }
+
+  .x-ticks {
+    position: relative;
+    grid-row: 2;
+    grid-column: 3;
+  }
+
+  .x-ticks span {
+    position: absolute;
+    top: 0.6rem;
+    white-space: nowrap;
+    transform-origin: top left;
+    transform: rotate(45deg);
+  }
+
+  .x-ticks .thin {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .x-ticks .thin {
+      display: inline;
+    }
+
+    .gpa-chart {
+      padding-right: 1.5rem;
+    }
+
+    .x-ticks .minor {
+      display: none;
+    }
+  }
+</style>

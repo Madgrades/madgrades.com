@@ -1,0 +1,338 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-08 11:16-0500\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unknownName"
+msgstr "(Unknown name)"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.description"
+msgstr "{codes} UW Madison course grade distribution and average GPA over time or by instructor."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitle"
+msgstr "{course}: {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.range"
+msgstr "{first} to {last}"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.bar"
+msgstr "{grade}: {share} ({count} students)"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAndTerm"
+msgstr "{instructor}, {term}"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legend"
+msgstr "{name} - {gpa} GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.share"
+msgstr "{name}: share"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.count"
+msgstr "{name}: students"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.uptime"
+msgstr "{percent}% Uptime"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.point"
+msgstr "{term}: {gpa} GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.titleSuffix"
+msgstr "{title} - Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.about"
+msgstr "About"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructors"
+msgstr "All instructors"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemesters"
+msgstr "All semesters"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.api"
+msgstr "API"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.down"
+msgstr "API Down"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unstable"
+msgstr "API Unstable"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.axis"
+msgstr "Average GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.summary"
+msgstr "Average GPA by term, from {first} to {last}."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.compare"
+msgstr "Compare with another course"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.text"
+msgstr "Course data is unavailable right now. Try again in a minute."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.courses"
+msgstr "Courses"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.updated"
+msgstr "Courses updated {term}."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr "Cumulative"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
+msgstr "Dismiss"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.explore"
+msgstr "Explore"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.export"
+msgstr "Export"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.home"
+msgstr "Go home"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.grade"
+msgstr "Grade"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "Instructors"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.madeBy"
+msgstr "Made by"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.name"
+msgstr "Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.home"
+msgstr "Madgrades home"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unaffiliated"
+msgstr "Madgrades is unaffiliated with UW Madison."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.navigation"
+msgstr "Main"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.next"
+msgstr "Next page"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResults"
+msgstr "No courses found"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.noGrades"
+msgstr "No grades"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.empty"
+msgstr "No grades for this selection."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.noGrades"
+msgstr "No grades have been reported for this course."
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.page"
+msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.title"
+msgstr "Page not found"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.label"
+msgstr "Pages"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.previous"
+msgstr "Previous page"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.revision"
+msgstr "rev {revision}"
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Save image"
+
+#. js-lingui-explicit-id
+#: src/features/course/save-image/save-image.messages.ts
+msgid "saveImage.saving"
+msgstr "Saving..."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.submit"
+msgstr "Search"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.label"
+msgstr "Search courses"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.placeholder"
+msgstr "Search..."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.seeAll"
+msgstr "See all results"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.semesters"
+msgstr "Semesters"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.show"
+msgstr "Show"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.skip"
+msgstr "Skip to content"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.title"
+msgstr "Something went wrong"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.sponsoredBy"
+msgstr "Sponsored by"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axis"
+msgstr "Students (%)"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.unavailable"
+msgstr "Suggestions are unavailable. Press Enter to search."
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toDark"
+msgstr "Switch to dark mode"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toLight"
+msgstr "Switch to light mode"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.term"
+msgstr "Term"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.text"
+msgstr "This page doesn't exist or has moved."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResultsHint"
+msgstr "Try a course number, subject or title."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unknown"
+msgstr "Unknown Status"

@@ -1,0 +1,116 @@
+---
+// The course page: heading, pickers and the cumulative grade chart, then
+// the GPA over time, as today's layout.
+import type { Course, Subject } from "../../../domain/course/course.ts";
+import type { CourseView } from "../../../domain/course/course-view.ts";
+import { gpaOf } from "../../../domain/grades/grades.ts";
+import { t } from "../../../i18n/i18n.ts";
+import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import { courseFiltersMessages } from "../course-filters/course-filters.messages.ts";
+import CourseFilters from "../course-filters/course-filters.astro";
+import CourseHeading from "../course-heading/course-heading.astro";
+import SaveImage from "../save-image/save-image.astro";
+import { selectionLabel, subjectCodes } from "./course-labels.ts";
+import { coursePageMessages as m } from "./course-page.messages.ts";
+
+interface Props {
+  course: Course;
+  subjects: ReadonlyMap<string, Subject>;
+  view: CourseView;
+}
+const { course, subjects, view } = Astro.props;
+const title = course.title === "" ? t(m.unknownName) : course.title;
+const selection = selectionLabel(view);
+const series: GradeSeries[] = [
+  { name: selection, tone: "primary", grades: view.grades },
+];
+const chartTitle = t(m.chartTitle, { course: title, selection });
+const range =
+  view.range === undefined
+    ? undefined
+    : view.range.first.code === view.range.last.code
+      ? view.range.first.label
+      : t(m.range, {
+          first: view.range.first.label,
+          last: view.range.last.label,
+        });
+const gpaTerms = view.gpaSeries.map((p) => p.term.label);
+const gpaValues = view.gpaSeries.map((p) =>
+  p.kind === "graded" ? gpaOf(p.counts) : undefined,
+);
+---
+
+<div class="container course-page">
+  <CourseHeading
+    title={title}
+    codes={subjectCodes(course, subjects)}
+    courseId={course.id}
+  />
+  {view.range === undefined ? (
+    <p class="no-grades">{t(m.noGrades)}</p>
+  ) : (
+    <>
+      <section class="top">
+        <div class="filters">
+          <CourseFilters
+            instructors={view.instructorOptions}
+            terms={view.termOptions}
+            instructorId={view.selection.instructorId}
+            termCode={view.selection.termCode}
+          >
+            <div>
+              <span class="field-label">{t(courseFiltersMessages.export)}</span>
+              <SaveImage title={chartTitle} series={series} />
+            </div>
+          </CourseFilters>
+        </div>
+        <div class="chart">
+          <GradeChart id="grade-chart" title={chartTitle} series={series} />
+          {range !== undefined && <p class="range">{range}</p>}
+        </div>
+      </section>
+      {view.gpaSeries.length > 1 && (
+        <section class="gpa">
+          <GpaChart
+            terms={gpaTerms}
+            series={[{ name: selection, tone: "primary", values: gpaValues }]}
+          />
+        </section>
+      )}
+    </>
+  )}
+</div>
+
+<style>
+  .course-page {
+    padding-top: var(--space-5);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-6);
+    padding: var(--space-5) 0 var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .range {
+    margin: var(--space-2) 0 0;
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .no-grades {
+    padding: var(--space-7) 0;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

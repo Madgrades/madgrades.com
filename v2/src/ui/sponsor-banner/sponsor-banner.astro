@@ -1,0 +1,86 @@
+---
+// The sponsor's banner under the header, dismissible and remembered, as v1.
+// Nothing renders while there is no sponsor.
+import type { Sponsor } from "../../site/sponsorship.ts";
+import { t } from "../../i18n/i18n.ts";
+import { sponsorMessages as m } from "./sponsor-banner.messages.ts";
+
+interface Props {
+  sponsor: Sponsor | undefined;
+}
+const { sponsor } = Astro.props;
+const tagline =
+  sponsor?.taglines[Math.floor(Math.random() * sponsor.taglines.length)];
+---
+
+{sponsor !== undefined && (
+  <div class="sponsor-banner" data-sponsor-banner={sponsor.storageKey} hidden>
+    <span class="tagline">
+      {tagline}{" "}
+      <a href={sponsor.url} target="_blank" rel="noopener noreferrer">
+        <strong>{sponsor.callToAction}</strong>
+      </a>
+    </span>
+    <button type="button" class="dismiss" aria-label={t(m.dismiss)}>
+      ×
+    </button>
+  </div>
+)}
+
+<script is:inline>
+  document.querySelectorAll("[data-sponsor-banner]").forEach((banner) => {
+    const key = banner.dataset.sponsorBanner;
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(key) === "true";
+    } catch {
+      // Without storage the banner shows each visit.
+    }
+    banner.hidden = dismissed;
+    banner.querySelector("button").addEventListener("click", () => {
+      banner.hidden = true;
+      try {
+        localStorage.setItem(key, "true");
+      } catch {
+        // Dismissed for this page only.
+      }
+    });
+  });
+</script>
+
+<style>
+  .sponsor-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-height: 2.8rem;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
+  }
+
+  .sponsor-banner[hidden] {
+    display: none;
+  }
+
+  .tagline {
+    font-size: 0.9em;
+  }
+
+  a {
+    color: inherit;
+    white-space: nowrap;
+  }
+
+  .dismiss {
+    padding: 0 var(--space-1);
+    font-size: 1.2em;
+    line-height: 1;
+    color: inherit;
+    background: none;
+    border: 0;
+    opacity: 0.6;
+    cursor: pointer;
+  }
+</style>

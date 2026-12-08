@@ -1,0 +1,197 @@
+---
+// Today's footer: the muted logo, who made it, the data note, the sponsor,
+// and the API, revision and uptime badges. Uptime is read on the server
+// (site/uptime.ts), so the footer needs no JavaScript.
+import { formatUptime } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import { sponsor } from "../../site/sponsorship.ts";
+import { uptimeTone, type Uptime } from "../../site/uptime.ts";
+import { sponsorMessages } from "../sponsor-banner/sponsor-banner.messages.ts";
+import Icon from "../icon/icon.astro";
+import Logo from "../logo/logo.astro";
+import { siteFooterMessages as m } from "./site-footer.messages.ts";
+
+interface Props {
+  /** The newest term in the data, such as "Fall 2026". */
+  updatedTerm: string | undefined;
+  uptime: Uptime;
+}
+const { updatedTerm, uptime } = Astro.props;
+const uptimeText =
+  uptime.kind === "up"
+    ? t(m.uptime, { percent: formatUptime(uptime.percent) })
+    : uptime.kind === "down"
+      ? t(m.down)
+      : uptime.kind === "unstable"
+        ? t(m.unstable)
+        : t(m.unknown);
+const uptimeIcon =
+  uptime.kind === "up" && uptime.percent >= 95 ? "thumbs-up" : "thumbs-down";
+const revision: string = import.meta.env.PUBLIC_GIT_REV ?? "dev";
+---
+
+<footer class="site-footer">
+  <div class="container row">
+    <div class="about">
+      <a href="/" class="logo" tabindex="-1" aria-hidden="true">
+        <Logo size={36} />
+      </a>
+      <div>
+        <div>
+          {t(m.madeBy)} <a href="https://github.com/keenant">Keenan Thompson</a>
+        </div>
+        <small>
+          {t(m.unaffiliated)}
+          {updatedTerm !== undefined && <br />}
+          {updatedTerm !== undefined && t(m.updated, { term: updatedTerm })}
+        </small>
+      </div>
+    </div>
+    {sponsor !== undefined && (
+      <div class="sponsor">
+        {t(sponsorMessages.sponsoredBy)}
+        <a href={sponsor.url} target="_blank" rel="noopener noreferrer">
+          <img
+            class="for-light"
+            src={sponsor.logoForLight}
+            alt=""
+            height="16"
+          />
+          <img class="for-dark" src={sponsor.logoForDark} alt="" height="16" />
+          {sponsor.name}
+        </a>
+      </div>
+    )}
+    <div class="badges">
+      <a class="badge api" href="https://api.madgrades.com">
+        <Icon name="code" size={13} />
+        {t(m.api)}
+      </a>
+      <a
+        class="badge rev"
+        href={`https://github.com/Madgrades/madgrades.com/commit/${revision}`}
+      >
+        <Icon name="branch" size={13} />
+        {t(m.revision, { revision })}
+      </a>
+      <a
+        class={`badge uptime ${uptimeTone(uptime)}`}
+        href="https://stats.uptimerobot.com/pZaStpJFAt"
+      >
+        <Icon name={uptimeIcon} size={13} />
+        {uptimeText}
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-7);
+    padding: var(--space-4) 0 var(--space-4);
+    border-top: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .about {
+    display: flex;
+    gap: var(--space-3);
+    line-height: 1.3;
+  }
+
+  .about small {
+    font-size: 0.8rem;
+  }
+
+  .logo {
+    color: var(--color-text-faint);
+    opacity: 0.6;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.4em 0.8em;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-badge-text);
+    border-radius: var(--radius-md);
+  }
+
+  .badge:hover {
+    color: var(--color-badge-text);
+    opacity: 0.9;
+  }
+
+  .api {
+    background: var(--color-badge-api);
+  }
+
+  .rev {
+    background: var(--color-badge-rev);
+  }
+
+  :global([data-theme="dark"]) .rev {
+    background: var(--color-surface);
+  }
+
+  .uptime.green {
+    background: var(--color-badge-ok);
+  }
+
+  .uptime.yellow {
+    background: var(--color-badge-warn);
+  }
+
+  .uptime.orange {
+    background: var(--color-badge-orange);
+  }
+
+  .uptime.red {
+    background: var(--color-badge-bad);
+  }
+
+  .uptime.grey {
+    color: var(--color-button-text);
+    background: var(--color-button-bg);
+  }
+
+  .sponsor {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .sponsor a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .for-dark,
+  :global([data-theme="dark"]) .for-light {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .for-dark {
+    display: inline;
+  }
+</style>

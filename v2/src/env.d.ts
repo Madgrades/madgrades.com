@@ -1,0 +1,15 @@
+interface ImportMetaEnv {
+  /** The commit the site was built from, for the footer's revision badge. */
+  readonly PUBLIC_GIT_REV?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}
+
+declare namespace App {
+  interface Locals {
+    /** The look the page renders in; only development can pick "clean". */
+    look: import("./site/look.ts").Look;
+  }
+}

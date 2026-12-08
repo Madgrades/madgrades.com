@@ -1,0 +1,97 @@
+---
+// Today's compact pagination: ‹ 1 2 3 4 5 … 47 ›, as links, so paging works
+// without JavaScript and every page has its own URL.
+import { pageItems } from "../../domain/paging/page-numbers.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { paginationMessages as m } from "./pagination.messages.ts";
+
+interface Props {
+  page: number;
+  pages: number;
+  /** The link to a page. */
+  href: (page: number) => string;
+}
+const { page, pages, href } = Astro.props;
+const items = pageItems(page, pages);
+---
+
+<nav class="pagination" aria-label={t(m.label)}>
+  {page > 1 ? (
+    <a class="item" href={href(page - 1)} aria-label={t(m.previous)}>
+      <Icon name="chevron-left" size={12} />
+    </a>
+  ) : (
+    <span class="item disabled" aria-hidden="true">
+      <Icon name="chevron-left" size={12} />
+    </span>
+  )}
+  {items.map((item) =>
+    item.kind === "gap" ? (
+      <span class="item gap" aria-hidden="true">
+        …
+      </span>
+    ) : item.page === page ? (
+      <span class="item current" aria-current="page">
+        {item.page}
+      </span>
+    ) : (
+      <a
+        class="item"
+        href={href(item.page)}
+        aria-label={t(m.page, { page: item.page })}
+      >
+        {item.page}
+      </a>
+    ),
+  )}
+  {page < pages ? (
+    <a class="item" href={href(page + 1)} aria-label={t(m.next)}>
+      <Icon name="chevron-right" size={12} />
+    </a>
+  ) : (
+    <span class="item disabled" aria-hidden="true">
+      <Icon name="chevron-right" size={12} />
+    </span>
+  )}
+</nav>
+
+<style>
+  .pagination {
+    display: inline-flex;
+    font-size: 0.8rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    min-height: 2.35rem;
+    padding: 0 0.6rem;
+    color: var(--color-text);
+    border-left: 1px solid var(--color-border);
+  }
+
+  .item:first-child {
+    border-left: 0;
+  }
+
+  a.item:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .current {
+    font-weight: 700;
+    background: var(--color-surface-hover);
+  }
+
+  .disabled {
+    color: var(--color-text-faint);
+  }
+</style>

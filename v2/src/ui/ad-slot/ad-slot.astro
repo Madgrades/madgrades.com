@@ -1,0 +1,30 @@
+---
+// The one ad slot, in the search sidebar, as v1 had it. Its size is
+// reserved so the ad never moves the page, and nothing renders until
+// AdSense is configured.
+import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
+---
+
+{ADSENSE_CLIENT !== undefined && ADSENSE_SEARCH_SLOT !== undefined && (
+  <div class="ad-slot">
+    <ins
+      class="adsbygoogle"
+      style="display:block;width:300px;height:250px"
+      data-ad-client={ADSENSE_CLIENT}
+      data-ad-slot={ADSENSE_SEARCH_SLOT}
+    />
+    <script is:inline>
+      addEventListener("load", () => {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      });
+    </script>
+  </div>
+)}
+
+<style>
+  .ad-slot {
+    width: 300px;
+    max-width: 100%;
+    height: 250px;
+  }
+</style>

@@ -1,0 +1,42 @@
+# Checks for the new site in v2/: types, lint, unit and component tests, the
+# production build and its size budgets. E2e, screenshots and Lighthouse
+# need the API and its data, so they run locally (docs/TESTING.md).
+name: v2
+
+on:
+  pull_request:
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+  push:
+    branches: [main]
+    paths: ["v2/**", ".github/workflows/v2.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: v2/.nvmrc
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          PUBLIC_GIT_REV: ${{ github.sha }}
+      - run: npm run budgets

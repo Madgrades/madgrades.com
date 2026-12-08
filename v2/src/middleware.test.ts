@@ -40,7 +40,9 @@ describe("onRequest", () => {
   it("renders in the browser's language", async () => {
     const response = await request({ "accept-language": "zh-CN,zh;q=0.9" });
     expect(await response.text()).toBe("课程");
-    expect(response.headers.get("vary")).toBe("Accept-Language, Cookie");
+    expect(response.headers.get("vary")).toBe(
+      "Accept, Accept-Language, Cookie",
+    );
   });
 
   it("lets the saved choice override the browser", async () => {
@@ -61,7 +63,7 @@ describe("onRequest", () => {
     expect(english.headers.get("cache-control")).toBe(
       "public, max-age=0, s-maxage=300, stale-while-revalidate=60",
     );
-    expect(english.headers.get("vary")).toBe("Accept-Language, Cookie");
+    expect(english.headers.get("vary")).toBe("Accept, Accept-Language, Cookie");
     expect(await english.text()).toBe("Courses");
     for (const headers of [
       { "accept-language": "zh" },

@@ -143,6 +143,37 @@ Chrome/131...' -H 'Accept: text/html'`): a course page's second fetch says
 `cf-cache-status: HIT`; with `Accept-Language: zh-CN` or `Cookie:
 lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 
+## Crawlers
+
+Checked 2026-12-08 (#249). What crawlers and AI assistants get, and the
+zone settings that decide it. The zone's settings were only read; changing
+them is the owner's call.
+
+- The site serves `/robots.txt`, `/llms.txt`, `/sitemap.xml`, JSON-LD and
+  markdown pages (docs/DECISIONS.md). The site's rate limit is the API's
+  per-visitor limit for the site key: 60 pages at once, then a page a
+  second, answered with 429 and `Retry-After`. robots.txt asks for
+  `Crawl-delay: 1`, so a crawler that honors it is never refused; pages
+  served from the edge cost no API calls at all.
+- Zone madgrades.com, Free plan, as found:
+  - AI Crawl Control: Search, Training and Agents policies all "Allow (do
+    not block)", every personal agent allowed, no crawler blocked. Bot
+    Preference Sync (which prepends robots.txt rules) off. AI Labyrinth
+    off.
+  - Bot Fight Mode off. Browser Integrity Check on: it blocks requests
+    with missing or forged browser headers, but curl, wget and the AI
+    crawlers' user agents all got 200 on staging.
+  - Security level is the automatic "always protected" setting. No custom
+    WAF rules, no rate limiting rules; IP access rules are 16 allow rules.
+  - Markdown for Agents (Cloudflare converting HTML on `Accept:
+    text/markdown`) needs the Pro plan, so the site does it itself.
+  - Cloudflare adds a comment-only content-signals preamble to robots.txt
+    (no rules), before the site's own.
+- The staging HTML cache rule ("Edge cache" above) doesn't look at Accept,
+  so a cached English page can answer `Accept: text/markdown` with HTML;
+  the `.md` URLs always work. Adding `and not any(lower(http.request.headers["accept"][*])[*] contains "text/markdown")`
+  to the rule would fix that (owner's call).
+
 ## Monitoring and alerts
 
 UptimeRobot watches the site and the API; the footer shows its uptime

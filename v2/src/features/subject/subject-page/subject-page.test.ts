@@ -28,6 +28,7 @@ const subject: Subject = {
 const subjects = new Map<string, Subject>([["266", subject]]);
 const course: Course = {
   id: "c1",
+  code: "aaaa",
   number: "577",
   subjectCodes: ["266"],
   title: "Introduction to Algorithms",
@@ -64,7 +65,7 @@ describe("SubjectPage", () => {
     expect(html).toContain("Computer Sciences: Cumulative");
     expect(html).toContain("Average GPA over time");
     expect(html).toContain("Courses (31)");
-    expect(html).toContain('href="/courses/c1"');
+    expect(html).toContain('href="/courses/aaaa/introduction-to-algorithms"');
     expect(html).toContain("COMP SCI 577");
     expect(html).toContain("1,234");
   });

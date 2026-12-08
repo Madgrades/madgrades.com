@@ -1,5 +1,5 @@
 /**
- * Number formatting for every page, through Intl in the request's locale.
+ * Number and list formatting for every page, through Intl in the request's locale.
  * Never format numbers by hand elsewhere. Islands run in the browser with
  * no request, so there it stays English, which writes numbers the same way.
  */
@@ -19,6 +19,7 @@ interface Formats {
   shortGpa: Intl.NumberFormat;
   percent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
+  list: Intl.ListFormat;
 }
 
 function formatsFor(locale: FormatLocale): Formats {
@@ -39,6 +40,7 @@ function formatsFor(locale: FormatLocale): Formats {
       maximumFractionDigits: 1,
     }),
     uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+    list: new Intl.ListFormat(locale, { type: "unit", style: "short" }),
   };
 }
 
@@ -84,4 +86,9 @@ export function formatPercent(fraction: number): string {
 /** An uptime percentage as v1 showed it: `100` or `99.98`. */
 export function formatUptime(percent: number): string {
   return formats().uptime.format(Math.min(100, percent));
+}
+
+/** Items listed without a conjunction, such as `E C E 252, MATH 252`. */
+export function formatList(items: readonly string[]): string {
+  return formats().list.format(items);
 }

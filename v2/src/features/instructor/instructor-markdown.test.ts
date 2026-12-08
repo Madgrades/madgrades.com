@@ -26,6 +26,7 @@ const subjects = new Map<string, Subject>([
 ]);
 const course = {
   id: "c1",
+  code: "aaaa",
   number: "577",
   subjectCodes: ["266"],
   title: "Introduction to Algorithms",
@@ -36,6 +37,7 @@ const course = {
 const view: InstructorView = {
   instructor: {
     id: "7",
+    code: "vzghw",
     name: "MARC RENAULT",
     graded: 4,
     averageGraded: 4,
@@ -51,7 +53,13 @@ const view: InstructorView = {
       years: { first: 2024, last: 2025 },
     },
     {
-      course: { ...course, id: "c2", number: "699", title: "Directed Study" },
+      course: {
+        ...course,
+        id: "c2",
+        code: "bbbb",
+        number: "699",
+        title: "Directed Study",
+      },
       grades: { kind: "none" },
       years: { first: 2025, last: 2025 },
     },
@@ -63,7 +71,9 @@ describe("instructorMarkdown", () => {
 
   it("names the instructor and links the canonical page", () => {
     expect(markdown).toMatch(/^# MARC RENAULT\n/);
-    expect(markdown).toContain("- Page: https://madgrades.com/instructors/7\n");
+    expect(markdown).toContain(
+      "- Page: https://madgrades.com/instructors/vzghw\n",
+    );
   });
 
   it("gives the GPA, the grade table and recent terms", () => {
@@ -74,10 +84,10 @@ describe("instructorMarkdown", () => {
 
   it("lists their courses with links, leaving out GPAs they never gave", () => {
     expect(markdown).toContain(
-      "| [COMP SCI 577](https://madgrades.com/courses/c1) | Introduction to Algorithms | 3.750 | 2024-2025 |",
+      "| [COMP SCI 577](https://madgrades.com/courses/aaaa/introduction-to-algorithms) | Introduction to Algorithms | 3.750 | 2024-2025 |",
     );
     expect(markdown).toContain(
-      "| [COMP SCI 699](https://madgrades.com/courses/c2) | Directed Study |  | 2025-2025 |",
+      "| [COMP SCI 699](https://madgrades.com/courses/bbbb/directed-study) | Directed Study |  | 2025-2025 |",
     );
   });
 });

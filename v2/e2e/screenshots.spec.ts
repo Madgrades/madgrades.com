@@ -3,8 +3,8 @@ import { test } from "@playwright/test";
 // Full-page screenshots of every page, light and dark, for comparing with
 // today's site. Run with SHOTS_DIR set; skipped otherwise.
 const dir = process.env.SHOTS_DIR;
-const algorithms = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
-const linearAlgebra = "d7d1cfd4-742a-30c0-997e-00a3ce4c6086";
+const algorithms = "gxsj";
+const linearAlgebra = "gmup";
 
 const pages: Record<string, string> = {
   home: "/",

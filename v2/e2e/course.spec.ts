@@ -1,8 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-const algorithms = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
+/** COMP SCI 577's code, its URL, its v2 UUID and a v1 UUID it replaced. */
+const algorithms = "gxsj";
+const algorithmsUrl = "/courses/gxsj/introduction-to-algorithms";
+const algorithmsUuid = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
 const legacyAlgorithms = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
-const linearAlgebra = "d7d1cfd4-742a-30c0-997e-00a3ce4c6086";
+const linearAlgebra = "gmup";
 
 /** Picks `label` in a searchable picker (the OptionSelect combobox). */
 async function pick(picker: Locator, label: string) {
@@ -17,7 +20,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
   test("shows the grade chart, the GPA over time and the range", async ({
     page,
   }) => {
-    await page.goto(`/courses/${algorithms}`);
+    await page.goto(algorithmsUrl);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Introduction to Algorithms",
     );
@@ -32,7 +35,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
   });
 
   test("picking a semester puts termCode in the URL", async ({ page }) => {
-    await page.goto(`/courses/${algorithms}`);
+    await page.goto(algorithmsUrl);
     await pick(page.getByRole("combobox", { name: "Semesters" }), "Fall 2024");
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
@@ -47,24 +50,64 @@ test.describe("course", { tag: "@journey:course" }, () => {
       maxRedirects: 0,
     });
     expect(response.status()).toBe(301);
-    expect(response.headers().location).toBe(`/courses/${algorithms}`);
+    expect(response.headers().location).toBe(algorithmsUrl);
+  });
+
+  test("a v2 course ID redirects to the course's code", async ({ page }) => {
+    const response = await page.request.get(`/courses/${algorithmsUuid}`, {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe(algorithmsUrl);
+  });
+
+  test("the code alone is the canonical URL, and any other label moves", async ({
+    page,
+  }) => {
+    const bare = await page.request.get(`/courses/${algorithms}`, {
+      maxRedirects: 0,
+    });
+    expect(bare.status()).toBe(200);
+    expect(await bare.text()).toContain(
+      `<link rel="canonical" href="https://madgrades.com/courses/${algorithms}">`,
+    );
+    const old = await page.request.get(
+      `/courses/${algorithms}/intro-to-algorithms?termCode=1252`,
+      { maxRedirects: 0 },
+    );
+    expect(old.status()).toBe(301);
+    expect(old.headers().location).toBe(`${algorithmsUrl}?termCode=1252`);
+  });
+
+  test("a listing goes to the course listed that way now", async ({ page }) => {
+    const response = await page.request.get("/courses/comp-sci-577", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toBe(algorithmsUrl);
+  });
+
+  test("an instructor's ID redirects to their code", async ({ page }) => {
+    const response = await page.request.get("/instructors/0006043085", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe("/instructors/vzghw/marc-renault");
   });
 
   test("text stuck to a course ID redirects to the course", async ({
     page,
   }) => {
     const response = await page.request.get(
-      `/courses/${algorithms}%20Hey%20ever%20since..?termCode=1172`,
+      `/courses/${algorithmsUuid}%20Hey%20ever%20since..?termCode=1172`,
       { maxRedirects: 0 },
     );
     expect(response.status()).toBe(301);
-    expect(response.headers().location).toBe(
-      `/courses/${algorithms}?termCode=1172`,
-    );
+    expect(response.headers().location).toBe(`${algorithmsUrl}?termCode=1172`);
   });
 
   test("compares two courses side by side", async ({ page }) => {
-    await page.goto(`/courses/${algorithms}`);
+    await page.goto(algorithmsUrl);
     await page
       .getByRole("link", { name: "Compare with another course" })
       .click();

@@ -1,6 +1,7 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import type { CourseView } from "../../domain/course/course-view.ts";
+import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { formatGpa } from "../../i18n/format.ts";
 import { withLocale } from "../../i18n/i18n.ts";
 import {
@@ -19,18 +20,13 @@ import { loadCourse } from "./load-course.ts";
 /** How many instructors the markdown lists; the page has them all. */
 export const instructorLimit = 20;
 
-/** A course's path. */
-export function coursePath(id: string): string {
-  return `/courses/${encodeURIComponent(id)}`;
-}
-
 /** The course page as markdown, in English. */
 export function courseMarkdown(
   course: Course,
   subjects: ReadonlyMap<string, Subject>,
   view: CourseView,
 ): string {
-  const path = coursePath(course.id);
+  const path = courseCanonicalPath(course);
   const codes = subjectCodes(course, subjects);
   const listings = course.subjectCodes.map((code, i) => {
     const subject = subjects.get(code);
@@ -83,12 +79,14 @@ export async function loadCourseMarkdown(
   switch (first.kind) {
     case "not-found":
       return first;
-    case "moved":
-      return { kind: "moved", path: coursePath(first.id) };
     case "ready":
+      // A UUID or a retired code moves to the course's code.
+      if (first.course.code !== id) {
+        return { kind: "moved", path: courseCanonicalPath(first.course) };
+      }
       return {
         kind: "ready",
-        path: coursePath(id),
+        path: courseCanonicalPath(first.course),
         markdown: withLocale("en", () =>
           courseMarkdown(first.course, first.subjects, first.view),
         ),

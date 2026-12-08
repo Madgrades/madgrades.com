@@ -26,15 +26,15 @@ What the numbers mean:
 
 ## Pages
 
-- [Course page](${origin}/courses/{id}): a course's cumulative grade distribution, average GPA, GPA by term and by instructor, and the subjects it is listed under. \`{id}\` is a UUID from search.
-- [Instructor page](${origin}/instructors/{id}): an instructor's grades, GPA over time and the courses they taught.
+- [Course page](${origin}/courses/{code}): a course's cumulative grade distribution, average GPA, GPA by term and by instructor, and the subjects it is listed under. \`{code}\` is the course's permanent short code, such as \`gxsj\`; a link may add its title after it (\`/courses/gxsj/introduction-to-algorithms\`), and \`/courses/comp-sci-577\` goes to the course listed that way now.
+- [Instructor page](${origin}/instructors/{code}): an instructor's grades, GPA over time and the courses they taught. \`{code}\` is their permanent short code.
 - [Subject page](${origin}/subjects/{code}): a subject's grades, GPA over time and its courses. \`{code}\` is the registrar's subject code, such as 266 for Computer Sciences.
 - [Search](${origin}/search?query=comp+sci+577): courses by code, number or title; for example \`?query=chem 103\`.
 - [Explore](${origin}/explore/course): courses, instructors (\`/explore/instructor\`) or subjects (\`/explore/subject\`) ranked by GPA or students.
 
 ## Markdown pages
 
-Every course, instructor and subject page has a compact markdown version with its title, listings, grade table, GPA, recent terms and a link to the page. Add \`.md\` to the path, such as \`${origin}/courses/{id}.md\`, or request the page with \`Accept: text/markdown\`.
+Every course, instructor and subject page has a compact markdown version with its title, listings, grade table, GPA, recent terms and a link to the page. Add \`.md\` to the path, such as \`${origin}/courses/{code}.md\`, or request the page with \`Accept: text/markdown\`.
 
 ## API and MCP
 
@@ -43,7 +43,7 @@ Every course, instructor and subject page has a compact markdown version with it
 
 ## Citing
 
-Cite the page's canonical URL on madgrades.com (its \`<link rel="canonical">\`, or the link at the top of a markdown page), and name the source of the data, for example: "Madgrades, COMP SCI 577 grade distribution, https://madgrades.com/courses/{id}, compiled from UW-Madison Office of the Registrar grade reports, accessed 2026-12-08." Don't present the numbers as official UW-Madison figures.
+Cite the page's canonical URL on madgrades.com (its \`<link rel="canonical">\`, or the link at the top of a markdown page), and name the source of the data, for example: "Madgrades, COMP SCI 577 grade distribution, https://madgrades.com/courses/{code}, compiled from UW-Madison Office of the Registrar grade reports, accessed 2026-12-08." Don't present the numbers as official UW-Madison figures.
 
 ## Optional
 

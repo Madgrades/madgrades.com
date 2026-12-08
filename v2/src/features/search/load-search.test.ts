@@ -8,7 +8,12 @@ import { searchQueryFromUrl } from "./search-query.ts";
 
 const view: SearchView = {
   courses: [
-    { id: "c1", title: "Experiencing Theatre", codes: ["THEATRE 100"] },
+    {
+      id: "c1",
+      code: "abcd",
+      title: "Experiencing Theatre",
+      codes: ["THEATRE 100"],
+    },
   ],
   total: 1,
   pages: 1,

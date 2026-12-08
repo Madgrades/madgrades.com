@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  courseCanonicalPath,
+  coursePath,
+  instructorPath,
+  isCode,
+  urlLabel,
+} from "./entity-path.ts";
+
+describe("urlLabel", () => {
+  it("lowercases words and joins them with dashes", () => {
+    expect(urlLabel("Introduction to Psychology")).toBe(
+      "introduction-to-psychology",
+    );
+    expect(urlLabel("Calculus--Functns of Variables")).toBe(
+      "calculus-functns-of-variables",
+    );
+    expect(urlLabel("MARC RENAULT")).toBe("marc-renault");
+  });
+
+  it("drops accents and spells out &", () => {
+    expect(urlLabel("Español & Portugués")).toBe("espanol-and-portugues");
+    expect(urlLabel("Food Science (Lab) II: 2nd Ed.")).toBe(
+      "food-science-lab-ii-2nd-ed",
+    );
+  });
+
+  it("cuts at a word boundary at 50 characters", () => {
+    const title =
+      "Introduction to Electro-optical and Microwave Remote Sensing Systems";
+    const label = urlLabel(title);
+    expect(label).toBe("introduction-to-electro-optical-and-microwave");
+    expect(label.length).toBeLessThanOrEqual(50);
+    expect(urlLabel("x".repeat(60))).toBe("x".repeat(50));
+  });
+
+  it("is empty without letters or digits", () => {
+    expect(urlLabel("")).toBe("");
+    expect(urlLabel("--")).toBe("");
+  });
+});
+
+describe("paths", () => {
+  it("label a course and an instructor, and canonicalize by code alone", () => {
+    expect(
+      coursePath({ code: "ngri", title: "Introduction to Psychology" }),
+    ).toBe("/courses/ngri/introduction-to-psychology");
+    expect(coursePath({ code: "ngri", title: "" })).toBe("/courses/ngri");
+    expect(courseCanonicalPath({ code: "ngri" })).toBe("/courses/ngri");
+    expect(instructorPath({ code: "vzghw", name: "MARC RENAULT" })).toBe(
+      "/instructors/vzghw/marc-renault",
+    );
+  });
+});
+
+describe("isCode", () => {
+  it("is letters only", () => {
+    expect(isCode("gxsj")).toBe(true);
+    expect(isCode("GXSJ")).toBe(true);
+    expect(isCode("psych-202")).toBe(false);
+    expect(isCode("0006043085")).toBe(false);
+    expect(isCode("")).toBe(false);
+  });
+});

@@ -2,6 +2,7 @@
 // The instructor page: their name and terms, their cumulative grade chart
 // and GPA over time, then the courses they taught, each linking to the
 // course page narrowed to them.
+import { coursePath } from "../../../domain/url/entity-path.ts";
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf } from "../../../domain/grades/grades.ts";
@@ -92,7 +93,7 @@ const detail = (c: InstructorCourse) => {
           <CourseCard
             title={c.course.title}
             codes={subjectCodes(c.course, subjects)}
-            href={`/courses/${c.course.id}?instructorId=${view.instructor.id}`}
+            href={`${coursePath(c.course)}?instructorId=${view.instructor.id}`}
             detail={detail(c)}
           />
         ))}

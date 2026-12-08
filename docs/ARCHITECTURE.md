@@ -29,7 +29,7 @@ added here in the same PR.
 
 ```mermaid
 flowchart LR
-  Browser -- "HTML (cached by Cloudflare)" --> Site["v2 site (Astro on Node)"]
+  Browser -- "HTML (private, never cached at the edge)" --> Site["v2 site (Astro on Node)"]
   Browser -- "GET /suggest/* JSON" --> Site
   Site -- "gRPC over HTTP/2, site key" --> API["api-v2"]
   API --> Data[("course data release (SQLite)")]
@@ -104,6 +104,6 @@ browser: islands ask this site's `/suggest/*` routes.
 - Pages without an island on screen ship no JavaScript but, with GA4 on,
   the timing library; budgets in [PERFORMANCE.md](PERFORMANCE.md) are
   checked in CI. Links are never prefetched or prerendered (#199).
-- HTML is cached at the edge for a day, so anything per-visitor (theme,
-  dark mode) is applied in the browser before first paint, never on the
-  server.
+- HTML is `private, max-age=300` and never stored at the edge, since the
+  language is chosen per visitor at the same URL (#207). Theme and dark
+  mode are still applied in the browser before first paint.

@@ -50,11 +50,12 @@ describe("onRequest", () => {
     expect(await chinese.text()).toBe("课程");
   });
 
-  it("keeps Chinese pages out of the shared cache", async () => {
+  it("keeps pages in every language out of shared caches", async () => {
     const chinese = await request({ "accept-language": "zh" });
-    expect(chinese.headers.get("cache-control")).toMatch(/^private/);
+    expect(chinese.headers.get("cache-control")).toBe("private, max-age=300");
     const english = await request({});
-    expect(english.headers.get("cache-control")).toMatch(/^public/);
+    expect(english.headers.get("cache-control")).toBe("private, max-age=300");
+    expect(english.headers.get("vary")).toBe("Accept-Language, Cookie");
     expect(await english.text()).toBe("Courses");
   });
 });

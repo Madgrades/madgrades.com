@@ -142,6 +142,18 @@ a new entry, not an edit.
   Cloudflare ignores `Vary` on HTML (docs/DEPLOYMENT.md). Sources:
   [Node AsyncLocalStorage](https://nodejs.org/api/async_context.html),
   [Cloudflare and Vary](https://developers.cloudflare.com/cache/concepts/cache-control/).
+- **No HTML in shared caches** (2026-12-08, #207). Every HTML response is
+  `Cache-Control: private, max-age=300` (server errors `no-store`), with
+  `Vary: Accept-Language, Cookie`; no `s-maxage` or
+  `stale-while-revalidate`. Why: pages vary by language at the same URL
+  and Cloudflare ignores `Vary`, so any edge copy, English included, could
+  reach a visitor in the wrong language. Keeping English `public` would
+  need a Cloudflare cache rule to bypass Chinese visitors (#206), which is
+  zone config outside the repo that could drift; `private` holds even if a
+  cache rule is added later. Cost: every page view renders at the origin,
+  which the response cache keyed by data version keeps cheap. `/_astro/`
+  assets stay `public, max-age=31536000, immutable`. Source:
+  [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/).
 
 ## Product
 

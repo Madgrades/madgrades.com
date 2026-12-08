@@ -1,27 +1,24 @@
 import { describe, expect, it } from "vitest";
-import {
-  cacheControlFor,
-  localizedPageCacheControl,
-  pageCacheControl,
-} from "./cache-control.ts";
+import { cacheControlFor, pageCacheControl } from "./cache-control.ts";
 
 describe("cacheControlFor", () => {
-  it("lets the edge cache pages", () => {
+  it("keeps pages out of shared caches", () => {
+    expect(pageCacheControl).toBe("private, max-age=300");
     expect(cacheControlFor(200, "text/html; charset=utf-8")).toBe(
       pageCacheControl,
     );
+    expect(cacheControlFor(404, "text/html")).toBe(pageCacheControl);
+  });
+
+  it("never lets a shared cache store HTML", () => {
+    for (const status of [200, 301, 404, 500, 503]) {
+      const value = cacheControlFor(status, "text/html") ?? "";
+      expect(value).not.toMatch(/public|s-maxage|stale-while-revalidate/);
+    }
   });
 
   it("never caches errors and leaves other types alone", () => {
     expect(cacheControlFor(503, "text/html")).toBe("no-store");
     expect(cacheControlFor(200, "application/grpc-web+proto")).toBeUndefined();
-  });
-
-  it("keeps pages in other languages out of the edge cache", () => {
-    expect(cacheControlFor(200, "text/html", "zh-CN")).toBe(
-      localizedPageCacheControl,
-    );
-    expect(cacheControlFor(200, "text/html", "en")).toBe(pageCacheControl);
-    expect(cacheControlFor(500, "text/html", "zh-CN")).toBe("no-store");
   });
 });

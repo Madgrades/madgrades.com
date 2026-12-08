@@ -35,6 +35,8 @@ export interface EntitySelectProps {
 
 type Options =
   | { readonly kind: "closed" }
+  /** A search is running; the last results stay listed until it answers. */
+  | { readonly kind: "loading"; readonly options: readonly EntityOption[] }
   | { readonly kind: "ready"; readonly options: readonly EntityOption[] }
   | { readonly kind: "failed" };
 
@@ -82,6 +84,13 @@ export function EntitySelect(props: EntitySelectProps) {
       setOptions({ kind: "closed" });
       return;
     }
+    setOptions((current) => ({
+      kind: "loading",
+      options:
+        current.kind === "closed" || current.kind === "failed"
+          ? []
+          : current.options,
+    }));
     timerRef.current = setTimeout(() => {
       const controller = new AbortController();
       requestRef.current = controller;
@@ -121,7 +130,14 @@ export function EntitySelect(props: EntitySelectProps) {
     setOptions({ kind: "closed" });
   }
 
-  const list = options.kind === "ready" ? options.options : [];
+  const list =
+    options.kind === "ready" || options.kind === "loading"
+      ? options.options
+      : [];
+  const open =
+    options.kind === "ready" ||
+    options.kind === "failed" ||
+    (options.kind === "loading" && list.length > 0);
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
@@ -157,7 +173,11 @@ export function EntitySelect(props: EntitySelectProps) {
           value={option.id}
         />
       ))}
-      <div className="entity-select-box">
+      <div
+        className={`entity-select-box${
+          options.kind === "loading" ? " is-loading" : ""
+        }`}
+      >
         {selected.map((option) => (
           <span className="entity-select-chip" key={option.id}>
             {option.label}
@@ -176,7 +196,7 @@ export function EntitySelect(props: EntitySelectProps) {
           className="entity-select-input"
           aria-label={labels.label}
           role="combobox"
-          aria-expanded={options.kind !== "closed"}
+          aria-expanded={open}
           aria-controls={`${id}-list`}
           aria-activedescendant={
             list[active] === undefined ? undefined : `${id}-${String(active)}`
@@ -193,12 +213,16 @@ export function EntitySelect(props: EntitySelectProps) {
             setOptions({ kind: "closed" });
           }}
         />
+        {options.kind === "loading" && (
+          <span className="spinner entity-select-spinner" aria-hidden="true" />
+        )}
       </div>
       <ul
         className="entity-select-list"
         id={`${id}-list`}
         role="listbox"
-        hidden={options.kind === "closed"}
+        hidden={!open}
+        aria-busy={options.kind === "loading"}
       >
         {options.kind === "failed" && (
           <li className="entity-select-message">{labels.unavailable}</li>

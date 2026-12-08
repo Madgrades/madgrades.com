@@ -22,6 +22,20 @@
   background-repeat: no-repeat;
 }
 
+/* While searching, the spinner takes the caret's place, as in v1. */
+.entity-select-box.is-loading {
+  position: relative;
+  background-image: none;
+}
+
+.entity-select-spinner {
+  position: absolute;
+  top: 50%;
+  right: 0.9em;
+  margin-top: -0.5em;
+  color: var(--color-text-muted);
+}
+
 .entity-select-box:focus-within {
   border-color: var(--color-focus);
 }

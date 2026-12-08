@@ -78,4 +78,22 @@ describe("SearchBox", () => {
       await screen.findByText("Search is unavailable right now."),
     ).toBeInTheDocument();
   });
+
+  it("shows a spinner in place of the search icon while searching", async () => {
+    const { container } = render(
+      <SearchBox
+        variant="header"
+        subjects={{ "266": "COMP SCI" }}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithms])}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "algo" },
+    });
+    expect(container.querySelector(".spinner")).not.toBeNull();
+    expect(screen.getByRole("search")).toHaveAttribute("aria-busy", "true");
+    await screen.findByRole("option", { name: /Introduction to Algorithms/ });
+    expect(container.querySelector(".spinner")).toBeNull();
+  });
 });

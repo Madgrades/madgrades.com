@@ -105,6 +105,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Errors shown to users | `src/pages/500.astro` and `404.astro`, copy in `src/site/not-found.messages.ts`; loaders return `not-found` instead of throwing; the API's rate limit (`src/api/server/rate-limit.ts`) is a 429 with `Retry-After`, set in `src/middleware.ts` |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
+| Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 
 ## Identity and access
@@ -127,7 +128,8 @@ browser: islands ask this site's `/suggest/*` routes.
   have no grades; Spring 2021 has no grade report.
 - Pages without an island on screen ship no JavaScript but, with GA4 on,
   the timing library; budgets in [PERFORMANCE.md](PERFORMANCE.md) are
-  checked in CI. Links are never prefetched or prerendered (#199).
+  checked in CI. Links load only when pressed, never on hover, focus or
+  on screen (#199, #241).
 - HTML is `private, max-age=300` and never stored at the edge, since the
   language is chosen per visitor at the same URL (#207). Theme and dark
   mode are still applied in the browser before first paint.

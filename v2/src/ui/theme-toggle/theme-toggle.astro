@@ -30,6 +30,14 @@ import { themeToggleMessages as m } from "./theme-toggle.messages.ts";
         ? button.dataset.labelLight
         : button.dataset.labelDark;
     button.setAttribute("aria-label", label());
+    // The page layout sets the theme again when a prerendered page is shown.
+    if (document.prerendering) {
+      document.addEventListener(
+        "prerenderingchange",
+        () => button.setAttribute("aria-label", label()),
+        { once: true },
+      );
+    }
     button.addEventListener("click", () => {
       const next =
         document.documentElement.dataset.theme === "dark" ? "light" : "dark";

@@ -221,6 +221,54 @@ a new entry, not an edit.
   ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
   docs, wowu/docker-rollout's README.
 
+- **Links prerender on press, not hover; no client router; gtag.js stays
+  on the main thread** (2026-12-08, owner, #241). Hover loading stays off
+  (#199), because it downloads pages visitors never open. A press
+  (pointerdown, which covers mouse, pen and touch) almost always becomes a
+  click and comes 80 to 150 ms before it, so `src/site/load-on-press.ts`
+  adds a Speculation Rules list rule for the pressed link with `immediate`
+  eagerness, plus a prefetch rule Chrome uses if it declines to prerender.
+  One rule at a time, so a press let go of without a click is cancelled by
+  the next. It is added from script rather than a static document rule with
+  `conservative` eagerness, which also fires on pointer or touch down,
+  because a script can skip presses that open nothing in this tab: other
+  mouse buttons, modifier keys, `target`, `download`, `/lang` and other
+  sites. A prerendered page loads gtag.js and AdSense and re-reads the
+  theme and the dismissed sponsor banner only on `prerenderingchange`.
+  Measured: no GA4 hit is sent while prerendering and one `page_view` on
+  activation; gtag.js also holds its hits until activation by itself, and
+  web-vitals reports the page with `navigation_type` `prerender` from the
+  activation. Click to first paint locally went from 100 ms to 21 ms with a
+  50 ms wait for the HTML (docs/PERFORMANCE.md).
+  - No fetch fallback in browsers without prerendering. Measured with
+    Playwright's WebKit and Firefox: WebKit never reused a page it had
+    fetched for the navigation that followed, even a finished one with
+    `private, max-age=300`, and Firefox reused it only when the fetch had
+    finished before the click, otherwise downloading the page twice; a
+    `<link rel=prefetch>` behaved the same in Firefox. WebKit reports
+    `speculationrules` support but did not prerender or prefetch, so the
+    check also needs `document.prerendering`.
+  - Astro's `ClientRouter` with its `tap` prefetch was tried and not kept.
+    It was about as fast (28 ms with a 50 ms wait, 88 ms with 150 ms), but
+    on a swap GA4 sent no `page_view` (one for a four-page visit), web-vitals
+    reports nothing for a swapped page so real-user click to paint could no
+    longer be measured, bundled scripts such as the GPA chart's arrow keys
+    ran only on the first page that had them, inline scripts that add
+    document listeners (leave-site dialog) would add them again on each
+    visit, the ad slot would load AdSense again, and Chromium's prerender
+    is unused because the router fetches and swaps instead. Each of those
+    can be worked around, but the page view count and real-user timing are
+    what the site's numbers rest on.
+  - Partytown (`@qwik.dev/partytown` 1.0.6 through `@astrojs/partytown`
+    2.1.9, `forward: ["dataLayer.push", "gtag"]`) was tried for gtag.js's
+    150 to 280 ms of Total Blocking Time and not kept: a two-page visit
+    sent one GA4 event in all and no `page_view`, checked against a local
+    stand-in for the collect endpoint. Accurate audience numbers matter more
+    than TBT, since they are used to sell sponsorships.
+  Sources: MDN Speculation Rules API, Chrome for Developers "Prerender
+  pages in Chrome for instant page navigations" (eagerness, limits,
+  analytics), Astro's prefetch and view transitions guides.
+
 ## Product
 
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,

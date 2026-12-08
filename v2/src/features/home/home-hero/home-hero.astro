@@ -1,0 +1,90 @@
+---
+// The home page's hero: a rotating title with its red word, the subtitle,
+// the large search box with examples typed into it, and the three cards.
+import type { Chrome } from "../../../site/load-chrome.ts";
+import { SearchBox } from "../../../islands/search-box/search-box.tsx";
+import { t } from "../../../i18n/i18n.ts";
+import FeatureCards from "../feature-cards/feature-cards.astro";
+import { heroTitles, homeHeroMessages as m } from "./home-hero.messages.ts";
+import { searchExamples } from "./search-examples.ts";
+
+interface Props {
+  search: Chrome["search"];
+  /** Which of the titles to show; picked by the page. */
+  titleIndex: number;
+}
+const { search, titleIndex } = Astro.props;
+const title = heroTitles[titleIndex % heroTitles.length] ?? heroTitles[2];
+---
+
+<section class="home-hero">
+  <div class="container content">
+    <h1 class="title">
+      {title.prefix !== undefined && t(title.prefix)}
+      <span class="highlight">{t(title.highlight)}</span>
+      {t(title.suffix)}
+    </h1>
+    <p class="subtitle">{t(m.subtitle)}</p>
+    <div class="search">
+      <SearchBox
+        client:idle
+        variant="hero"
+        {...search}
+        examples={searchExamples}
+      />
+    </div>
+    <FeatureCards />
+  </div>
+</section>
+
+<style>
+  .home-hero {
+    padding: 6rem 0 3rem;
+    text-align: center;
+  }
+
+  .content {
+    max-width: calc(900px + 2 * var(--space-4));
+  }
+
+  .title {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-hero);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--color-text);
+  }
+
+  .highlight {
+    display: inline-block;
+    color: var(--color-accent);
+  }
+
+  .subtitle {
+    max-width: 600px;
+    margin: var(--space-5) auto 2.5rem;
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .search {
+    width: 550px;
+    max-width: 100%;
+    margin: 0 auto 6rem;
+  }
+
+  @media (max-width: 768px) {
+    .home-hero {
+      padding-top: 3.5rem;
+    }
+
+    .title {
+      font-size: 2.2rem;
+    }
+
+    .search {
+      margin-bottom: 4.5rem;
+    }
+  }
+</style>

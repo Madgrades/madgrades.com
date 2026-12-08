@@ -1,0 +1,98 @@
+---
+// Today's search sidebar: the words, then subject and instructor filters,
+// with Clear and Search. A GET form, so the filters live in the URL.
+import {
+  EntitySelect,
+  type EntityOption,
+} from "../../../islands/entity-select/entity-select.tsx";
+import { t } from "../../../i18n/i18n.ts";
+import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
+import { searchFiltersMessages as m } from "./search-filters.messages.ts";
+
+interface Props {
+  query: string;
+  subjects: readonly EntityOption[];
+  instructors: readonly EntityOption[];
+  hidden: Readonly<Record<string, string>>;
+  clearHref: string;
+}
+const { query, subjects, instructors, hidden, clearHref } = Astro.props;
+---
+
+<form class="search-filters" action="/search" method="get">
+  {Object.entries(hidden).map(([key, value]) => (
+    <input type="hidden" name={key} value={value} />
+  ))}
+  <label class="field">
+    <span class="field-label">{t(m.search)}</span>
+    <input
+      class="field-input"
+      type="search"
+      name="query"
+      value={query}
+      placeholder={t(m.placeholder)}
+    />
+  </label>
+  <div class="divider">
+    <span>{t(m.filter)}</span>
+  </div>
+  <div class="field">
+    <span class="field-label">{t(m.subjects)}</span>
+    <EntitySelect
+      client:visible
+      kind="subject"
+      name="subjects"
+      selected={subjects}
+      labels={entitySelectLabels("subject", t(m.subjects))}
+    />
+  </div>
+  <div class="field">
+    <span class="field-label">{t(m.instructors)}</span>
+    <EntitySelect
+      client:visible
+      kind="instructor"
+      name="instructors"
+      selected={instructors}
+      labels={entitySelectLabels("instructor", t(m.instructors))}
+    />
+  </div>
+  <div class="actions">
+    <a class="button" href={clearHref}>
+      {t(m.clear)}
+    </a>
+    <button class="button button-primary" type="submit">
+      {t(m.submit)}
+    </button>
+  </div>
+</form>
+
+<style>
+  .search-filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .actions {
+    display: flex;
+    justify-content: space-between;
+  }
+</style>

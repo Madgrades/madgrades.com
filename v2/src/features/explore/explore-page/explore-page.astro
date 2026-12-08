@@ -4,6 +4,7 @@
 import { queryString } from "../../../domain/url/url-params.ts";
 import { EntitySelect } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
 import ExploreTable from "../explore-table/explore-table.astro";
@@ -114,6 +115,9 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
     pageHref={(page: number) => urlFor({ page })}
   />
   <p class="note">{t(m.omitted)}</p>
+  {data.firstTerm !== undefined && (
+    <p class="note">{t(m.coverage, { term: termName(data.firstTerm) })}</p>
+  )}
 </div>
 
 <style>

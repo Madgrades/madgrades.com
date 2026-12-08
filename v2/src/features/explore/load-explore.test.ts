@@ -83,16 +83,21 @@ describe("loadExplore's instructors", () => {
       course: (id: string) =>
         Promise.resolve({
           id,
-          subjectCodes: id === "course-of-1" ? ["266"] : ["320"],
+          subjectCodes: id === "course-of-0000000001" ? ["266"] : ["320"],
         } as unknown as Course),
     }) as unknown as VisitorApi;
-  const load = async (search: string, calls: string[] = []) =>
-    (
-      await loadExplore(
-        fakeApi(calls),
-        exploreQueryFromUrl("instructor", new URLSearchParams(search)),
-      )
-    ).rows.map((r) => r.key);
+  const load = async (search: string, calls: string[] = []) => {
+    const params = new URLSearchParams(search);
+    const picked = params
+      .getAll("instructors")
+      .map((id) => id.padStart(10, "0"));
+    const known = new Map(picked.map((id) => [id, instructor(id, 1)]));
+    const data = await loadExplore(
+      fakeApi(calls),
+      exploreQueryFromUrl("instructor", params, known),
+    );
+    return data.rows.map((r) => r.key);
+  };
 
   it("filters by one subject through the API", async () => {
     const calls: string[] = [];
@@ -108,8 +113,11 @@ describe("loadExplore's instructors", () => {
 
   it("keeps picked instructors who taught in a picked subject", async () => {
     expect(await load("subjects=266&instructors=1&instructors=2")).toEqual([
-      "1",
+      "0000000001",
     ]);
-    expect(await load("instructors=1&instructors=2")).toEqual(["1", "2"]);
+    expect(await load("instructors=1&instructors=2")).toEqual([
+      "0000000001",
+      "0000000002",
+    ]);
   });
 });

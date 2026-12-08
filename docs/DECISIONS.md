@@ -227,3 +227,12 @@ a new entry, not an edit.
   Picked only in development with `?theme=clean` (remembered in a cookie).
   Screenshots of both are in the PR. Open: the owner chooses after seeing
   both.
+
+- **System font stack instead of Lato** (2026-12-08, owner request, #235).
+  Site v2 uses the same fonts as keenant.com, Tailwind's default stacks:
+  `ui-sans-serif, system-ui, sans-serif` plus the emoji fonts for text and
+  `ui-monospace, SFMono-Regular, Menlo, ...` for code, with the CJK system
+  fonts kept before `sans-serif` for `zh-CN`. Why: it matches keenant.com,
+  reads as each platform's own UI font, and drops the two Lato woff2 files
+  (and their preloads) from every page load. This departs from v1's Lato,
+  which the parity rule would otherwise keep; the owner chose to try it.

@@ -4,8 +4,6 @@
 // visitor chose or their system setting.
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
-import latoRegular from "../../theme/fonts/lato-400.woff2?url";
-import latoBold from "../../theme/fonts/lato-700.woff2?url";
 import cleanLook from "../../theme/clean.css?url";
 import { ADSENSE_CLIENT, GA4_ID } from "astro:env/server";
 import { htmlLang, t } from "../../i18n/i18n.ts";
@@ -74,26 +72,7 @@ const clean = Astro.locals.look === "clean";
         },
       })}
     />
-    {clean ? (
-      <link rel="stylesheet" href={cleanLook} />
-    ) : (
-      <>
-        <link
-          rel="preload"
-          href={latoRegular}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-        <link
-          rel="preload"
-          href={latoBold}
-          as="font"
-          type="font/woff2"
-          crossorigin
-        />
-      </>
-    )}
+    {clean && <link rel="stylesheet" href={cleanLook} />}
     <script is:inline>
       (() => {
         let theme = null;

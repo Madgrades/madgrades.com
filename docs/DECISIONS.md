@@ -68,6 +68,14 @@ a new entry, not an edit.
 - **Search shows "N courses" or "100+ courses"** (2026-12-08, #137).
   `SearchCourses` returns no total and no filters, so the site reads the
   best 100 matches and filters and counts those.
+- **Server render times gate CI** (2026-12-08, #185). `npm run perf`
+  times each page type on a cache miss against the real api-v2 image and
+  a production build, a fresh Node process per timed request (the site's
+  response cache is per process, so no test-only switch in production
+  code). Budget: the VPS budget divided by a measured machine factor of 5;
+  pages over it when it landed are known exceptions with ceilings that
+  only get removed. A plain Node script rather than Playwright or
+  Lighthouse, since only the server's time is measured.
 - **`/toggle_dev` is removed** (2026-12-08). v1 set a `user_is_dev` cookie
   that nothing in v1 or v2 reads any more, so the route had no effect.
 

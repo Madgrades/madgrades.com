@@ -17,6 +17,7 @@ local before done (only the relevant ones), CI on every PR, CI with the
 | End-to-end (journey tagged) | broken user journeys: search, course, explore | `npm run e2e -- search course explore` | touched specs locally; full suite before merge |
 | Page screenshots | visual regressions against today's site, both looks | `SHOTS_DIR=<dir> npm run e2e -- screenshots` | local for UI changes |
 | Performance budgets | page weight, LCP, CLS, TBT, TTFB | `npm run budgets` (CI); `npm run lighthouse` (local, needs the API) | budgets every PR; Lighthouse before merge of UI changes |
+| Server render times | a page that renders slowly on a cache miss | `npm run build && npm run perf` (starts api-v2 in Docker) | every PR, on the self-hosted runner once one is registered (`PERF_RUNNER`) |
 
 ## The hermetic stack
 
@@ -68,6 +69,8 @@ accounts or data in production.
 
 `.github/workflows/v2.yml` runs on every PR and push to main that touches
 `v2/`: `npm ci`, `npm audit` (production, high and up), typecheck, lint,
-`npm test`, build, `npm run budgets`. E2e, screenshots and Lighthouse need
-the API and a data release, so they run locally before merge. Read a
+`npm test`, build, `npm run budgets`; a separate job runs `npm run perf`
+on the self-hosted runner (docs/PERFORMANCE.md, "Server render check").
+E2e, screenshots and Lighthouse need the API and a data release, so they
+run locally before merge. Read a
 failed run with `gh run view <id> --log-failed`.

@@ -75,25 +75,37 @@ const clean = Astro.locals.look === "clean";
     {clean && <link rel="stylesheet" href={cleanLook} />}
     <script is:inline>
       (() => {
-        let theme = null;
-        try {
-          theme = localStorage.getItem("madgrades-theme");
-        } catch {
-          // Storage may be blocked; fall back to the system setting.
+        const apply = () => {
+          let theme = null;
+          try {
+            theme = localStorage.getItem("madgrades-theme");
+          } catch {
+            // Storage may be blocked; fall back to the system setting.
+          }
+          if (theme !== "dark" && theme !== "light") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.dataset.theme = theme;
+        };
+        apply();
+        // A page prerendered on press may have been made before the visitor
+        // switched theme on the page they came from.
+        if (document.prerendering) {
+          document.addEventListener("prerenderingchange", apply, {
+            once: true,
+          });
         }
-        if (theme !== "dark" && theme !== "light") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        }
-        document.documentElement.dataset.theme = theme;
       })();
     </script>
     {GA4_ID !== undefined && <script is:inline data-ga={GA4_ID} id="analytics">
       (() => {
         // gtag.js costs about 300 ms of main thread on a phone, so it loads
-        // once the page is loaded and idle. The tag is configured now so
-        // events queued before it loads (web vitals) follow the config.
+        // once the page is loaded and idle, and only once a page prerendered
+        // on press is shown, so it counts no view for a press let go of
+        // without a click. The tag is configured now so events queued before
+        // it loads (web vitals) follow the config.
         const { ga } = document.getElementById("analytics").dataset;
         window.dataLayer = window.dataLayer || [];
         // gtag reads an Arguments object, not an array.
@@ -104,7 +116,7 @@ const clean = Astro.locals.look === "clean";
         gtag("js", new Date());
         gtag("config", ga);
         const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-        addEventListener("load", () =>
+        const load = () =>
           idle(
             () => {
               const script = document.createElement("script");
@@ -113,8 +125,16 @@ const clean = Astro.locals.look === "clean";
               document.head.append(script);
             },
             { timeout: 4000 },
-          ),
-        );
+          );
+        addEventListener("load", () => {
+          if (document.prerendering) {
+            document.addEventListener("prerenderingchange", load, {
+              once: true,
+            });
+          } else {
+            load();
+          }
+        });
       })();
     </script>}
   </head>
@@ -133,8 +153,10 @@ const clean = Astro.locals.look === "clean";
       now={chrome.now}
     />
     <script>
+      import { loadOnPress } from "../../site/load-on-press.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       reportWebVitals();
+      loadOnPress();
     </script>
   </body>
 </html>

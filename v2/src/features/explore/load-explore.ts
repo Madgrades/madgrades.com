@@ -4,6 +4,7 @@ import type {
   ExploreView,
   FilterChoice,
 } from "../../domain/listing/list-views.ts";
+import type { Course, Subject } from "../../domain/course/course.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { queryString } from "../../domain/url/url-params.ts";
 import type {
@@ -22,6 +23,24 @@ export interface ExploreRow {
   readonly averageGraded: number;
   readonly graded: number;
   readonly gpa: number | undefined;
+}
+
+/** A course's row, as the subject page lists its courses. */
+export function courseRow(
+  course: Course,
+  subjects: ReadonlyMap<string, Subject>,
+): ExploreRow {
+  return {
+    key: course.id,
+    name: course.title,
+    href: `/courses/${course.id}`,
+    codes: course.subjectCodes.map(
+      (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
+    ),
+    averageGraded: course.averageGraded,
+    graded: course.graded,
+    gpa: course.gpa,
+  };
 }
 
 export interface ExploreData {

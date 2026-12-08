@@ -32,7 +32,9 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
           document.head.append(script);
           (window.adsbygoogle = window.adsbygoogle || []).push({});
         };
-        addEventListener("load", () => {
+        // A page prerendered on press shows no ad until it is shown, so a
+        // press let go of without a click makes no ad request.
+        const watch = () => {
           const watcher = new IntersectionObserver(
             (entries) => {
               if (entries.some((e) => e.isIntersecting)) {
@@ -43,6 +45,15 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
             { rootMargin: "400px" },
           );
           watcher.observe(slot);
+        };
+        addEventListener("load", () => {
+          if (document.prerendering) {
+            document.addEventListener("prerenderingchange", watch, {
+              once: true,
+            });
+          } else {
+            watch();
+          }
         });
       })();
     </script>

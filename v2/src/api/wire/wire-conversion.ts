@@ -22,7 +22,9 @@ import type {
   SearchPageCourse,
   ShowSearchPageResponse,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
+import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
+import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import {
   Term_Season,
   type Term as WireTerm,
@@ -42,6 +44,8 @@ import type {
   FilterChoice,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
+import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import {
   gradesFromCounts,
   noGrades,
@@ -272,5 +276,57 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
         : courseCardFromWire(page.compareCourse),
     correctedQuery:
       page.correctedQuery === "" ? undefined : page.correctedQuery,
+  };
+}
+
+/** The instructor page, as the API's page method shaped it. */
+export function instructorPageFromWire(
+  page: ShowInstructorPageResponse,
+): InstructorView | undefined {
+  if (page.instructor === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    instructor: instructorFromWire(page.instructor),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: page.courses.flatMap((c) =>
+      c.course === undefined
+        ? []
+        : [
+            {
+              course: courseFromWire(c.course),
+              grades: gpaGradesFromWire(c.grades),
+              years: { first: c.firstYear, last: c.lastYear },
+            },
+          ],
+    ),
+  };
+}
+
+/** The subject page from its method's response; undefined without a subject. */
+export function subjectPageFromWire(
+  page: ShowSubjectPageResponse,
+): SubjectView | undefined {
+  if (page.subject === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    subject: subjectFromWire(page.subject),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: { items: page.courses.map(courseFromWire), total: page.totalSize },
   };
 }

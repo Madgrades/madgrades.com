@@ -6,6 +6,7 @@ export const subjectLabels: EntitySelectLabels = {
   placeholder: "Search subjects...",
   remove: "Remove {name}",
   noResults: "No results found.",
+  startTyping: "Start typing to see results.",
   unavailable: "Search is unavailable right now.",
 };
 

@@ -115,3 +115,12 @@
 .entity-select-message {
   color: var(--color-text-muted);
 }
+
+.entity-select-box {
+  cursor: text;
+}
+
+/* The box shows focus (its border), so the field inside it needs no outline of its own. */
+.entity-select-input:focus-visible {
+  outline: none;
+}

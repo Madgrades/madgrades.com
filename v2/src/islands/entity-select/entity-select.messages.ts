@@ -8,6 +8,10 @@ export const entitySelectMessages = {
     message: "Search instructors...",
   },
   remove: /*i18n*/ { id: "entitySelect.remove", message: "Remove {name}" },
+  startTyping: /*i18n*/ {
+    id: "entitySelect.startTyping",
+    message: "Start typing to see results.",
+  },
   noResults: /*i18n*/ {
     id: "entitySelect.noResults",
     message: "No results found.",

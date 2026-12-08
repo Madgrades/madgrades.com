@@ -15,6 +15,7 @@ export function entitySelectLabels(
     // The island fills in the name; Lingui keeps the placeholder as written.
     remove: t(m.remove, { name: "{name}" }),
     noResults: t(m.noResults),
+    startTyping: t(m.startTyping),
     unavailable: t(m.unavailable),
   };
 }

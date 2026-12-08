@@ -10,8 +10,12 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     request,
   }) => {
     const robots = await (await request.get("/robots.txt")).text();
-    expect(robots).toContain("User-agent: GPTBot");
+    expect(robots).toContain("User-agent: OAI-SearchBot");
     expect(robots).toContain("Allow: /");
+    expect(robots).toMatch(
+      /^User-agent: GPTBot\n(User-agent: .+\n)*Disallow: \/$/m,
+    );
+    expect(robots).toContain("ai-train=no");
     const sitemap = /^Sitemap: (.+)$/m.exec(robots)?.[1] ?? "";
     const xml = await (await request.get(new URL(sitemap).pathname)).text();
     expect(xml).toContain("/subjects/266</loc>");

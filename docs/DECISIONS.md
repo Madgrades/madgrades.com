@@ -263,8 +263,8 @@ a new entry, not an edit.
     unofficial, so nothing reads as an affiliation.
   - robots.txt allows everything but `/lang` and `/suggest/` (not pages),
     with `Crawl-delay: 1` to match the per-visitor page rate, and
-    `Content-Signal: search=yes, ai-input=yes`; `ai-train` is left unset
-    for the owner to decide. Sources: RFC 9309, llmstxt.org,
+    `Content-Signal: search=yes, ai-input=yes`; `ai-train` was left unset
+    for the owner to decide (now `no`, see "No AI training" below). Sources: RFC 9309, llmstxt.org,
     schema.org Course, Person and Dataset, Google's Course structured data
     docs, Cloudflare's Content Signals Policy.
 
@@ -412,3 +412,39 @@ a new entry, not an edit.
   zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
   zaraz/reference/settings, and the GA4 managed component
   (github.com/managed-components/google-analytics-4).
+- **No AI training; search and AI answers stay allowed** (2026-12-08,
+  owner). robots.txt says `Content-Signal: search=yes, ai-input=yes,
+  ai-train=no` and gives the crawlers and tokens whose job is training data
+  their own `Disallow: /` group: GPTBot, ClaudeBot, anthropic-ai,
+  Google-Extended, Applebot-Extended, CCBot, Bytespider and
+  meta-externalagent (`trainingCrawlers` in
+  `v2/src/site/machine-readable/robots-txt.ts`). Search and answer agents
+  stay in the open group: Googlebot, Bingbot, Applebot, DuckDuckBot,
+  OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User,
+  PerplexityBot and Perplexity-User.
+  - ClaudeBot is Anthropic's training crawler; Claude-SearchBot (search)
+    and Claude-User (fetches for a user's question) are separate, so
+    blocking ClaudeBot keeps Claude's answers. anthropic-ai is Anthropic's
+    older token, no longer in its docs, kept as harmless.
+  - GPTBot is OpenAI's training crawler, independent of OAI-SearchBot and
+    ChatGPT-User. Applebot-Extended doesn't crawl; it only stops Applebot's
+    pages being used to train Apple's models, and Apple search ignores it.
+  - Google-Extended also covers grounding in Google's generative AI
+    products outside Search (Gemini answering from the page at prompt
+    time), so it blocks a little more than training. It does not affect
+    Google Search, ranking, AI Overviews or AI Mode.
+  - meta-externalagent is Meta's bulk crawler for training "or improving
+    products by indexing content directly"; Meta's AI search crawler is
+    Meta-WebIndexer and user fetches are Meta-ExternalFetcher, both left
+    open. CCBot builds Common Crawl's public archive, the most common
+    training corpus, and powers no search. ByteDance publishes no clear
+    docs for Bytespider; it is widely reported as its training crawler.
+  - Cloudflare's AI Crawl Control "Training" policy is still "Allow"
+    (docs/DEPLOYMENT.md "Crawlers"); blocking there is a separate owner
+    call because it also applies to production v1.
+  Sources: developers.openai.com/api/docs/bots, Anthropic's "Does
+  Anthropic crawl data from the web" help article,
+  developers.google.com/crawling/docs/google-extended,
+  support.apple.com/en-us/119829, developers.facebook.com
+  docs/sharing/webmasters/web-crawlers, commoncrawl.org/ccbot,
+  Cloudflare's Content Signals Policy.

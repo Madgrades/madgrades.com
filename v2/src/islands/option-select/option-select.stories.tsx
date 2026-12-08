@@ -9,7 +9,7 @@ const meta: Meta<typeof OptionSelect> = {
     label: "Instructors",
     all: { value: "", label: "All instructors" },
     options: [
-      { value: "1", label: "ANN SMITH", note: "3.50" },
+      { value: "1", label: "ANN SMITH", detail: "2019–2024", note: "3.50" },
       { value: "2", label: "ZED JONES", note: "2.98" },
     ],
     selected: "",

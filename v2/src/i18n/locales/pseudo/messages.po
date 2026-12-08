@@ -133,11 +133,6 @@ msgid "site.titleSuffix"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructorNote"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.omitted"
 msgstr ""

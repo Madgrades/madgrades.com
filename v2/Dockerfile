@@ -3,6 +3,13 @@
 # time (API_URL, SITE_KEY, SITE_ORIGIN, TRUSTED_PROXY and the optional ones
 # in .env.example), so one image runs anywhere.
 
+# The image this one replaces. Its /_astro/ files are carried forward for a
+# week, because Cloudflare may serve HTML from the previous deploy for a few
+# minutes after this one starts (docs/DEPLOYMENT.md, "Edge cache"). Offline,
+# pass any image that has /app/dist, such as one built here before.
+ARG PREVIOUS_IMAGE=ghcr.io/madgrades/site-v2:latest
+FROM ${PREVIOUS_IMAGE} AS previous
+
 FROM node:22.23.4-bookworm-slim@sha256:5ec23b7c622b00547753bc6ffd78085dd868a68aeb41c8e0a1418f033e13d96d AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -15,6 +22,8 @@ COPY . .
 ARG PUBLIC_GIT_REV=dev
 ENV PUBLIC_GIT_REV=$PUBLIC_GIT_REV
 RUN npm run prepare && npm run build && npm prune --omit=dev
+COPY --from=previous /app/dist /previous-dist
+RUN node scripts/carry-assets.ts /previous-dist
 
 FROM gcr.io/distroless/nodejs22-debian12:nonroot@sha256:13593b7570658e8477de39e2f4a1dd25db2f836d68a0ba771251572d23bb4f8e
 WORKDIR /app

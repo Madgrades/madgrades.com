@@ -16,13 +16,14 @@ export const GET: APIRoute = async ({
   url,
   request,
   clientAddress,
+  locals,
 }) => {
   const kind = kinds.find((k) => k === params.kind);
   const query = (url.searchParams.get("query") ?? "").trim().slice(0, 100);
   if (kind === undefined) {
     return new Response(null, { status: 404 });
   }
-  const api = apiForRequest(request, clientAddress);
+  const api = apiForRequest(request, clientAddress, locals.apiTiming);
   const found =
     query === ""
       ? []

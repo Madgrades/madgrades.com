@@ -1,3 +1,4 @@
+import { ApiTiming } from "../api/server/api-timing.ts";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
@@ -16,7 +17,7 @@ async function render(error: unknown, locale: RenderLocale = "en") {
     container.renderToResponse(ErrorPage, {
       partial: false,
       request: new Request("http://localhost:4321/courses/c1"),
-      locals: { look: "parity" },
+      locals: { look: "parity", apiTiming: new ApiTiming() },
       props: { error },
     }),
   );

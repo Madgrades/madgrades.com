@@ -2,8 +2,12 @@
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
+import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
 import CoursePage from "../../features/course/course-page/course-page.astro";
-import { headingListings } from "../../features/course/course-page/course-labels.ts";
+import {
+  headingListings,
+  subjectCodes,
+} from "../../features/course/course-page/course-labels.ts";
 import { coursePageMessages as m } from "../../features/course/course-page/course-page.messages.ts";
 import {
   listingUrl,
@@ -13,6 +17,12 @@ import {
   selectionFromUrl,
 } from "../../features/course/load-course.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  markdownPath,
+  markdownResponse,
+  prefersMarkdown,
+} from "../../site/machine-readable/markdown-response.ts";
+import { courseData } from "../../site/machine-readable/structured-data.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
@@ -23,7 +33,11 @@ const parsed = parseCourseSegment(segment);
 if (parsed.kind === "not-found") {
   return Astro.rewrite("/404");
 }
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
 if (parsed.kind === "listing") {
   return Astro.redirect(
     await listingUrl(api, parsed.listing, Astro.url.search),
@@ -31,6 +45,9 @@ if (parsed.kind === "listing") {
   );
 }
 const id = parsed.key;
+if (prefersMarkdown(Astro.request.headers.get("accept"))) {
+  return markdownResponse(await loadCourseMarkdown(api, id), "negotiated");
+}
 const params = Astro.url.searchParams;
 const compareWith = params.get("compareWith") ?? "";
 // One call loads the course and the one it's compared with; a compared
@@ -65,6 +82,7 @@ const listings = headingListings(
   data.subjects,
 );
 const codes = [listings.main, ...listings.also].join(", ");
+const path = courseCanonicalPath(data.course);
 ---
 
 <PageLayout
@@ -72,7 +90,15 @@ const codes = [listings.main, ...listings.also].join(", ");
   description={t(m.description, { codes })}
   active="courses"
   chrome={chrome}
-  canonicalPath={courseCanonicalPath(data.course)}
+  markdownPath={markdownPath(path)}
+  structuredData={[
+    courseData({
+      path,
+      codes: subjectCodes(data.course, data.subjects),
+      title: data.course.title,
+    }),
+  ]}
+  canonicalPath={path}
 >
   {second?.kind === "ready" ? (
     <CourseComparison first={data} second={second} />

@@ -19,7 +19,7 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | about 50 KB at most | `curl` and `gzip -9` on the largest course page |
+| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
@@ -28,22 +28,30 @@ call per list it shows, never one per item.
 
 Click to first paint (set by the owner 2026-12-08): 50 ms median, measured
 from real visits (FCP from the click), reached through fast server
-renders, never by loading pages ahead of the click. See "Click to first
-paint" below.
+renders and loading a link when it is pressed, never earlier (hover,
+focus or on screen; owner, 2026-12-08). See "Click to first paint" below.
 
 ## Click to first paint
 
 A click should show the next page about as soon as its HTML arrives
 (#196, #199, docs/DECISIONS.md):
 
-- **Fast server renders, no prefetching.** Pages render on the server in
-  10 to 20 ms median (`npm run perf`). Links are never prefetched or
-  prerendered, on hover, focus, touch or on screen (#199): that downloads
-  and renders pages visitors do not open, spending their data and the
-  site's and API's capacity.
+- **Fast server renders.** Pages render on the server in 10 to 20 ms
+  median (`npm run perf`).
+- **Prerender on press, not hover** (#241). A pointerdown (mouse, pen or
+  touch) on an internal link prerenders its page through the Speculation
+  Rules API (`src/site/load-on-press.ts`), so the 80 to 150 ms between
+  press and click overlaps the wait for the server, and the click shows a
+  page already rendered. A press almost always becomes a click, so pages
+  visitors do not open are not downloaded; hover, focus and on-screen
+  loading stay off (#199). Skipped: other sites, downloads, `/lang`, other
+  mouse buttons and presses with a modifier key. Chromium browsers only;
+  Safari and Firefox load on click as before (docs/DECISIONS.md says why).
+  A prerendered page loads GA4 and AdSense only once shown.
 - **No stylesheet requests.** Each page's CSS is inlined in its HTML
   (`build.inlineStylesheets: "always"`), so first paint needs only the
-  HTML.
+  HTML. A long-cached external stylesheet for the shared CSS was measured
+  against it and lost (see "Page weight" below).
 - **Real-user timing.** With `GA4_ID` set, `src/site/web-vitals.ts` sends
   `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
   `navigation_type`). Register `metric_rating` and `navigation_type` as
@@ -138,6 +146,17 @@ fixed, not added.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not
   from props as well.
+- Islands get only what first paint needs as props. Data used later (the
+  search box's subject abbreviations, the home box's typed examples) is a
+  JSON file named by a hash of its contents (`src/site/hashed-json.ts`),
+  immutable for a year, fetched on focus or after hydration.
+- Chart markup keeps coordinates to a tenth of a view box unit and
+  percentages to a hundredth (`src/ui/chart-geometry`), draws repeated
+  shapes (grid lines, dots) as one path, and leaves values most elements
+  share to the stylesheet.
+- Scoped styles use Astro's `class` strategy: an `astro-*` class joins
+  each element's class attribute instead of a `data-astro-cid-*`
+  attribute, with the same specificity.
 - No web fonts: text uses the system font stack (`--font-sans`), so there
   is no font file to download and no font swap to shift layout.
 - HTML: English pages are `public, max-age=0, s-maxage=300,
@@ -149,7 +168,7 @@ fixed, not added.
   keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
-- No link prefetch or prerender (see "Click to first paint").
+- Links load on press only (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
 
@@ -198,3 +217,113 @@ gtag.js's single long task (150 to 280 ms, parsing and running about
 190 KB). Loading it later still lands inside Lighthouse's trace; it is
 over budget until GA4 is loaded on interaction, in a worker, or not at
 all, which is the owner's call.
+
+### Press to paint and gtag.js in a worker, 2026-12-08 (#241)
+
+Click to first paint, local production build, headless Chromium with no
+DevTools attached (DevTools turns prerendering off), a course link pressed
+on `/explore/courses` and released 100 ms later, the course page's HTML
+held back 50 or 150 ms to stand in for the network, median of 5:
+
+| Server and network wait | Load on click | Prerender on press | Client router with tap prefetch |
+| --- | --- | --- | --- |
+| 50 ms | 100 ms | 21 ms | 28 ms |
+| 150 ms | 198 ms | 97 ms | 88 ms |
+
+On staging (site-v2 2d2bfe7, through Cloudflare from the development
+machine, release 100 ms after press, 7 runs), click to first paint was
+85 ms median loading on click and 30 ms prerendering on press; the
+pressed page's request started 2 to 6 ms after the press and its
+response arrived 80 to 90 ms later, before the release.
+
+The client router was tried and not kept (docs/DECISIONS.md).
+
+Total Blocking Time with GA4 and AdSense configured, local Lighthouse,
+median of three, before and after this change (gtag.js still on the main
+thread): home 181 to 165 ms, search 266 to 269 ms, course 623 to 169 ms
+(the 623 was one noisy run), explore 163 to 169 ms, about 200 to 163 ms.
+The press script adds 0.5 KB gzipped to the layout's script, which puts
+home and about at 30.4 KB of the site's own JavaScript (uncompressed) in
+Lighthouse's check, just over its 30 KB.
+
+Partytown was tried for gtag.js and not kept: with gtag.js in its worker,
+a two-page visit sent GA4 one event in all (a web vital forwarded from the
+first page): no `page_view` for either page, no other vitals and no
+`user_engagement`, where the idle loader sends all of them. Audience
+numbers matter more than TBT, so gtag.js stays on the main thread, loaded
+after the load event when idle.
+
+### Edge cache, 2026-12-08 (#242)
+
+Time to first byte for an English course page on staging
+(`/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943`), fetched with curl from
+the development machine with a Chrome User-Agent and `Accept: text/html`,
+a new connection each time. MISS is 10 fetches, each with its own `?v=N`
+so the edge passes it to the origin; HIT is 10 fetches of one URL already
+in the edge cache.
+
+| | Median TTFB | Range | Median after the TLS handshake |
+| --- | --- | --- | --- |
+| MISS (origin renders) | 158 ms | 113 to 200 ms | 87 ms |
+| HIT (Cloudflare answers) | 97 ms | 71 to 115 ms | 31 ms |
+
+The handshake to Cloudflare is about 50 ms either way, so a HIT saves the
+origin round trip and render, about 55 ms here and more for visitors
+farther from Virginia.
+
+Cloudflare raises the browser `max-age=0` to `max-age=3600` (the Cache
+Rule leaves browser TTL at the zone default), so a browser can reuse an
+English page for an hour, not the 6 minutes the edge keeps it. `Vary:
+Accept-Language, Cookie` still makes a browser refetch when its language
+or `lang` cookie changes, and carried `/_astro/` files keep that page's
+scripts loading.
+
+### Page weight, 2026-12-08 (#253)
+
+HTML per page type, production build against a local api-v2 with
+release db-2026-12-08, before and after (`gzip -9`):
+
+| Page | Raw before | Raw after | Gzipped before | Gzipped after |
+| --- | --- | --- | --- | --- |
+| Home | 61.7 KB | 43.5 KB | 16.8 KB | 12.0 KB |
+| Course (PSYCH 202) | 136.9 KB | 104.5 KB | 25.6 KB | 20.4 KB |
+| Explore courses | 70.5 KB | 54.7 KB | 16.9 KB | 13.1 KB |
+| Search ("psych") | 64.9 KB | 49.8 KB | 16.6 KB | 12.8 KB |
+| About | 47.3 KB | 33.9 KB | 13.0 KB | 10.5 KB |
+| Subject (COMP SCI) | 132.9 KB | 98.8 KB | 23.3 KB | 17.7 KB |
+| Instructor | 54.5 KB | 39.9 KB | 13.7 KB | 11.2 KB |
+
+Where it came from: the search box's props (the subject map, 9 KB raw
+of HTML-escaped JSON on every page, 12 KB with the home page's examples)
+now load on use; chart coordinates with 15 digits, one element per grid
+line and per dot, and per-column styles most columns share (the course
+page's GPA chart went from about 42 KB to 30 KB raw); a
+`data-astro-cid-*` attribute on each of 540 elements; five stroke
+attributes on every icon; the logo's path twice per page at three
+decimals; three unused tokens.
+
+Per-page CSS already works: each page carries only the styles of the
+components it imports. What remains is used, apart from components a
+page imports but renders only sometimes (the course comparison, the
+sponsor banner, the search page's compare banner, 0.3 to 1.3 KB raw
+each), which Astro cannot tell apart.
+
+**Inline CSS or a cached base stylesheet.** The CSS all pages share
+(tokens, the reset, header, footer, search box) is 11.5 KB raw, 2.9 KB
+gzipped. Moved into one immutable external stylesheet, it takes 2.1 to
+2.5 KB gzipped off every page's HTML and adds a render-blocking request on
+a first visit. Measured with the saved pages served gzipped, headless
+Chromium at a phone viewport with DevTools throttling, FCP of PSYCH 202,
+median of 9:
+
+| Network | Inline, first visit | External, first visit | Inline, after explore | External, after explore |
+| --- | --- | --- | --- | --- |
+| 60 ms, 9 Mbps | 72 ms | 144 ms | 72 ms | 72 ms |
+| 150 ms, 1.6 Mbps | 192 ms | 344 ms | 200 ms | 188 ms |
+
+The external sheet costs a round trip on a first visit (72 to 152 ms) and
+saves at most 12 ms on later ones, so on a slow phone network a visitor
+would need about 13 later pages per first visit to come out ahead. Most
+visits start from a search engine on one course page, so CSS stays
+inlined. The edge cache shortens both round trips alike and does not
+change the answer.

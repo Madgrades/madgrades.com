@@ -11,6 +11,7 @@ import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
+import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
 import type {
@@ -24,6 +25,7 @@ import type {
   CourseView,
 } from "../../domain/course/course-view.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
+import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import {
   courseFromWire,
@@ -31,11 +33,11 @@ import {
   coursePageCourseFromWire,
   instructorFromWire,
   instructorPageFromWire,
+  subjectPageFromWire,
   subjectFromWire,
-  taughtCoursesFromWire,
   termFromWire,
-  type TaughtCourse,
 } from "../wire/wire-conversion.ts";
+import type { ApiTiming } from "./api-timing.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { pageKey, visitorKey } from "./transport.ts";
 
@@ -86,6 +88,7 @@ export class MadgradesApi {
   readonly #instructors;
   readonly #instructorPages;
   readonly #subjects;
+  readonly #subjectPages;
   readonly #terms;
   readonly #version;
   /** The last version GetVersion answered, and when that check started. */
@@ -102,13 +105,17 @@ export class MadgradesApi {
     this.#instructors = createClient(InstructorService, transport);
     this.#instructorPages = createClient(InstructorPageService, transport);
     this.#subjects = createClient(SubjectService, transport);
+    this.#subjectPages = createClient(SubjectPageService, transport);
     this.#terms = createClient(TermService, transport);
     this.#version = createClient(VersionService, transport);
   }
 
-  /** The API for one page render by the visitor at `address`. */
-  forVisitor(address: string | undefined): VisitorApi {
-    return new VisitorApi(this, {
+  /**
+   * The API for one page render by the visitor at `address`, whose calls
+   * `timing` records.
+   */
+  forVisitor(address: string | undefined, timing: ApiTiming): VisitorApi {
+    return new VisitorApi(this, timing, {
       contextValues: createContextValues()
         .set(visitorKey, address)
         .set(pageKey, crypto.randomUUID()),
@@ -172,6 +179,7 @@ export class MadgradesApi {
       instructors: this.#instructors,
       instructorPages: this.#instructorPages,
       subjects: this.#subjects,
+      subjectPages: this.#subjectPages,
       terms: this.#terms,
     };
   }
@@ -214,10 +222,12 @@ function notFoundAsUndefined<T>(promise: Promise<T>): Promise<T | undefined> {
 /** The API for one page request. Calls with no dependency run in parallel. */
 export class VisitorApi {
   readonly #api: MadgradesApi;
+  readonly #timing: ApiTiming;
   readonly #options: CallOptions;
 
-  constructor(api: MadgradesApi, options: CallOptions) {
+  constructor(api: MadgradesApi, timing: ApiTiming, options: CallOptions) {
     this.#api = api;
+    this.#timing = timing;
     this.#options = options;
   }
 
@@ -226,7 +236,12 @@ export class VisitorApi {
     load: (options: CallOptions) => Promise<T>,
   ): Promise<T> {
     const version = this.#api.dataVersion(this.#options);
-    return this.#api.cached(version, key, () => load(this.#options));
+    return this.#timing.record((missed) =>
+      this.#api.cached(version, key, () => {
+        missed();
+        return load(this.#options);
+      }),
+    );
   }
 
   /** A course by its code, a retired code, or a current or legacy ID. */
@@ -331,6 +346,30 @@ export class VisitorApi {
     );
   }
 
+  /**
+   * Everything the subject page shows, with the page of its courses `query`
+   * asks for (its filter is ignored), in one call. Undefined when the
+   * subject doesn't exist.
+   */
+  subjectPage(
+    code: string,
+    query: Omit<ListQuery, "filter">,
+  ): Promise<SubjectView | undefined> {
+    const request = {
+      name: `subjects/${code}`,
+      orderBy: query.orderBy,
+      skip: query.offset,
+      pageSize: query.pageSize,
+    };
+    return this.#cached(`subject-page:${JSON.stringify(request)}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.subjectPages
+          .showSubjectPage(request, o)
+          .then(subjectPageFromWire),
+      ),
+    );
+  }
+
   /** Every term, by code. */
   terms(): Promise<ReadonlyMap<number, Term>> {
     return this.#cached("terms", async (o) => {
@@ -414,22 +453,6 @@ export class VisitorApi {
       ),
     );
     return new Map(results.flat().map((i) => [i.id, i]));
-  }
-
-  /** The courses an instructor taught, with their grades in each. */
-  taughtCourses(
-    instructorId: string,
-  ): Promise<readonly TaughtCourse[] | undefined> {
-    return this.#cached(`taught:${instructorId}`, (o) =>
-      notFoundAsUndefined(
-        this.#api.clients.instructors
-          .getInstructorGrades(
-            { name: `instructors/${instructorId}/grades` },
-            o,
-          )
-          .then(taughtCoursesFromWire),
-      ),
-    );
   }
 
   /**

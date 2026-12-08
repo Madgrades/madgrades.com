@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/preact";
-import { algorithms, fakeApi, searchBoxLabels } from "./search-box.fixtures.ts";
+import {
+  algorithms,
+  compSciNames,
+  fakeApi,
+  noSubjectNames,
+  searchBoxLabels,
+} from "./search-box.fixtures.ts";
 import { SearchBox } from "./search-box.tsx";
 
 describe("SearchBox", () => {
@@ -8,7 +14,7 @@ describe("SearchBox", () => {
     render(
       <SearchBox
         variant="header"
-        subjects={{}}
+        subjectNamesUrl={noSubjectNames}
         labels={searchBoxLabels}
         client={fakeApi([])}
       />,
@@ -26,7 +32,7 @@ describe("SearchBox", () => {
         variant="hero"
         // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
-        subjects={{}}
+        subjectNamesUrl={noSubjectNames}
         labels={searchBoxLabels}
         client={fakeApi([])}
       />,
@@ -35,7 +41,7 @@ describe("SearchBox", () => {
     render(
       <SearchBox
         variant="header"
-        subjects={{}}
+        subjectNamesUrl={noSubjectNames}
         labels={searchBoxLabels}
         client={fakeApi([])}
       />,
@@ -48,7 +54,7 @@ describe("SearchBox", () => {
     render(
       <SearchBox
         variant="header"
-        subjects={{ "266": "COMP SCI" }}
+        subjectNamesUrl={compSciNames}
         labels={searchBoxLabels}
         client={fakeApi([algorithms])}
       />,
@@ -62,11 +68,29 @@ describe("SearchBox", () => {
     expect(option).toHaveTextContent("COMP SCI 577");
   });
 
+  it("shows subject codes when the abbreviations don't load", async () => {
+    render(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl="data:application/json,broken"
+        labels={searchBoxLabels}
+        client={fakeApi([algorithms])}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "algo" },
+    });
+    const option = await screen.findByRole("option", {
+      name: /Introduction to Algorithms/,
+    });
+    expect(option).toHaveTextContent("266 577");
+  });
+
   it("says when search is unavailable", async () => {
     render(
       <SearchBox
         variant="header"
-        subjects={{}}
+        subjectNamesUrl={noSubjectNames}
         labels={searchBoxLabels}
         client={fakeApi([], true)}
       />,
@@ -83,7 +107,7 @@ describe("SearchBox", () => {
     const { container } = render(
       <SearchBox
         variant="header"
-        subjects={{ "266": "COMP SCI" }}
+        subjectNamesUrl={compSciNames}
         labels={searchBoxLabels}
         client={fakeApi([algorithms])}
       />,
@@ -95,5 +119,30 @@ describe("SearchBox", () => {
     expect(screen.getByRole("search")).toHaveAttribute("aria-busy", "true");
     await screen.findByRole("option", { name: /Introduction to Algorithms/ });
     expect(container.querySelector(".spinner")).toBeNull();
+  });
+
+  it("types the loaded examples into the placeholder", async () => {
+    // Reduced motion shows the first example still, so the test needn't wait.
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([])}
+        examplesUrl={`data:application/json,${encodeURIComponent('["Chem 103"]')}`}
+      />,
+    );
+    expect(screen.getByRole("combobox")).toHaveAttribute(
+      "placeholder",
+      "Search...",
+    );
+    await vi.waitFor(() => {
+      expect(screen.getByRole("combobox")).toHaveAttribute(
+        "placeholder",
+        "Chem 103",
+      );
+    });
+    vi.unstubAllGlobals();
   });
 });

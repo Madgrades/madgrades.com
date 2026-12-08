@@ -7,6 +7,11 @@
 // only adds arrow keys). A table carries the same numbers for screen readers.
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  coordinate,
+  gridPath,
+  percent,
+} from "../chart-geometry/chart-geometry.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, lineRuns, xOf, type LinePoint } from "./gpa-scale.ts";
@@ -23,6 +28,8 @@ const all = series.flatMap((s) => s.values.filter((v) => v !== undefined));
 const axis = gpaAxis(all);
 const yOf = (value: number) =>
   height - ((value - axis.min) / (axis.max - axis.min)) * height;
+const point = (x: number, value: number) =>
+  `${coordinate(x * width)},${coordinate(yOf(value))}`;
 // Every term label fits on a desktop up to about 40 terms; phones show about 8.
 const desktopEvery = Math.max(1, Math.ceil(terms.length / 40));
 const phoneEvery = Math.max(1, Math.ceil(terms.length / 8));
@@ -33,22 +40,27 @@ const drawn = series.map((s) => {
   );
   const runs = lineRuns(points).map((run) => {
     const line = run
-      .map((p, i) => `${i === 0 ? "M" : "L"}${p.x * width},${yOf(p.value)}`)
-      .join(" ");
+      .map((p, i) => `${i === 0 ? "M" : "L"}${point(p.x, p.value)}`)
+      .join("");
     const first = run[0];
     const last = run.at(-1);
     const area =
       first && last && run.length > 1
-        ? `${line} L${last.x * width},${height} L${first.x * width},${height} Z`
+        ? `${line}L${coordinate(last.x * width)},${String(height)}L${coordinate(first.x * width)},${String(height)}Z`
         : "";
-    return { line, area, dots: run };
+    // Each point is a zero-length segment drawn with a round cap.
+    const dots = run.map((p) => `M${point(p.x, p.value)}h0`).join("");
+    return { line, area, dots };
   });
   return { ...s, runs };
 });
 
 // One hover column per term, as wide as the gap between terms and clipped
-// to the plot so it never widens the page.
+// to the plot so it never widens the page. Most columns are a full step
+// wide with the term in the middle, which the stylesheet takes as given, so
+// only the clipped ends say otherwise.
 const step = terms.length > 1 ? 1 / (terms.length - 1) : 1;
+const stepWidth = percent(step);
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const columns = terms.map((term, index) => {
   const center = xOf(index, terms.length);
@@ -57,7 +69,17 @@ const columns = terms.map((term, index) => {
   return {
     term,
     id: `${idPrefix}-${String(index)}`,
-    style: `left: ${left * 100}%; width: ${(right - left) * 100}%; --at: ${((center - left) / (right - left)) * 100}%`,
+    style: [
+      `left:${percent(left)}`,
+      percent(right - left) === stepWidth
+        ? undefined
+        : `width:${percent(right - left)}`,
+      percent((center - left) / (right - left)) === "50%"
+        ? undefined
+        : `--at:${percent((center - left) / (right - left))}`,
+    ]
+      .filter((part) => part !== undefined)
+      .join(";"),
     side: center > 0.5 ? "end" : "start",
     values: series.map((s) => ({
       // One line is just "Average GPA", as v1's tooltip said.
@@ -77,7 +99,7 @@ const lastTerm = terms.at(-1) ?? "";
   </div>
   <div class="y-ticks" aria-hidden="true">
     {axis.ticks.map((tick) => (
-      <span style={`top: ${(yOf(tick) / height) * 100}%`}>{tick}</span>
+      <span style={`top:${percent(yOf(tick) / height)}`}>{tick}</span>
     ))}
   </div>
   <div class="plot">
@@ -87,22 +109,18 @@ const lastTerm = terms.at(-1) ?? "";
       role="img"
       aria-label={t(m.summary, { first: firstTerm, last: lastTerm })}
     >
-      {axis.ticks.map((tick) => (
-        <line class="grid" x1="0" x2={width} y1={yOf(tick)} y2={yOf(tick)} />
-      ))}
+      <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
       {drawn.map((s) =>
         s.runs.map((run) => (
           <g class:list={["series", s.tone]}>
             <path class="area" d={run.area} />
             <path class="line" d={run.line} />
-            {run.dots.map((dot) => (
-              <path class="dot" d={`M${dot.x * width},${yOf(dot.value)} h0`} />
-            ))}
+            <path class="dot" d={run.dots} />
           </g>
         )),
       )}
     </svg>
-    <div class="columns">
+    <div class="columns" style={`--step:${stepWidth}`}>
       {columns.map((column, index) => (
         <div
           class:list={["column", column.side]}
@@ -116,7 +134,7 @@ const lastTerm = terms.at(-1) ?? "";
               v.value !== undefined && (
                 <span
                   class:list={["mark", v.tone]}
-                  style={`top: ${(yOf(v.value) / height) * 100}%`}
+                  style={`top:${percent(yOf(v.value) / height)}`}
                 />
               ),
           )}
@@ -145,7 +163,7 @@ const lastTerm = terms.at(-1) ?? "";
           thin: index % desktopEvery !== 0,
           minor: index % phoneEvery !== 0,
         }}
-        style={`left: ${xOf(index, terms.length) * 100}%`}
+        style={`left:${percent(xOf(index, terms.length))}`}
       >
         {term}
       </span>
@@ -260,9 +278,11 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   .column {
+    --at: 50%;
     position: absolute;
     top: 0;
     bottom: 0;
+    width: var(--step);
     outline: none;
   }
 

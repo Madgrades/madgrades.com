@@ -69,9 +69,11 @@ indexed reads.
   its pages. The resource methods (`GetCourse`, `ListCourses`, ...) stay the
   stable, AIP-compliant API for everyone else.
 - Built: the course page, `CoursePageService.ShowCoursePage`, through
-  `VisitorApi.coursePage`, and the instructor page,
+  `VisitorApi.coursePage`, the instructor page,
   `InstructorPageService.ShowInstructorPage`, through
-  `VisitorApi.instructorPage`. Next: the explore lists and the subject page,
+  `VisitorApi.instructorPage`, and the subject page,
+  `SubjectPageService.ShowSubjectPage`, through `VisitorApi.subjectPage`,
+  which also pages and sorts the subject's courses. Next: the explore lists,
   the same way.
 
 ## Representations
@@ -84,6 +86,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
+| Content-hashed JSON files | `/subject-names/<hash>.json`, `/search-examples/<hash>.json` | written by `src/site/hashed-json.ts`, fetched by `src/api/browser/json-file.ts`, parsed by the search box (`lazy-data.ts`) |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
 | Course and instructor URLs | every link to a course or instructor page, and their canonical URLs | `src/domain/url/entity-path.ts` |
 
@@ -104,7 +107,9 @@ The one module for each concern. Code that needs the concern goes through it.
 | Errors shown to users | `src/pages/500.astro` and `404.astro`, copy in `src/site/not-found.messages.ts`; loaders return `not-found` instead of throwing; the API's rate limit (`src/api/server/rate-limit.ts`) is a 429 with `Retry-After`, set in `src/middleware.ts` |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
+| Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
+| Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 
 ## Identity and access
 
@@ -115,7 +120,8 @@ limits apply to people, not to the site, and `madgrades-page` set to one new
 UUID per page render, so the API counts that visitor's pages rather than
 calls. When the API says a visitor is over the limit, the page answers 429
 with the API's wait as `Retry-After` and says to slow down. The key never reaches the
-browser: islands ask this site's `/suggest/*` routes.
+browser: islands ask this site's `/suggest/*` routes and content-hashed
+JSON files.
 
 ## Constraints to know before changing things
 
@@ -133,7 +139,8 @@ browser: islands ask this site's `/suggest/*` routes.
   have no grades; Spring 2021 has no grade report.
 - Pages without an island on screen ship no JavaScript but, with GA4 on,
   the timing library; budgets in [PERFORMANCE.md](PERFORMANCE.md) are
-  checked in CI. Links are never prefetched or prerendered (#199).
+  checked in CI. Links load only when pressed, never on hover, focus or
+  on screen (#199, #241).
 - HTML is `private, max-age=300` and never stored at the edge, since the
   language is chosen per visitor at the same URL (#207). Theme and dark
   mode are still applied in the browser before first paint.

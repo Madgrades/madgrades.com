@@ -7,6 +7,12 @@ import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
 import { GA4_ID } from "astro:env/server";
 import { htmlLang, t } from "../../i18n/i18n.ts";
+import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
+import {
+  jsonLdText,
+  webSiteData,
+  type StructuredData,
+} from "../../site/machine-readable/structured-data.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
@@ -25,6 +31,10 @@ interface Props {
   headerSearch?: boolean;
   /** Search engines skip pages such as filtered explore pages. */
   noindex?: boolean;
+  /** schema.org descriptions of what the page is about, after the site's. */
+  structuredData?: readonly StructuredData[];
+  /** The path of the page's markdown version, for assistants (llms.txt). */
+  markdownPath?: string;
   /**
    * The path search engines should index this page under, such as a
    * course's `/courses/<code>`; the page's own path when unset.
@@ -38,14 +48,13 @@ const {
   chrome,
   headerSearch = true,
   noindex = false,
+  structuredData = [],
+  markdownPath,
   canonicalPath,
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
-const canonical = new URL(
-  canonicalPath ?? Astro.url.pathname,
-  "https://madgrades.com",
-);
+const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
@@ -67,42 +76,50 @@ const clean = Astro.locals.look === "clean";
     <meta name="theme-color" content="#1b1c1d" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
-    <script
-      type="application/ld+json"
-      is:inline
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        url: "https://madgrades.com",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: "https://madgrades.com/search?query={search_term_string}",
-          "query-input": "required name=search_term_string",
-        },
-      })}
-    />
+    {markdownPath !== undefined && (
+      <link rel="alternate" type="text/markdown" href={markdownPath} />
+    )}
+    {[webSiteData, ...structuredData].map((data) => (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={jsonLdText(data)}
+      />
+    ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
     <script is:inline>
       (() => {
-        let theme = null;
-        try {
-          theme = localStorage.getItem("madgrades-theme");
-        } catch {
-          // Storage may be blocked; fall back to the system setting.
+        const apply = () => {
+          let theme = null;
+          try {
+            theme = localStorage.getItem("madgrades-theme");
+          } catch {
+            // Storage may be blocked; fall back to the system setting.
+          }
+          if (theme !== "dark" && theme !== "light") {
+            theme = matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.dataset.theme = theme;
+        };
+        apply();
+        // A page prerendered on press may have been made before the visitor
+        // switched theme on the page they came from.
+        if (document.prerendering) {
+          document.addEventListener("prerenderingchange", apply, {
+            once: true,
+          });
         }
-        if (theme !== "dark" && theme !== "light") {
-          theme = matchMedia("(prefers-color-scheme: dark)").matches
-            ? "dark"
-            : "light";
-        }
-        document.documentElement.dataset.theme = theme;
       })();
     </script>
     {GA4_ID !== undefined && <script is:inline data-ga={GA4_ID} id="analytics">
       (() => {
         // gtag.js costs about 300 ms of main thread on a phone, so it loads
-        // once the page is loaded and idle. The tag is configured now so
-        // events queued before it loads (web vitals) follow the config.
+        // once the page is loaded and idle, and only once a page prerendered
+        // on press is shown, so it counts no view for a press let go of
+        // without a click. The tag is configured now so events queued before
+        // it loads (web vitals) follow the config.
         const { ga } = document.getElementById("analytics").dataset;
         window.dataLayer = window.dataLayer || [];
         // gtag reads an Arguments object, not an array.
@@ -113,7 +130,7 @@ const clean = Astro.locals.look === "clean";
         gtag("js", new Date());
         gtag("config", ga);
         const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
-        addEventListener("load", () =>
+        const load = () =>
           idle(
             () => {
               const script = document.createElement("script");
@@ -122,8 +139,16 @@ const clean = Astro.locals.look === "clean";
               document.head.append(script);
             },
             { timeout: 4000 },
-          ),
-        );
+          );
+        addEventListener("load", () => {
+          if (document.prerendering) {
+            document.addEventListener("prerenderingchange", load, {
+              once: true,
+            });
+          } else {
+            load();
+          }
+        });
       })();
     </script>}
   </head>
@@ -142,8 +167,10 @@ const clean = Astro.locals.look === "clean";
       now={chrome.now}
     />
     <script>
+      import { loadOnPress } from "../../site/load-on-press.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       reportWebVitals();
+      loadOnPress();
     </script>
   </body>
 </html>

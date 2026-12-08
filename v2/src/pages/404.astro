@@ -7,7 +7,7 @@ import PageLayout from "../ui/page-layout/page-layout.astro";
 
 Astro.response.status = 404;
 const chrome = await loadChrome(
-  apiForRequest(Astro.request, Astro.clientAddress),
+  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
 );
 ---
 

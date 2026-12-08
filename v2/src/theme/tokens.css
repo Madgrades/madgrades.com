@@ -9,7 +9,6 @@
 
   --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-muted: #f9fafb;
   --color-surface-hover: #f3f3f3;
   --color-header-bg: #1b1c1d;
   --color-header-text: #ffffff;
@@ -22,6 +21,8 @@
   --color-heading: #1b1c1d;
   --color-link: #4183c4;
   --color-link-hover: #1e70bf;
+  /* Explore's and links' accent: the link blue here, the red in dark mode. */
+  --color-link-accent: var(--color-link);
   --color-accent: #c5050c;
   --color-accent-text: #ffffff;
   --color-accent-soft: rgba(197, 5, 12, 0.1);
@@ -63,7 +64,6 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
-  --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
@@ -84,7 +84,6 @@
   --radius-sm: 0.25rem;
   --radius-md: 0.2857rem;
   --radius-lg: 0.75rem;
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.12), 0 0 0 1px var(--color-border);
   --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-subtle: 0 1px 2px 0 rgba(34, 36, 38, 0.15);
   --color-backdrop: rgba(0, 0, 0, 0.6);
@@ -100,7 +99,6 @@
 
   --color-bg: #0a0a0a;
   --color-surface: #1a1a1a;
-  --color-surface-muted: #1a1a1a;
   /* Hovered and keyboard-highlighted rows; must stand out from surface. */
   --color-surface-hover: #3a3a3a;
   --color-header-bg: #0a0a0a;
@@ -112,6 +110,7 @@
   --color-heading: rgba(255, 255, 255, 0.9);
   --color-link: rgba(255, 255, 255, 0.9);
   --color-link-hover: #ffffff;
+  --color-link-accent: var(--color-accent);
   --color-border: #303030;
   --color-divider: #303030;
   --color-chip-bg: #2a2a2a;
@@ -129,15 +128,6 @@
   --color-info-bg: #10282d;
   --color-info-border: #276f86;
   --color-info-text: #a9d5de;
-  --shadow-card: 0 0 0 1px var(--color-border);
   --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.3);
   --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.4);
-}
-
-/* Explore's and links' accent is the red in dark mode, as today. */
-:root[data-theme="dark"] {
-  --color-link-accent: var(--color-accent);
-}
-:root {
-  --color-link-accent: var(--color-link);
 }

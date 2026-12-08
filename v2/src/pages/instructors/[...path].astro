@@ -1,6 +1,7 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { instructorCanonicalPath } from "../../domain/url/entity-path.ts";
+import { loadInstructorMarkdown } from "../../features/instructor/instructor-markdown.ts";
 import InstructorPage from "../../features/instructor/instructor-page/instructor-page.astro";
 import { instructorPageMessages as m } from "../../features/instructor/instructor-page/instructor-page.messages.ts";
 import {
@@ -8,6 +9,12 @@ import {
   movedInstructorUrl,
 } from "../../features/instructor/instructor-url.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  markdownPath,
+  markdownResponse,
+  prefersMarkdown,
+} from "../../site/machine-readable/markdown-response.ts";
+import { instructorData } from "../../site/machine-readable/structured-data.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
@@ -17,7 +24,14 @@ const key = instructorKey(segment);
 if (key === undefined) {
   return Astro.rewrite("/404");
 }
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+if (prefersMarkdown(Astro.request.headers.get("accept"))) {
+  return markdownResponse(await loadInstructorMarkdown(api, key), "negotiated");
+}
 // One call loads the page; the subjects (for course codes) are cached.
 const [chrome, view, subjects] = await Promise.all([
   loadChrome(api),
@@ -35,6 +49,7 @@ const moved = movedInstructorUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
+const path = instructorCanonicalPath(view.instructor);
 ---
 
 <PageLayout
@@ -42,7 +57,9 @@ if (moved !== undefined) {
   description={t(m.description, { name: view.instructor.name })}
   active="explore"
   chrome={chrome}
-  canonicalPath={instructorCanonicalPath(view.instructor)}
+  markdownPath={markdownPath(path)}
+  structuredData={[instructorData({ path, name: view.instructor.name })]}
+  canonicalPath={path}
 >
   <InstructorPage view={view} subjects={subjects} />
 </PageLayout>

@@ -9,14 +9,12 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
 import { byCode, type Term } from "../../domain/terms/term.ts";
-import { queryString } from "../../domain/url/url-params.ts";
 import {
   minimumFilter,
+  orderByOf,
   rowsPerPage,
   type ExploreQuery,
-  type ExploreSort,
 } from "./explore-query.ts";
 
 /** One row of the explore table. */
@@ -40,17 +38,11 @@ export interface ExploreData {
   readonly instructors: ReadonlyMap<string, Instructor>;
 }
 
-const orderBy: Readonly<Record<ExploreSort, string>> = {
-  gpa_total: "graded",
-  count_avg: "average_graded",
-  gpa: "gpa",
-};
-
 /**
- * The most subjects one List call's filter can match, as one `OR` group: the
- * API takes 10 restrictions, and the minimums can use 2.
+ * The most restrictions one List call's filter can have besides the
+ * minimums: the API takes 10, and the minimums can use 2.
  */
-const subjectsPerCall = 8;
+const restrictionsPerCall = 8;
 
 type Entry = Pick<ExploreRow, "averageGraded" | "graded" | "gpa">;
 
@@ -73,6 +65,24 @@ export async function loadExplore(
   return { ...rows, firstTerm, subjects, instructors };
 }
 
+/** A course's row, with its own totals and codes such as "COMP SCI 577". */
+export function courseRow(
+  course: Course,
+  subjects: ReadonlyMap<string, Subject>,
+): ExploreRow {
+  return {
+    key: course.id,
+    name: course.title,
+    href: coursePath(course),
+    codes: course.subjectCodes.map(
+      (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
+    ),
+    averageGraded: course.averageGraded,
+    graded: course.graded,
+    gpa: course.gpa,
+  };
+}
+
 async function loadRows(
   api: VisitorApi,
   query: ExploreQuery,
@@ -81,29 +91,17 @@ async function loadRows(
   const toCourseRow = async (
     course: Course,
     entry: Entry = course,
-  ): Promise<ExploreRow> => {
-    const subjects = await subjectsPromise;
-    return {
-      key: course.id,
-      name: course.title,
-      href: coursePath(course),
-      codes: course.subjectCodes.map(
-        (c) => `${subjects.get(c)?.abbreviation ?? c} ${course.number}`,
-      ),
-      ...entry,
-    };
-  };
+  ): Promise<ExploreRow> => ({
+    ...courseRow(course, await subjectsPromise),
+    ...entry,
+  });
   switch (query.entity) {
     case "course": {
-      if (query.instructors.length > 0) {
-        return paged(
-          await instructorCourseRows(api, query, toCourseRow),
-          query,
-        );
-      }
+      // As v1: the courses the picked instructors taught, in the picked
+      // subjects, each with its own totals.
       return listAny(
         (q) => api.listCourses(q),
-        subjectFilters(query),
+        courseFilters(query),
         query,
         (c) => c.id,
         (c) => toCourseRow(c),
@@ -140,7 +138,7 @@ async function loadRows(
       const toRow = (s: Subject): ExploreRow => ({
         key: s.code,
         name: s.name,
-        href: `/search${queryString({ subjects: [s.code] })}`,
+        href: `/subjects/${s.code}`,
         codes: [],
         averageGraded: s.averageGraded,
         graded: s.graded,
@@ -157,36 +155,25 @@ async function loadRows(
   }
 }
 
-/** The courses a picked instructor taught, with their grades in each. */
-async function instructorCourseRows(
-  api: VisitorApi,
-  query: ExploreQuery,
-  toCourseRow: (course: Course, entry: Entry) => Promise<ExploreRow>,
-): Promise<ExploreRow[]> {
-  const taught = (
-    await Promise.all(query.instructors.map((id) => api.taughtCourses(id)))
-  ).flatMap((list) => list ?? []);
-  const rows = await Promise.all(
-    taught.map(async (entry) => {
-      const course = await api.course(entry.courseId);
-      if (course === undefined || entry.grades.kind === "none") {
-        return undefined;
-      }
-      if (
-        query.subjects.length > 0 &&
-        !course.subjectCodes.some((s) => query.subjects.includes(s))
-      ) {
-        return undefined;
-      }
-      const graded = gradedTotal(entry.grades.counts);
-      return toCourseRow(course, {
-        graded,
-        averageGraded: entry.reports === 0 ? 0 : graded / entry.reports,
-        gpa: gpaOf(entry.grades.counts),
-      });
-    }),
-  );
-  return rows.filter((row) => row !== undefined);
+/**
+ * `values` of a filter field as `OR` groups of up to `size`, such as
+ * `(subjects:"subjects/266" OR subjects:"subjects/600")`.
+ */
+function groups(
+  field: string,
+  values: readonly string[],
+  size: number,
+): string[] {
+  const filters: string[] = [];
+  for (let i = 0; i < values.length; i += size) {
+    const group = values
+      .slice(i, i + size)
+      .map((value) => `${field}:"${field}/${value}"`);
+    filters.push(
+      group.length === 1 ? group.join("") : `(${group.join(" OR ")})`,
+    );
+  }
+  return filters;
 }
 
 /**
@@ -194,16 +181,25 @@ async function instructorCourseRows(
  * them, or, past what one call takes, one group per call.
  */
 function subjectFilters(query: ExploreQuery): string[] {
-  const filters: string[] = [];
-  for (let i = 0; i < query.subjects.length; i += subjectsPerCall) {
-    const group = query.subjects
-      .slice(i, i + subjectsPerCall)
-      .map((code) => `subjects:"subjects/${code}"`);
-    filters.push(
-      group.length === 1 ? group.join("") : `(${group.join(" OR ")})`,
-    );
+  return groups("subjects", query.subjects, restrictionsPerCall);
+}
+
+/**
+ * The filters for courses in any picked subject taught by any picked
+ * instructor: one call with a group of each when they fit, else a call for
+ * each pair of groups.
+ */
+function courseFilters(query: ExploreQuery): string[] {
+  const size =
+    query.subjects.length > 0 && query.instructors.length > 0
+      ? restrictionsPerCall / 2
+      : restrictionsPerCall;
+  const subjects = groups("subjects", query.subjects, size);
+  const instructors = groups("instructors", query.instructors, size);
+  if (subjects.length === 0 || instructors.length === 0) {
+    return [...subjects, ...instructors];
   }
-  return filters;
+  return subjects.flatMap((s) => instructors.map((i) => `${s} AND ${i}`));
 }
 
 /**
@@ -248,10 +244,9 @@ async function taughtInAny(
   if (subjects.length === 0) {
     return true;
   }
-  const taught = (await api.taughtCourses(instructorId)) ?? [];
-  const courses = await Promise.all(taught.map((t) => api.course(t.courseId)));
-  return courses.some(
-    (c) => c?.subjectCodes.some((s) => subjects.includes(s)) === true,
+  const page = await api.instructorPage(instructorId);
+  return (page?.courses ?? []).some((c) =>
+    c.course.subjectCodes.some((s) => subjects.includes(s)),
   );
 }
 
@@ -262,7 +257,7 @@ function withFilter(filter: string, query: ExploreQuery): string {
 function listQuery(filter: string, query: ExploreQuery): ListQuery {
   return {
     filter,
-    orderBy: `${orderBy[query.sort]}${query.order === "desc" ? " desc" : ""}`,
+    orderBy: orderByOf(query.sort, query.order),
     offset: (query.page - 1) * rowsPerPage,
     pageSize: rowsPerPage,
   };

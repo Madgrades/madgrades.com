@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { ApiTiming, serverTiming } from "./api/server/api-timing.ts";
 import { withLocale, type RenderLocale } from "./i18n/i18n.ts";
 import { localeCookie, negotiateLocale } from "./i18n/locale.ts";
 import { cacheControlFor } from "./site/cache-control.ts";
@@ -22,10 +23,14 @@ function withRateLimitStatus(response: Response): Response {
 
 /**
  * Every request: the visitor's language, the look switch, the error page's
- * status, and the Cache-Control that lets Cloudflare share English pages and
- * keeps everything else out of shared caches (src/site/cache-control.ts).
+ * status, the Cache-Control that lets Cloudflare share English pages and
+ * keeps everything else out of shared caches (src/site/cache-control.ts),
+ * and a Server-Timing header with the render, its API calls and whether
+ * the site's API cache answered them, to see where a cold load's time goes.
  */
 export const onRequest = defineMiddleware((context, next) => {
+  const started = performance.now();
+  context.locals.apiTiming = new ApiTiming();
   const locale: RenderLocale =
     import.meta.env.DEV && context.url.searchParams.get("lang") === "pseudo"
       ? "pseudo"
@@ -69,9 +74,15 @@ export const onRequest = defineMiddleware((context, next) => {
       response.headers.set("cache-control", cacheControl.value);
     }
     if (contentType?.startsWith("text/html") === true) {
-      // The language comes from the cookie or the browser, not the URL.
-      response.headers.set("vary", "Accept-Language, Cookie");
+      // The language comes from the cookie or the browser, not the URL, and
+      // `Accept: text/markdown` gets course, instructor and subject pages
+      // as markdown.
+      response.headers.set("vary", "Accept, Accept-Language, Cookie");
     }
+    response.headers.set(
+      "server-timing",
+      serverTiming(performance.now() - started, context.locals.apiTiming),
+    );
     return response;
   });
 });

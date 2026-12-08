@@ -33,3 +33,11 @@ export function fakeApi(courses: readonly Course[], fail = false): BrowserApi {
     searchSubjects: () => answer([]),
   };
 }
+
+/** Subject abbreviations as the box loads them, from a data URL. */
+export const compSciNames = `data:application/json,${encodeURIComponent(
+  JSON.stringify({ "266": "COMP SCI" }),
+)}`;
+
+/** No abbreviations, so codes show as numbers. */
+export const noSubjectNames = "data:application/json,{}";

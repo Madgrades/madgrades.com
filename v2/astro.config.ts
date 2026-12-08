@@ -28,13 +28,14 @@ export default defineConfig({
     },
   },
   devToolbar: { enabled: false },
-  // No link prefetch or prerender: loading pages a visitor only points at
-  // costs downloads and server load for pages never opened. Clicks are fast
-  // because server renders are (docs/PERFORMANCE.md, "Click to first paint").
+  // Astro's prefetch is off: a link loads only when pressed, through
+  // src/site/load-on-press.ts, never on hover or on screen, which would
+  // download pages never opened (docs/PERFORMANCE.md, "Click to first paint").
   prefetch: false,
   // Each page's CSS goes in its HTML, so first paint waits on no stylesheet
   // request. "auto" would inline nothing, as assetsInlineLimit below is 0.
   build: { inlineStylesheets: "always" },
+  scopedStyleStrategy: "class",
   server: { port: 4321, host: true },
   security: { checkOrigin: true },
   vite: {

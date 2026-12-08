@@ -6,12 +6,14 @@ import { t } from "../i18n/i18n.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
+import { subjectNames } from "./subject-names.ts";
 import { currentUptime, type Uptime } from "./uptime.ts";
 
 /** What every page's header and footer need from the API. */
 export interface Chrome {
   readonly search: {
-    readonly subjects: Readonly<Record<string, string>>;
+    /** Where the box loads subject abbreviations from when it is used. */
+    readonly subjectNamesUrl: string;
     readonly labels: SearchBoxLabels;
   };
   readonly updatedTerm: string | undefined;
@@ -62,9 +64,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
   ]);
   return {
     search: {
-      subjects: Object.fromEntries(
-        [...subjects.values()].map((s) => [s.code, s.abbreviation]),
-      ),
+      subjectNamesUrl: subjectNames(subjects).url,
       labels: searchBoxLabels(),
     },
     updatedTerm: updated === undefined ? undefined : termName(updated),

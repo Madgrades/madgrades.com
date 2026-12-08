@@ -76,7 +76,10 @@ a new entry, not an edit.
   instructor, and page tokens are opaque; explore walks pages with the
   largest page size to reach an offset, sorts "average # grades" after
   reading the list, and filters courses by instructor through the
-  instructor's grades. Instructor explore has no subject filter until the
+  instructor's grades. Since #231, courses by instructor are one
+  ListCourses call with an `instructors` filter, as v1 listed them: each
+  course with its own totals, and v1's average class size (A to F grades
+  per grade report with grades). Instructor explore has no subject filter until the
   API has one.
 - **Search shows "N courses" or "100+ courses"** (2026-12-08, #137).
   `SearchCourses` returns no total and no filters, so the site reads the
@@ -217,6 +220,84 @@ a new entry, not an edit.
   can't cover the site's calls to api-v2 or a container that is up but not
   ready). Sources: Docker's HEALTHCHECK reference, Caddy's reverse_proxy
   docs, wowu/docker-rollout's README.
+- **Pages for crawlers and AI assistants: robots.txt, llms.txt, a
+  sitemap, JSON-LD and markdown pages, all in English** (2026-12-08, #249).
+  Everything is in `v2/src/site/machine-readable/` and each page's
+  `*-markdown.ts`.
+  - Markdown has its own URL (`/courses/<id>.md`, `/instructors/<id>.md`,
+    `/subjects/<code>.md`), which caches like a page, and is also served
+    for `Accept: text/markdown` at the HTML URL, as `private, no-store`
+    with `Vary: Accept`. Why both: the `.md` URL is what a link or llms.txt
+    can name and what Cloudflare can cache; content negotiation is what
+    agents such as Claude Code send. Cloudflare's cache key has no Accept,
+    so the negotiated answer must never be stored there, and an English
+    HTML page already at the edge can still answer a negotiated request
+    (docs/DEPLOYMENT.md, "Crawlers").
+  - Machine text is English only, whatever the visitor's language: models
+    read and cite it, citations should match across users, and `.md` URLs
+    can then be shared at the edge. It is built inside `withLocale("en")`,
+    so numbers still go through `src/i18n/format.ts`.
+  - The sitemap lists the fixed pages and every subject with grades, from
+    the one cached `subjects()` call. Subject pages link every course and
+    courses link their instructors, so crawlers find the rest without the
+    site paging through every course on each sitemap request.
+  - JSON-LD names UW-Madison only as a course's `provider` and an
+    instructor's `worksFor`, by name, and the Dataset says it is
+    unofficial, so nothing reads as an affiliation.
+  - robots.txt allows everything but `/lang` and `/suggest/` (not pages),
+    with `Crawl-delay: 1` to match the per-visitor page rate, and
+    `Content-Signal: search=yes, ai-input=yes`; `ai-train` is left unset
+    for the owner to decide. Sources: RFC 9309, llmstxt.org,
+    schema.org Course, Person and Dataset, Google's Course structured data
+    docs, Cloudflare's Content Signals Policy.
+
+- **Links prerender on press, not hover; no client router; gtag.js stays
+  on the main thread** (2026-12-08, owner, #241). Hover loading stays off
+  (#199), because it downloads pages visitors never open. A press
+  (pointerdown, which covers mouse, pen and touch) almost always becomes a
+  click and comes 80 to 150 ms before it, so `src/site/load-on-press.ts`
+  adds a Speculation Rules list rule for the pressed link with `immediate`
+  eagerness, plus a prefetch rule Chrome uses if it declines to prerender.
+  One rule at a time, so a press let go of without a click is cancelled by
+  the next. It is added from script rather than a static document rule with
+  `conservative` eagerness, which also fires on pointer or touch down,
+  because a script can skip presses that open nothing in this tab: other
+  mouse buttons, modifier keys, `target`, `download`, `/lang` and other
+  sites. A prerendered page loads gtag.js and AdSense and re-reads the
+  theme and the dismissed sponsor banner only on `prerenderingchange`.
+  Measured: no GA4 hit is sent while prerendering and one `page_view` on
+  activation; gtag.js also holds its hits until activation by itself, and
+  web-vitals reports the page with `navigation_type` `prerender` from the
+  activation. Click to first paint locally went from 100 ms to 21 ms with a
+  50 ms wait for the HTML (docs/PERFORMANCE.md).
+  - No fetch fallback in browsers without prerendering. Measured with
+    Playwright's WebKit and Firefox: WebKit never reused a page it had
+    fetched for the navigation that followed, even a finished one with
+    `private, max-age=300`, and Firefox reused it only when the fetch had
+    finished before the click, otherwise downloading the page twice; a
+    `<link rel=prefetch>` behaved the same in Firefox. WebKit reports
+    `speculationrules` support but did not prerender or prefetch, so the
+    check also needs `document.prerendering`.
+  - Astro's `ClientRouter` with its `tap` prefetch was tried and not kept.
+    It was about as fast (28 ms with a 50 ms wait, 88 ms with 150 ms), but
+    on a swap GA4 sent no `page_view` (one for a four-page visit), web-vitals
+    reports nothing for a swapped page so real-user click to paint could no
+    longer be measured, bundled scripts such as the GPA chart's arrow keys
+    ran only on the first page that had them, inline scripts that add
+    document listeners (leave-site dialog) would add them again on each
+    visit, the ad slot would load AdSense again, and Chromium's prerender
+    is unused because the router fetches and swaps instead. Each of those
+    can be worked around, but the page view count and real-user timing are
+    what the site's numbers rest on.
+  - Partytown (`@qwik.dev/partytown` 1.0.6 through `@astrojs/partytown`
+    2.1.9, `forward: ["dataLayer.push", "gtag"]`) was tried for gtag.js's
+    150 to 280 ms of Total Blocking Time and not kept: a two-page visit
+    sent one GA4 event in all and no `page_view`, checked against a local
+    stand-in for the collect endpoint. Accurate audience numbers matter more
+    than TBT, since they are used to sell sponsorships.
+  Sources: MDN Speculation Rules API, Chrome for Developers "Prerender
+  pages in Chrome for instant page navigations" (eagerness, limits,
+  analytics), Astro's prefetch and view transitions guides.
 
 ## Product
 
@@ -272,3 +353,20 @@ a new entry, not an edit.
   island. Alternatives for the remaining gtag.js cost: Partytown (a
   worker), loading GA4 on first interaction (loses page views of visits
   that leave without one), or server-side tagging; none chosen yet.
+
+- **Lighter pages: CSS stays inlined; island data loads on use** (2026-12-08,
+  #253). An immutable external stylesheet for the CSS every page shares
+  (2.9 KB gzipped) was measured against inlining it: a first visit's first
+  paint came 72 to 152 ms later and later pages only up to 12 ms sooner
+  (docs/PERFORMANCE.md, "Page weight"), so all CSS stays in the page. The
+  search box's subject abbreviations and the home box's typed examples
+  moved out of island props into JSON files named by a hash of their
+  contents (`/subject-names/<hash>.json`, `/search-examples/<hash>.json`,
+  immutable for a year), which the box fetches on focus or after hydration;
+  `/suggest` and the browser API are unchanged. Why a route and not a
+  build asset: the subjects come from the API at run time. Scoped styles
+  use Astro's `scopedStyleStrategy: "class"`, the same specificity as the
+  default attribute with shorter markup. Alternatives: `:where()` scoping
+  (zero specificity, would change which rules win), external base CSS
+  (slower first paint), keeping the map in props but shorter (still on
+  every page for a box most visitors don't type in).

@@ -1,16 +1,21 @@
+import { ApiTiming } from "../../api/server/api-timing.ts";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
+import { instructorData } from "../../site/machine-readable/structured-data.ts";
 import PageLayout from "./page-layout.astro";
 
-async function render(locale: RenderLocale): Promise<string> {
+async function render(
+  locale: RenderLocale,
+  extra: Record<string, unknown> = {},
+): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
     container.renderToString(PageLayout, {
       partial: false,
       request: new Request("http://localhost:4321/search?query=calc"),
-      locals: { look: "parity" },
+      locals: { look: "parity", apiTiming: new ApiTiming() },
       props: {
         title: "COMP SCI 577",
         description: "",
@@ -22,6 +27,7 @@ async function render(locale: RenderLocale): Promise<string> {
           uptime: { kind: "up", percent: 99.9 },
           now: new Date("2026-06-15T12:00:00Z"),
         },
+        ...extra,
       },
     }),
   );
@@ -66,5 +72,33 @@ describe("PageLayout in Simplified Chinese", () => {
     expect(en).toContain("Courses updated Fall 2025.");
     expect(en).not.toContain("课程数据");
     expect(zh2).toContain("课程数据更新至2025年秋季。");
+  });
+});
+
+describe("PageLayout for crawlers and assistants", () => {
+  it("links the canonical page on madgrades.com", async () => {
+    const html = await render("en");
+    expect(html).toContain(
+      '<link rel="canonical" href="https://madgrades.com/search">',
+    );
+  });
+
+  it("adds the page's JSON-LD after the site's, each valid JSON", async () => {
+    const html = await render("en", {
+      structuredData: [instructorData({ path: "/instructors/7", name: "A B" })],
+    });
+    const scripts = [
+      ...html.matchAll(
+        /<script type="application\/ld\+json">([^<]*)<\/script>/g,
+      ),
+    ].map((m) => JSON.parse(m[1] ?? "") as Record<string, unknown>);
+    expect(scripts.map((s) => s["@type"])).toEqual(["WebSite", "Person"]);
+  });
+
+  it("advertises the markdown version only when the page has one", async () => {
+    expect(await render("en")).not.toContain("text/markdown");
+    expect(await render("en", { markdownPath: "/courses/x.md" })).toContain(
+      '<link rel="alternate" type="text/markdown" href="/courses/x.md">',
+    );
   });
 });

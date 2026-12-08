@@ -93,11 +93,11 @@ const columns = [
     </a>
     <SaveImage title={gradeTitle} series={series} />
   </div>
-  <section class="combined">
+  <section class="combined" data-filter-results>
     <GradeChart id="grade-chart" title={gradeTitle} series={series} />
   </section>
   {gpa.terms.length > 0 && (
-    <section class="combined">
+    <section class="combined" data-filter-results>
       <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
       <GpaChart
         terms={gpa.terms.map(termName)}

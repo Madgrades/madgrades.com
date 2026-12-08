@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen } from "@testing-library/preact";
-import { matches, OptionSelect } from "./option-select.tsx";
+import { matches, OptionSelect, readOptions } from "./option-select.tsx";
 
 // jsdom doesn't lay out, so it has no scrollIntoView.
 Element.prototype.scrollIntoView = () => undefined;
@@ -13,25 +13,25 @@ const choices = [
   { value: "2", label: "ZED JONES", note: "2.98" },
 ];
 
-/** What option-select-native.astro renders on the server. */
+/**
+ * What option-select-native.astro renders on the server, as HTML, so
+ * `selected` is the attribute the server writes.
+ */
 function NativeSelect({ selected }: { selected: string }) {
+  const options = choices
+    .map(
+      (o) =>
+        `<option value="${o.value}"${o.value === selected ? " selected" : ""}${
+          "note" in o ? ` data-note="${o.note}"` : ""
+        }>${o.label}</option>`,
+    )
+    .join("");
   return (
-    <select
-      className="field-input"
-      name="instructorId"
-      aria-label="Instructors"
-    >
-      {choices.map((o) => (
-        <option
-          key={o.value}
-          value={o.value}
-          selected={o.value === selected}
-          data-note={"note" in o ? o.note : undefined}
-        >
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div
+      dangerouslySetInnerHTML={{
+        __html: `<select class="field-input" name="instructorId" aria-label="Instructors">${options}</select>`,
+      }}
+    />
   );
 }
 
@@ -122,5 +122,30 @@ describe("OptionSelect", () => {
     fireEvent.focus(box);
     fireEvent.input(box, { target: { value: "nobody" } });
     expect(screen.getByText("No results found.")).toBeInTheDocument();
+  });
+
+  it("goes back to the rendered choice when its form resets", async () => {
+    const { container } = renderInForm("1");
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    fireEvent.focus(box);
+    fireEvent.mouseDown(screen.getByRole("option", { name: /ZED JONES/ }));
+    await vi.waitFor(() => {
+      expect(box).toHaveValue("ZED JONES");
+    });
+    container.querySelector("form")?.reset();
+    await vi.waitFor(() => {
+      expect(box).toHaveValue("ANN SMITH");
+    });
+  });
+});
+
+describe("readOptions", () => {
+  it("takes the choice the server rendered, not a value restored over it", () => {
+    const select = document.createElement("select");
+    select.innerHTML =
+      '<option value="">All</option><option value="1" selected>ANN</option><option value="2">ZED</option>';
+    // As a browser restoring form state from an earlier visit would.
+    select.value = "2";
+    expect(readOptions(select).selected).toBe("1");
   });
 });

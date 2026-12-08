@@ -1,4 +1,4 @@
-import type { TargetedKeyboardEvent } from "preact";
+import type { ComponentChildren, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import "../entity-select/entity-select.css";
 import "./option-select.css";
@@ -19,11 +19,27 @@ export interface OptionSelectProps {
   readonly name: string;
   /** The field's accessible name, such as "Instructors". */
   readonly label: string;
-  /** The first choice, which submits no value, such as "All instructors". */
-  readonly all: SelectOption;
-  readonly options: readonly SelectOption[];
-  readonly selected: string;
   readonly noResults: string;
+  /**
+   * The native select (option-select-native.astro), rendered on the server.
+   * It is the picker until the island hydrates and the island reads its
+   * choices from it, so the page carries them once, not again as props.
+   */
+  readonly children: ComponentChildren;
+}
+
+/** The choices in a native select: the first submits no value ("All"). */
+export function readOptions(select: HTMLSelectElement): {
+  readonly all: readonly SelectOption[];
+  readonly selected: string;
+} {
+  const all = [...select.options].map((o) => ({
+    value: o.value,
+    label: o.text,
+    detail: o.dataset.detail,
+    note: o.dataset.note,
+  }));
+  return { all, selected: select.value };
 }
 
 const nearest: ScrollIntoViewOptions = { block: "nearest" };
@@ -40,22 +56,29 @@ export function matches(option: SelectOption, text: string): boolean {
 
 /**
  * A single-choice picker you can type into to filter, as v1's searchable
- * dropdowns were. Until it hydrates it is a native select, so the GET form
- * around it works without JavaScript; choosing submits that form.
+ * dropdowns were. Until it hydrates it is the native select it is given, so
+ * the GET form around it works without JavaScript; choosing submits that
+ * form.
  */
 export function OptionSelect(props: OptionSelectProps) {
   const id = useId();
-  const [enhanced, setEnhanced] = useState(false);
+  // Undefined until hydrated, when it is read from the native select.
+  const [all, setAll] = useState<readonly SelectOption[] | undefined>();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
-  const [chosen, setChosen] = useState(props.selected);
+  const [chosen, setChosen] = useState("");
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const submitRef = useRef(false);
 
   useEffect(() => {
-    setEnhanced(true);
+    const select = rootRef.current?.querySelector("select");
+    if (select !== null && select !== undefined) {
+      const native = readOptions(select);
+      setChosen(native.selected);
+      setAll(native.all);
+    }
   }, []);
 
   // Submitting needs the hidden field Preact just rendered.
@@ -66,9 +89,9 @@ export function OptionSelect(props: OptionSelectProps) {
     }
   }, [chosen]);
 
-  const all = [props.all, ...props.options];
-  const current = all.find((o) => o.value === chosen) ?? props.all;
-  const list = text === "" ? all : all.filter((o) => matches(o, text));
+  const choices = all ?? [];
+  const current = choices.find((o) => o.value === chosen) ?? choices[0];
+  const list = text === "" ? choices : choices.filter((o) => matches(o, text));
 
   // Keeps the highlighted option in view as the arrow keys move it.
   useEffect(() => {
@@ -77,32 +100,19 @@ export function OptionSelect(props: OptionSelectProps) {
     }
   }, [active, open]);
 
-  if (!enhanced) {
+  if (current === undefined) {
     return (
       <div className="option-select" ref={rootRef}>
-        <select
-          className="field-input"
-          name={props.name}
-          aria-label={props.label}
-        >
-          {all.map((o) => (
-            <option
-              key={o.value}
-              value={o.value}
-              selected={o.value === props.selected}
-            >
-              {o.label}
-            </option>
-          ))}
-        </select>
+        {props.children}
       </div>
     );
   }
 
+  const shown = current;
   function openList() {
     setOpen(true);
     setText("");
-    setActive(Math.max(0, all.indexOf(current)));
+    setActive(Math.max(0, choices.indexOf(shown)));
   }
 
   function choose(option: SelectOption) {

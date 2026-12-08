@@ -1,7 +1,10 @@
 // Runs Lighthouse (mobile, simulated throttling) on the key pages of a
 // production build and fails on the budgets in docs/PERFORMANCE.md. Start
 // the build first (`npm run build && npm run preview`), then run this with
-// BASE_URL pointing at it. Reports land in lighthouse/.
+// BASE_URL pointing at it. Reports land in lighthouse/. With GA4_ID and
+// ADSENSE_CLIENT set on the server, the budgets cover analytics and ads too;
+// their hits are blocked so test runs never reach GA4's reports. For each
+// page it prints what blocked the main thread, by script.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -15,7 +18,37 @@ const pages: Record<string, string> = {
   search: "/search?query=calculus",
   course: "/courses/641b1ff9-9047-3bfe-ada1-1cb95eb9c07a",
   explore: "/explore/courses",
+  about: "/about",
 };
+// Analytics hits, so measuring with GA4 configured records no visits.
+const blockedUrlPatterns = [
+  "*google-analytics.com/g/collect*",
+  "*analytics.google.com/g/collect*",
+];
+
+/**
+ * Main-thread blocking by script: each long task's time over 50 ms, which
+ * is what Total Blocking Time adds up (within its window), so the biggest
+ * causes show without opening the report.
+ */
+function blockingByScript(
+  audits: Record<string, { details?: unknown } | undefined>,
+): [string, number][] {
+  const tasks =
+    (
+      audits["long-tasks"]?.details as
+        { items?: { url: string; duration: number }[] } | undefined
+    )?.items ?? [];
+  const byScript = new Map<string, number>();
+  for (const task of tasks) {
+    const script = task.url.replace(/^https?:\/\//, "").split("?")[0] ?? "";
+    byScript.set(
+      script,
+      (byScript.get(script) ?? 0) + Math.max(0, task.duration - 50),
+    );
+  }
+  return [...byScript].filter(([, ms]) => ms > 0).sort((a, b) => b[1] - a[1]);
+}
 const budget = {
   lcpMs: 1500,
   cls: 0,
@@ -48,6 +81,7 @@ try {
         port: chrome.port,
         output: "html",
         onlyCategories: ["performance"],
+        blockedUrlPatterns,
       });
       if (outcome === undefined) {
         throw new Error(`Lighthouse returned nothing for ${name}`);
@@ -66,12 +100,30 @@ try {
     writeFileSync(`lighthouse/${name}.html`, String(result.report));
     const audits = result.lhr.audits;
     const numeric = (id: string) => audits[id]?.numericValue ?? Number.NaN;
-    const scripts =
+    // The site's own scripts; analytics and ads are reported apart, as
+    // their size is Google's and not the site's to budget.
+    const requests =
       (
-        audits["resource-summary"]?.details as
-          | { items?: { resourceType: string; transferSize: number }[] }
+        audits["network-requests"]?.details as
+          | {
+              items?: {
+                url: string;
+                resourceType?: string;
+                transferSize?: number;
+              }[];
+            }
           | undefined
-      )?.items?.find((i) => i.resourceType === "script")?.transferSize ?? 0;
+      )?.items ?? [];
+    const scriptBytes = (own: boolean) =>
+      requests
+        .filter(
+          (r) =>
+            r.resourceType === "Script" &&
+            (new URL(r.url).origin === new URL(base).origin) === own,
+        )
+        .reduce((sum, r) => sum + (r.transferSize ?? 0), 0);
+    const scripts = scriptBytes(true);
+    const thirdPartyScripts = scriptBytes(false);
     const measured = {
       score: Math.round((result.lhr.categories.performance?.score ?? 0) * 100),
       lcpMs: Math.round(numeric("largest-contentful-paint")),
@@ -90,8 +142,11 @@ try {
     ].filter((m) => m !== false);
     failed ||= misses.length > 0;
     console.log(
-      `${misses.length === 0 ? "✓" : "✘"} ${name}: score ${String(measured.score)}, LCP ${String(measured.lcpMs)} ms, CLS ${String(measured.cls)}, TBT ${String(measured.tbtMs)} ms, TTFB ${String(measured.ttfbMs)} ms, JS ${String(measured.jsKb)} KB${misses.length === 0 ? "" : ` (over: ${misses.join(", ")})`}`,
+      `${misses.length === 0 ? "✓" : "✘"} ${name}: score ${String(measured.score)}, LCP ${String(measured.lcpMs)} ms, CLS ${String(measured.cls)}, TBT ${String(measured.tbtMs)} ms, TTFB ${String(measured.ttfbMs)} ms, JS ${String(measured.jsKb)} KB (third-party ${(thirdPartyScripts / 1024).toFixed(1)} KB)${misses.length === 0 ? "" : ` (over: ${misses.join(", ")})`}`,
     );
+    for (const [script, ms] of blockingByScript(audits)) {
+      console.log(`    blocking ${String(Math.round(ms))} ms: ${script}`);
+    }
   }
 } finally {
   chrome.kill();

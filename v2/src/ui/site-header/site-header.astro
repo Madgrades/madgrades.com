@@ -107,7 +107,8 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   .link {
     display: flex;
     align-items: center;
-    padding: var(--space-3) var(--space-4);
+    /* Pixels, not rem: the root font is 14px and these copy today's box. */
+    padding: 12px 16px;
     line-height: 1;
     color: var(--color-header-text-muted);
     border-bottom: 2px solid transparent;

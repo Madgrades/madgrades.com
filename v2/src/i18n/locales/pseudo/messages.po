@@ -781,6 +781,11 @@ msgid "site.skip"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title4.highlight"
 msgstr ""
@@ -953,6 +958,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.text"
 msgstr ""
 
 #. js-lingui-explicit-id

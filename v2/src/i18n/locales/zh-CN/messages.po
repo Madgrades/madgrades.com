@@ -784,6 +784,11 @@ msgid "site.skip"
 msgstr "跳到正文"
 
 #. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.title"
+msgstr "请放慢速度"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title4.highlight"
 msgstr "更聪明"
@@ -957,6 +962,11 @@ msgstr "我们把数百万行原始 PDF 数据转换成简洁易读的图表。"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "你即将访问一个外部网站："
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.text"
+msgstr "页面加载过快，请几秒后再试。"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts

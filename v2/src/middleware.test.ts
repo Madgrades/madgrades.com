@@ -6,7 +6,13 @@ import { siteHeaderMessages } from "./ui/site-header/site-header.messages.ts";
 
 // A request through the middleware, with a page that renders one message
 // after an await, as pages do after calling the API.
-async function request(headers: Record<string, string>): Promise<Response> {
+async function request(
+  headers: Record<string, string>,
+  page: () => Response = () =>
+    new Response(t(siteHeaderMessages.courses), {
+      headers: { "content-type": "text/html" },
+    }),
+): Promise<Response> {
   const req = new Request("http://localhost:4321/search", { headers });
   const cookie = /(?:^|; )lang=([^;]*)/.exec(headers.cookie ?? "")?.[1];
   const context = {
@@ -20,9 +26,7 @@ async function request(headers: Record<string, string>): Promise<Response> {
   } as unknown as APIContext;
   const response = await onRequest(context, async () => {
     await new Promise((resolve) => setTimeout(resolve, 1));
-    return new Response(t(siteHeaderMessages.courses), {
-      headers: { "content-type": "text/html" },
-    });
+    return page();
   });
   if (!(response instanceof Response)) {
     throw new Error("the middleware returned no response");
@@ -57,5 +61,22 @@ describe("onRequest", () => {
     expect(english.headers.get("cache-control")).toBe("private, max-age=300");
     expect(english.headers.get("vary")).toBe("Accept-Language, Cookie");
     expect(await english.text()).toBe("Courses");
+  });
+
+  it("answers the rate-limited error page as a 429", async () => {
+    const errorPage = (headers: Record<string, string>) => () =>
+      new Response("<h1>Slow down</h1>", {
+        status: 500,
+        headers: { "content-type": "text/html", ...headers },
+      });
+    const limited = await request({}, errorPage({ "retry-after": "7" }));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("7");
+    expect(limited.headers.get("cache-control")).toBe("no-store");
+    expect(await limited.text()).toBe("<h1>Slow down</h1>");
+    // Any other error stays a 500.
+    const failed = await request({}, errorPage({}));
+    expect(failed.status).toBe(500);
+    expect(failed.headers.get("retry-after")).toBeNull();
   });
 });

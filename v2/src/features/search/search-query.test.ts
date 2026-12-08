@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  compareNumbers,
-  searchQueryFromUrl,
-  sortParams,
-} from "./search-query.ts";
+import { searchQueryFromUrl, sortParams } from "./search-query.ts";
 import type { Instructor } from "../../domain/course/course.ts";
 
 /** What the API returns for the instructors it knows. */
@@ -54,16 +50,12 @@ describe("searchQueryFromUrl", () => {
   });
 });
 
-describe("sortParams and compareNumbers", () => {
-  it("round-trips sorts and orders numbers numerically", () => {
+describe("sortParams", () => {
+  it("writes v1's sort and order", () => {
     expect(sortParams("number_desc")).toEqual({
       sort: "number",
       order: "desc",
     });
-    expect(["577", "98", "240"].sort(compareNumbers)).toEqual([
-      "98",
-      "240",
-      "577",
-    ]);
+    expect(sortParams("relevance")).toEqual({});
   });
 });

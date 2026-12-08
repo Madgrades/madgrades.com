@@ -16,13 +16,18 @@ test.describe("search", { tag: "@journey:search" }, () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("combobox").fill("calculus");
+    await page.getByRole("combobox").fill("introduction");
     await page.getByRole("combobox").press("Enter");
-    await expect(page).toHaveURL(/\/search\?query=calculus/);
-    await expect(page.getByText(/\d\+? courses/)).toBeVisible();
+    await expect(page).toHaveURL(/\/search\?query=introduction/);
+    await expect(page.getByText(/^[\d,]+ courses$/)).toBeVisible();
+    await expect(page.locator(".course-card")).toHaveCount(25);
+    // The whole card opens the course, not just its title, as on v1.
     const first = page.locator(".course-card").first();
-    await expect(first).toBeVisible();
-    await first.getByRole("link").click();
+    const box = await first.boundingBox();
+    if (box === null) {
+      throw new Error("The first card has no box.");
+    }
+    await page.mouse.click(box.x + box.width - 10, box.y + box.height - 10);
     await expect(page).toHaveURL(/\/courses\//);
   });
 
@@ -31,5 +36,41 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page.locator(".course-card").first()).toBeVisible();
     await page.getByRole("link", { name: "Page 2", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
+    await page.getByText(/^Sort by:/).click();
+    await expect(page.getByText("Sort options")).toBeVisible();
+  });
+
+  test("words with a subject filter search within it, sorted by number", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/search?query=introduction&subjects%5B%5D=600&sort=number&order=desc",
+    );
+    const numbers = await page.locator(".course-card .codes").allInnerTexts();
+    expect(numbers.length).toBeGreaterThan(1);
+    expect(numbers.every((codes) => codes.includes("MATH"))).toBe(true);
+    const parsed = numbers.map((codes) =>
+      Number(/MATH (\d+)/.exec(codes)?.[1]),
+    );
+    expect(parsed).toEqual([...parsed].sort((a, b) => b - a));
+  });
+
+  test("Clear empties the fields without leaving the page", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=calculus&subjects%5B%5D=600");
+    const url = page.url();
+    await expect(
+      page.getByRole("button", { name: "Remove Mathematics" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Clear" }).click();
+    await expect(page.getByRole("searchbox", { name: "Search" })).toHaveValue(
+      "",
+    );
+    await expect(
+      page.getByRole("button", { name: "Remove Mathematics" }),
+    ).toHaveCount(0);
+    expect(page.url()).toBe(url);
+    await expect(page.locator(".course-card").first()).toBeVisible();
   });
 });

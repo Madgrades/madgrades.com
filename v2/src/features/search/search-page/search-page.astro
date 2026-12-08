@@ -2,7 +2,6 @@
 // The search page: filters on the left, the count, sort and result cards
 // on the right, as today's layout. Every control is a link or a GET form.
 import { queryString } from "../../../domain/url/url-params.ts";
-import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
@@ -41,9 +40,7 @@ const sorts: readonly { sort: SearchSort; label: string }[] = [
   { sort: "number", label: t(m.number) },
   { sort: "number_desc", label: t(m.numberDesc) },
 ];
-const count = results.more
-  ? t(m.countMore, { count: formatCount(results.total) })
-  : t(m.count, { count: results.total });
+const count = t(m.count, { count: results.total });
 // As v1: the card opens the course; while comparing, its button opens the
 // comparison with the course the visitor started from.
 const compareHrefFor = (id: string) =>
@@ -77,12 +74,6 @@ const compareHrefFor = (id: string) =>
             : { compareWith: query.compareWith }),
           ...sortParams(query.sort),
         }}
-        clearHref={urlFor({
-          query: "",
-          subjects: [],
-          instructors: [],
-          page: 1,
-        })}
       />
       <AdSlot />
     </aside>
@@ -94,6 +85,7 @@ const compareHrefFor = (id: string) =>
             sort: sorts.find((s) => s.sort === query.sort)?.label ?? "",
           })}
           align="right"
+          header={t(m.sortOptions)}
           choices={sorts.map((s) => ({
             label: s.label,
             href: urlFor({ sort: s.sort, page: 1 }),

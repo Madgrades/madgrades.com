@@ -72,6 +72,24 @@ export function EntitySelect(props: EntitySelectProps) {
     }
   }, [selected]);
 
+  // A form reset, such as the search form's Clear, empties the choice
+  // without submitting; the form lives outside Preact.
+  useEffect(() => {
+    const form = formRef.current?.closest("form");
+    if (form === null || form === undefined) {
+      return undefined;
+    }
+    const clear = () => {
+      setSelected([]);
+      setText("");
+      setOptions({ kind: "closed" });
+    };
+    form.addEventListener("reset", clear);
+    return () => {
+      form.removeEventListener("reset", clear);
+    };
+  }, []);
+
   useEffect(
     () => () => {
       clearTimeout(timerRef.current);

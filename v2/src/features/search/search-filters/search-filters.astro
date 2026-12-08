@@ -1,6 +1,7 @@
 ---
 // Today's search sidebar: the words, then subject and instructor filters,
-// with Clear and Search. A GET form, so the filters live in the URL.
+// with Clear and Search. A GET form, so the filters live in the URL. Clear
+// only empties the fields, as v1's did; Search applies them.
 import {
   EntitySelect,
   type EntityOption,
@@ -14,9 +15,8 @@ interface Props {
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
   hidden: Readonly<Record<string, string>>;
-  clearHref: string;
 }
-const { query, subjects, instructors, hidden, clearHref } = Astro.props;
+const { query, subjects, instructors, hidden } = Astro.props;
 ---
 
 <form class="search-filters" action="/search" method="get">
@@ -57,14 +57,25 @@ const { query, subjects, instructors, hidden, clearHref } = Astro.props;
     />
   </div>
   <div class="actions">
-    <a class="button" href={clearHref}>
+    <button class="button" type="reset">
       {t(m.clear)}
-    </a>
+    </button>
     <button class="button button-primary" type="submit">
       {t(m.submit)}
     </button>
   </div>
 </form>
+
+<script is:inline>
+  // A reset would put back the URL's words; Clear empties them instead. The
+  // subject and instructor pickers empty themselves on the same event.
+  for (const form of document.querySelectorAll(".search-filters")) {
+    form.addEventListener("reset", (event) => {
+      event.preventDefault();
+      form.elements.namedItem("query").value = "";
+    });
+  }
+</script>
 
 <style>
   .search-filters {

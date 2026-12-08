@@ -60,11 +60,3 @@ export function sortParams(sort: SearchSort): {
       return { sort: "number", order: "desc" };
   }
 }
-
-/** Compares course numbers as numbers first ("98" before "577"). */
-export function compareNumbers(a: string, b: string): number {
-  const difference = Number.parseInt(a, 10) - Number.parseInt(b, 10);
-  return Number.isNaN(difference) || difference === 0
-    ? a.localeCompare(b)
-    : difference;
-}

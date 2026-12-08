@@ -27,7 +27,14 @@ export const GET: APIRoute = async ({
     query === ""
       ? []
       : kind === "courses"
-        ? (await api.searchCourses(query)).courses.slice(0, suggestionCount)
+        ? (
+            await api.searchCourses(query, {
+              filter: "",
+              orderBy: "",
+              offset: 0,
+              pageSize: suggestionCount,
+            })
+          ).items
         : kind === "instructors"
           ? await api.searchInstructors(query, suggestionCount)
           : await api.searchSubjects(query, suggestionCount);

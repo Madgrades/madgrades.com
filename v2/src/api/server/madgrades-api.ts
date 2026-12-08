@@ -7,6 +7,7 @@ import {
   type Transport,
 } from "@connectrpc/connect";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
+import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { TermService } from "../../gen/madgrades/v2/term_pb.ts";
@@ -17,17 +18,21 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import type {
+  CourseSelection,
+  CourseView,
+} from "../../domain/course/course-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import {
   courseFromWire,
   courseGradesFromWire,
+  coursePageCourseFromWire,
   instructorFromWire,
   subjectFromWire,
   taughtCoursesFromWire,
   termFromWire,
   type TaughtCourse,
 } from "../wire/wire-conversion.ts";
-import { termCodeOf } from "../../domain/terms/term.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { pageKey, visitorKey } from "./transport.ts";
 
@@ -74,6 +79,7 @@ export interface ListQuery {
 export class MadgradesApi {
   readonly #cache = new ResponseCache(5_000);
   readonly #courses;
+  readonly #coursePages;
   readonly #instructors;
   readonly #subjects;
   readonly #terms;
@@ -88,6 +94,7 @@ export class MadgradesApi {
   constructor(transport: Transport, now: () => number = Date.now) {
     this.#now = now;
     this.#courses = createClient(CourseService, transport);
+    this.#coursePages = createClient(CoursePageService, transport);
     this.#instructors = createClient(InstructorService, transport);
     this.#subjects = createClient(SubjectService, transport);
     this.#terms = createClient(TermService, transport);
@@ -156,11 +163,37 @@ export class MadgradesApi {
   get clients() {
     return {
       courses: this.#courses,
+      coursePages: this.#coursePages,
       instructors: this.#instructors,
       subjects: this.#subjects,
       terms: this.#terms,
     };
   }
+}
+
+/** One course on its page: the course and its view. */
+export interface CoursePageCourse {
+  readonly course: Course;
+  readonly view: CourseView;
+}
+
+/** The course page's data: the course, and the course it's compared with. */
+export interface CoursePage {
+  readonly course: CoursePageCourse;
+  readonly compared: CoursePageCourse | undefined;
+}
+
+function wireSelection(selection: CourseSelection) {
+  return {
+    instructor:
+      selection.instructorId === undefined
+        ? ""
+        : `instructors/${selection.instructorId}`,
+    term:
+      selection.termCode === undefined
+        ? ""
+        : `terms/${String(selection.termCode)}`,
+  };
 }
 
 function notFoundAsUndefined<T>(promise: Promise<T>): Promise<T | undefined> {
@@ -212,29 +245,45 @@ export class VisitorApi {
   }
 
   /**
-   * The codes of every term the course was offered in, graded or not; none
-   * for a course that doesn't exist, which the course itself reports.
+   * Everything the course page shows for a course and selection, and for a
+   * course it's compared with, in one call. Undefined when the course
+   * doesn't exist; `compared` is undefined when that course doesn't, or is
+   * the course itself.
    */
-  offeredTermCodes(id: string): Promise<readonly number[]> {
-    return this.#cached(`offered-terms:${id}`, async (o) => {
-      const offerings = await readAll(async (skip) => {
-        const page = await this.#api.clients.courses.listCourseOfferings(
-          { parent: `courses/${id}`, pageSize: maxPageSize, skip },
-          o,
-        );
-        return { items: page.courseOfferings, total: page.totalSize };
-      });
-      return offerings
-        .map((offering) => termCodeOf(offering.term))
-        .filter((code) => code !== undefined);
-    }).then(
-      (codes) => codes,
-      (error: unknown) => {
-        if (error instanceof ConnectError && error.code === Code.NotFound) {
-          return [];
-        }
-        throw error;
-      },
+  coursePage(
+    id: string,
+    selection: CourseSelection,
+    compare:
+      { readonly id: string; readonly selection: CourseSelection } | undefined,
+  ): Promise<CoursePage | undefined> {
+    const request = {
+      name: `courses/${id}`,
+      selection: wireSelection(selection),
+      compareCourse: compare === undefined ? "" : `courses/${compare.id}`,
+      compareSelection:
+        compare === undefined ? undefined : wireSelection(compare.selection),
+    };
+    return this.#cached(`course-page:${JSON.stringify(request)}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.coursePages
+          .showCoursePage(request, o)
+          .then((r): CoursePage | undefined => {
+            const course =
+              r.course === undefined
+                ? undefined
+                : coursePageCourseFromWire(r.course);
+            if (course === undefined) {
+              return undefined;
+            }
+            return {
+              course,
+              compared:
+                r.compared === undefined
+                  ? undefined
+                  : coursePageCourseFromWire(r.compared),
+            };
+          }),
+      ),
     );
   }
 

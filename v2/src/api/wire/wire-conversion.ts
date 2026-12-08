@@ -4,6 +4,11 @@
  */
 import type { Course as WireCourse } from "../../gen/madgrades/v2/course_pb.ts";
 import type {
+  CoursePageCourse as WireCoursePageCourse,
+  GpaGradeCounts,
+  GpaPoint as WireGpaPoint,
+} from "../../gen/madgrades/v2/course_page_pb.ts";
+import type {
   CourseGrades as WireCourseGrades,
   GradeDistribution,
   InstructorGrades as WireInstructorGrades,
@@ -21,6 +26,7 @@ import type {
   OfferingGrades,
   Subject,
 } from "../../domain/course/course.ts";
+import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
 import {
   gradesFromCounts,
   noGrades,
@@ -162,4 +168,78 @@ export function taughtCoursesFromWire(
     grades: sumGrades(entry.grades),
     reports: entry.reports,
   }));
+}
+
+function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
+  if (counts === undefined) {
+    return noGrades;
+  }
+  return gradesFromCounts({
+    A: Number(counts.a),
+    AB: Number(counts.ab),
+    B: Number(counts.b),
+    BC: Number(counts.bc),
+    C: Number(counts.c),
+    D: Number(counts.d),
+    F: Number(counts.f),
+  });
+}
+
+function gpaPointsFromWire(points: readonly WireGpaPoint[]): GpaPoint[] {
+  return points.flatMap((point): GpaPoint[] => {
+    const term =
+      point.term === undefined ? undefined : termFromWire(point.term);
+    if (term === undefined) {
+      return [];
+    }
+    const grades = gpaGradesFromWire(point.grades);
+    return grades.kind === "graded"
+      ? [{ kind: "graded", term, counts: grades.counts }]
+      : [{ kind: "no-grades", term }];
+  });
+}
+
+/** One course on the course page, as the API's page method shaped it. */
+export function coursePageCourseFromWire(
+  page: WireCoursePageCourse,
+): { course: Course; view: CourseView } | undefined {
+  if (page.course === undefined) {
+    return undefined;
+  }
+  const term = (wire: WireTerm | undefined) =>
+    wire === undefined ? undefined : termFromWire(wire);
+  const first = term(page.firstTerm);
+  const last = term(page.lastTerm);
+  const gpaSeries = gpaPointsFromWire(page.gpaSeries);
+  const instructor = page.selection?.instructor ?? "";
+  return {
+    course: courseFromWire(page.course),
+    view: {
+      selection: {
+        instructorId: instructor === "" ? undefined : idOf(instructor),
+        termCode: termCodeOf(page.selection?.term ?? ""),
+      },
+      instructorOptions: page.instructors.map((i) => ({
+        id: idOf(i.instructor),
+        name: i.displayName,
+        gpa: i.gpa,
+        years: { first: i.firstYear, last: i.lastYear },
+      })),
+      termOptions: page.terms.flatMap((t) => {
+        const option = term(t.term);
+        return option === undefined ? [] : [{ ...option, gpa: t.gpa }];
+      }),
+      cumulative: gpaGradesFromWire(page.cumulative),
+      grades: gpaGradesFromWire(page.grades),
+      range:
+        first === undefined || last === undefined ? undefined : { first, last },
+      gpaSeries,
+      // The API sends the whole course's series only beside an instructor's;
+      // otherwise it's the selection's own.
+      cumulativeGpaSeries:
+        instructor === ""
+          ? gpaSeries
+          : gpaPointsFromWire(page.cumulativeGpaSeries),
+    },
+  };
 }

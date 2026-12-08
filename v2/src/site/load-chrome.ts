@@ -16,6 +16,8 @@ export interface Chrome {
   };
   readonly updatedTerm: string | undefined;
   readonly uptime: Uptime;
+  /** The server clock, read once per request, for the footer's year. */
+  readonly now: Date;
 }
 
 /** The search box's text, translated here so the island ships no catalog. */
@@ -52,10 +54,11 @@ async function newestGradedTermOf(api: VisitorApi): Promise<Term | undefined> {
 
 /** Loads the header's and footer's data; the API calls are cached. */
 export async function loadChrome(api: VisitorApi): Promise<Chrome> {
+  const now = new Date();
   const [subjects, updated, uptime] = await Promise.all([
     api.subjects(),
     newestGradedTermOf(api),
-    currentUptime(UPTIME_ROBOT_API_KEY, Date.now()),
+    currentUptime(UPTIME_ROBOT_API_KEY, now.getTime()),
   ]);
   return {
     search: {
@@ -66,5 +69,6 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
     },
     updatedTerm: updated === undefined ? undefined : termName(updated),
     uptime,
+    now,
   };
 }

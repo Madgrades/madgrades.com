@@ -142,6 +142,11 @@ msgid "explore.omitted"
 msgstr "* 部分条目因班级人数过少而未显示。"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.copyright"
+msgstr "© 2018–{year} Madgrades 版权所有"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
 msgstr "关于"

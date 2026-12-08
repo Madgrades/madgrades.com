@@ -198,3 +198,28 @@ gtag.js's single long task (150 to 280 ms, parsing and running about
 190 KB). Loading it later still lands inside Lighthouse's trace; it is
 over budget until GA4 is loaded on interaction, in a worker, or not at
 all, which is the owner's call.
+
+### Edge cache, 2026-12-08 (#242)
+
+Time to first byte for an English course page on staging
+(`/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943`), fetched with curl from
+the development machine with a Chrome User-Agent and `Accept: text/html`,
+a new connection each time. MISS is 10 fetches, each with its own `?v=N`
+so the edge passes it to the origin; HIT is 10 fetches of one URL already
+in the edge cache.
+
+| | Median TTFB | Range | Median after the TLS handshake |
+| --- | --- | --- | --- |
+| MISS (origin renders) | 158 ms | 113 to 200 ms | 87 ms |
+| HIT (Cloudflare answers) | 97 ms | 71 to 115 ms | 31 ms |
+
+The handshake to Cloudflare is about 50 ms either way, so a HIT saves the
+origin round trip and render, about 55 ms here and more for visitors
+farther from Virginia.
+
+Cloudflare raises the browser `max-age=0` to `max-age=3600` (the Cache
+Rule leaves browser TTL at the zone default), so a browser can reuse an
+English page for an hour, not the 6 minutes the edge keeps it. `Vary:
+Accept-Language, Cookie` still makes a browser refetch when its language
+or `lang` cookie changes, and carried `/_astro/` files keep that page's
+scripts loading.

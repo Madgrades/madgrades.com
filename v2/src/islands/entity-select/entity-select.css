@@ -116,8 +116,10 @@
   color: var(--color-text-muted);
 }
 
-.entity-select-box {
-  cursor: text;
+/* A dropdown: the pointer shows it opens, over the arrow and the field. */
+.entity-select-box,
+.entity-select-input {
+  cursor: pointer;
 }
 
 /* The box shows focus (its border), so the field inside it needs no outline of its own. */

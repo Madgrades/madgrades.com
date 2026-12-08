@@ -124,8 +124,8 @@ fixed, not added.
   timing library with GA4 on (2.3 KB gzipped, loaded after the page). Islands hydrate
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
-- Lato is self-hosted, subset to Latin, `font-display: swap`, preloaded,
-  with a size-adjusted fallback so the swap does not shift layout.
+- No web fonts: text uses the system font stack (`--font-sans`), so there
+  is no font file to download and no font swap to shift layout.
 - HTML: `Cache-Control: private, max-age=300`, never stored by a shared
   cache, because pages vary by language and Cloudflare ignores `Vary`
   (#207). Every page view renders at the origin. Fingerprinted `/_astro/` assets:

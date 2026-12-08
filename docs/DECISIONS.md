@@ -154,6 +154,21 @@ a new entry, not an edit.
   which the response cache keyed by data version keeps cheap. `/_astro/`
   assets stay `public, max-age=31536000, immutable`. Source:
   [Cloudflare origin Cache-Control](https://developers.cloudflare.com/cache/concepts/cache-control/).
+- **Nothing but routes under `src/pages`; tests sit with the module the
+  route re-exports** (2026-12-08, #209). Astro builds every `.ts` file
+  there into the server as a route, and the server loads every route before
+  it listens, so `lang.test.ts` shipped an import of vitest and the
+  production image crashed at startup. Route logic that needs tests lives in
+  its feature folder (the `/lang` handler is in
+  `src/ui/language-switcher/`) and the page file only re-exports `GET`. A
+  convention test fails on any `*.test.*`, `*.spec.*` or `*.stories.*`
+  file under `src/pages`, and the Docker image job boots the built image
+  and checks it serves `/lang` before pushing. Alternative: Astro's `_`
+  prefix, which excludes a file from routing
+  ([Astro routing, excluding pages](https://docs.astro.build/en/guides/routing/#excluding-pages)).
+  Rejected because it relies on every author remembering a naming quirk,
+  and the repo rule is that tests sit next to the code they test, which is
+  the feature module, not the thin route.
 
 ## Product
 

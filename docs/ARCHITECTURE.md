@@ -10,7 +10,7 @@ added here in the same PR.
 | --- | --- |
 | `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` and `staging.yml` until v2 replaces it |
 | `v2/` | The new site: Astro, server-rendered on Node, reading api-v2 |
-| `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature |
+| `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature. Only routes: tests and logic live with the feature (convention test `src/route-files.test.ts`) |
 | `v2/src/features/` | One folder per page area (home, search, course, explore, about): its loader and components |
 | `v2/src/ui/` | Shared server components: layout, header, footer, charts, pagination, chips |
 | `v2/src/islands/` | The only browser components (Preact): the search box and the subject and instructor pickers |
@@ -80,7 +80,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
-| Language switcher | `src/ui/language-switcher/` and the `/lang` endpoint (`src/pages/lang.ts`) |
+| Language switcher | `src/ui/language-switcher/`, including the `/lang` endpoint (`language-switch-endpoint.ts`, re-exported by `src/pages/lang.ts`) |
 | Errors shown to users | `src/pages/500.astro` and `404.astro`; loaders return `not-found` instead of throwing |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |

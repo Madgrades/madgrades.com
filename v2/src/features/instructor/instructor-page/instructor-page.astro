@@ -1,0 +1,153 @@
+---
+// The instructor page: their name and terms, their cumulative grade chart
+// and GPA over time, then the courses they taught, each linking to the
+// course page narrowed to them.
+import type { Subject } from "../../../domain/course/course.ts";
+import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import { gpaOf } from "../../../domain/grades/grades.ts";
+import type {
+  InstructorCourse,
+  InstructorView,
+} from "../../../domain/instructor/instructor-view.ts";
+import { formatGpa } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import CourseCard from "../../../ui/course-card/course-card.astro";
+import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import { subjectCodes } from "../../course/course-page/course-labels.ts";
+import { instructorPageMessages as m } from "./instructor-page.messages.ts";
+
+interface Props {
+  view: InstructorView;
+  subjects: ReadonlyMap<string, Subject>;
+}
+const { view, subjects } = Astro.props;
+const name =
+  view.instructor.name === "" ? t(m.unknownName) : view.instructor.name;
+const range =
+  view.range === undefined
+    ? undefined
+    : view.range.first.code === view.range.last.code
+      ? termName(view.range.first)
+      : t(m.range, {
+          first: termName(view.range.first),
+          last: termName(view.range.last),
+        });
+const gpa = alignGpa([view.gpaSeries]);
+const detail = (c: InstructorCourse) => {
+  const years =
+    c.years.first === c.years.last
+      ? String(c.years.first)
+      : t(m.years, {
+          first: String(c.years.first),
+          last: String(c.years.last),
+        });
+  return c.grades.kind === "graded"
+    ? t(m.courseDetail, { gpa: formatGpa(gpaOf(c.grades.counts)), years })
+    : t(m.courseDetailNoGpa, { years });
+};
+---
+
+<div class="container instructor-page">
+  <div class="heading">
+    <h1>{name}</h1>
+    {range !== undefined && <p class="range">{range}</p>}
+  </div>
+  {view.grades.kind === "none" ? (
+    <p class="no-grades">{t(m.noGrades)}</p>
+  ) : (
+    <>
+      <section class="chart">
+        <GradeChart
+          id="grade-chart"
+          title={t(m.chartTitle, { instructor: name })}
+          series={[
+            { name: t(m.cumulative), tone: "primary", grades: view.grades },
+          ]}
+        />
+      </section>
+      {gpa.terms.length > 0 && (
+        <section class="gpa">
+          <h2>{t(m.gpaTitle)}</h2>
+          <GpaChart
+            terms={gpa.terms.map(termName)}
+            series={[
+              {
+                name: t(m.cumulative),
+                tone: "primary",
+                values: gpa.values[0] ?? [],
+              },
+            ]}
+          />
+        </section>
+      )}
+    </>
+  )}
+  {view.courses.length > 0 && (
+    <section class="courses">
+      <h2>{t(m.courses)}</h2>
+      <div class="course-list">
+        {view.courses.map((c) => (
+          <CourseCard
+            title={c.course.title}
+            codes={subjectCodes(c.course, subjects)}
+            href={`/courses/${c.course.id}?instructorId=${view.instructor.id}`}
+            detail={detail(c)}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+</div>
+
+<style>
+  .instructor-page {
+    padding-top: var(--space-5);
+  }
+
+  .heading {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  .range {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .chart,
+  .gpa,
+  .courses {
+    padding: var(--space-5) 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-4);
+    text-align: center;
+    font-size: 1.07rem;
+    font-weight: 400;
+  }
+
+  .courses h2 {
+    text-align: left;
+    font-size: 1.28rem;
+    font-weight: 700;
+  }
+
+  .course-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .no-grades {
+    padding: var(--space-7) 0;
+    color: var(--color-text-muted);
+  }
+</style>

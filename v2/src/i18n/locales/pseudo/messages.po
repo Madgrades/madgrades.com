@@ -38,6 +38,11 @@ msgid "home.title6.suffix"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.unknownName"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.unknownName"
 msgstr ""
@@ -68,6 +73,17 @@ msgid "course.chartTitleCompare"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.range"
+msgstr ""
+
+#. The first and last years an instructor taught a course.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.years"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
 msgstr ""
@@ -85,6 +101,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorAndTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.chartTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -115,6 +136,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.count"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.description"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -229,6 +255,11 @@ msgid "gpaChart.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.gpaTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gpaTitle"
 msgstr ""
@@ -284,7 +315,7 @@ msgid "course.compare"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/course-card/course-card.messages.ts
+#: src/ui/course-card/course-card.messages.ts
 msgid "courseCard.compare"
 msgstr ""
 
@@ -335,8 +366,18 @@ msgid "explore.col.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courses"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.cumulative"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -422,6 +463,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
+msgstr ""
+
+#. Under a course on the instructor page: their GPA in it and the years they taught it.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseDetail"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -565,6 +612,12 @@ msgstr ""
 msgid "pagination.next"
 msgstr ""
 
+#. Under a course whose grade reports had no A to F grades, then the years taught.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseDetailNoGpa"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"
@@ -588,6 +641,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.noGrades"
 msgstr ""
 
 #. js-lingui-explicit-id

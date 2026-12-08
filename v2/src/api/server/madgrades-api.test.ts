@@ -2,6 +2,7 @@ import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
+import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
@@ -117,6 +118,50 @@ function fakeApi(version: () => Promise<string>) {
         };
       },
     });
+    service(InstructorPageService, {
+      showInstructorPage: (request) => {
+        if (request.name !== "instructors/7") {
+          throw new ConnectError("no such instructor", Code.NotFound);
+        }
+        const spring = {
+          name: "terms/1254",
+          displayName: "Spring 2025",
+          season: Term_Season.SPRING,
+          year: 2025,
+        };
+        const counts = { a: 3n, ab: 0n, b: 1n, bc: 0n, c: 0n, d: 0n, f: 0n };
+        return {
+          instructor: {
+            name: "instructors/7",
+            displayName: "ONE",
+            graded: 4,
+            gradeReports: 1,
+            gpa: 3.75,
+          },
+          grades: counts,
+          firstTerm: spring,
+          lastTerm: spring,
+          gpaSeries: [{ term: spring, grades: counts }],
+          courses: [
+            {
+              course: {
+                name: "courses/c1",
+                number: "577",
+                subjects: ["subjects/266"],
+              },
+              grades: counts,
+              firstYear: 2025,
+              lastYear: 2025,
+            },
+            {
+              course: { name: "courses/c2", number: "699" },
+              firstYear: 2024,
+              lastYear: 2025,
+            },
+          ],
+        };
+      },
+    });
     service(CourseService, {
       getCourse: (request) => {
         counts.getCourse++;
@@ -208,6 +253,41 @@ describe("MadgradesApi course page", () => {
         undefined,
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("MadgradesApi instructor page", () => {
+  it("converts the page the API shapes", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+
+    const page = await api.instructorPage("7");
+
+    expect(page?.instructor).toMatchObject({ id: "7", name: "ONE", gpa: 3.75 });
+    expect(page?.grades).toEqual({
+      kind: "graded",
+      counts: { A: 3, AB: 0, B: 1, BC: 0, C: 0, D: 0, F: 0 },
+    });
+    expect(page?.range?.first.code).toBe(1254);
+    expect(page?.gpaSeries.map((p) => p.kind)).toEqual(["graded"]);
+    expect(
+      page?.courses.map((c) => [
+        c.course.id,
+        c.course.subjectCodes,
+        c.grades.kind,
+        c.years,
+      ]),
+    ).toEqual([
+      ["c1", ["266"], "graded", { first: 2025, last: 2025 }],
+      ["c2", [], "none", { first: 2024, last: 2025 }],
+    ]);
+  });
+
+  it("is undefined for an instructor who doesn't exist", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+
+    expect(await api.instructorPage("8")).toBeUndefined();
   });
 });
 

@@ -50,6 +50,19 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(response.headers().location).toBe(`/courses/${algorithms}`);
   });
 
+  test("text stuck to a course ID redirects to the course", async ({
+    page,
+  }) => {
+    const response = await page.request.get(
+      `/courses/${algorithms}%20Hey%20ever%20since..?termCode=1172`,
+      { maxRedirects: 0 },
+    );
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe(
+      `/courses/${algorithms}?termCode=1172`,
+    );
+  });
+
   test("compares two courses side by side", async ({ page }) => {
     await page.goto(`/courses/${algorithms}`);
     await page

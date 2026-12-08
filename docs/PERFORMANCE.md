@@ -10,18 +10,67 @@ production build, on home, search, a course page and explore.
 
 | Measure | Budget | Checked by |
 | --- | --- | --- |
+| Click to first paint, real visitors | 50 ms median | GA4 `FCP` events (`navigation_type` splits prerendered clicks from cold loads) |
+| Server render on the VPS, uncached | 10 to 20 ms median, 250 ms worst | `npm run perf` (CI), scaled to the machine running it |
 | Largest Contentful Paint | under 1.5 s | `npm run lighthouse` |
 | Cumulative Layout Shift | 0 | `npm run lighthouse` |
 | Total Blocking Time | under 100 ms | `npm run lighthouse` |
 | Lighthouse performance score | 95 or more | `npm run lighthouse` |
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
-| Uncached page load on the VPS | 20 to 50 ms typical, 250 ms worst | `npm run perf` (CI), scaled to the machine running it |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most | `npm run budgets` (CI) |
-| All CSS, gzipped | 20 KB at most | `npm run budgets` (CI) |
+| CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
+| HTML of one page, gzipped, CSS included | about 50 KB at most | `curl` and `gzip -9` on the largest course page |
 
-Page loads uncached on the VPS, server side (set by the owner 2026-12-08):
-20 to 50 ms typical, 250 ms at worst. Every page's API calls fit inside
-that, so a page makes one call per list it shows, never one per item.
+Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
+tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
+50 ms typical. Every page's API calls fit inside that, so a page makes one
+call per list it shows, never one per item.
+
+Click to first paint (set by the owner 2026-12-08): 50 ms median, measured
+from real visits (FCP from the click; for a prerendered page, from its
+activation). See "Click to first paint" below.
+
+## Click to first paint
+
+A click should show the next page without waiting on the network. Three
+things do it (#196, docs/DECISIONS.md):
+
+- **Prerender on intent.** Every internal link starts loading after 80 ms
+  of hover, on keyboard focus and on touchstart (`src/site/prefetch-on-touch.ts`;
+  Astro's hover strategy never fires on touch). Chromium browsers prerender
+  the page through Speculation Rules (`experimental.clientPrerender`), so
+  the click only activates it. Other browsers prefetch the HTML, and the
+  click reuses it from the HTTP cache (`public, max-age=300`). Nothing is
+  fetched for links merely on screen, which would spend the API's rate
+  limits. A link opts out with `data-astro-prefetch="false"`.
+- **No stylesheet requests.** Each page's CSS is inlined in its HTML
+  (`build.inlineStylesheets: "always"`), so first paint needs only the
+  HTML.
+- **Real-user timing.** With `GA4_ID` set, `src/site/web-vitals.ts` sends
+  `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
+  `navigation_type`). Register `metric_rating` and `navigation_type` as
+  event-scoped custom dimensions in GA4 to split the medians.
+
+Measured 2026-12-08 on the development machine, production build, headless
+Chromium with 50 ms of added latency, click on a course link (PSYCH 202)
+from `/explore`, median of 5 (FCP from the click). DevTools disables
+prerendering, so these are the prefetch path; a prerendered click paints
+sooner still.
+
+| | Before (main) | After |
+| --- | --- | --- |
+| Hovered 1 s, then clicked | 76 ms | 32 ms |
+| Clicked without hovering | 148 ms | 100 ms |
+
+HTML per page, gzipped, before and after inlining CSS (the stylesheets it
+replaced were 2 to 4 requests per page):
+
+| Page | Before | After |
+| --- | --- | --- |
+| Home | 12.3 KB | 16.7 KB |
+| Search | 6.5 KB | 10.1 KB |
+| Course, PSYCH 202 (largest) | 21.7 KB | 27.3 KB |
+| Explore courses | 12.0 KB | 16.8 KB |
 
 ## Server render check
 
@@ -79,7 +128,9 @@ fixed, not added.
 
 ## Rules that keep pages inside them
 
-- Pages ship no JavaScript unless an island is on screen. Islands hydrate
+- Pages ship no JavaScript unless an island is on screen, apart from the
+  link prefetch script (about 3 KB gzipped) and, with GA4 on, the timing
+  library (2.3 KB gzipped, loaded after the page). Islands hydrate
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
 - Lato is self-hosted, subset to Latin, `font-display: swap`, preloaded,
@@ -89,9 +140,9 @@ fixed, not added.
   `public, max-age=31536000, immutable` (the Node adapter sets it).
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.
-- Astro prefetches links on hover. Ad slots reserve their size. Icons and
-  the logo are inline SVG; no raster images above the fold. Small
-  stylesheets are inlined.
+- Links prerender on hover, focus and touch (see "Click to first paint").
+  Ad slots reserve their size. Icons and the logo are inline SVG; no raster
+  images above the fold. All CSS is inlined in the page.
 
 ## Measured
 

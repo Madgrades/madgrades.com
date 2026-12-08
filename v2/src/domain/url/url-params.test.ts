@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   choiceParam,
+  instructorId,
+  instructorsParam,
   listParam,
   pageParam,
   queryString,
@@ -51,5 +53,33 @@ describe("queryString", () => {
       }),
     ).toBe("?query=cs&page=2&subjects=1&subjects=2");
     expect(queryString({ query: "" })).toBe("");
+  });
+});
+
+describe("instructorId and instructorsParam", () => {
+  it("pads v1's IDs to the API's ten digits", () => {
+    expect(instructorId("5022570")).toBe("0005022570");
+    expect(instructorId("0005022570")).toBe("0005022570");
+    expect(instructorId("309711")).toBe("0000309711");
+  });
+
+  it("reads anything else as no instructor", () => {
+    expect(instructorId("")).toBeUndefined();
+    expect(instructorId("0")).toBeUndefined();
+    expect(instructorId("0000000000")).toBeUndefined();
+    expect(instructorId("12345678901")).toBeUndefined();
+    expect(instructorId("12a")).toBeUndefined();
+    expect(instructorId("-5")).toBeUndefined();
+  });
+
+  it("drops duplicates once padded", () => {
+    expect(
+      instructorsParam(
+        new URLSearchParams(
+          "instructors[0]=309711&instructors[1]=0000309711&instructors[2]=x",
+        ),
+        "instructors",
+      ),
+    ).toEqual(["0000309711"]);
   });
 });

@@ -5,6 +5,17 @@ import {
   minimumFilter,
   nextSort,
 } from "./explore-query.ts";
+import type { Instructor } from "../../domain/course/course.ts";
+
+/** What the API returns for the instructors it knows. */
+function known(...ids: string[]): ReadonlyMap<string, Instructor> {
+  return new Map(
+    ids.map((id) => [
+      id,
+      { id, name: id, graded: 0, averageGraded: 0, gpa: undefined },
+    ]),
+  );
+}
 
 describe("entityFromPath", () => {
   it("accepts v1's singular paths and plurals", () => {
@@ -18,7 +29,11 @@ describe("entityFromPath", () => {
 
 describe("exploreQueryFromUrl", () => {
   it("uses v1's defaults and minimums", () => {
-    const query = exploreQueryFromUrl("course", new URLSearchParams(""));
+    const query = exploreQueryFromUrl(
+      "course",
+      new URLSearchParams(""),
+      known(),
+    );
     expect(query).toMatchObject({
       sort: "gpa_total",
       order: "desc",
@@ -35,9 +50,26 @@ describe("exploreQueryFromUrl", () => {
     const query = exploreQueryFromUrl(
       "course",
       new URLSearchParams("instructors[0]=0006043085"),
+      known("0006043085"),
     );
     expect(query.minGpaTotal).toBe(0);
     expect(minimumFilter(query)).toBe("");
+  });
+
+  it("pads v1's instructor IDs and keeps minimums for unknown ones", () => {
+    const padded = exploreQueryFromUrl(
+      "course",
+      new URLSearchParams("instructors[0]=6043085"),
+      known("0006043085"),
+    );
+    expect(padded.instructors).toEqual(["0006043085"]);
+    const unknown = exploreQueryFromUrl(
+      "course",
+      new URLSearchParams("instructors[0]=42"),
+      known(),
+    );
+    expect(unknown.instructors).toEqual([]);
+    expect(unknown.minGpaTotal).toBe(1500);
   });
 
   it("reads sort, order, page, subjects and explicit minimums", () => {
@@ -46,6 +78,7 @@ describe("exploreQueryFromUrl", () => {
       new URLSearchParams(
         "sort=gpa&order=asc&page=4&subjects[0]=266&min_gpa_total=10",
       ),
+      known(),
     );
     expect(query).toMatchObject({
       sort: "gpa",
@@ -59,7 +92,11 @@ describe("exploreQueryFromUrl", () => {
 
 describe("nextSort", () => {
   it("sorts a new column ascending and flips the current one", () => {
-    const query = exploreQueryFromUrl("course", new URLSearchParams(""));
+    const query = exploreQueryFromUrl(
+      "course",
+      new URLSearchParams(""),
+      known(),
+    );
     expect(nextSort(query, "gpa")).toEqual({ sort: "gpa", order: "asc" });
     expect(nextSort(query, "gpa_total")).toEqual({
       sort: "gpa_total",

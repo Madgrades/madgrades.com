@@ -11,7 +11,7 @@
     "proto:sync": "cp ../../api.madgrades.com/v2/proto/descriptor.binpb proto/descriptor.binpb",
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "node --env-file-if-exists=.env ./dist/server/entry.mjs",
+    "preview": "node --env-file-if-exists=.env ./dist/server/start.mjs",
     "typecheck": "astro check --minimumSeverity warning && tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write .",

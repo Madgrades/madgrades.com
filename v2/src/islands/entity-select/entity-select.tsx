@@ -1,0 +1,227 @@
+import type { TargetedKeyboardEvent } from "preact";
+import { useEffect, useId, useRef, useState } from "preact/hooks";
+import {
+  createBrowserApi,
+  type BrowserApi,
+} from "../../api/browser/browser-api.ts";
+import "./entity-select.css";
+
+/** A chosen subject or instructor: its ID for the URL and its name. */
+export interface EntityOption {
+  readonly id: string;
+  readonly label: string;
+}
+
+export interface EntitySelectLabels {
+  readonly label: string;
+  readonly placeholder: string;
+  /** "Remove {name}", with the name filled in by the island. */
+  readonly remove: string;
+  readonly noResults: string;
+  readonly unavailable: string;
+}
+
+export interface EntitySelectProps {
+  readonly kind: "subject" | "instructor";
+  /** The form field each chosen ID is submitted as, such as `subjects`. */
+  readonly name: string;
+  readonly selected: readonly EntityOption[];
+  readonly labels: EntitySelectLabels;
+  /** Submit the form when the choice changes, as explore's filters do. */
+  readonly submitOnChange?: boolean;
+  /** For tests and stories: the API to call instead of the real one. */
+  readonly client?: BrowserApi;
+}
+
+type Options =
+  | { readonly kind: "closed" }
+  | { readonly kind: "ready"; readonly options: readonly EntityOption[] }
+  | { readonly kind: "failed" };
+
+/**
+ * A multi-select that searches subjects or instructors as you type, like
+ * today's filter dropdowns. Each choice is a hidden form field, so the
+ * surrounding GET form puts it in the URL.
+ */
+export function EntitySelect(props: EntitySelectProps) {
+  const { labels } = props;
+  const id = useId();
+  const [selected, setSelected] = useState<readonly EntityOption[]>(
+    props.selected,
+  );
+  const [text, setText] = useState("");
+  const [options, setOptions] = useState<Options>({ kind: "closed" });
+  const [active, setActive] = useState(0);
+  const formRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const requestRef = useRef<AbortController | undefined>(undefined);
+  const clientRef = useRef<BrowserApi | undefined>(props.client);
+  const pendingSubmitRef = useRef(false);
+
+  // Submitting needs the hidden fields Preact just rendered, so it waits for
+  // the commit; it syncs with the form, outside Preact.
+  useEffect(() => {
+    if (pendingSubmitRef.current) {
+      pendingSubmitRef.current = false;
+      formRef.current?.closest("form")?.requestSubmit();
+    }
+  }, [selected]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      requestRef.current?.abort();
+    },
+    [],
+  );
+
+  function search(value: string) {
+    clearTimeout(timerRef.current);
+    requestRef.current?.abort();
+    if (value.trim() === "") {
+      setOptions({ kind: "closed" });
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      const controller = new AbortController();
+      requestRef.current = controller;
+      clientRef.current ??= createBrowserApi();
+      const found =
+        props.kind === "subject"
+          ? clientRef.current
+              .searchSubjects(value, controller.signal)
+              .then((list) => list.map((s) => ({ id: s.code, label: s.name })))
+          : clientRef.current
+              .searchInstructors(value, controller.signal)
+              .then((list) => list.map((i) => ({ id: i.id, label: i.name })));
+      found.then(
+        (list) => {
+          setOptions({ kind: "ready", options: list });
+          setActive(0);
+        },
+        () => {
+          if (!controller.signal.aborted) {
+            setOptions({ kind: "failed" });
+          }
+        },
+      );
+    }, 200);
+  }
+
+  function change(next: readonly EntityOption[]) {
+    setSelected(next);
+    pendingSubmitRef.current = props.submitOnChange === true;
+  }
+
+  function choose(option: EntityOption) {
+    if (!selected.some((s) => s.id === option.id)) {
+      change([...selected, option]);
+    }
+    setText("");
+    setOptions({ kind: "closed" });
+  }
+
+  const list = options.kind === "ready" ? options.options : [];
+
+  function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActive(Math.min(active + 1, list.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActive(Math.max(active - 1, 0));
+    } else if (event.key === "Enter" && options.kind === "ready") {
+      const option = list[active];
+      if (option !== undefined) {
+        event.preventDefault();
+        choose(option);
+      }
+    } else if (event.key === "Escape") {
+      setOptions({ kind: "closed" });
+    } else if (
+      event.key === "Backspace" &&
+      text === "" &&
+      selected.length > 0
+    ) {
+      change(selected.slice(0, -1));
+    }
+  }
+
+  return (
+    <div className="entity-select" ref={formRef}>
+      {selected.map((option) => (
+        <input
+          key={option.id}
+          type="hidden"
+          name={props.name}
+          value={option.id}
+        />
+      ))}
+      <div className="entity-select-box">
+        {selected.map((option) => (
+          <span className="entity-select-chip" key={option.id}>
+            {option.label}
+            <button
+              type="button"
+              aria-label={labels.remove.replace("{name}", option.label)}
+              onClick={() => {
+                change(selected.filter((s) => s.id !== option.id));
+              }}
+            >
+              ×
+            </button>
+          </span>
+        ))}
+        <input
+          className="entity-select-input"
+          aria-label={labels.label}
+          role="combobox"
+          aria-expanded={options.kind !== "closed"}
+          aria-controls={`${id}-list`}
+          aria-activedescendant={
+            list[active] === undefined ? undefined : `${id}-${String(active)}`
+          }
+          placeholder={selected.length === 0 ? labels.placeholder : ""}
+          value={text}
+          autoComplete="off"
+          onInput={(event) => {
+            setText(event.currentTarget.value);
+            search(event.currentTarget.value);
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => {
+            setOptions({ kind: "closed" });
+          }}
+        />
+      </div>
+      <ul
+        className="entity-select-list"
+        id={`${id}-list`}
+        role="listbox"
+        hidden={options.kind === "closed"}
+      >
+        {options.kind === "failed" && (
+          <li className="entity-select-message">{labels.unavailable}</li>
+        )}
+        {options.kind === "ready" && list.length === 0 && (
+          <li className="entity-select-message">{labels.noResults}</li>
+        )}
+        {list.map((option, index) => (
+          <li
+            key={option.id}
+            id={`${id}-${String(index)}`}
+            role="option"
+            aria-selected={index === active}
+            className="entity-select-option"
+            onMouseDown={(event) => {
+              event.preventDefault();
+              choose(option);
+            }}
+          >
+            {option.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

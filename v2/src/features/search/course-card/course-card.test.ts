@@ -1,0 +1,34 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import CourseCard from "./course-card.astro";
+
+describe("CourseCard", () => {
+  it("links the title to the course and shows the codes", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCard, {
+      props: {
+        title: "Introduction to Algorithms",
+        codes: ["COMP SCI 577"],
+        href: "/courses/1",
+      },
+    });
+    expect(html).toMatch(
+      /<a class="title[^"]*" href="\/courses\/1"[^>]*>Introduction to Algorithms<\/a>/,
+    );
+    expect(html).toContain("COMP SCI 577");
+    expect(html).not.toContain("Compare with this course");
+  });
+
+  it("offers the comparison while picking a second course", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCard, {
+      props: {
+        title: "Linear Algebra",
+        codes: ["MATH 340"],
+        href: "/courses/2",
+        compareHref: "/courses/1?compareWith=2",
+      },
+    });
+    expect(html).toContain('href="/courses/1?compareWith=2"');
+    expect(html).toContain("Compare with this course");
+  });
+});

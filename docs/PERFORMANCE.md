@@ -218,6 +218,12 @@ held back 50 or 150 ms to stand in for the network, median of 5:
 | 50 ms | 100 ms | 21 ms | 28 ms |
 | 150 ms | 198 ms | 97 ms | 88 ms |
 
+On staging (site-v2 2d2bfe7, through Cloudflare from the development
+machine, release 100 ms after press, 7 runs), click to first paint was
+85 ms median loading on click and 30 ms prerendering on press; the
+pressed page's request started 2 to 6 ms after the press and its
+response arrived 80 to 90 ms later, before the release.
+
 The client router was tried and not kept (docs/DECISIONS.md).
 
 Total Blocking Time with GA4 and AdSense configured, local Lighthouse,

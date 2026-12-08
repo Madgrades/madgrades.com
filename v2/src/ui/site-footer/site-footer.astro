@@ -12,7 +12,7 @@ import Logo from "../logo/logo.astro";
 import { siteFooterMessages as m } from "./site-footer.messages.ts";
 
 interface Props {
-  /** The newest term in the data, such as "Fall 2026". */
+  /** The newest term with grades, such as "Spring 2026". */
   updatedTerm: string | undefined;
   uptime: Uptime;
 }
@@ -28,6 +28,8 @@ const uptimeText =
 const uptimeIcon =
   uptime.kind === "up" && uptime.percent >= 95 ? "thumbs-up" : "thumbs-down";
 const revision: string = import.meta.env.PUBLIC_GIT_REV ?? "dev";
+// The badge shows the short hash, as v1 did; the link keeps the full one.
+const shortRevision = revision.slice(0, 7);
 ---
 
 <footer class="site-footer">
@@ -38,7 +40,7 @@ const revision: string = import.meta.env.PUBLIC_GIT_REV ?? "dev";
       </a>
       <div>
         <div>
-          {t(m.madeBy)} <a href="https://github.com/keenant">Keenan Thompson</a>
+          {t(m.madeBy)} <a href="https://keenant.com">Keenan Thompson</a>
         </div>
         <small>
           {t(m.unaffiliated)}
@@ -72,7 +74,7 @@ const revision: string = import.meta.env.PUBLIC_GIT_REV ?? "dev";
         href={`https://github.com/Madgrades/madgrades.com/commit/${revision}`}
       >
         <Icon name="branch" size={13} />
-        {t(m.revision, { revision })}
+        {t(m.revision, { revision: shortRevision })}
       </a>
       <a
         class={`badge uptime ${uptimeTone(uptime)}`}

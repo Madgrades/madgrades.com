@@ -14,10 +14,21 @@ export class ResponseCache {
     this.#maxEntries = maxEntries;
   }
 
-  /** The cached value for `key` in `version`, or what `load` returns. */
-  get<T>(version: string, key: string, load: () => Promise<T>): Promise<T> {
-    if (version !== this.#version) {
-      this.#entries.clear();
+  /**
+   * The cached value for `key` in `version`, or what `load` returns. An
+   * undefined version means the first GetVersion has not answered yet:
+   * what loads meanwhile is kept under the version it answers, since that
+   * is the release it was loaded from.
+   */
+  get<T>(
+    version: string | undefined,
+    key: string,
+    load: () => Promise<T>,
+  ): Promise<T> {
+    if (version !== undefined && version !== this.#version) {
+      if (this.#version !== undefined) {
+        this.#entries.clear();
+      }
       this.#version = version;
     }
     const hit = this.#entries.get(key);

@@ -20,6 +20,13 @@ describe("ResponseCache", () => {
     expect(cache.size).toBe(1);
   });
 
+  it("keeps entries loaded before any version under the first one", async () => {
+    const cache = new ResponseCache(10);
+    await cache.get(undefined, "k", () => Promise.resolve(1));
+    expect(await cache.get("v1", "k", () => Promise.resolve(2))).toBe(1);
+    expect(await cache.get("v2", "k", () => Promise.resolve(3))).toBe(3);
+  });
+
   it("retries after a failed load", async () => {
     const cache = new ResponseCache(10);
     await expect(

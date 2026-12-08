@@ -32,9 +32,7 @@ import {
   instructorFromWire,
   instructorPageFromWire,
   subjectFromWire,
-  taughtCoursesFromWire,
   termFromWire,
-  type TaughtCourse,
 } from "../wire/wire-conversion.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { pageKey, visitorKey } from "./transport.ts";
@@ -390,22 +388,6 @@ export class VisitorApi {
       ),
     );
     return new Map(results.flat().map((i) => [i.id, i]));
-  }
-
-  /** The courses an instructor taught, with their grades in each. */
-  taughtCourses(
-    instructorId: string,
-  ): Promise<readonly TaughtCourse[] | undefined> {
-    return this.#cached(`taught:${instructorId}`, (o) =>
-      notFoundAsUndefined(
-        this.#api.clients.instructors
-          .getInstructorGrades(
-            { name: `instructors/${instructorId}/grades` },
-            o,
-          )
-          .then(taughtCoursesFromWire),
-      ),
-    );
   }
 
   /**

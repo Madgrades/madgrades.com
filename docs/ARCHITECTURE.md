@@ -71,10 +71,12 @@ indexed reads.
 - Built: the course page, `CoursePageService.ShowCoursePage`, through
   `VisitorApi.coursePage`, the instructor page,
   `InstructorPageService.ShowInstructorPage`, through
-  `VisitorApi.instructorPage`, and the subject page,
+  `VisitorApi.instructorPage`, the subject page,
   `SubjectPageService.ShowSubjectPage`, through `VisitorApi.subjectPage`,
-  which also pages and sorts the subject's courses. Next: the explore lists,
-  the same way.
+  which also pages and sorts the subject's courses, explore,
+  `ExplorePageService.ShowExplorePage`, through `VisitorApi.explorePage`,
+  and search, `SearchPageService.ShowSearchPage`, through
+  `VisitorApi.searchPage`.
 
 ## Representations
 
@@ -85,7 +87,9 @@ Each thing has one shape per layer and one conversion per boundary.
 | Protobuf messages (`src/gen/`) | gRPC from api-v2 | `src/api/wire/wire-conversion.ts` into domain models |
 | Domain models (`Course`, `CourseGrades`, `Grades`, `Term`) | everywhere in the app | built once, at the API boundary |
 | `CourseView` | the course page | shaped by api-v2's `ShowCoursePage`; `coursePageCourseFromWire` in `src/api/wire/wire-conversion.ts` |
+| `ExploreView`, `SearchView` (`src/domain/listing/list-views.ts`) | explore and search | shaped by api-v2's `ShowExplorePage` and `ShowSearchPage`; `exploreViewFromWire` and `searchViewFromWire` |
 | Suggestion JSON | `/suggest/{courses,instructors,subjects}` | domain models serialized by the route, read by `src/api/browser/browser-api.ts` |
+| Content-hashed JSON files | `/subject-names/<hash>.json`, `/search-examples/<hash>.json` | written by `src/site/hashed-json.ts`, fetched by `src/api/browser/json-file.ts`, parsed by the search box (`lazy-data.ts`) |
 | URL parameters | links and forms (same names as v1) | `src/domain/url/url-params.ts` and each feature's `*-query.ts` |
 
 ## Shared mechanisms
@@ -107,6 +111,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
+| Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 
 ## Identity and access
 
@@ -117,7 +122,8 @@ limits apply to people, not to the site, and `madgrades-page` set to one new
 UUID per page render, so the API counts that visitor's pages rather than
 calls. When the API says a visitor is over the limit, the page answers 429
 with the API's wait as `Retry-After` and says to slow down. The key never reaches the
-browser: islands ask this site's `/suggest/*` routes.
+browser: islands ask this site's `/suggest/*` routes and content-hashed
+JSON files.
 
 ## Constraints to know before changing things
 

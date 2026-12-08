@@ -1,6 +1,7 @@
 import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
+import { analyticsKinds } from "./src/site/analytics.ts";
 import { islandRuntimeChunk } from "./integrations/island-runtime-chunk.ts";
 import { preloadPages } from "./integrations/preload-pages.ts";
 
@@ -23,6 +24,8 @@ export default defineConfig({
       TRUSTED_PROXY: envField.boolean({ context: "server", access: "secret", default: false }),
       UPTIME_ROBOT_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       GA4_ID: envField.string({ context: "server", access: "secret", optional: true }),
+      // gtag.js (with GA4_ID), Cloudflare Zaraz, or off (src/site/analytics.ts).
+      ANALYTICS: envField.enum({ context: "server", access: "secret", values: [...analyticsKinds], default: "gtag" }),
       ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
       ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
     },
@@ -35,6 +38,7 @@ export default defineConfig({
   // Each page's CSS goes in its HTML, so first paint waits on no stylesheet
   // request. "auto" would inline nothing, as assetsInlineLimit below is 0.
   build: { inlineStylesheets: "always" },
+  scopedStyleStrategy: "class",
   server: { port: 4321, host: true },
   security: { checkOrigin: true },
   vite: {

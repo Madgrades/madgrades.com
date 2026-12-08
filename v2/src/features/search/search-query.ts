@@ -4,7 +4,6 @@ import {
   listParam,
   pageParam,
 } from "../../domain/url/url-params.ts";
-import type { Instructor } from "../../domain/course/course.ts";
 
 /** How results are sorted, as v1's "Sort by" offered. */
 export type SearchSort = "relevance" | "number" | "number_desc";
@@ -20,22 +19,17 @@ export interface SearchQuery {
 }
 
 /**
- * Parses a search URL. Instructors the API doesn't know are left out, as
- * v1 ignored them; `known` is what the API returned for the URL's IDs.
+ * Parses a search URL. Instructors the API doesn't know are ignored, as v1
+ * ignored them; the API leaves them out of its chips.
  */
-export function searchQueryFromUrl(
-  params: URLSearchParams,
-  known: ReadonlyMap<string, Instructor>,
-): SearchQuery {
+export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
   const sort = choiceParam(params, "sort", ["relevance", "number"] as const);
   const order = choiceParam(params, "order", ["asc", "desc"] as const);
   return {
     query: (params.get("query") ?? "").trim().slice(0, 200),
     page: pageParam(params),
     subjects: listParam(params, "subjects"),
-    instructors: instructorsParam(params, "instructors").filter((id) =>
-      known.has(id),
-    ),
+    instructors: instructorsParam(params, "instructors"),
     sort:
       sort === "number"
         ? order === "desc"

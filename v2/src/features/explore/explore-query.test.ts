@@ -2,20 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   entityFromPath,
   exploreQueryFromUrl,
-  minimumFilter,
   nextSort,
 } from "./explore-query.ts";
-import type { Instructor } from "../../domain/course/course.ts";
-
-/** What the API returns for the instructors it knows. */
-function known(...ids: string[]): ReadonlyMap<string, Instructor> {
-  return new Map(
-    ids.map((id) => [
-      id,
-      { id, name: id, graded: 0, averageGraded: 0, gpa: undefined },
-    ]),
-  );
-}
 
 describe("entityFromPath", () => {
   it("accepts v1's singular paths and plurals", () => {
@@ -28,57 +16,31 @@ describe("entityFromPath", () => {
 });
 
 describe("exploreQueryFromUrl", () => {
-  it("uses v1's defaults and minimums", () => {
-    const query = exploreQueryFromUrl(
-      "course",
-      new URLSearchParams(""),
-      known(),
-    );
+  it("uses v1's defaults, leaving the minimums to the API", () => {
+    const query = exploreQueryFromUrl("course", new URLSearchParams(""));
     expect(query).toMatchObject({
       sort: "gpa_total",
       order: "desc",
       page: 1,
-      minCountAvg: 25,
-      minGpaTotal: 1500,
+      minCountAvg: undefined,
+      minGpaTotal: undefined,
     });
-    expect(minimumFilter(query)).toBe(
-      "graded >= 1500 AND average_graded >= 25",
-    );
   });
 
-  it("drops the minimums when instructors are picked, as v1", () => {
+  it("pads v1's instructor IDs", () => {
     const query = exploreQueryFromUrl(
       "course",
-      new URLSearchParams("instructors[0]=0006043085"),
-      known("0006043085"),
-    );
-    expect(query.minGpaTotal).toBe(0);
-    expect(minimumFilter(query)).toBe("");
-  });
-
-  it("pads v1's instructor IDs and keeps minimums for unknown ones", () => {
-    const padded = exploreQueryFromUrl(
-      "course",
       new URLSearchParams("instructors[0]=6043085"),
-      known("0006043085"),
     );
-    expect(padded.instructors).toEqual(["0006043085"]);
-    const unknown = exploreQueryFromUrl(
-      "course",
-      new URLSearchParams("instructors[0]=42"),
-      known(),
-    );
-    expect(unknown.instructors).toEqual([]);
-    expect(unknown.minGpaTotal).toBe(1500);
+    expect(query.instructors).toEqual(["0006043085"]);
   });
 
   it("reads sort, order, page, subjects and explicit minimums", () => {
     const query = exploreQueryFromUrl(
       "instructor",
       new URLSearchParams(
-        "sort=gpa&order=asc&page=4&subjects[0]=266&min_gpa_total=10",
+        "sort=gpa&order=asc&page=4&subjects[0]=266&min_gpa_total=10&min_count_avg=x",
       ),
-      known(),
     );
     expect(query).toMatchObject({
       sort: "gpa",
@@ -86,17 +48,23 @@ describe("exploreQueryFromUrl", () => {
       page: 4,
       subjects: ["266"],
       minGpaTotal: 10,
+      minCountAvg: undefined,
     });
+  });
+
+  it("takes no filters for subjects", () => {
+    const query = exploreQueryFromUrl(
+      "subject",
+      new URLSearchParams("subjects[0]=266&instructors[0]=6043085"),
+    );
+    expect(query.subjects).toEqual([]);
+    expect(query.instructors).toEqual([]);
   });
 });
 
 describe("nextSort", () => {
   it("sorts a new column ascending and flips the current one", () => {
-    const query = exploreQueryFromUrl(
-      "course",
-      new URLSearchParams(""),
-      known(),
-    );
+    const query = exploreQueryFromUrl("course", new URLSearchParams(""));
     expect(nextSort(query, "gpa")).toEqual({ sort: "gpa", order: "asc" });
     expect(nextSort(query, "gpa_total")).toEqual({
       sort: "gpa_total",

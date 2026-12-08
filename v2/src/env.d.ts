@@ -11,5 +11,7 @@ declare namespace App {
   interface Locals {
     /** The look the page renders in; only development can pick "clean". */
     look: import("./site/look.ts").Look;
+    /** The request's API calls, for its Server-Timing header. */
+    apiTiming: import("./api/server/api-timing.ts").ApiTiming;
   }
 }

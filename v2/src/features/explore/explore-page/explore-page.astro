@@ -76,7 +76,7 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
           submitOnChange
           selected={query.subjects.map((code) => ({
             id: code,
-            label: data.subjects.get(code)?.name ?? code,
+            label: data.subjects.find((s) => s.id === code)?.label ?? code,
           }))}
           labels={entitySelectLabels("subject", t(m.filterSubjects))}
         />
@@ -88,10 +88,7 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
           kind="instructor"
           name="instructors"
           submitOnChange
-          selected={query.instructors.map((id) => ({
-            id,
-            label: data.instructors.get(id)?.name ?? id,
-          }))}
+          selected={data.instructors}
           labels={entitySelectLabels("instructor", t(m.filterInstructors))}
         />
       </div>

@@ -10,6 +10,11 @@ import {
   formatShortGpa,
 } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  coordinate,
+  gridPath,
+  percent,
+} from "../chart-geometry/chart-geometry.ts";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 
@@ -58,42 +63,38 @@ const bars = graded.flatMap((s, seriesIndex) =>
         <div class="axis-title">{t(m.axis)}</div>
         <div class="y-ticks">
           {ticks.map((tick) => (
-            <span style={`top: ${100 - tick}%`}>{tick}</span>
+            <span style={`top:${String(100 - tick)}%`}>{tick}</span>
           ))}
         </div>
         <div class="plot">
           <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-            {ticks.map((tick) => (
-              <line
-                class="grid"
-                x1="0"
-                x2={width}
-                y1={height - (tick / 100) * height}
-                y2={height - (tick / 100) * height}
-              />
-            ))}
+            <path
+              class="grid"
+              d={gridPath(
+                ticks.map((tick) => height - (tick / 100) * height),
+                width,
+              )}
+            />
             {bars.map((bar) => (
               <rect
                 class:list={["bar", bar.tone]}
-                x={bar.x}
-                y={height - bar.barHeight}
-                width={barWidth}
-                height={bar.barHeight}
+                x={coordinate(bar.x)}
+                y={coordinate(height - bar.barHeight)}
+                width={coordinate(barWidth)}
+                height={coordinate(bar.barHeight)}
               >
-                <title>
-                    {t(m.bar, {
-                      grade: bar.grade,
-                      share: formatPercent(bar.share),
-                      count: formatCount(bar.count),
-                    })}
-                  </title>
+                <title>{t(m.bar, {
+                  grade: bar.grade,
+                  share: formatPercent(bar.share),
+                  count: formatCount(bar.count),
+                })}</title>
               </rect>
             ))}
           </svg>
           {bars.map((bar) => (
             <span
               class="bar-label"
-              style={`left: ${(bar.center / width) * 100}%; bottom: ${(bar.barHeight / height) * 100}%`}
+              style={`left:${percent(bar.center / width)};bottom:${percent(bar.barHeight / height)}`}
             >
               <strong>{formatPercent(bar.share)}</strong>
               <small>{formatCount(bar.count)}</small>
@@ -102,7 +103,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
         </div>
         <div class="x-ticks">
           {gpaGrades.map((grade, index) => (
-            <span style={`left: ${((index + 0.5) / gpaGrades.length) * 100}%`}>
+            <span style={`left:${percent((index + 0.5) / gpaGrades.length)}`}>
               {grade}
             </span>
           ))}

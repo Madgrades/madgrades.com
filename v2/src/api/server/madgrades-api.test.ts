@@ -2,11 +2,23 @@ import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
+import {
+  ExploreEntity,
+  ExplorePageService,
+  ExploreSort,
+  type ShowExplorePageRequest,
+} from "../../gen/madgrades/v2/explore_page_pb.ts";
+import {
+  SearchPageService,
+  SearchPageSort,
+  type ShowSearchPageRequest,
+} from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
+import { ApiTiming } from "./api-timing.ts";
 import { MadgradesApi } from "./madgrades-api.ts";
 
 interface Page {
@@ -42,7 +54,8 @@ function gate() {
  */
 function fakeApi(version: () => Promise<string>) {
   const requests: { method: string; request: Page }[] = [];
-  const counts = { open: 0, mostOpen: 0, getVersion: 0, getCourse: 0 };
+  const pageRequests: (ShowExplorePageRequest | ShowSearchPageRequest)[] = [];
+  const counts = { open: 0, mostOpen: 0, getVersion: 0, getCourseGrades: 0 };
   async function listed<T>(method: string, request: Page, items: () => T) {
     requests.push({ method, request });
     counts.open++;
@@ -116,6 +129,51 @@ function fakeApi(version: () => Promise<string>) {
             terms: [{ term: fall, gpa: 3.75 }],
             gpaSeries: [{ term: fall, grades: counts }, { term: spring }],
           },
+        };
+      },
+    });
+    service(ExplorePageService, {
+      showExplorePage: (request) => {
+        pageRequests.push(request);
+        return {
+          rows: [
+            {
+              resource: "courses/c1",
+              displayName: "Algorithms",
+              codes: ["COMP SCI 577"],
+              graded: 900,
+              averageGraded: 45,
+              gpa: 3.1,
+            },
+          ],
+          totalCount: 16,
+          pageCount: 2,
+          subjects: [
+            { resource: "subjects/266", displayName: "Computer Sciences" },
+          ],
+          instructors: [],
+          firstTerm: {
+            name: "terms/972",
+            displayName: "Fall 1996",
+            season: Term_Season.FALL,
+            year: 1996,
+          },
+        };
+      },
+    });
+    service(SearchPageService, {
+      showSearchPage: (request) => {
+        pageRequests.push(request);
+        return {
+          courses: [
+            { course: "courses/c1", title: "Theatre", codes: ["THEATRE 100"] },
+          ],
+          totalCount: 1,
+          pageCount: 1,
+          instructors: [
+            { resource: "instructors/0006043085", displayName: "MARC RENAULT" },
+          ],
+          correctedQuery: request.query === "theatrre" ? "theatre" : "",
         };
       },
     });
@@ -204,13 +262,13 @@ function fakeApi(version: () => Promise<string>) {
       },
     });
     service(CourseService, {
-      getCourse: (request) => {
-        counts.getCourse++;
+      getCourseGrades: (request) => {
+        counts.getCourseGrades++;
         return { name: request.name };
       },
     });
   });
-  return { transport, requests, counts };
+  return { transport, requests, pageRequests, counts };
 }
 
 afterEach(() => {
@@ -220,7 +278,10 @@ afterEach(() => {
 describe("MadgradesApi lists", () => {
   it("reads the first page, then every other page at once with skip", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const subjects = await api.subjects();
 
@@ -237,7 +298,10 @@ describe("MadgradesApi lists", () => {
 
   it("reads every term", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect((await api.terms()).size).toBe(205);
     expect(fake.requests).toHaveLength(3);
@@ -248,8 +312,8 @@ describe("MadgradesApi lists", () => {
     const api = new MadgradesApi(fake.transport);
 
     const [a, b] = await Promise.all([
-      api.forVisitor("10.0.0.1").subjects(),
-      api.forVisitor("10.0.0.2").subjects(),
+      api.forVisitor("10.0.0.1", new ApiTiming()).subjects(),
+      api.forVisitor("10.0.0.2", new ApiTiming()).subjects(),
     ]);
 
     expect(a).toBe(b);
@@ -260,7 +324,10 @@ describe("MadgradesApi lists", () => {
 describe("MadgradesApi course page", () => {
   it("converts the page the API shapes", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.coursePage(
       "c1",
@@ -285,7 +352,10 @@ describe("MadgradesApi course page", () => {
 
   it("is undefined for a course that doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(
       await api.coursePage(
@@ -297,10 +367,97 @@ describe("MadgradesApi course page", () => {
   });
 });
 
+describe("MadgradesApi page methods", () => {
+  it("asks for an explore page and converts its view", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+
+    const view = await api.explorePage({
+      entity: "instructor",
+      sort: "averageGraded",
+      ascending: true,
+      subjects: ["266"],
+      instructors: ["0006043085"],
+      minGraded: undefined,
+      minAverageGraded: 0,
+      page: 2,
+    });
+
+    expect(fake.pageRequests[0]).toMatchObject({
+      entity: ExploreEntity.INSTRUCTORS,
+      sort: ExploreSort.AVERAGE_GRADED,
+      ascending: true,
+      subjects: ["subjects/266"],
+      instructors: ["instructors/0006043085"],
+      minAverageGraded: 0,
+      page: 2,
+    });
+    expect(fake.pageRequests[0]).not.toHaveProperty("minGraded");
+    expect(view).toEqual({
+      rows: [
+        {
+          id: "c1",
+          name: "Algorithms",
+          codes: ["COMP SCI 577"],
+          graded: 900,
+          averageGraded: 45,
+          gpa: 3.1,
+        },
+      ],
+      pages: 2,
+      subjects: [{ id: "266", label: "Computer Sciences" }],
+      instructors: [],
+      firstTerm: { code: 972, season: "fall", year: 1996, label: "Fall 1996" },
+    });
+  });
+
+  it("asks for a search page and says what search corrected", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+    const request = {
+      query: "theatrre",
+      subjects: [],
+      instructors: ["0006043085"],
+      sort: "number_desc" as const,
+      page: 1,
+      compareWith: "c9",
+    };
+
+    const corrected = await api.searchPage(request);
+    const exact = await api.searchPage({ ...request, query: "theatre" });
+
+    expect(fake.pageRequests[0]).toMatchObject({
+      query: "theatrre",
+      instructors: ["instructors/0006043085"],
+      sort: SearchPageSort.NUMBER_DESCENDING,
+      compareCourse: "courses/c9",
+    });
+    expect(corrected).toEqual({
+      courses: [{ id: "c1", title: "Theatre", codes: ["THEATRE 100"] }],
+      total: 1,
+      pages: 1,
+      subjects: [],
+      instructors: [{ id: "0006043085", label: "MARC RENAULT" }],
+      compareCourse: undefined,
+      correctedQuery: "theatre",
+    });
+    expect(exact.correctedQuery).toBeUndefined();
+  });
+});
+
 describe("MadgradesApi instructor page", () => {
   it("converts the page the API shapes", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.instructorPage("7");
 
@@ -326,7 +483,10 @@ describe("MadgradesApi instructor page", () => {
 
   it("is undefined for an instructor who doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(await api.instructorPage("8")).toBeUndefined();
   });
@@ -335,7 +495,10 @@ describe("MadgradesApi instructor page", () => {
 describe("MadgradesApi subject page", () => {
   it("reads the subject page's page of courses in one call", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     const page = await api.subjectPage("266", {
       orderBy: "gpa desc",
@@ -368,7 +531,10 @@ describe("MadgradesApi subject page", () => {
 
   it("is undefined for a subject that doesn't exist", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
     expect(
       await api.subjectPage("999", { orderBy: "", offset: 0, pageSize: 15 }),
@@ -383,9 +549,12 @@ describe("MadgradesApi data version", () => {
       await version.promise;
       return "v1";
     });
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
-    expect(await api.course("c1")).toMatchObject({ id: "c1" });
+    expect(await api.courseGrades("c1")).toBeDefined();
 
     version.open();
     await vi.waitFor(() => {
@@ -399,17 +568,20 @@ describe("MadgradesApi data version", () => {
       await version.promise;
       return "v1";
     });
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
-    await api.course("c1");
+    await api.courseGrades("c1");
     version.open();
     await vi.waitFor(async () => {
-      await api.course("c2");
+      await api.courseGrades("c2");
       expect(fake.counts.getVersion).toBe(1);
     });
-    await api.course("c1");
+    await api.courseGrades("c1");
 
-    expect(fake.counts.getCourse).toBe(2);
+    expect(fake.counts.getCourseGrades).toBe(2);
   });
 
   it("checks a stale version in the background and keeps answering", async () => {
@@ -418,13 +590,14 @@ describe("MadgradesApi data version", () => {
     const fake = fakeApi(() => answer());
     const api = new MadgradesApi(fake.transport, () => now).forVisitor(
       undefined,
+      new ApiTiming(),
     );
-    await api.course("c1");
+    await api.courseGrades("c1");
     await vi.waitFor(() => {
       expect(fake.counts.getVersion).toBe(1);
     });
-    await api.course("c1");
-    expect(fake.counts.getCourse).toBe(1);
+    await api.courseGrades("c1");
+    expect(fake.counts.getCourseGrades).toBe(1);
 
     const recheck = gate();
     answer = async () => {
@@ -434,16 +607,16 @@ describe("MadgradesApi data version", () => {
     now += 61_000;
 
     // The check is open; the cached answer comes back without waiting.
-    await api.course("c1");
-    expect(fake.counts.getCourse).toBe(1);
+    await api.courseGrades("c1");
+    expect(fake.counts.getCourseGrades).toBe(1);
     await vi.waitFor(() => {
       expect(fake.counts.getVersion).toBe(2);
     });
 
     recheck.open();
     await vi.waitFor(async () => {
-      await api.course("c1");
-      expect(fake.counts.getCourse).toBe(2);
+      await api.courseGrades("c1");
+      expect(fake.counts.getCourseGrades).toBe(2);
     });
   });
 
@@ -453,14 +626,17 @@ describe("MadgradesApi data version", () => {
     const fake = fakeApi(() =>
       fail ? Promise.reject(new Error("down")) : Promise.resolve("v1"),
     );
-    const api = new MadgradesApi(fake.transport).forVisitor(undefined);
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
 
-    await api.course("c1");
+    await api.courseGrades("c1");
     await vi.waitFor(() => {
       expect(console.error).toHaveBeenCalledTimes(1);
     });
     fail = false;
-    await api.course("c2");
+    await api.courseGrades("c2");
 
     expect(fake.counts.getVersion).toBe(2);
   });

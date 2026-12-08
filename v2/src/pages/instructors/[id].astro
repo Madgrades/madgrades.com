@@ -1,13 +1,30 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import {
+  instructorPath,
+  loadInstructorMarkdown,
+} from "../../features/instructor/instructor-markdown.ts";
 import InstructorPage from "../../features/instructor/instructor-page/instructor-page.astro";
 import { instructorPageMessages as m } from "../../features/instructor/instructor-page/instructor-page.messages.ts";
 import { t } from "../../i18n/i18n.ts";
+import {
+  markdownPath,
+  markdownResponse,
+  prefersMarkdown,
+} from "../../site/machine-readable/markdown-response.ts";
+import { instructorData } from "../../site/machine-readable/structured-data.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
 const id = Astro.params.id ?? "";
-const api = apiForRequest(Astro.request, Astro.clientAddress);
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+if (prefersMarkdown(Astro.request.headers.get("accept"))) {
+  return markdownResponse(await loadInstructorMarkdown(api, id), "negotiated");
+}
 // One call loads the page; the subjects (for course codes) are cached.
 const [chrome, view, subjects] = await Promise.all([
   loadChrome(api),
@@ -17,6 +34,7 @@ const [chrome, view, subjects] = await Promise.all([
 if (view === undefined) {
   return Astro.rewrite("/404");
 }
+const path = instructorPath(view.instructor.id);
 ---
 
 <PageLayout
@@ -24,6 +42,8 @@ if (view === undefined) {
   description={t(m.description, { name: view.instructor.name })}
   active="explore"
   chrome={chrome}
+  markdownPath={markdownPath(path)}
+  structuredData={[instructorData({ path, name: view.instructor.name })]}
 >
   <InstructorPage view={view} subjects={subjects} />
 </PageLayout>

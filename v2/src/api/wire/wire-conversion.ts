@@ -11,10 +11,11 @@ import type {
 import type {
   CourseGrades as WireCourseGrades,
   GradeDistribution,
-  InstructorGrades as WireInstructorGrades,
 } from "../../gen/madgrades/v2/grades_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
+import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
+import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import {
   Term_Season,
   type Term as WireTerm,
@@ -27,10 +28,11 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
+import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
+import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import {
   gradesFromCounts,
   noGrades,
-  sumGrades,
   type Grades,
 } from "../../domain/grades/grades.ts";
 import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
@@ -38,11 +40,6 @@ import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
 /** The ID in a resource name, such as `266` in `subjects/266`. */
 export function idOf(name: string): string {
   return name.slice(name.lastIndexOf("/") + 1);
-}
-
-/** The course ID in a course offering's name, `courses/{id}/offerings/{o}`. */
-export function courseIdOfOffering(name: string): string {
-  return name.split("/")[1] ?? "";
 }
 
 function average(graded: number, reports: number): number {
@@ -144,32 +141,6 @@ export function courseGradesFromWire(grades: WireCourseGrades): CourseGrades {
   };
 }
 
-/** One course an instructor taught, with their grades in it. */
-export interface TaughtCourse {
-  readonly courseId: string;
-  readonly grades: Grades;
-  readonly reports: number;
-}
-
-/** An instructor's grades per course, summing their offerings of each. */
-export function taughtCoursesFromWire(
-  grades: WireInstructorGrades,
-): readonly TaughtCourse[] {
-  const byCourse = new Map<string, { grades: Grades[]; reports: number }>();
-  for (const offering of grades.courseOfferings) {
-    const id = courseIdOfOffering(offering.courseOffering);
-    const entry = byCourse.get(id) ?? { grades: [], reports: 0 };
-    entry.grades.push(gradesFromWire(offering.distribution));
-    entry.reports += offering.sections.length;
-    byCourse.set(id, entry);
-  }
-  return [...byCourse].map(([courseId, entry]) => ({
-    courseId,
-    grades: sumGrades(entry.grades),
-    reports: entry.reports,
-  }));
-}
-
 function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
   if (counts === undefined) {
     return noGrades;
@@ -241,5 +212,57 @@ export function coursePageCourseFromWire(
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
     },
+  };
+}
+
+/** The instructor page, as the API's page method shaped it. */
+export function instructorPageFromWire(
+  page: ShowInstructorPageResponse,
+): InstructorView | undefined {
+  if (page.instructor === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    instructor: instructorFromWire(page.instructor),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: page.courses.flatMap((c) =>
+      c.course === undefined
+        ? []
+        : [
+            {
+              course: courseFromWire(c.course),
+              grades: gpaGradesFromWire(c.grades),
+              years: { first: c.firstYear, last: c.lastYear },
+            },
+          ],
+    ),
+  };
+}
+
+/** The subject page from its method's response; undefined without a subject. */
+export function subjectPageFromWire(
+  page: ShowSubjectPageResponse,
+): SubjectView | undefined {
+  if (page.subject === undefined) {
+    return undefined;
+  }
+  const first =
+    page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
+  const last =
+    page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  return {
+    subject: subjectFromWire(page.subject),
+    grades: gpaGradesFromWire(page.grades),
+    range:
+      first === undefined || last === undefined ? undefined : { first, last },
+    gpaSeries: gpaPointsFromWire(page.gpaSeries),
+    courses: { items: page.courses.map(courseFromWire), total: page.totalSize },
   };
 }

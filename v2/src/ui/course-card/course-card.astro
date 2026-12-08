@@ -1,9 +1,10 @@
 ---
-// One search result, as today's card: the title as a link, then the
-// subject and number chips. The title's link covers the whole card. While
+// A course as today's search result card: the title as a link, then the
+// subject and number chips, and an optional line of detail, such as an
+// instructor's GPA in it. The title's link covers the whole card. While
 // picking a course to compare, a button leads to the comparison instead.
-import { t } from "../../../i18n/i18n.ts";
-import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import { t } from "../../i18n/i18n.ts";
+import SubjectChip from "../subject-chip/subject-chip.astro";
 import { courseCardMessages as m } from "./course-card.messages.ts";
 
 interface Props {
@@ -11,8 +12,9 @@ interface Props {
   codes: readonly string[];
   href: string;
   compareHref?: string | undefined;
+  detail?: string | undefined;
 }
-const { title, codes, href, compareHref } = Astro.props;
+const { title, codes, href, compareHref, detail } = Astro.props;
 ---
 
 <article class="course-card">
@@ -24,6 +26,7 @@ const { title, codes, href, compareHref } = Astro.props;
       <SubjectChip label={code} />
     ))}
   </span>
+  {detail !== undefined && <span class="detail">{detail}</span>}
   {compareHref !== undefined && (
     <a class="button button-primary compare" href={compareHref}>
       {t(m.compare)}
@@ -71,6 +74,11 @@ const { title, codes, href, compareHref } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+
+  .detail {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 
   .compare {

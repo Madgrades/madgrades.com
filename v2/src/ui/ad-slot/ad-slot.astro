@@ -1,9 +1,13 @@
 ---
-// The one ad slot, in the search sidebar, as v1 had it. Its size is
-// reserved so the ad never moves the page, and nothing renders until
-// AdSense is configured. AdSense's script loads only on pages with this
-// slot, after the page has loaded and once the slot comes near the screen,
-// because it costs several hundred milliseconds of main thread on a phone.
+// The one ad slot, in the search sidebar, as v1 had it. It is as wide as
+// its column and a fixed 250px tall, so the ad never spills into the
+// results or moves the page, and nothing renders until AdSense is
+// configured. The unit is responsive: with its size set on the <ins> (and
+// so no data-ad-format, per AdSense's guide), AdSense fits the creative to
+// that box; full-width responsive is off so phones keep it in the gutter.
+// AdSense's script loads only on pages with this slot, after the page has
+// loaded and once the slot comes near the screen, because it costs several
+// hundred milliseconds of main thread on a phone.
 import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 ---
 
@@ -11,9 +15,10 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
   <div class="ad-slot" id="ad-slot">
     <ins
       class="adsbygoogle"
-      style="display:block;width:300px;height:250px"
+      style="display:block;width:100%;height:250px"
       data-ad-client={ADSENSE_CLIENT}
       data-ad-slot={ADSENSE_SEARCH_SLOT}
+      data-full-width-responsive="false"
     />
     <script is:inline>
       (() => {
@@ -45,9 +50,20 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 )}
 
 <style>
+  /* Framed like the result cards, so an unfilled slot reads as an empty
+     card rather than a hole in the page. */
   .ad-slot {
-    width: 300px;
-    max-width: 100%;
-    height: 250px;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  /* AdSense leaves a white frame when it has no ad; fade it out but keep
+     its space, so dark mode shows the card and nothing moves. Opacity, as
+     AdSense marks its inner frame visible inline. */
+  .ad-slot :global(ins[data-ad-status="unfilled"]) {
+    opacity: 0;
   }
 </style>

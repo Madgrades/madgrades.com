@@ -24,7 +24,13 @@ export default defineConfig({
     },
   },
   devToolbar: { enabled: false },
+  // Every internal link starts loading when the pointer rests on it or it
+  // gets focus (touchstart: src/site/prefetch-on-touch.ts). Where the browser
+  // has the Speculation Rules API the page is prerendered, so a click shows
+  // it at once; elsewhere it is prefetched into the HTTP cache
+  // (docs/PERFORMANCE.md, "Click to first paint").
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
+  experimental: { clientPrerender: true },
   // Each page's CSS goes in its HTML, so first paint waits on no stylesheet
   // request. "auto" would inline nothing, as assetsInlineLimit below is 0.
   build: { inlineStylesheets: "always" },

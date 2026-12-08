@@ -472,12 +472,15 @@ const lastTerm = terms.at(-1) ?? "";
     grid-column: 3;
   }
 
+  /* Each term ends at its tick and slants down to the left, into the space
+     under the axis title, so the last term never runs past the chart's
+     right edge and widens the page on a phone. */
   .x-ticks span {
     position: absolute;
     top: 0.6rem;
     white-space: nowrap;
-    transform-origin: top left;
-    transform: rotate(45deg);
+    transform-origin: top right;
+    transform: translateX(-100%) rotate(-45deg);
   }
 
   .x-ticks .thin {

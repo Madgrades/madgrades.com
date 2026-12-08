@@ -5,13 +5,16 @@ import Icon from "../../../ui/icon/icon.astro";
 
 interface Props {
   text: string;
+  /** Where the bubble sits against the icon: centred, or ending at it
+      for a tip near the right edge of the page. */
+  align?: "center" | "end";
 }
-const { text } = Astro.props;
+const { text, align = "center" } = Astro.props;
 ---
 
 <span class="help-tip" tabindex="0" role="note" aria-label={text}>
   <Icon name="help" size={15} />
-  <span class="bubble" aria-hidden="true">
+  <span class:list={["bubble", align]} aria-hidden="true">
     {text}
   </span>
 </span>
@@ -45,8 +48,31 @@ const { text } = Astro.props;
     transition: opacity var(--duration-fast);
   }
 
+  .bubble.end {
+    right: -0.5rem;
+    left: auto;
+    transform: none;
+  }
+
   .help-tip:hover .bubble,
   .help-tip:focus .bubble {
     opacity: 1;
+  }
+
+  /* On a phone a bubble centred on its icon can run off the screen, so it
+     spans the nearest positioned box around the tip instead, such as its
+     table cell. */
+  @media (max-width: 767px) {
+    .help-tip {
+      position: static;
+    }
+
+    .bubble,
+    .bubble.end {
+      right: 0;
+      left: 0;
+      width: auto;
+      transform: none;
+    }
   }
 </style>

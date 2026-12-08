@@ -6,7 +6,7 @@ import { lookCookie, lookFor } from "./site/look.ts";
 
 /**
  * Every request: the visitor's language, the look switch, and the
- * Cache-Control that lets Cloudflare serve pages from its edge.
+ * Cache-Control that keeps pages out of shared caches.
  */
 export const onRequest = defineMiddleware((context, next) => {
   const locale: RenderLocale =
@@ -34,7 +34,7 @@ export const onRequest = defineMiddleware((context, next) => {
   return withLocale(locale, async () => {
     const response = await next();
     const contentType = response.headers.get("content-type");
-    const cacheControl = cacheControlFor(response.status, contentType, locale);
+    const cacheControl = cacheControlFor(response.status, contentType);
     if (cacheControl !== undefined && !response.headers.has("cache-control")) {
       response.headers.set("cache-control", cacheControl);
     }

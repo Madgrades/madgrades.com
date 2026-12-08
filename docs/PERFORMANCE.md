@@ -126,8 +126,9 @@ fixed, not added.
   are Preact (docs/DECISIONS.md).
 - Lato is self-hosted, subset to Latin, `font-display: swap`, preloaded,
   with a size-adjusted fallback so the swap does not shift layout.
-- HTML: `Cache-Control: public, max-age=300, s-maxage=86400,
-  stale-while-revalidate=604800`. Fingerprinted `/_astro/` assets:
+- HTML: `Cache-Control: private, max-age=300`, never stored by a shared
+  cache, because pages vary by language and Cloudflare ignores `Vary`
+  (#207). Every page view renders at the origin. Fingerprinted `/_astro/` assets:
   `public, max-age=31536000, immutable` (the Node adapter sets it).
 - A page's API calls run in parallel. Answers are cached in memory keyed by
   the data version from `GetVersion`.

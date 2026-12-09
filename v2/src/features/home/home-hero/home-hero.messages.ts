@@ -46,4 +46,10 @@ export const homeHeroMessages = {
     id: "home.quick.ai.text",
     message: "Use Madgrades in ChatGPT or Claude.",
   },
+  seeMore: /*i18n*/ {
+    id: "home.seeMore",
+    message: "See more",
+    comment:
+      "Link at the bottom of the home page's first screen down to the rest.",
+  },
 };

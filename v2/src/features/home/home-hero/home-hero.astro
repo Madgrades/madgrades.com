@@ -1,8 +1,8 @@
 ---
 // The home page's first screen: what Madgrades is in one headline and one
-// line, the large search box with example searches under it, and three
-// quick links (search, explore, AI). That fits one phone screen; how the
-// data is made (the feature cards) follows below it.
+// line, the large search box with example searches under it, and a See more
+// link down to the three quick links (search, explore, AI) and the feature
+// cards. Plain anchor and CSS, no script.
 import type { Chrome } from "../../../site/load-chrome.ts";
 import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
@@ -42,7 +42,7 @@ const quickLinks: readonly {
 ---
 
 <section class="home-hero">
-  <div class="container content">
+  <div class="container first">
     <h1 class="title">{t(m.headline)}</h1>
     <p class="subtitle">{t(m.subline)}</p>
     <div class="search">
@@ -62,42 +62,119 @@ const quickLinks: readonly {
         </a>
       ))}
     </p>
-    <ul class="quick">
-      {quickLinks.map((link) => (
-        <li>
-          <a class="quick-link" href={link.href}>
-            <span class="tile">
-              <Icon name={link.icon} size={18} />
-            </span>
-            <span class="text">
-              <strong>{link.title}</strong>
-              <span>{link.text}</span>
-            </span>
-            <Icon name="chevron-right" size={16} />
-          </a>
-        </li>
-      ))}
-    </ul>
-    <div class="more">
-      <FeatureCards />
-    </div>
+  </div>
+  <a class="see-more" href="#more">
+    <span>{t(m.seeMore)}</span>
+    <Icon name="chevron-down" size={20} />
+  </a>
+</section>
+
+<section id="more" class="container below">
+  <ul class="quick">
+    {quickLinks.map((link) => (
+      <li>
+        <a class="quick-link" href={link.href}>
+          <span class="tile">
+            <Icon name={link.icon} size={18} />
+          </span>
+          <span class="text">
+            <strong>{link.title}</strong>
+            <span>{link.text}</span>
+          </span>
+          <Icon name="chevron-right" size={16} />
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="more">
+    <FeatureCards />
   </div>
 </section>
 
 <style>
+  /* The first screen: the hero fills what the header leaves, with its
+     content centred and See more at the bottom. svh, not vh, so a phone's
+     browser bars never hide the arrow. */
   .home-hero {
-    padding: var(--space-7) 0 var(--space-6);
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - var(--header-height));
+    min-height: calc(100svh - var(--header-height));
     text-align: center;
   }
 
-  .content {
+  .first {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    /* A little more room below than above sits the block just over the
+       middle, where the eye expects it. */
+    padding-block: var(--space-6) var(--space-7);
+  }
+
+  .see-more {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-bottom: var(--space-4);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    border-radius: var(--radius-lg);
+    transition: opacity var(--duration-fast);
+  }
+
+  .see-more:hover {
+    color: var(--color-text);
+  }
+
+  .see-more:active {
+    opacity: 0.7;
+  }
+
+  .see-more :global(.icon) {
+    animation: nudge 2s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+    }
+    30% {
+      transform: translateY(4px);
+    }
+  }
+
+  /* Smooth scrolling and the nudge only for those who want motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .see-more :global(.icon) {
+      animation: none;
+    }
+  }
+
+  .below {
     max-width: calc(960px + 2 * var(--space-4));
+    padding-top: var(--space-6);
+    scroll-margin-top: var(--space-2);
   }
 
   .title {
     margin: 0 auto var(--space-3);
-    max-width: 22em;
-    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    max-width: 18em;
+    font-size: clamp(2.1rem, 6vw, 2.75rem);
     font-weight: 800;
     line-height: 1.15;
     letter-spacing: -0.01em;
@@ -123,7 +200,7 @@ const quickLinks: readonly {
     justify-content: center;
     align-items: center;
     gap: var(--space-1) var(--space-2);
-    margin: var(--space-3) 0 var(--space-6);
+    margin: var(--space-3) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -216,21 +293,12 @@ const quickLinks: readonly {
   }
 
   .more {
-    margin-top: var(--space-8);
+    margin-top: var(--space-7);
   }
 
   @media (max-width: 768px) {
-    .home-hero {
-      padding-top: var(--space-5);
-    }
-
     .subtitle {
-      margin-bottom: var(--space-4);
-      font-size: var(--font-size-md);
-    }
-
-    .examples {
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-5);
     }
 
     .example {

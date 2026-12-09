@@ -123,6 +123,7 @@ const gpaSeries: GpaSeries[] = [
     listings={headingListings(course, view.latestSubjectCodes, subjects)}
     grades={view.cumulative}
     range={range}
+    saveCode={course.code}
   />
   {view.range === undefined ? (
     <div class="no-grades">

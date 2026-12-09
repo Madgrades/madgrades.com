@@ -1,0 +1,114 @@
+---
+// The /shortlist page: compares up to 4 saved courses side by side on a shared
+// scale. Shared URLs (`/shortlist?courses=a,b`) render directly from the
+// server; personal shortlists live in localStorage and need JavaScript.
+import type { ShortlistCourse } from "../../../domain/shortlist/shortlist.ts";
+import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { shortlistCompareMessages as cm } from "../../../islands/shortlist-compare/shortlist-compare.messages.ts";
+import {
+  ShortlistCompare,
+  type ShortlistCompareLabels,
+} from "../../../islands/shortlist-compare/shortlist-compare.tsx";
+import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
+
+interface Props {
+  sharedCourses?: readonly ShortlistCourse[] | undefined;
+  isSharedView: boolean;
+}
+const { sharedCourses, isSharedView } = Astro.props;
+
+const labels: ShortlistCompareLabels = {
+  emptyTitle: t(cm.emptyTitle),
+  emptyBody: t(cm.emptyBody),
+  browseCourses: t(cm.browseCourses),
+  loading: t(cm.loading),
+  loadError: t(cm.loadError),
+  retry: t(cm.retry),
+  copyLink: t(cm.copyLink),
+  copied: t(cm.copied),
+  clearAll: t(cm.clearAll),
+  saveAll: t(cm.saveAll),
+  savedAll: t(cm.savedAll),
+  viewMine: t(cm.viewMine),
+  sharedNotice: t(cm.sharedNotice),
+  sharedEmpty: t(cm.sharedEmpty),
+  remove: t(cm.remove),
+  removeAria: t(cm.removeAria, { course: "{course}" }),
+  gpaLabel: t(cm.gpaLabel),
+  gradesCompact: t(cm.gradesCompact, { count: "{count}" }),
+  noGrades: t(cm.noGrades),
+  offeringLabel: t(cm.offeringLabel),
+  sizeLabel: t(cm.sizeLabel),
+  perYear: t(cm.perYear, { count: "{count}" }),
+  everyTerm: t(cm.everyTerm),
+  fallOnly: t(cm.fallOnly),
+  springOnly: t(cm.springOnly),
+  summerOnly: t(cm.summerOnly),
+  occasionally: t(cm.occasionally),
+  springShort: t(cm.springShort),
+  summerShort: t(cm.summerShort),
+  fallShort: t(cm.fallShort),
+  tableGrade: t(cm.tableGrade),
+  tableShare: t(cm.tableShare),
+  tableCount: t(cm.tableCount),
+};
+---
+
+<div class="container shortlist-page">
+  <header class="head">
+    <h1>{t(m.heading)}</h1>
+    <p class="subline">{t(m.subline)}</p>
+  </header>
+
+  {!isSharedView && (
+    <noscript>
+      <p class="needs-js">{t(m.needsJs)}</p>
+    </noscript>
+  )}
+
+  <ShortlistCompare
+    client:load
+    labels={labels}
+    locale={htmlLang()}
+    isSharedView={isSharedView}
+    sharedCourses={sharedCourses}
+  />
+</div>
+
+<style>
+  .shortlist-page {
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-8);
+  }
+
+  .head {
+    margin-bottom: var(--space-5);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(2rem, 3.8vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .subline {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .needs-js {
+    margin: var(--space-5) 0;
+    padding: var(--space-4);
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: var(--radius-md);
+  }
+
+  @media (max-width: 767px) {
+    .shortlist-page {
+      padding-top: var(--space-5);
+    }
+  }
+</style>

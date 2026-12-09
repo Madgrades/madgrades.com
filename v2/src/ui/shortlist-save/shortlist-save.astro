@@ -1,0 +1,196 @@
+---
+// A button that saves or removes a course in the browser-local shortlist.
+// Hidden when JavaScript is off, since the shortlist lives in localStorage.
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { shortlistSaveMessages as m } from "./shortlist-save.messages.ts";
+
+interface Props {
+  code: string;
+  courseTitle: string;
+  /** Compact variant for course rows in search results. */
+  compact?: boolean;
+}
+const { code, courseTitle, compact = false } = Astro.props;
+const saveText = t(m.save);
+const savedText = t(m.saved);
+const saveAria = t(m.saveAria, { course: courseTitle });
+const removeAria = t(m.removeAria, { course: courseTitle });
+const fullHint = t(m.fullHint);
+---
+
+<button
+  type="button"
+  class:list={["shortlist-save", { compact }]}
+  data-shortlist-save={code}
+  data-text-save={saveText}
+  data-text-saved={savedText}
+  data-label-save={saveAria}
+  data-label-saved={removeAria}
+  data-label-full={fullHint}
+  aria-pressed="false"
+  aria-label={saveAria}
+>
+  <span class="icon-unsaved"><Icon name="bookmark" size={16} /></span>
+  <span class="icon-saved"><Icon name="bookmark-filled" size={16} /></span>
+  <span class="label">{saveText}</span>
+</button>
+
+<script>
+  import {
+    readShortlist,
+    subscribeShortlist,
+    toggleStoredShortlist,
+  } from "../../api/browser/shortlist-storage.ts";
+  import { shortlistLimit } from "../../domain/shortlist/shortlist.ts";
+
+  function syncButtons(codes: readonly string[]): void {
+    const set = new Set(codes);
+    const full = set.size >= shortlistLimit;
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-shortlist-save]")
+      .forEach((button) => {
+        const code = button.dataset.shortlistSave;
+        if (code === undefined) {
+          return;
+        }
+        const saved = set.has(code);
+        button.setAttribute("aria-pressed", saved ? "true" : "false");
+        const label = saved
+          ? button.dataset.labelSaved
+          : button.dataset.labelSave;
+        if (label !== undefined) {
+          button.setAttribute("aria-label", label);
+        }
+        const textEl = button.querySelector(".label");
+        if (textEl !== null) {
+          const text = saved
+            ? button.dataset.textSaved
+            : button.dataset.textSave;
+          if (text !== undefined) {
+            textEl.textContent = text;
+          }
+        }
+        const disabled = full && !saved;
+        button.disabled = disabled;
+        if (disabled && button.dataset.labelFull !== undefined) {
+          button.title = button.dataset.labelFull;
+        } else {
+          button.removeAttribute("title");
+        }
+      });
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const button = target.closest<HTMLButtonElement>("[data-shortlist-save]");
+    if (button === null || button.disabled) {
+      return;
+    }
+    const code = button.dataset.shortlistSave;
+    if (code === undefined) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    toggleStoredShortlist(code);
+  });
+
+  syncButtons(readShortlist());
+  subscribeShortlist(syncButtons);
+</script>
+
+<style>
+  .shortlist-save {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0 0.85rem;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--color-text-muted);
+    background: var(--color-tint);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .shortlist-save:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-button-hover);
+  }
+
+  .shortlist-save:active:not(:disabled) {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  .shortlist-save[aria-pressed="true"] {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .shortlist-save[aria-pressed="true"]:hover {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    opacity: 0.9;
+  }
+
+  .shortlist-save:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .shortlist-save.compact {
+    min-height: 36px;
+    padding: 0 0.7rem;
+    font-size: var(--font-size-xs);
+  }
+
+  .icon-unsaved,
+  .icon-saved {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .icon-saved,
+  .shortlist-save[aria-pressed="true"] .icon-unsaved {
+    display: none;
+  }
+
+  .shortlist-save[aria-pressed="true"] .icon-saved {
+    display: inline-flex;
+  }
+
+  @media (max-width: 767px) {
+    .shortlist-save,
+    .shortlist-save.compact {
+      min-height: 44px;
+      padding: 0 0.85rem;
+    }
+  }
+
+  @media (scripting: none) {
+    .shortlist-save {
+      display: none;
+    }
+  }
+</style>

@@ -53,6 +53,22 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(page.locator(".search-box-results")).toBeVisible();
   });
 
+  test("offered in next term lists subjects linking into search filtered to that term", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const section = page.locator(".offered-next-term");
+    await expect(
+      section.getByRole("heading", { name: /^Offered in / }),
+    ).toBeVisible();
+    const firstChip = section.locator(".chip").first();
+    await expect(firstChip).toBeVisible();
+    await expect(firstChip).toHaveAttribute(
+      "href",
+      /\/search\?subjects=\d+&termCode=\d+/,
+    );
+    await expect(section).not.toContainText(/\b[0-4]\.\d\d\b/);
+  });
   test("student project category pills filter visible cards", async ({
     page,
   }) => {

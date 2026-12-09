@@ -78,6 +78,11 @@ msgstr ""
 msgid "courseCues.perYear"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesCompact"
+msgstr ""
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -276,6 +281,11 @@ msgid "course.moreListings"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.perYear"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.perYear"
 msgstr ""
@@ -368,6 +378,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.all"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.all"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -492,6 +507,11 @@ msgid "home.subjects.title"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.browseCourses"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
 msgstr ""
@@ -527,6 +547,11 @@ msgid "ai.claude3"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sizeLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.omitted"
 msgstr ""
@@ -549,6 +574,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.clearInstructor"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.clearAll"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -593,6 +623,16 @@ msgid "ai.example1"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.description"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compare"
 msgstr ""
@@ -618,6 +658,11 @@ msgid "leave.continue"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copied"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
 msgstr ""
@@ -625,6 +670,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copyLink"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loadError"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableCount"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -766,6 +826,12 @@ msgstr ""
 msgid "explore.description"
 msgstr ""
 
+#. Short label for Fall in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallShort"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.fallOnly"
@@ -777,6 +843,11 @@ msgid "course.offeringFall"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.everyTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.everyTerm"
 msgstr ""
@@ -784,6 +855,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.everyTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -857,6 +933,11 @@ msgstr ""
 msgid "ai.claude2"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr ""
+
 #. Label beside an average GPA in a page's heading, such as '3.42 GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -873,6 +954,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableGrade"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1047,6 +1133,11 @@ msgid "theme.light"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.janus"
 msgstr ""
@@ -1159,6 +1250,11 @@ msgid "search.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
 msgstr ""
@@ -1184,6 +1280,11 @@ msgid "subject.noGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr ""
@@ -1201,6 +1302,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.noGpa"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedEmpty"
 msgstr ""
 
 #. Screen-reader text for an empty cell in the teaching timeline.
@@ -1225,8 +1331,18 @@ msgid "search.sort.number"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.occasionally"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.offeringLabel"
 msgstr ""
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
@@ -1239,6 +1355,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.term"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1313,6 +1434,22 @@ msgid "pagination.previous"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.remove"
+msgstr ""
+
+#. Accessible label to remove a specific course from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.removeAria"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.removeAria"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.remove"
 msgstr ""
@@ -1343,9 +1480,42 @@ msgstr ""
 msgid "footer.revision"
 msgstr ""
 
+#. Short verb label on a button that saves a course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.save"
+msgstr ""
+
+#. Accessible label to add a specific course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saveAria"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveAll"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr ""
+
+#. Short label on a button when a course is already in the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saved"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.savedAll"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1474,6 +1644,42 @@ msgid "ai.setup"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableShare"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedNotice"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.shortlist"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.pageTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.heading"
+msgstr ""
+
+#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.fullHint"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.needsJs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr ""
@@ -1543,6 +1749,12 @@ msgstr ""
 msgid "sponsor.sponsoredBy"
 msgstr ""
 
+#. Short label for Spring in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springShort"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.springOnly"
@@ -1551,6 +1763,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringSpring"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1611,6 +1828,17 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.unavailable"
+msgstr ""
+
+#. Short label for Summer in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerShort"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1757,6 +1985,11 @@ msgid "searchBox.noResultsHint"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.retry"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr ""
@@ -1804,6 +2037,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewMine"
 msgstr ""
 
 #. js-lingui-explicit-id

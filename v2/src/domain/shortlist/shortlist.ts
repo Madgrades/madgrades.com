@@ -1,0 +1,145 @@
+import type { Offering } from "../course/course-cues.ts";
+import type { Grades } from "../grades/grades.ts";
+
+/** Maximum number of courses kept in a shortlist. */
+export const shortlistLimit = 4;
+
+/** Versioned localStorage key for the browser-local shortlist. */
+export const shortlistStorageKey = "madgrades.shortlist.v1";
+
+/** One calendar year of a course's offerings, for the comparison grid. */
+export interface ShortlistYearOfferings {
+  readonly year: number;
+  readonly spring: boolean;
+  readonly summer: boolean;
+  readonly fall: boolean;
+}
+
+/** Everything the /shortlist comparison view renders for one saved course. */
+export interface ShortlistCourse {
+  readonly code: string;
+  readonly title: string;
+  readonly href: string;
+  readonly listings: readonly string[];
+  readonly grades: Grades;
+  readonly gpa: number | undefined;
+  readonly gpaPlace: string | undefined;
+  readonly totalGraded: number;
+  readonly range: string | undefined;
+  readonly offering: Offering | undefined;
+  readonly recentYears: readonly ShortlistYearOfferings[];
+  readonly gradedPerYear: number;
+}
+
+const courseCodePattern = /^[a-z0-9-]+$/i;
+
+/** Whether `code` has the shape of a Madgrades course code or ID. */
+export function isValidCourseCode(code: string): boolean {
+  return code.length > 0 && code.length <= 64 && courseCodePattern.test(code);
+}
+
+/** Deduplicates, validates and caps a sequence of course codes to the limit. */
+export function normalizeShortlistCodes(
+  codes: readonly unknown[],
+): readonly string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of codes) {
+    if (typeof item !== "string") {
+      continue;
+    }
+    const trimmed = item.trim();
+    if (!isValidCourseCode(trimmed) || seen.has(trimmed)) {
+      continue;
+    }
+    seen.add(trimmed);
+    result.push(trimmed);
+    if (result.length >= shortlistLimit) {
+      break;
+    }
+  }
+  return result;
+}
+
+/** Parses a `?courses=a,b,c` query parameter into valid unique codes. */
+export function parseShortlistCodesParam(
+  value: string | null | undefined,
+): readonly string[] {
+  if (value === null || value === undefined || value.trim() === "") {
+    return [];
+  }
+  return normalizeShortlistCodes(value.split(","));
+}
+
+/** Builds a shareable `/shortlist?courses=...` path for the given codes. */
+export function shortlistSharePath(codes: readonly string[]): string {
+  const valid = normalizeShortlistCodes(codes);
+  if (valid.length === 0) {
+    return "/shortlist";
+  }
+  return `/shortlist?courses=${valid.join(",")}`;
+}
+
+/** Parses the stored JSON payload from localStorage, ignoring corrupt values. */
+export function parseShortlist(raw: string | null): readonly string[] {
+  if (raw === null || raw === "") {
+    return [];
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed !== "object" ||
+      parsed === null ||
+      !("v" in parsed) ||
+      parsed.v !== 1 ||
+      !("codes" in parsed) ||
+      !Array.isArray(parsed.codes)
+    ) {
+      return [];
+    }
+    return normalizeShortlistCodes(parsed.codes);
+  } catch {
+    return [];
+  }
+}
+
+/** Serializes valid shortlist codes into the versioned storage envelope. */
+export function serializeShortlist(codes: readonly string[]): string {
+  return JSON.stringify({ v: 1, codes: normalizeShortlistCodes(codes) });
+}
+
+/** Adds `code` if valid, not already present, and under the shortlist limit. */
+export function addToShortlist(
+  codes: readonly string[],
+  code: string,
+): readonly string[] {
+  const trimmed = code.trim();
+  if (!isValidCourseCode(trimmed)) {
+    return codes;
+  }
+  if (codes.includes(trimmed) || codes.length >= shortlistLimit) {
+    return codes;
+  }
+  return [...codes, trimmed];
+}
+
+/** Removes `code` from the shortlist if present. */
+export function removeFromShortlist(
+  codes: readonly string[],
+  code: string,
+): readonly string[] {
+  if (!codes.includes(code)) {
+    return codes;
+  }
+  return codes.filter((item) => item !== code);
+}
+
+/** Toggles `code` in the shortlist, respecting the maximum capacity. */
+export function toggleShortlist(
+  codes: readonly string[],
+  code: string,
+): readonly string[] {
+  return codes.includes(code)
+    ? removeFromShortlist(codes, code)
+    : addToShortlist(codes, code);
+}

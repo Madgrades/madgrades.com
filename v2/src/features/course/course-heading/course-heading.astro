@@ -16,6 +16,7 @@ import {
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
@@ -27,8 +28,10 @@ interface Props {
   grades: Grades;
   /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
   range?: string | undefined;
+  /** Course code for the shortlist Save button. */
+  saveCode?: string | undefined;
 }
-const { title, listings, grades, range } = Astro.props;
+const { title, listings, grades, range, saveCode } = Astro.props;
 
 /** "COMP SCI 577" as its subject and its number. */
 function parts(listing: Listing): { subject: string; number: string } {
@@ -43,29 +46,34 @@ function parts(listing: Listing): { subject: string; number: string } {
 ---
 
 <header class="course-heading">
-  <p class="listings">
-    {[listings.main, ...listings.also].map((listing) => {
-      const { subject, number } = parts(listing);
-      return (
-        <span class="listing course-code">
-          {listing.subject === undefined ? (
-            <span>{subject}</span>
-          ) : (
-            <a href={subjectPath(listing.subject)}>{subject}</a>
-          )}{" "}
-          <span class="number">{number}</span>
+  <div class="top-row">
+    <p class="listings">
+      {[listings.main, ...listings.also].map((listing) => {
+        const { subject, number } = parts(listing);
+        return (
+          <span class="listing course-code">
+            {listing.subject === undefined ? (
+              <span>{subject}</span>
+            ) : (
+              <a href={subjectPath(listing.subject)}>{subject}</a>
+            )}{" "}
+            <span class="number">{number}</span>
+          </span>
+        );
+      })}
+      {listings.more.length > 0 && (
+        <span
+          class="more"
+          title={formatList(listings.more.map((listing) => listing.label))}
+        >
+          {t(m.more, { count: listings.more.length })}
         </span>
-      );
-    })}
-    {listings.more.length > 0 && (
-      <span
-        class="more"
-        title={formatList(listings.more.map((listing) => listing.label))}
-      >
-        {t(m.more, { count: listings.more.length })}
-      </span>
+      )}
+    </p>
+    {saveCode !== undefined && (
+      <ShortlistSave code={saveCode} courseTitle={title} compact />
     )}
-  </p>
+  </div>
   <h1>{title}</h1>
   {grades.kind === "graded" && (
     <div class="facts">
@@ -93,6 +101,14 @@ function parts(listing: Listing): { subject: string; number: string } {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+  }
+
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
   }
 
   .listings {

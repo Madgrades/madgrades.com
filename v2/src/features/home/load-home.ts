@@ -18,15 +18,16 @@ export interface HomeData {
   readonly popularSubjects: readonly PopularSubject[];
   readonly totalSubjects: number;
   readonly firstTerm: Term | undefined;
+  readonly nextTerm: Term | undefined;
 }
 
 const popularSubjectLimit = 8;
 
 /** Loads popular subjects and term coverage for the home page. */
 export async function loadHome(
-  api: Pick<VisitorApi, "explorePage" | "subjects">,
+  api: Pick<VisitorApi, "explorePage" | "subjects" | "terms">,
 ): Promise<HomeData> {
-  const [subjectExplore, subjectsMap] = await Promise.all([
+  const [subjectExplore, subjectsMap, termsMap] = await Promise.all([
     api.explorePage({
       entity: "subject",
       sort: "graded",
@@ -38,7 +39,15 @@ export async function loadHome(
       page: 1,
     }),
     api.subjects(),
+    api.terms(),
   ]);
+
+  let nextTerm: Term | undefined;
+  for (const term of termsMap.values()) {
+    if (nextTerm === undefined || term.code > nextTerm.code) {
+      nextTerm = term;
+    }
+  }
 
   const popularSubjects = subjectExplore.rows
     .slice(0, popularSubjectLimit)
@@ -55,5 +64,6 @@ export async function loadHome(
     popularSubjects,
     totalSubjects: subjectsMap.size,
     firstTerm: subjectExplore.firstTerm,
+    nextTerm,
   };
 }

@@ -1,0 +1,112 @@
+import type { Meta, StoryObj } from "@storybook/preact-vite";
+import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import {
+  ShortlistCompare,
+  type ShortlistCompareLabels,
+} from "./shortlist-compare.tsx";
+
+const labels: ShortlistCompareLabels = {
+  emptyTitle: "No courses saved yet",
+  emptyBody:
+    "Save up to 4 courses from search results or any course page to compare them side by side.",
+  browseCourses: "Browse courses",
+  loading: "Loading saved courses...",
+  loadError: "Could not load your saved courses.",
+  retry: "Try again",
+  copyLink: "Copy link",
+  copied: "Copied",
+  clearAll: "Clear all",
+  saveAll: "Save to my shortlist",
+  savedAll: "Saved",
+  viewMine: "View my shortlist",
+  sharedNotice: "Shared shortlist",
+  sharedEmpty: "None of the courses in this link were found.",
+  remove: "Remove",
+  removeAria: "Remove {course} from shortlist",
+  gpaLabel: "GPA",
+  gradesCompact: "{count} grades",
+  noGrades: "No grades on record.",
+  offeringLabel: "Offered",
+  sizeLabel: "Class size",
+  perYear: "~{count} students a year",
+  everyTerm: "Every term",
+  fallOnly: "Fall only",
+  springOnly: "Spring only",
+  summerOnly: "Summer",
+  occasionally: "Occasionally",
+  springShort: "Spr",
+  summerShort: "Sum",
+  fallShort: "Fall",
+  tableGrade: "Grade",
+  tableShare: "Share",
+  tableCount: "Count",
+};
+
+const sampleCourses: readonly ShortlistCourse[] = [
+  {
+    code: "gxsj",
+    title: "Introduction to Algorithms",
+    href: "/courses/gxsj/introduction-to-algorithms",
+    listings: ["COMP SCI 577"],
+    grades: {
+      kind: "graded",
+      counts: { A: 3410, AB: 1680, B: 2830, BC: 1420, C: 1130, D: 437, F: 164 },
+    },
+    gpa: 3.09,
+    gpaPlace: "about B",
+    totalGraded: 11071,
+    range: "Fall 1996 to Spring 2026",
+    offering: "every-term",
+    recentYears: [
+      { year: 2026, spring: true, summer: false, fall: true },
+      { year: 2025, spring: true, summer: false, fall: true },
+      { year: 2024, spring: true, summer: false, fall: true },
+    ],
+    gradedPerYear: 1100,
+  },
+  {
+    code: "gmup",
+    title: "Elementary Matrix and Linear Algebra",
+    href: "/courses/gmup/elementary-matrix-and-linear-algebra",
+    listings: ["MATH 340"],
+    grades: {
+      kind: "graded",
+      counts: { A: 4200, AB: 2100, B: 2400, BC: 1100, C: 900, D: 350, F: 200 },
+    },
+    gpa: 3.21,
+    gpaPlace: "between B and AB",
+    totalGraded: 11250,
+    range: "Fall 1996 to Spring 2026",
+    offering: "every-term",
+    recentYears: [
+      { year: 2026, spring: true, summer: true, fall: true },
+      { year: 2025, spring: true, summer: true, fall: true },
+      { year: 2024, spring: true, summer: true, fall: true },
+    ],
+    gradedPerYear: 1500,
+  },
+];
+
+const meta: Meta<typeof ShortlistCompare> = {
+  title: "Islands/ShortlistCompare",
+  component: ShortlistCompare,
+};
+
+export default meta;
+type Story = StoryObj<typeof ShortlistCompare>;
+
+export const Empty: Story = {
+  args: {
+    labels,
+    locale: "en",
+  },
+};
+
+export const SharedComparison: Story = {
+  args: {
+    labels,
+    locale: "en",
+    isSharedView: true,
+    sharedCourses: sampleCourses,
+  },
+};

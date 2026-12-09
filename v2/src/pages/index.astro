@@ -3,6 +3,7 @@ import { apiForRequest } from "../api/server/site-api.ts";
 import HomeHero from "../features/home/home-hero/home-hero.astro";
 import { homeHeroMessages as m } from "../features/home/home-hero/home-hero.messages.ts";
 import { loadHome } from "../features/home/load-home.ts";
+import OfferedNextTerm from "../features/home/offered-next-term/offered-next-term.astro";
 import PopularSubjects from "../features/home/popular-subjects/popular-subjects.astro";
 import StudentProjects from "../features/home/student-projects/student-projects.astro";
 import { t } from "../i18n/i18n.ts";
@@ -29,6 +30,10 @@ const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
     firstTerm={home.firstTerm}
     updatedTerm={chrome.updatedTerm}
     specimen={home.popularSubjects[0]}
+  />
+  <OfferedNextTerm
+    nextTerm={home.nextTerm}
+    subjects={home.popularSubjects}
   />
   <PopularSubjects
     subjects={home.popularSubjects}

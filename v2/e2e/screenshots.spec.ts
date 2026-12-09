@@ -18,6 +18,7 @@ const pages: Record<string, string> = {
   compare: `/courses/${algorithms}?compareWith=${linearAlgebra}`,
   subject: "/subjects/266",
   instructor: "/instructors/vzghw/marc-renault",
+  shortlist: `/shortlist?courses=${algorithms},${linearAlgebra},kxsx`,
   about: "/about",
   ai: "/ai",
   "not-found": "/nope",

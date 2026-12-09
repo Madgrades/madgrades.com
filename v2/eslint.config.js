@@ -85,7 +85,7 @@ export default defineConfig(
     files: ["src/islands/**/*.tsx"],
     ignores: ["**/*.stories.tsx", "**/*.test.tsx"],
     plugins: { lingui },
-    rules: { "lingui/no-unlocalized-strings": ["error", { ignore: ["^[^a-zA-Z]*$", "^(Arrow(Up|Down)|Enter|Escape|Backspace|form|select)$", "^\\(prefers-reduced-motion: reduce\\)$", "^\\{name\\}$", "^[/-]"], ignoreNames: [{ regex: { pattern: "className|kind|name|role|type|autoComplete|id|key|variant|method|action|aria-autocomplete|block" } }], ignoreFunctions: ["Error", "setTimeout", "*.addEventListener", "*.removeEventListener"] }] },
+    rules: { "lingui/no-unlocalized-strings": ["error", { ignore: ["^[^a-zA-Z]*$", "^(Arrow(Up|Down)|Enter|Escape|Backspace|form|select)$", "^\\(prefers-reduced-motion: reduce\\)$", "^\\{(name|level)\\}$", "^[/-]"], ignoreNames: [{ regex: { pattern: "className|kind|name|role|type|autoComplete|id|key|variant|method|action|aria-autocomplete|block" } }], ignoreFunctions: ["Error", "setTimeout", "*.addEventListener", "*.removeEventListener"] }] },
   },
   ...astro.configs["flat/recommended"],
   {

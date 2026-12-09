@@ -9,6 +9,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   submit: "Search",
   noResults: "No results found.",
   clear: "Clear search",
+  level: "{level}-level",
   courses: "Courses",
   subjects: "Subjects",
   instructors: "Instructors",

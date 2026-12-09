@@ -77,8 +77,9 @@ const kept = {
     ? {}
     : { compareWith: query.compareWith }),
 };
-// The ad sits after this many results on phones.
-const adAfter = 3;
+// The ad sits after this many results on phones, so it is in the first
+// screen on a 375x812 phone.
+const adAfter = 2;
 // As v1: the card opens the course; while comparing, its button opens the
 // comparison with the course the visitor started from.
 const compareHrefFor = (code: string) =>

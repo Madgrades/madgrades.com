@@ -67,12 +67,26 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* Notched phones in landscape: content stays inside the safe area
+   (viewport-fit=cover lets the header's colour run under the notch). */
 .container {
   width: 100%;
   max-width: calc(var(--container-width) + 2 * var(--space-4));
   margin-inline: auto;
-  padding-inline: var(--space-4);
+  padding-left: max(var(--space-4), env(safe-area-inset-left));
+  padding-right: max(var(--space-4), env(safe-area-inset-right));
 }
+
+/* A tap acts at once: no double-tap zoom delay on controls. */
+a,
+button,
+summary,
+label,
+input,
+select {
+  touch-action: manipulation;
+}
+
 
 /* Read by screen readers, never drawn or scrolled to. A table ignores a
    1px width, so wrap tables in a div with this class rather than putting it

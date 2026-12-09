@@ -101,4 +101,15 @@ describe("PageLayout for crawlers and assistants", () => {
       '<link rel="alternate" type="text/markdown" href="/courses/x.md">',
     );
   });
+
+  it("colours the browser bar like the header in each theme", async () => {
+    const html = await render("en");
+    expect(html).toMatch(
+      /<meta name="theme-color" content="#1b1c1d" media="\(prefers-color-scheme: light\)"/,
+    );
+    expect(html).toMatch(
+      /<meta name="theme-color" content="#0a0a0a" media="\(prefers-color-scheme: dark\)"/,
+    );
+    expect(html).toContain("viewport-fit=cover");
+  });
 });

@@ -124,7 +124,7 @@ const shortRevision = revision.slice(0, 7);
 <style>
   .site-footer {
     margin-top: var(--space-7);
-    padding: var(--space-6) 0 var(--space-4);
+    padding: var(--space-6) 0 max(var(--space-4), env(safe-area-inset-bottom));
     font-size: var(--font-size-sm);
     line-height: 1.5;
     color: var(--color-text-muted);

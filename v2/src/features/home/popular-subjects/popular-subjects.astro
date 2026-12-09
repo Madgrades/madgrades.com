@@ -1,7 +1,7 @@
 ---
 // Browse by subject: up to eight popular departments with mini grade
 // distribution sparklines and no GPA figures.
-import { formatCount } from "../../../i18n/format.ts";
+import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
 import Icon from "../../../ui/icon/icon.astro";
@@ -39,8 +39,13 @@ const { subjects, totalSubjects } = Astro.props;
             <span class="name">{subject.name}</span>
           </div>
           <div class="bottom">
-            <span class="count">
-              {t(stat.grades, { count: subject.graded })}
+            <span
+              class="count"
+              title={t(stat.grades, { count: subject.graded })}
+            >
+              {t(stat.gradesCompact, {
+                count: formatCompactCount(subject.graded),
+              })}
             </span>
             <GradeSpark grades={subject.grades} />
           </div>

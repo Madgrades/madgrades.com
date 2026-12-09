@@ -331,10 +331,6 @@
   border-bottom: 0;
 }
 
-.search-box-option-wrap.is-preview {
-  background: var(--color-accent-soft);
-}
-
 .search-box-preview-btn {
   display: inline-flex;
   flex-shrink: 0;
@@ -418,9 +414,20 @@
     opacity var(--duration-fast);
 }
 
-.search-box-live:hover {
+.search-box-live.is-confident {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.search-box-live:hover,
+.search-box-live[aria-selected="true"] {
   color: inherit;
   background: var(--color-surface-hover);
+}
+
+.search-box-live.is-confident:hover,
+.search-box-live.is-confident[aria-selected="true"] {
+  background: var(--color-accent-soft);
 }
 
 .search-box-live:active {
@@ -537,7 +544,7 @@
 }
 
 @media (min-width: 768px) {
-  .search-box-results.has-live {
+  .search-box-results.has-live.has-list {
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     align-items: stretch;
@@ -546,16 +553,34 @@
     overflow: hidden;
   }
 
+  .search-box-results.has-live:not(.has-list) {
+    width: min(440px, calc(100vw - 2 * var(--space-4)));
+    max-height: 28rem;
+    overflow: hidden;
+  }
+
+  .search-box-results.has-live:not(.has-list) .search-box-live {
+    border-bottom: 0;
+  }
+
+  .search-box-results.has-live:not(.has-list) .search-box-list {
+    display: none;
+  }
+
   .search-box-hero .search-box-results.has-live {
     left: 50%;
     transform: translateX(-50%);
   }
 
-  .search-box-header .search-box-results.has-live {
+  .search-box-header .search-box-results.has-live.has-list {
     width: min(680px, calc(100vw - 6rem));
   }
 
-  .search-box-results.has-live .search-box-live {
+  .search-box-header .search-box-results.has-live:not(.has-list) {
+    width: min(420px, calc(100vw - 6rem));
+  }
+
+  .search-box-results.has-live.has-list .search-box-live {
     position: static;
     height: auto;
     overflow-y: auto;
@@ -567,7 +592,7 @@
     height: 76px;
   }
 
-  .search-box-results.has-live .search-box-list {
+  .search-box-results.has-live.has-list .search-box-list {
     min-width: 0;
     max-height: 28rem;
     overflow-y: auto;

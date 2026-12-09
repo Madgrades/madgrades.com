@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatAverage,
+  formatCompactCount,
   formatCount,
   formatGpa,
   formatPercent,
@@ -9,9 +10,13 @@ import {
 } from "./format.ts";
 
 describe("format", () => {
-  it("formats counts and averages like today's explore table", () => {
+  it("formats counts, compact counts, and whole averages", () => {
     expect(formatCount(52865)).toBe("52,865");
-    expect(formatAverage(316.63)).toBe("316.6");
+    expect(formatCompactCount(405078)).toBe("405K");
+    expect(formatCompactCount(32500)).toBe("32.5K");
+    expect(formatCompactCount(18189)).toBe("18.2K");
+    expect(formatCompactCount(420)).toBe("420");
+    expect(formatAverage(316.63)).toBe("317");
     expect(formatAverage(230)).toBe("230");
   });
 

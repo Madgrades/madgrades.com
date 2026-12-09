@@ -62,6 +62,12 @@ msgstr ""
 msgid "courseCues.perYear"
 msgstr ""
 
+#. Compact grade total in badges and cards, such as '73.7K grades'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gradesCompact"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.gradesCount"
@@ -290,15 +296,15 @@ msgstr ""
 msgid "project.badgerbase"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.filter.all"
+msgstr ""
+
 #. Short unfiltered label inside a compared course's phone filter chip.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.filterAll"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
 msgstr ""
 
 #. Link from home page popular subjects grid to /explore/subjects.
@@ -634,11 +640,6 @@ msgid "sponsor.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.everyTerm"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr ""
@@ -677,6 +678,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringFall"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
 msgstr ""
 
 #. js-lingui-explicit-id

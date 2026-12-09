@@ -30,7 +30,7 @@ describe("CourseCues", () => {
       },
     });
     expect(html).toContain("500-level");
-    expect(html).toContain("Every term");
+    expect(html).toContain("Fall &amp; Spring");
     expect(html).toContain("Last taught Fall 2026");
     expect(html).toContain("~810 students/yr");
   });

@@ -119,6 +119,7 @@ const gpaSeries: GpaSeries[] = [
           type="button"
           class:list={["quick-pill", { active: instructorName !== undefined }]}
           data-opens-sheet="course-filters"
+          data-focus-picker="instructor"
         >
           <span>
             {instructorName === undefined
@@ -131,6 +132,7 @@ const gpaSeries: GpaSeries[] = [
           type="button"
           class:list={["quick-pill", { active: chosenTerm !== undefined }]}
           data-opens-sheet="course-filters"
+          data-focus-picker="semester"
         >
           <span>
             {chosenTerm === undefined
@@ -139,7 +141,11 @@ const gpaSeries: GpaSeries[] = [
           </span>
           <Icon name="chevron-down" size={14} />
         </button>
-        <a class="quick-pill" href={compareHref}>
+        <a
+          class="quick-pill compare-pill"
+          href={compareHref}
+          aria-label={t(m.compare)}
+        >
           {t(m.comparePill)}
         </a>
         {activeFilters > 0 && (
@@ -149,19 +155,20 @@ const gpaSeries: GpaSeries[] = [
         )}
       </div>
       <section class="top">
-        <div class="filters">
-          <FilterSheet id="course-filters" active={activeFilters} bar={false}>
-            <CourseFilters
-              instructors={view.instructorOptions}
-              terms={view.termOptions}
-              instructorId={view.selection.instructorId}
-              termCode={view.selection.termCode}
-            >
-              <a class="button compare" href={compareHref}>
-                {t(m.compare)}
-              </a>
-            </CourseFilters>
-          </FilterSheet>
+        <div class="filters-col">
+          <div class="filters">
+            <FilterSheet id="course-filters" active={activeFilters} bar={false}>
+              <CourseFilters
+                instructors={view.instructorOptions}
+                terms={view.termOptions}
+                instructorId={view.selection.instructorId}
+                termCode={view.selection.termCode}
+              />
+            </FilterSheet>
+          </div>
+          <a class="button compare" href={compareHref}>
+            {t(m.compare)}
+          </a>
         </div>
         <ChartCard title={cardTitle} subtitle={range} filterResults>
           <SaveImage slot="action" title={chartTitle} series={series} />
@@ -215,14 +222,22 @@ const gpaSeries: GpaSeries[] = [
     gap: var(--space-4);
   }
 
+  .filters-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
   .filters {
     padding: var(--space-4);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
   }
 
   .compare {
-    align-self: flex-start;
+    align-self: stretch;
+    justify-content: center;
   }
 
   .no-grades {
@@ -288,6 +303,15 @@ const gpaSeries: GpaSeries[] = [
       border-color: var(--color-accent);
     }
 
+    .compare-pill {
+      margin-left: auto;
+      border-style: dashed;
+    }
+
+    .filters-col {
+      display: contents;
+    }
+
     .top {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
@@ -300,11 +324,15 @@ const gpaSeries: GpaSeries[] = [
     }
   }
 
-  /* On a phone with JavaScript, the filters are a sheet the chart card's
-     Filters button opens: nothing of them takes a row. */
+  /* On a phone with JavaScript, the filters open as dedicated sheets from the
+     Instructor and Semester buttons, and Compare lives in the top strip. */
   @media (max-width: 767px) and (scripting: enabled) {
     .filters {
       display: contents;
+    }
+
+    .compare {
+      display: none;
     }
   }
 </style>

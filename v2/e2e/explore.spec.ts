@@ -108,4 +108,21 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
       tabs.getByRole("link", { name: "Instructor" }),
     ).toHaveAttribute("aria-current", "page");
   });
+
+  test("course rows show their grades' shape where the GPA was", async ({
+    page,
+  }) => {
+    await page.goto("/explore/courses");
+    const row = page.locator("tbody tr").first();
+    await expect(
+      row.getByRole("img", { name: /^Grade distribution: most common grade / }),
+    ).toBeVisible();
+    await expect(row.getByText(/-level$/)).toBeVisible();
+    // The GPA sort still works.
+    await page
+      .getByRole("link", { name: /Avg\. GPA/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/sort=gpa/);
+  });
 });

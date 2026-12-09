@@ -201,4 +201,21 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await view.getByRole("button", { name: "Close search" }).click();
     await expect(view).toBeHidden();
   });
+
+  test("result cards show what confirms the course, not a GPA", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=algorithms");
+    const card = page.locator(".course-card", {
+      hasText: "Introduction to Algorithms",
+    });
+    await expect(card.getByText("500-level")).toBeVisible();
+    await expect(card.getByText(/students\/yr$/)).toBeVisible();
+    await expect(
+      card.getByRole("img", {
+        name: /^Grade distribution: most common grade /,
+      }),
+    ).toBeVisible();
+    await expect(card).not.toContainText("GPA");
+  });
 });

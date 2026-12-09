@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { noGrades } from "../../domain/grades/grades.ts";
 import type {
   SearchRequest,
   SearchView,
@@ -13,6 +14,12 @@ const view: SearchView = {
       code: "abcd",
       title: "Experiencing Theatre",
       codes: ["THEATRE 100"],
+      cues: {
+        grades: noGrades,
+        lastTerm: undefined,
+        recentTerms: [],
+        gradedPerYear: 0,
+      },
     },
   ],
   total: 1,

@@ -100,6 +100,7 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
         <ExploreRowView
           row={row}
           cells={columns.map((column) => ({
+            sort: column.sort,
             label: column.label,
             value: valueOf(row, column.sort),
           }))}

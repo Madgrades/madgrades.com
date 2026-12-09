@@ -2,15 +2,20 @@
 // One row of the explore table: the course, instructor or subject with its
 // link and codes, then a cell per column. What a row shows lives here only,
 // so it can change without touching the table. On phones the values sit
-// side by side under the name, each with its label.
+// side by side under the name, each with its label. A course row shows its
+// cues under the name and its grades' shape where the GPA would be, so the
+// row confirms the course without ranking it by GPA.
 import { t } from "../../../i18n/i18n.ts";
+import CourseCues from "../../../ui/course-cues/course-cues.astro";
+import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import type { ExploreSort } from "../explore-query.ts";
 import type { ExploreRow } from "../load-explore.ts";
 import { exploreTableMessages as m } from "../explore-table/explore-table.messages.ts";
 
 interface Props {
   row: ExploreRow;
-  cells: readonly { label: string; value: string }[];
+  cells: readonly { sort: ExploreSort; label: string; value: string }[];
 }
 const { row, cells } = Astro.props;
 ---
@@ -27,15 +32,24 @@ const { row, cells } = Astro.props;
         ))}
       </span>
     )}
+    {row.cues !== undefined && (
+      <CourseCues cues={row.cues} code={row.codes[0]} />
+    )}
   </th>
-  {cells.map((cell) => (
-    <td>
-      <strong class="mobile-label">
-        {t(m.valueLabel, { label: cell.label })}{" "}
-      </strong>
-      {cell.value}
-    </td>
-  ))}
+  {cells.map((cell) =>
+    cell.sort === "gpa" && row.cues !== undefined ? (
+      <td class="spark">
+        <GradeSpark grades={row.cues.grades} />
+      </td>
+    ) : (
+      <td>
+        <strong class="mobile-label">
+          {t(m.valueLabel, { label: cell.label })}{" "}
+        </strong>
+        {cell.value}
+      </td>
+    ),
+  )}
 </tr>
 
 <style>
@@ -78,6 +92,10 @@ const { row, cells } = Astro.props;
 
   .mobile-label {
     display: none;
+  }
+
+  th :global(.course-cues) {
+    margin-top: var(--space-2);
   }
 
   @media (max-width: 767px) {

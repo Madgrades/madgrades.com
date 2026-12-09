@@ -134,6 +134,7 @@ const compareHrefFor = (code: string) =>
               codes={course.codes}
               href={coursePath(course)}
               compareHref={compareHrefFor(course.code)}
+              cues={course.cues}
             />
             {index === Math.min(adAfter, results.courses.length) - 1 && (
               <AdSlot placement="inline" />

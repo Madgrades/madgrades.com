@@ -19,6 +19,7 @@ import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
 import SiteHeader from "../site-header/site-header.astro";
 import type { NavItem } from "../site-header/nav-item.ts";
+import type { SearchBar } from "../site-header/search-bar.ts";
 import { pageLayoutMessages as m } from "./page-layout.messages.ts";
 
 interface Props {
@@ -30,6 +31,8 @@ interface Props {
   chrome: Chrome;
   /** The home page has its own search box, so it leaves the header's out. */
   headerSearch?: boolean;
+  /** The search page's search, which the header shows as its bar. */
+  searchBar?: SearchBar;
   /** Search engines skip pages such as filtered explore pages. */
   noindex?: boolean;
   /** schema.org descriptions of what the page is about, after the site's. */
@@ -48,6 +51,7 @@ const {
   active,
   chrome,
   headerSearch = true,
+  searchBar,
   noindex = false,
   structuredData = [],
   markdownPath,
@@ -214,6 +218,7 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <SiteHeader
       active={active}
       search={headerSearch ? chrome.search : undefined}
+      bar={searchBar}
     />
     <SponsorBanner sponsor={sponsor} />
     <main id="content">

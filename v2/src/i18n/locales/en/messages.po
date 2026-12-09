@@ -389,6 +389,11 @@ msgid "searchFilters.clear"
 msgstr "Clear"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.clear"
+msgstr "Clear search"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "Close"
@@ -397,6 +402,11 @@ msgstr "Close"
 #: src/ui/filter-sheet/filter-sheet.messages.ts
 msgid "filterSheet.close"
 msgstr "Close filters"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.closeSearch"
+msgstr "Close search"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -981,6 +991,11 @@ msgstr "Search"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.openSearch"
+msgstr "Search courses"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts

@@ -8,6 +8,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   placeholder: "Search...",
   submit: "Search",
   noResults: "No results found.",
+  clear: "Clear search",
   noResultsHint: "Try a course name or number.",
   unavailable: "Search is unavailable right now.",
 };

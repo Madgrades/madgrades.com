@@ -1,7 +1,12 @@
 ---
 // Today's header: a dark bar with the logo, the search box (except on the
 // home page, which has its own), Courses, Explore, About and the dark mode
-// toggle. On phones the links fold behind a menu button (no JavaScript).
+// toggle. On phones the links fold behind a menu button (no JavaScript),
+// and the search box behind a search button that opens it full screen; on
+// /search the box is the bar itself (`bar`), prefilled and sticky. The box
+// is one island in a native dialog: drawn in place where it shows inline,
+// opened as a modal on phones. Without JavaScript the search button is a
+// link to /search.
 import type { Chrome } from "../../site/load-chrome.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
@@ -10,14 +15,17 @@ import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
 import type { NavItem } from "./nav-item.ts";
+import type { SearchBar } from "./search-bar.ts";
 import { siteHeaderMessages as m } from "./site-header.messages.ts";
 
 interface Props {
   active: NavItem | undefined;
   /** The header's search box; the home page leaves it out. */
   search: Chrome["search"] | undefined;
+  /** On the search page: the box is the bar, with the page's search. */
+  bar?: SearchBar | undefined;
 }
-const { active, search } = Astro.props;
+const { active, search, bar } = Astro.props;
 
 const links: readonly { item: NavItem; href: string; label: string }[] = [
   { item: "courses", href: "/search", label: t(m.courses) },
@@ -26,7 +34,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 ];
 ---
 
-<header class="site-header">
+<header class:list={["site-header", { "search-bar": bar !== undefined }]}>
   <div class="container bar">
     <details class="menu">
       <summary class="menu-button" aria-label={t(m.menu)}>
@@ -36,12 +44,47 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     <a class="home" href="/" aria-label={t(m.home)}>
       <Logo size={40} />
     </a>
-    <div class="collapsible">
-      {search !== undefined && (
+    {search !== undefined && bar === undefined && (
+      <a
+        class="search-open"
+        href="/search"
+        aria-label={t(m.openSearch)}
+        aria-haspopup="dialog"
+        data-open-search
+      >
+        <Icon name="search" size={20} />
+      </a>
+    )}
+    {search !== undefined && (
+      <dialog class="search-view" aria-label={t(m.openSearch)} data-search-view>
+        <button
+          class="search-close"
+          type="button"
+          aria-label={t(m.closeSearch)}
+          data-close-search
+        >
+          <Icon name="chevron-left" size={22} />
+        </button>
         <div class="search">
-          <SearchBox client:idle variant="header" {...search} />
+          <SearchBox
+            client:idle
+            variant="header"
+            {...search}
+            {...(bar === undefined
+              ? {}
+              : {
+                  initialQuery: bar.query,
+                  autoFocus: bar.autoFocus,
+                  keep: bar.keep,
+                  ...(bar.compareWith === undefined
+                    ? {}
+                    : { compareWith: bar.compareWith }),
+                })}
+          />
         </div>
-      )}
+      </dialog>
+    )}
+    <div class="collapsible">
       <nav class="links" aria-label={t(m.navigation)}>
         {links.map((link) => (
           <a
@@ -60,6 +103,22 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (() => {
+    const view = document.querySelector("[data-search-view]");
+    if (!view || typeof view.showModal !== "function") return;
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("[data-open-search]")) {
+        event.preventDefault();
+        view.showModal();
+        view.querySelector('input[name="query"]')?.focus();
+      } else if (event.target.closest("[data-close-search]")) {
+        view.close();
+      }
+    });
+  })();
+</script>
 
 <style>
   /* One centre line: the bar is one fixed height, every row in it is a flex
@@ -96,8 +155,41 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     color: var(--color-header-text);
   }
 
-  .menu {
+  .menu,
+  .search-open,
+  .search-close {
     display: none;
+  }
+
+  /* Wide screens: the box sits in the bar, closed but drawn in place. */
+  .search-view {
+    position: static;
+    display: flex;
+    align-items: center;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0 0 0 var(--space-5);
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    overflow: visible;
+  }
+
+  .search {
+    display: flex;
+    align-items: center;
+    width: 250px;
+  }
+
+  .search-bar .search-view {
+    flex: 1;
+    max-width: 480px;
+  }
+
+  .search-bar .search {
+    width: 100%;
   }
 
   .collapsible {
@@ -105,13 +197,6 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     flex: 1;
     align-items: center;
     gap: var(--space-4);
-    padding-left: var(--space-5);
-  }
-
-  .search {
-    display: flex;
-    align-items: center;
-    width: 250px;
   }
 
   /* Desktop has the footer's switcher; the phone menu gets its own. */
@@ -149,14 +234,14 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     box-shadow: inset 0 -2px 0 var(--color-accent);
   }
 
-  /* Phones: the menu button, the logo in the middle and an empty column of
-     the same width, so the logo is centred on the page and the button sits
-     on the content's gutter. The menu opens below as a second row. */
+  /* Phones: the menu button, the logo in the middle and the search button,
+     each in a column, so the logo is centred on the page. The menu opens
+     below as a second row. */
   @media (max-width: 767px) {
     .bar {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      grid-template-rows: var(--header-height);
+      grid-template-rows: var(--header-height-phone);
       grid-auto-rows: auto;
       align-items: center;
       gap: 0;
@@ -165,24 +250,108 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 
     .menu {
       display: block;
+      grid-column: 1;
+      grid-row: 1;
       justify-self: start;
     }
 
-    .menu-button {
+    .home {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .menu-button,
+    .search-open {
       display: flex;
+    }
+
+    .menu-button,
+    .search-open,
+    .search-close {
       align-items: center;
       justify-content: center;
-      width: var(--header-control-height);
-      height: var(--header-control-height);
+      width: 44px;
+      height: 44px;
+      color: var(--color-header-text);
+      border-radius: var(--radius-md);
+      touch-action: manipulation;
+      transition: opacity var(--duration-fast);
+    }
+
+    .menu-button:active,
+    .search-open:active,
+    .search-close:active {
+      opacity: 0.7;
+    }
+
+    .menu-button {
       list-style: none;
       cursor: pointer;
-      color: var(--color-header-text);
       border: 1px solid var(--color-header-outline);
-      border-radius: var(--radius-md);
     }
 
     .menu-button::-webkit-details-marker {
       display: none;
+    }
+
+    .search-open {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .search-open:hover {
+      color: var(--color-header-text);
+    }
+
+    .search-view:not([open]) {
+      display: none;
+    }
+
+    /* Opened from the search button: full screen, the box on top and its
+       suggestions under it. */
+    .search-view[open] {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: var(--space-3) var(--space-4) var(--space-3) var(--space-2);
+      padding-top: max(var(--space-3), env(safe-area-inset-top));
+      color: var(--color-text);
+      background: var(--color-bg);
+      animation: search-in var(--duration-fast) ease-out;
+    }
+
+    .search-view::backdrop {
+      background: var(--color-bg);
+    }
+
+    .search-view[open] .search-close {
+      display: flex;
+      flex-shrink: 0;
+      color: var(--color-text);
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .search-view[open] .search {
+      flex: 1;
+      width: auto;
+    }
+
+    .search-view[open] :global(.search-box-input) {
+      height: 44px;
+      border: 1px solid var(--color-border);
+    }
+
+    .search-view[open] :global(.search-box-results) {
+      width: 100%;
+      max-height: calc(100dvh - 6rem);
     }
 
     .collapsible {
@@ -198,10 +367,6 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       display: flex;
     }
 
-    .search {
-      width: 100%;
-    }
-
     .links {
       flex-direction: column;
       align-items: stretch;
@@ -210,7 +375,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 
     .link {
       justify-content: center;
-      height: 42px;
+      height: 44px;
     }
 
     .link.active {
@@ -218,12 +383,50 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     }
 
     .links :global(.theme-toggle) {
-      height: 42px;
+      height: 44px;
     }
 
     .menu-languages {
       display: block;
       border-top: 1px solid var(--color-header-outline);
+    }
+
+    /* The search page: the logo, the box across the bar, then the menu,
+       held at the top while the results scroll. */
+    .search-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .search-bar .bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0 var(--space-2);
+    }
+
+    .search-bar .home {
+      grid-column: 1;
+      padding-inline: 0;
+    }
+
+    .search-bar .search-view,
+    .search-bar .search-view:not([open]) {
+      display: flex;
+      grid-column: 2;
+      grid-row: 1;
+      max-width: none;
+      margin: 0;
+    }
+
+    .search-bar .menu {
+      grid-column: 3;
+      justify-self: end;
+    }
+  }
+
+  @keyframes search-in {
+    from {
+      opacity: 0;
     }
   }
 </style>

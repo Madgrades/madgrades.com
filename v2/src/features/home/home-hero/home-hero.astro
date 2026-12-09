@@ -1,27 +1,21 @@
 ---
-// The home page's first screen: a clean split hero with the course search box
-// and example searches on the left, paired with a zero-JS multi-course grade
-// preview on the right.
+// The home page's first screen: centered course search hero with interactive
+// "Try" chips embedded cleanly inside the search island.
 import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
-import FeaturedCourse from "../featured-course/featured-course.astro";
-import type { FeaturedCourse as FeaturedCourseModel } from "../load-home.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
 
 interface Props {
   search: Chrome["search"];
-  featuredCourses: readonly FeaturedCourseModel[];
   firstTerm?: Term | undefined;
   updatedTerm?: string | undefined;
 }
-const { search, featuredCourses, firstTerm, updatedTerm } = Astro.props;
+const { search, firstTerm, updatedTerm } = Astro.props;
 
-// Courses most students know; a tap runs the search, as typing it would.
-const examples = ["COMP SCI 300", "PSYCH 202", "CHEM 103"];
 const eyebrow =
   firstTerm !== undefined && updatedTerm !== undefined
     ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
@@ -29,57 +23,34 @@ const eyebrow =
 ---
 
 <section class="home-hero">
-  <div class="container split">
-    <div class="lead">
-      <p class="eyebrow">{eyebrow}</p>
-      <h1 class="title">{t(m.headline)}</h1>
-      <p class="subtitle">{t(m.subline)}</p>
-      <div class="search">
-        <SearchBox
-          client:idle
-          variant="hero"
-          autoFocus
-          {...search}
-          examplesUrl={searchExamplesFile.url}
-        />
-      </div>
-      <p class="examples">
-        <span class="try">{t(m.tryLabel)}</span>
-        {examples.map((query) => (
-          <a
-            class="example"
-            href={`/search?query=${encodeURIComponent(query)}`}
-          >
-            {query}
-          </a>
-        ))}
-      </p>
-    </div>
-
-    <div class="preview">
-      <FeaturedCourse courses={featuredCourses} />
+  <div class="container hero-inner">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1 class="title">{t(m.headline)}</h1>
+    <p class="subtitle">{t(m.subline)}</p>
+    <div class="search">
+      <SearchBox
+        client:idle
+        variant="hero"
+        autoFocus
+        {...search}
+        examplesUrl={searchExamplesFile.url}
+      />
     </div>
   </div>
 </section>
 
 <style>
   .home-hero {
-    padding-block: var(--space-6) var(--space-7);
+    padding-block: var(--space-7);
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    align-items: center;
-    gap: var(--space-6);
-  }
-
-  .lead {
+  .hero-inner {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
+    align-items: center;
+    max-width: 720px;
+    text-align: center;
   }
 
   .eyebrow {
@@ -97,7 +68,7 @@ const eyebrow =
   .title {
     margin: 0 0 var(--space-3);
     max-width: 17ch;
-    font-size: clamp(2rem, 4.2vw, 2.75rem);
+    font-size: clamp(2rem, 4.4vw, 2.85rem);
     font-weight: 800;
     line-height: 1.12;
     letter-spacing: -0.015em;
@@ -116,83 +87,33 @@ const eyebrow =
     position: relative;
     z-index: 5;
     width: 100%;
-    max-width: 540px;
+    max-width: 600px;
   }
 
-  .examples {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    margin: var(--space-3) 0 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .try::after {
-    content: ":";
-  }
-
-  .example {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    font-weight: 600;
-    color: var(--color-chip-text);
-    background: var(--color-chip-bg);
-    border-radius: 999px;
-    -webkit-tap-highlight-color: transparent;
-    transition: opacity var(--duration-fast);
-  }
-
-  .example:hover {
-    color: var(--color-text);
-  }
-
-  .example:active {
-    opacity: 0.7;
-  }
-
-  .preview {
-    min-width: 0;
-  }
-
-  @media (max-width: 899px) {
+  @media (max-width: 767px) {
     .home-hero {
       padding-block: var(--space-5);
     }
 
-    .split {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
-    }
-
-    .title {
-      max-width: none;
-    }
-
-    .search {
-      max-width: none;
-    }
-  }
-
-  @media (max-width: 599px) {
-    .home-hero {
-      padding-block: var(--space-4) var(--space-5);
+    .hero-inner {
+      align-items: flex-start;
+      text-align: left;
     }
 
     .eyebrow {
       margin-bottom: var(--space-2);
     }
 
+    .title {
+      max-width: none;
+    }
+
     .subtitle {
       margin-bottom: var(--space-4);
     }
 
-    .example {
-      min-height: 40px;
-      padding: 0 var(--space-2);
+    .search {
+      max-width: none;
     }
   }
 </style>

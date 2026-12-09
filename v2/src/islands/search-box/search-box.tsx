@@ -36,6 +36,8 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
+  isInOpenDialog,
+  isPhoneViewport,
   moveActive,
   quickPickQueries,
   type Suggestions,
@@ -61,7 +63,7 @@ export interface SearchBoxLabels {
   readonly noResults: string;
   readonly noResultsHint: string;
   readonly unavailable: string;
-  readonly fullCourseDetails: string;
+  readonly tryLabel: string;
   readonly quickPicks: string;
   readonly gradesCount: string;
   readonly everyTerm: string;
@@ -144,6 +146,15 @@ export function SearchBox(props: SearchBoxProps) {
         setQuery(typed);
         search(typed, 0);
       });
+    } else if (
+      variant === "hero" &&
+      props.autoFocus === true &&
+      isPhoneViewport() &&
+      document.activeElement === inputRef.current
+    ) {
+      // Mobile browsers do not open the keyboard on autofocus; clearing
+      // pre-focus guarantees the first tap triggers a clean focus + keyboard.
+      inputRef.current?.blur();
     }
     return () => {
       clearTimeout(timerRef.current);
@@ -153,16 +164,35 @@ export function SearchBox(props: SearchBoxProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const inModalDialog =
+    variant === "header" && focused && isInOpenDialog(formRef.current);
+  const open =
+    suggestions.kind === "ready" ||
+    suggestions.kind === "failed" ||
+    ((mobileFocused || inModalDialog) &&
+      suggestions.kind === "closed" &&
+      query.trim() === "");
+
   useEffect(() => {
     const form = formRef.current;
-    if (!mobileFocused || typeof window === "undefined" || form === null) {
+    if (
+      (!mobileFocused && !open) ||
+      typeof window === "undefined" ||
+      form === null
+    ) {
       return;
     }
-    return bindMobileSearchViewport(form, () => {
-      setFocused(false);
-      setSuggestions({ kind: "closed" });
+    return bindMobileSearchViewport(form, {
+      lockScroll: mobileFocused,
+      onOutsidePointer:
+        variant === "hero"
+          ? () => {
+              setFocused(false);
+              setSuggestions({ kind: "closed" });
+            }
+          : undefined,
     });
-  }, [mobileFocused]);
+  }, [mobileFocused, open, variant]);
 
   function search(text: string, delay = debounceMs) {
     clearTimeout(timerRef.current);
@@ -254,13 +284,21 @@ export function SearchBox(props: SearchBoxProps) {
     courses.find((course) => course.id === previewId) ?? courses[0];
   const hasLive = previewCourse?.grades?.kind === "graded";
   const showQuickPicks =
-    mobileFocused && suggestions.kind === "closed" && query.trim() === "";
-  const open =
-    suggestions.kind === "ready" ||
-    suggestions.kind === "failed" ||
-    showQuickPicks;
+    (mobileFocused || inModalDialog) &&
+    suggestions.kind === "closed" &&
+    query.trim() === "";
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-option-${String(index)}`;
+
+  function pickSample(event: { preventDefault: () => void }, sample: string) {
+    event.preventDefault();
+    if (variant === "hero") {
+      setFocused(true);
+    }
+    setQuery(sample);
+    search(sample, 0);
+    inputRef.current?.focus();
+  }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -338,9 +376,12 @@ export function SearchBox(props: SearchBoxProps) {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-            onPointerDown={() => {
+            onClick={() => {
               if (variant === "hero") {
                 setFocused(true);
+                if (document.activeElement !== inputRef.current) {
+                  inputRef.current?.focus();
+                }
               }
             }}
             onInput={(event) => {
@@ -352,9 +393,7 @@ export function SearchBox(props: SearchBoxProps) {
             }}
             onKeyDown={onKeyDown}
             onFocus={() => {
-              if (variant === "hero") {
-                setFocused(true);
-              }
+              setFocused(true);
               // Fetched while the visitor types, so suggestions don't wait on it.
               void loadSubjectNames(props.subjectNamesUrl);
             }}
@@ -434,6 +473,23 @@ export function SearchBox(props: SearchBoxProps) {
           </button>
         </div>
       </div>
+      {variant === "hero" && !mobileFocused && !open && (
+        <div className="search-box-try">
+          <span className="search-box-try-label">{labels.tryLabel}:</span>
+          {quickPickQueries.map((sample) => (
+            <a
+              key={sample}
+              className="search-box-try-chip"
+              href={`/search?query=${encodeURIComponent(sample)}`}
+              onClick={(event) => {
+                pickSample(event, sample);
+              }}
+            >
+              {sample}
+            </a>
+          ))}
+        </div>
+      )}
       {props.compareWith !== undefined && (
         <input type="hidden" name="compareWith" value={props.compareWith} />
       )}
@@ -458,18 +514,16 @@ export function SearchBox(props: SearchBoxProps) {
             <span className="search-box-quick-label">{labels.quickPicks}</span>
             <div className="search-box-quick-chips">
               {quickPickQueries.map((sample) => (
-                <button
+                <a
                   key={sample}
-                  type="button"
                   className="search-box-quick-chip"
-                  onClick={() => {
-                    setQuery(sample);
-                    search(sample, 0);
-                    inputRef.current?.focus();
+                  href={`/search?query=${encodeURIComponent(sample)}`}
+                  onClick={(event) => {
+                    pickSample(event, sample);
                   }}
                 >
                   {sample}
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -688,15 +742,28 @@ function LiveCourseChart(props: {
   const code = courseCode(course, subjects);
 
   return (
-    <section className="search-box-live" aria-label={course.title}>
+    <a className="search-box-live" href={href} aria-label={course.title}>
       <div className="search-box-live-head">
         <div className="search-box-live-titles">
           <span className="search-box-live-code">{code}</span>
           <span className="search-box-live-title">{course.title}</span>
         </div>
-        <a className="search-box-live-cta" href={href}>
-          {labels.fullCourseDetails}
-        </a>
+        <svg
+          className="search-box-live-chevron"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            d="m9 6 6 6-6 6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
       <div className="search-box-live-cues">
         {level !== undefined && level > 0 && (
@@ -741,7 +808,7 @@ function LiveCourseChart(props: {
           <span>{course.lastTermLabel}</span>
         )}
       </div>
-    </section>
+    </a>
   );
 }
 

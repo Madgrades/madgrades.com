@@ -19,7 +19,7 @@ import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
-import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
+import Icon from "../../../ui/icon/icon.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -120,18 +120,24 @@ const gpaSeries: GpaSeries[] = [
           class:list={["quick-pill", { active: instructorName !== undefined }]}
           data-opens-sheet="course-filters"
         >
-          {instructorName === undefined
-            ? t(m.instructorAllPill)
-            : t(m.instructorSelectedPill, { name: instructorName })}
+          <span>
+            {instructorName === undefined
+              ? t(m.instructorAllPill)
+              : t(m.instructorSelectedPill, { name: instructorName })}
+          </span>
+          <Icon name="chevron-down" size={14} />
         </button>
         <button
           type="button"
           class:list={["quick-pill", { active: chosenTerm !== undefined }]}
           data-opens-sheet="course-filters"
         >
-          {chosenTerm === undefined
-            ? t(m.semesterAllPill)
-            : termName(chosenTerm)}
+          <span>
+            {chosenTerm === undefined
+              ? t(m.semesterAllPill)
+              : termName(chosenTerm)}
+          </span>
+          <Icon name="chevron-down" size={14} />
         </button>
         <a class="quick-pill" href={compareHref}>
           {t(m.comparePill)}
@@ -157,18 +163,14 @@ const gpaSeries: GpaSeries[] = [
             </CourseFilters>
           </FilterSheet>
         </div>
-        <ChartCard title={cardTitle} filterResults>
-          <Fragment slot="action">
-            <FilterSheetButton sheet="course-filters" active={activeFilters} />
-            <SaveImage title={chartTitle} series={series} />
-          </Fragment>
+        <ChartCard title={cardTitle} subtitle={range} filterResults>
+          <SaveImage slot="action" title={chartTitle} series={series} />
           <GradeChart
             id="grade-chart"
             title={chartTitle}
             series={series}
             caption="hidden"
           />
-          {range !== undefined && <p class="range">{range}</p>}
         </ChartCard>
       </section>
       {gpa.terms.length > 0 && (
@@ -223,13 +225,6 @@ const gpaSeries: GpaSeries[] = [
     align-self: flex-start;
   }
 
-  .range {
-    margin: 0;
-    text-align: center;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
   .no-grades {
     display: flex;
     flex-direction: column;
@@ -246,7 +241,7 @@ const gpaSeries: GpaSeries[] = [
   @media (max-width: 767px) {
     .course-page {
       gap: var(--space-3);
-      padding-top: var(--space-4);
+      padding-top: var(--space-3);
     }
 
     .quick-pills {
@@ -264,7 +259,8 @@ const gpaSeries: GpaSeries[] = [
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
-      min-height: 36px;
+      gap: var(--space-1);
+      min-height: 40px;
       padding: 0 var(--space-3);
       font-family: inherit;
       font-size: var(--font-size-xs);
@@ -273,9 +269,17 @@ const gpaSeries: GpaSeries[] = [
       white-space: nowrap;
       background: var(--color-surface);
       border: 1px solid var(--color-border);
-      border-radius: 999px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
+      transition:
+        opacity var(--duration-fast),
+        transform var(--duration-fast);
+    }
+
+    .quick-pill:active {
+      opacity: 0.82;
+      transform: scale(0.98);
     }
 
     .quick-pill.active {

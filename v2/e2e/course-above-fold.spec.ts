@@ -87,7 +87,9 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const sheet = page.getByRole("dialog", { name: "Filters" });
     const semesters = picker(page, "Semesters");
     await expect(sheet).toBeHidden();
-    await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Instructor:/ }),
+    ).toBeVisible();
 
     // One Back closes the sheet and stays on the page.
     await openFilters(page);
@@ -100,13 +102,11 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await page.getByRole("button", { name: "Close filters" }).click();
     await expect(sheet).toBeHidden();
 
-    // A pick loads the selection, with a badge counting it.
+    // A pick loads the selection, shown right in the filter strip.
     await pick(semesters, "Fall 2024");
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(sheet).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Filters 1 filter on" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Fall 2024" })).toBeVisible();
     await expect(page.locator(".chart-card h2").first()).toHaveText(
       "Cumulative vs. Fall 2024",
     );
@@ -127,7 +127,9 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     });
     const page = await context.newPage();
     await page.goto(algorithms);
-    await expect(page.getByRole("button", { name: /^Filters/ })).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: /^Instructor:/ }),
+    ).toBeHidden();
     const semesters = page.getByRole("combobox", { name: "Semesters" });
     await expect(semesters).toBeVisible();
     await semesters.selectOption({ label: "Fall 2024" });

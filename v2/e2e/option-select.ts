@@ -19,7 +19,7 @@ export function picker(page: Page, name: string): Locator {
  * sheet shows.
  */
 export async function openFilters(page: Page): Promise<void> {
-  const button = page.getByRole("button", { name: /^Filters/ });
+  const button = page.locator("[data-opens-sheet]").first();
   if (!(await button.isVisible())) {
     return;
   }

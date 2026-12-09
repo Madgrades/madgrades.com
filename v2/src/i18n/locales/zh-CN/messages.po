@@ -510,6 +510,11 @@ msgid "header.courses"
 msgstr "课程"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.courses"
+msgstr "课程"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
 msgstr "课程"
@@ -722,8 +727,18 @@ msgid "explore.entity.instructor"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.instructors"
 msgstr "教师"
 
 #. js-lingui-explicit-id
@@ -1197,8 +1212,18 @@ msgid "explore.entity.subject"
 msgstr "学科"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.subjects"
 msgstr "学科"
 
 #. js-lingui-explicit-id

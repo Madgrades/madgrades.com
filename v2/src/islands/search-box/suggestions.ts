@@ -1,4 +1,8 @@
-import type { Course } from "../../domain/course/course.ts";
+import type {
+  Course,
+  Instructor,
+  Subject,
+} from "../../domain/course/course.ts";
 
 /** The search box's suggestions for what was typed. */
 export type Suggestions =
@@ -8,8 +12,21 @@ export type Suggestions =
       readonly kind: "ready";
       readonly query: string;
       readonly courses: readonly Course[];
+      readonly subjects: readonly Subject[];
+      readonly instructors: readonly Instructor[];
     }
   | { readonly kind: "failed"; readonly query: string };
+
+/** How many subjects and instructors the box suggests beside courses. */
+export const entitySuggestionCount = 3;
+
+/**
+ * With subjects or instructors to show too, fewer courses, so every group
+ * fits the list without scrolling far.
+ */
+export function courseSuggestionCount(others: number, courses: number): number {
+  return others > 0 ? Math.min(courses, 5) : courses;
+}
 
 /** The course's subjects and number, such as "COMP SCI 577". */
 export function courseCode(

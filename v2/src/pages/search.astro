@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
+import { loadMatches } from "../features/search/load-matches.ts";
 import { loadSearch } from "../features/search/load-search.ts";
 import SearchPage from "../features/search/search-page/search-page.astro";
 import { searchPageMessages as m } from "../features/search/search-page/search-page.messages.ts";
@@ -17,9 +18,10 @@ const api = apiForRequest(
   Astro.locals.apiTiming,
 );
 const asked = searchQueryFromUrl(Astro.url.searchParams);
-const [chrome, results] = await Promise.all([
+const [chrome, results, matches] = await Promise.all([
   loadChrome(api),
   loadSearch(api, asked),
+  loadMatches(api, asked),
 ]);
 // Links keep only the instructors that exist, as v1 ignored the others.
 const query = {
@@ -50,5 +52,5 @@ const searchBar = {
   chrome={chrome}
   searchBar={searchBar}
 >
-  <SearchPage query={query} results={results} />
+  <SearchPage query={query} results={results} matches={matches} />
 </PageLayout>

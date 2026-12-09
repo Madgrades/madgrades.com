@@ -507,6 +507,11 @@ msgid "header.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.courses"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
 msgstr ""
@@ -719,8 +724,18 @@ msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.instructors"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1194,8 +1209,18 @@ msgid "explore.entity.subject"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.subjects"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -28,4 +28,5 @@ export type IconName =
   | "sliders"
   | "close"
   | "bookmark"
-  | "bookmark-filled";
+  | "bookmark-filled"
+  | "tag";

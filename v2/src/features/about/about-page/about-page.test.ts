@@ -15,6 +15,7 @@ describe("AboutPage", () => {
     expect(html).toContain("About Madgrades");
     for (const heading of [
       "Get involved",
+      "Contributors",
       "Data and accuracy",
       "Advertisements",
     ]) {
@@ -39,11 +40,26 @@ describe("AboutPage", () => {
     expect(html).toContain("without warranty of any kind");
   });
 
-  it("links the feedback form and the source code", async () => {
+  it("links the feedback email and the source code", async () => {
     const html = await render("en");
-    expect(html).toContain('href="https://form.jotform.com/80705132647151"');
-    expect(html).toContain("Send feedback");
+    expect(html).toContain('href="mailto:hello@madgrades.com"');
+    expect(html).not.toContain("jotform.com");
+    expect(html).not.toMatch(/href="mailto:hello@madgrades\.com"[^>]*target=/);
+    expect(html).toContain("Email hello@madgrades.com");
     expect(html).toContain('href="https://github.com/Madgrades"');
+  });
+
+  it("lists audited contributors with GitHub profile and avatar links", async () => {
+    const html = await render("en");
+    expect(html).toMatch(/<section[^>]*id="contributors"/);
+    expect(html).toContain('href="https://github.com/thekeenant"');
+    expect(html).toContain(
+      'src="https://avatars.githubusercontent.com/thekeenant?s=80"',
+    );
+    expect(html).toContain("Keenan Thompson");
+    expect(html).toContain('href="https://github.com/CadenKruckeberg"');
+    expect(html).toContain("Caden Kruckeberg");
+    expect(html).toContain("@samyak-here");
   });
 
   it("has no em-dashes", async () => {
@@ -53,6 +69,13 @@ describe("AboutPage", () => {
   it("is translated for Chinese visitors", async () => {
     const html = await render("zh-CN");
     expect(html).toContain("关于 Madgrades");
+    expect(html).toContain("贡献者");
     expect(html).toContain("数据与准确性");
+  });
+
+  it("is translated for Spanish visitors", async () => {
+    const html = await render("es");
+    expect(html).toContain("Colaboradores");
+    expect(html).toContain("Escribir a hello@madgrades.com");
   });
 });

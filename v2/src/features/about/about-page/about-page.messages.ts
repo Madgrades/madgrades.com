@@ -15,14 +15,18 @@ export const aboutMessages = {
   helpText: /*i18n*/ {
     id: "about.helpText",
     message:
-      "Found a bug or have an idea? Tell us. We read everything.",
+      "Found a bug or have an idea? Email hello@madgrades.com. We read everything.",
   },
   openSource: /*i18n*/ {
     id: "about.openSource",
     message:
       "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix.",
   },
-  feedback: /*i18n*/ { id: "about.feedback", message: "Send feedback" },
+  feedback: /*i18n*/ {
+    id: "about.feedback",
+    message: "Email hello@madgrades.com",
+  },
+  contributors: /*i18n*/ { id: "about.contributors", message: "Contributors" },
   data: /*i18n*/ { id: "about.data", message: "Data and accuracy" },
   dataSource: /*i18n*/ {
     id: "about.dataSource",
@@ -46,7 +50,7 @@ export const aboutMessages = {
   dataReport: /*i18n*/ {
     id: "about.dataReport",
     message:
-      "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>.",
+      "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrades.com</1>.",
   },
   methodology: /*i18n*/ { id: "about.methodology", message: "Methodology" },
   methodologyGpa: /*i18n*/ {

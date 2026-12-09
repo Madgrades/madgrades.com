@@ -675,6 +675,11 @@ msgid "leave.continue"
 msgstr "Continuar"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.contributors"
+msgstr "Colaboradores"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copied"
 msgstr "Copiado"
@@ -828,6 +833,11 @@ msgid "chartCard.downloadCsv"
 msgstr "Descargar CSV"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "Escribir a hello@madgrades.com"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "Explorar"
@@ -928,12 +938,12 @@ msgstr "Para desarrolladores"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "¿Encontraste un error o tienes una idea? Cuéntanos. Leemos todo."
+msgstr "¿Encontraste un error o tienes una idea? Escribe a hello@madgrades.com. Leemos todo."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
-msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>envía comentarios</1>."
+msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1>."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1653,11 +1663,6 @@ msgstr "Semestre: Todos"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semestres"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
-msgstr "Enviar comentarios"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

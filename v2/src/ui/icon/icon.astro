@@ -151,6 +151,12 @@ const { name, size = 16, label } = Astro.props;
       fill="currentColor"
     />
   )}
+  {name === "tag" && (
+    <>
+      <path d="M12.5 3H5a2 2 0 0 0-2 2v7.5l8.3 8.3a2 2 0 0 0 2.8 0l6.7-6.7a2 2 0 0 0 0-2.8L12.5 3z" />
+      <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none" />
+    </>
+  )}
 </svg>
 
 <style>

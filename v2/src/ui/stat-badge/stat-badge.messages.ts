@@ -1,9 +1,9 @@
 export const statBadgeMessages = {
   gpa: /*i18n*/ {
     id: "course.gpaStat",
-    message: "GPA",
+    message: "Avg GPA",
     comment:
-      "Label beside an average GPA in a page's heading, such as '3.42 GPA'.",
+      "Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.",
   },
   grades: /*i18n*/ {
     id: "course.gradesStat",

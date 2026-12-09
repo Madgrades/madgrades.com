@@ -24,6 +24,10 @@ export const siteFooterMessages = {
     id: "footer.dataErrors",
     message: "Data may contain errors.",
   },
+  methodology: /*i18n*/ {
+    id: "footer.methodology",
+    message: "Methodology",
+  },
   updated: /*i18n*/ {
     id: "footer.updated",
     message: "Courses updated {term}.",

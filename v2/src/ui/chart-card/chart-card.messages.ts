@@ -11,4 +11,8 @@ export const chartCardMessages = {
     id: "chartCard.table",
     message: "Table",
   },
+  downloadCsv: /*i18n*/ {
+    id: "chartCard.downloadCsv",
+    message: "Download CSV",
+  },
 };

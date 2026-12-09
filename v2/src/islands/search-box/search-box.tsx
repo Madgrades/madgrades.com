@@ -175,7 +175,7 @@ export function SearchBox(props: SearchBoxProps) {
     loading ||
     suggestions.kind === "ready" ||
     suggestions.kind === "failed" ||
-    ((mobileFocused || inModalDialog) && query.trim() === "");
+    (inModalDialog && query.trim() === "");
 
   useEffect(() => {
     const form = formRef.current;
@@ -352,7 +352,7 @@ export function SearchBox(props: SearchBoxProps) {
   const empty = hrefs.length === 0;
   const grouped = subjectOptions.length + instructorOptions.length > 0;
   const showQuickPicks =
-    (mobileFocused || inModalDialog) &&
+    inModalDialog &&
     suggestions.kind === "closed" &&
     query.trim() === "";
   const listId = `${id}-list`;
@@ -573,7 +573,7 @@ export function SearchBox(props: SearchBoxProps) {
           </button>
         </div>
       </div>
-      {variant === "hero" && !mobileFocused && !open && (
+      {variant === "hero" && !open && (
         <div className="search-box-try">
           <span className="search-box-try-label">{labels.tryLabel}:</span>
           {quickPickQueries.map((sample) => (

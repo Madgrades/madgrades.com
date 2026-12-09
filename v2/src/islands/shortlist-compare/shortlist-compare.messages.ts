@@ -66,7 +66,7 @@ export const shortlistCompareMessages = {
   },
   gpaLabel: /*i18n*/ {
     id: "shortlist.gpaLabel",
-    message: "GPA",
+    message: "Avg GPA",
   },
   gradesCompact: /*i18n*/ {
     id: "shortlist.gradesCompact",

@@ -147,7 +147,19 @@ const { directory } = Astro.props;
       font-size: var(--font-size-xl);
     }
 
+    .letters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .letters::-webkit-scrollbar {
+      display: none;
+    }
+
     .letter-link {
+      flex-shrink: 0;
       min-width: 40px;
       min-height: 40px;
     }

@@ -147,8 +147,8 @@ describe("CourseComparison", () => {
     expect(html).toContain("MATH 340");
     expect(html).toContain("3.40");
     expect(html).toContain("3.15");
-    expect(html).toContain("GPA");
-    expect(html).toContain("between B and AB");
+    expect(html).toContain("Avg GPA");
+    expect(html).toContain("B to AB");
     expect(html).toContain("10 grades");
     expect(html).toContain('href="/search?compareWith=gmup&amp;replacing=1"');
     expect(html).toContain('href="/search?compareWith=gxsj&amp;replacing=2"');

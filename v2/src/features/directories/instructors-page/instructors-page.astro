@@ -236,7 +236,19 @@ const chips = directory.subjects.map((subject) => ({
       width: 100%;
     }
 
+    .letters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .letters::-webkit-scrollbar {
+      display: none;
+    }
+
     .letter-link {
+      flex-shrink: 0;
       min-width: 40px;
       min-height: 40px;
     }

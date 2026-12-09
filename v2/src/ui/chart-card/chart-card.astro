@@ -3,6 +3,7 @@
 // quiet subtitle) on the left and its Chart | Table toggle and small actions on
 // the right, then the chart (or its un-hidden semantic table).
 import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
 
 interface Props {
@@ -57,6 +58,18 @@ const {
           </div>
         )}
         <slot name="action" />
+        {tableToggle && (
+          <button
+            type="button"
+            class="download-csv"
+            data-download-csv
+            data-csv-title={title}
+            aria-label={t(m.downloadCsv)}
+            title={t(m.downloadCsv)}
+          >
+            <Icon name="download" size={18} />
+          </button>
+        )}
       </div>
     )}
   </div>
@@ -64,12 +77,25 @@ const {
 </section>
 
 <script>
+  function escapeCsv(value: string): string {
+    const cleaned = value.trim();
+    if (/[",\r\n]/.test(cleaned)) {
+      return `"${cleaned.replaceAll('"', '""')}"`;
+    }
+    return cleaned;
+  }
+
+  function slugifyTitle(title: string): string {
+    const slug = title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return slug === "" ? "data" : slug;
+  }
+
   document.querySelectorAll<HTMLElement>(".chart-card").forEach((card) => {
     const buttons =
       card.querySelectorAll<HTMLButtonElement>("[data-chart-view]");
-    if (buttons.length === 0) {
-      return;
-    }
     for (const button of buttons) {
       button.addEventListener("click", () => {
         const view = button.dataset.chartView;
@@ -87,6 +113,86 @@ const {
             other === button ? "true" : "false",
           );
         }
+      });
+    }
+
+    const table = card.querySelector<HTMLTableElement>("table");
+    if (table !== null) {
+      const headers = Array.from(
+        table.querySelectorAll<HTMLTableCellElement>("thead th"),
+      );
+      headers.forEach((th, colIndex) => {
+        th.tabIndex = 0;
+        const sort = () => {
+          const tbody = table.tBodies[0];
+          if (tbody === undefined) {
+            return;
+          }
+          const nextDir =
+            th.getAttribute("aria-sort") === "descending"
+              ? "ascending"
+              : "descending";
+          for (const other of headers) {
+            if (other !== th) {
+              other.removeAttribute("aria-sort");
+            }
+          }
+          th.setAttribute("aria-sort", nextDir);
+          const rows = Array.from(tbody.rows);
+          const factor = nextDir === "ascending" ? 1 : -1;
+          rows.sort((a, b) => {
+            const cellA = a.cells[colIndex];
+            const cellB = b.cells[colIndex];
+            const rawA = cellA?.dataset.sort ?? cellA?.textContent?.trim() ?? "";
+            const rawB = cellB?.dataset.sort ?? cellB?.textContent?.trim() ?? "";
+            if (rawA === "" && rawB === "") return 0;
+            if (rawA === "") return 1;
+            if (rawB === "") return -1;
+            const numA = Number(rawA);
+            const numB = Number(rawB);
+            if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
+              return (numA - numB) * factor;
+            }
+            return rawA.localeCompare(rawB) * factor;
+          });
+          tbody.append(...rows);
+        };
+        th.addEventListener("click", sort);
+        th.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            sort();
+          }
+        });
+      });
+
+      const csvBtn = card.querySelector<HTMLButtonElement>("[data-download-csv]");
+      csvBtn?.addEventListener("click", () => {
+        const rows: string[] = [];
+        const headCells = Array.from(
+          table.querySelectorAll<HTMLElement>("thead tr > *"),
+        );
+        if (headCells.length > 0) {
+          rows.push(
+            headCells.map((c) => escapeCsv(c.textContent ?? "")).join(","),
+          );
+        }
+        const bodyRows = Array.from(
+          table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
+        );
+        for (const row of bodyRows) {
+          const cells = Array.from(row.cells);
+          rows.push(cells.map((c) => escapeCsv(c.textContent ?? "")).join(","));
+        }
+        const blob = new Blob([`${rows.join("\r\n")}\r\n`], {
+          type: "text/csv;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${slugifyTitle(csvBtn.dataset.csvTitle ?? "data")}.csv`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
     }
   });
@@ -135,8 +241,40 @@ const {
     gap: var(--space-2);
   }
 
-  .chart-card:not(:has(.visually-hidden table)) .view-toggle {
+  .chart-card:not(:has(.visually-hidden table)) .view-toggle,
+  .chart-card:not([data-view="table"]) .download-csv,
+  .chart-card[data-view="table"] :global([data-save-chart]) {
     display: none;
+  }
+
+  .download-csv {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      background var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .download-csv:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .download-csv:active {
+    opacity: 0.7;
   }
 
   .view-toggle {
@@ -234,21 +372,35 @@ const {
   .chart-card[data-view="table"] :global(thead th) {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     padding: var(--space-2) var(--space-3);
     font-size: var(--font-size-xs);
     font-weight: 700;
     text-align: right;
     white-space: nowrap;
     color: var(--color-text-muted);
-    background: var(--color-table-head);
+    background: var(--color-bg);
     border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .chart-card[data-view="table"] :global(thead th:hover) {
+    color: var(--color-text);
+  }
+
+  .chart-card[data-view="table"] :global(thead th[aria-sort="ascending"]::after) {
+    content: " \2191";
+  }
+
+  .chart-card[data-view="table"] :global(thead th[aria-sort="descending"]::after) {
+    content: " \2193";
   }
 
   .chart-card[data-view="table"] :global(thead th:first-child) {
     position: sticky;
     left: 0;
-    z-index: 2;
+    z-index: 3;
     text-align: left;
   }
 
@@ -261,7 +413,7 @@ const {
     text-align: left;
     white-space: nowrap;
     color: var(--color-text);
-    background: var(--color-surface);
+    background: var(--color-bg);
     border-bottom: 1px solid var(--color-divider);
   }
 

@@ -30,6 +30,7 @@ const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
     firstTerm={home.firstTerm}
     updatedTerm={chrome.updatedTerm}
     specimen={home.popularSubjects[0]}
+    specimens={home.popularSubjects}
   />
   <OfferedNextTerm
     nextTerm={home.nextTerm}

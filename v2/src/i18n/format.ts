@@ -3,7 +3,7 @@
  * Never format numbers by hand elsewhere. Islands run in the browser with
  * no request, so there it stays English, which writes numbers the same way.
  */
-type FormatLocale = "en" | "zh-CN";
+type FormatLocale = "en" | "es" | "zh-CN";
 
 let localeSource: () => FormatLocale = () => "en";
 

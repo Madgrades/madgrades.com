@@ -1,6 +1,8 @@
 export const gradeChartMessages = {
   axis: /*i18n*/ { id: "gradeChart.axis", message: "Students (%)" },
   grade: /*i18n*/ { id: "gradeChart.grade", message: "Grade" },
+  shareSingle: /*i18n*/ { id: "gradeChart.shareSingle", message: "Share" },
+  countSingle: /*i18n*/ { id: "gradeChart.countSingle", message: "Students" },
   share: /*i18n*/ { id: "gradeChart.share", message: "{name}: share" },
   count: /*i18n*/ { id: "gradeChart.count", message: "{name}: students" },
   bar: /*i18n*/ {

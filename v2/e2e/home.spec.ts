@@ -53,6 +53,27 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(page.locator(".search-box-results")).toBeVisible();
   });
 
+  test("hero search dropdown stays anchored to the input and inside a 1024px viewport", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+    const input = page.getByRole("combobox");
+    await input.click();
+    await expect(page.locator(".search-box-results")).toBeHidden();
+    await input.fill("math");
+    const results = page.locator(".search-box-results");
+    await expect(results).toBeVisible();
+    const inputBox = await input.boundingBox();
+    const resultsBox = await results.boundingBox();
+    expect(inputBox).not.toBeNull();
+    expect(resultsBox).not.toBeNull();
+    expect(resultsBox?.x ?? -1).toBeGreaterThanOrEqual((inputBox?.x ?? 0) - 1);
+    expect((resultsBox?.x ?? 0) + (resultsBox?.width ?? Infinity)).toBeLessThanOrEqual(
+      1024,
+    );
+  });
+
   test("offered in next term lists subjects linking into search filtered to that term", async ({
     page,
   }) => {

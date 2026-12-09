@@ -26,13 +26,59 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     await expect(
       gradeCard.getByRole("columnheader", { name: "Grade" }),
     ).toBeVisible();
+    await expect(
+      gradeCard.getByRole("columnheader", { name: "Share", exact: true }),
+    ).toBeVisible();
+    await expect(
+      gradeCard.getByRole("columnheader", { name: "Students", exact: true }),
+    ).toBeVisible();
+
+    const gradeCsvBtn = gradeCard.getByRole("button", { name: "Download CSV" });
+    await expect(gradeCsvBtn).toBeVisible();
+    const [gradeDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      gradeCsvBtn.click(),
+    ]);
+    expect(gradeDownload.suggestedFilename()).toMatch(/\.csv$/);
 
     await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
     await expect(gpaCard.locator(".gpa-chart .plot")).toBeHidden();
     await expect(gpaCard.getByRole("table")).toBeVisible();
-    await expect(
-      gpaCard.getByRole("columnheader", { name: "Term" }),
-    ).toBeVisible();
+    const termHeader = gpaCard.getByRole("columnheader", { name: "Term" });
+    await expect(termHeader).toBeVisible();
+    await expect(termHeader).toHaveAttribute("aria-sort", "descending");
+
+    // Newest term is first by default; clicking Term sorts oldest first.
+    const firstTermDesc = await gpaCard
+      .locator("tbody tr")
+      .first()
+      .locator("th")
+      .textContent();
+    await termHeader.click();
+    await expect(termHeader).toHaveAttribute("aria-sort", "ascending");
+    const firstTermAsc = await gpaCard
+      .locator("tbody tr")
+      .first()
+      .locator("th")
+      .textContent();
+    expect(firstTermDesc).not.toBe(firstTermAsc);
+    expect(firstTermDesc ?? "").toMatch(/202\d/);
+    expect(firstTermAsc ?? "").toMatch(/199\d|200\d/);
+
+    // Sticky header background must be opaque so body rows never bleed through.
+    const thBg = await termHeader.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    expect(thBg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(thBg).not.toBe("transparent");
+
+    const gpaCsvBtn = gpaCard.getByRole("button", { name: "Download CSV" });
+    await expect(gpaCsvBtn).toBeVisible();
+    const [gpaDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      gpaCsvBtn.click(),
+    ]);
+    expect(gpaDownload.suggestedFilename()).toMatch(/\.csv$/);
 
     await gradeCard.getByRole("button", { name: "Chart", exact: true }).click();
     await expect(gradeCard.locator("#grade-chart .chart")).toBeVisible();

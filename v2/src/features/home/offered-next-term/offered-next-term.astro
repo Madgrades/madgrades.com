@@ -133,4 +133,31 @@ const visibleSubjects = subjects.slice(0, 6);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  @media (max-width: 767px) {
+    .head {
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+
+    .all {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chips li,
+    .chip {
+      flex-shrink: 0;
+    }
+  }
 </style>

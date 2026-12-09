@@ -24,10 +24,10 @@ export default defineConfig({
       TRUSTED_PROXY: envField.boolean({ context: "server", access: "secret", default: false }),
       UPTIME_ROBOT_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       GA4_ID: envField.string({ context: "server", access: "secret", optional: true }),
-      // gtag.js (with GA4_ID), Cloudflare Zaraz, or off (src/site/analytics.ts).
+      // gtag.js (with GA4_ID) or off (src/site/analytics.ts).
       ANALYTICS: envField.enum({ context: "server", access: "secret", values: [...analyticsKinds], default: "gtag" }),
-      // Share of page views, 0 to 1, that send web vitals; by default 0.2 with
-      // zaraz and 1 with gtag (src/site/analytics.ts).
+      // Share of page views, 0 to 1, that send web vitals; 0.2 by default
+      // (src/site/analytics.ts).
       WEB_VITALS_SAMPLE: envField.number({ context: "server", access: "secret", optional: true, min: 0, max: 1 }),
       ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
       ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),

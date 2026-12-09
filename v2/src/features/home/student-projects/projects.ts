@@ -1,8 +1,12 @@
 import type { MessageDescriptor } from "@lingui/core";
 
+/** A project category for filtering the home page list. */
+export type ProjectCategory = "courses" | "alerts" | "housing";
+
 /** A student project promoted on the home page. */
 export interface Project {
   readonly name: string;
+  readonly category: ProjectCategory;
   readonly description: MessageDescriptor;
   readonly url: string;
   /** Projects added in the last three months get a "New!" badge. */
@@ -12,6 +16,7 @@ export interface Project {
 export const projects: readonly Project[] = [
   {
     name: "Janus",
+    category: "courses",
     description: /*i18n*/ {
       id: "project.janus",
       message:
@@ -22,6 +27,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "MadEnroll",
+    category: "alerts",
     description: /*i18n*/ {
       id: "project.madenroll",
       message:
@@ -32,6 +38,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "MadLease.net",
+    category: "housing",
     description: /*i18n*/ {
       id: "project.madlease",
       message:
@@ -42,6 +49,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "MadSpace",
+    category: "courses",
     description: /*i18n*/ {
       id: "project.madspace",
       message:
@@ -52,6 +60,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "BadgerBase",
+    category: "courses",
     description: /*i18n*/ {
       id: "project.badgerbase",
       message:
@@ -62,6 +71,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "UW Course Map",
+    category: "courses",
     description: /*i18n*/ {
       id: "project.uwcoursemap",
       message:
@@ -72,6 +82,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "EnrollAlert",
+    category: "alerts",
     description: /*i18n*/ {
       id: "project.enrollalert",
       message:
@@ -82,6 +93,7 @@ export const projects: readonly Project[] = [
   },
   {
     name: "MadHousing",
+    category: "housing",
     description: /*i18n*/ {
       id: "project.madhousing",
       message:

@@ -12,6 +12,7 @@ interface Props {
   isNew: boolean;
 }
 const { name, description, url, isNew } = Astro.props;
+const host = new URL(url).hostname.replace(/^www\./, "");
 ---
 
 <a
@@ -26,8 +27,11 @@ const { name, description, url, isNew } = Astro.props;
       {name}
       {isNew && <span class="new">{t(m.new)}</span>}
     </span>
-    <span class="external">
-      <Icon name="external" size={16} label={t(m.external)} />
+    <span class="meta">
+      <span class="host">{host}</span>
+      <span class="external">
+        <Icon name="external" size={16} label={t(m.external)} />
+      </span>
     </span>
   </span>
   <span class="description">{description}</span>
@@ -38,6 +42,7 @@ const { name, description, url, isNew } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
+    height: 100%;
     min-height: 48px;
     padding: var(--space-3) var(--space-4);
     color: var(--color-text);
@@ -45,7 +50,12 @@ const { name, description, url, isNew } = Astro.props;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-subtle);
-    transition: opacity var(--duration-fast);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
   .promo-card:hover {
@@ -55,7 +65,7 @@ const { name, description, url, isNew } = Astro.props;
   }
 
   .promo-card:active {
-    opacity: 0.7;
+    opacity: 0.75;
   }
 
   .header {
@@ -80,6 +90,18 @@ const { name, description, url, isNew } = Astro.props;
     color: var(--color-accent-text);
     background: var(--color-accent);
     border-radius: var(--radius-sm);
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .host {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
   }
 
   .external {

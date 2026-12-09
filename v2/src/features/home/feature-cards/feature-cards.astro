@@ -1,93 +1,137 @@
 ---
-// The three cards under the home search box.
+// Three whole-card links below Browse by subject: Explore, AI assistants,
+// and About/open data.
 import { t } from "../../../i18n/i18n.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import type { IconName } from "../../../ui/icon/icon-name.ts";
 import { featureCardsMessages as m } from "./feature-cards.messages.ts";
 
-const cards: readonly { icon: IconName; title: string; text: string }[] = [
-  { icon: "database", title: t(m.sourcedTitle), text: t(m.sourcedText) },
-  { icon: "chart", title: t(m.visualizedTitle), text: t(m.visualizedText) },
-  { icon: "users", title: t(m.studentTitle), text: t(m.studentText) },
+const links: readonly {
+  href: string;
+  icon: IconName;
+  title: string;
+  text: string;
+}[] = [
+  {
+    href: "/explore",
+    icon: "chart",
+    title: t(m.exploreTitle),
+    text: t(m.exploreText),
+  },
+  {
+    href: "/ai",
+    icon: "message",
+    title: t(m.aiTitle),
+    text: t(m.aiText),
+  },
+  {
+    href: "/about",
+    icon: "database",
+    title: t(m.aboutTitle),
+    text: t(m.aboutText),
+  },
 ];
 ---
 
-<div class="feature-cards">
-  {cards.map((card) => (
-    <div class="card">
-      <div class="head">
-        <span class="icon">
-          <Icon name={card.icon} size={18} />
-        </span>
-        <h2>{card.title}</h2>
-      </div>
-      <p>{card.text}</p>
-    </div>
-  ))}
-</div>
+<section class="container utility-strip">
+  <ul class="grid">
+    {links.map((item) => (
+      <li>
+        <a class="utility-card" href={item.href}>
+          <span class="tile">
+            <Icon name={item.icon} size={18} />
+          </span>
+          <span class="text">
+            <strong>{item.title}</strong>
+            <span>{item.text}</span>
+          </span>
+          <Icon name="chevron-right" size={16} />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
 
 <style>
-  .feature-cards {
+  .utility-strip {
+    max-width: calc(var(--container-width) + 2 * var(--space-4));
+    padding-top: var(--space-6);
+  }
+
+  .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .utility-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text-muted);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-subtle);
-    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
-  .card {
-    padding: var(--space-4) var(--space-5);
+  .utility-card:hover {
+    color: var(--color-text-muted);
+    background: var(--color-surface-hover);
+    border-color: var(--color-text-faint);
   }
 
-  .card + .card {
-    border-left: 1px solid var(--color-border);
+  .utility-card:active {
+    opacity: 0.75;
   }
 
-  .head {
+  .tile {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-2);
-  }
-
-  .icon {
-    display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     color: var(--color-accent);
     background: var(--color-accent-soft);
     border-radius: var(--radius-lg);
   }
 
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-md);
-  }
-
-  p {
-    margin: 0;
+  .text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
     font-size: var(--font-size-sm);
-    line-height: 1.45;
-    color: var(--color-text-muted);
+    line-height: 1.35;
   }
 
-  @media (max-width: 768px) {
-    .feature-cards {
+  .text strong {
+    font-size: var(--font-size-md);
+    color: var(--color-heading);
+  }
+
+  .utility-card > :global(.icon:last-child) {
+    color: var(--color-text-faint);
+  }
+
+  @media (max-width: 899px) {
+    .grid {
       grid-template-columns: 1fr;
-    }
-
-    .card {
-      padding: var(--space-4);
-    }
-
-    .card + .card {
-      border-left: 0;
-      border-top: 1px solid var(--color-border);
+      gap: var(--space-2);
     }
   }
 </style>

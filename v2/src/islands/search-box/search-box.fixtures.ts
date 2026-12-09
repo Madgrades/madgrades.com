@@ -1,5 +1,6 @@
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
-import type { Course } from "../../domain/course/course.ts";
+import type { Course, CourseSuggestion } from "../../domain/course/course.ts";
+import { gradesFromCounts } from "../../domain/grades/grades.ts";
 import type { SearchBoxLabels } from "./search-box.tsx";
 
 /** English labels, as the server passes them. */
@@ -28,8 +29,26 @@ export const algorithms: Course = {
   gpa: 3.09,
 };
 
+export const algorithmsWithGrades: CourseSuggestion = {
+  ...algorithms,
+  codes: ["COMP SCI 577"],
+  lastTermLabel: "Fall 2025",
+  grades: gradesFromCounts({
+    A: 35,
+    AB: 20,
+    B: 22,
+    BC: 10,
+    C: 8,
+    D: 3,
+    F: 2,
+  }),
+};
+
 /** A fake API: answers every course search with the given courses. */
-export function fakeApi(courses: readonly Course[], fail = false): BrowserApi {
+export function fakeApi(
+  courses: readonly CourseSuggestion[],
+  fail = false,
+): BrowserApi {
   const answer = <T>(value: T) =>
     fail ? Promise.reject(new Error("offline")) : Promise.resolve(value);
   return {

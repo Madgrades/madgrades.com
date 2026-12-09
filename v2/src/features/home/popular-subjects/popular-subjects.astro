@@ -1,0 +1,183 @@
+---
+// Browse by subject: up to eight popular departments with mini grade
+// distribution sparklines and no GPA figures.
+import { formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import type { PopularSubject } from "../load-home.ts";
+import { popularSubjectsMessages as m } from "./popular-subjects.messages.ts";
+
+interface Props {
+  subjects: readonly PopularSubject[];
+  totalSubjects: number;
+}
+const { subjects, totalSubjects } = Astro.props;
+---
+
+{subjects.length > 0 && (
+  <section class="container popular-subjects">
+    <div class="head">
+      <div>
+        <h2>{t(m.title)}</h2>
+        <p class="subtitle">{t(m.subtitle)}</p>
+      </div>
+      {totalSubjects > 0 && (
+        <a class="all" href="/explore/subjects">
+          <span>{t(m.all, { count: formatCount(totalSubjects) })}</span>
+          <Icon name="chevron-right" size={16} />
+        </a>
+      )}
+    </div>
+
+    <div class="grid">
+      {subjects.map((subject) => (
+        <a class="subject-card" href={subject.href}>
+          <div class="top">
+            <span class="abbr">{subject.abbreviation}</span>
+            <span class="name">{subject.name}</span>
+          </div>
+          <div class="bottom">
+            <span class="count">
+              {t(stat.grades, { count: subject.graded })}
+            </span>
+            <GradeSpark grades={subject.grades} />
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .popular-subjects {
+    max-width: calc(var(--container-width) + 2 * var(--space-4));
+    padding-top: var(--space-6);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-lg);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-link-accent);
+    transition: opacity var(--duration-fast);
+  }
+
+  .all:hover {
+    color: var(--color-link-hover);
+  }
+
+  .all:active {
+    opacity: 0.7;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .subject-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-subtle);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast),
+      border-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .subject-card:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+    border-color: var(--color-text-faint);
+  }
+
+  .subject-card:active {
+    opacity: 0.75;
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .abbr {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .name {
+    overflow: hidden;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-heading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .count {
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 959px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 599px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+  }
+</style>

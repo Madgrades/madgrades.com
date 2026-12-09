@@ -1,203 +1,127 @@
 ---
-// The home page's first screen: what Madgrades is in one headline and one
-// line, the large search box with example searches under it, and a See more
-// link down to the three quick links (search, explore, AI) and the feature
-// cards. Plain anchor and CSS, no script.
-import type { Chrome } from "../../../site/load-chrome.ts";
+// The home page's first screen: a clean split hero with the course search box
+// and example searches on the left, paired with a zero-JS multi-course grade
+// preview on the right.
 import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
-import FeatureCards from "../feature-cards/feature-cards.astro";
-import type { IconName } from "../../../ui/icon/icon-name.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import type { Chrome } from "../../../site/load-chrome.ts";
+import FeaturedCourse from "../featured-course/featured-course.astro";
+import type { FeaturedCourse as FeaturedCourseModel } from "../load-home.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
 
 interface Props {
   search: Chrome["search"];
+  featuredCourses: readonly FeaturedCourseModel[];
+  firstTerm?: Term | undefined;
+  updatedTerm?: string | undefined;
 }
-const { search } = Astro.props;
+const { search, featuredCourses, firstTerm, updatedTerm } = Astro.props;
 
 // Courses most students know; a tap runs the search, as typing it would.
 const examples = ["COMP SCI 300", "PSYCH 202", "CHEM 103"];
-const quickLinks: readonly {
-  href: string;
-  icon: IconName;
-  title: string;
-  text: string;
-}[] = [
-  {
-    href: "/search",
-    icon: "search",
-    title: t(m.searchTitle),
-    text: t(m.searchText),
-  },
-  {
-    href: "/explore",
-    icon: "chart",
-    title: t(m.exploreTitle),
-    text: t(m.exploreText),
-  },
-  { href: "/ai", icon: "message", title: t(m.aiTitle), text: t(m.aiText) },
-];
+const eyebrow =
+  firstTerm !== undefined && updatedTerm !== undefined
+    ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
+    : t(m.fallbackRange);
 ---
 
 <section class="home-hero">
-  <div class="container first">
-    <h1 class="title">{t(m.headline)}</h1>
-    <p class="subtitle">{t(m.subline)}</p>
-    <div class="search">
-      <SearchBox
-        client:idle
-        variant="hero"
-        autoFocus
-        {...search}
-        examplesUrl={searchExamplesFile.url}
-      />
+  <div class="container split">
+    <div class="lead">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class="title">{t(m.headline)}</h1>
+      <p class="subtitle">{t(m.subline)}</p>
+      <div class="search">
+        <SearchBox
+          client:idle
+          variant="hero"
+          autoFocus
+          {...search}
+          examplesUrl={searchExamplesFile.url}
+        />
+      </div>
+      <p class="examples">
+        <span class="try">{t(m.tryLabel)}</span>
+        {examples.map((query) => (
+          <a
+            class="example"
+            href={`/search?query=${encodeURIComponent(query)}`}
+          >
+            {query}
+          </a>
+        ))}
+      </p>
     </div>
-    <p class="examples">
-      <span class="try">{t(m.tryLabel)}</span>
-      {examples.map((query) => (
-        <a class="example" href={`/search?query=${encodeURIComponent(query)}`}>
-          {query}
-        </a>
-      ))}
-    </p>
-  </div>
-  <a class="see-more" href="#more">
-    <span>{t(m.seeMore)}</span>
-    <Icon name="chevron-down" size={20} />
-  </a>
-</section>
 
-<section id="more" class="container below">
-  <ul class="quick">
-    {quickLinks.map((link) => (
-      <li>
-        <a class="quick-link" href={link.href}>
-          <span class="tile">
-            <Icon name={link.icon} size={18} />
-          </span>
-          <span class="text">
-            <strong>{link.title}</strong>
-            <span>{link.text}</span>
-          </span>
-          <Icon name="chevron-right" size={16} />
-        </a>
-      </li>
-    ))}
-  </ul>
-  <div class="more">
-    <FeatureCards />
+    <div class="preview">
+      <FeaturedCourse courses={featuredCourses} />
+    </div>
   </div>
 </section>
 
 <style>
-  /* The first screen: the hero fills what the header leaves, with its
-     content centred and See more at the bottom. svh, not vh, so a phone's
-     browser bars never hide the arrow. */
   .home-hero {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - var(--header-height));
-    min-height: calc(100svh - var(--header-height));
-    text-align: center;
-  }
-
-  .first {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: center;
-    /* A little more room below than above sits the block just over the
-       middle, where the eye expects it. */
     padding-block: var(--space-6) var(--space-7);
+    border-bottom: 1px solid var(--color-divider);
   }
 
-  .see-more {
-    display: inline-flex;
-    flex-direction: column;
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     align-items: center;
-    align-self: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    margin-bottom: var(--space-4);
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    border-radius: var(--radius-lg);
-    transition: opacity var(--duration-fast);
+    gap: var(--space-6);
   }
 
-  .see-more:hover {
-    color: var(--color-text);
+  .lead {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
   }
 
-  .see-more:active {
-    opacity: 0.7;
-  }
-
-  .see-more :global(.icon) {
-    animation: nudge 2s ease-in-out infinite;
-  }
-
-  @keyframes nudge {
-    0%,
-    60%,
-    100% {
-      transform: translateY(0);
-    }
-    30% {
-      transform: translateY(4px);
-    }
-  }
-
-  /* Smooth scrolling and the nudge only for those who want motion. */
-  @media (prefers-reduced-motion: no-preference) {
-    :global(html) {
-      scroll-behavior: smooth;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .see-more :global(.icon) {
-      animation: none;
-    }
-  }
-
-  .below {
-    max-width: calc(960px + 2 * var(--space-4));
-    padding-top: var(--space-6);
-    scroll-margin-top: var(--space-2);
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 0 var(--space-3);
+    padding: 0.25rem 0.65rem;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
   }
 
   .title {
-    margin: 0 auto var(--space-3);
-    max-width: 18em;
-    font-size: clamp(2.1rem, 6vw, 2.75rem);
+    margin: 0 0 var(--space-3);
+    max-width: 17ch;
+    font-size: clamp(2rem, 4.2vw, 2.75rem);
     font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
   .subtitle {
-    margin: 0 auto var(--space-5);
-    font-size: var(--font-size-lg);
+    margin: 0 0 var(--space-5);
+    max-width: 44ch;
+    font-size: var(--font-size-md);
     line-height: 1.5;
     color: var(--color-text-muted);
   }
 
   .search {
-    width: 550px;
-    max-width: 100%;
-    margin: 0 auto;
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 540px;
   }
 
   .examples {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     align-items: center;
     gap: var(--space-1) var(--space-2);
     margin: var(--space-3) 0 0;
@@ -212,12 +136,13 @@ const quickLinks: readonly {
   .example {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: 36px;
     padding: 0 var(--space-3);
     font-weight: 600;
     color: var(--color-chip-text);
     background: var(--color-chip-bg);
     border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
     transition: opacity var(--duration-fast);
   }
 
@@ -225,89 +150,49 @@ const quickLinks: readonly {
     color: var(--color-text);
   }
 
-  .example:active,
-  .quick-link:active {
+  .example:active {
     opacity: 0.7;
   }
 
-  .quick {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    text-align: left;
-  }
-
-  /* The whole card is the link, so any tap on it opens it. */
-  .quick-link {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    height: 100%;
-    min-height: 48px;
-    padding: var(--space-3) var(--space-4);
-    color: var(--color-text-muted);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-subtle);
-    transition: opacity var(--duration-fast);
-  }
-
-  .quick-link:hover {
-    color: var(--color-text-muted);
-    border-color: var(--color-text-faint);
-  }
-
-  .tile {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
-    border-radius: var(--radius-lg);
-  }
-
-  .text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2px;
+  .preview {
     min-width: 0;
-    font-size: var(--font-size-sm);
-    line-height: 1.35;
   }
 
-  .text strong {
-    font-size: var(--font-size-md);
-    color: var(--color-heading);
+  @media (max-width: 899px) {
+    .home-hero {
+      padding-block: var(--space-5);
+    }
+
+    .split {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .title {
+      max-width: none;
+    }
+
+    .search {
+      max-width: none;
+    }
   }
 
-  .quick-link > :global(.icon:last-child) {
-    color: var(--color-text-faint);
-  }
+  @media (max-width: 599px) {
+    .home-hero {
+      padding-block: var(--space-4) var(--space-5);
+    }
 
-  .more {
-    margin-top: var(--space-5);
-  }
+    .eyebrow {
+      margin-bottom: var(--space-2);
+    }
 
-  @media (max-width: 768px) {
     .subtitle {
-      margin-bottom: var(--space-5);
+      margin-bottom: var(--space-4);
     }
 
     .example {
+      min-height: 40px;
       padding: 0 var(--space-2);
-    }
-
-    .quick {
-      grid-template-columns: 1fr;
-      gap: var(--space-2);
     }
   }
 </style>

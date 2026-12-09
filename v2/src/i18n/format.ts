@@ -18,6 +18,7 @@ interface Formats {
   gpa: Intl.NumberFormat;
   shortGpa: Intl.NumberFormat;
   percent: Intl.NumberFormat;
+  wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
   list: Intl.ListFormat;
 }
@@ -38,6 +39,10 @@ function formatsFor(locale: FormatLocale): Formats {
       style: "percent",
       minimumFractionDigits: 1,
       maximumFractionDigits: 1,
+    }),
+    wholePercent: new Intl.NumberFormat(locale, {
+      style: "percent",
+      maximumFractionDigits: 0,
     }),
     uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
     list: new Intl.ListFormat(locale, { type: "unit", style: "short" }),
@@ -81,6 +86,11 @@ export function formatShortGpa(value: number): string {
 /** A share of students, such as `27.4%`, from a fraction. */
 export function formatPercent(fraction: number): string {
   return formats().percent.format(fraction);
+}
+
+/** A whole percentage, such as `44%`, from a fraction. */
+export function formatWholePercent(fraction: number): string {
+  return formats().wholePercent.format(fraction);
 }
 
 /** An uptime percentage as v1 showed it: `100` or `99.98`. */

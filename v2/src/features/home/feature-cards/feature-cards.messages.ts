@@ -1,29 +1,26 @@
 export const featureCardsMessages = {
-  sourcedTitle: /*i18n*/ {
-    id: "home.sourced.title",
-    message: "Sourced from Official Records",
+  exploreTitle: /*i18n*/ {
+    id: "home.utility.explore.title",
+    message: "Explore the catalog",
   },
-  sourcedText: /*i18n*/ {
-    id: "home.sourced.text",
-    message:
-      "Parsed from public UW-Madison Registrar reports dating back to 1996.",
+  exploreText: /*i18n*/ {
+    id: "home.utility.explore.text",
+    message: "Browse courses, subjects, and instructors.",
   },
-  visualizedTitle: /*i18n*/ {
-    id: "home.visualized.title",
-    message: "Visualized",
+  aiTitle: /*i18n*/ {
+    id: "home.utility.ai.title",
+    message: "Ask an AI assistant",
   },
-  visualizedText: /*i18n*/ {
-    id: "home.visualized.text",
-    message:
-      "We transform millions of rows of raw PDF data into simple, readable charts.",
+  aiText: /*i18n*/ {
+    id: "home.utility.ai.text",
+    message: "Query Madgrades from ChatGPT, Claude, or Cursor.",
   },
-  studentTitle: /*i18n*/ {
-    id: "home.student.title",
-    message: "Student & Alumni Driven",
+  aboutTitle: /*i18n*/ {
+    id: "home.utility.about.title",
+    message: "About and open data",
   },
-  studentText: /*i18n*/ {
-    id: "home.student.text",
-    message:
-      "An independent, open-source project built by Badgers to help Badgers.",
+  aboutText: /*i18n*/ {
+    id: "home.utility.about.text",
+    message: "Registrar records since 1996, source code, and the public API.",
   },
 };

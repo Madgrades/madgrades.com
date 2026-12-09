@@ -1,15 +1,21 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
+import FeatureCards from "../features/home/feature-cards/feature-cards.astro";
 import HomeHero from "../features/home/home-hero/home-hero.astro";
 import { homeHeroMessages as m } from "../features/home/home-hero/home-hero.messages.ts";
+import { loadHome } from "../features/home/load-home.ts";
+import PopularSubjects from "../features/home/popular-subjects/popular-subjects.astro";
 import StudentProjects from "../features/home/student-projects/student-projects.astro";
 import { t } from "../i18n/i18n.ts";
 import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
-const chrome = await loadChrome(
-  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
 );
+const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
 ---
 
 <PageLayout
@@ -19,6 +25,16 @@ const chrome = await loadChrome(
   chrome={chrome}
   headerSearch={false}
 >
-  <HomeHero search={chrome.search} />
-  <StudentProjects now={new Date()} />
+  <HomeHero
+    search={chrome.search}
+    featuredCourses={home.featuredCourses}
+    firstTerm={home.firstTerm}
+    updatedTerm={chrome.updatedTerm}
+  />
+  <PopularSubjects
+    subjects={home.popularSubjects}
+    totalSubjects={home.totalSubjects}
+  />
+  <FeatureCards />
+  <StudentProjects now={chrome.now} />
 </PageLayout>

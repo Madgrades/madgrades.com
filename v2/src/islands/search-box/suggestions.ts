@@ -1,5 +1,5 @@
 import type {
-  Course,
+  CourseSuggestion,
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
@@ -11,7 +11,7 @@ export type Suggestions =
   | {
       readonly kind: "ready";
       readonly query: string;
-      readonly courses: readonly Course[];
+      readonly courses: readonly CourseSuggestion[];
       readonly subjects: readonly Subject[];
       readonly instructors: readonly Instructor[];
     }
@@ -30,9 +30,12 @@ export function courseSuggestionCount(others: number, courses: number): number {
 
 /** The course's subjects and number, such as "COMP SCI 577". */
 export function courseCode(
-  course: Pick<Course, "subjectCodes" | "number">,
+  course: Pick<CourseSuggestion, "codes" | "subjectCodes" | "number">,
   abbreviations: Readonly<Record<string, string>>,
 ): string {
+  if (course.codes !== undefined && course.codes.length > 0) {
+    return course.codes.join(", ");
+  }
   const subjects = course.subjectCodes.map(
     (code) => abbreviations[code] ?? code,
   );

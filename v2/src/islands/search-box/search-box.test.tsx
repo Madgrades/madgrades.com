@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/preact";
 import {
   algorithms,
+  algorithmsWithGrades,
   compSciNames,
   fakeApi,
   noSubjectNames,
@@ -66,6 +67,27 @@ describe("SearchBox", () => {
       name: /Introduction to Algorithms/,
     });
     expect(option).toHaveTextContent("COMP SCI 577");
+  });
+
+  it("draws a grade sparkline when grades are provided and shows no GPA", async () => {
+    render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades])}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "algo" },
+    });
+    const option = await screen.findByRole("option", {
+      name: /Introduction to Algorithms/,
+    });
+    expect(option).toHaveTextContent("COMP SCI 577");
+    expect(option).toHaveTextContent("Fall 2025");
+    expect(option.querySelectorAll(".search-box-spark rect")).toHaveLength(7);
+    expect(option.textContent).not.toMatch(/\d\.\d\d/);
   });
 
   it("shows subject codes when the abbreviations don't load", async () => {

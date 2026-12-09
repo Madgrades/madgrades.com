@@ -4,8 +4,33 @@ import {
   type SuggestionKind,
 } from "../../api/browser/browser-api.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
+import type { CourseSuggestion } from "../../domain/course/course.ts";
 
 const kinds: readonly SuggestionKind[] = ["courses", "instructors", "subjects"];
+
+async function courseSuggestions(
+  api: ReturnType<typeof apiForRequest>,
+  query: string,
+): Promise<readonly CourseSuggestion[]> {
+  const view = await api.searchPage({
+    query,
+    subjects: [],
+    instructors: [],
+    sort: "relevance",
+    page: 1,
+    compareWith: undefined,
+  });
+  return view.courses.slice(0, suggestionCount).map((card) => ({
+    id: card.id,
+    code: card.code,
+    number: /(\d+)\s*$/.exec(card.codes[0] ?? "")?.[1] ?? "",
+    subjectCodes: [],
+    codes: card.codes,
+    title: card.title,
+    grades: card.cues.grades,
+    lastTermLabel: card.cues.lastTerm?.label,
+  }));
+}
 
 /**
  * Suggestions for the search boxes, as JSON. The answer depends only on
@@ -28,14 +53,7 @@ export const GET: APIRoute = async ({
     query === ""
       ? []
       : kind === "courses"
-        ? (
-            await api.searchCourses(query, {
-              filter: "",
-              orderBy: "",
-              offset: 0,
-              pageSize: suggestionCount,
-            })
-          ).items
+        ? await courseSuggestions(api, query)
         : kind === "instructors"
           ? await api.searchInstructors(query, suggestionCount)
           : await api.searchSubjects(query, suggestionCount);

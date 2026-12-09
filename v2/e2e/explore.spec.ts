@@ -83,9 +83,9 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     test.skip(info.project.name !== "phone", "phone layout only");
     await page.goto("/explore/courses?subjects=600");
     await expect(
-      page.getByRole("link", { name: "Filters, 1 active" }),
+      page.getByRole("button", { name: "Filters 1 filter on" }),
     ).toBeVisible();
-    await page.getByRole("link", { name: /^Filters/ }).click();
+    await page.getByRole("button", { name: /^Filters/ }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await expect(sheet).toBeVisible();
     await sheet.getByRole("link", { name: /^Avg\. GPA/ }).click();

@@ -4,7 +4,7 @@ import { filter } from "./option-select.ts";
 /** On a phone the filters form is in a sheet; opens it there. */
 async function showFilters(page: Page, phone: boolean): Promise<void> {
   if (phone) {
-    await page.getByRole("link", { name: /^Filters/ }).click();
+    await page.getByRole("button", { name: /^Filters/ }).click();
     await expect(page.getByRole("dialog", { name: "Filters" })).toBeVisible();
   }
 }
@@ -95,7 +95,9 @@ test.describe("search", { tag: "@journey:search" }, () => {
     const viewport = page.viewportSize()?.height ?? 0;
     const first = await page.locator(".course-card").first().boundingBox();
     expect(first?.y ?? Infinity).toBeLessThan(viewport / 2);
-    await expect(page.getByRole("link", { name: "Filters" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Filters", exact: true }),
+    ).toBeVisible();
 
     await showFilters(page, true);
     const sheet = page.getByRole("dialog", { name: "Filters" });
@@ -110,7 +112,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/query=introduction/);
     await expect(sheet).toBeHidden();
     await expect(
-      page.getByRole("link", { name: "Filters, 1 active" }),
+      page.getByRole("button", { name: "Filters 1 filter on" }),
     ).toBeVisible();
     const codes = await page.locator(".course-card .codes").allInnerTexts();
     expect(codes.length).toBeGreaterThan(0);
@@ -119,7 +121,9 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await page.getByRole("link", { name: "Remove filter Mathematics" }).click();
     await expect(page).not.toHaveURL(/subjects/);
     await expect(page).toHaveURL(/query=introduction/);
-    await expect(page.getByRole("link", { name: "Filters" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Filters", exact: true }),
+    ).toBeVisible();
   });
 
   test("on a phone the sheet closes with its button and Escape", async ({
@@ -143,7 +147,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     test.skip(info.project.name === "phone", "wide layout only");
     await page.goto("/search?query=introduction&subjects=600");
     await expect(page.getByRole("searchbox", { name: "Search" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^Filters/ })).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeHidden();
     await expect(
       page.getByRole("button", { name: "Remove Mathematics" }),
     ).toBeVisible();

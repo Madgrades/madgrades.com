@@ -95,14 +95,6 @@ const { name, size = 16, label } = Astro.props;
   )}
   {name === "chevron-left" && <path d="m15 6-6 6 6 6" />}
   {name === "chevron-right" && <path d="m9 6 6 6-6 6" />}
-  {name === "close" && <path d="M6 6l12 12M18 6 6 18" />}
-  {name === "filter" && (
-    <>
-      <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-      <circle cx="16" cy="7" r="2" />
-      <circle cx="10" cy="17" r="2" />
-    </>
-  )}
   {name === "help" && (
     <>
       <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" />
@@ -125,6 +117,14 @@ const { name, size = 16, label } = Astro.props;
       <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
     </>
   )}
+  {name === "sliders" && (
+    <>
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </>
+  )}
+  {name === "close" && <path d="M6 6l12 12M18 6 6 18" />}
 </svg>
 
 <style>

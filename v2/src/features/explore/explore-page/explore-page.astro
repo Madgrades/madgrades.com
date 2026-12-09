@@ -10,7 +10,7 @@ import { termName } from "../../../i18n/term-name.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
-import FilterSummary from "../../../ui/filter-summary/filter-summary.astro";
+import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { exploreTableMessages as tm } from "../explore-table/explore-table.messages.ts";
 import ExploreTable from "../explore-table/explore-table.astro";
@@ -98,86 +98,69 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
     ))}
   </nav>
   {query.entity !== "subject" && (
-    <div class="phone-filters">
-      <FilterSummary sheetId="explore-filters" chips={chips} />
-    </div>
-  )}
-  {query.entity !== "subject" && (
-    <div class="filters-place">
-      <FilterSheet id="explore-filters">
-        <form class="filters" method="get" action={`/explore/${query.entity}`}>
-          {query.sort !== "gpa_total" && (
-            <input type="hidden" name="sort" value={query.sort} />
-          )}
-          {query.order !== "desc" && (
-            <input type="hidden" name="order" value={query.order} />
-          )}
-          <div class="field">
-            <span class="field-label">{t(m.filterSubjects)}</span>
-            <EntitySelect
-              client:visible
-              kind="subject"
-              name="subjects"
-              submitOnChange
-              selected={query.subjects.map((code) => ({
-                id: code,
-                label: data.subjects.find((s) => s.id === code)?.label ?? code,
-              }))}
-              labels={entitySelectLabels("subject", t(m.filterSubjects))}
-            />
-          </div>
-          <div class="field">
-            <span class="field-label">{t(m.filterInstructors)}</span>
-            <EntitySelect
-              client:visible
-              kind="instructor"
-              name="instructors"
-              submitOnChange
-              selected={data.instructors}
-              labels={entitySelectLabels("instructor", t(m.filterInstructors))}
-            />
-          </div>
-          <noscript>
-            <button class="button" type="submit">
-              {t(m.apply)}
-            </button>
-          </noscript>
-        </form>
-        <div class="sheet-sort">
-          <span class="field-label">{t(m.sortBy)}</span>
-          <ul>
-            {sortChoices.map((choice) => (
-              <li>
-                <a
-                  class="sort-choice"
-                  href={urlFor({ ...nextSort(query, choice.sort), page: 1 })}
-                  aria-current={choice.sort === query.sort ? "true" : undefined}
-                >
-                  {choice.label}
-                  {choice.sort === query.sort && (
-                    <Icon
-                      name={query.order === "asc" ? "caret-up" : "caret-down"}
-                      size={14}
-                    />
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
+    <FilterSheet id="explore-filters" active={chips.length}>
+      <FilterChips slot="summary" chips={chips} />
+      <form class="filters" method="get" action={`/explore/${query.entity}`}>
+        {query.sort !== "gpa_total" && (
+          <input type="hidden" name="sort" value={query.sort} />
+        )}
+        {query.order !== "desc" && (
+          <input type="hidden" name="order" value={query.order} />
+        )}
+        <div class="field">
+          <span class="field-label">{t(m.filterSubjects)}</span>
+          <EntitySelect
+            client:visible
+            kind="subject"
+            name="subjects"
+            submitOnChange
+            selected={query.subjects.map((code) => ({
+              id: code,
+              label: data.subjects.find((s) => s.id === code)?.label ?? code,
+            }))}
+            labels={entitySelectLabels("subject", t(m.filterSubjects))}
+          />
         </div>
-        <Fragment slot="footer">
-          <a
-            class="button"
-            href={urlFor({ subjects: [], instructors: [], page: 1 })}
-          >
-            {t(m.clear)}
-          </a>
-          <button class="button button-primary" type="button" data-close-sheet>
-            {t(m.done)}
+        <div class="field">
+          <span class="field-label">{t(m.filterInstructors)}</span>
+          <EntitySelect
+            client:visible
+            kind="instructor"
+            name="instructors"
+            submitOnChange
+            selected={data.instructors}
+            labels={entitySelectLabels("instructor", t(m.filterInstructors))}
+          />
+        </div>
+        <noscript>
+          <button class="button" type="submit">
+            {t(m.apply)}
           </button>
-        </Fragment>
-      </FilterSheet>
-    </div>
+        </noscript>
+      </form>
+      <div class="sheet-sort">
+        <span class="field-label">{t(m.sortBy)}</span>
+        <ul>
+          {sortChoices.map((choice) => (
+            <li>
+              <a
+                class="sort-choice"
+                href={urlFor({ ...nextSort(query, choice.sort), page: 1 })}
+                aria-current={choice.sort === query.sort ? "true" : undefined}
+              >
+                {choice.label}
+                {choice.sort === query.sort && (
+                  <Icon
+                    name={query.order === "asc" ? "caret-up" : "caret-down"}
+                    size={14}
+                  />
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </FilterSheet>
   )}
   <ExploreTable
     entity={query.entity}
@@ -214,7 +197,6 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
 
   .phone-entity,
   .tabs,
-  .phone-filters,
   .sheet-sort {
     display: none;
   }
@@ -230,19 +212,8 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
   }
 
   @media (max-width: 767px) {
-    /* Without JavaScript the filters follow the table. */
     .explore-page {
-      display: flex;
-      flex-direction: column;
       padding-top: var(--space-4);
-    }
-
-    .filters-place {
-      order: 1;
-    }
-
-    .notes {
-      order: 2;
     }
 
     h1 {
@@ -289,10 +260,6 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
       box-shadow: var(--shadow-subtle);
     }
 
-    .phone-filters {
-      display: block;
-    }
-
     .filters {
       grid-template-columns: 1fr;
     }
@@ -320,11 +287,6 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
     .sort-choice[aria-current="true"] {
       font-weight: 700;
       color: var(--color-link-accent);
-    }
-
-    .filters-place :global(.sheet-foot .button) {
-      flex: 1;
-      min-height: 48px;
     }
   }
 </style>

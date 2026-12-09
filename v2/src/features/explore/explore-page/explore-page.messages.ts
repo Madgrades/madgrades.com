@@ -42,6 +42,4 @@ export const explorePageMessages = {
     message: "Explore by",
   },
   sortBy: /*i18n*/ { id: "explore.sheetSortBy", message: "Sort by" },
-  clear: /*i18n*/ { id: "explore.clear", message: "Clear filters" },
-  done: /*i18n*/ { id: "explore.done", message: "Show results" },
 };

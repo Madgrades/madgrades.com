@@ -1,0 +1,135 @@
+/**
+ * Opens and closes filter sheets (`dialog[data-filter-sheet]`) with one
+ * history entry each, so one Back closes the open sheet and the next leaves
+ * the page. A choice made inside the sheet replaces that entry
+ * (`sheetEntryOnTop` tells the filter forms to), so it never costs a Back.
+ */
+
+interface SheetState {
+  readonly filterSheet: string;
+}
+
+function isSheetState(state: unknown): state is SheetState {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    typeof (state as Partial<SheetState>).filterSheet === "string"
+  );
+}
+
+/** The sheet whose history entry is the current one, if any. */
+export function sheetInState(state: unknown): string | undefined {
+  return isSheetState(state) ? state.filterSheet : undefined;
+}
+
+function sheets(): readonly HTMLDialogElement[] {
+  return [
+    ...document.querySelectorAll<HTMLDialogElement>(
+      "dialog[data-filter-sheet]",
+    ),
+  ];
+}
+
+/** Whether a sheet is open on its own history entry. */
+export function sheetEntryOnTop(): boolean {
+  const id = sheetInState(history.state);
+  return id !== undefined && sheets().some((s) => s.id === id && s.open);
+}
+
+function open(sheet: HTMLDialogElement): void {
+  if (sheet.open) {
+    return;
+  }
+  sheet.showModal();
+  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
+  // a client-side navigation: the URL stays the same.
+  // eslint-disable-next-line no-restricted-syntax
+  history.pushState({ filterSheet: sheet.id } satisfies SheetState, "");
+}
+
+/** Closes through Back when the sheet holds the current entry. */
+function requestClose(sheet: HTMLDialogElement): void {
+  if (sheetInState(history.state) === sheet.id) {
+    history.back();
+  } else {
+    sheet.close();
+  }
+}
+
+/** Closes every sheet the current history entry doesn't hold open. */
+function syncWithHistory(): void {
+  const id = sheetInState(history.state);
+  for (const sheet of sheets()) {
+    if (sheet.open && sheet.id !== id) {
+      sheet.close();
+    }
+  }
+}
+
+/** The URL a GET submission of `form` loads. */
+function getUrl(form: HTMLFormElement): string {
+  const url = new URL(form.action);
+  const fields = new URLSearchParams();
+  for (const [key, value] of new FormData(form)) {
+    if (typeof value === "string") {
+      fields.append(key, value);
+    }
+  }
+  url.search = fields.toString();
+  return url.href;
+}
+
+/** Wires up the filter sheets on this page and their open buttons. */
+export function watchFilterSheets(): void {
+  // A reload on a sheet's entry starts with the sheet closed; drop the
+  // stale entry's state so opening it again pushes one fresh entry.
+  if (sheetInState(history.state) !== undefined) {
+    history.replaceState(null, "");
+  }
+  for (const sheet of sheets()) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      `[data-opens-sheet="${sheet.id}"]`,
+    )) {
+      button.addEventListener("click", () => {
+        open(sheet);
+      });
+    }
+    for (const button of sheet.querySelectorAll<HTMLButtonElement>(
+      "[data-closes-sheet]",
+    )) {
+      button.addEventListener("click", () => {
+        requestClose(sheet);
+      });
+    }
+    // Escape.
+    sheet.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      requestClose(sheet);
+    });
+    // A tap on the backdrop, outside the sheet's box.
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) {
+        requestClose(sheet);
+      }
+    });
+  }
+  // A GET form sent from an open sheet takes the sheet's entry, so Back
+  // goes to the page before, not to the sheet. Forms that send themselves
+  // (the course filters) have already prevented the default by now.
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (
+      !event.defaultPrevented &&
+      form instanceof HTMLFormElement &&
+      form.method === "get" &&
+      form.closest("dialog[data-filter-sheet]") !== null &&
+      sheetEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(getUrl(form));
+    }
+  });
+  addEventListener("popstate", syncWithHistory);
+  // Back from the next page restores this one as it was left.
+  addEventListener("pageshow", syncWithHistory);
+}

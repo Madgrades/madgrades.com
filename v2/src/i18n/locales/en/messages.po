@@ -52,16 +52,22 @@ msgstr "(Unknown name)"
 msgid "course.description"
 msgstr "{codes} UW Madison course grade distribution and average GPA over time or by instructor."
 
-#. The Filters button's name for screen readers.
-#. js-lingui-explicit-id
-#: src/ui/filter-summary/filter-summary.messages.ts
-msgid "filterSummary.filtersCount"
-msgstr "{count, plural, =0 {Filters} one {Filters, # active} other {Filters, # active}}"
-
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
 msgstr "{count, plural, one {# course} other {# courses}}"
+
+#. Read by screen readers for the number badge on the Filters button.
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.active"
+msgstr "{count, plural, one {# filter on} other {# filters on}}"
+
+#. How many A to F grades the course's chart counts.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.gradesStat"
+msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -123,12 +129,6 @@ msgstr "{instructor}: Cumulative"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.valueLabel"
 msgstr "{label}:"
-
-#. A cross-listed course's other listings after its main one, such as 'Also E C E 252, MATH 252 +3 more'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.also"
-msgstr "{more, plural, =0 {Also {listings}} other {Also {listings} +# more}}"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -196,6 +196,12 @@ msgstr "* Some entries are omitted due to small class sizes."
 msgid "footer.copyright"
 msgstr "© 2018–{year} Madgrades"
 
+#. After a cross-listed course's listing chips, how many listings are not shown, such as '+3 more'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.moreListings"
+msgstr "+{count} more"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
@@ -217,8 +223,8 @@ msgid "about.description"
 msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
 
 #. js-lingui-explicit-id
-#: src/ui/filter-summary/filter-summary.messages.ts
-msgid "filterSummary.active"
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.active"
 msgstr "Active filters"
 
 #. Shown above the ad on the search page.
@@ -383,11 +389,6 @@ msgid "searchFilters.clear"
 msgstr "Clear"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.clear"
-msgstr "Clear filters"
-
-#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "Close"
@@ -403,7 +404,7 @@ msgid "ai.example2"
 msgstr "Compare MATH 221 and MATH 217."
 
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/features/course/course-page/course-page.messages.ts
 msgid "course.compare"
 msgstr "Compare with another course"
 
@@ -561,11 +562,6 @@ msgid "explore.description"
 msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
 
 #. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.export"
-msgstr "Export"
-
-#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.filter"
 msgstr "Filter"
@@ -580,14 +576,10 @@ msgstr "Filter instructors"
 msgid "explore.filterSubjects"
 msgstr "Filter subjects"
 
-#. js-lingui-explicit-id
-#: src/ui/filter-summary/filter-summary.messages.ts
-msgid "filterSummary.filters"
-msgstr "Filters"
-
+#. The button that opens a page's filters on a phone.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
-msgid "filterSheet.title"
+msgid "filterSheet.open"
 msgstr "Filters"
 
 #. js-lingui-explicit-id
@@ -614,6 +606,12 @@ msgstr "Go home"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
 msgstr "Go to Settings, then Connectors."
+
+#. Label beside the course's average GPA, such as '3.42 GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.gpaStat"
+msgstr "GPA"
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -940,8 +938,8 @@ msgstr "Remove comparison"
 
 #. A chip's link that drops one filter, such as Psychology.
 #. js-lingui-explicit-id
-#: src/ui/filter-summary/filter-summary.messages.ts
-msgid "filterSummary.remove"
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.remove"
 msgstr "Remove filter {label}"
 
 #. js-lingui-explicit-id
@@ -1033,11 +1031,6 @@ msgstr "Semesters"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr "Show"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.done"
-msgstr "Show results"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

@@ -16,9 +16,9 @@ export type IconName =
   | "caret-up"
   | "chevron-left"
   | "chevron-right"
-  | "close"
-  | "filter"
   | "help"
   | "download"
   | "globe"
-  | "copy";
+  | "copy"
+  | "sliders"
+  | "close";

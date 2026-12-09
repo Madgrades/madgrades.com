@@ -90,6 +90,67 @@ describe("SearchBox", () => {
     expect(option.textContent).not.toMatch(/\d\.\d\d/);
   });
 
+  it("renders a live grade chart for the top course without GPA numbers", async () => {
+    const secondCourse = {
+      ...algorithmsWithGrades,
+      id: "math-340",
+      code: "gmup",
+      number: "340",
+      codes: ["MATH 340"],
+      title: "Elementary Matrix and Linear Algebra",
+      offering: "every-term" as const,
+      gradedPerYear: 1412,
+    };
+    const { container } = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades, secondCourse])}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "alg" },
+    });
+    const preview = await screen.findByRole("region", {
+      name: "Introduction to Algorithms",
+    });
+    expect(preview).toHaveTextContent("COMP SCI 577");
+    expect(preview).toHaveTextContent("500-level");
+    expect(preview).toHaveTextContent("100 grades");
+    expect(preview.textContent).not.toMatch(/\d\.\d\d/);
+    expect(container.querySelectorAll(".search-box-live-bar")).toHaveLength(7);
+
+    const swapBtn = screen.getByRole("button", {
+      name: "Preview grade distribution: Elementary Matrix and Linear Algebra",
+    });
+    fireEvent.click(swapBtn);
+    expect(
+      await screen.findByRole("region", {
+        name: "Elementary Matrix and Linear Algebra",
+      }),
+    ).toHaveTextContent("MATH 340");
+  });
+
+  it("opens focus mode with quick picks on mobile hero tap and closes on Back", () => {
+    const { container } = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades])}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    expect(container.querySelector(".search-box")).toHaveClass("is-focused");
+    expect(screen.getByText("Try a course")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(container.querySelector(".search-box")).not.toHaveClass(
+      "is-focused",
+    );
+  });
+
   it("shows subject codes when the abbreviations don't load", async () => {
     render(
       <SearchBox

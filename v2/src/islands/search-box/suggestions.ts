@@ -42,6 +42,60 @@ export function courseCode(
   return subjects.map((s) => `${s} ${course.number}`).join(", ");
 }
 
+/** Quick course suggestions shown when tapping the mobile hero search box. */
+export const quickPickQueries = [
+  "COMP SCI 300",
+  "PSYCH 202",
+  "CHEM 103",
+  "MATH 340",
+] as const;
+
+/** Substitutes a formatted count into a server-translated template string. */
+export function fillCount(template: string, count: string): string {
+  return template.replace("{count}", count);
+}
+
+/** Keeps the mobile focused search overlay sized to the visual viewport above any keyboard. */
+export function bindMobileSearchViewport(
+  form: HTMLFormElement,
+  onOutsidePointer: () => void,
+): () => void {
+  const heightVar = "--search-vv-height";
+  const lockClass = "search-focus-lock";
+  const mq =
+    typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 767px)")
+      : undefined;
+  const apply = () => {
+    if (mq !== undefined && !mq.matches) {
+      form.style.removeProperty(heightVar);
+      document.documentElement.classList.remove(lockClass);
+      return;
+    }
+    document.documentElement.classList.add(lockClass);
+    const height = window.visualViewport?.height ?? window.innerHeight;
+    form.style.setProperty(heightVar, `${String(Math.round(height))}px`);
+  };
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.target instanceof Node && !form.contains(event.target)) {
+      onOutsidePointer();
+    }
+  };
+  apply();
+  window.visualViewport?.addEventListener("resize", apply);
+  window.visualViewport?.addEventListener("scroll", apply);
+  mq?.addEventListener("change", apply);
+  document.addEventListener("pointerdown", onPointerDown);
+  return () => {
+    window.visualViewport?.removeEventListener("resize", apply);
+    window.visualViewport?.removeEventListener("scroll", apply);
+    mq?.removeEventListener("change", apply);
+    document.removeEventListener("pointerdown", onPointerDown);
+    form.style.removeProperty(heightVar);
+    document.documentElement.classList.remove(lockClass);
+  };
+}
+
 /** The option a key press moves to, wrapping around; -1 is the input. */
 export function moveActive(
   active: number,

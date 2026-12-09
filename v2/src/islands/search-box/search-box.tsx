@@ -9,23 +9,35 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
-import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
+import {
+  gpaGrades,
+  gradedTotal,
+  type Grades,
+} from "../../domain/grades/grades.ts";
 import {
   coursePath,
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import { levelOf, mostCommonGrade } from "../../domain/course/course-cues.ts";
+import {
+  levelOf,
+  mostCommonGrade,
+  roughly,
+  type Offering,
+} from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
   type SubjectNames,
 } from "./lazy-data.ts";
 import {
+  bindMobileSearchViewport,
   courseCode,
   courseSuggestionCount,
   entitySuggestionCount,
+  fillCount,
   moveActive,
+  quickPickQueries,
   type Suggestions,
 } from "./suggestions.ts";
 import "./search-box.css";
@@ -37,15 +49,28 @@ export interface SearchBoxLabels {
   readonly submit: string;
   /** The ✕ that empties the box. */
   readonly clear: string;
+  /** Exits mobile focus mode on the hero search box. */
+  readonly closeSearch: string;
   /** "{level}-level", with the level filled in by the island. */
   readonly level: string;
   /** The suggestion groups' headings. */
   readonly courses: string;
+  readonly otherMatches: string;
   readonly subjects: string;
   readonly instructors: string;
   readonly noResults: string;
   readonly noResultsHint: string;
   readonly unavailable: string;
+  readonly fullCourseDetails: string;
+  readonly quickPicks: string;
+  readonly gradesCount: string;
+  readonly everyTerm: string;
+  readonly fallOnly: string;
+  readonly springOnly: string;
+  readonly summerOnly: string;
+  readonly occasionally: string;
+  readonly perYear: string;
+  readonly previewChart: string;
 }
 
 export interface SearchBoxProps {
@@ -71,9 +96,24 @@ export interface SearchBoxProps {
 
 const debounceMs = 200;
 
+function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
+  switch (offering) {
+    case "every-term":
+      return labels.everyTerm;
+    case "fall":
+      return labels.fallOnly;
+    case "spring":
+      return labels.springOnly;
+    case "summer":
+      return labels.summerOnly;
+    case "occasionally":
+      return labels.occasionally;
+  }
+}
+
 /**
  * The course search box: a plain GET form to /search that works without
- * JavaScript, plus suggestions as you type once hydrated.
+ * JavaScript, plus live grade chart preview and suggestions once hydrated.
  */
 export function SearchBox(props: SearchBoxProps) {
   const { variant, labels } = props;
@@ -83,12 +123,17 @@ export function SearchBox(props: SearchBoxProps) {
     kind: "closed",
   });
   const [active, setActive] = useState(-1);
+  const [focused, setFocused] = useState(false);
+  const [previewId, setPreviewId] = useState<string | undefined>(undefined);
   const [subjects, setSubjects] = useState<SubjectNames>({});
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestRef = useRef<AbortController | undefined>(undefined);
   const clientRef = useRef<BrowserApi | undefined>(props.client);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const placeholder = useTypedExample(props.examplesUrl) ?? labels.placeholder;
+
+  const mobileFocused = variant === "hero" && focused;
 
   useEffect(() => {
     // The box is server-rendered and hydrates when the page is idle; keep
@@ -97,7 +142,7 @@ export function SearchBox(props: SearchBoxProps) {
     if (typed !== "" && typed !== (props.initialQuery ?? "")) {
       setTimeout(() => {
         setQuery(typed);
-        search(typed);
+        search(typed, 0);
       });
     }
     return () => {
@@ -108,16 +153,28 @@ export function SearchBox(props: SearchBoxProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function search(text: string) {
+  useEffect(() => {
+    const form = formRef.current;
+    if (!mobileFocused || typeof window === "undefined" || form === null) {
+      return;
+    }
+    return bindMobileSearchViewport(form, () => {
+      setFocused(false);
+      setSuggestions({ kind: "closed" });
+    });
+  }, [mobileFocused]);
+
+  function search(text: string, delay = debounceMs) {
     clearTimeout(timerRef.current);
     requestRef.current?.abort();
     const trimmed = text.trim();
     if (trimmed === "") {
       setSuggestions({ kind: "closed" });
+      setPreviewId(undefined);
       return;
     }
     setSuggestions({ kind: "loading", query: trimmed });
-    timerRef.current = setTimeout(() => {
+    const run = () => {
       const controller = new AbortController();
       requestRef.current = controller;
       clientRef.current ??= createBrowserApi();
@@ -138,6 +195,7 @@ export function SearchBox(props: SearchBoxProps) {
       ]).then(
         ([courses, foundSubjects, instructors, names]) => {
           setSubjects(names);
+          setPreviewId(courses[0]?.id);
           setSuggestions({
             kind: "ready",
             query: trimmed,
@@ -153,7 +211,18 @@ export function SearchBox(props: SearchBoxProps) {
           }
         },
       );
-    }, debounceMs);
+    };
+    if (delay === 0) {
+      run();
+    } else {
+      timerRef.current = setTimeout(run, delay);
+    }
+  }
+
+  function closeFocus() {
+    setFocused(false);
+    setSuggestions({ kind: "closed" });
+    inputRef.current?.blur();
   }
 
   const hrefOf = (course: CourseSuggestion) =>
@@ -180,19 +249,30 @@ export function SearchBox(props: SearchBoxProps) {
   ];
   const courseStart = subjectOptions.length + instructorOptions.length;
   const empty = hrefs.length === 0;
-  // Headings only once there is more than courses, so a course-only list
-  // looks as it always has.
   const grouped = subjectOptions.length + instructorOptions.length > 0;
-  const open = suggestions.kind === "ready" || suggestions.kind === "failed";
+  const previewCourse =
+    courses.find((course) => course.id === previewId) ?? courses[0];
+  const hasLive = previewCourse?.grades?.kind === "graded";
+  const showQuickPicks =
+    mobileFocused && suggestions.kind === "closed" && query.trim() === "";
+  const open =
+    suggestions.kind === "ready" ||
+    suggestions.kind === "failed" ||
+    showQuickPicks;
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-option-${String(index)}`;
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      setActive(moveActive(active, hrefs.length, event.key));
+      const next = moveActive(active, hrefs.length, event.key);
+      setActive(next);
+      const pickedCourse = courses[next - courseStart];
+      if (pickedCourse !== undefined) {
+        setPreviewId(pickedCourse.id);
+      }
     } else if (event.key === "Escape") {
-      setSuggestions({ kind: "closed" });
+      closeFocus();
     } else if (event.key === "Enter" && active >= 0) {
       const href = hrefs[active];
       if (href !== undefined) {
@@ -204,51 +284,156 @@ export function SearchBox(props: SearchBoxProps) {
 
   return (
     <form
-      className={`search-box search-box-${variant}`}
+      ref={formRef}
+      className={[
+        "search-box",
+        `search-box-${variant}`,
+        mobileFocused ? "is-focused" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       action="/search"
       method="get"
       role="search"
       aria-busy={suggestions.kind === "loading"}
     >
-      <label className="visually-hidden" htmlFor={`${id}-input`}>
-        {labels.label}
-      </label>
-      <input
-        ref={inputRef}
-        id={`${id}-input`}
-        className="search-box-input"
-        name="query"
-        enterKeyHint="search"
-        autoComplete="off"
-        // Only the home page's box asks for it, as v1's did: it's the page's one task.
-        // eslint-disable-next-line jsx-a11y/no-autofocus
-        autoFocus={props.autoFocus}
-        placeholder={placeholder}
-        value={query}
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-        onInput={(event) => {
-          setQuery(event.currentTarget.value);
-          search(event.currentTarget.value);
-        }}
-        onKeyDown={onKeyDown}
-        onFocus={() => {
-          // Fetched while the visitor types, so suggestions don't wait on it.
-          void loadSubjectNames(props.subjectNamesUrl);
-        }}
-        onBlur={(event) => {
-          const next = event.relatedTarget;
-          if (!(
-            next instanceof Node &&
-            event.currentTarget.form?.contains(next) === true
-          )) {
-            setSuggestions({ kind: "closed" });
-          }
-        }}
-      />
+      <div className="search-box-bar">
+        {variant === "hero" && (
+          <button
+            type="button"
+            className="search-box-back"
+            aria-label={labels.closeSearch}
+            onClick={closeFocus}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m15 18-6-6 6-6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
+        <div className="search-box-field">
+          <label className="visually-hidden" htmlFor={`${id}-input`}>
+            {labels.label}
+          </label>
+          <input
+            ref={inputRef}
+            id={`${id}-input`}
+            className="search-box-input"
+            name="query"
+            enterKeyHint="search"
+            autoComplete="off"
+            // Only the home page's box asks for it, as v1's did: it's the page's one task.
+            // eslint-disable-next-line jsx-a11y/no-autofocus
+            autoFocus={props.autoFocus}
+            placeholder={placeholder}
+            value={query}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+            onPointerDown={() => {
+              if (variant === "hero") {
+                setFocused(true);
+              }
+            }}
+            onInput={(event) => {
+              if (variant === "hero") {
+                setFocused(true);
+              }
+              setQuery(event.currentTarget.value);
+              search(event.currentTarget.value);
+            }}
+            onKeyDown={onKeyDown}
+            onFocus={() => {
+              if (variant === "hero") {
+                setFocused(true);
+              }
+              // Fetched while the visitor types, so suggestions don't wait on it.
+              void loadSubjectNames(props.subjectNamesUrl);
+            }}
+            onBlur={(event) => {
+              const next = event.relatedTarget;
+              const insideForm =
+                next instanceof Node &&
+                event.currentTarget.form?.contains(next) === true;
+              if (insideForm) {
+                return;
+              }
+              // Keep mobile overlay open when tapping non-focusable areas; close via Back or outside tap.
+              if (variant === "hero" && next === null) {
+                return;
+              }
+              setFocused(false);
+              setSuggestions({ kind: "closed" });
+            }}
+          />
+          {query !== "" && (
+            <button
+              className="search-box-clear"
+              type="button"
+              aria-label={labels.clear}
+              onClick={() => {
+                setQuery("");
+                setPreviewId(undefined);
+                setSuggestions({ kind: "closed" });
+                inputRef.current?.focus();
+              }}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 6l12 12M18 6 6 18"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
+          )}
+          <button
+            className="search-box-submit"
+            type="submit"
+            aria-label={labels.submit}
+          >
+            {suggestions.kind === "loading" ? (
+              <span className="spinner" aria-hidden="true" />
+            ) : (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="11"
+                  cy="11"
+                  r="7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="m20 20-3.5-3.5"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
       {props.compareWith !== undefined && (
         <input type="hidden" name="compareWith" value={props.compareWith} />
       )}
@@ -260,59 +445,35 @@ export function SearchBox(props: SearchBoxProps) {
           value={value}
         />
       ))}
-      {query !== "" && (
-        <button
-          className="search-box-clear"
-          type="button"
-          aria-label={labels.clear}
-          onClick={() => {
-            setQuery("");
-            setSuggestions({ kind: "closed" });
-            inputRef.current?.focus();
-          }}
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M6 6l12 12M18 6 6 18"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-      )}
-      <button
-        className="search-box-submit"
-        type="submit"
-        aria-label={labels.submit}
-      >
-        {suggestions.kind === "loading" ? (
-          <span className="spinner" aria-hidden="true" />
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <circle
-              cx="11"
-              cy="11"
-              r="7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            />
-            <path
-              d="m20 20-3.5-3.5"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-      </button>
       <div
-        className="search-box-results"
+        className={["search-box-results", hasLive ? "has-live" : ""]
+          .filter(Boolean)
+          .join(" ")}
         id={listId}
         role="listbox"
         hidden={!open}
       >
+        {showQuickPicks && (
+          <div className="search-box-quick">
+            <span className="search-box-quick-label">{labels.quickPicks}</span>
+            <div className="search-box-quick-chips">
+              {quickPickQueries.map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  className="search-box-quick-chip"
+                  onClick={() => {
+                    setQuery(sample);
+                    search(sample, 0);
+                    inputRef.current?.focus();
+                  }}
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {suggestions.kind === "failed" && (
           <p className="search-box-message">{labels.unavailable}</p>
         )}
@@ -322,108 +483,265 @@ export function SearchBox(props: SearchBoxProps) {
             <span>{labels.noResultsHint}</span>
           </div>
         )}
-        {subjectOptions.length > 0 && (
-          <div role="group" aria-labelledby={`${id}-subjects`}>
-            <div
-              id={`${id}-subjects`}
-              className="search-box-group"
-              role="presentation"
-            >
-              {labels.subjects}
-            </div>
-            {subjectOptions.map((subject, index) => {
-              const at = index;
-              return (
-                <a
-                  key={subject.code}
-                  id={optionId(at)}
-                  role="option"
-                  aria-selected={at === active}
-                  className="search-box-option"
-                  href={subjectPath(subject.code)}
-                >
-                  <span className="search-box-title">{subject.name}</span>
-                  <span className="search-box-code">
-                    {subject.abbreviation}
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        )}
-        {instructorOptions.length > 0 && (
-          <div role="group" aria-labelledby={`${id}-instructors`}>
-            <div
-              id={`${id}-instructors`}
-              className="search-box-group"
-              role="presentation"
-            >
-              {labels.instructors}
-            </div>
-            {instructorOptions.map((instructor, index) => {
-              const at = subjectOptions.length + index;
-              return (
-                <a
-                  key={instructor.id}
-                  id={optionId(at)}
-                  role="option"
-                  aria-selected={at === active}
-                  className="search-box-option"
-                  href={instructorPath(instructor)}
-                >
-                  <span className="search-box-title">{instructor.name}</span>
-                </a>
-              );
-            })}
-          </div>
-        )}
-        {courses.length > 0 && (
-          <div role="group" aria-labelledby={`${id}-courses`}>
-            <div
-              id={`${id}-courses`}
-              className="search-box-group"
-              role="presentation"
-              hidden={grouped ? undefined : true}
-            >
-              {labels.courses}
-            </div>
-            {courses.map((course, index) => (
-              <a
-                key={course.id}
-                id={optionId(courseStart + index)}
-                role="option"
-                aria-selected={courseStart + index === active}
-                className="search-box-option search-box-option-course"
-                href={hrefOf(course)}
+        {previewCourse !== undefined &&
+          previewCourse.grades?.kind === "graded" && (
+            <LiveCourseChart
+              course={previewCourse}
+              href={hrefOf(previewCourse)}
+              subjects={subjects}
+              labels={labels}
+            />
+          )}
+        <div className="search-box-list">
+          {courses.length > 0 && (
+            <div role="group" aria-labelledby={`${id}-courses`}>
+              <div
+                id={`${id}-courses`}
+                className="search-box-group"
+                role="presentation"
+                hidden={!hasLive && !grouped ? true : undefined}
               >
-                <span className="search-box-option-main">
-                  <span className="search-box-title">{course.title}</span>
-                  <span className="search-box-meta">
+                {hasLive && courses.length > 1
+                  ? labels.otherMatches
+                  : labels.courses}
+              </div>
+              {courses.map((course, index) => {
+                const isPreview = course.id === previewCourse?.id;
+                const showSwap =
+                  courses.length > 1 && course.grades?.kind === "graded";
+                return (
+                  <div
+                    key={course.id}
+                    className={[
+                      "search-box-option-wrap",
+                      isPreview ? "is-preview" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <a
+                      id={optionId(courseStart + index)}
+                      role="option"
+                      aria-selected={courseStart + index === active}
+                      className="search-box-option search-box-option-course"
+                      href={hrefOf(course)}
+                      onMouseEnter={() => {
+                        setPreviewId(course.id);
+                      }}
+                      onFocus={() => {
+                        setPreviewId(course.id);
+                      }}
+                    >
+                      <span className="search-box-option-main">
+                        <span className="search-box-title">{course.title}</span>
+                        <span className="search-box-meta">
+                          <span className="search-box-code">
+                            {courseCode(course, subjects)}
+                          </span>
+                          {(levelOf(course.number) ?? 0) > 0 && (
+                            <span className="search-box-level">
+                              {labels.level.replace(
+                                "{level}",
+                                String(levelOf(course.number)),
+                              )}
+                            </span>
+                          )}
+                          {course.lastTermLabel !== undefined && (
+                            <span className="search-box-level">
+                              {course.lastTermLabel}
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <SuggestionSpark grades={course.grades} />
+                    </a>
+                    {showSwap && (
+                      <button
+                        type="button"
+                        className="search-box-preview-btn"
+                        aria-label={`${labels.previewChart}: ${course.title}`}
+                        aria-pressed={isPreview}
+                        onClick={() => {
+                          setPreviewId(course.id);
+                        }}
+                      >
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <rect
+                            x="3"
+                            y="12"
+                            width="4"
+                            height="8"
+                            rx="1"
+                            fill="currentColor"
+                          />
+                          <rect
+                            x="10"
+                            y="6"
+                            width="4"
+                            height="14"
+                            rx="1"
+                            fill="currentColor"
+                          />
+                          <rect
+                            x="17"
+                            y="9"
+                            width="4"
+                            height="11"
+                            rx="1"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {subjectOptions.length > 0 && (
+            <div role="group" aria-labelledby={`${id}-subjects`}>
+              <div
+                id={`${id}-subjects`}
+                className="search-box-group"
+                role="presentation"
+              >
+                {labels.subjects}
+              </div>
+              {subjectOptions.map((subject, index) => {
+                const at = index;
+                return (
+                  <a
+                    key={subject.code}
+                    id={optionId(at)}
+                    role="option"
+                    aria-selected={at === active}
+                    className="search-box-option"
+                    href={subjectPath(subject.code)}
+                  >
+                    <span className="search-box-title">{subject.name}</span>
                     <span className="search-box-code">
-                      {courseCode(course, subjects)}
+                      {subject.abbreviation}
                     </span>
-                    {(levelOf(course.number) ?? 0) > 0 && (
-                      <span className="search-box-level">
-                        {labels.level.replace(
-                          "{level}",
-                          String(levelOf(course.number)),
-                        )}
-                      </span>
-                    )}
-                    {course.lastTermLabel !== undefined && (
-                      <span className="search-box-level">
-                        {course.lastTermLabel}
-                      </span>
-                    )}
-                  </span>
-                </span>
-                <SuggestionSpark grades={course.grades} />
-              </a>
-            ))}
-          </div>
-        )}
+                  </a>
+                );
+              })}
+            </div>
+          )}
+          {instructorOptions.length > 0 && (
+            <div role="group" aria-labelledby={`${id}-instructors`}>
+              <div
+                id={`${id}-instructors`}
+                className="search-box-group"
+                role="presentation"
+              >
+                {labels.instructors}
+              </div>
+              {instructorOptions.map((instructor, index) => {
+                const at = subjectOptions.length + index;
+                return (
+                  <a
+                    key={instructor.id}
+                    id={optionId(at)}
+                    role="option"
+                    aria-selected={at === active}
+                    className="search-box-option"
+                    href={instructorPath(instructor)}
+                  >
+                    <span className="search-box-title">{instructor.name}</span>
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </form>
+  );
+}
+
+/** Compact live grade distribution card pinned above or beside suggestions. */
+function LiveCourseChart(props: {
+  readonly course: CourseSuggestion;
+  readonly href: string;
+  readonly subjects: SubjectNames;
+  readonly labels: SearchBoxLabels;
+}) {
+  const { course, href, subjects, labels } = props;
+  if (course.grades?.kind !== "graded") {
+    return null;
+  }
+  const counts = course.grades.counts;
+  const total = gradedTotal(counts);
+  if (total === 0) {
+    return null;
+  }
+  const peak = Math.max(...gpaGrades.map((grade) => counts[grade]), 1);
+  const topGrade = mostCommonGrade(course.grades);
+  const level = levelOf(course.number);
+  const perYear =
+    course.gradedPerYear !== undefined ? roughly(course.gradedPerYear) : 0;
+  const code = courseCode(course, subjects);
+
+  return (
+    <section className="search-box-live" aria-label={course.title}>
+      <div className="search-box-live-head">
+        <div className="search-box-live-titles">
+          <span className="search-box-live-code">{code}</span>
+          <span className="search-box-live-title">{course.title}</span>
+        </div>
+        <a className="search-box-live-cta" href={href}>
+          {labels.fullCourseDetails}
+        </a>
+      </div>
+      <div className="search-box-live-cues">
+        {level !== undefined && level > 0 && (
+          <span className="search-box-live-chip">
+            {labels.level.replace("{level}", String(level))}
+          </span>
+        )}
+        {course.offering !== undefined && (
+          <span className="search-box-live-chip">
+            {offeringLabel(course.offering, labels)}
+          </span>
+        )}
+        {perYear > 0 && (
+          <span className="search-box-live-chip">
+            {fillCount(labels.perYear, perYear.toLocaleString())}
+          </span>
+        )}
+      </div>
+      <div className="search-box-live-bars" aria-hidden="true">
+        {gpaGrades.map((grade) => {
+          const count = counts[grade];
+          const sharePct = Math.round((count / total) * 100);
+          const barPct =
+            count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
+          return (
+            <div key={grade} className="search-box-live-col">
+              <span className="search-box-live-pct">{sharePct}%</span>
+              <div className="search-box-live-track">
+                <div
+                  className={`search-box-live-bar${grade === topGrade ? " top" : ""}`}
+                  style={{ height: `${String(barPct)}%` }}
+                />
+              </div>
+              <span className="search-box-live-grade">{grade}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div className="search-box-live-foot">
+        <span>{fillCount(labels.gradesCount, total.toLocaleString())}</span>
+        {course.lastTermLabel !== undefined && (
+          <span>{course.lastTermLabel}</span>
+        )}
+      </div>
+    </section>
   );
 }
 

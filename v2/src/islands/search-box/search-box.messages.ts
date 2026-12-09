@@ -3,6 +3,7 @@ export const searchBoxMessages = {
   placeholder: /*i18n*/ { id: "searchBox.placeholder", message: "Search..." },
   submit: /*i18n*/ { id: "searchBox.submit", message: "Search" },
   clear: /*i18n*/ { id: "searchBox.clear", message: "Clear search" },
+  closeSearch: /*i18n*/ { id: "searchBox.closeSearch", message: "Back" },
   noResults: /*i18n*/ {
     id: "searchBox.noResults",
     message: "No courses found",
@@ -17,6 +18,41 @@ export const searchBoxMessages = {
   },
   seeAll: /*i18n*/ { id: "searchBox.seeAll", message: "See all results" },
   courses: /*i18n*/ { id: "searchBox.courses", message: "Courses" },
+  otherMatches: /*i18n*/ {
+    id: "searchBox.otherMatches",
+    message: "Other matches",
+  },
   subjects: /*i18n*/ { id: "searchBox.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "searchBox.instructors", message: "Instructors" },
+  fullCourseDetails: /*i18n*/ {
+    id: "searchBox.fullCourseDetails",
+    message: "Full page",
+  },
+  quickPicks: /*i18n*/ {
+    id: "searchBox.quickPicks",
+    message: "Try a course",
+  },
+  gradesCount: /*i18n*/ {
+    id: "searchBox.gradesCount",
+    message: "{count} grades",
+  },
+  everyTerm: /*i18n*/ {
+    id: "searchBox.everyTerm",
+    message: "Every term",
+  },
+  fallOnly: /*i18n*/ { id: "searchBox.fallOnly", message: "Fall" },
+  springOnly: /*i18n*/ { id: "searchBox.springOnly", message: "Spring" },
+  summerOnly: /*i18n*/ { id: "searchBox.summerOnly", message: "Summer" },
+  occasionally: /*i18n*/ {
+    id: "searchBox.occasionally",
+    message: "Occasionally",
+  },
+  perYear: /*i18n*/ {
+    id: "searchBox.perYear",
+    message: "~{count}/yr",
+  },
+  previewChart: /*i18n*/ {
+    id: "searchBox.previewChart",
+    message: "Preview grade distribution",
+  },
 };

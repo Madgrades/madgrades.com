@@ -1,5 +1,9 @@
 ---
-// The one ad slot, in the search sidebar, as v1 had it. It is as wide as
+// The one ad unit: in the search sidebar on wide screens, as v1 had it,
+// and after the first few results on phones, so it never pushes the
+// results down. A page renders both placements; CSS shows one, and only
+// the one on screen is filled (a hidden one never intersects, and its
+// <ins> gets AdSense's class only when shown). It is as wide as
 // its column and a fixed 250px tall, so the ad never spills into the
 // results or moves the page, and nothing renders until AdSense is
 // configured. The unit is responsive: with its size set on the <ins> (and
@@ -9,12 +13,19 @@
 // loaded and once the slot comes near the screen, because it costs several
 // hundred milliseconds of main thread on a phone.
 import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
+import { t } from "../../i18n/i18n.ts";
+import { adSlotMessages as m } from "./ad-slot.messages.ts";
+
+interface Props {
+  placement: "sidebar" | "inline";
+}
+const { placement } = Astro.props;
 ---
 
 {ADSENSE_CLIENT !== undefined && ADSENSE_SEARCH_SLOT !== undefined && (
-  <div class="ad-slot" id="ad-slot">
+  <div class:list={["ad-slot", placement]} data-ad-slot-box>
+    <span class="ad-label">{t(m.label)}</span>
     <ins
-      class="adsbygoogle"
       style="display:block;width:100%;height:250px"
       data-ad-client={ADSENSE_CLIENT}
       data-ad-slot={ADSENSE_SEARCH_SLOT}
@@ -22,14 +33,19 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
     />
     <script is:inline>
       (() => {
-        const slot = document.getElementById("ad-slot");
-        const client = slot.querySelector("ins").dataset.adClient;
+        const slot = document.currentScript.closest("[data-ad-slot-box]");
+        const ins = slot.querySelector("ins");
+        const client = ins.dataset.adClient;
         const show = () => {
-          const script = document.createElement("script");
-          script.async = true;
-          script.crossOrigin = "anonymous";
-          script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
-          document.head.append(script);
+          ins.classList.add("adsbygoogle");
+          // Turning a tablet can show the other placement too; load once.
+          if (!window.adsbygoogle) {
+            const script = document.createElement("script");
+            script.async = true;
+            script.crossOrigin = "anonymous";
+            script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`;
+            document.head.append(script);
+          }
           (window.adsbygoogle = window.adsbygoogle || []).push({});
         };
         // A page prerendered on press shows no ad until it is shown, so a
@@ -61,14 +77,37 @@ import { ADSENSE_CLIENT, ADSENSE_SEARCH_SLOT } from "astro:env/server";
 )}
 
 <style>
+  @media (max-width: 767px) {
+    .sidebar {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .inline {
+      display: none;
+    }
+  }
+
   /* Framed like the result cards, so an unfilled slot reads as an empty
      card rather than a hole in the page. */
   .ad-slot {
     width: 100%;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     background: var(--color-surface);
+  }
+
+  /* A fixed line, so the box's height never changes. */
+  .ad-label {
+    display: block;
+    height: 1.75rem;
+    padding: 0 var(--space-3);
+    font-size: 0.75rem;
+    line-height: 1.75rem;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-divider);
   }
 
   /* AdSense leaves a white frame when it has no ad; fade it out but keep

@@ -198,6 +198,17 @@ msgid "about.description"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.active"
+msgstr ""
+
+#. Shown above the ad on the search page.
+#. js-lingui-explicit-id
+#: src/ui/ad-slot/ad-slot.messages.ts
+msgid "adSlot.label"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.ads"
 msgstr ""
@@ -503,6 +514,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
+msgstr ""
+
+#. The name of the tabs that switch between courses, instructors and subjects.
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entities"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -906,6 +923,12 @@ msgstr ""
 msgid "compare.remove"
 msgstr ""
 
+#. A chip's link that drops one filter, such as Psychology.
+#. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.remove"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1039,6 +1062,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.sheetSortBy"
 msgstr ""
 
 #. js-lingui-explicit-id

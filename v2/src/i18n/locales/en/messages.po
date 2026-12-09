@@ -198,6 +198,17 @@ msgid "about.description"
 msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
 
 #. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.active"
+msgstr "Active filters"
+
+#. Shown above the ad on the search page.
+#. js-lingui-explicit-id
+#: src/ui/ad-slot/ad-slot.messages.ts
+msgid "adSlot.label"
+msgstr "Advertisement"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.ads"
 msgstr "Advertisements"
@@ -504,6 +515,12 @@ msgstr "Explore"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "Explore {entity} GPA Statistics"
+
+#. The name of the tabs that switch between courses, instructors and subjects.
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entities"
+msgstr "Explore by"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -906,6 +923,12 @@ msgstr "Remove {name}"
 msgid "compare.remove"
 msgstr "Remove comparison"
 
+#. A chip's link that drops one filter, such as Psychology.
+#. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.remove"
+msgstr "Remove filter {label}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1040,6 +1063,11 @@ msgstr "Some plans and school accounts don't allow custom connectors. If you can
 #: src/site/not-found.messages.ts
 msgid "error.title"
 msgstr "Something went wrong"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.sheetSortBy"
+msgstr "Sort by"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

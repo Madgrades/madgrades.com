@@ -60,4 +60,52 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     await page.mouse.up();
     await expect(page).toHaveURL(new RegExp(`${href ?? "-"}$`));
   });
+
+  test("on a phone the table starts on the first screen", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    for (const path of ["/explore/courses", "/explore/instructors"]) {
+      await page.goto(path);
+      const viewport = page.viewportSize()?.height ?? 0;
+      const head = await page.locator(".explore-table thead").boundingBox();
+      const second = await page.locator("tbody tr").nth(1).boundingBox();
+      expect(head?.y ?? Infinity).toBeLessThan(viewport / 2);
+      expect((second?.y ?? Infinity) + (second?.height ?? 0)).toBeLessThan(
+        viewport,
+      );
+    }
+  });
+
+  test("on a phone the filters open in a sheet and chips drop them", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    await page.goto("/explore/courses?subjects=600");
+    await expect(
+      page.getByRole("button", { name: "Filters 1 filter on" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: /^Filters/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await expect(sheet).toBeVisible();
+    await sheet.getByRole("link", { name: /^Avg\. GPA/ }).click();
+    await expect(page).toHaveURL(/sort=gpa/);
+    await expect(page).toHaveURL(/subjects=600/);
+    await page.getByRole("link", { name: "Remove filter Mathematics" }).click();
+    await expect(page).not.toHaveURL(/subjects/);
+    await expect(page).toHaveURL(/sort=gpa/);
+  });
+
+  test("on a phone the tabs switch what is explored", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    await page.goto("/explore/courses");
+    const tabs = page.getByRole("navigation", { name: "Explore by" });
+    await tabs.getByRole("link", { name: "Instructor" }).click();
+    await expect(page).toHaveURL(/\/explore\/instructor$/);
+    await expect(
+      tabs.getByRole("link", { name: "Instructor" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
 });

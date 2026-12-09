@@ -1,17 +1,18 @@
 ---
 // Today's explore table: the entity's name, then average grades, total
 // grades and GPA, each column sortable by a link and explained by a help
-// tip. On phones each row stacks its values with labels.
+// tip. Rows are ExploreRow. On phones the header is a line of sort links
+// and each row puts its values side by side under the name.
 import { formatAverage, formatCount, formatGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
-import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import type {
   ExploreEntity,
   ExploreSort,
   SortOrder,
 } from "../explore-query.ts";
+import ExploreRowView from "../explore-row/explore-row.astro";
 import HelpTip from "../help-tip/help-tip.astro";
 import type { ExploreRow } from "../load-explore.ts";
 import { exploreTableMessages as m } from "./explore-table.messages.ts";
@@ -96,28 +97,13 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
         </tr>
       )}
       {rows.map((row) => (
-        <tr>
-          <th scope="row">
-            <a class="name" href={row.href}>
-              {row.name}
-            </a>
-            {row.codes.length > 0 && (
-              <span class="codes">
-                {row.codes.map((code) => (
-                  <SubjectChip label={code} />
-                ))}
-              </span>
-            )}
-          </th>
-          {columns.map((column) => (
-            <td>
-              <strong class="mobile-label">
-                {t(m.valueLabel, { label: column.label })}{" "}
-              </strong>
-              {valueOf(row, column.sort)}
-            </td>
-          ))}
-        </tr>
+        <ExploreRowView
+          row={row}
+          cells={columns.map((column) => ({
+            label: column.label,
+            value: valueOf(row, column.sort),
+          }))}
+        />
       ))}
     </tbody>
     <tfoot>
@@ -142,21 +128,17 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     border-spacing: 0;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-subtle);
   }
 
   th,
   td {
-    padding: 0.79rem 0.79rem;
+    padding: var(--space-3);
     text-align: left;
     vertical-align: middle;
     border-bottom: 1px solid var(--color-border);
     border-left: 1px solid var(--color-border);
-  }
-
-  /* System fonts default to proportional digits; keep grade columns lined up. */
-  td {
-    font-variant-numeric: tabular-nums;
   }
 
   th:first-child,
@@ -164,10 +146,22 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     border-left: 0;
   }
 
+  /* The header stays in view while the rows scroll under it. */
   thead th {
-    padding-block: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: var(--space-4);
     background: var(--color-table-head);
     font-weight: 700;
+  }
+
+  thead th:first-child {
+    border-top-left-radius: var(--radius-lg);
+  }
+
+  thead th:last-child {
+    border-top-right-radius: var(--radius-lg);
   }
 
   thead th.sorted {
@@ -182,7 +176,6 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
   /* As in v1, the whole header cell sorts: the link stretches over it, and
      the help tip sits above the stretched link so it still opens. */
   thead th:has(a) {
-    position: relative;
     cursor: pointer;
   }
 
@@ -207,28 +200,6 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     gap: 0.3rem;
   }
 
-  tbody th {
-    font-weight: 400;
-  }
-
-  .name {
-    display: block;
-    font-size: 1.07rem;
-    font-weight: 700;
-    color: var(--color-link);
-  }
-
-  .codes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-top: var(--space-1);
-  }
-
-  .mobile-label {
-    display: none;
-  }
-
   .none {
     padding: var(--space-6);
     text-align: center;
@@ -238,6 +209,7 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
   tfoot td {
     background: var(--color-table-head);
     border-bottom: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   @media (max-width: 767px) {
@@ -255,28 +227,46 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     td {
       border-left: 0;
       border-bottom: 0;
-      padding: 0.4rem 0.8rem;
     }
 
-    tr {
-      padding: 0.6rem 0;
-      border-bottom: 1px solid var(--color-border);
-    }
-
+    /* One line of sort links; the name column needs no header here. */
     thead tr {
-      padding: 0.6rem 0;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-1);
+      padding: var(--space-1);
+      background: var(--color-table-head);
+      border-bottom: 1px solid var(--color-border);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
 
+    /* Help tips' bubbles span the whole line (help-tip.astro), so the
+       cells are not positioned and the link covers only its pill. */
     thead th {
-      padding: 0.3rem 0.8rem;
+      position: static;
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--font-size-sm);
+      border-radius: 999px;
     }
 
-    .mobile-label {
-      display: inline;
+    thead th:first-child {
+      display: none;
     }
 
-    /* The tip's bubble spans the header cell (help-tip.astro); as a flex
-       item the tip still sits above the stretched sort link. */
+    thead th.sorted {
+      background: var(--color-surface);
+      box-shadow: var(--shadow-subtle);
+    }
+
+    tfoot td {
+      padding: var(--space-2);
+    }
+
+    thead th a::after {
+      content: none;
+    }
+
     .head :global(.help-tip) {
       position: static;
     }

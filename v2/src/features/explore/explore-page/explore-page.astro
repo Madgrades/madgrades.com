@@ -1,12 +1,18 @@
 ---
 // "Explore [Course ▾] GPA Statistics": the entity picker, the subject and
-// instructor filters, and the sortable table, as today's explore page.
+// instructor filters, and the sortable table, as today's explore page. On
+// phones the picker is a row of tabs and the filters a summary line whose
+// sheet holds them and the sort, so the table starts on the first screen.
 import { queryString } from "../../../domain/url/url-params.ts";
 import { EntitySelect } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
+import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
+import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import { exploreTableMessages as tm } from "../explore-table/explore-table.messages.ts";
 import ExploreTable from "../explore-table/explore-table.astro";
 import {
   nextSort,
@@ -43,11 +49,33 @@ const [before = "", after = ""] = t(m.heading, { entity: "\u0000" }).split(
   "\u0000",
 );
 const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
+const chips = [
+  ...query.subjects.map((code) => ({
+    label: data.subjects.find((s) => s.id === code)?.label ?? code,
+    removeHref: urlFor({
+      subjects: query.subjects.filter((c) => c !== code),
+      page: 1,
+    }),
+  })),
+  ...data.instructors.map((instructor) => ({
+    label: instructor.label,
+    removeHref: urlFor({
+      instructors: query.instructors.filter((id) => id !== instructor.id),
+      page: 1,
+    }),
+  })),
+];
+const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
+  { sort: "count_avg", label: t(tm.countAvg) },
+  { sort: "gpa_total", label: t(tm.total) },
+  { sort: "gpa", label: t(tm.gpa) },
+];
 ---
 
 <div class="container explore-page">
   <h1>
     {before}
+    <span class="phone-entity">{current}</span>
     <DropdownMenu
       variant="title"
       label={current}
@@ -59,45 +87,80 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
     />
     {after}
   </h1>
+  <nav class="tabs" aria-label={t(m.entities)}>
+    {entities.map((tab) => (
+      <a
+        href={`/explore/${tab.entity}`}
+        aria-current={tab.entity === query.entity ? "page" : undefined}
+      >
+        {tab.label}
+      </a>
+    ))}
+  </nav>
   {query.entity !== "subject" && (
-    <form class="filters" method="get" action={`/explore/${query.entity}`}>
-      {query.sort !== "gpa_total" && (
-        <input type="hidden" name="sort" value={query.sort} />
-      )}
-      {query.order !== "desc" && (
-        <input type="hidden" name="order" value={query.order} />
-      )}
-      <div class="field">
-        <span class="field-label">{t(m.filterSubjects)}</span>
-        <EntitySelect
-          client:visible
-          kind="subject"
-          name="subjects"
-          submitOnChange
-          selected={query.subjects.map((code) => ({
-            id: code,
-            label: data.subjects.find((s) => s.id === code)?.label ?? code,
-          }))}
-          labels={entitySelectLabels("subject", t(m.filterSubjects))}
-        />
+    <FilterSheet id="explore-filters" active={chips.length}>
+      <FilterChips slot="summary" chips={chips} />
+      <form class="filters" method="get" action={`/explore/${query.entity}`}>
+        {query.sort !== "gpa_total" && (
+          <input type="hidden" name="sort" value={query.sort} />
+        )}
+        {query.order !== "desc" && (
+          <input type="hidden" name="order" value={query.order} />
+        )}
+        <div class="field">
+          <span class="field-label">{t(m.filterSubjects)}</span>
+          <EntitySelect
+            client:visible
+            kind="subject"
+            name="subjects"
+            submitOnChange
+            selected={query.subjects.map((code) => ({
+              id: code,
+              label: data.subjects.find((s) => s.id === code)?.label ?? code,
+            }))}
+            labels={entitySelectLabels("subject", t(m.filterSubjects))}
+          />
+        </div>
+        <div class="field">
+          <span class="field-label">{t(m.filterInstructors)}</span>
+          <EntitySelect
+            client:visible
+            kind="instructor"
+            name="instructors"
+            submitOnChange
+            selected={data.instructors}
+            labels={entitySelectLabels("instructor", t(m.filterInstructors))}
+          />
+        </div>
+        <noscript>
+          <button class="button" type="submit">
+            {t(m.apply)}
+          </button>
+        </noscript>
+      </form>
+      <div class="sheet-sort">
+        <span class="field-label">{t(m.sortBy)}</span>
+        <ul>
+          {sortChoices.map((choice) => (
+            <li>
+              <a
+                class="sort-choice"
+                href={urlFor({ ...nextSort(query, choice.sort), page: 1 })}
+                aria-current={choice.sort === query.sort ? "true" : undefined}
+              >
+                {choice.label}
+                {choice.sort === query.sort && (
+                  <Icon
+                    name={query.order === "asc" ? "caret-up" : "caret-down"}
+                    size={14}
+                  />
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div class="field">
-        <span class="field-label">{t(m.filterInstructors)}</span>
-        <EntitySelect
-          client:visible
-          kind="instructor"
-          name="instructors"
-          submitOnChange
-          selected={data.instructors}
-          labels={entitySelectLabels("instructor", t(m.filterInstructors))}
-        />
-      </div>
-      <noscript>
-        <button class="button" type="submit">
-          {t(m.apply)}
-        </button>
-      </noscript>
-    </form>
+    </FilterSheet>
   )}
   <ExploreTable
     entity={query.entity}
@@ -111,10 +174,12 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
     }
     pageHref={(page: number) => urlFor({ page })}
   />
-  <p class="note">{t(m.omitted)}</p>
-  {data.firstTerm !== undefined && (
-    <p class="note">{t(m.coverage, { term: termName(data.firstTerm) })}</p>
-  )}
+  <div class="notes">
+    <p class="note">{t(m.omitted)}</p>
+    {data.firstTerm !== undefined && (
+      <p class="note">{t(m.coverage, { term: termName(data.firstTerm) })}</p>
+    )}
+  </div>
 </div>
 
 <style>
@@ -130,6 +195,12 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
     font-size: 2rem;
   }
 
+  .phone-entity,
+  .tabs,
+  .sheet-sort {
+    display: none;
+  }
+
   .filters {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -141,8 +212,81 @@ const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
   }
 
   @media (max-width: 767px) {
+    .explore-page {
+      padding-top: var(--space-4);
+    }
+
+    h1 {
+      margin-bottom: var(--space-3);
+      font-size: var(--font-size-lg);
+    }
+
+    h1 :global(.dropdown-menu) {
+      display: none;
+    }
+
+    .phone-entity {
+      display: inline;
+    }
+
+    .tabs {
+      display: flex;
+      gap: var(--space-1);
+      padding: var(--space-1);
+      margin-bottom: var(--space-3);
+      background: var(--color-chip-bg);
+      border-radius: var(--radius-lg);
+    }
+
+    .tabs a {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      font-weight: 700;
+      color: var(--color-chip-text);
+      border-radius: var(--radius-md);
+      transition: opacity var(--duration-fast);
+    }
+
+    .tabs a:active {
+      opacity: 0.8;
+    }
+
+    .tabs a[aria-current="page"] {
+      color: var(--color-text);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-subtle);
+    }
+
     .filters {
       grid-template-columns: 1fr;
+    }
+
+    .sheet-sort {
+      display: block;
+      margin-top: var(--space-5);
+    }
+
+    .sheet-sort ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sort-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 48px;
+      color: var(--color-text);
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .sort-choice[aria-current="true"] {
+      font-weight: 700;
+      color: var(--color-link-accent);
     }
   }
 </style>

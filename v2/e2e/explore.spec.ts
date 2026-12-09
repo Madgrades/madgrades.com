@@ -125,4 +125,17 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
       .click();
     await expect(page).toHaveURL(/sort=gpa/);
   });
+
+  test("clicking anywhere in an explore row opens its page", async ({
+    page,
+  }) => {
+    await page.goto("/explore/courses");
+    const lastCell = page
+      .locator("tbody tr.explore-row")
+      .first()
+      .locator("td")
+      .last();
+    await lastCell.click();
+    await expect(page).toHaveURL(/\/courses\//);
+  });
 });

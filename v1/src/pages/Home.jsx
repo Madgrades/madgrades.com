@@ -304,12 +304,6 @@ const Home = () => {
             dateAdded="2025-11-22"
           />
           <PromoCard
-            title="enRollBadge"
-            description="Sign up today to receive real-time notifications when classes open!"
-            link="https://enrollbadge.com"
-            dateAdded="2023-01-01"
-          />
-          <PromoCard
             title="MadHousing"
             description="Love your dorm or don't? Come share your opinion! Review UW-Madison dorms and help future students make informed housing decisions."
             link="https://madhousing.com"

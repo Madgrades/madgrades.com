@@ -66,7 +66,10 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
 <html lang={htmlLang()} data-look={clean ? "clean" : undefined}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -75,7 +78,21 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Madgrades" />
-    <meta name="theme-color" content="#1b1c1d" />
+    {/* The browser bar matches the header: --color-header-bg in each theme. */}
+    <meta
+      name="theme-color"
+      content="#1b1c1d"
+      media="(prefers-color-scheme: light)"
+      data-light="#1b1c1d"
+      data-dark="#0a0a0a"
+    />
+    <meta
+      name="theme-color"
+      content="#0a0a0a"
+      media="(prefers-color-scheme: dark)"
+      data-light="#1b1c1d"
+      data-dark="#0a0a0a"
+    />
     <link rel="icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
     {markdownPath !== undefined && (
@@ -105,7 +122,21 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
           }
           document.documentElement.dataset.theme = theme;
         };
+        // A theme picked on the site, not the system's, colours the browser
+        // bar too, now and when the toggle changes it.
+        const paint = () => {
+          const theme = document.documentElement.dataset.theme;
+          for (const meta of document.querySelectorAll(
+            'meta[name="theme-color"]',
+          )) {
+            meta.content = meta.dataset[theme] || meta.content;
+          }
+        };
         apply();
+        paint();
+        new MutationObserver(paint).observe(document.documentElement, {
+          attributeFilter: ["data-theme"],
+        });
         // A page prerendered on press may have been made before the visitor
         // switched theme on the page they came from.
         if (document.prerendering) {

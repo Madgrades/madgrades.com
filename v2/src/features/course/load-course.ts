@@ -2,7 +2,11 @@ import type {
   CoursePageCourse,
   VisitorApi,
 } from "../../api/server/madgrades-api.ts";
-import type { Course, Subject } from "../../domain/course/course.ts";
+import type {
+  Course,
+  CourseGrades,
+  Subject,
+} from "../../domain/course/course.ts";
 import type {
   CourseSelection,
   CourseView,
@@ -23,6 +27,7 @@ export type CoursePageData =
       readonly course: Course;
       readonly subjects: ReadonlyMap<string, Subject>;
       readonly view: CourseView;
+      readonly courseGrades?: CourseGrades | undefined;
     };
 
 /**
@@ -144,14 +149,18 @@ export async function loadCourse(
   compare:
     { readonly id: string; readonly selection: CourseSelection } | undefined,
 ): Promise<{ first: CoursePageData; second: CoursePageData | undefined }> {
-  const [page, subjects] = await Promise.all([
+  const [page, subjects, courseGrades] = await Promise.all([
     api.coursePage(id, selection, compare),
     api.subjects(),
+    compare === undefined ? api.courseGrades(id) : Promise.resolve(undefined),
   ]);
   if (page === undefined) {
     return { first: { kind: "not-found" }, second: undefined };
   }
-  const data = (course: CoursePageCourse | undefined): CoursePageData =>
+  const data = (
+    course: CoursePageCourse | undefined,
+    grades: CourseGrades | undefined,
+  ): CoursePageData =>
     course === undefined
       ? { kind: "not-found" }
       : {
@@ -159,9 +168,10 @@ export async function loadCourse(
           course: course.course,
           subjects,
           view: course.view,
+          courseGrades: grades,
         };
   return {
-    first: data(page.course),
-    second: compare === undefined ? undefined : data(page.compared),
+    first: data(page.course, courseGrades),
+    second: compare === undefined ? undefined : data(page.compared, undefined),
   };
 }

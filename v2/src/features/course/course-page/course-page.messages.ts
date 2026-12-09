@@ -46,13 +46,13 @@ export const coursePageMessages = {
     id: "course.comparePill",
     message: "Compare",
   },
-  instructorAllPill: /*i18n*/ {
-    id: "course.instructorAllPill",
-    message: "Instructor: All",
+  instructorLabel: /*i18n*/ {
+    id: "course.instructorLabel",
+    message: "Instructor",
   },
-  instructorSelectedPill: /*i18n*/ {
-    id: "course.instructorSelectedPill",
-    message: "Instructor: {name}",
+  clearInstructor: /*i18n*/ {
+    id: "course.clearInstructor",
+    message: "Clear {name}",
   },
   semesterAllPill: /*i18n*/ {
     id: "course.semesterAllPill",

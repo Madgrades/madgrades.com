@@ -5,15 +5,15 @@ export const courseInstructorsMessages = {
   },
   hint: /*i18n*/ {
     id: "course.instructorsHint",
-    message: "Tap a name for their page, or Filter to chart only their sections.",
+    message: "Pick an instructor to compare",
   },
   years: /*i18n*/ {
     id: "course.instructorsYears",
     message: "{first} to {last}",
   },
-  filterChart: /*i18n*/ {
-    id: "course.instructorsFilter",
-    message: "Filter",
+  terms: /*i18n*/ {
+    id: "course.instructorsTerms",
+    message: "{count, plural, one {# term} other {# terms}}",
   },
   showing: /*i18n*/ {
     id: "course.instructorsShowing",
@@ -26,6 +26,10 @@ export const courseInstructorsMessages = {
   showingLabel: /*i18n*/ {
     id: "course.instructorsShowingLabel",
     message: "Showing {name}, clear chart filter",
+  },
+  chartLabel: /*i18n*/ {
+    id: "course.instructorsChartLabel",
+    message: "{name}: most common grade {grade}, {percent}%",
   },
   showMore: /*i18n*/ {
     id: "course.instructorsMore",

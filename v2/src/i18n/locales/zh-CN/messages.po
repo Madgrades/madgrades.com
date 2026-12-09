@@ -59,6 +59,11 @@ msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTerms"
+msgstr "{count, plural, other {# 个学期}}"
+
 #. About how many students get a grade in the course each year.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -151,6 +156,11 @@ msgstr "{name} · GPA {gpa}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
 msgstr "{name}：{gpa}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartLabel"
+msgstr "{name}：最常见成绩 {grade}，占 {percent}%"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -452,6 +462,11 @@ msgid "searchFilters.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr "清除 {name}"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr "清除搜索"
@@ -679,11 +694,6 @@ msgstr "秋春季"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsFilter"
-msgstr "筛选"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr "按 {name} 筛选图表"
 
@@ -832,13 +842,8 @@ msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问�
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
-msgid "course.instructorSelectedPill"
-msgstr "讲师：{name}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.instructorAllPill"
-msgstr "讲师：全部"
+msgid "course.instructorLabel"
+msgstr "教师"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1122,6 +1127,11 @@ msgstr "分页"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
 msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr "选择任课教师进行对比"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1423,11 +1433,6 @@ msgstr "跟随系统"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "表格"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsHint"
-msgstr "点名字查看教师页面，点“筛选”只看其所教班级的图表。"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts

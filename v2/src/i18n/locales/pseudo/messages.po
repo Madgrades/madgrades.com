@@ -8,36 +8,6 @@ msgstr ""
 "Language: pseudo\n"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.suffix"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr ""
@@ -293,6 +263,11 @@ msgid "ai.examples"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
 msgstr ""
@@ -338,13 +313,13 @@ msgid "explore.col.gpa"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.highlight"
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.relevance"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.relevance"
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.text"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -405,11 +380,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.mode"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -515,11 +485,6 @@ msgid "sponsor.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.prefix"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr ""
@@ -527,6 +492,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -571,6 +541,11 @@ msgid "about.dataReport"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr ""
@@ -609,7 +584,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.prefix"
+msgid "home.headline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -754,11 +729,6 @@ msgid "ai.claude4"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.highlight"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr ""
@@ -890,16 +860,6 @@ msgid "about.dataErrors"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.highlight"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.prefix"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr ""
@@ -965,6 +925,11 @@ msgid "home.description"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.title"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
 msgstr ""
@@ -997,6 +962,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.text"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1037,11 +1007,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1184,6 +1149,12 @@ msgstr ""
 msgid "project.madenroll"
 msgstr ""
 
+#. Before example searches under the search box, as in Try: COMP SCI 300
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.try"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
@@ -1206,22 +1177,17 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.uwcoursemap"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1272,11 +1238,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.prefix"
 msgstr ""
 
 #. js-lingui-explicit-id

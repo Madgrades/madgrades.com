@@ -58,7 +58,11 @@ const sparkGrades = cues?.grades ?? grades;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-subtle);
-    transition: box-shadow var(--duration-fast);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition:
+      background-color var(--duration-fast),
+      box-shadow var(--duration-fast);
   }
 
   .course-card:hover {
@@ -67,7 +71,7 @@ const sparkGrades = cues?.grades ?? grades;
   }
 
   .course-card:active {
-    opacity: 0.8;
+    background: var(--color-surface-hover);
   }
 
   .main {
@@ -84,6 +88,8 @@ const sparkGrades = cues?.grades ?? grades;
     font-weight: 700;
     line-height: 1.25;
     color: var(--color-link);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
 
   /* The title's link covers the card, so the whole card is a target. */

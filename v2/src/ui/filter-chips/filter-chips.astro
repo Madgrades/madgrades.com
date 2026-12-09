@@ -1,0 +1,74 @@
+---
+// The filters a page is showing, as one line of chips for a FilterSheet's
+// summary: each chip's link loads the page without that filter. The line
+// scrolls sideways, so it never grows taller.
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { filterChipsMessages as m } from "./filter-chips.messages.ts";
+
+interface Props {
+  chips: readonly { label: string; removeHref: string }[];
+}
+const { chips } = Astro.props;
+---
+
+{chips.length > 0 && (
+  <ul class="filter-chips" aria-label={t(m.active)}>
+    {chips.map((chip) => (
+      <li>
+        <a
+          class="chip"
+          href={chip.removeHref}
+          aria-label={t(m.remove, { label: chip.label })}
+        >
+          <span class="label">{chip.label}</span>
+          <Icon name="close" size={14} />
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .filter-chips {
+    flex: 1 1 0;
+    display: flex;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 14rem;
+    min-height: 44px;
+    padding: 0 var(--space-2) 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-chip-text);
+    background: var(--color-chip-bg);
+    border-radius: 999px;
+    touch-action: manipulation;
+    transition: opacity var(--duration-fast);
+  }
+
+  .chip:hover {
+    color: var(--color-text);
+  }
+
+  .chip:active {
+    opacity: 0.7;
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

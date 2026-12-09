@@ -75,6 +75,7 @@ const columns = gpaGrades.map((grade, index) => {
   return {
     grade,
     isSinglePeak: !paired && grade === single?.topGrade,
+    pairMaxHeightPct: Math.max(...entries.map((entry) => entry.heightPct), 0),
     entries,
   };
 });
@@ -107,48 +108,79 @@ const columns = gpaGrades.map((grade, index) => {
             {columns.map((column) => (
               <div class="col">
                 <div class="track-wrap">
-                  {paired ? (
-                    <div class="col-pair-labels">
-                      {column.entries.map((entry) => (
-                        <span
-                          class:list={[
-                            "pair-pct",
-                            entry.tone,
-                            { top: entry.isPeak },
-                          ]}
-                        >
-                          <span class="pct-full">
-                            {formatPercent(entry.share)}
-                          </span>
-                          <span class="pct-short">
-                            {formatWholePercent(entry.share)}
-                          </span>
-                          <small>{formatCompactCount(entry.count)}</small>
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    column.entries[0] !== undefined && (
-                      <span
-                        class:list={["col-label", { top: column.isSinglePeak }]}
-                      >
-                        <strong>
-                          {formatPercent(column.entries[0].share)}
-                        </strong>
-                        <small>
-                          {formatCompactCount(column.entries[0].count)}
-                        </small>
-                      </span>
-                    )
-                  )}
                   <div class="track">
-                    {column.entries.map((entry) => (
-                      <div
-                        class:list={["bar", entry.tone, { top: entry.isPeak }]}
-                        style={`height:${String(entry.heightPct)}%`}
-                        title={entry.title}
-                      />
-                    ))}
+                    {paired ? (
+                      <>
+                        <div
+                          class="col-pair-labels"
+                          style={`bottom:${String(column.pairMaxHeightPct)}%`}
+                        >
+                          {column.entries.map((entry) => (
+                            <span
+                              class:list={[
+                                "pair-pct",
+                                entry.tone,
+                                { top: entry.isPeak },
+                              ]}
+                            >
+                              {formatWholePercent(entry.share)}
+                            </span>
+                          ))}
+                        </div>
+                        {column.entries.map((entry) => (
+                          <div class="bar-slot">
+                            <span
+                              class:list={[
+                                "bar-label",
+                                entry.tone,
+                                { top: entry.isPeak },
+                              ]}
+                              style={`bottom:${String(entry.heightPct)}%`}
+                            >
+                              <strong>{formatPercent(entry.share)}</strong>
+                              <small>{formatCompactCount(entry.count)}</small>
+                            </span>
+                            <div
+                              class:list={[
+                                "bar",
+                                entry.tone,
+                                { top: entry.isPeak },
+                              ]}
+                              style={`height:${String(entry.heightPct)}%`}
+                              title={entry.title}
+                            />
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      column.entries[0] !== undefined && (
+                        <>
+                          <span
+                            class:list={[
+                              "col-label",
+                              { top: column.isSinglePeak },
+                            ]}
+                            style={`bottom:${String(column.entries[0].heightPct)}%`}
+                          >
+                            <strong>
+                              {formatPercent(column.entries[0].share)}
+                            </strong>
+                            <small>
+                              {formatCompactCount(column.entries[0].count)}
+                            </small>
+                          </span>
+                          <div
+                            class:list={[
+                              "bar",
+                              column.entries[0].tone,
+                              { top: column.entries[0].isPeak },
+                            ]}
+                            style={`height:${String(column.entries[0].heightPct)}%`}
+                            title={column.entries[0].title}
+                          />
+                        </>
+                      )
+                    )}
                   </div>
                 </div>
                 <span class:list={["grade", { top: column.isSinglePeak }]}>
@@ -321,10 +353,15 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .col-label {
+    position: absolute;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 0.2rem;
+    padding-bottom: 0.25rem;
     line-height: 1.12;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -352,48 +389,56 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .col-pair-labels {
+    display: none;
+  }
+
+  .bar-slot {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  .bar-label {
+    position: absolute;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-bottom: 0.2rem;
+    padding-bottom: 0.25rem;
     line-height: 1.12;
-    font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .pair-pct {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.2rem;
-  }
-
-  .pair-pct .pct-short {
-    display: none;
-  }
-
-  .pair-pct small {
-    font-size: 0.65rem;
-    font-weight: 400;
-    color: var(--color-text-muted);
-  }
-
-  .pair-pct.primary {
+  .bar-label strong {
+    font-size: 0.7rem;
     font-weight: 700;
     color: var(--color-text);
   }
 
-  .pair-pct.compare {
-    font-weight: 700;
+  .bar-label small {
+    font-size: 0.64rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .bar-label.compare strong {
     color: var(--color-chart-bar-compare);
   }
 
-  .pair-pct.compare small {
+  .bar-label.compare small {
     color: var(--color-chart-bar-compare);
     opacity: 0.85;
   }
 
   .track {
+    position: relative;
     display: flex;
     align-items: flex-end;
     gap: 3px;
@@ -408,6 +453,10 @@ const columns = gpaGrades.map((grade, index) => {
     background: var(--color-chart-bar);
     opacity: 0.65;
     border-radius: 4px 4px 0 0;
+  }
+
+  .paired .bar {
+    width: 100%;
   }
 
   .bar.top {
@@ -513,21 +562,34 @@ const columns = gpaGrades.map((grade, index) => {
       font-size: 0.58rem;
     }
 
-    .pair-pct {
-      gap: 0.12rem;
-      font-size: 0.6rem;
-    }
-
-    .pair-pct .pct-full {
+    .bar-label {
       display: none;
     }
 
-    .pair-pct .pct-short {
-      display: inline;
+    .col-pair-labels {
+      position: absolute;
+      left: 50%;
+      z-index: 2;
+      transform: translateX(-50%);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 0.2rem;
+      line-height: 1.12;
+      font-size: 0.62rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
-    .pair-pct small {
-      display: none;
+    .pair-pct.primary {
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .pair-pct.compare {
+      font-weight: 700;
+      color: var(--color-chart-bar-compare);
     }
 
     .track {

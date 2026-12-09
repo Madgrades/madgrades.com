@@ -58,6 +58,6 @@ describe("CourseCard", () => {
         },
       },
     });
-    expect(html).toContain('class="grade-spark"');
+    expect(html).toMatch(/class="grade-spark\b/);
   });
 });

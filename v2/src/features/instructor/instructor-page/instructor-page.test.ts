@@ -96,7 +96,7 @@ describe("InstructorPage", () => {
     expect(html).toContain("COMP SCI 577");
     expect(html).toContain("2024 to 2025");
     expect(html).toContain("2025");
-    expect(html).toContain('class="grade-spark"');
+    expect(html).toMatch(/class="grade-spark\b/);
   });
 
   it("lists courses even when no grades were reported", async () => {

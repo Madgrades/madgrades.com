@@ -14,10 +14,6 @@ function semesters(page: Page) {
   return picker(page, "Semesters");
 }
 
-function instructors(page: Page) {
-  return picker(page, "Instructors");
-}
-
 /** The grade chart's title, which names the selection drawn. */
 function chartTitle(page: Page) {
   return page
@@ -40,7 +36,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     ).toBeVisible();
     // The pickers still describe the chart under them.
     await expect(semesters(page)).toHaveValue("Spring 2022");
-    await expect(instructors(page)).toHaveValue("GAGE BONNER");
+    await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: Cumulative vs. GAGE BONNER (Spring 2022)",
     );
@@ -150,7 +146,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     );
     await page.mouse.up();
     await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
-    await expect(instructors(page)).toHaveValue("GAGE BONNER");
+    await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
     await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: Cumulative vs. GAGE BONNER",

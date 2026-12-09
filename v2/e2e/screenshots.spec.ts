@@ -10,6 +10,7 @@ const pages: Record<string, string> = {
   home: "/",
   search: "/search?query=calculus",
   course: `/courses/${algorithms}`,
+  "course-focused": `/courses/${algorithms}?instructorId=0006043085`,
   "course-instructor": `/courses/${algorithms}?termCode=1252`,
   compare: `/courses/${algorithms}?compareWith=${linearAlgebra}`,
   explore: "/explore",

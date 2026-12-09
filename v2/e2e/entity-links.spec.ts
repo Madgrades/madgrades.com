@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { openFilters, pick, picker } from "./option-select.ts";
 
 // In the e2e fixture (e2e/fixture/): COMP SCI 252 / E C E 252 and
 // PHYSICS 104, which GAGE BONNER taught.
@@ -24,26 +23,29 @@ test.describe(
 
     test("a picked instructor links to their own page", async ({ page }) => {
       await page.goto(physics104);
-      await pick(picker(page, "Instructors"), "GAGE BONNER");
+      const list = page.locator(".course-instructors");
+      await list.getByText(/Show all \d+ instructors/).click();
+      await list
+        .getByRole("link", { name: "Filter chart by GAGE BONNER" })
+        .click();
       await expect(page).toHaveURL(/instructorId=/);
-      // The link is with the pickers; on a phone, in the filter sheet.
-      await openFilters(page);
-      await page.getByRole("link", { name: "GAGE BONNER's page" }).click();
+      await list.getByRole("link", { name: "GAGE BONNER", exact: true }).click();
       await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
     });
 
-    test("a course's instructor rows open their profile on name click and filter on Filter click", async ({
+    test("a course's instructor tiles open their profile on name click and filter on tile click", async ({
       page,
     }) => {
       await page.goto(physics104);
       const list = page.locator(".course-instructors");
+      await list.getByText(/Show all \d+ instructors/).click();
       await list
-        .getByRole("link", { name: /GAGE BONNER/ })
-        .first()
+        .getByRole("link", { name: "GAGE BONNER", exact: true })
         .click();
       await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
 
       await page.goto(physics104);
+      await list.getByText(/Show all \d+ instructors/).click();
       await list
         .getByRole("link", { name: "Filter chart by GAGE BONNER" })
         .click();

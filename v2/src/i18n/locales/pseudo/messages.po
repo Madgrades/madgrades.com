@@ -56,6 +56,11 @@ msgstr ""
 msgid "course.gradesStat"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTerms"
+msgstr ""
+
 #. About how many students get a grade in the course each year.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -147,6 +152,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -449,6 +459,11 @@ msgid "searchFilters.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr ""
@@ -676,11 +691,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsFilter"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr ""
 
@@ -829,12 +839,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
-msgid "course.instructorSelectedPill"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.instructorAllPill"
+msgid "course.instructorLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1118,6 +1123,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1419,11 +1429,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsHint"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -1,8 +1,14 @@
 ---
 // The course page: a short heading with the key numbers, the grade chart
-// right under it (on a phone's first screen too), the pickers beside it or,
-// on a phone, behind a Filters button, then the GPA over time.
-import type { Course, Subject } from "../../../domain/course/course.ts";
+// right under it (on a phone's first screen too), the instructors as a grid
+// of small multiples right below, then the GPA over time. A compact semester
+// picker and offering pattern sit in the quiet rail beside them (or in a
+// sheet on phones).
+import type {
+  Course,
+  CourseGrades,
+  Subject,
+} from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
@@ -15,6 +21,7 @@ import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
 import CourseInstructors from "../course-instructors/course-instructors.astro";
+import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -28,8 +35,9 @@ interface Props {
   course: Course;
   subjects: ReadonlyMap<string, Subject>;
   view: CourseView;
+  courseGrades?: CourseGrades | undefined;
 }
-const { course, subjects, view } = Astro.props;
+const { course, subjects, view, courseGrades } = Astro.props;
 const activeFilters =
   (view.selection.instructorId === undefined ? 0 : 1) +
   (view.selection.termCode === undefined ? 0 : 1);
@@ -64,13 +72,23 @@ const range =
         });
 // With an instructor picked, v1 drew the course's line over every term and
 // the instructor's beside it, with gaps where they didn't teach.
-const instructorName = view.instructorOptions.find(
+const chosenInstructor = view.instructorOptions.find(
   (i) => i.id === view.selection.instructorId,
-)?.name;
+);
+const instructorName = chosenInstructor?.name;
 const chosenTerm = view.termOptions.find(
   (term) => term.code === view.selection.termCode,
 );
 const courseUrl = coursePath(course);
+const clearInstructorHref =
+  view.selection.termCode === undefined
+    ? courseUrl
+    : `${courseUrl}?termCode=${String(view.selection.termCode)}`;
+const instructorItems = buildInstructorSummaries(
+  view.instructorOptions,
+  courseGrades,
+  view.selection.termCode,
+);
 const allCourseTerms =
   view.cumulativeGpaSeries.length > 0
     ? view.cumulativeGpaSeries.map((point) => point.term)
@@ -118,19 +136,6 @@ const gpaSeries: GpaSeries[] = [
       <div class="quick-pills">
         <button
           type="button"
-          class:list={["quick-pill", { active: instructorName !== undefined }]}
-          data-opens-sheet="course-filters"
-          data-focus-picker="instructor"
-        >
-          <span>
-            {instructorName === undefined
-              ? t(m.instructorAllPill)
-              : t(m.instructorSelectedPill, { name: instructorName })}
-          </span>
-          <Icon name="chevron-down" size={14} />
-        </button>
-        <button
-          type="button"
           class:list={["quick-pill", { active: chosenTerm !== undefined }]}
           data-opens-sheet="course-filters"
           data-focus-picker="semester"
@@ -142,6 +147,16 @@ const gpaSeries: GpaSeries[] = [
           </span>
           <Icon name="chevron-down" size={14} />
         </button>
+        {chosenInstructor !== undefined && (
+          <a
+            class="quick-pill active"
+            href={clearInstructorHref}
+            aria-label={t(m.clearInstructor, { name: chosenInstructor.name })}
+          >
+            <span class="pill-name">{chosenInstructor.name}</span>
+            <Icon name="close" size={14} />
+          </a>
+        )}
         <a
           class="quick-pill compare-pill"
           href={compareHref}
@@ -149,7 +164,7 @@ const gpaSeries: GpaSeries[] = [
         >
           {t(m.comparePill)}
         </a>
-        {activeFilters > 0 && (
+        {activeFilters > 1 && (
           <a class="quick-pill" href={courseUrl}>
             {t(m.resetFilters)}
           </a>
@@ -166,6 +181,12 @@ const gpaSeries: GpaSeries[] = [
               caption="hidden"
             />
           </ChartCard>
+          <CourseInstructors
+            instructors={instructorItems}
+            selectedId={view.selection.instructorId}
+            termCode={view.selection.termCode}
+            courseUrl={courseUrl}
+          />
           {gpa.terms.length > 0 && (
             <ChartCard
               title={
@@ -182,12 +203,39 @@ const gpaSeries: GpaSeries[] = [
         <aside class="rail">
           <div class="filters-col">
             <div class="filters">
-              <FilterSheet id="course-filters" active={activeFilters} bar={false}>
+              {chosenInstructor !== undefined && (
+                <div class="active-instructor">
+                  <span class="field-label">{t(m.instructorLabel)}</span>
+                  <div class="active-instructor-chip">
+                    <a
+                      class="active-instructor-name"
+                      href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
+                    >
+                      {chosenInstructor.name}
+                    </a>
+                    <a
+                      class="active-instructor-clear"
+                      href={clearInstructorHref}
+                      aria-label={t(m.clearInstructor, {
+                        name: chosenInstructor.name,
+                      })}
+                    >
+                      <Icon name="close" size={14} />
+                    </a>
+                  </div>
+                </div>
+              )}
+              <FilterSheet
+                id="course-filters"
+                active={chosenTerm === undefined ? 0 : 1}
+                bar={false}
+              >
                 <CourseFilters
                   instructors={view.instructorOptions}
                   terms={view.termOptions}
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
+                  showInstructors={false}
                 />
               </FilterSheet>
             </div>
@@ -196,11 +244,6 @@ const gpaSeries: GpaSeries[] = [
             </a>
           </div>
           <OfferingPattern terms={allCourseTerms} />
-          <CourseInstructors
-            instructors={view.instructorOptions}
-            selectedId={view.selection.instructorId}
-            courseUrl={courseUrl}
-          />
         </aside>
       </div>
     </>
@@ -220,11 +263,11 @@ const gpaSeries: GpaSeries[] = [
     display: none;
   }
 
-  /* The charts take the page; everything that narrows or explains them
-     sits in a quiet rail beside them, set straight on the page. */
+  /* The charts and instructor small multiples take the page; the semester
+     picker and offering pattern sit in a quiet rail beside them. */
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
     gap: var(--space-8);
   }
@@ -250,9 +293,62 @@ const gpaSeries: GpaSeries[] = [
   }
 
   .filters {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding: var(--space-4);
     background: var(--color-tint);
     border-radius: var(--radius-lg);
+  }
+
+  .active-instructor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .active-instructor-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-2) 0 var(--space-3);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+  }
+
+  .active-instructor-name {
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-heading);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .active-instructor-name:hover {
+    color: var(--color-link-accent);
+    text-decoration: underline;
+  }
+
+  .active-instructor-clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--color-text-muted);
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+
+  .active-instructor-clear:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
   }
 
   .compare {
@@ -323,10 +419,20 @@ const gpaSeries: GpaSeries[] = [
       border-color: var(--color-accent);
     }
 
+    .pill-name {
+      max-width: 11rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .compare-pill {
       margin-left: auto;
       color: var(--color-accent);
       background: var(--color-accent-soft);
+    }
+
+    .active-instructor {
+      display: none;
     }
 
     .filters-col {
@@ -348,8 +454,8 @@ const gpaSeries: GpaSeries[] = [
     }
   }
 
-  /* On a phone with JavaScript, the filters open as dedicated sheets from the
-     Instructor and Semester buttons, and Compare lives in the top strip. */
+  /* On a phone with JavaScript, the semester picker opens in a sheet from
+     the Semester button, and Compare lives in the top strip. */
   @media (max-width: 767px) and (scripting: enabled) {
     .filters {
       display: contents;

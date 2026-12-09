@@ -28,6 +28,8 @@ interface Props {
   hidden?: Readonly<Record<string, string>>;
   /** Prefix of the parameters, `course2` for the second compared course. */
   prefix?: string;
+  /** Whether to show the instructor dropdown (comparison keeps it; course page uses small multiples). */
+  showInstructors?: boolean;
 }
 const {
   instructors,
@@ -36,6 +38,7 @@ const {
   termCode,
   hidden = {},
   prefix = "",
+  showInstructors = true,
 } = Astro.props;
 const name = (field: string) =>
   prefix === ""
@@ -82,34 +85,39 @@ const noResults = t(entitySelectMessages.noResults);
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
-  <div class="field" data-picker-field="instructor">
-    <div class="field-head">
-      <span class="field-label">{t(m.instructors)}</span>
-      {chosenInstructor !== undefined && (
-        <a
-          class="instructor-page"
-          href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
-        >
-          {t(m.instructorPage, { name: chosenInstructor.name })}
-          <Icon name="chevron-right" />
-        </a>
-      )}
-    </div>
-    <OptionSelect
-      client:idle
-      name={name("instructorId")}
-      label={t(m.instructors)}
-      noResults={noResults}
-    >
-      <OptionSelectNative
+  {!showInstructors && instructorId !== undefined && (
+    <input type="hidden" name={name("instructorId")} value={instructorId} />
+  )}
+  {showInstructors && (
+    <div class="field" data-picker-field="instructor">
+      <div class="field-head">
+        <span class="field-label">{t(m.instructors)}</span>
+        {chosenInstructor !== undefined && (
+          <a
+            class="instructor-page"
+            href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
+          >
+            {t(m.instructorPage, { name: chosenInstructor.name })}
+            <Icon name="chevron-right" />
+          </a>
+        )}
+      </div>
+      <OptionSelect
+        client:idle
         name={name("instructorId")}
         label={t(m.instructors)}
-        all={{ value: "", label: allInstructors }}
-        options={instructorOptions}
-        selected={instructorId ?? ""}
-      />
-    </OptionSelect>
-  </div>
+        noResults={noResults}
+      >
+        <OptionSelectNative
+          name={name("instructorId")}
+          label={t(m.instructors)}
+          all={{ value: "", label: allInstructors }}
+          options={instructorOptions}
+          selected={instructorId ?? ""}
+        />
+      </OptionSelect>
+    </div>
+  )}
   <div class="field" data-picker-field="semester">
     <span class="field-label">{t(m.semesters)}</span>
     <OptionSelect

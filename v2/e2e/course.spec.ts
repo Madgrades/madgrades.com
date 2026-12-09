@@ -40,6 +40,36 @@ test.describe("course", { tag: "@journey:course" }, () => {
     ).toBeVisible();
   });
 
+  test("instructor small multiples focus on tap and link names to profiles", async ({
+    page,
+  }) => {
+    await page.goto(algorithmsUrl);
+    const grid = page.locator(".course-instructors");
+    await expect(grid).toBeVisible();
+    await expect(grid.locator(".ci-tile:visible")).toHaveCount(6);
+    await expect(grid.locator(".ci-tile:visible svg.ci-chart")).toHaveCount(6);
+
+    // Tapping Marc Renault's tile focuses him beside the course.
+    await grid
+      .getByRole("link", { name: "Filter chart by MARC RENAULT" })
+      .click();
+    await expect(page).toHaveURL(/instructorId=0006043085/);
+    await expect(
+      page
+        .getByText("Introduction to Algorithms: Cumulative vs. MARC RENAULT")
+        .first(),
+    ).toBeVisible();
+    await expect(
+      grid.getByRole("link", {
+        name: "Showing MARC RENAULT, clear chart filter",
+      }),
+    ).toHaveAttribute("aria-current", "true");
+
+    // Tapping his name opens his instructor page.
+    await grid.getByRole("link", { name: "MARC RENAULT", exact: true }).click();
+    await expect(page).toHaveURL("/instructors/vzghw/marc-renault");
+  });
+
   test("a v1 course ID redirects to the course", async ({ page }) => {
     const response = await page.request.get(`/courses/${legacyAlgorithms}`, {
       maxRedirects: 0,

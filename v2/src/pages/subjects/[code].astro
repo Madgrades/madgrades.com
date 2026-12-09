@@ -1,9 +1,7 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
-import {
-  loadSubjectMarkdown,
-  subjectPath,
-} from "../../features/subject/subject-markdown.ts";
+import { subjectPath } from "../../domain/url/entity-path.ts";
+import { loadSubjectMarkdown } from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
 import { subjectPageMessages as m } from "../../features/subject/subject-page/subject-page.messages.ts";
 import {

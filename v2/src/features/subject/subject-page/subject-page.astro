@@ -55,6 +55,9 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
     <p class="meta">
       <span class="abbreviation">{subject.abbreviation}</span>
       {range !== undefined && <span>{range}</span>}
+      <a href={`/search${queryString({ subjects: [subject.code] })}`}>
+        {t(m.searchCourses)}
+      </a>
     </p>
   </div>
   {view.grades.kind === "none" ? (

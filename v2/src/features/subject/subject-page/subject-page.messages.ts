@@ -1,4 +1,8 @@
 export const subjectPageMessages = {
+  searchCourses: /*i18n*/ {
+    id: "subject.searchCourses",
+    message: "Search its courses",
+  },
   description: /*i18n*/ {
     id: "subject.description",
     message:

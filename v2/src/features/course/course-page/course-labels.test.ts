@@ -25,20 +25,29 @@ const course = { number: "252", subjectCodes: ["266", "320", "600"] };
 describe("headingListings", () => {
   it("puts the latest term's main listing first, then up to two others", () => {
     expect(headingListings(course, ["320", "266"], subjects)).toEqual({
-      main: "E C E 252",
-      also: ["COMP SCI 252"],
+      main: { label: "E C E 252", subject: "320" },
+      also: [{ label: "COMP SCI 252", subject: "266" }],
       more: [],
     });
     expect(
       headingListings(course, ["600", "266", "320", "610", "700"], subjects),
     ).toEqual({
-      main: "MATH 252",
-      also: ["COMP SCI 252", "E C E 252"],
-      more: ["STAT 252", "L I S 252"],
+      main: { label: "MATH 252", subject: "600" },
+      also: [
+        { label: "COMP SCI 252", subject: "266" },
+        { label: "E C E 252", subject: "320" },
+      ],
+      more: [
+        { label: "STAT 252", subject: "610" },
+        { label: "L I S 252", subject: "700" },
+      ],
     });
   });
 
   it("falls back to every subject without latest listings", () => {
-    expect(headingListings(course, [], subjects).main).toBe("COMP SCI 252");
+    expect(headingListings(course, [], subjects).main).toEqual({
+      label: "COMP SCI 252",
+      subject: "266",
+    });
   });
 });

@@ -16,6 +16,7 @@ import {
   type SelectOption,
 } from "../../../islands/option-select/option-select.tsx";
 import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
+import Icon from "../../../ui/icon/icon.astro";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
@@ -97,6 +98,15 @@ const noResults = t(entitySelectMessages.noResults);
         selected={instructorId ?? ""}
       />
     </OptionSelect>
+    {chosenInstructor !== undefined && (
+      <a
+        class="instructor-page"
+        href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
+      >
+        {t(m.instructorPage, { name: chosenInstructor.name })}
+        <Icon name="chevron-right" />
+      </a>
+    )}
   </div>
   <div class="field">
     <span class="field-label">{t(m.semesters)}</span>
@@ -138,6 +148,27 @@ const noResults = t(entitySelectMessages.noResults);
 
   .field {
     display: block;
+  }
+
+  /* The instructor's own page, apart from the picker that filters by
+     them. */
+  .instructor-page {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--color-link-accent);
+    text-decoration: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .instructor-page:hover {
+    text-decoration: underline;
+  }
+
+  .instructor-page:active {
+    opacity: 0.6;
   }
 
   .offline {

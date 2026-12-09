@@ -15,6 +15,12 @@ export const courseFiltersMessages = {
     id: "courseFilters.yearsTaught",
     message: "{first}–{last}",
   },
+  instructorPage: /*i18n*/ {
+    id: "courseFilters.instructorPage",
+    message: "{name}'s page",
+    comment:
+      "Under the instructor picker: a link to the picked instructor's own page, separate from filtering by them.",
+  },
   semesters: /*i18n*/ { id: "courseFilters.semesters", message: "Semesters" },
   allSemestersFor: /*i18n*/ {
     id: "courseFilters.allSemestersFor",

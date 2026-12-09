@@ -178,6 +178,11 @@ msgid "header.about"
 msgstr "About"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.about"
+msgstr "About"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr "About"
@@ -469,6 +474,12 @@ msgstr "Cumulative"
 msgid "course.cumulative"
 msgstr "Cumulative"
 
+#. Heading of the footer's column on where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.data"
+msgstr "Data"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.data"
@@ -647,6 +658,11 @@ msgstr "Instructors"
 msgid "ai.free"
 msgstr "It's free and needs no account. Setup takes a minute."
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.language"
+msgstr "Language"
+
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
@@ -672,6 +688,12 @@ msgstr "Love your dorm or don't? Come share your opinion! Review UW-Madison dorm
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.madeBy"
 msgstr "Made by"
+
+#. Heading of the footer's column of links about the site.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.product"
+msgstr "Madgrades"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

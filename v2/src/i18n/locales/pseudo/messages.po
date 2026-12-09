@@ -178,6 +178,11 @@ msgid "header.about"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.about"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr ""
@@ -469,6 +474,12 @@ msgstr ""
 msgid "course.cumulative"
 msgstr ""
 
+#. Heading of the footer's column on where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.data"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.data"
@@ -647,6 +658,11 @@ msgstr ""
 msgid "ai.free"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.language"
+msgstr ""
+
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
@@ -671,6 +687,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.madeBy"
+msgstr ""
+
+#. Heading of the footer's column of links about the site.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.product"
 msgstr ""
 
 #. js-lingui-explicit-id

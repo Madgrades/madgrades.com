@@ -125,4 +125,21 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
       .click();
     await expect(page).toHaveURL(/sort=gpa/);
   });
+
+  test("clicking anywhere in an explore row opens its page", async ({
+    page,
+  }) => {
+    await page.goto("/explore/courses");
+    const firstRow = page.locator("tbody tr.explore-row").first();
+    const href = await firstRow.locator("a.name").getAttribute("href");
+    expect(href).toMatch(/\/courses\//);
+    const box = await firstRow.locator("td").last().boundingBox();
+    expect(box).not.toBeNull();
+    if (box === null || href === null) {
+      throw new Error("expected course link and trailing cell bounding box");
+    }
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const escaped = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await expect(page).toHaveURL(new RegExp(`${escaped}$`));
+  });
 });

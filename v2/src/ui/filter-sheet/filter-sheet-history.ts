@@ -66,6 +66,19 @@ function syncWithHistory(): void {
   }
 }
 
+/** The URL a GET submission of `form` loads. */
+function getUrl(form: HTMLFormElement): string {
+  const url = new URL(form.action);
+  const fields = new URLSearchParams();
+  for (const [key, value] of new FormData(form)) {
+    if (typeof value === "string") {
+      fields.append(key, value);
+    }
+  }
+  url.search = fields.toString();
+  return url.href;
+}
+
 /** Wires up the filter sheets on this page and their open buttons. */
 export function watchFilterSheets(): void {
   // A reload on a sheet's entry starts with the sheet closed; drop the
@@ -100,6 +113,22 @@ export function watchFilterSheets(): void {
       }
     });
   }
+  // A GET form sent from an open sheet takes the sheet's entry, so Back
+  // goes to the page before, not to the sheet. Forms that send themselves
+  // (the course filters) have already prevented the default by now.
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (
+      !event.defaultPrevented &&
+      form instanceof HTMLFormElement &&
+      form.method === "get" &&
+      form.closest("dialog[data-filter-sheet]") !== null &&
+      sheetEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(getUrl(form));
+    }
+  });
   addEventListener("popstate", syncWithHistory);
   // Back from the next page restores this one as it was left.
   addEventListener("pageshow", syncWithHistory);

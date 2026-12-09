@@ -201,6 +201,17 @@ msgid "about.description"
 msgstr "关于 Madgrades：一个展示威斯康星大学麦迪逊分校课程成绩分布的开源项目。"
 
 #. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.active"
+msgstr "已启用的筛选"
+
+#. Shown above the ad on the search page.
+#. js-lingui-explicit-id
+#: src/ui/ad-slot/ad-slot.messages.ts
+msgid "adSlot.label"
+msgstr "广告"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.ads"
 msgstr "广告"
@@ -507,6 +518,12 @@ msgstr "探索"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "探索{entity} GPA 统计"
+
+#. The name of the tabs that switch between courses, instructors and subjects.
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entities"
+msgstr "浏览方式"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -909,6 +926,12 @@ msgstr "移除 {name}"
 msgid "compare.remove"
 msgstr "移除对比"
 
+#. A chip's link that drops one filter, such as Psychology.
+#. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.remove"
+msgstr "移除筛选 {label}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1043,6 +1066,11 @@ msgstr "部分套餐和学校账号不允许添加自定义连接器。如果找
 #: src/site/not-found.messages.ts
 msgid "error.title"
 msgstr "出错了"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.sheetSortBy"
+msgstr "排序方式"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

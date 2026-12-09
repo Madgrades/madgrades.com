@@ -249,6 +249,24 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
   });
 
+  test("on a phone the matched subjects are one line that scrolls sideways", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    await page.goto("/search?query=psych");
+    const subjects = page.getByRole("navigation", { name: "Subjects" });
+    const links = subjects.getByRole("link");
+    expect(await links.count()).toBeGreaterThan(1);
+    const tops = await links.evaluateAll((all) =>
+      all.map((link) => Math.round(link.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+    const width = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  });
+
   test("a search names the subjects and instructors it matches", async ({
     page,
   }) => {

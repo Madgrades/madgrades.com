@@ -3,6 +3,40 @@
 Principles, tokens, components and copy. Each principle ends with a rule a
 reviewer can check.
 
+## Redesign rules (owner, 2026-12-08)
+
+Every v2 page follows these. The first one wins any conflict.
+
+1. **Don't shock returning users.** Every existing flow still exists and
+   works the same way. Things stay where people expect them: search at
+   the top, filters on the course page, the chart as the centrepiece, the
+   same tabs on explore. Same words for the same things, same URLs.
+   Changes make things clearer, more helpful and more accessible; they
+   don't reinvent. If a regular v1 user would have to hunt for something
+   they used to find instantly, don't make the change.
+2. **The main thing first, above the fold.** On a 375x812 phone and a
+   1366x768 laptop, a page's main thing (a course's name, GPA and grade
+   chart; search results) is visible without scrolling. Secondary content
+   goes below. An e2e spec checks the box against the first viewport.
+3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
+   Filters button with a count badge, opening `FilterSheet`
+   (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
+   JavaScript the filters stay a plain GET form.
+4. **Rows: identity, not grades.** Course rows show identity chips and a
+   mini histogram, no GPA number, so lists don't encourage grade hunting.
+5. **Modern but restrained cards.** One radius (`--radius-lg`), a 1px
+   `--color-border`, no heavy shadows, consistent spacing; theme tokens,
+   the system font, light and dark.
+6. **App-like, not an app.** Press feedback (`:active`) on everything
+   tappable, 44px targets, no hover-only affordances, sheets that slide up
+   (off under reduced motion), no layout shift. No install prompts, fake
+   native chrome or bottom tab bar.
+7. **Search everywhere.** A box in the header on desktop, an icon opening
+   a full-screen search on phones.
+8. **Speed budgets hold.** LCP, CLS, TBT, CSS and island limits in
+   [PERFORMANCE.md](PERFORMANCE.md); server-rendered, no new libraries or
+   fonts.
+
 ## 1. Principles
 
 The site is a reference tool people open from search results on a phone

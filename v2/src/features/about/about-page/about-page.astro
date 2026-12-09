@@ -8,8 +8,15 @@ import ContentHero from "../../../ui/content-page/content-hero.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import { aboutMessages as m } from "./about-page.messages.ts";
+import {
+  contributorInitials,
+  contributorLabel,
+  contributors,
+  githubAvatarUrl,
+  githubProfileUrl,
+} from "./contributors.ts";
 
-const feedbackUrl = "https://form.jotform.com/80705132647151";
+const feedbackUrl = "mailto:hello@madgrades.com";
 const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
 ---
 
@@ -17,7 +24,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   <ContentHero title={t(m.heading)} subtitle={t(m.aboutText)} />
 
   <div class="cards">
-    <ContentCard title={t(m.help)} level="h2">
+    <ContentCard title={t(m.help)} level="h2" icon="thumbs-up">
       <p>{t(m.helpText)}</p>
       <p>
         <RichText
@@ -25,17 +32,52 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
           links={[{ href: "https://github.com/Madgrades", external: true }]}
         />
       </p>
-      <a
-        class="button button-primary feedback"
-        href={feedbackUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <a class="button button-primary feedback" href={feedbackUrl}>
         <Icon name="thumbs-up" size={14} />
         {t(m.feedback)}
       </a>
     </ContentCard>
-    <ContentCard title={t(m.data)} level="h2" id="data">
+    <ContentCard
+      title={t(m.contributors)}
+      level="h2"
+      icon="users"
+      id="contributors"
+    >
+      <ul class="contributors-list">
+        {contributors.map((contributor) => (
+          <li>
+            <a
+              class="contributor-pill"
+              href={githubProfileUrl(contributor.handle)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="contributor-avatar" aria-hidden="true">
+                <span class="contributor-initials">
+                  {contributorInitials(contributor)}
+                </span>
+                <img
+                  class="contributor-avatar-img"
+                  src={githubAvatarUrl(contributor.handle)}
+                  alt=""
+                  width="24"
+                  height="24"
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  onerror="this.hidden=true"
+                />
+              </span>
+              <span class="contributor-name">
+                {contributorLabel(contributor)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </ContentCard>
+
+    <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
       <p>
         <RichText
           message={t(m.dataSource)}
@@ -64,19 +106,24 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
               href: "https://github.com/Madgrades/madgrades.com/issues",
               external: true,
             },
-            { href: feedbackUrl, external: true },
+            { href: feedbackUrl },
           ]}
         />
       </p>
     </ContentCard>
 
-    <ContentCard title={t(m.methodology)} level="h2" id="methodology">
+    <ContentCard
+      title={t(m.methodology)}
+      level="h2"
+      icon="chart"
+      id="methodology"
+    >
       <p>{t(m.methodologyGpa)}</p>
       <p>{t(m.methodologyScale)}</p>
       <p>{t(m.methodologyCadence)}</p>
     </ContentCard>
 
-    <ContentCard title={t(m.ads)} level="h2">
+    <ContentCard title={t(m.ads)} level="h2" icon="tag">
       <p>{t(m.adsText)}</p>
     </ContentCard>
   </div>
@@ -116,5 +163,82 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   .cards {
     display: grid;
     gap: var(--space-4);
+  }
+
+  .contributors-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contributor-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .contributor-pill:hover {
+    color: var(--color-link-hover);
+    background: var(--color-surface-hover);
+  }
+
+  .contributor-pill:active {
+    opacity: 0.75;
+  }
+
+  .contributor-avatar {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    overflow: hidden;
+    background: var(--color-surface);
+    border-radius: 999px;
+  }
+
+  .contributor-initials {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    user-select: none;
+  }
+
+  .contributor-avatar-img {
+    position: absolute;
+    inset: 0;
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    border-radius: 999px;
+  }
+
+  .contributor-name {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .contributor-pill {
+      min-height: 40px;
+      padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+    }
   }
 </style>

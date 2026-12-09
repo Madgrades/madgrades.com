@@ -677,6 +677,11 @@ msgid "leave.continue"
 msgstr "继续"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.contributors"
+msgstr "贡献者"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copied"
 msgstr "已复制"
@@ -830,6 +835,11 @@ msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "发邮件至 hello@madgrades.com"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "探索"
@@ -930,12 +940,12 @@ msgstr "开发者"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "发现问题或有想法？告诉我们，每条我们都会看。"
+msgstr "发现问题或有想法？请发邮件至 hello@madgrades.com，每条我们都会看。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
-msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发送反馈</1>。"
+msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发邮件至 hello@madgrades.com</1>。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1655,11 +1665,6 @@ msgstr "学期：全部"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "学期"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
-msgstr "发送反馈"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

@@ -674,6 +674,11 @@ msgid "leave.continue"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.contributors"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copied"
 msgstr ""
@@ -824,6 +829,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.downloadCsv"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1651,11 +1661,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
 msgstr ""
 
 #. js-lingui-explicit-id

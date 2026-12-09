@@ -1,10 +1,7 @@
 ---
-// Average GPA over time as a line, rendered on the server. Shapes
-// are SVG in a stretched view box (strokes don't scale), text is HTML laid
-// over it, so the chart fills any width with readable labels. Terms without
-// grades break the line and are never drawn as 0. Each term's column shows
-// a tooltip with every line's GPA on hover or focus (CSS; a small script
-// only adds arrow keys). A table carries the same numbers for screen readers.
+// Average GPA over time as discrete vertical bars on a full 0 to 4 scale,
+// rendered on the server so partial comparisons and gaps stay honest. Each
+// term column shows a hover/focus tooltip with every series's GPA.
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
@@ -14,7 +11,7 @@ import {
 } from "../chart-geometry/chart-geometry.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
-import { gpaAxis, lineRuns, xOf, type LinePoint } from "./gpa-scale.ts";
+import { gpaAxis } from "./gpa-scale.ts";
 
 interface Props {
   terms: readonly string[];
@@ -24,66 +21,62 @@ const { terms, series } = Astro.props;
 
 const width = 1000;
 const height = 250;
-const all = series.flatMap((s) => s.values.filter((v) => v !== undefined));
-const axis = gpaAxis(all);
+const paired = series.length > 1;
+const axis = gpaAxis();
 const yOf = (value: number) =>
   height - ((value - axis.min) / (axis.max - axis.min)) * height;
-const point = (x: number, value: number) =>
-  `${coordinate(x * width)},${coordinate(yOf(value))}`;
 // Every term label fits on a desktop up to about 40 terms; phones show about 8.
 const desktopEvery = Math.max(1, Math.ceil(terms.length / 40));
 const phoneEvery = Math.max(1, Math.ceil(terms.length / 8));
 
-const drawn = series.map((s) => {
-  const points: LinePoint[] = s.values.map((value) =>
-    value === undefined ? { kind: "gap" } : { kind: "value", value },
-  );
-  const runs = lineRuns(points).map((run) => {
-    const line = run
-      .map((p, i) => `${i === 0 ? "M" : "L"}${point(p.x, p.value)}`)
-      .join("");
-    const first = run[0];
-    const last = run.at(-1);
-    const area =
-      first && last && run.length > 1
-        ? `${line}L${coordinate(last.x * width)},${String(height)}L${coordinate(first.x * width)},${String(height)}Z`
-        : "";
-    // Each point is a zero-length segment drawn with a round cap.
-    const dots = run.map((p) => `M${point(p.x, p.value)}h0`).join("");
-    return { line, area, dots };
+const termCount = Math.max(terms.length, 1);
+const slotStep = 1 / termCount;
+const slotWidthPx = width / termCount;
+const stepWidth = percent(slotStep);
+const slotCenterOf = (index: number) => (index + 0.5) * slotStep;
+
+const drawn = series.map((s, seriesIndex) => {
+  const pad = slotWidthPx * (paired ? 0.14 : 0.17);
+  const innerGap = paired ? slotWidthPx * 0.08 : 0;
+  const rawBarW = paired
+    ? (slotWidthPx - 2 * pad - innerGap) / 2
+    : slotWidthPx - 2 * pad;
+  const barW = Math.min(paired ? 20 : 28, Math.max(3, rawBarW));
+  const bars = s.values.flatMap((value, index) => {
+    if (value === undefined) {
+      return [];
+    }
+    const slotCenterX = slotCenterOf(index) * width;
+    const x = paired
+      ? seriesIndex === 0
+        ? slotCenterX - innerGap / 2 - barW
+        : slotCenterX + innerGap / 2
+      : slotCenterX - barW / 2;
+    const clamped = Math.max(axis.min, Math.min(axis.max, value));
+    const y = yOf(clamped);
+    const barH = Math.max(1, height - y);
+    return [
+      {
+        x: coordinate(x),
+        y: coordinate(y),
+        width: coordinate(barW),
+        height: coordinate(barH),
+      },
+    ];
   });
-  return { ...s, runs };
+  return { ...s, bars };
 });
 
-// One hover column per term, as wide as the gap between terms and clipped
-// to the plot so it never widens the page. Most columns are a full step
-// wide with the term in the middle, which the stylesheet takes as given, so
-// only the clipped ends say otherwise.
-const step = terms.length > 1 ? 1 / (terms.length - 1) : 1;
-const stepWidth = percent(step);
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const columns = terms.map((term, index) => {
-  const center = xOf(index, terms.length);
-  const left = Math.max(0, center - step / 2);
-  const right = Math.min(1, center + step / 2);
+  const center = slotCenterOf(index);
   return {
     term,
     id: `${idPrefix}-${String(index)}`,
-    style: [
-      `left:${percent(left)}`,
-      percent(right - left) === stepWidth
-        ? undefined
-        : `width:${percent(right - left)}`,
-      percent((center - left) / (right - left)) === "50%"
-        ? undefined
-        : `--at:${percent((center - left) / (right - left))}`,
-    ]
-      .filter((part) => part !== undefined)
-      .join(";"),
+    style: `left:${percent(index * slotStep)}`,
     side: center > 0.5 ? "end" : "start",
     values: series.map((s) => ({
-      // One line is just "Average GPA", as v1's tooltip said.
-      name: series.length > 1 ? s.name : t(m.axis),
+      name: paired ? s.name : t(m.axis),
       tone: s.tone,
       value: s.values[index],
     })),
@@ -93,7 +86,17 @@ const firstTerm = terms[0] ?? "";
 const lastTerm = terms.at(-1) ?? "";
 ---
 
-<figure class:list={["gpa-chart", { paired: series.length > 1 }]}>
+<figure class:list={["gpa-chart", { paired }]}>
+  {paired && (
+    <ul class="legend" aria-hidden="true">
+      {series.map((s) => (
+        <li>
+          <span class:list={["swatch", s.tone]} />
+          {s.name}
+        </li>
+      ))}
+    </ul>
+  )}
   <div class="axis-title" aria-hidden="true">
     {t(m.axis)}
   </div>
@@ -110,15 +113,19 @@ const lastTerm = terms.at(-1) ?? "";
       aria-label={t(m.summary, { first: firstTerm, last: lastTerm })}
     >
       <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
-      {drawn.map((s) =>
-        s.runs.map((run) => (
-          <g class:list={["series", s.tone]}>
-            <path class="area" d={run.area} />
-            <path class="line" d={run.line} />
-            <path class="dot" d={run.dots} />
-          </g>
-        )),
-      )}
+      {drawn.map((s) => (
+        <g class:list={["series", s.tone]}>
+          {s.bars.map((bar) => (
+            <rect
+              class="bar-gpa"
+              x={bar.x}
+              y={bar.y}
+              width={bar.width}
+              height={bar.height}
+            />
+          ))}
+        </g>
+      ))}
     </svg>
     <div class="columns" style={`--step:${stepWidth}`}>
       {columns.map((column, index) => (
@@ -163,22 +170,12 @@ const lastTerm = terms.at(-1) ?? "";
           thin: index % desktopEvery !== 0,
           minor: index % phoneEvery !== 0,
         }}
-        style={`left:${percent(xOf(index, terms.length))}`}
+        style={`left:${percent(slotCenterOf(index))}`}
       >
         {term}
       </span>
     ))}
   </div>
-  {series.length > 1 && (
-    <ul class="legend" aria-hidden="true">
-      {series.map((s) => (
-        <li>
-          <span class:list={["swatch", s.tone]} />
-          {s.name}
-        </li>
-      ))}
-    </ul>
-  )}
   <div class="visually-hidden">
     <table>
       <thead>
@@ -240,15 +237,48 @@ const lastTerm = terms.at(-1) ?? "";
   .gpa-chart {
     display: grid;
     grid-template-columns: 1.5rem 2.25rem 1fr;
-    grid-template-rows: 250px 5.5rem auto;
+    grid-template-rows: auto 250px 5.5rem;
     margin: var(--space-5) 0 0;
     padding-right: 2.5rem;
     font-size: 0.857rem;
     color: var(--color-chart-axis);
   }
 
-  .axis-title {
+  /* Legend sits cleanly above the plot so rotated x-axis labels can never collide with it. */
+  .legend {
     grid-row: 1;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-5);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    color: var(--color-text);
+  }
+
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 1.8rem;
+    height: 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-chart-bar);
+  }
+
+  .swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  .axis-title {
+    grid-row: 2;
+    grid-column: 1;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     text-align: center;
@@ -256,7 +286,8 @@ const lastTerm = terms.at(-1) ?? "";
 
   .y-ticks {
     position: relative;
-    grid-row: 1;
+    grid-row: 2;
+    grid-column: 2;
   }
 
   .y-ticks span {
@@ -267,7 +298,7 @@ const lastTerm = terms.at(-1) ?? "";
 
   .plot {
     position: relative;
-    grid-row: 1;
+    grid-row: 2;
     grid-column: 3;
     min-width: 0;
   }
@@ -286,7 +317,6 @@ const lastTerm = terms.at(-1) ?? "";
     outline: none;
   }
 
-  /* The term's guide line, its points and its tooltip, on hover or focus. */
   .column::before {
     content: "";
     position: absolute;
@@ -302,7 +332,7 @@ const lastTerm = terms.at(-1) ?? "";
     left: var(--at);
     width: 0.7rem;
     height: 0.7rem;
-    border: 2px solid var(--color-chart-line);
+    border: 2px solid var(--color-chart-bar-compare);
     border-radius: 50%;
     background: var(--color-surface);
     transform: translate(-50%, -50%);
@@ -352,7 +382,7 @@ const lastTerm = terms.at(-1) ?? "";
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
-    background: var(--color-chart-line);
+    background: var(--color-chart-bar-compare);
   }
 
   .paired .tip .swatch.primary {
@@ -398,77 +428,25 @@ const lastTerm = terms.at(-1) ?? "";
     vector-effect: non-scaling-stroke;
   }
 
-  .area {
-    fill: var(--color-chart-area);
+  .bar-gpa {
+    fill: var(--color-chart-bar-compare);
+    opacity: 0.88;
   }
 
-  .line {
-    fill: none;
-    stroke: var(--color-chart-line);
-    stroke-width: 2.5;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
+  /* Compared courses take the grade chart's colors: neutral bar, then red. */
+  .paired .primary .bar-gpa {
+    fill: var(--color-chart-bar);
+    opacity: 0.72;
   }
 
-  .dot {
-    stroke: var(--color-chart-line);
-    stroke-width: 6;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .compare .line,
-  .compare .dot {
-    stroke: var(--color-chart-bar-compare);
-  }
-
-  /* Compared courses take the grade chart's colors: dark, then red. */
-  .paired .primary .line,
-  .paired .primary .dot {
-    stroke: var(--color-chart-bar);
-  }
-
-  .paired .compare .area {
-    fill: none;
-  }
-
-  .legend {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2) var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--color-text);
-  }
-
-  .legend li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 1.8rem;
-    height: 0.9rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-chart-bar);
-  }
-
-  .swatch.compare {
-    background: var(--color-chart-bar-compare);
-  }
-
-  .compare .area {
-    fill: none;
+  .paired .compare .bar-gpa {
+    fill: var(--color-chart-bar-compare);
+    opacity: 0.92;
   }
 
   .x-ticks {
     position: relative;
-    grid-row: 2;
+    grid-row: 3;
     grid-column: 3;
   }
 
@@ -490,9 +468,13 @@ const lastTerm = terms.at(-1) ?? "";
   @media (max-width: 767px) {
     .gpa-chart {
       grid-template-columns: 2rem 1fr;
-      grid-template-rows: 132px 3.75rem auto;
+      grid-template-rows: auto 132px 5.25rem;
       margin: var(--space-1) 0 0;
       padding-right: 0.75rem;
+    }
+
+    .legend {
+      margin: 0 0 var(--space-3);
     }
 
     .axis-title {

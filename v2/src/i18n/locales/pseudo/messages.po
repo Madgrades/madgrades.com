@@ -1069,11 +1069,6 @@ msgid "searchBox.occasionally"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/offering-pattern/offering-pattern.messages.ts
-msgid "course.offeringSummary"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr ""

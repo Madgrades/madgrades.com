@@ -29,12 +29,6 @@ const selectKey: Readonly<Record<Offering, string>> = {
         </span>
       )}
     </div>
-    <p class="op-summary">
-      {t(m.summary, {
-        offered: summary.fallSpringOffered,
-        total: summary.fallSpringTotal,
-      })}
-    </p>
     <div class="op-rows">
       {summary.years.map((row) => (
         <div class="op-row">
@@ -88,12 +82,6 @@ const selectKey: Readonly<Record<Offering, string>> = {
     color: var(--color-accent);
     background: var(--color-accent-soft);
     border-radius: 999px;
-  }
-
-  .op-summary {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
   }
 
   .op-rows {

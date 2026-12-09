@@ -1,4 +1,5 @@
 import type { Grades } from "../grades/grades.ts";
+import type { Offering } from "./course-cues.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
 export interface Course {
@@ -27,6 +28,8 @@ export interface CourseSuggestion {
   readonly codes?: readonly string[];
   readonly grades?: Grades;
   readonly lastTermLabel?: string | undefined;
+  readonly offering?: Offering | undefined;
+  readonly gradedPerYear?: number | undefined;
 }
 
 /** A subject, such as COMP SCI. */

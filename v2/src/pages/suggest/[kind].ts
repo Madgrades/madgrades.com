@@ -4,6 +4,7 @@ import {
   type SuggestionKind,
 } from "../../api/browser/browser-api.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { offeringOf } from "../../domain/course/course-cues.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 
 const kinds: readonly SuggestionKind[] = ["courses", "instructors", "subjects"];
@@ -29,6 +30,8 @@ async function courseSuggestions(
     title: card.title,
     grades: card.cues.grades,
     lastTermLabel: card.cues.lastTerm?.label,
+    offering: offeringOf(card.cues.recentTerms),
+    gradedPerYear: card.cues.gradedPerYear,
   }));
 }
 

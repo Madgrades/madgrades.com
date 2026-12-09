@@ -30,14 +30,26 @@ export function searchBoxLabels(): SearchBoxLabels {
     placeholder: t(m.placeholder),
     submit: t(m.submit),
     clear: t(m.clear),
+    closeSearch: t(m.closeSearch),
     // The island fills in the level; Lingui keeps the placeholder as written.
     level: t(cm.level, { level: "{level}" }),
     courses: t(m.courses),
+    otherMatches: t(m.otherMatches),
     subjects: t(m.subjects),
     instructors: t(m.instructors),
     noResults: t(m.noResults),
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),
+    fullCourseDetails: t(m.fullCourseDetails),
+    quickPicks: t(m.quickPicks),
+    gradesCount: t(m.gradesCount, { count: "{count}" }),
+    everyTerm: t(m.everyTerm),
+    fallOnly: t(m.fallOnly),
+    springOnly: t(m.springOnly),
+    summerOnly: t(m.summerOnly),
+    occasionally: t(m.occasionally),
+    perYear: t(m.perYear, { count: "{count}" }),
+    previewChart: t(m.previewChart),
   };
 }
 

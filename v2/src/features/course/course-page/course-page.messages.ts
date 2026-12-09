@@ -42,5 +42,25 @@ export const coursePageMessages = {
     id: "course.compare",
     message: "Compare with another course",
   },
+  comparePill: /*i18n*/ {
+    id: "course.comparePill",
+    message: "Compare",
+  },
+  instructorAllPill: /*i18n*/ {
+    id: "course.instructorAllPill",
+    message: "Instructor: All",
+  },
+  instructorSelectedPill: /*i18n*/ {
+    id: "course.instructorSelectedPill",
+    message: "Instructor: {name}",
+  },
+  semesterAllPill: /*i18n*/ {
+    id: "course.semesterAllPill",
+    message: "Semester: All",
+  },
+  resetFilters: /*i18n*/ {
+    id: "course.resetFilters",
+    message: "Reset",
+  },
   unknownName: /*i18n*/ { id: "course.unknownName", message: "(Unknown name)" },
 };

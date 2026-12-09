@@ -18,6 +18,11 @@ msgid "course.unknownName"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadence"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
 msgstr ""
@@ -49,6 +54,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.gradesCount"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -91,6 +101,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsYears"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -206,6 +221,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
 msgstr ""
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
@@ -382,6 +402,11 @@ msgid "explore.col.gpa"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.closeSearch"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr ""
@@ -450,6 +475,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.closeSearch"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.comparePill"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -597,6 +627,11 @@ msgid "sponsor.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr ""
@@ -625,6 +660,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fallOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFall"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilter"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -661,6 +711,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fullCourseDetails"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -763,6 +818,16 @@ msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorSelectedPill"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAllPill"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.instructors"
 msgstr ""
@@ -780,6 +845,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -981,6 +1051,16 @@ msgid "search.sort.number"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.occasionally"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummary"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr ""
@@ -1003,6 +1083,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.others"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.otherMatches"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1029,6 +1114,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/featured-course/featured-course.messages.ts
 msgid "home.featured.legend"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.previewChart"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1075,6 +1165,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFilters"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1163,6 +1258,11 @@ msgid "compare.pick"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.semesterAllPill"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr ""
@@ -1175,6 +1275,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsMore"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowing"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1223,6 +1333,16 @@ msgid "sponsor.sponsoredBy"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.springOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSpring"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr ""
@@ -1268,6 +1388,16 @@ msgid "searchBox.unavailable"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.summerOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummer"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
 msgstr ""
@@ -1275,6 +1405,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toLight"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1340,6 +1475,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.quickPicks"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr ""
 
@@ -1380,6 +1520,11 @@ msgstr ""
 msgid "home.range"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsProfile"
+msgstr ""
+
 #. Link from the featured course card to the full course page.
 #. js-lingui-explicit-id
 #: src/features/home/featured-course/featured-course.messages.ts
@@ -1394,6 +1539,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringTitle"
 msgstr ""
 
 #. js-lingui-explicit-id

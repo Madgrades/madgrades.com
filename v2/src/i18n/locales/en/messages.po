@@ -18,6 +18,11 @@ msgid "course.unknownName"
 msgstr "(Unknown name)"
 
 #. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadence"
+msgstr "{cadence, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
 msgstr "{codes} UW Madison course grade distribution and average GPA over time or by instructor."
@@ -50,6 +55,11 @@ msgstr "{count, plural, one {# grade} other {# grades}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.gradesCount"
+msgstr "{count} grades"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -91,6 +101,11 @@ msgstr "{first} to {last}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
+msgstr "{first} to {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsYears"
 msgstr "{first} to {last}"
 
 #. js-lingui-explicit-id
@@ -207,6 +222,11 @@ msgstr "© 2018–{year} Madgrades"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
 msgstr "+{count} more"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr "~{count}/yr"
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
 #. js-lingui-explicit-id
@@ -382,6 +402,11 @@ msgid "explore.col.gpa"
 msgstr "Avg. GPA"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.closeSearch"
+msgstr "Back"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
@@ -451,6 +476,11 @@ msgstr "Close filters"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.closeSearch"
 msgstr "Close search"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.comparePill"
+msgstr "Compare"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -597,6 +627,11 @@ msgid "sponsor.dismiss"
 msgstr "Dismiss"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr "Every term"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "Explore"
@@ -626,6 +661,21 @@ msgstr "Explore UW Madison Courses"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fallOnly"
+msgstr "Fall"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFall"
+msgstr "Fall"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilter"
+msgstr "Filter chart"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -662,6 +712,11 @@ msgstr "For developers"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fullCourseDetails"
+msgstr "Full page"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -763,6 +818,16 @@ msgid "explore.entity.instructor"
 msgstr "Instructor"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorSelectedPill"
+msgstr "Instructor: {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAllPill"
+msgstr "Instructor: All"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.instructors"
 msgstr "Instructors"
@@ -780,6 +845,11 @@ msgstr "Instructors"
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.instructors"
+msgstr "Instructors"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTitle"
 msgstr "Instructors"
 
 #. js-lingui-explicit-id
@@ -981,6 +1051,16 @@ msgid "search.sort.number"
 msgstr "Number (Lowest First)"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.occasionally"
+msgstr "Occasionally"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummary"
+msgstr "Offered in {offered} of the last {total} Fall and Spring terms."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr "Open Apps & Connectors. Under Advanced, turn on Developer mode."
@@ -1004,6 +1084,11 @@ msgstr "Opens an external site"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.others"
 msgstr "Other assistants"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.otherMatches"
+msgstr "Other matches"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1030,6 +1115,11 @@ msgstr "Parsing and matching can go wrong. Some records have gaps, and courses o
 #: src/features/home/featured-course/featured-course.messages.ts
 msgid "home.featured.legend"
 msgstr "Popular UW-Madison courses"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.previewChart"
+msgstr "Preview grade distribution"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1076,6 +1166,11 @@ msgstr "Remove filter {label}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
 msgstr "Replace course"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFilters"
+msgstr "Reset"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1163,6 +1258,11 @@ msgid "compare.pick"
 msgstr "Select a course to compare with {course}."
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.semesterAllPill"
+msgstr "Semester: All"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semesters"
@@ -1176,6 +1276,16 @@ msgstr "Set it up in your assistant"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr "Show"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsMore"
+msgstr "Show all {count} instructors"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowing"
+msgstr "Showing"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1223,6 +1333,16 @@ msgid "sponsor.sponsoredBy"
 msgstr "Sponsored by"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.springOnly"
+msgstr "Spring"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSpring"
+msgstr "Spring"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr "Start typing to see results."
@@ -1268,6 +1388,16 @@ msgid "searchBox.unavailable"
 msgstr "Suggestions are unavailable. Press Enter to search."
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.summerOnly"
+msgstr "Summer"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummer"
+msgstr "Summer"
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
 msgstr "Switch to dark mode"
@@ -1276,6 +1406,11 @@ msgstr "Switch to dark mode"
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toLight"
 msgstr "Switch to light mode"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr "Tap an instructor to filter the charts."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -1340,6 +1475,11 @@ msgstr "Try"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.quickPicks"
+msgstr "Try a course"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr "Try a course number, subject or title."
 
@@ -1380,6 +1520,11 @@ msgstr "UW-Madison registrar reports since 1996"
 msgid "home.range"
 msgstr "UW-Madison registrar reports, {first} to {last}"
 
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsProfile"
+msgstr "View {name} courses"
+
 #. Link from the featured course card to the full course page.
 #. js-lingui-explicit-id
 #: src/features/home/featured-course/featured-course.messages.ts
@@ -1395,6 +1540,11 @@ msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"
 msgstr "What's the average GPA in COMP SCI 577?"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringTitle"
+msgstr "When it is offered"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

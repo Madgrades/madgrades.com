@@ -20,7 +20,6 @@ import {
   subjectPath,
 } from "../../domain/url/entity-path.ts";
 import {
-  levelOf,
   mostCommonGrade,
   roughly,
   type Offering,
@@ -57,8 +56,6 @@ export interface SearchBoxLabels {
   readonly clear: string;
   /** Exits mobile focus mode on the hero search box. */
   readonly closeSearch: string;
-  /** "{level}-level", with the level filled in by the island. */
-  readonly level: string;
   /** The suggestion groups' headings. */
   readonly courses: string;
   readonly otherMatches: string;
@@ -467,6 +464,17 @@ export function SearchBox(props: SearchBoxProps) {
               if (variant === "header") {
                 setFocused(true);
               }
+              // Restore suggestions if focus returns to a mobile overlay or edited query after a blur.
+              const trimmed = query.trim();
+              if (
+                suggestions.kind === "closed" &&
+                trimmed !== "" &&
+                (variant === "hero" ||
+                  isInOpenDialog(formRef.current) ||
+                  trimmed !== (props.initialQuery ?? "").trim())
+              ) {
+                search(trimmed, 0);
+              }
               // Fetched while the visitor types, so suggestions don't wait on it.
               void loadSubjectNames(props.subjectNamesUrl);
             }}
@@ -478,8 +486,12 @@ export function SearchBox(props: SearchBoxProps) {
               if (insideForm) {
                 return;
               }
-              // Keep mobile overlay open when tapping non-focusable areas; close via Back or outside tap.
-              if (variant === "hero" && next === null) {
+              // Keep mobile overlays (hero focus mode or open header search dialog) intact when
+              // switching tabs/apps or tapping non-focusable areas; close via Back or dialog close.
+              if (
+                (variant === "hero" || isInOpenDialog(formRef.current)) &&
+                next === null
+              ) {
                 return;
               }
               setFocused(false);
@@ -652,11 +664,15 @@ export function SearchBox(props: SearchBoxProps) {
                       aria-selected={optionIndex === active}
                       className="search-box-option search-box-option-course"
                       href={hrefOf(course)}
-                      onMouseEnter={() => {
-                        setPreviewId(course.id);
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") {
+                          setPreviewId(course.id);
+                        }
                       }}
                       onFocus={() => {
-                        setPreviewId(course.id);
+                        if (!isPhoneViewport()) {
+                          setPreviewId(course.id);
+                        }
                       }}
                     >
                       <span className="search-box-option-main">
@@ -665,14 +681,6 @@ export function SearchBox(props: SearchBoxProps) {
                           <span className="search-box-code">
                             {courseCode(course, subjects)}
                           </span>
-                          {(levelOf(course.number) ?? 0) > 0 && (
-                            <span className="search-box-level">
-                              {labels.level.replace(
-                                "{level}",
-                                String(levelOf(course.number)),
-                              )}
-                            </span>
-                          )}
                           {course.lastTermLabel !== undefined && (
                             <span className="search-box-level">
                               {course.lastTermLabel}
@@ -812,7 +820,6 @@ function SearchBoxSkeleton() {
         <div className="search-box-live-cues">
           <span className="search-box-skel search-box-skel-chip" />
           <span className="search-box-skel search-box-skel-chip" />
-          <span className="search-box-skel search-box-skel-chip" />
         </div>
         <div className="search-box-live-bars">
           {barHeights.map((height, index) => (
@@ -879,7 +886,6 @@ function LiveCourseChart(props: {
   }
   const peak = Math.max(...gpaGrades.map((grade) => counts[grade]), 1);
   const topGrade = mostCommonGrade(course.grades);
-  const level = levelOf(course.number);
   const perYear =
     course.gradedPerYear !== undefined ? roughly(course.gradedPerYear) : 0;
   const code = courseCode(course, subjects);
@@ -918,11 +924,6 @@ function LiveCourseChart(props: {
         </svg>
       </div>
       <div className="search-box-live-cues">
-        {level !== undefined && level > 0 && (
-          <span className="search-box-live-chip">
-            {labels.level.replace("{level}", String(level))}
-          </span>
-        )}
         {course.offering !== undefined && (
           <span className="search-box-live-chip">
             {offeringLabel(course.offering, labels)}

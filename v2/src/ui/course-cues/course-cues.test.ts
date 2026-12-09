@@ -11,11 +11,10 @@ const term = (code: number, season: Term["season"], year: number): Term => ({
 });
 
 describe("CourseCues", () => {
-  it("shows level, how often, last term and size", async () => {
+  it("shows how often, last term and size without a redundant level chip", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(CourseCues, {
       props: {
-        code: "COMP SCI 577",
         cues: {
           grades: noGrades,
           lastTerm: term(1272, "fall", 2026),
@@ -29,7 +28,7 @@ describe("CourseCues", () => {
         },
       },
     });
-    expect(html).toContain("500-level");
+    expect(html).not.toContain("500-level");
     expect(html).toContain("Fall &amp; Spring");
     expect(html).toContain("Last taught Fall 2026");
     expect(html).toContain("~810 students/yr");
@@ -39,7 +38,6 @@ describe("CourseCues", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(CourseCues, {
       props: {
-        code: undefined,
         cues: {
           grades: noGrades,
           lastTerm: undefined,

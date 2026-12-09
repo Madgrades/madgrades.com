@@ -1,9 +1,8 @@
 ---
-// The small facts that help confirm a course is the one meant: its level,
+// The small facts that help confirm a course is the one meant:
 // how often it runs, when it last ran and about how many students take it
 // a year. Facts it lacks are left out.
 import {
-  levelOf,
   offeringOf,
   roughly,
   type CourseCues,
@@ -14,10 +13,8 @@ import { courseCuesMessages as m } from "./course-cues.messages.ts";
 
 interface Props {
   cues: CourseCues;
-  /** One of the course's codes, such as "COMP SCI 577", for its level. */
-  code: string | undefined;
 }
-const { cues, code } = Astro.props;
+const { cues } = Astro.props;
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
   fall: "fall",
@@ -25,15 +22,11 @@ const selectKey: Readonly<Record<Offering, string>> = {
   summer: "summer",
   occasionally: "other",
 };
-const level = code === undefined ? undefined : levelOf(code);
 const offering = offeringOf(cues.recentTerms);
 const perYear = roughly(cues.gradedPerYear);
 ---
 
 <ul class="course-cues" aria-label={t(m.cues)}>
-  {level !== undefined && level > 0 && (
-    <li>{t(m.level, { level: String(level) })}</li>
-  )}
   {offering !== undefined && (
     <li>{t(m.offering, { offering: selectKey[offering] })}</li>
   )}

@@ -5,7 +5,6 @@ import type { Term } from "../domain/terms/term.ts";
 import { t } from "../i18n/i18n.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
-import { courseCuesMessages as cm } from "../ui/course-cues/course-cues.messages.ts";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
 import { subjectNames } from "./subject-names.ts";
 import { currentUptime, type Uptime } from "./uptime.ts";
@@ -31,8 +30,6 @@ export function searchBoxLabels(): SearchBoxLabels {
     submit: t(m.submit),
     clear: t(m.clear),
     closeSearch: t(m.closeSearch),
-    // The island fills in the level; Lingui keeps the placeholder as written.
-    level: t(cm.level, { level: "{level}" }),
     courses: t(m.courses),
     otherMatches: t(m.otherMatches),
     subjects: t(m.subjects),

@@ -1,9 +1,4 @@
 export const courseCuesMessages = {
-  level: /*i18n*/ {
-    id: "courseCues.level",
-    comment: "A course's level from its number, such as 500-level for 577.",
-    message: "{level}-level",
-  },
   offering: /*i18n*/ {
     id: "courseCues.offering",
     comment: "How often a course has run in the last 3 years.",

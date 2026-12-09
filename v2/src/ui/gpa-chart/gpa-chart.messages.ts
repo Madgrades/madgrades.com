@@ -16,4 +16,24 @@ export const gpaChartMessages = {
     id: "gpaChart.summary",
     message: "Average GPA by term, from {first} to {last}.",
   },
+  source: /*i18n*/ {
+    id: "gpaChart.source",
+    message: "Source",
+    comment: "Table column header for per-term PDF and CSV source links.",
+  },
+  sourcePdfWithPages: /*i18n*/ {
+    id: "gpaChart.sourcePdfWithPages",
+    message: "PDF {pages}",
+    comment: "Compact PDF source link in a term row, such as 'PDF p. 110'.",
+  },
+  sourcePdf: /*i18n*/ {
+    id: "gpaChart.sourcePdf",
+    message: "PDF",
+    comment: "Compact PDF source link in a term row without a page number.",
+  },
+  sourceCsv: /*i18n*/ {
+    id: "gpaChart.sourceCsv",
+    message: "CSV",
+    comment: "Compact CSV source link in a term row.",
+  },
 };

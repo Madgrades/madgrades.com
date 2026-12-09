@@ -2,6 +2,10 @@
 // Average GPA over time as discrete vertical bars on a full 0 to 4 scale,
 // rendered on the server so partial comparisons and gaps stay honest. Each
 // term column shows a hover/focus tooltip with every series's GPA.
+import {
+  formatPdfPages,
+  type TermSource,
+} from "../../domain/course/term-source.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
@@ -16,8 +20,20 @@ import { gpaAxis } from "./gpa-scale.ts";
 interface Props {
   terms: readonly string[];
   series: readonly GpaSeries[];
+  /** UW term codes parallel to `terms`, used to look up per-term sources. */
+  termCodes?: readonly number[] | undefined;
+  /** Optional per-term provenance map; adds a Source column in Table view. */
+  sources?: ReadonlyMap<number, TermSource> | undefined;
 }
-const { terms, series } = Astro.props;
+const { terms, series, termCodes, sources } = Astro.props;
+const rowSources = terms.map((_, index) => {
+  const code = termCodes?.[index];
+  return code === undefined ? undefined : sources?.get(code);
+});
+const hasSources = rowSources.some(
+  (source) =>
+    source !== undefined && (source.pdfUrl !== "" || source.cleanCsvUrl !== ""),
+);
 
 const width = 1000;
 const height = 250;
@@ -184,24 +200,63 @@ const lastTerm = terms.at(-1) ?? "";
           {series.map((s) => (
             <th scope="col">{s.name}</th>
           ))}
+          {hasSources && <th scope="col">{t(m.source)}</th>}
         </tr>
       </thead>
       <tbody>
-        {[...terms.keys()].reverse().map((index) => (
-          <tr>
-            <th scope="row" data-sort={String(index)}>
-              {terms[index]}
-            </th>
-            {series.map((s) => {
-              const value = s.values[index];
-              return (
-                <td data-sort={value === undefined ? "" : String(value)}>
-                  {value === undefined ? t(m.noGrades) : formatShortGpa(value)}
+        {[...terms.keys()].reverse().map((index) => {
+          const source = rowSources[index];
+          const pages =
+            source === undefined ? undefined : formatPdfPages(source);
+          const hasPdf = source !== undefined && source.pdfUrl !== "";
+          const hasCsv = source !== undefined && source.cleanCsvUrl !== "";
+          return (
+            <tr>
+              <th scope="row" data-sort={String(index)}>
+                {terms[index]}
+              </th>
+              {series.map((s) => {
+                const value = s.values[index];
+                return (
+                  <td data-sort={value === undefined ? "" : String(value)}>
+                    {value === undefined
+                      ? t(m.noGrades)
+                      : formatShortGpa(value)}
+                  </td>
+                );
+              })}
+              {hasSources && (
+                <td class="source-cell">
+                  {hasPdf && (
+                    <a
+                      href={source.pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {pages === undefined
+                        ? t(m.sourcePdf)
+                        : t(m.sourcePdfWithPages, { pages })}
+                    </a>
+                  )}
+                  {hasPdf && hasCsv && (
+                    <span class="source-sep" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                  {hasCsv && (
+                    <a
+                      href={source.cleanCsvUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t(m.sourceCsv)}
+                    </a>
+                  )}
                 </td>
-              );
-            })}
-          </tr>
-        ))}
+              )}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   </div>
@@ -465,6 +520,23 @@ const lastTerm = terms.at(-1) ?? "";
 
   .x-ticks .thin {
     display: none;
+  }
+
+  .source-cell a {
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 2px;
+  }
+
+  .source-cell a:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .source-sep {
+    margin: 0 0.3rem;
+    color: var(--color-text-faint);
   }
 
   @media (max-width: 767px) {

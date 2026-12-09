@@ -271,6 +271,18 @@ msgstr "{season, select, fall {Otoño {year}} spring {Primavera {year}} summer {
 msgid "subject.chartTitle"
 msgstr "{subject}: Acumulado"
 
+#. Link to the Registrar PDF for one term when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termPdf"
+msgstr "PDF de {term}"
+
+#. Link to the Registrar PDF for one term with page number, such as 'Spring 2026 PDF (p. 110)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termPdfWithPages"
+msgstr "PDF de {term} ({pages})"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
@@ -533,6 +545,12 @@ msgstr "Explorar cursos"
 msgid "instructorsDir.letterNav"
 msgstr "Explorar profesores por letra"
 
+#. In-page link jumping to the GPA by term section when per-term sources exist.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.byTerm"
+msgstr "Por semestre"
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
@@ -780,6 +798,24 @@ msgstr "Cursos actualizados {term}."
 msgid "ai.chatgpt3"
 msgstr "Crea un conector. Llámalo Madgrades, pega el enlace y elige Sin autenticación."
 
+#. Short link label for the cleaned grade CSV file.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.csv"
+msgstr "CSV"
+
+#. Compact CSV source link in a term row.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourceCsv"
+msgstr "CSV"
+
+#. Link to the GitHub repository of grade CSV files.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.csvData"
+msgstr "Datos CSV"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.cumulative"
@@ -831,6 +867,12 @@ msgstr "Ocultar"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.downloadCsv"
 msgstr "Descargar CSV"
+
+#. Action link opening a pre-filled email report.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportEmail"
+msgstr "Enviar correo a hello@madgrades.com"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1398,6 +1440,12 @@ msgstr "Ofrecidos en {term}"
 msgid "about.methodologyCadence"
 msgstr "La frecuencia de oferta (Otoño y Primavera, Solo otoño, Solo primavera, Verano u Ocasionalmente) se calcula a partir de los semestres recientes con calificaciones. El estimado de estudiantes por año (~estudiantes/año) promedia la matrícula calificada reciente en los años activos."
 
+#. Action link opening a pre-filled GitHub issue report.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportGithub"
+msgstr "Abrir un issue en GitHub"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
@@ -1454,6 +1502,24 @@ msgstr "Páginas"
 msgid "about.dataErrors"
 msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
 
+#. Compact PDF source link in a term row without a page number.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdf"
+msgstr "PDF"
+
+#. Compact PDF source link in a term row, such as 'PDF p. 110'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdfWithPages"
+msgstr "PDF {pages}"
+
+#. Link to the GitHub archive of Registrar grade PDFs.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.pdfArchive"
+msgstr "Archivo PDF"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
@@ -1468,6 +1534,12 @@ msgstr "Vista previa de distribución de calificaciones"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr "Página anterior"
+
+#. Short link label for the raw Registrar CSV file.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rawCsv"
+msgstr "CSV sin procesar"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1505,6 +1577,12 @@ msgstr "Quitar filtro {label}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
 msgstr "Cambiar curso"
+
+#. Disclosure trigger paired with data source links to report inaccurate or missing grade data.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportIssue"
+msgstr "Reportar un problema de datos"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1779,6 +1857,18 @@ msgstr "Ordenar por"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.sortBy"
 msgstr "Ordenar por {column}"
+
+#. Table column header for per-term PDF and CSV source links.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.source"
+msgstr "Fuente"
+
+#. Label introducing the grade data source line under a chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.label"
+msgstr "Fuente:"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -2084,6 +2174,12 @@ msgstr "Puntos de calificación de UW-Madison: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "Calificaciones de UW-Madison, curso por curso"
+
+#. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.registrarReports"
+msgstr "Informes de calificaciones del Registro de UW-Madison"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

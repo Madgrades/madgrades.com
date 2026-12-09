@@ -1,5 +1,6 @@
 import type { GradeCounts, Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
+import type { TermSource } from "./term-source.ts";
 
 /** What the course page shows: everything, one instructor, one term, or both. */
 export interface CourseSelection {
@@ -55,4 +56,6 @@ export interface CourseView {
   readonly gpaSeries: readonly GpaPoint[];
   /** The whole course's GPA over time, drawn behind a selected instructor's. */
   readonly cumulativeGpaSeries: readonly GpaPoint[];
+  /** Per-term provenance links back to Registrar PDFs and CSV rows. */
+  readonly termSources?: readonly TermSource[] | undefined;
 }

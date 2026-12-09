@@ -273,6 +273,18 @@ msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer 
 msgid "subject.chartTitle"
 msgstr "{subject}：累计"
 
+#. Link to the Registrar PDF for one term when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termPdf"
+msgstr "{term} PDF"
+
+#. Link to the Registrar PDF for one term with page number, such as 'Spring 2026 PDF (p. 110)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termPdfWithPages"
+msgstr "{term} PDF（{pages}）"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
@@ -535,6 +547,12 @@ msgstr "浏览课程"
 msgid "instructorsDir.letterNav"
 msgstr "按字母浏览教师"
 
+#. In-page link jumping to the GPA by term section when per-term sources exist.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.byTerm"
+msgstr "按学期查看"
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
@@ -782,6 +800,24 @@ msgstr "课程数据更新至{term}。"
 msgid "ai.chatgpt3"
 msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 No authentication（无需验证）。"
 
+#. Short link label for the cleaned grade CSV file.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.csv"
+msgstr "CSV"
+
+#. Compact CSV source link in a term row.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourceCsv"
+msgstr "CSV"
+
+#. Link to the GitHub repository of grade CSV files.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.csvData"
+msgstr "CSV 数据"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.cumulative"
@@ -833,6 +869,12 @@ msgstr "关闭"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
+
+#. Action link opening a pre-filled email report.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportEmail"
+msgstr "发邮件至 hello@madgrades.com"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1400,6 +1442,12 @@ msgstr "{term}开设课程"
 msgid "about.methodologyCadence"
 msgstr "开设规律（秋春季、仅秋季、仅春季、夏季或不定期）基于近期有成绩的学期。每年约选课人数（~人/年）为近年活跃学年的平均有成绩人数。"
 
+#. Action link opening a pre-filled GitHub issue report.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportGithub"
+msgstr "在 GitHub 提交问题"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
@@ -1456,6 +1504,24 @@ msgstr "分页"
 msgid "about.dataErrors"
 msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
 
+#. Compact PDF source link in a term row without a page number.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdf"
+msgstr "PDF"
+
+#. Compact PDF source link in a term row, such as 'PDF p. 110'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdfWithPages"
+msgstr "PDF {pages}"
+
+#. Link to the GitHub archive of Registrar grade PDFs.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.pdfArchive"
+msgstr "PDF 存档"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
@@ -1470,6 +1536,12 @@ msgstr "预览成绩分布"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr "上一页"
+
+#. Short link label for the raw Registrar CSV file.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rawCsv"
+msgstr "原始 CSV"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1507,6 +1579,12 @@ msgstr "移除筛选 {label}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
 msgstr "更换课程"
+
+#. Disclosure trigger paired with data source links to report inaccurate or missing grade data.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.reportIssue"
+msgstr "反馈数据问题"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1781,6 +1859,18 @@ msgstr "排序方式"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.sortBy"
 msgstr "按{column}排序"
+
+#. Table column header for per-term PDF and CSV source links.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.source"
+msgstr "来源"
+
+#. Label introducing the grade data source line under a chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.label"
+msgstr "来源："
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -2086,6 +2176,12 @@ msgstr "UW-Madison 绩点：A 4.0，AB 3.5，B 3.0，BC 2.5，C 2.0，D 1.0，F 
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "UW-Madison 成绩，一门一门看"
+
+#. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.registrarReports"
+msgstr "UW-Madison 注册处成绩报告"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

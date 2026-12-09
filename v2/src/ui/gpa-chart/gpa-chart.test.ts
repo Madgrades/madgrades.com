@@ -78,4 +78,52 @@ describe("GpaChart tooltips", () => {
     expect(html.match(/class="bar-gpa[ "]/g)).toHaveLength(1);
     expect(html).toContain("Average GPA: 3.20");
   });
+
+  it("adds a Source column in the table when per-term provenance is provided", async () => {
+    const container = await AstroContainer.create();
+    const sources = new Map([
+      [
+        1264,
+        {
+          termCode: 1264,
+          pdfPageStart: 110,
+          pdfPageEnd: 110,
+          cleanCsvLineStart: 421,
+          cleanCsvLineEnd: 421,
+          rawCsvLineStart: 812,
+          rawCsvLineEnd: 812,
+          pdfUrl:
+            "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1264-grades.pdf#page=110",
+          cleanCsvUrl:
+            "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv#L421",
+          rawCsvUrl:
+            "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv#L812",
+        },
+      ],
+    ]);
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2025", "Spring 2026"],
+        termCodes: [1262, 1264],
+        series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
+        sources,
+      },
+    });
+    expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
+    expect(html).toContain("PDF p. 110");
+    expect(html).toContain(">CSV</a>");
+  });
+
+  it("omits the Source column when no term has provenance", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2025"],
+        termCodes: [1262],
+        series: [{ name: "Cumulative", tone: "primary", values: [3.1] }],
+        sources: new Map(),
+      },
+    });
+    expect(html).not.toMatch(/<th scope="col"[^>]*>Source<\/th>/);
+  });
 });

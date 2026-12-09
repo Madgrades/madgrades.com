@@ -9,6 +9,8 @@
  * status line holding the translated text in that attribute.
  */
 
+import { sheetEntryOnTop } from "../../../ui/filter-sheet/filter-sheet-history.ts";
+
 /** What a change can do now: load the new page, or not (offline). */
 export type ChangeOutcome = { kind: "load" } | { kind: "offline" };
 
@@ -79,8 +81,28 @@ function load(form: HTMLFormElement, event: Event | undefined): void {
     for (const select of form.querySelectorAll("select")) {
       select.disabled = select.value === "";
     }
+  }
+  if (sheetEntryOnTop()) {
+    // Chosen in an open filter sheet: the new page takes the sheet's
+    // history entry, so Back goes to the page before, not to the sheet.
+    event?.preventDefault();
+    location.replace(submissionUrl(form));
+  } else if (event === undefined) {
     form.submit();
   }
+}
+
+/** The URL a GET submission of `form` loads. */
+function submissionUrl(form: HTMLFormElement): string {
+  const url = new URL(form.action);
+  const fields = new URLSearchParams();
+  for (const [key, value] of new FormData(form)) {
+    if (typeof value === "string") {
+      fields.append(key, value);
+    }
+  }
+  url.search = fields.toString();
+  return url.href;
 }
 
 /** Wires up the filter forms on this page. */

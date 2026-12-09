@@ -25,7 +25,6 @@ export const courseFiltersMessages = {
     message: "All semesters",
   },
   show: /*i18n*/ { id: "courseFilters.show", message: "Show" },
-  export: /*i18n*/ { id: "courseFilters.export", message: "Export" },
   offline: /*i18n*/ {
     id: "courseFilters.offline",
     message: "You're offline. Couldn't load that selection.",

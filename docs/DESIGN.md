@@ -76,6 +76,7 @@ only.
 | Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
 | Ad slot with reserved size | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
+| Filters: inline, a bottom sheet on phones | `FilterSheet` | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
 ### Usage rules

@@ -32,5 +32,9 @@ export const coursePageMessages = {
     id: "course.noGrades",
     message: "No grades have been reported for this course.",
   },
+  compare: /*i18n*/ {
+    id: "course.compare",
+    message: "Compare with another course",
+  },
   unknownName: /*i18n*/ { id: "course.unknownName", message: "(Unknown name)" },
 };

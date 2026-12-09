@@ -69,6 +69,11 @@ export function instructorPath(instructor: {
     : `${instructorCanonicalPath(instructor)}/${label}`;
 }
 
+/** A subject's path, `/subjects/<registrar code>`, such as `/subjects/266`. */
+export function subjectPath(code: string): string {
+  return `/subjects/${encodeURIComponent(code)}`;
+}
+
 /** Whether `segment` is shaped like a code: letters only, any case. */
 export function isCode(segment: string): boolean {
   return /^[a-z]+$/i.test(segment);

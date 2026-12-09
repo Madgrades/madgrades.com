@@ -138,6 +138,12 @@ msgstr "{name}：威斯康星大学麦迪逊分校成绩分布、各学期平均
 msgid "subject.description"
 msgstr "{name}：威斯康星大学麦迪逊分校成绩分布、各学期平均 GPA 及该学科的所有课程。"
 
+#. Under the instructor picker: a link to the picked instructor's own page, separate from filtering by them.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructorPage"
+msgstr "{name} 的主页"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
@@ -988,9 +994,19 @@ msgid "entitySelect.instructors"
 msgstr "搜索教师..."
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.searchCourses"
+msgstr "搜索该学科的课程"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.subjects"
 msgstr "搜索学科..."
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.searchCourses"
+msgstr "搜索其授课课程"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

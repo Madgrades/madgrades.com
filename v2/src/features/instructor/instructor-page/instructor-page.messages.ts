@@ -14,6 +14,10 @@ export const instructorPageMessages = {
     id: "instructor.gpaTitle",
     message: "Average GPA over time",
   },
+  searchCourses: /*i18n*/ {
+    id: "instructor.searchCourses",
+    message: "Search their courses",
+  },
   courses: /*i18n*/ { id: "instructor.courses", message: "Courses taught" },
   courseDetail: /*i18n*/ {
     id: "instructor.courseDetail",

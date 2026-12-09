@@ -10,6 +10,7 @@ import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
 import { formatGpa, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -75,6 +76,12 @@ const detail = (c: InstructorCourse) => {
         </>
       )}
       {range !== undefined && <span class="range">{range}</span>}
+      <a
+        class="search-link"
+        href={`/search${queryString({ instructors: [view.instructor.id] })}`}
+      >
+        {t(m.searchCourses)}
+      </a>
     </div>
   </div>
   {view.grades.kind === "none" ? (
@@ -150,6 +157,10 @@ const detail = (c: InstructorCourse) => {
   .range {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+  }
+
+  .search-link {
+    font-size: var(--font-size-sm);
   }
 
   h2 {

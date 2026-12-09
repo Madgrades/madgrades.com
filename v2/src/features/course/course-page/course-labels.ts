@@ -14,17 +14,28 @@ export function subjectCodes(
   );
 }
 
+/** One listing of a course: its label and the subject it is listed under. */
+export interface Listing {
+  /** Such as `COMP SCI 252`. */
+  readonly label: string;
+  /**
+   * The subject's registrar code, such as `266`, which its page uses;
+   * undefined for a course listed under no subject.
+   */
+  readonly subject: string | undefined;
+}
+
 /** The listings a course page's heading shows. */
 export interface HeadingListings {
   /** The main listing, such as `COMP SCI 252`: the one most students took. */
-  readonly main: string;
-  /** The next listings, shown after "Also". */
-  readonly also: readonly string[];
+  readonly main: Listing;
+  /** The next listings, shown after it. */
+  readonly also: readonly Listing[];
   /** The rest, counted as "+N more". */
-  readonly more: readonly string[];
+  readonly more: readonly Listing[];
 }
 
-/** How many listings "Also" names before "+N more". */
+/** How many listings are shown after the main one before "+N more". */
 const alsoShown = 2;
 
 /**
@@ -37,18 +48,18 @@ export function headingListings(
   latestSubjectCodes: readonly string[],
   subjects: ReadonlyMap<string, Subject>,
 ): HeadingListings {
-  const listings = subjectCodes(
-    {
-      subjectCodes:
-        latestSubjectCodes.length > 0
-          ? latestSubjectCodes
-          : course.subjectCodes,
-      number: course.number,
-    },
+  const codes =
+    latestSubjectCodes.length > 0 ? latestSubjectCodes : course.subjectCodes;
+  const labels = subjectCodes(
+    { subjectCodes: codes, number: course.number },
     subjects,
   );
+  const listings = codes.map((subject, i) => ({
+    label: labels[i] ?? course.number,
+    subject,
+  }));
   return {
-    main: listings[0] ?? course.number,
+    main: listings[0] ?? { label: course.number, subject: undefined },
     also: listings.slice(1, 1 + alsoShown),
     more: listings.slice(1 + alsoShown),
   };

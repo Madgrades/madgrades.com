@@ -8,6 +8,7 @@ import type { Grades } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import CourseCues from "../course-cues/course-cues.astro";
 import GradeSpark from "../grade-spark/grade-spark.astro";
+import ShortlistSave from "../shortlist-save/shortlist-save.astro";
 import SubjectChip from "../subject-chip/subject-chip.astro";
 import { courseCardMessages as m } from "./course-card.messages.ts";
 
@@ -21,8 +22,11 @@ interface Props {
   cues?: Cues | undefined;
   /** Grade distribution for the mini sparkline when cues are not provided. */
   grades?: Grades | undefined;
+  /** Course code for the shortlist Save control, when shown on this row. */
+  saveCode?: string | undefined;
 }
-const { title, codes, href, compareHref, detail, cues, grades } = Astro.props;
+const { title, codes, href, compareHref, detail, cues, grades, saveCode } =
+  Astro.props;
 const sparkGrades = cues?.grades ?? grades;
 ---
 
@@ -44,7 +48,14 @@ const sparkGrades = cues?.grades ?? grades;
       </a>
     )}
   </div>
-  {sparkGrades !== undefined && <GradeSpark grades={sparkGrades} />}
+  {(sparkGrades !== undefined || saveCode !== undefined) && (
+    <div class="trailing">
+      {sparkGrades !== undefined && <GradeSpark grades={sparkGrades} />}
+      {saveCode !== undefined && (
+        <ShortlistSave code={saveCode} courseTitle={title} compact />
+      )}
+    </div>
+  )}
 </article>
 
 <style>
@@ -117,5 +128,20 @@ const sparkGrades = cues?.grades ?? grades;
     position: relative;
     z-index: 1;
     margin-top: var(--space-2);
+  }
+
+  .trailing {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 767px) {
+    .trailing {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-2);
+    }
   }
 </style>

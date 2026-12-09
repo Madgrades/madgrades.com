@@ -1,0 +1,96 @@
+import { expect, test } from "@playwright/test";
+
+const algorithms = "gxsj";
+const linearAlgebra = "gmup";
+
+test.describe("shortlist", { tag: "@journey:course" }, () => {
+  test("save from search and course page, compare side by side, and remove", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=linear+algebra");
+    const firstSave = page.locator("[data-shortlist-save]").first();
+    await expect(firstSave).toBeVisible();
+    await firstSave.click();
+    await expect(firstSave).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto(`/courses/${algorithms}`);
+    const headerSave = page.locator("header.course-heading [data-shortlist-save]");
+    await expect(headerSave).toBeVisible();
+    await headerSave.click();
+    await expect(headerSave).toHaveAttribute("aria-pressed", "true");
+
+    await expect(
+      page.locator(".site-header [data-shortlist-count]").first(),
+    ).toHaveText("2");
+
+    await page.goto("/shortlist");
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await expect(page.locator(".shortlist-ticks")).toHaveCount(2);
+    await expect(
+      page.getByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeVisible();
+    await expect(page.getByText(/students a year/).first()).toBeVisible();
+
+    await page
+      .getByRole("button", {
+        name: "Remove Introduction to Algorithms from shortlist",
+      })
+      .click();
+    await expect(page.locator(".shortlist-col")).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(page.getByText("No courses saved yet")).toBeVisible();
+  });
+
+  test("shared ?courses= URL renders side by side in a fresh browser and can be saved", async ({
+    page,
+  }) => {
+    await page.goto(`/shortlist?courses=${algorithms},${linearAlgebra}`);
+    await expect(page.getByText("Shared shortlist")).toBeVisible();
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await expect(
+      page.getByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", {
+        name: "Elementary Matrix and Linear Algebra",
+      }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Save to my shortlist" }).click();
+    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+
+    await page.goto("/shortlist");
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+  });
+
+  test("without JavaScript, /shortlist says it needs JavaScript while shared URLs render", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+
+    await page.goto("/shortlist");
+    await expect(
+      page.getByText(/Shortlist needs JavaScript/),
+    ).toBeVisible();
+
+    await page.goto(`/shortlist?courses=${algorithms},${linearAlgebra}`);
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await expect(
+      page.getByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeVisible();
+
+    await context.close();
+  });
+
+  test("existing ?compareWith= comparison URL keeps working", async ({
+    page,
+  }) => {
+    await page.goto(`/courses/${algorithms}?compareWith=${linearAlgebra}`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(
+      "Compare courses",
+    );
+    await expect(page.locator(".grade-chart.paired")).toBeVisible();
+  });
+});

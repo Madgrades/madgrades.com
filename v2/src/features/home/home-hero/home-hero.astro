@@ -31,9 +31,7 @@ const kicker =
     ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
     : t(m.fallbackRange);
 const shares =
-  specimen?.grades.kind === "graded"
-    ? sharesOf(specimen.grades.counts)
-    : [];
+  specimen?.grades.kind === "graded" ? sharesOf(specimen.grades.counts) : [];
 const peak = Math.max(0, ...shares.map((s) => s.share));
 // Each word kept whole, so "UW-Madison" never breaks at its hyphen.
 const headlineWords = t(m.headline).split(" ");

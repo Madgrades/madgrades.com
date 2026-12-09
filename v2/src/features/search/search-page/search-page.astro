@@ -297,6 +297,7 @@ let renderedCardIndex = 0;
                         compareHref={compareHrefFor(course.code)}
                         detail={detailFor(course)}
                         cues={course.cues}
+                        saveCode={course.code}
                       />
                       {index === adIndex && <AdSlot placement="inline" />}
                     </>
@@ -313,6 +314,7 @@ let renderedCardIndex = 0;
                   compareHref={compareHrefFor(course.code)}
                   detail={detailFor(course)}
                   cues={course.cues}
+                  saveCode={course.code}
                 />
                 {index === adIndex && <AdSlot placement="inline" />}
               </>

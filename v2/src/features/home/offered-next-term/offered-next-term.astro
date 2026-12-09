@@ -1,0 +1,136 @@
+---
+// Entry points into search filtered to the upcoming/latest term by subject.
+import type { Term } from "../../../domain/terms/term.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import type { PopularSubject } from "../load-home.ts";
+import { offeredNextTermMessages as m } from "./offered-next-term.messages.ts";
+
+interface Props {
+  nextTerm: Term | undefined;
+  subjects: readonly PopularSubject[];
+}
+const { nextTerm, subjects } = Astro.props;
+const termLabel = nextTerm === undefined ? undefined : termName(nextTerm);
+const visibleSubjects = subjects.slice(0, 6);
+---
+
+{nextTerm !== undefined && termLabel !== undefined && visibleSubjects.length > 0 && (
+  <section class="container offered-next-term">
+    <div class="head">
+      <h2>{t(m.title, { term: termLabel })}</h2>
+      <a
+        class="all"
+        href={`/search${queryString({ termCode: nextTerm.code })}`}
+      >
+        <span>{t(m.all, { term: termLabel })}</span>
+        <Icon name="chevron-right" size={16} />
+      </a>
+    </div>
+    <ul class="chips">
+      {visibleSubjects.map((subject) => (
+        <li>
+          <a
+            class="chip"
+            href={`/search${queryString({
+              subjects: [subject.code],
+              termCode: nextTerm.code,
+            })}`}
+          >
+            <span class="abbr course-code">{subject.abbreviation}</span>
+            <span class="name">{subject.name}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .offered-next-term {
+    max-width: calc(var(--container-width) + 2 * var(--space-4));
+    padding-top: var(--space-2);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 44px;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    color: var(--color-link-accent);
+  }
+
+  .all:hover {
+    color: var(--color-link-hover);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    max-width: 100%;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    max-width: 100%;
+    padding: 0 var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .chip:hover {
+    color: var(--color-text);
+    background: var(--color-button-hover);
+  }
+
+  .chip:active {
+    opacity: 0.8;
+  }
+
+  .abbr {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  .name {
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+    font-weight: 550;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

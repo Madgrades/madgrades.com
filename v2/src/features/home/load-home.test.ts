@@ -60,6 +60,29 @@ describe("loadHome", () => {
             ],
           ]),
         ),
+      terms: () =>
+        Promise.resolve(
+          new Map([
+            [
+              1264,
+              {
+                code: 1264,
+                season: "spring",
+                year: 2026,
+                label: "Spring 2026",
+              },
+            ],
+            [
+              1272,
+              {
+                code: 1272,
+                season: "fall",
+                year: 2026,
+                label: "Fall 2026",
+              },
+            ],
+          ]),
+        ),
     });
 
     expect(data.popularSubjects).toHaveLength(8);
@@ -71,5 +94,7 @@ describe("loadHome", () => {
     });
     expect(data.totalSubjects).toBe(1);
     expect(data.firstTerm?.label).toBe("Fall 1996");
+    expect(data.nextTerm?.code).toBe(1272);
+    expect(data.nextTerm?.label).toBe("Fall 2026");
   });
 });

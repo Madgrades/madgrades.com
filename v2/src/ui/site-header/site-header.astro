@@ -46,16 +46,30 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       <Logo size={30} />
       <span class="wordmark" aria-hidden="true">Madgrades</span>
     </a>
-    {search !== undefined && bar === undefined && (
-      <a
-        class="search-open"
-        href="/search"
-        aria-label={t(m.openSearch)}
-        aria-haspopup="dialog"
-        data-open-search
-      >
-        <Icon name="search" size={20} />
-      </a>
+    {bar === undefined && (
+      <div class="phone-actions">
+        <a
+          class="shortlist-phone"
+          href="/shortlist"
+          aria-label={t(m.shortlist)}
+          data-shortlist-phone
+          hidden
+        >
+          <Icon name="bookmark-filled" size={18} />
+          <span class="shortlist-phone-count" data-shortlist-count>0</span>
+        </a>
+        {search !== undefined && (
+          <a
+            class="search-open"
+            href="/search"
+            aria-label={t(m.openSearch)}
+            aria-haspopup="dialog"
+            data-open-search
+          >
+            <Icon name="search" size={20} />
+          </a>
+        )}
+      </div>
     )}
     {search !== undefined && (
       <dialog class="search-view" aria-label={t(m.openSearch)} data-search-view>
@@ -99,6 +113,19 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
             {link.label}
           </a>
         ))}
+        <a
+          href="/shortlist"
+          class:list={[
+            "link",
+            "shortlist-link",
+            { active: active === "shortlist" },
+          ]}
+          aria-current={active === "shortlist" ? "page" : undefined}
+        >
+          <Icon name="bookmark" size={15} />
+          <span>{t(m.shortlist)}</span>
+          <span class="shortlist-count" data-shortlist-count hidden>0</span>
+        </a>
         <ThemeToggle />
       </nav>
       <div class="menu-languages">
@@ -122,6 +149,33 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       }
     });
   })();
+</script>
+
+<script>
+  import {
+    readShortlist,
+    subscribeShortlist,
+  } from "../../api/browser/shortlist-storage.ts";
+
+  function syncHeaderShortlist(codes: readonly string[]): void {
+    const count = codes.length;
+    document
+      .querySelectorAll<HTMLElement>("[data-shortlist-count]")
+      .forEach((el) => {
+        el.textContent = String(count);
+        if (el.closest("[data-shortlist-phone]") === null) {
+          el.hidden = count === 0;
+        }
+      });
+    document
+      .querySelectorAll<HTMLElement>("[data-shortlist-phone]")
+      .forEach((el) => {
+        el.hidden = count === 0;
+      });
+  }
+
+  syncHeaderShortlist(readShortlist());
+  subscribeShortlist(syncHeaderShortlist);
 </script>
 
 <style>
@@ -169,6 +223,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   }
 
   .menu,
+  .phone-actions,
   .search-open,
   .search-close {
     display: none;
@@ -257,6 +312,29 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     background: var(--color-tint);
   }
 
+  .shortlist-link {
+    gap: 6px;
+  }
+
+  .shortlist-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    padding: 0 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-radius: 999px;
+  }
+
+  .shortlist-count[hidden] {
+    display: none;
+  }
+
   /* Phones: the menu button, the logo in the middle and the search button,
      each in a column, so the logo is centred on the page. The menu opens
      below as a second row. */
@@ -317,9 +395,35 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       display: none;
     }
 
-    .search-open {
+    .phone-actions {
+      display: flex;
       grid-column: 3;
       grid-row: 1;
+      justify-self: end;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .shortlist-phone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 44px;
+      height: 44px;
+      padding: 0 6px;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-accent);
+      border-radius: var(--radius-md);
+      touch-action: manipulation;
+    }
+
+    .shortlist-phone[hidden] {
+      display: none;
+    }
+
+    .search-open {
       justify-self: end;
     }
 

@@ -6,7 +6,7 @@ import type { AstroIntegration } from "astro";
  * page layout's script imports on every page.
  */
 const runtime =
-  /\/node_modules\/preact\/|\/src\/api\/browser\/|vite\/preload-helper/;
+  /\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|vite\/preload-helper/;
 
 /**
  * Puts the code every island shares into one chunk. Rolldown otherwise

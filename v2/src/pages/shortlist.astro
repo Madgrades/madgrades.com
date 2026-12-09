@@ -1,0 +1,37 @@
+---
+import { apiForRequest } from "../api/server/site-api.ts";
+import { parseShortlistCodesParam } from "../domain/shortlist/shortlist.ts";
+import { loadShortlistCourses } from "../features/shortlist/load-shortlist.ts";
+import ShortlistPage from "../features/shortlist/shortlist-page/shortlist-page.astro";
+import { shortlistPageMessages as m } from "../features/shortlist/shortlist-page/shortlist-page.messages.ts";
+import { t } from "../i18n/i18n.ts";
+import { loadChrome } from "../site/load-chrome.ts";
+import PageLayout from "../ui/page-layout/page-layout.astro";
+
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+const coursesParam = Astro.url.searchParams.get("courses");
+const isSharedView = coursesParam !== null && coursesParam.trim() !== "";
+const sharedCodes = isSharedView ? parseShortlistCodesParam(coursesParam) : [];
+
+const [chrome, sharedCourses] = await Promise.all([
+  loadChrome(api),
+  isSharedView ? loadShortlistCourses(api, sharedCodes) : Promise.resolve([]),
+]);
+---
+
+<PageLayout
+  title={t(m.pageTitle)}
+  description={t(m.description)}
+  active="shortlist"
+  chrome={chrome}
+  noindex
+>
+  <ShortlistPage
+    isSharedView={isSharedView}
+    sharedCourses={isSharedView ? sharedCourses : undefined}
+  />
+</PageLayout>

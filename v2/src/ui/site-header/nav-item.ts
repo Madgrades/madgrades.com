@@ -1,2 +1,7 @@
 /** The header link that is highlighted for a page. */
-export type NavItem = "courses" | "subjects" | "instructors" | "about";
+export type NavItem =
+  | "courses"
+  | "subjects"
+  | "instructors"
+  | "about"
+  | "shortlist";

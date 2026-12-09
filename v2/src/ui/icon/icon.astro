@@ -142,6 +142,15 @@ const { name, size = 16, label } = Astro.props;
     </>
   )}
   {name === "close" && <path d="M6 6l12 12M18 6 6 18" />}
+  {name === "bookmark" && (
+    <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" />
+  )}
+  {name === "bookmark-filled" && (
+    <path
+      d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"
+      fill="currentColor"
+    />
+  )}
 </svg>
 
 <style>

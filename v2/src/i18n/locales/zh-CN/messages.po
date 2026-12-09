@@ -88,6 +88,11 @@ msgid "course.gradesCompact"
 msgstr "{count} 份成绩"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesCompact"
+msgstr "{count} 条成绩"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.gradesCount"
 msgstr "{count} 份成绩"
@@ -279,6 +284,11 @@ msgid "course.moreListings"
 msgstr "另有 {count} 个"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.perYear"
+msgstr "约 {count} 人/年"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.perYear"
 msgstr "约 {count}/年"
@@ -372,6 +382,11 @@ msgstr "全部"
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.all"
 msgstr "全部 {count} 个学科"
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.all"
+msgstr "查看{term}全部课程"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -495,6 +510,11 @@ msgid "home.subjects.title"
 msgstr "按学科浏览"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.browseCourses"
+msgstr "浏览课程"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
 msgstr "按字母浏览教师"
@@ -530,6 +550,11 @@ msgid "ai.claude3"
 msgstr "选择 Add custom connector（添加自定义连接器）。"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sizeLabel"
+msgstr "课程规模"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.omitted"
 msgstr "人数过少、未公布成绩的班级不计入。"
@@ -553,6 +578,11 @@ msgstr "清除"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.clearInstructor"
 msgstr "清除 {name}"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.clearAll"
+msgstr "全部清空"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -596,6 +626,16 @@ msgid "ai.example1"
 msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和 STAT 302。"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "最多并排比较 4 门课程。"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.description"
+msgstr "并排对比最多 4 门 UW-Madison 课程。"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compare"
 msgstr "与其他课程对比"
@@ -621,6 +661,11 @@ msgid "leave.continue"
 msgstr "继续"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copied"
+msgstr "已复制"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
 msgstr "已复制"
@@ -629,6 +674,21 @@ msgstr "已复制"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
 msgstr "复制"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copyLink"
+msgstr "复制链接"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loadError"
+msgstr "无法加载已保存的课程。"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableCount"
+msgstr "人数"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -769,6 +829,12 @@ msgstr "探索 UW-Madison 课程"
 msgid "explore.description"
 msgstr "按 GPA 和成绩数量探索 UW-Madison 课程、教师和学科。"
 
+#. Short label for Fall in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallShort"
+msgstr "秋"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.fallOnly"
@@ -780,6 +846,11 @@ msgid "course.offeringFall"
 msgstr "秋季"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.everyTerm"
+msgstr "秋季和春季"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.everyTerm"
 msgstr "秋春季"
@@ -788,6 +859,11 @@ msgstr "秋春季"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.everyTerm"
 msgstr "秋季和春季"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallOnly"
+msgstr "仅秋季"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -866,6 +942,11 @@ msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
 msgid "course.gpaStat"
 msgstr "GPA"
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr "GPA"
+
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -882,6 +963,11 @@ msgstr "各学期 GPA"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.grade"
 msgstr "成绩"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableGrade"
+msgstr "等级"
 
 #. Header of the card holding the paired grade distribution chart.
 #. js-lingui-explicit-id
@@ -1050,6 +1136,11 @@ msgid "theme.light"
 msgstr "浅色"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loading"
+msgstr "正在加载已保存的课程..."
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.janus"
 msgstr "正在校园里寻找新的学习伙伴吗？添加你的课程、创建学习小组、记录你的学习进度并发布你的学习动态。"
@@ -1162,6 +1253,11 @@ msgid "search.empty"
 msgstr "没有匹配的课程。请减少关键词或筛选条件。"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyTitle"
+msgstr "尚未保存课程"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
 msgstr "无成绩"
@@ -1187,6 +1283,11 @@ msgid "subject.noGrades"
 msgstr "这个学科尚未公布任何成绩。"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.noGrades"
+msgstr "暂无成绩记录。"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
@@ -1205,6 +1306,11 @@ msgstr "没有找到学科。"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.noGpa"
 msgstr "无"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedEmpty"
+msgstr "此链接中未找到有效课程。"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -1228,9 +1334,19 @@ msgid "search.sort.number"
 msgstr "课号（从低到高）"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.occasionally"
+msgstr "不定期"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "不定期"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.offeringLabel"
+msgstr "开设规律"
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
 #. js-lingui-explicit-id
@@ -1243,6 +1359,11 @@ msgstr "{term} 开设"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.term"
 msgstr "{term}开设"
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.title"
+msgstr "{term}开设课程"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1316,6 +1437,22 @@ msgid "pagination.previous"
 msgstr "上一页"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.remove"
+msgstr "移除"
+
+#. Accessible label to remove a specific course from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.removeAria"
+msgstr "将 {course} 从备选清单移除"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.removeAria"
+msgstr "将 {course} 从备选清单移除"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.remove"
 msgstr "移除 {name}"
@@ -1346,10 +1483,43 @@ msgstr "重置"
 msgid "footer.revision"
 msgstr "版本 {revision}"
 
+#. Short verb label on a button that saves a course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.save"
+msgstr "收藏"
+
+#. Accessible label to add a specific course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saveAria"
+msgstr "将 {course} 加入备选清单"
+
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "保存图片"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveAll"
+msgstr "保存到我的备选清单"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr "可在搜索结果或课程页面收藏最多 4 门课程，在这里并排对比。"
+
+#. Short label on a button when a course is already in the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saved"
+msgstr "已收藏"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.savedAll"
+msgstr "已保存"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -1477,6 +1647,42 @@ msgid "ai.setup"
 msgstr "在你的 AI 助手中设置"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableShare"
+msgstr "比例"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedNotice"
+msgstr "共享清单"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.shortlist"
+msgstr "备选清单"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.pageTitle"
+msgstr "备选清单"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.heading"
+msgstr "备选清单"
+
+#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.fullHint"
+msgstr "备选清单最多可保存 4 门课程"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.needsJs"
+msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的课程。"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr "显示"
@@ -1546,6 +1752,12 @@ msgstr "按{column}排序"
 msgid "sponsor.sponsoredBy"
 msgstr "赞助方"
 
+#. Short label for Spring in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springShort"
+msgstr "春"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.springOnly"
@@ -1555,6 +1767,11 @@ msgstr "春季"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringSpring"
 msgstr "春季"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springOnly"
+msgstr "仅春季"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -1615,6 +1832,17 @@ msgstr "暂时无法提供建议。"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.unavailable"
 msgstr "暂时无法提供建议。按回车键搜索。"
+
+#. Short label for Summer in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerShort"
+msgstr "夏"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerOnly"
+msgstr "夏季"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1760,6 +1988,11 @@ msgid "searchBox.noResultsHint"
 msgstr "试试课号、学科或课程名称。"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.retry"
+msgstr "重试"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "状态未知"
@@ -1808,6 +2041,11 @@ msgstr "UW-Madison 绩点：A 4.0，AB 3.5，B 3.0，BC 2.5，C 2.0，D 1.0，F 
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "UW-Madison 成绩，一门一门看"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewMine"
+msgstr "查看我的备选清单"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

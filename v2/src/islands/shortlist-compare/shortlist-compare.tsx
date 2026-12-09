@@ -1,0 +1,530 @@
+import { useEffect, useState } from "preact/hooks";
+import { fetchShortlistCourses } from "../../api/browser/shortlist-api.ts";
+import {
+  clearStoredShortlist,
+  readShortlist,
+  removeStoredShortlist,
+  subscribeShortlist,
+  writeShortlist,
+} from "../../api/browser/shortlist-storage.ts";
+import {
+  mostCommonGrade,
+  type Offering,
+} from "../../domain/course/course-cues.ts";
+import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
+import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
+import {
+  shortlistSharePath,
+  type ShortlistCourse,
+} from "../../domain/shortlist/shortlist.ts";
+import {
+  copyText,
+  fillCount,
+  fillCourse,
+  formatCompact,
+  formatGpa,
+  formatNumber,
+  formatPct,
+  formatWholePct,
+} from "./shortlist-format.ts";
+import "./shortlist-compare.css";
+
+export interface ShortlistCompareLabels {
+  readonly emptyTitle: string;
+  readonly emptyBody: string;
+  readonly browseCourses: string;
+  readonly loading: string;
+  readonly loadError: string;
+  readonly retry: string;
+  readonly copyLink: string;
+  readonly copied: string;
+  readonly clearAll: string;
+  readonly saveAll: string;
+  readonly savedAll: string;
+  readonly viewMine: string;
+  readonly sharedNotice: string;
+  readonly sharedEmpty: string;
+  readonly remove: string;
+  /** Contains `{course}` placeholder. */
+  readonly removeAria: string;
+  readonly gpaLabel: string;
+  /** Contains `{count}` placeholder. */
+  readonly gradesCompact: string;
+  readonly noGrades: string;
+  readonly offeringLabel: string;
+  readonly sizeLabel: string;
+  /** Contains `{count}` placeholder. */
+  readonly perYear: string;
+  readonly everyTerm: string;
+  readonly fallOnly: string;
+  readonly springOnly: string;
+  readonly summerOnly: string;
+  readonly occasionally: string;
+  readonly springShort: string;
+  readonly summerShort: string;
+  readonly fallShort: string;
+  readonly tableGrade: string;
+  readonly tableShare: string;
+  readonly tableCount: string;
+}
+
+export interface ShortlistCompareProps {
+  readonly labels: ShortlistCompareLabels;
+  readonly locale: string;
+  readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
+  readonly isSharedView?: boolean;
+  readonly loadCourses?: (
+    codes: readonly string[],
+    signal: AbortSignal,
+  ) => Promise<readonly ShortlistCourse[]>;
+}
+
+type LoadState =
+  | { readonly kind: "idle" }
+  | { readonly kind: "loading" }
+  | { readonly kind: "ready"; readonly courses: readonly ShortlistCourse[] }
+  | { readonly kind: "error" };
+
+function offeringLabel(
+  offering: Offering,
+  labels: ShortlistCompareLabels,
+): string {
+  switch (offering) {
+    case "every-term":
+      return labels.everyTerm;
+    case "fall":
+      return labels.fallOnly;
+    case "spring":
+      return labels.springOnly;
+    case "summer":
+      return labels.summerOnly;
+    case "occasionally":
+      return labels.occasionally;
+  }
+}
+
+function copyShareUrl(codes: readonly string[]): Promise<boolean> {
+  return copyText(`${window.location.origin}${shortlistSharePath(codes)}`);
+}
+
+function SmallGradeChart({
+  course,
+  sharedMax,
+  ticks,
+  locale,
+  labels,
+}: {
+  readonly course: ShortlistCourse;
+  readonly sharedMax: number;
+  readonly ticks: readonly number[];
+  readonly locale: string;
+  readonly labels: ShortlistCompareLabels;
+}) {
+  if (course.grades.kind !== "graded") {
+    return <p className="shortlist-no-grades">{labels.noGrades}</p>;
+  }
+  const shares = sharesOf(course.grades.counts);
+  const topGrade = mostCommonGrade(course.grades);
+  return (
+    <div className="shortlist-chart-wrap">
+      <div className="shortlist-chart" aria-hidden="true">
+        <div className="shortlist-ticks">
+          {ticks.map((tick) => (
+            <span
+              key={tick}
+              style={{ bottom: `${String((tick / sharedMax) * 100)}%` }}
+            >
+              {`${String(tick)}%`}
+            </span>
+          ))}
+        </div>
+        <div className="shortlist-plot">
+          <div className="shortlist-gridlines">
+            {ticks.map((tick) => (
+              <span
+                key={tick}
+                className="shortlist-gridline"
+                style={{ bottom: `${String((tick / sharedMax) * 100)}%` }}
+              />
+            ))}
+          </div>
+          <div className="shortlist-bars">
+            {gpaGrades.map((grade, index) => {
+              const entry = shares[index] ?? { grade, count: 0, share: 0 };
+              const heightPct =
+                entry.count === 0
+                  ? 0
+                  : Math.max(
+                      2,
+                      Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
+                    );
+              const isPeak = entry.count > 0 && grade === topGrade;
+              return (
+                <div className="shortlist-bar-col" key={grade}>
+                  <div className="shortlist-track-wrap">
+                    <div className="shortlist-track">
+                      <span
+                        className={
+                          isPeak ? "shortlist-pct peak" : "shortlist-pct"
+                        }
+                        style={{ bottom: `${String(heightPct)}%` }}
+                      >
+                        {formatWholePct(locale, entry.share)}
+                      </span>
+                      <div
+                        className={
+                          isPeak ? "shortlist-bar peak" : "shortlist-bar"
+                        }
+                        style={{ height: `${String(heightPct)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <span
+                    className={
+                      isPeak ? "shortlist-grade peak" : "shortlist-grade"
+                    }
+                  >
+                    {grade}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="visually-hidden">
+        <table>
+          <caption>{course.title}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{labels.tableGrade}</th>
+              <th scope="col">{labels.tableShare}</th>
+              <th scope="col">{labels.tableCount}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shares.map((entry) => (
+              <tr key={entry.grade}>
+                <th scope="row">{entry.grade}</th>
+                <td>{formatPct(locale, entry.share)}</td>
+                <td>{formatNumber(locale, entry.count)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Side-by-side comparison for up to 4 courses, from localStorage or a shared URL. */
+export function ShortlistCompare({
+  labels,
+  locale,
+  sharedCourses,
+  isSharedView = false,
+  loadCourses = fetchShortlistCourses,
+}: ShortlistCompareProps) {
+  const [codes, setCodes] = useState<readonly string[]>(() =>
+    isSharedView ? (sharedCourses ?? []).map((c) => c.code) : [],
+  );
+  const [state, setState] = useState<LoadState>(() =>
+    isSharedView
+      ? { kind: "ready", courses: sharedCourses ?? [] }
+      : { kind: "idle" },
+  );
+  const [retryToken, setRetryToken] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [savedShared, setSavedShared] = useState(false);
+
+  useEffect(() => {
+    if (isSharedView) {
+      return;
+    }
+    const sync = (next: readonly string[]) => {
+      setCodes(next);
+      if (next.length === 0) {
+        setState({ kind: "ready", courses: [] });
+      }
+    };
+    sync(readShortlist());
+    return subscribeShortlist(sync);
+  }, [isSharedView]);
+
+  useEffect(() => {
+    if (isSharedView || codes.length === 0) {
+      return;
+    }
+    const controller = new AbortController();
+    setState({ kind: "loading" });
+    loadCourses(codes, controller.signal).then(
+      (courses) => {
+        if (!controller.signal.aborted) {
+          setState({ kind: "ready", courses });
+        }
+      },
+      () => {
+        if (!controller.signal.aborted) {
+          setState({ kind: "error" });
+        }
+      },
+    );
+    return () => {
+      controller.abort();
+    };
+  }, [codes, isSharedView, loadCourses, retryToken]);
+
+  const handleCopy = () => {
+    const activeCodes =
+      state.kind === "ready" ? state.courses.map((c) => c.code) : codes;
+    void copyShareUrl(activeCodes).then((ok) => {
+      if (!ok) {
+        return;
+      }
+      setCopied(true);
+      setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    });
+  };
+
+  const handleSaveShared = () => {
+    const activeCodes = (sharedCourses ?? []).map((c) => c.code);
+    writeShortlist(activeCodes);
+    setSavedShared(true);
+  };
+
+  if (state.kind === "idle" || state.kind === "loading") {
+    return (
+      <div className="shortlist-state shortlist-local-mount" role="status">
+        <p>{labels.loading}</p>
+      </div>
+    );
+  }
+
+  if (state.kind === "error") {
+    return (
+      <div className="shortlist-state shortlist-local-mount" role="alert">
+        <p>{labels.loadError}</p>
+        <button
+          type="button"
+          className="button shortlist-btn"
+          onClick={() => {
+            setRetryToken((n) => n + 1);
+          }}
+        >
+          {labels.retry}
+        </button>
+      </div>
+    );
+  }
+
+  const { courses } = state;
+
+  if (courses.length === 0) {
+    return (
+      <div
+        className={
+          isSharedView
+            ? "shortlist-empty"
+            : "shortlist-empty shortlist-local-mount"
+        }
+      >
+        <h2>{isSharedView ? labels.sharedEmpty : labels.emptyTitle}</h2>
+        <p>{labels.emptyBody}</p>
+        <div className="shortlist-actions">
+          <a className="button button-primary shortlist-btn" href="/search">
+            {labels.browseCourses}
+          </a>
+          {isSharedView && (
+            <a className="button shortlist-btn" href="/shortlist">
+              {labels.viewMine}
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const maxShare = Math.max(
+    0,
+    ...courses.flatMap((course) =>
+      course.grades.kind === "graded"
+        ? sharesOf(course.grades.counts).map((b) => b.share)
+        : [],
+    ),
+  );
+  const sharedMax = axisMax(maxShare);
+  const ticks = axisTicks(sharedMax);
+
+  return (
+    <div className={isSharedView ? undefined : "shortlist-local-mount"}>
+      <div className="shortlist-toolbar">
+        {isSharedView && (
+          <div className="shortlist-meta">
+            <span>{labels.sharedNotice}</span>
+          </div>
+        )}
+        <div className="shortlist-actions">
+          <button
+            type="button"
+            className="button shortlist-btn"
+            onClick={handleCopy}
+          >
+            {copied ? labels.copied : labels.copyLink}
+          </button>
+          {isSharedView ? (
+            <>
+              <button
+                type="button"
+                className="button button-primary shortlist-btn"
+                onClick={handleSaveShared}
+                disabled={savedShared}
+              >
+                {savedShared ? labels.savedAll : labels.saveAll}
+              </button>
+              <a className="button shortlist-btn" href="/shortlist">
+                {labels.viewMine}
+              </a>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="button shortlist-btn"
+              onClick={() => {
+                clearStoredShortlist();
+              }}
+            >
+              {labels.clearAll}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="shortlist-grid">
+        {courses.map((course) => (
+          <article className="shortlist-col" key={course.code}>
+            <div className="shortlist-col-top">
+              <div className="shortlist-codes course-code">
+                {course.listings.map((listing) => (
+                  <span key={listing}>{listing}</span>
+                ))}
+              </div>
+              {!isSharedView && (
+                <button
+                  type="button"
+                  className="shortlist-remove"
+                  aria-label={fillCourse(labels.removeAria, course.title)}
+                  onClick={() => {
+                    removeStoredShortlist(course.code);
+                  }}
+                >
+                  {labels.remove}
+                </button>
+              )}
+            </div>
+
+            <a className="shortlist-title" href={course.href}>
+              {course.title}
+            </a>
+
+            {course.gpa !== undefined && (
+              <div>
+                <div className="shortlist-gpa-row">
+                  <span className="numeral shortlist-gpa-num">
+                    {formatGpa(locale, course.gpa)}
+                  </span>
+                  <span className="shortlist-gpa-place">
+                    {`${labels.gpaLabel} ${course.gpaPlace ?? ""}`.trim()}
+                  </span>
+                </div>
+                <div className="shortlist-submeta">
+                  <span>
+                    {fillCount(
+                      labels.gradesCompact,
+                      formatCompact(locale, course.totalGraded),
+                    )}
+                  </span>
+                  {course.range !== undefined && <span>{course.range}</span>}
+                </div>
+              </div>
+            )}
+
+            <SmallGradeChart
+              course={course}
+              sharedMax={sharedMax}
+              ticks={ticks}
+              locale={locale}
+              labels={labels}
+            />
+
+            <dl className="shortlist-facts">
+              {course.offering !== undefined && (
+                <div className="shortlist-fact">
+                  <dt>{labels.offeringLabel}</dt>
+                  <dd>
+                    <span className="shortlist-cadence">
+                      {offeringLabel(course.offering, labels)}
+                    </span>
+                    {course.recentYears.length > 0 && (
+                      <div className="shortlist-years">
+                        {course.recentYears.map((row) => (
+                          <div className="shortlist-year-row" key={row.year}>
+                            <span className="shortlist-year-label">
+                              {row.year}
+                            </span>
+                            <div className="shortlist-year-terms">
+                              <span
+                                className={
+                                  row.spring
+                                    ? "shortlist-term-pill offered"
+                                    : "shortlist-term-pill"
+                                }
+                              >
+                                {labels.springShort}
+                              </span>
+                              <span
+                                className={
+                                  row.summer
+                                    ? "shortlist-term-pill offered"
+                                    : "shortlist-term-pill"
+                                }
+                              >
+                                {labels.summerShort}
+                              </span>
+                              <span
+                                className={
+                                  row.fall
+                                    ? "shortlist-term-pill offered"
+                                    : "shortlist-term-pill"
+                                }
+                              >
+                                {labels.fallShort}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </dd>
+                </div>
+              )}
+
+              {course.gradedPerYear > 0 && (
+                <div className="shortlist-fact">
+                  <dt>{labels.sizeLabel}</dt>
+                  <dd>
+                    {fillCount(
+                      labels.perYear,
+                      formatNumber(locale, course.gradedPerYear),
+                    )}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

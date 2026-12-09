@@ -26,4 +26,6 @@ export type IconName =
   | "heart"
   | "check"
   | "sliders"
-  | "close";
+  | "close"
+  | "bookmark"
+  | "bookmark-filled";

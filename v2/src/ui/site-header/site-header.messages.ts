@@ -4,6 +4,7 @@ export const siteHeaderMessages = {
   subjects: /*i18n*/ { id: "header.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "header.instructors", message: "Instructors" },
   about: /*i18n*/ { id: "header.about", message: "About" },
+  shortlist: /*i18n*/ { id: "header.shortlist", message: "Shortlist" },
   menu: /*i18n*/ { id: "header.menu", message: "Menu" },
   navigation: /*i18n*/ { id: "header.navigation", message: "Main" },
   openSearch: /*i18n*/ { id: "header.openSearch", message: "Search courses" },

@@ -18,4 +18,5 @@ export type IconName =
   | "chevron-right"
   | "help"
   | "download"
-  | "globe";
+  | "globe"
+  | "copy";

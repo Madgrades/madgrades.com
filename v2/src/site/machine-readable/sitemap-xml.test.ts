@@ -19,6 +19,7 @@ describe("sitemapXml", () => {
     expect(locs).toEqual([
       "https://staging.madgrades.com/",
       "https://staging.madgrades.com/about",
+      "https://staging.madgrades.com/ai",
       "https://staging.madgrades.com/explore/course",
       "https://staging.madgrades.com/explore/instructor",
       "https://staging.madgrades.com/explore/subject",

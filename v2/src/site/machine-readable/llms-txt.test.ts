@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiDocsUrl, llmsTxt, mcpUrl } from "./llms-txt.ts";
+import { apiDocsUrl, llmsTxt, mcpDocsUrl, mcpUrl } from "./llms-txt.ts";
 
 const origin = "https://staging.madgrades.com";
 
@@ -39,7 +39,12 @@ describe("llmsTxt", () => {
   it("links the API docs and the MCP server, and says how to cite", () => {
     expect(text).toContain(`](${apiDocsUrl})`);
     expect(text).toContain(mcpUrl);
+    expect(text).toContain(`](${mcpDocsUrl})`);
     expect(text).toMatch(/## Citing\n\nCite the page's canonical URL/);
+  });
+
+  it("links the setup page for students", () => {
+    expect(text).toContain(`](${origin}/ai)`);
   });
 
   it("has no em-dashes", () => {

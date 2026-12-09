@@ -1,0 +1,222 @@
+---
+// How a student connects Madgrades to Claude, ChatGPT or another AI
+// assistant: example questions, the MCP server's link with a copy button,
+// setup steps per assistant, where the data comes from and a note for
+// developers. Server rendered; the copy button is the only script.
+import { t } from "../../../i18n/i18n.ts";
+import {
+  apiDocsUrl,
+  gradeReportsUrl,
+  mcpDocsUrl,
+  mcpUrl,
+} from "../../../site/machine-readable/llms-txt.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionDivider from "../../about/section-divider/section-divider.astro";
+import { aiPageMessages as m } from "./ai-page.messages.ts";
+
+const examples = [m.example1, m.example2, m.example3, m.example4, m.example5];
+const claudeSteps = [m.claude2, m.claude3, m.claude4, m.claude5];
+const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
+---
+
+<div class="container ai-page">
+  <h1>{t(m.heading)}</h1>
+  <p class="lead">{t(m.intro)}</p>
+  <p>{t(m.free)}</p>
+
+  <SectionDivider label={t(m.examples)} />
+  <ul class="examples">
+    {examples.map((example) => (
+      <li>{t(example)}</li>
+    ))}
+  </ul>
+
+  <SectionDivider label={t(m.link)} />
+  <p>{t(m.linkHint)}</p>
+  <div class="link-box">
+    <code class="link-url" data-copy-target>
+      {mcpUrl}
+    </code>
+    <button
+      type="button"
+      class="button button-primary copy"
+      data-copy={mcpUrl}
+      data-copied={t(m.copied)}
+    >
+      <Icon name="copy" size={14} />
+      <span data-copy-label aria-live="polite">
+        {t(m.copy)}
+      </span>
+    </button>
+  </div>
+
+  <SectionDivider label={t(m.claude)} />
+  <ol class="steps">
+    <li>
+      <RichText
+        message={t(m.claude1)}
+        links={[{ href: "https://claude.ai", external: true }]}
+      />
+    </li>
+    {claudeSteps.map((step) => (
+      <li>{t(step)}</li>
+    ))}
+  </ol>
+
+  <SectionDivider label={t(m.chatgpt)} />
+  <ol class="steps">
+    <li>
+      <RichText
+        message={t(m.chatgpt1)}
+        links={[{ href: "https://chatgpt.com", external: true }]}
+      />
+    </li>
+    {chatgptSteps.map((step) => (
+      <li>{t(step)}</li>
+    ))}
+  </ol>
+  <p class="note">{t(m.plans)}</p>
+
+  <SectionDivider label={t(m.others)} />
+  <p>{t(m.othersText)}</p>
+
+  <SectionDivider label={t(m.data)} />
+  <p>
+    <RichText
+      message={t(m.dataText)}
+      links={[
+        { href: gradeReportsUrl, external: true },
+        { href: "/about#data" },
+      ]}
+    />
+  </p>
+
+  <SectionDivider label={t(m.developers)} />
+  <p>
+    <RichText
+      message={t(m.developersText)}
+      links={[{ href: mcpDocsUrl }, { href: apiDocsUrl }]}
+    />
+  </p>
+</div>
+
+<script is:inline>
+  // Copies the link; where the clipboard is refused (an http page, an old
+  // browser) it selects the link's text so it can be copied by hand.
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const label = button.querySelector("[data-copy-label]");
+    const original = label.textContent;
+    const select = () => {
+      const target = button.parentElement.querySelector("[data-copy-target]");
+      const range = document.createRange();
+      range.selectNodeContents(target);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    };
+    button.addEventListener("click", () => {
+      if (navigator.clipboard === undefined) {
+        select();
+        return;
+      }
+      navigator.clipboard.writeText(button.dataset.copy).then(() => {
+        label.textContent = button.dataset.copied;
+        setTimeout(() => {
+          label.textContent = original;
+        }, 2000);
+      }, select);
+    });
+  });
+</script>
+
+<style>
+  .ai-page {
+    max-width: calc(700px + 2 * var(--space-4));
+    padding-top: var(--space-7);
+    font-size: 1.07rem;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  h1 {
+    font-size: var(--font-size-2xl);
+  }
+
+  .lead {
+    color: var(--color-text);
+  }
+
+  .examples {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .examples li {
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .examples li::before {
+    content: "\201C";
+  }
+
+  .examples li::after {
+    content: "\201D";
+  }
+
+  .link-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  /* The link stays on one line; on a phone the button wraps under it. */
+  .link-url {
+    flex: 1 1 auto;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+    color: var(--color-text);
+    user-select: all;
+  }
+
+  .copy {
+    flex: 1 0 auto;
+    min-height: 48px;
+  }
+
+  @media (min-width: 600px) {
+    .copy {
+      flex-grow: 0;
+    }
+  }
+
+  .steps {
+    margin: 0 0 var(--space-4);
+    padding-left: 1.5em;
+  }
+
+  .steps li {
+    margin-bottom: var(--space-2);
+    padding-left: var(--space-1);
+  }
+
+  .steps li::marker {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .note {
+    font-size: var(--font-size-sm);
+  }
+</style>

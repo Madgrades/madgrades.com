@@ -170,12 +170,12 @@ export function SearchBox(props: SearchBoxProps) {
 
   const inModalDialog =
     variant === "header" && focused && isInOpenDialog(formRef.current);
+  const loading = suggestions.kind === "loading";
   const open =
+    loading ||
     suggestions.kind === "ready" ||
     suggestions.kind === "failed" ||
-    ((mobileFocused || inModalDialog) &&
-      suggestions.kind === "closed" &&
-      query.trim() === "");
+    ((mobileFocused || inModalDialog) && query.trim() === "");
 
   useEffect(() => {
     const form = formRef.current;
@@ -577,8 +577,9 @@ export function SearchBox(props: SearchBoxProps) {
       <div
         className={[
           "search-box-results",
-          hasLive ? "has-live" : "",
-          hasList ? "has-list" : "",
+          hasLive || loading ? "has-live" : "",
+          hasList || loading ? "has-list" : "",
+          loading ? "is-loading" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -614,6 +615,7 @@ export function SearchBox(props: SearchBoxProps) {
             <span>{labels.noResultsHint}</span>
           </div>
         )}
+        {loading && <SearchBoxSkeleton />}
         {previewCourse !== undefined &&
           previewCourse.grades?.kind === "graded" && (
             <LiveCourseChart
@@ -626,7 +628,7 @@ export function SearchBox(props: SearchBoxProps) {
               labels={labels}
             />
           )}
-        <div className="search-box-list">
+        <div className="search-box-list" hidden={loading}>
           {otherCourses.length > 0 && (
             <div role="group" aria-labelledby={`${id}-courses`}>
               <div
@@ -786,6 +788,73 @@ export function SearchBox(props: SearchBoxProps) {
         </div>
       </div>
     </form>
+  );
+}
+
+/** Mock skeleton blocks shown while query suggestions load without flashing closed. */
+function SearchBoxSkeleton() {
+  const barHeights = [58, 36, 74, 42, 30, 18, 10] as const;
+  const rows = [
+    { titleWidth: "74%", metaWidth: "46%" },
+    { titleWidth: "60%", metaWidth: "54%" },
+    { titleWidth: "68%", metaWidth: "42%" },
+  ] as const;
+
+  return (
+    <>
+      <div className="search-box-live search-box-skel-live" aria-hidden="true">
+        <div className="search-box-live-head">
+          <div className="search-box-live-titles">
+            <span className="search-box-skel search-box-skel-code" />
+            <span className="search-box-skel search-box-skel-title" />
+          </div>
+        </div>
+        <div className="search-box-live-cues">
+          <span className="search-box-skel search-box-skel-chip" />
+          <span className="search-box-skel search-box-skel-chip" />
+          <span className="search-box-skel search-box-skel-chip" />
+        </div>
+        <div className="search-box-live-bars">
+          {barHeights.map((height, index) => (
+            <div key={index} className="search-box-live-col">
+              <div className="search-box-live-track">
+                <div
+                  className="search-box-skel search-box-skel-bar"
+                  style={{ height: `${String(height)}%` }}
+                />
+              </div>
+              <span className="search-box-skel search-box-skel-grade" />
+            </div>
+          ))}
+        </div>
+        <div className="search-box-live-foot">
+          <span className="search-box-skel search-box-skel-foot" />
+        </div>
+      </div>
+      <div className="search-box-list search-box-skel-list" aria-hidden="true">
+        <div className="search-box-group" role="presentation">
+          <span className="search-box-skel search-box-skel-group" />
+        </div>
+        {rows.map((row, index) => (
+          <div
+            key={index}
+            className="search-box-option search-box-option-course search-box-skel-row"
+          >
+            <span className="search-box-option-main">
+              <span
+                className="search-box-skel search-box-skel-row-title"
+                style={{ width: row.titleWidth }}
+              />
+              <span
+                className="search-box-skel search-box-skel-row-meta"
+                style={{ width: row.metaWidth }}
+              />
+            </span>
+            <span className="search-box-skel search-box-skel-spark" />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

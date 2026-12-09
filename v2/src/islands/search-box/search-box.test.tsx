@@ -226,6 +226,57 @@ describe("SearchBox", () => {
     );
   });
 
+  it("keeps the dropdown open with skeleton blocks while changing queries", async () => {
+    let resolveSecond:
+      ((courses: readonly (typeof algorithmsWithGrades)[]) => void) | undefined;
+    let calls = 0;
+    const api = fakeApi([algorithmsWithGrades]);
+    const controlledApi = {
+      ...api,
+      searchCourses: (q: string, signal: AbortSignal) => {
+        calls += 1;
+        if (calls === 1) {
+          return api.searchCourses(q, signal);
+        }
+        return new Promise<readonly (typeof algorithmsWithGrades)[]>(
+          (resolve) => {
+            resolveSecond = resolve;
+          },
+        );
+      },
+    };
+    const { container } = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={controlledApi}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, { target: { value: "alg" } });
+    expect(
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
+
+    fireEvent.input(input, { target: { value: "algo" } });
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    const listbox = screen.getByRole("listbox");
+    expect(listbox).toBeVisible();
+    expect(listbox).toHaveClass("is-loading");
+    expect(container.querySelector(".search-box-skel-live")).not.toBeNull();
+    expect(container.querySelectorAll(".search-box-skel-row")).toHaveLength(3);
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+
+    await vi.waitFor(() => {
+      expect(resolveSecond).toBeDefined();
+    });
+    resolveSecond?.([algorithmsWithGrades]);
+    expect(
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows subject codes when the abbreviations don't load", async () => {
     render(
       <SearchBox

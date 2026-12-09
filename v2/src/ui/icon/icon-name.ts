@@ -22,4 +22,6 @@ export type IconName =
   | "copy"
   | "message"
   | "heart"
-  | "check";
+  | "check"
+  | "sliders"
+  | "close";

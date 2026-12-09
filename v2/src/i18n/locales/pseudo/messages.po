@@ -57,6 +57,18 @@ msgstr ""
 msgid "search.count"
 msgstr ""
 
+#. Read by screen readers for the number badge on the Filters button.
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.active"
+msgstr ""
+
+#. How many A to F grades the course's chart counts.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.gradesStat"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -116,12 +128,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.valueLabel"
-msgstr ""
-
-#. A cross-listed course's other listings after its main one, such as 'Also E C E 252, MATH 252 +3 more'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.also"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -188,6 +194,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
+msgstr ""
+
+#. After a cross-listed course's listing chips, how many listings are not shown, such as '+3 more'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.moreListings"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -371,12 +383,17 @@ msgid "leave.close"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.close"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/features/course/course-page/course-page.messages.ts
 msgid "course.compare"
 msgstr ""
 
@@ -523,11 +540,6 @@ msgid "explore.description"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.export"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.filter"
 msgstr ""
@@ -540,6 +552,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr ""
+
+#. The button that opens a page's filters on a phone.
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.open"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -565,6 +583,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
+msgstr ""
+
+#. Label beside the course's average GPA, such as '3.42 GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.gpaStat"
 msgstr ""
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.

@@ -1,0 +1,97 @@
+import { expect, test } from "@playwright/test";
+import { openFilters, pick, picker } from "./option-select.ts";
+
+// COMP SCI 252 / E C E 252, cross-listed, so its heading has two chips and
+// a title that wraps on a phone. In the e2e fixture (e2e/fixture/).
+const computerEngineering =
+  "/courses/ixjw/introduction-to-computer-engineering";
+const algorithms = "/courses/gxsj/introduction-to-algorithms";
+
+test.describe("course above the fold", { tag: "@journey:course" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["390x844", 390, 844],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`the name, GPA and whole grade chart fit the first ${name} screen`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(computerEngineering);
+      for (const locator of [
+        page.getByRole("heading", { level: 1 }),
+        page.locator(".course-heading .gpa"),
+        page.locator("#grade-chart"),
+      ]) {
+        const box = await locator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+          height,
+        );
+      }
+    });
+  }
+});
+
+test.describe("course filter sheet", { tag: "@journey:course" }, () => {
+  test.beforeEach(({ isMobile }) => {
+    test.skip(!isMobile, "The sheet is the phone layout.");
+  });
+
+  test("Filters opens the pickers, Back closes them, a pick loads", async ({
+    page,
+  }) => {
+    await page.goto(algorithms);
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    const semesters = picker(page, "Semesters");
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeVisible();
+
+    // One Back closes the sheet and stays on the page.
+    await openFilters(page);
+    await page.goBack();
+    await expect(sheet).toBeHidden();
+    await expect(page).toHaveURL(algorithms);
+
+    // The close button too.
+    await openFilters(page);
+    await page.getByRole("button", { name: "Close filters" }).click();
+    await expect(sheet).toBeHidden();
+
+    // A pick loads the selection, with a badge counting it.
+    await pick(semesters, "Fall 2024");
+    await expect(page).toHaveURL(/termCode=1252/);
+    await expect(sheet).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Filters 1 filter on" }),
+    ).toBeVisible();
+    await expect(page.locator(".filter-sheet .selection")).toHaveText(
+      "Fall 2024",
+    );
+
+    // The pick took the sheet's history entry: one Back is the course.
+    await page.goBack();
+    await expect(page).toHaveURL(algorithms);
+    await expect(sheet).toBeHidden();
+    await expect(semesters).toHaveValue("All semesters");
+  });
+
+  test("without JavaScript the filters are a plain form on the page", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 375, height: 812 },
+    });
+    const page = await context.newPage();
+    await page.goto(algorithms);
+    await expect(page.getByRole("button", { name: /^Filters/ })).toBeHidden();
+    const semesters = page.getByRole("combobox", { name: "Semesters" });
+    await expect(semesters).toBeVisible();
+    await semesters.selectOption({ label: "Fall 2024" });
+    await page.getByRole("button", { name: "Show" }).click();
+    await expect(page).toHaveURL(/termCode=1252/);
+    await context.close();
+  });
+});

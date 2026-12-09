@@ -1,0 +1,190 @@
+---
+// A page's filters: inline on wide screens, and on a phone a summary line
+// (the `summary` slot, such as chips of what is picked) with a Filters
+// button and a count badge that opens them in a native <dialog> bottom
+// sheet. Without JavaScript the filters stay inline at every width, so
+// their GET form still works. One Back closes the sheet
+// (filter-sheet-history.ts).
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { filterSheetMessages as m } from "./filter-sheet.messages.ts";
+
+interface Props {
+  /** The dialog's ID, which the open button and history entry name. */
+  id: string;
+  /** How many filters are on; the badge shows when there are any. */
+  active: number;
+}
+const { id, active } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<div class="filter-sheet">
+  <div class="bar">
+    <div class="summary">
+      <slot name="summary" />
+    </div>
+    <button
+      type="button"
+      class="button open"
+      data-opens-sheet={id}
+      aria-haspopup="dialog"
+    >
+      <Icon name="sliders" />
+      {t(m.open)}
+      {active > 0 && (
+        <span class="badge">
+          <span aria-hidden="true">{active}</span>
+          <span class="visually-hidden">{t(m.active, { count: active })}</span>
+        </span>
+      )}
+    </button>
+  </div>
+  <dialog class="sheet" id={id} data-filter-sheet aria-labelledby={titleId}>
+    <div class="sheet-head">
+      <h2 id={titleId}>{t(m.open)}</h2>
+      <button type="button" class="close" data-closes-sheet>
+        <Icon name="close" size={20} label={t(m.close)} />
+      </button>
+    </div>
+    <div class="sheet-body">
+      <slot />
+    </div>
+  </dialog>
+</div>
+
+<script>
+  import { watchFilterSheets } from "./filter-sheet-history.ts";
+  watchFilterSheets();
+</script>
+
+<style>
+  /* Wide screens and pages without JavaScript: the filters inline, the
+     dialog drawn as an ordinary block. */
+  .bar,
+  .sheet-head {
+    display: none;
+  }
+
+  .sheet {
+    display: block;
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-height: 48px;
+    }
+
+    .summary {
+      display: flex;
+      flex: 1;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      min-width: 0;
+    }
+
+    .open {
+      flex-shrink: 0;
+      min-height: 44px;
+      padding: 0 var(--space-4);
+      border-radius: 999px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.4rem;
+      height: 1.4rem;
+      padding: 0 0.35rem;
+      font-size: 0.8rem;
+      color: var(--color-accent-text);
+      background: var(--color-accent);
+      border-radius: 999px;
+    }
+
+    .sheet:not([open]) {
+      display: none;
+    }
+
+    .sheet[open] {
+      position: fixed;
+      inset: auto 0 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+      /* Room for a picker's list under the lower picker. */
+      height: min(80dvh, 40rem);
+      color: var(--color-text);
+      background: var(--color-surface);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      box-shadow: var(--shadow-raised-hover);
+      /* Slides up as it opens; global.css stops it under reduced motion. */
+      transition: transform 200ms ease-out;
+    }
+
+    .sheet::backdrop {
+      background: var(--color-backdrop);
+      transition: opacity 200ms ease-out;
+    }
+
+    @starting-style {
+      .sheet[open] {
+        transform: translateY(100%);
+      }
+
+      .sheet[open]::backdrop {
+        opacity: 0;
+      }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) var(--space-2) 0 var(--space-4);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--font-size-lg);
+    }
+
+    .close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      color: var(--color-text);
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .close:active {
+      opacity: 0.6;
+    }
+
+    .sheet-body {
+      flex: 1;
+      padding: var(--space-3) var(--space-4) var(--space-5);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+  }
+</style>

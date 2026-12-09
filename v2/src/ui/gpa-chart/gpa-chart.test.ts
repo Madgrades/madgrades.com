@@ -2,7 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import GpaChart from "./gpa-chart.astro";
 
 describe("GpaChart", () => {
-  it("breaks the line at a term without grades and never shows it as 0", async () => {
+  it("omits a bar at a term without grades and never shows it as 0", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GpaChart, {
       props: {
@@ -18,11 +18,11 @@ describe("GpaChart", () => {
     });
     expect(html).toContain("No grades");
     expect(html).not.toMatch(/>0\.00?</);
-    // Two runs, one per side of the gap.
-    expect(html.match(/class="line[ "]/g)).toHaveLength(2);
+    // Two bars, one per graded term across the gap.
+    expect(html.match(/class="bar-gpa[ "]/g)).toHaveLength(2);
   });
 
-  it("shows a legend only when comparing", async () => {
+  it("shows a legend above the x-axis labels only when comparing", async () => {
     const container = await AstroContainer.create();
     const one = await container.renderToString(GpaChart, {
       props: {
@@ -41,11 +41,14 @@ describe("GpaChart", () => {
     });
     expect(one).not.toContain('class="legend"');
     expect(two).toMatch(/class="legend[^"]*"/);
+    expect(two.indexOf('class="legend')).toBeLessThan(
+      two.indexOf('class="x-ticks'),
+    );
   });
 });
 
 describe("GpaChart tooltips", () => {
-  it("gives each term a focusable column with every line's GPA", async () => {
+  it("gives each term a focusable column with every series GPA", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GpaChart, {
       props: {
@@ -64,7 +67,7 @@ describe("GpaChart tooltips", () => {
     expect(html).toContain("OLSON: 3.50");
   });
 
-  it("draws a single term as a dot with its tooltip", async () => {
+  it("draws a single term as one bar with its tooltip", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GpaChart, {
       props: {
@@ -72,7 +75,7 @@ describe("GpaChart tooltips", () => {
         series: [{ name: "Cumulative", tone: "primary", values: [3.2] }],
       },
     });
-    expect(html).toMatch(/class="dot[ "]/);
+    expect(html.match(/class="bar-gpa[ "]/g)).toHaveLength(1);
     expect(html).toContain("Average GPA: 3.20");
   });
 });

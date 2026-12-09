@@ -1069,11 +1069,6 @@ msgid "searchBox.occasionally"
 msgstr "Occasionally"
 
 #. js-lingui-explicit-id
-#: src/features/course/offering-pattern/offering-pattern.messages.ts
-msgid "course.offeringSummary"
-msgstr "Offered in {offered} of the last {total} Fall and Spring terms."
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr "Open Apps & Connectors. Under Advanced, turn on Developer mode."

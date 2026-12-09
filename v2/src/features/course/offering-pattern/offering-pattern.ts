@@ -14,8 +14,6 @@ export interface YearOfferings {
 export interface OfferingSummary {
   readonly years: readonly YearOfferings[];
   readonly cadence: Offering | undefined;
-  readonly fallSpringOffered: number;
-  readonly fallSpringTotal: number;
 }
 
 /** Summarizes when a course has run over up to the last five calendar years. */
@@ -26,8 +24,6 @@ export function summarizeOfferings(
     return {
       years: [],
       cadence: undefined,
-      fallSpringOffered: 0,
-      fallSpringTotal: 0,
     };
   }
   const byYear = new Map<
@@ -48,10 +44,6 @@ export function summarizeOfferings(
     .map(([year, seasons]) => ({ year, ...seasons }));
   const latestYear = years[0]?.year ?? 0;
   const recent = terms.filter((term) => term.year >= latestYear - 2);
-  const fallSpringOffered = years.reduce(
-    (sum, row) => sum + (row.spring ? 1 : 0) + (row.fall ? 1 : 0),
-    0,
-  );
   return {
     years,
     cadence: offeringOf(
@@ -62,7 +54,5 @@ export function summarizeOfferings(
         label: String(term.year),
       })),
     ),
-    fallSpringOffered,
-    fallSpringTotal: years.length * 2,
   };
 }

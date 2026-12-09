@@ -1072,11 +1072,6 @@ msgid "searchBox.occasionally"
 msgstr "不定期"
 
 #. js-lingui-explicit-id
-#: src/features/course/offering-pattern/offering-pattern.messages.ts
-msgid "course.offeringSummary"
-msgstr "最近 {total} 个秋春季学期中开设了 {offered} 次。"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr "打开 Apps & Connectors（应用和连接器）。在 Advanced（高级）中打开 Developer mode（开发者模式）。"

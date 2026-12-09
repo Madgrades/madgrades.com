@@ -3,21 +3,14 @@ export type LinePoint =
   { readonly kind: "value"; readonly value: number } | { readonly kind: "gap" };
 
 /**
- * The GPA axis: from 2 (or lower, to fit a lower GPA, in steps of 0.5) to 4,
- * as today's chart shows it.
+ * The full 0 to 4 GPA axis so discrete semester bars start honestly at zero.
  */
-export function gpaAxis(values: readonly number[]): {
+export function gpaAxis(): {
   min: number;
   max: number;
   ticks: number[];
 } {
-  const lowest = Math.min(2, ...values);
-  const min = Math.max(0, Math.floor(lowest * 2) / 2);
-  const ticks: number[] = [];
-  for (let tick = min; tick <= 4 + 1e-9; tick += 0.5) {
-    ticks.push(Math.round(tick * 10) / 10);
-  }
-  return { min, max: 4, ticks };
+  return { min: 0, max: 4, ticks: [0, 1, 2, 3, 4] };
 }
 
 /**

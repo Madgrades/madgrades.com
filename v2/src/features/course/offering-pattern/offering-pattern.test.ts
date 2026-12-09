@@ -27,8 +27,6 @@ describe("summarizeOfferings", () => {
       fall: false,
     });
     expect(summary.cadence).toBe("every-term");
-    expect(summary.fallSpringOffered).toBe(9);
-    expect(summary.fallSpringTotal).toBe(10);
   });
 
   it("renders a five-year grid without GPA numbers", async () => {
@@ -45,7 +43,7 @@ describe("summarizeOfferings", () => {
     });
     expect(html).toContain("When it is offered");
     expect(html).toContain("Fall &amp; Spring");
-    expect(html).toContain("4 of the last 4 Fall and Spring terms");
+    expect(html).not.toContain("Fall and Spring terms");
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
 });

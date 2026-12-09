@@ -2,16 +2,12 @@ import { describe, expect, it } from "vitest";
 import { gpaAxis, lineRuns, xOf } from "./gpa-scale.ts";
 
 describe("gpaAxis", () => {
-  it("runs from 2 to 4 like today's chart", () => {
-    expect(gpaAxis([2.7, 3.6])).toEqual({
-      min: 2,
+  it("runs from 0 to 4 so discrete bars start honestly at zero", () => {
+    expect(gpaAxis()).toEqual({
+      min: 0,
       max: 4,
-      ticks: [2, 2.5, 3, 3.5, 4],
+      ticks: [0, 1, 2, 3, 4],
     });
-  });
-
-  it("extends down for a low GPA", () => {
-    expect(gpaAxis([1.7]).min).toBe(1.5);
   });
 });
 

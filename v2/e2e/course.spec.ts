@@ -124,6 +124,22 @@ test.describe("course", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: "Replace course" }),
     ).toHaveCount(2);
     await page.goto(`/courses/${algorithms}?compareWith=${linearAlgebra}`);
+    const legend = page.locator(".gpa-chart .legend");
+    const plot = page.locator(".gpa-chart .plot");
+    const xTicks = page.locator(".gpa-chart .x-ticks");
+    await expect(legend).toBeVisible();
+    const [legendBox, plotBox, xTicksBox] = await Promise.all([
+      legend.boundingBox(),
+      plot.boundingBox(),
+      xTicks.boundingBox(),
+    ]);
+    expect(legendBox).not.toBeNull();
+    expect(plotBox).not.toBeNull();
+    expect(xTicksBox).not.toBeNull();
+    if (legendBox && plotBox && xTicksBox) {
+      expect(legendBox.y + legendBox.height).toBeLessThanOrEqual(plotBox.y + 1);
+      expect(legendBox.y + legendBox.height).toBeLessThanOrEqual(xTicksBox.y);
+    }
     await pick(picker(page, "Semesters").nth(1), "Fall 2025");
     await expect(page).toHaveURL(/course2TermCode=1262/);
     await expect(page).toHaveURL(new RegExp(`compareWith=${linearAlgebra}`));

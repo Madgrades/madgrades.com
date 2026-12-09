@@ -494,8 +494,8 @@ msgstr "课程对比"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example2"
-msgstr "比较 MATH 221 和 MATH 217。"
+msgid "ai.example1"
+msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和 STAT 302。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -805,8 +805,13 @@ msgstr "住宿"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example5"
-msgstr "ECON 101 的成绩这些年有什么变化？"
+msgid "ai.example3"
+msgstr "CHEM 103 的成绩分布在不同教师之间差异大吗？"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
+msgstr "ECON 101 历年的成绩分布有什么变化？"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -943,7 +948,7 @@ msgstr "Madgrades 是<0>开源</0>的。欢迎提交 Pull Request：总有新功
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
-msgstr "Madgrades 是一位 UW-Madison 学生创建的小型开源项目。它把注册处发布的 PDF 成绩报告整理得一目了然，涵盖自 1996 年以来每个学期几乎所有课程。"
+msgstr "Madgrades 是由 UW-Madison 学生和校友共同构建的小型开源项目。它把注册处发布的 PDF 成绩报告整理得一目了然，涵盖自 1996 年以来每个学期几乎所有课程。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1537,8 +1542,13 @@ msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课�
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example3"
-msgstr "COMP SCI 577 的平均 GPA 是多少？"
+msgid "ai.example5"
+msgstr "PSYCH 最热门的基础课程有哪些，成绩分布是怎样的？"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr "有哪些涵盖机器学习的课程，它们的成绩分布如何？"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
@@ -1549,16 +1559,6 @@ msgstr "开设时间"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example1"
-msgstr "CHEM 103 的哪位老师给分最高？"
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example4"
-msgstr "哪些 PSYCH 课程的 GPA 最高？"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

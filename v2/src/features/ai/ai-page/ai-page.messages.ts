@@ -21,23 +21,26 @@ export const aiPageMessages = {
   examples: /*i18n*/ { id: "ai.examples", message: "Ask things like" },
   example1: /*i18n*/ {
     id: "ai.example1",
-    message: "Which CHEM 103 instructor gives the highest grades?",
+    message:
+      "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302.",
   },
   example2: /*i18n*/ {
     id: "ai.example2",
-    message: "Compare MATH 221 and MATH 217.",
+    message: "How have grades in ECON 101 changed over the years?",
   },
   example3: /*i18n*/ {
     id: "ai.example3",
-    message: "What's the average GPA in COMP SCI 577?",
+    message:
+      "How does the grade distribution in CHEM 103 vary across instructors?",
   },
   example4: /*i18n*/ {
     id: "ai.example4",
-    message: "Which PSYCH courses have the highest GPA?",
+    message: "What courses cover machine learning, and how are they graded?",
   },
   example5: /*i18n*/ {
     id: "ai.example5",
-    message: "How have grades in ECON 101 changed over the years?",
+    message:
+      "What are the largest introductory PSYCH courses, and how are grades spread?",
   },
   link: /*i18n*/ { id: "ai.link", message: "The Madgrades link" },
   linkHint: /*i18n*/ {

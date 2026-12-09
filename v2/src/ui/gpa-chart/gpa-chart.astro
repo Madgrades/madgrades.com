@@ -180,20 +180,22 @@ const lastTerm = terms.at(-1) ?? "";
     <table>
       <thead>
         <tr>
-          <th scope="col">{t(m.term)}</th>
+          <th scope="col" aria-sort="descending">{t(m.term)}</th>
           {series.map((s) => (
             <th scope="col">{s.name}</th>
           ))}
         </tr>
       </thead>
       <tbody>
-        {terms.map((term, index) => (
+        {[...terms.keys()].reverse().map((index) => (
           <tr>
-            <th scope="row">{term}</th>
+            <th scope="row" data-sort={String(index)}>
+              {terms[index]}
+            </th>
             {series.map((s) => {
               const value = s.values[index];
               return (
-                <td>
+                <td data-sort={value === undefined ? "" : String(value)}>
                   {value === undefined ? t(m.noGrades) : formatShortGpa(value)}
                 </td>
               );

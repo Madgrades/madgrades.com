@@ -1,0 +1,2136 @@
+# Spanish (es) catalog for madgrades.com.
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-09 18:45-0500\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.unknownName"
+msgstr "(Nombre desconocido)"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.unknownName"
+msgstr "(Nombre desconocido)"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadence"
+msgstr "{cadence, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ocasionalmente}}"
+
+#. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterPill"
+msgstr "{code}: {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.description"
+msgstr "{codes} Distribución de calificaciones y GPA promedio de UW-Madison a lo largo del tiempo o por profesor."
+
+#. The results heading for a search, such as: 583 courses for “psych”.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.countFor"
+msgstr "{count, plural, one {# curso para “{query}”} other {# cursos para “{query}”}}"
+
+#. How many courses are shown in the subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courseCount"
+msgstr "{count, plural, one {# curso} other {# cursos}}"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.count"
+msgstr "{count, plural, one {# curso} other {# cursos}}"
+
+#. Read by screen readers for the number badge on the Filters button.
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.active"
+msgstr "{count, plural, one {# filtro activo} other {# filtros activos}}"
+
+#. How many A to F grades a page's chart counts.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gradesStat"
+msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.subtitle"
+msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTerms"
+msgstr "{count, plural, one {# semestre} other {# semestres}}"
+
+#. About how many students get a grade in the course each year.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.perYear"
+msgstr "{count, plural, one {~# estudiante/año} other {~# estudiantes/año}}"
+
+#. Compact grade total in badges and cards, such as '73.7K grades'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gradesCompact"
+msgstr "{count} calificaciones"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesCompact"
+msgstr "{count} calificaciones"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.gradesCount"
+msgstr "{count} calificaciones"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.legend"
+msgstr "{course} ({selection})"
+
+#. Accessible label for a filled cell in the instructor teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabel"
+msgstr "{course}, {term}"
+
+#. Accessible label for a filled timeline cell when the instructor taught multiple sections.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabelSections"
+msgstr "{course}, {term}, {count, plural, one {# sección} other {# secciones}}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitle"
+msgstr "{course}: {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitleCompare"
+msgstr "{course}: Acumulado vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.range"
+msgstr "{first} a {last}"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.range"
+msgstr "{first} a {last}"
+
+#. The first and last years an instructor taught a course.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.years"
+msgstr "{first} a {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.range"
+msgstr "{first} a {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsYears"
+msgstr "{first} a {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.yearsTaught"
+msgstr "{first}–{last}"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.bar"
+msgstr "{grade}: {share} ({count} estudiantes)"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAndTerm"
+msgstr "{instructor} ({term})"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.chartTitle"
+msgstr "{instructor}: Acumulado"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.valueLabel"
+msgstr "{label}:"
+
+#. Short jump link label for a course level group.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelJump"
+msgstr "{level, select, under100 {<100} l100 {100s} l200 {200s} l300 {300s} l400 {400s} l500 {500s} other {600+}}"
+
+#. Course level group heading in a subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelHeading"
+msgstr "{level, select, under100 {Nivel menor a 100} l100 {Nivel 100, introductorio} l200 {Nivel 200} l300 {Nivel 300} l400 {Nivel 400} l500 {Nivel 500} other {Nivel 600 y superior}}"
+
+#. Course number band, such as 100s or 300s.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.band"
+msgstr "{level}s"
+
+#. Beside a GPA that falls between two letter grades' points, such as 'B to AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr "{lower} a {upper}"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legend"
+msgstr "{name} · {gpa} GPA"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipValue"
+msgstr "{name}: {gpa}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartLabel"
+msgstr "{name}: calificación más común {grade}, {percent}%"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipNoGrades"
+msgstr "{name}: sin calificaciones"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.share"
+msgstr "{name}: proporción"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.count"
+msgstr "{name}: estudiantes"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.description"
+msgstr "{name}: distribución de calificaciones en UW-Madison, GPA promedio a lo largo del tiempo y cursos impartidos."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.description"
+msgstr "{name}: distribución de calificaciones en UW-Madison, GPA promedio a lo largo del tiempo y cada curso de la materia."
+
+#. Under the instructor picker: a link to the picked instructor's own page, separate from filtering by them.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructorPage"
+msgstr "Página de {name}"
+
+#. How often a course has run in the last 3 years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.offering"
+msgstr "{offering, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ocasionalmente}}"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.uptime"
+msgstr "{percent}% de disponibilidad"
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
+msgstr "{season, select, fall {Ot} spring {Pr} summer {Ve} other {}}"
+
+#. A semester, such as Fall 2025. {year} is the four-digit year.
+#. js-lingui-explicit-id
+#: src/i18n/term-name.messages.ts
+msgid "term.name"
+msgstr "{season, select, fall {Otoño {year}} spring {Primavera {year}} summer {Verano {year}} other {{year}}}"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.chartTitle"
+msgstr "{subject}: Acumulado"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.titleSuffix"
+msgstr "{title} - Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.copyright"
+msgstr "© 2018–{year} Madgrades"
+
+#. After a cross-listed course's listing chips, how many listings are not shown, such as '+3 more'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.moreListings"
+msgstr "+{count} más"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.perYear"
+msgstr "~{count} estudiantes al año"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr "~{count}/año"
+
+#. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr "~{grade}"
+
+#. 700-level and above graduate courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.grad"
+msgstr "700+"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.about"
+msgstr "Acerca de"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.about"
+msgstr "Acerca de"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.title"
+msgstr "Acerca de"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.heading"
+msgstr "Acerca de Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.description"
+msgstr "Acerca de Madgrades, un proyecto de código abierto para distribuciones de calificaciones de cursos de UW-Madison."
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.cues"
+msgstr "Sobre este curso"
+
+#. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.active"
+msgstr "Filtros activos"
+
+#. Shown above the ad on the search page.
+#. js-lingui-explicit-id
+#: src/ui/ad-slot/ad-slot.messages.ts
+msgid "adSlot.label"
+msgstr "Anuncio"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.ads"
+msgstr "Anuncios"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.badgerbase"
+msgstr "Reúne datos de calificaciones de Madgrades, matrícula en vivo y reseñas de RateMyProfessor en un solo conjunto de datos conectado para consultas avanzadas."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.all"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.filter.all"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.all"
+msgstr "Todos"
+
+#. Short unfiltered label inside a compared course's phone filter chip.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterAll"
+msgstr "Todos"
+
+#. Link from home page popular subjects grid to /explore/subjects.
+#. js-lingui-explicit-id
+#: src/features/home/popular-subjects/popular-subjects.messages.ts
+msgid "home.subjects.all"
+msgstr "Las {count} materias"
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.all"
+msgstr "Todos los cursos de {term}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructors"
+msgstr "Todos los profesores"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allInstructorsIn"
+msgstr "Todos los profesores ({term})"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemesters"
+msgstr "Todos los semestres"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.allSemestersFor"
+msgstr "Todos los semestres ({name})"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.othersText"
+msgstr "Cualquier aplicación compatible con servidores MCP remotos puede usar el mismo enlace."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.any"
+msgstr "Cualquier momento"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.api"
+msgstr "API"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.down"
+msgstr "API caída"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unstable"
+msgstr "API inestable"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.apply"
+msgstr "Aplicar filtros"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.apply"
+msgstr "Aplicar filtros"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.description"
+msgstr "Pregúntale a Claude, ChatGPT u otro asistente de IA sobre las calificaciones de UW-Madison y las consultará en Madgrades. Gratis y sin cuenta."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.examples"
+msgstr "Prueba preguntar"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.heading"
+msgstr "Pregunta a tu asistente de IA sobre calificaciones"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.axis"
+msgstr "GPA promedio"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.summary"
+msgstr "GPA promedio por semestre, de {first} a {last}."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "GPA promedio: Curso vs {instructor}"
+
+#. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gpaStat"
+msgstr "GPA prom."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr "GPA prom."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Se excluyen las notas sin GPA (S/U, CR/N, bajas, incompletos) y las secciones demasiado pequeñas para ser reportadas."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.countAvg"
+msgstr "Prom. de calificaciones"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.gpa"
+msgstr "GPA prom."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.closeSearch"
+msgstr "Atrás"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.relevance"
+msgstr "Mejor coincidencia"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.description"
+msgstr "Explora todas las materias de UW-Madison de la A a la Z con resúmenes de distribución de calificaciones."
+
+#. js-lingui-explicit-id
+#: src/features/home/popular-subjects/popular-subjects.messages.ts
+msgid "home.subjects.title"
+msgstr "Explorar por materia"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.browseCourses"
+msgstr "Explorar cursos"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterNav"
+msgstr "Explorar profesores por letra"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.cancel"
+msgstr "Cancelar"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.catalog"
+msgstr "Catálogo (Materia)"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.chart"
+msgstr "Gráfica"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.viewLabel"
+msgstr "Vista de gráfica"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt"
+msgstr "ChatGPT"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude3"
+msgstr "Elige Agregar conector personalizado."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sizeLabel"
+msgstr "Tamaño del grupo"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.omitted"
+msgstr "Las clases demasiado pequeñas para reportar se omiten."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude"
+msgstr "Claude"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.clear"
+msgstr "Limpiar"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.clear"
+msgstr "Limpiar"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr "Quitar {name}"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.clearAll"
+msgstr "Limpiar todo"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.clear"
+msgstr "Limpiar búsqueda"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.close"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.close"
+msgstr "Cerrar filtros"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.closeSearch"
+msgstr "Cerrar búsqueda"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.groupLabel"
+msgstr "Tema de color"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.comparePill"
+msgstr "Comparar"
+
+#. Heading at the top of the course comparison page.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.title"
+msgstr "Comparar cursos"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
+msgstr "Compara mi horario planeado de otoño: COMP SCI 300, MATH 222 y STAT 302."
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "Compara hasta 4 cursos lado a lado."
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.description"
+msgstr "Compara hasta 4 cursos de UW-Madison lado a lado."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compare"
+msgstr "Comparar con otro curso"
+
+#. js-lingui-explicit-id
+#: src/ui/course-card/course-card.messages.ts
+msgid "courseCard.compare"
+msgstr "Comparar con este curso"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr "Modo comparación"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.intro"
+msgstr "Conecta Madgrades a Claude, ChatGPT u otro asistente de IA. Luego pregúntale sobre calificaciones en UW-Madison y las consultará en Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.continue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copied"
+msgstr "Copiado"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copied"
+msgstr "Copiado"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copy"
+msgstr "Copiar"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.copyLink"
+msgstr "Copiar enlace"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loadError"
+msgstr "No se pudieron cargar tus cursos guardados."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableCount"
+msgstr "Cantidad"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.courseColumn"
+msgstr "Curso"
+
+#. The whole course's line on the GPA chart, beside an instructor's.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.courseCumulative"
+msgstr "Acumulado del curso"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.text"
+msgstr "Los datos de cursos no están disponibles ahora. Inténtalo de nuevo en un minuto."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madspace"
+msgstr "Plataforma de reseñas de cursos de UW-Madison con búsquedas, calificaciones multidimensionales y contexto de GPA y distribución de notas."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.courses"
+msgstr "Cursos"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.courses"
+msgstr "Cursos"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.courses"
+msgstr "Cursos"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.courses"
+msgstr "Cursos"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.course"
+msgstr "Cursos"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.filter.courses"
+msgstr "Cursos y estudio"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courses"
+msgstr "Cursos impartidos"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.regionLabel"
+msgstr "Cursos impartidos por semestre"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.updated"
+msgstr "Cursos actualizados {term}."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt3"
+msgstr "Crea un conector. Llámalo Madgrades, pega el enlace y elige Sin autenticación."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cumulative"
+msgstr "Acumulado"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.cumulative"
+msgstr "Acumulado"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr "Acumulado"
+
+#. The grade chart card's header when an instructor or semester is picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCompare"
+msgstr "Acumulado vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.dark"
+msgstr "Oscuro"
+
+#. Heading of the footer's column on where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.data"
+msgstr "Datos"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.data"
+msgstr "Datos y precisión"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.dataErrors"
+msgstr "Los datos pueden contener errores."
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
+msgstr "Ocultar"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.downloadCsv"
+msgstr "Descargar CSV"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.heading"
+msgstr "Explorar"
+
+#. The name of the tabs that switch between courses, instructors and subjects.
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entities"
+msgstr "Explorar por"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.pageTitle"
+msgstr "Explorar cursos de UW-Madison"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.description"
+msgstr "Explora cursos, profesores y materias de UW-Madison por GPA y calificaciones otorgadas."
+
+#. Short label for Fall in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallShort"
+msgstr "Ot"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fallOnly"
+msgstr "Otoño"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFall"
+msgstr "Otoño"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.everyTerm"
+msgstr "Otoño y Primavera"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr "Otoño y Primavera"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.everyTerm"
+msgstr "Otoño y Primavera"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.fallOnly"
+msgstr "Solo otoño"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchPlaceholder"
+msgstr "Filtrar por nombre del profesor"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilterLabel"
+msgstr "Filtrar gráfica por {name}"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterInstructors"
+msgstr "Filtrar profesores"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.legend"
+msgstr "Filtrar proyectos estudiantiles"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.filterSubjects"
+msgstr "Filtrar materias"
+
+#. The button that opens a page's filters on a phone.
+#. js-lingui-explicit-id
+#: src/ui/filter-sheet/filter-sheet.messages.ts
+msgid "filterSheet.open"
+msgstr "Filtros"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.title"
+msgstr "Filtros"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developers"
+msgstr "Para desarrolladores"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr "¿Encontraste un error o tienes una idea? Cuéntanos. Leemos todo."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataReport"
+msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>envía comentarios</1>."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.help"
+msgstr "Participa"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.enrollalert"
+msgstr "Recibe notificaciones al instante cuando se abren cupos en tus cursos. Actualizaciones en tiempo real sincronizadas con UW Course Search & Enroll."
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.home"
+msgstr "Ir al inicio"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude2"
+msgstr "Ve a Configuración y luego a Conectores."
+
+#. Under a course on the instructor page: their GPA in it and the years they taught it.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseDetail"
+msgstr "GPA {gpa}, {years}"
+
+#. The header of the card holding the GPA over time chart.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.cardTitle"
+msgstr "GPA por semestre"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.grade"
+msgstr "Calificación"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableGrade"
+msgstr "Calificación"
+
+#. Header of the card holding the paired grade distribution chart.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeCardTitle"
+msgstr "Distribución de calificaciones"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeTitle"
+msgstr "Distribución de calificaciones: {first} vs {second}"
+
+#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.label"
+msgstr "Distribución de calificaciones: más común {grade}"
+
+#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr "Informes de calificaciones de {first} a {last}"
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr "Informes de calificaciones desde 1996"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madlease"
+msgstr "Ayuda a la comunidad universitaria a encontrar y publicar subarrendamientos disponibles."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.filter.housing"
+msgstr "Vivienda"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example3"
+msgstr "¿Cómo varía la distribución de calificaciones en CHEM 103 entre profesores?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
+msgstr "¿Cómo han cambiado las calificaciones en ECON 101 a lo largo de los años?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt4"
+msgstr "En un chat, selecciona Madgrades en el menú de herramientas y pregunta lo que quieras."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude5"
+msgstr "En un chat, activa Madgrades desde el menú de herramientas y pregunta lo que quieras."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorLabel"
+msgstr "Profesor"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.instructor"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.heading"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTitle"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "Profesores"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.free"
+msgstr "Es gratis y no requiere cuenta. Configurarlo toma un minuto."
+
+#. Accessible label for the level jump links on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelNav"
+msgstr "Ir al nivel de curso"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.jumpNav"
+msgstr "Ir a la letra"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.language"
+msgstr "Idioma"
+
+#. Accessible name of the list of languages a visitor can pick.
+#. js-lingui-explicit-id
+#: src/ui/language-switcher/language-switcher.messages.ts
+msgid "language.label"
+msgstr "Idioma"
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.lastTaught"
+msgstr "Última vez {term}"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr "Salir del modo comparación"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.title"
+msgstr "Saliendo de madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.level"
+msgstr "Nivel"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.light"
+msgstr "Claro"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.loading"
+msgstr "Cargando cursos guardados..."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.janus"
+msgstr "¿Buscas compañeros de estudio en el campus? Agrega tus clases, crea grupos de estudio, lleva registro de tu avance y publica sesiones."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madhousing"
+msgstr "¿Amas tu residencia o no tanto? Comparte tu opinión, reseña residencias de UW-Madison y ayuda a futuros estudiantes a elegir."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.madeBy"
+msgstr "Hecho por"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.title"
+msgstr "Hecho por otros estudiantes"
+
+#. Heading of the footer's column of links about the site.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.product"
+msgstr "Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.name"
+msgstr "Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.warning"
+msgstr "Madgrades no administra este sitio y no puede responder por él. Ten cuidado con la información que compartes allí."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.home"
+msgstr "Inicio de Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr "Madgrades es de <0>código abierto</0>. Las contribuciones son bienvenidas: siempre hay funciones por agregar y errores por corregir."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades es un pequeño proyecto de código abierto creado por estudiantes y exalumnos de UW-Madison. Organiza los informes PDF de calificaciones de la oficina de registro, que cubren casi todos los cursos de cada semestre desde 1996."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataNotOfficial"
+msgstr "Madgrades no está afiliado ni respaldado por UW-Madison, y estos no son datos oficiales de la universidad."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unaffiliated"
+msgstr "Madgrades no está afiliado con UW-Madison."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataSource"
+msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos abiertos</0>. Las calificaciones provienen de los <1>informes públicos de distribución de calificaciones</1> de la Oficina de Registro de UW-Madison, procesados automáticamente."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.navigation"
+msgstr "Principal"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.menu"
+msgstr "Menú"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.methodology"
+msgstr "Metodología"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodology"
+msgstr "Metodología"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude4"
+msgstr "Llámalo Madgrades, pega el enlace y elige Agregar."
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.new"
+msgstr "Nuevo"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.next"
+msgstr "Página siguiente"
+
+#. Under a course whose grade reports had no A to F grades, then the years taught.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseDetailNoGpa"
+msgstr "Sin calificaciones A a F, {years}"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResults"
+msgstr "No se encontraron cursos"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noCoursesInTerm"
+msgstr "No se ofrecieron cursos de esta materia en {term}."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.empty"
+msgstr "No hay cursos que coincidan. Prueba con menos palabras o filtros."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyTitle"
+msgstr "Aún no hay cursos guardados"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.noGrades"
+msgstr "Sin calificaciones"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.empty"
+msgstr "No hay calificaciones para esta selección."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.noGrades"
+msgstr "No se han reportado calificaciones para este curso."
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.noGrades"
+msgstr "No se han reportado calificaciones para este profesor."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noGrades"
+msgstr "No se han reportado calificaciones para esta materia."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.noGrades"
+msgstr "Sin calificaciones registradas."
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.empty"
+msgstr "Ningún profesor coincide."
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.noResults"
+msgstr "No se encontraron resultados."
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.empty"
+msgstr "No se encontraron materias."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.noGpa"
+msgstr "Ninguno"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedEmpty"
+msgstr "No se encontró ninguno de los cursos de este enlace."
+
+#. Screen-reader text for an empty cell in the teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.notTaught"
+msgstr "No impartido"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.none"
+msgstr "Nada coincide con estos filtros."
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.numberDesc"
+msgstr "Número (mayor primero)"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.number"
+msgstr "Número (menor primero)"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.occasionally"
+msgstr "Ocasionalmente"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.occasionally"
+msgstr "Ocasionalmente"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.offeringLabel"
+msgstr "Oferta"
+
+#. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.offeredFilter"
+msgstr "Ofrecidos {term}"
+
+#. Filter option for courses offered in a specific term.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.term"
+msgstr "Ofrecido {term}"
+
+#. js-lingui-explicit-id
+#: src/features/home/offered-next-term/offered-next-term.messages.ts
+msgid "home.offeredNextTerm.title"
+msgstr "Ofrecidos en {term}"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
+msgstr "La frecuencia de oferta (Otoño y Primavera, Solo otoño, Solo primavera, Verano u Ocasionalmente) se calcula a partir de los semestres recientes con calificaciones. El estimado de estudiantes por año (~estudiantes/año) promedia la matrícula calificada reciente en los años activos."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt2"
+msgstr "Abre Aplicaciones y conectores. En Avanzado, activa el modo de desarrollador."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt1"
+msgstr "Abre ChatGPT en la web en <0>chatgpt.com</0> y ve a Configuración."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude1"
+msgstr "Abre Claude en la web en <0>claude.ai</0> o en la aplicación de escritorio."
+
+#. js-lingui-explicit-id
+#: src/features/home/promo-card/promo-card.messages.ts
+msgid "promo.external"
+msgstr "Abre un sitio externo"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.others"
+msgstr "Otros asistentes"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.otherMatches"
+msgstr "Otras coincidencias"
+
+#. Section heading and jump link for the subject's overall grade charts.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.overallGrades"
+msgstr "Calificaciones generales"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.page"
+msgstr "Página {page}"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.title"
+msgstr "Página no encontrada"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.label"
+msgstr "Páginas"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataErrors"
+msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr "Elige un profesor para comparar"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.previewChart"
+msgstr "Vista previa de distribución de calificaciones"
+
+#. js-lingui-explicit-id
+#: src/ui/pagination/pagination.messages.ts
+msgid "pagination.previous"
+msgstr "Página anterior"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.remove"
+msgstr "Quitar"
+
+#. Accessible label to remove a specific course from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.removeAria"
+msgstr "Quitar {course} de la lista"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.removeAria"
+msgstr "Quitar {course} de la lista"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.remove"
+msgstr "Quitar {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.remove"
+msgstr "Quitar comparación"
+
+#. A chip's link that drops one filter, such as Psychology.
+#. js-lingui-explicit-id
+#: src/ui/filter-chips/filter-chips.messages.ts
+msgid "filterChips.remove"
+msgstr "Quitar filtro {label}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.replace"
+msgstr "Cambiar curso"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFilters"
+msgstr "Restablecer"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.revision"
+msgstr "rev {revision}"
+
+#. Short verb label on a button that saves a course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.save"
+msgstr "Guardar"
+
+#. Accessible label to add a specific course to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saveAria"
+msgstr "Guardar {course} en la lista"
+
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Guardar imagen"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveAll"
+msgstr "Guardar en mi lista"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr "Guarda hasta 4 cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
+
+#. Short label on a button when a course is already in the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.saved"
+msgstr "Guardado"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.savedAll"
+msgstr "Guardado"
+
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.saving"
+msgstr "Guardando..."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.submit"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchButton"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "Busca un curso, materia o profesor. Cada gráfica proviene de los informes oficiales de la oficina de registro."
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.description"
+msgstr "Busca y explora profesores de UW-Madison de la A a la Z y consulta su historial de calificaciones."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.description"
+msgstr "Busca y visualiza distribuciones de calificaciones de cursos de la Universidad de Wisconsin-Madison (UW-Madison)."
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.openSearch"
+msgstr "Buscar cursos"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.label"
+msgstr "Buscar cursos"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchLabel"
+msgstr "Buscar profesores"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.instructors"
+msgstr "Buscar profesores..."
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.searchCourses"
+msgstr "Buscar sus cursos"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.subjects"
+msgstr "Buscar materias..."
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.searchCourses"
+msgstr "Buscar sus cursos"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.pageTitle"
+msgstr "Buscar cursos de UW-Madison"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.description"
+msgstr "Busca cursos de UW-Madison por número, materia, título o profesor."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.placeholder"
+msgstr "Buscar..."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.filter.alerts"
+msgstr "Alertas de cupo"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.seeAll"
+msgstr "Ver todos los resultados"
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.pick"
+msgstr "Selecciona un curso para comparar con {course}."
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.hint"
+msgstr "Selecciona un semestre para ver sus calificaciones."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.semesterAllPill"
+msgstr "Semestre: Todos"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.semesters"
+msgstr "Semestres"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "Enviar comentarios"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.adsText"
+msgstr "Los servidores y el dominio cuestan dinero. Un anuncio en la página de búsqueda ayuda a pagarlos. No vendemos otros espacios publicitarios, pero si creaste algo para estudiantes, con gusto lo enlazamos."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.setup"
+msgstr "Configúralo en tu asistente"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareSingle"
+msgstr "Proporción"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableShare"
+msgstr "Proporción"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedNotice"
+msgstr "Lista compartida"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.shortlist"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.pageTitle"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.heading"
+msgstr "Lista"
+
+#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.fullHint"
+msgstr "La lista admite hasta 4 cursos"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.needsJs"
+msgstr "La lista necesita JavaScript para leer tus cursos guardados en este navegador."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.show"
+msgstr "Mostrar"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsMore"
+msgstr "Mostrar los {count} profesores"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCourses"
+msgstr "Mostrar todos los cursos"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowing"
+msgstr "Mostrando"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowingLabel"
+msgstr "Mostrando {name}, quitar filtro de gráfica"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.corrected"
+msgstr "Mostrando resultados para {query}"
+
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.skip"
+msgstr "Saltar al contenido"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.title"
+msgstr "Más despacio"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.plans"
+msgstr "Algunos planes y cuentas escolares no permiten conectores personalizados. Si no encuentras la opción, probablemente sea por eso."
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "error.title"
+msgstr "Algo salió mal"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.sortBy"
+msgstr "Ordenar por"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.sheetSortBy"
+msgstr "Ordenar por"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.sortBy"
+msgstr "Ordenar por {column}"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.sponsoredBy"
+msgstr "Patrocinado por"
+
+#. Short label for Spring in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springShort"
+msgstr "Pr"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.springOnly"
+msgstr "Primavera"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSpring"
+msgstr "Primavera"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.springOnly"
+msgstr "Solo primavera"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.startTyping"
+msgstr "Escribe para ver resultados."
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countSingle"
+msgstr "Estudiantes"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axis"
+msgstr "Estudiantes (%)"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.subjects"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.subject"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.heading"
+msgstr "Materias"
+
+#. js-lingui-explicit-id
+#: src/islands/entity-select/entity-select.messages.ts
+msgid "entitySelect.unavailable"
+msgstr "Las sugerencias no están disponibles en este momento."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.unavailable"
+msgstr "Sugerencias no disponibles. Presiona Enter para buscar."
+
+#. Short label for Summer in the compact offering grid
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerShort"
+msgstr "Ve"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.summerOnly"
+msgstr "Verano"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.summerOnly"
+msgstr "Verano"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.summer"
+msgstr "Verano"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummer"
+msgstr "Verano"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toDark"
+msgstr "Cambiar a modo oscuro"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.toLight"
+msgstr "Cambiar a modo claro"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.system"
+msgstr "Sistema"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.table"
+msgstr "Tabla"
+
+#. Detail line on a course card that matched via an instructor.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.matchedInstructor.range"
+msgstr "Impartido por {name} ({firstYear} a {lastYear})"
+
+#. Detail line on a course card when the instructor taught one year.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.matchedInstructor.year"
+msgstr "Impartido por {name} ({year})"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.heading"
+msgstr "Historial docente"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.term"
+msgstr "Semestre"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.gpa"
+msgstr "GPA promedio otorgado a los estudiantes."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.countAvg"
+msgstr "Número promedio de estudiantes por registro de distribución de calificaciones. Suele equivaler al promedio por sección del curso."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.dataAsIs"
+msgstr "Los datos se proporcionan tal cual, sin garantía de ningún tipo."
+
+#. js-lingui-explicit-id
+#: src/features/home/popular-subjects/popular-subjects.messages.ts
+msgid "home.subjects.subtitle"
+msgstr "Los departamentos con más calificaciones registradas."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyScale"
+msgstr "La referencia de letra junto al GPA prom. indica dónde se ubica en esa escala: ~B significa a menos de 0.1 de B (3.0), mientras que B a AB indica entre 3.0 y 3.5."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developersText"
+msgstr "El enlace es un servidor MCP. La configuración para Claude Code, Cursor y VS Code, junto con sus herramientas, está en la <0>documentación MCP</0>. Para crear tu propia app, usa la <1>API de Madgrades</1> con un token gratuito."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.link"
+msgstr "El enlace de Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.help.total"
+msgstr "Número total de estudiantes con calificaciones reportadas."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.theme"
+msgstr "Tema"
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.intro"
+msgstr "Este enlace lleva a:"
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "notFound.text"
+msgstr "Esta página no existe o se movió."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "Herramientas creadas por otros Badgers para planificar clases y buscar vivienda. No las operamos nosotros."
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-table/explore-table.messages.ts
+msgid "explore.col.total"
+msgstr "Total de calificaciones"
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.coverage"
+msgstr "Los totales cuentan cada semestre desde {term}, incluidos los veranos."
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.madenroll"
+msgstr "Sigue la disponibilidad de cursos y secciones de UW con alertas por correo cuando se abran cupos."
+
+#. Before example searches under the search box, as in Try: COMP SCI 300
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.tryLabel"
+msgstr "Prueba"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.quickPicks"
+msgstr "Prueba un curso"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.noResultsHint"
+msgstr "Prueba un número de curso, materia o título."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.retry"
+msgstr "Intentar de nuevo"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.unknown"
+msgstr "Estado desconocido"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.title"
+msgstr "Usar Madgrades en asistentes de IA"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.ai"
+msgstr "Usar Madgrades en ChatGPT o Claude"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.fall"
+msgstr "Usualmente otoño"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.spring"
+msgstr "Usualmente primavera"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.pageTitle"
+msgstr "Distribuciones de calificaciones de UW-Madison"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageTitle"
+msgstr "Profesores de UW-Madison"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.pageTitle"
+msgstr "Materias de UW-Madison"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.scale"
+msgstr "Puntos de calificación de UW-Madison: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.headline"
+msgstr "Calificaciones de UW-Madison, curso por curso"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewMine"
+msgstr "Ver mi lista"
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.uwcoursemap"
+msgstr "Visualiza prerrequisitos de cursos en un grafo interactivo. Explora más de 10,000 cursos, detalles y valoraciones de profesores en un solo lugar."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example5"
+msgstr "¿Cuáles son los cursos introductorios más grandes de PSYCH y cómo se reparten las calificaciones?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr "¿Qué cursos cubren aprendizaje automático y cómo se califican?"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringTitle"
+msgstr "Cuándo se ofrece"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.whenOffered"
+msgstr "Cuándo se ofrece"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.data"
+msgstr "De dónde vienen los datos"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.linkHint"
+msgstr "Pega esto en la configuración de tu asistente."
+
+#. js-lingui-explicit-id
+#: src/site/not-found.messages.ts
+msgid "rateLimited.text"
+msgstr "Estás cargando páginas demasiado rápido. Inténtalo de nuevo en unos segundos."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.offline"
+msgstr "Sin conexión. No se pudo cargar esa selección."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.dataText"
+msgstr "Tu asistente lee los mismos datos que este sitio: los <0>informes públicos de calificaciones</0> de la oficina de registro. Los asistentes pueden equivocarse, así que verifica los números en Madgrades antes de confiar en ellos. <1>Más sobre los datos</1>."

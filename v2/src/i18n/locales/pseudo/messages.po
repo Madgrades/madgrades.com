@@ -78,15 +78,15 @@ msgstr ""
 msgid "courseCues.perYear"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.gradesCompact"
-msgstr ""
-
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesCompact"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesCompact"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -190,6 +190,12 @@ msgstr ""
 msgid "search.level.band"
 msgstr ""
 
+#. Beside a GPA that falls between two letter grades' points, such as 'B to AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -290,6 +296,12 @@ msgstr ""
 msgid "searchBox.perYear"
 msgstr ""
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr ""
+
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -309,12 +321,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
-msgstr ""
-
-#. Beside a GPA within 0.1 of a letter grade's points, such as 'about AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.near"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -470,6 +476,22 @@ msgstr ""
 msgid "course.gpaTitle"
 msgstr ""
 
+#. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gpaStat"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.countAvg"
@@ -488,12 +510,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
-msgstr ""
-
-#. Beside a GPA that falls between two letter grades' points, such as 'between B and AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.between"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -806,6 +822,11 @@ msgid "sponsor.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.downloadCsv"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr ""
@@ -933,17 +954,6 @@ msgstr ""
 msgid "ai.claude2"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.gpaLabel"
-msgstr ""
-
-#. Label beside an average GPA in a page's heading, such as '3.42 GPA'.
-#. js-lingui-explicit-id
-#: src/ui/stat-badge/stat-badge.messages.ts
-msgid "course.gpaStat"
-msgstr ""
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -957,13 +967,13 @@ msgid "gpaChart.cardTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.tableGrade"
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.grade"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.grade"
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.tableGrade"
 msgstr ""
 
 #. Header of the card holding the paired grade distribution chart.
@@ -1214,6 +1224,16 @@ msgid "header.menu"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.methodology"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodology"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr ""
@@ -1360,6 +1380,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/offered-next-term/offered-next-term.messages.ts
 msgid "home.offeredNextTerm.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1644,6 +1669,11 @@ msgid "ai.setup"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareSingle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.tableShare"
 msgstr ""
@@ -1773,6 +1803,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countSingle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1916,6 +1951,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyScale"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -173,7 +173,11 @@ const gpaSeries: GpaSeries[] = [
       </div>
       <div class="layout">
         <div class="main">
-          <ChartCard title={cardTitle} subtitle={range} filterResults>
+          <ChartCard
+            title={cardTitle}
+            subtitle={comparing ? range : undefined}
+            filterResults
+          >
             <SaveImage slot="action" title={chartTitle} series={series} />
             <GradeChart
               id="grade-chart"

@@ -8,7 +8,11 @@
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
-import { formatList, formatShortGpa } from "../../../i18n/format.ts";
+import {
+  formatCompactCount,
+  formatList,
+  formatShortGpa,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -20,7 +24,6 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
-import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import { courseHeadingMessages as headingMessages } from "../course-heading/course-heading.messages.ts";
@@ -140,15 +143,13 @@ const columns = [
             />
             {[column.course.listings.main, ...column.course.listings.also].map(
               (listing) => (
-                <StatBadge
-                  href={
-                    listing.subject === undefined
-                      ? undefined
-                      : subjectPath(listing.subject)
-                  }
-                >
-                  {listing.label}
-                </StatBadge>
+                <span class="listing course-code">
+                  {listing.subject === undefined ? (
+                    <span>{listing.label}</span>
+                  ) : (
+                    <a href={subjectPath(listing.subject)}>{listing.label}</a>
+                  )}
+                </span>
               ),
             )}
             {column.course.listings.more.length > 0 && (
@@ -175,24 +176,34 @@ const columns = [
         <div class="facts">
           {column.course.data.view.grades.kind === "graded" ? (
             <>
-              <StatBadge>
-                <strong>
+              <p class="gpa">
+                <span class="numeral big">
                   {formatShortGpa(gpaOf(column.course.data.view.grades.counts))}
-                </strong>
-                {t(stat.gpa)}
-                <GpaScale
-                  gpa={gpaOf(column.course.data.view.grades.counts)}
-                  tip
-                />
-              </StatBadge>
-              <StatBadge>
-                {t(stat.grades, {
-                  count: gradedTotal(column.course.data.view.grades.counts),
-                })}
-              </StatBadge>
+                </span>
+                <span class="gpa-text">
+                  <span class="label">{t(stat.gpa)}</span>
+                  <GpaScale
+                    gpa={gpaOf(column.course.data.view.grades.counts)}
+                    tip
+                  />
+                </span>
+              </p>
+              <p class="meta">
+                <span
+                  title={t(stat.grades, {
+                    count: gradedTotal(column.course.data.view.grades.counts),
+                  })}
+                >
+                  {t(stat.gradesCompact, {
+                    count: formatCompactCount(
+                      gradedTotal(column.course.data.view.grades.counts),
+                    ),
+                  })}
+                </span>
+              </p>
             </>
           ) : (
-            <StatBadge>{t(gpaChartMessages.noGrades)}</StatBadge>
+            <p class="meta">{t(gpaChartMessages.noGrades)}</p>
           )}
         </div>
       </section>
@@ -338,7 +349,21 @@ const columns = [
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--color-divider);
+  }
 
+  .listing {
+    color: var(--color-accent);
+  }
+
+  .listing a {
+    color: inherit;
+  }
+
+  .listing a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .card-top {
@@ -405,9 +430,42 @@ const columns = [
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
     margin-top: auto;
+  }
+
+  .gpa {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .big {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-heading);
+  }
+
+  .gpa-text {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .gpa-text .label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .meta {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 
   .quick-pills {

@@ -212,8 +212,16 @@ const columns = gpaGrades.map((grade, index) => {
               <th scope="col">{t(m.grade)}</th>
               {graded.map((s) => (
                 <>
-                  <th scope="col">{t(m.share, { name: s.name })}</th>
-                  <th scope="col">{t(m.count, { name: s.name })}</th>
+                  <th scope="col">
+                    {graded.length === 1
+                      ? t(m.shareSingle)
+                      : t(m.share, { name: s.name })}
+                  </th>
+                  <th scope="col">
+                    {graded.length === 1
+                      ? t(m.countSingle)
+                      : t(m.count, { name: s.name })}
+                  </th>
                 </>
               ))}
             </tr>
@@ -221,15 +229,25 @@ const columns = gpaGrades.map((grade, index) => {
           <tbody>
             {gpaGrades.map((grade, index) => (
               <tr>
-                <th scope="row">{grade}</th>
+                <th scope="row" data-sort={String(index)}>
+                  {grade}
+                </th>
                 {graded.map((s) => {
                   const share = s.shares[index];
                   return (
                     <>
-                      <td>
+                      <td
+                        data-sort={
+                          share === undefined ? "" : String(share.share)
+                        }
+                      >
                         {share === undefined ? "" : formatPercent(share.share)}
                       </td>
-                      <td>
+                      <td
+                        data-sort={
+                          share === undefined ? "" : String(share.count)
+                        }
+                      >
                         {share === undefined ? "" : formatCount(share.count)}
                       </td>
                     </>

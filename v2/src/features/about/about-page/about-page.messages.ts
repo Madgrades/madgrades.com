@@ -48,6 +48,22 @@ export const aboutMessages = {
     message:
       "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>.",
   },
+  methodology: /*i18n*/ { id: "about.methodology", message: "Methodology" },
+  methodologyGpa: /*i18n*/ {
+    id: "about.methodologyGpa",
+    message:
+      "Avg GPA is the student-weighted mean of A to F grades on UW Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, drops, incompletes) and sections too small for the registrar to report are excluded.",
+  },
+  methodologyScale: /*i18n*/ {
+    id: "about.methodologyScale",
+    message:
+      "The letter hint beside an Avg GPA shows where it sits on that scale: ~B means within 0.1 of B (3.0), while B to AB means between 3.0 and 3.5.",
+  },
+  methodologyCadence: /*i18n*/ {
+    id: "about.methodologyCadence",
+    message:
+      "Offering cadence (Fall & Spring, Fall only, Spring only, Summer, or Occasionally) comes from recent graded terms. Approximate students per year (~students/yr) averages recent graded enrollment across active years.",
+  },
   ads: /*i18n*/ { id: "about.ads", message: "Advertisements" },
   adsText: /*i18n*/ {
     id: "about.adsText",

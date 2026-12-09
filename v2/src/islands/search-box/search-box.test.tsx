@@ -218,7 +218,7 @@ describe("SearchBox", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens focus mode with quick picks on mobile hero tap and closes on Back", () => {
+  it("does not open an empty dropdown on hero focus and closes focus mode on Back", () => {
     const { container } = render(
       <SearchBox
         variant="hero"
@@ -231,7 +231,8 @@ describe("SearchBox", () => {
     fireEvent.click(input);
     fireEvent.focus(input);
     expect(container.querySelector(".search-box")).toHaveClass("is-focused");
-    expect(screen.getByText("Try a course")).toBeInTheDocument();
+    expect(container.querySelector(".search-box-results")).not.toBeVisible();
+    expect(screen.getByText("COMP SCI 300")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(container.querySelector(".search-box")).not.toHaveClass(
       "is-focused",

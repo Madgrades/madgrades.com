@@ -141,6 +141,22 @@ const { subjects, totalSubjects } = Astro.props;
   }
 
   @media (max-width: 767px) {
+    .head {
+      flex-wrap: nowrap;
+      align-items: baseline;
+      gap: var(--space-3);
+    }
+
+    .head > div {
+      min-width: 0;
+    }
+
+    .all {
+      flex-shrink: 0;
+      font-size: var(--font-size-sm);
+      white-space: nowrap;
+    }
+
     .index {
       grid-template-columns: minmax(0, 1fr);
     }

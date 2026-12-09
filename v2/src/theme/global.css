@@ -244,7 +244,9 @@ select.field-input {
 
 /* Links inside running text are underlined, since links are ink, not blue. */
 p a,
-li a {
+.content-card li a,
+.about-page li a,
+.ai-page li a {
   text-decoration: underline;
   text-decoration-color: var(--color-text-faint);
   text-decoration-thickness: 1px;
@@ -252,6 +254,8 @@ li a {
 }
 
 p a:hover,
-li a:hover {
+.content-card li a:hover,
+.about-page li a:hover,
+.ai-page li a:hover {
   text-decoration-color: currentColor;
 }

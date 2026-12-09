@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { setupI18n, type I18n, type MessageDescriptor } from "@lingui/core";
 import { messages as en } from "./locales/en/messages.ts";
+import { messages as es } from "./locales/es/messages.ts";
 import { messages as pseudo } from "./locales/pseudo/messages.ts";
 import { messages as zhCN } from "./locales/zh-CN/messages.ts";
 import { setLocaleSource } from "./format.ts";
@@ -19,6 +20,7 @@ function instance(locale: RenderLocale, messages: typeof en): I18n {
 }
 const instances: Record<RenderLocale, I18n> = {
   en: instance("en", en),
+  es: instance("es", es),
   "zh-CN": instance("zh-CN", zhCN),
   pseudo: instance("pseudo", pseudo),
 };

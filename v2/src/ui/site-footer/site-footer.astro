@@ -71,6 +71,8 @@ const shortRevision = revision.slice(0, 7);
         <p>{t(m.unaffiliated)}</p>
         <p>
           <a href="/about#data">{t(m.dataErrors)}</a>
+          {" · "}
+          <a href="/about#methodology">{t(m.methodology)}</a>
         </p>
         {updatedTerm !== undefined && (
           <p>{t(m.updated, { term: updatedTerm })}</p>

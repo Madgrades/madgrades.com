@@ -17,7 +17,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   <ContentHero title={t(m.heading)} subtitle={t(m.aboutText)} />
 
   <div class="cards">
-    <ContentCard title={t(m.help)} level="h2" icon="thumbs-up">
+    <ContentCard title={t(m.help)} level="h2">
       <p>{t(m.helpText)}</p>
       <p>
         <RichText
@@ -35,7 +35,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
         {t(m.feedback)}
       </a>
     </ContentCard>
-    <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
+    <ContentCard title={t(m.data)} level="h2" id="data">
       <p>
         <RichText
           message={t(m.dataSource)}
@@ -68,6 +68,12 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
           ]}
         />
       </p>
+    </ContentCard>
+
+    <ContentCard title={t(m.methodology)} level="h2" id="methodology">
+      <p>{t(m.methodologyGpa)}</p>
+      <p>{t(m.methodologyScale)}</p>
+      <p>{t(m.methodologyCadence)}</p>
     </ContentCard>
 
     <ContentCard title={t(m.ads)} level="h2">

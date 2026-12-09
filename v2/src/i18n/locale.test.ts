@@ -8,6 +8,12 @@ describe("localeFromAcceptLanguage", () => {
     }
   });
 
+  it("maps every Spanish tag to es", () => {
+    for (const tag of ["es", "es-ES", "es-MX", "es-419"]) {
+      expect(localeFromAcceptLanguage(tag)).toBe("es");
+    }
+  });
+
   it("leaves other Chinese and other languages to English", () => {
     expect(localeFromAcceptLanguage("zh-TW")).toBeUndefined();
     expect(localeFromAcceptLanguage("zh-Hant-HK")).toBeUndefined();
@@ -30,6 +36,7 @@ describe("localeFromAcceptLanguage", () => {
 describe("negotiateLocale", () => {
   it("prefers the saved choice over the browser", () => {
     expect(negotiateLocale("en", "zh-CN")).toBe("en");
+    expect(negotiateLocale("es", "en-US")).toBe("es");
     expect(negotiateLocale("zh-CN", "en-US")).toBe("zh-CN");
   });
 

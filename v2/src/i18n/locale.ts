@@ -3,13 +3,14 @@
  * choice in the `lang` cookie first, then the browser's Accept-Language,
  * then English. URLs never carry the language, so they match today's site.
  */
-export type Locale = "en" | "zh-CN";
+export type Locale = "en" | "es" | "zh-CN";
 
 export const defaultLocale: Locale = "en";
 
 /** Every locale, each named in its own language for the switcher. */
 export const locales: readonly { locale: Locale; name: string }[] = [
   { locale: "en", name: "English" },
+  { locale: "es", name: "Español" },
   { locale: "zh-CN", name: "简体中文" },
 ];
 
@@ -35,6 +36,9 @@ function localeForTag(tag: string): Locale | undefined {
   const parts = tag.toLowerCase().split("-");
   if (parts[0] === "en" || parts[0] === "*") {
     return "en";
+  }
+  if (parts[0] === "es") {
+    return "es";
   }
   if (parts[0] !== "zh") {
     return undefined;

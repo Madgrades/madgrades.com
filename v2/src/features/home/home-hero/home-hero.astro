@@ -23,16 +23,36 @@ interface Props {
   firstTerm?: Term | undefined;
   updatedTerm?: string | undefined;
   specimen?: PopularSubject | undefined;
+  specimens?: readonly PopularSubject[] | undefined;
 }
-const { search, firstTerm, updatedTerm, specimen } = Astro.props;
+const { search, firstTerm, updatedTerm, specimen, specimens } = Astro.props;
 
 const kicker =
   firstTerm !== undefined && updatedTerm !== undefined
     ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
     : t(m.fallbackRange);
+const initialSpecimen = specimen ?? specimens?.[0];
 const shares =
-  specimen?.grades.kind === "graded" ? sharesOf(specimen.grades.counts) : [];
+  initialSpecimen?.grades.kind === "graded"
+    ? sharesOf(initialSpecimen.grades.counts)
+    : [];
 const peak = Math.max(0, ...shares.map((s) => s.share));
+const specimenFrames = (specimens ?? [])
+  .filter((s) => s.grades.kind === "graded")
+  .map((s) => {
+    const sShares = s.grades.kind === "graded" ? sharesOf(s.grades.counts) : [];
+    const sPeak = Math.max(0, ...sShares.map((x) => x.share));
+    return {
+      href: s.href,
+      name: s.name,
+      meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
+      bars: sShares.map((x) => ({
+        h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 100))}%`,
+        pct: formatWholePercent(x.share),
+        peak: x.share === sPeak,
+      })),
+    };
+  });
 // Each word kept whole, so "UW-Madison" never breaks at its hyphen.
 const headlineWords = t(m.headline).split(" ");
 ---
@@ -60,8 +80,16 @@ const headlineWords = t(m.headline).split(" ");
         />
       </div>
     </div>
-    {specimen !== undefined && shares.length > 0 && (
-      <a class="specimen" href={specimen.href} aria-hidden="true" tabindex="-1">
+    {initialSpecimen !== undefined && shares.length > 0 && (
+      <a
+        class="specimen"
+        href={initialSpecimen.href}
+        aria-hidden="true"
+        tabindex="-1"
+        data-specimens={
+          specimenFrames.length > 1 ? JSON.stringify(specimenFrames) : undefined
+        }
+      >
         <div class="bars">
           {shares.map((s) => (
             <div class:list={["col", { peak: s.share === peak }]}>
@@ -75,10 +103,10 @@ const headlineWords = t(m.headline).split(" ");
           ))}
         </div>
         <p class="caption">
-          <span class="caption-name">{specimen.name}</span>
+          <span class="caption-name">{initialSpecimen.name}</span>
           <span class="caption-meta">
             {t(stat.gradesCompact, {
-              count: formatCompactCount(specimen.graded),
+              count: formatCompactCount(initialSpecimen.graded),
             })}
           </span>
         </p>
@@ -86,6 +114,47 @@ const headlineWords = t(m.headline).split(" ");
     )}
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = document.querySelector(".home-hero .specimen[data-specimens]");
+    if (!(el instanceof HTMLAnchorElement)) return;
+    let frames;
+    try {
+      frames = JSON.parse(el.dataset.specimens || "[]");
+    } catch {
+      return;
+    }
+    if (!Array.isArray(frames) || frames.length < 2) return;
+    const cols = Array.from(el.querySelectorAll(".col"));
+    const nameEl = el.querySelector(".caption-name");
+    const metaEl = el.querySelector(".caption-meta");
+    let index = 0;
+    let paused = false;
+    el.addEventListener("mouseenter", () => (paused = true));
+    el.addEventListener("mouseleave", () => (paused = false));
+    el.addEventListener("focusin", () => (paused = true));
+    el.addEventListener("focusout", () => (paused = false));
+    window.setInterval(() => {
+      if (paused || document.hidden) return;
+      index = (index + 1) % frames.length;
+      const f = frames[index];
+      el.href = f.href;
+      if (nameEl) nameEl.textContent = f.name;
+      if (metaEl) metaEl.textContent = f.meta;
+      cols.forEach((col, i) => {
+        const b = f.bars[i];
+        if (!b) return;
+        col.classList.toggle("peak", Boolean(b.peak));
+        const pct = col.querySelector(".pct");
+        const bar = col.querySelector(".bar");
+        if (pct) pct.textContent = b.pct;
+        if (bar instanceof HTMLElement) bar.style.setProperty("--h", b.h);
+      });
+    }, 4500);
+  })();
+</script>
 
 <style>
   .home-hero {
@@ -172,6 +241,10 @@ const headlineWords = t(m.headline).split(" ");
     opacity: 0.55;
     transform-origin: bottom;
     animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    transition:
+      height 450ms ease,
+      background-color 300ms ease,
+      opacity 300ms ease;
   }
 
   .col:nth-child(2) .bar { animation-delay: 40ms; }

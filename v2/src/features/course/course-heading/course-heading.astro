@@ -210,15 +210,22 @@ function parts(listing: Listing): { subject: string; number: string } {
 
   @media (max-width: 767px) {
     h1 {
-      font-size: 2.1rem;
+      font-size: 2rem;
     }
 
     .big {
-      font-size: 2.75rem;
+      font-size: 2.65rem;
     }
 
     .facts {
-      gap: var(--space-3) var(--space-5);
+      gap: var(--space-2) var(--space-4);
+      margin-top: var(--space-2);
+    }
+
+    .meta {
+      font-size: var(--font-size-xs);
+      color: var(--color-text-muted);
+      opacity: 0.85;
     }
   }
 </style>

@@ -193,6 +193,12 @@ msgstr "{level, select, under100 {100 级以下} l100 {100 级（入门）} l200
 msgid "search.level.band"
 msgstr "{level} 级别"
 
+#. Beside a GPA that falls between two letter grades' points, such as 'B to AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr "{lower} 至 {upper}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -293,6 +299,12 @@ msgstr "约 {count} 人/年"
 msgid "searchBox.perYear"
 msgstr "约 {count}/年"
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr "~{grade}"
+
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -313,12 +325,6 @@ msgstr "关于"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr "关于"
-
-#. Beside a GPA within 0.1 of a letter grade's points, such as 'about AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.near"
-msgstr "约 {grade}"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -473,6 +479,22 @@ msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 msgid "course.gpaTitle"
 msgstr "平均 GPA：课程 vs {instructor}"
 
+#. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gpaStat"
+msgstr "平均 GPA"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr "平均 GPA"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。不含非 GPA 成绩（S/U、CR/N、退课、未完成）及人数过少而未公布的班级。"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.countAvg"
@@ -492,12 +514,6 @@ msgstr "返回"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
-
-#. Beside a GPA that falls between two letter grades' points, such as 'between B and AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.between"
-msgstr "介于 {lower} 和 {upper} 之间"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -809,6 +825,11 @@ msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.downloadCsv"
+msgstr "下载 CSV"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "探索"
@@ -935,17 +956,6 @@ msgstr "返回首页"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
 msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
-
-#. Label beside an average GPA in a page's heading, such as '3.42 GPA'.
-#. js-lingui-explicit-id
-#: src/ui/stat-badge/stat-badge.messages.ts
-msgid "course.gpaStat"
-msgstr "GPA"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.gpaLabel"
-msgstr "GPA"
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -1217,6 +1227,16 @@ msgid "header.menu"
 msgstr "菜单"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.methodology"
+msgstr "统计方法"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodology"
+msgstr "统计方法"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
@@ -1364,6 +1384,11 @@ msgstr "{term}开设"
 #: src/features/home/offered-next-term/offered-next-term.messages.ts
 msgid "home.offeredNextTerm.title"
 msgstr "{term}开设课程"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
+msgstr "开设规律（秋春季、仅秋季、仅春季、夏季或不定期）基于近期有成绩的学期。每年约选课人数（~人/年）为近年活跃学年的平均有成绩人数。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1647,6 +1672,11 @@ msgid "ai.setup"
 msgstr "在你的 AI 助手中设置"
 
 #. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareSingle"
+msgstr "占比"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.tableShare"
 msgstr "比例"
@@ -1777,6 +1807,11 @@ msgstr "仅春季"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
+
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countSingle"
+msgstr "学生数"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1920,6 +1955,11 @@ msgstr "数据按“原样”提供，不作任何形式的保证。"
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
 msgstr "成绩记录最多的院系。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyScale"
+msgstr "平均 GPA 旁的字母提示表示其所在位置：~B 表示距离 B（3.0）在 0.1 以内，B 至 AB 表示介于 3.0 与 3.5 之间。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

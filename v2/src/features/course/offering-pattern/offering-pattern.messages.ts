@@ -6,7 +6,7 @@ export const offeringPatternMessages = {
   cadence: /*i18n*/ {
     id: "course.offeringCadence",
     message:
-      "{cadence, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
+      "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
   },
   summary: /*i18n*/ {
     id: "course.offeringSummary",

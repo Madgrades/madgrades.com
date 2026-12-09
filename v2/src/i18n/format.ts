@@ -14,7 +14,7 @@ export function setLocaleSource(source: () => FormatLocale): void {
 
 interface Formats {
   integer: Intl.NumberFormat;
-  oneDecimal: Intl.NumberFormat;
+  compact: Intl.NumberFormat;
   gpa: Intl.NumberFormat;
   shortGpa: Intl.NumberFormat;
   percent: Intl.NumberFormat;
@@ -26,7 +26,10 @@ interface Formats {
 function formatsFor(locale: FormatLocale): Formats {
   return {
     integer: new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
-    oneDecimal: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }),
+    compact: new Intl.NumberFormat(locale, {
+      notation: "compact",
+      maximumSignificantDigits: 3,
+    }),
     gpa: new Intl.NumberFormat(locale, {
       minimumFractionDigits: 3,
       maximumFractionDigits: 3,
@@ -68,9 +71,16 @@ export function formatCount(value: number): string {
   return formats().integer.format(value);
 }
 
-/** An average count, such as `316.6`. */
+/** A compact count for dense badges and bars, such as `405K` or `32.5K`. */
+export function formatCompactCount(value: number): string {
+  return value < 1000
+    ? formats().integer.format(value)
+    : formats().compact.format(value);
+}
+
+/** An average count rounded to a whole number, such as `317`. */
 export function formatAverage(value: number): string {
-  return formats().oneDecimal.format(value);
+  return formats().integer.format(value);
 }
 
 /** A GPA in tables, such as `2.978`. */

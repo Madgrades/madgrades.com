@@ -31,11 +31,25 @@ describe("alignGpa", () => {
     });
   });
 
-  it("leaves a term without grades as a gap, never a zero", () => {
+  it("keeps interior ungraded gaps while trimming leading and trailing ungraded terms", () => {
     const points: GpaPoint[] = [
+      { kind: "no-grades", term: term(1064, "Spring 2006") },
       { kind: "graded", term: fall, counts: allA },
       { kind: "no-grades", term: spring },
+      { kind: "graded", term: nextFall, counts: allF },
+      { kind: "no-grades", term: term(1272, "Fall 2026") },
     ];
-    expect(alignGpa([points]).values).toEqual([[4, undefined]]);
+    expect(alignGpa([points])).toEqual({
+      terms: [fall, spring, nextFall],
+      values: [[4, undefined, 0]],
+    });
+  });
+
+  it("returns empty terms when no term has grades", () => {
+    const points: GpaPoint[] = [{ kind: "no-grades", term: spring }];
+    expect(alignGpa([points])).toEqual({
+      terms: [],
+      values: [[]],
+    });
   });
 });

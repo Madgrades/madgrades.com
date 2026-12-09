@@ -36,11 +36,25 @@ export function sheetEntryOnTop(): boolean {
   return id !== undefined && sheets().some((s) => s.id === id && s.open);
 }
 
-function open(sheet: HTMLDialogElement): void {
+function open(sheet: HTMLDialogElement, focusPicker?: string): void {
   if (sheet.open) {
     return;
   }
+  if (focusPicker !== undefined && focusPicker !== "") {
+    sheet.dataset.activePicker = focusPicker;
+  } else {
+    delete sheet.dataset.activePicker;
+  }
   sheet.showModal();
+  if (focusPicker !== undefined && focusPicker !== "") {
+    const input = sheet.querySelector<HTMLInputElement>(
+      `[data-picker-field="${focusPicker}"] input[role="combobox"]`,
+    );
+    if (input !== null) {
+      input.focus();
+      input.click();
+    }
+  }
   // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
   // a client-side navigation: the URL stays the same.
   // eslint-disable-next-line no-restricted-syntax
@@ -91,9 +105,12 @@ export function watchFilterSheets(): void {
       `[data-opens-sheet="${sheet.id}"]`,
     )) {
       button.addEventListener("click", () => {
-        open(sheet);
+        open(sheet, button.dataset.focusPicker);
       });
     }
+    sheet.addEventListener("close", () => {
+      delete sheet.dataset.activePicker;
+    });
     for (const button of sheet.querySelectorAll<HTMLButtonElement>(
       "[data-closes-sheet]",
     )) {

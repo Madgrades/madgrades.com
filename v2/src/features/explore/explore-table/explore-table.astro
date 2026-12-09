@@ -3,7 +3,11 @@
 // grades and GPA, each column sortable by a link and explained by a help
 // tip. Rows are ExploreRow. On phones the header is a line of sort links
 // and each row puts its values side by side under the name.
-import { formatAverage, formatCount, formatGpa } from "../../../i18n/format.ts";
+import {
+  formatAverage,
+  formatCompactCount,
+  formatGpa,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
@@ -43,7 +47,7 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
   column === "count_avg"
     ? formatAverage(row.averageGraded)
     : column === "gpa_total"
-      ? formatCount(row.graded)
+      ? formatCompactCount(row.graded)
       : row.gpa === undefined
         ? t(m.noGpa)
         : formatGpa(row.gpa);

@@ -43,7 +43,7 @@ describe("PopularSubjects", () => {
     expect(html).toContain('href="/subjects/266"');
     expect(html).toContain('href="/explore/subjects"');
     expect(html).toContain("COMP SCI");
-    expect(html).toContain("150,200 grades");
+    expect(html).toContain("150K grades");
     expect(html.match(/class="grade-spark/g)).toHaveLength(2);
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });

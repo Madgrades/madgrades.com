@@ -14,12 +14,22 @@ export function picker(page: Page, name: string): Locator {
 }
 
 /**
- * On a phone, opens the course page's filter sheet if it is closed; its
- * button works once the page's script has run, so it is pressed until the
- * sheet shows.
+ * On a phone, opens the course/search filter sheet if it is closed; prefers the
+ * dedicated field trigger when present (`[data-focus-picker]`) so single-tap
+ * pickers open directly to that field.
  */
-export async function openFilters(page: Page): Promise<void> {
-  const button = page.locator("[data-opens-sheet]").first();
+export async function openFilters(
+  page: Page,
+  focus?: "instructor" | "semester",
+): Promise<void> {
+  const trigger =
+    focus !== undefined
+      ? page.locator(`[data-focus-picker="${focus}"]`).first()
+      : page.locator("[data-opens-sheet]").first();
+  const button =
+    (await trigger.count()) > 0
+      ? trigger
+      : page.locator("[data-opens-sheet]").first();
   if (!(await button.isVisible())) {
     return;
   }
@@ -36,7 +46,14 @@ export async function openFilters(page: Page): Promise<void> {
 export async function filter(picker: Locator, label: string): Promise<void> {
   await picker.waitFor({ state: "attached" });
   if (!(await picker.isVisible())) {
-    await openFilters(picker.page());
+    const aria = await picker.getAttribute("aria-label");
+    const focus =
+      aria === "Instructors"
+        ? "instructor"
+        : aria === "Semesters"
+          ? "semester"
+          : undefined;
+    await openFilters(picker.page(), focus);
   }
   await picker.click();
   await expect(picker).toHaveAttribute("aria-expanded", "true");

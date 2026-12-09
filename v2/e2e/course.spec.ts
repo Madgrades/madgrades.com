@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openFilters, pick, picker } from "./option-select.ts";
+import { pick, picker } from "./option-select.ts";
 
 /**
  * COMP SCI 577's code, its URL, its v2 UUID and a v1 UUID it replaced. Every
@@ -103,8 +103,6 @@ test.describe("course", { tag: "@journey:course" }, () => {
 
   test("compares two courses side by side", async ({ page }) => {
     await page.goto(algorithmsUrl);
-    // On a phone, the link is with the pickers in the filter sheet.
-    await openFilters(page);
     await page
       .getByRole("link", { name: "Compare with another course" })
       .click();

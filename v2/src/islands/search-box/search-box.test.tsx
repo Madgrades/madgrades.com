@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import {
   algorithms,
@@ -9,8 +10,12 @@ import {
   searchBoxLabels,
 } from "./search-box.fixtures.ts";
 import { SearchBox } from "./search-box.tsx";
+import { clearSuggestionCache } from "./suggestions.ts";
 
 describe("SearchBox", () => {
+  beforeEach(() => {
+    clearSuggestionCache();
+  });
   it("is a GET form to /search that works before it hydrates", () => {
     render(
       <SearchBox
@@ -66,20 +71,30 @@ describe("SearchBox", () => {
     const option = await screen.findByRole("option", {
       name: /Introduction to Algorithms/,
     });
-    expect(option).toHaveTextContent("COMP SCI 577");
+    await vi.waitFor(() => {
+      expect(option).toHaveTextContent("COMP SCI 577");
+    });
   });
 
-  it("draws a grade sparkline when grades are provided and shows no GPA", async () => {
+  it("draws a grade sparkline on other matches and shows no GPA", async () => {
+    const firstCourse = {
+      ...algorithmsWithGrades,
+      id: "math-340",
+      code: "gmup",
+      number: "340",
+      codes: ["MATH 340"],
+      title: "Elementary Matrix and Linear Algebra",
+    };
     render(
       <SearchBox
         variant="hero"
         subjectNamesUrl={noSubjectNames}
         labels={searchBoxLabels}
-        client={fakeApi([algorithmsWithGrades])}
+        client={fakeApi([firstCourse, algorithmsWithGrades])}
       />,
     );
     fireEvent.input(screen.getByRole("combobox"), {
-      target: { value: "algo" },
+      target: { value: "alg" },
     });
     const option = await screen.findByRole("option", {
       name: /Introduction to Algorithms/,
@@ -90,7 +105,7 @@ describe("SearchBox", () => {
     expect(option.textContent).not.toMatch(/\d\.\d\d/);
   });
 
-  it("renders a live grade chart for the top course without GPA numbers", async () => {
+  it("renders a live grade chart without duplicating the top match or highlighting broad queries", async () => {
     const secondCourse = {
       ...algorithmsWithGrades,
       id: "math-340",
@@ -112,14 +127,16 @@ describe("SearchBox", () => {
     fireEvent.input(screen.getByRole("combobox"), {
       target: { value: "alg" },
     });
-    const preview = await screen.findByRole("link", {
+    const preview = await screen.findByRole("option", {
       name: "Introduction to Algorithms",
     });
     expect(preview).toHaveAttribute(
       "href",
       "/courses/gxsj/introduction-to-algorithms",
     );
+    expect(preview).not.toHaveClass("is-confident");
     expect(screen.queryByText("Full page")).toBeNull();
+    expect(screen.getAllByRole("option")).toHaveLength(2);
     expect(preview).toHaveTextContent("COMP SCI 577");
     expect(preview).toHaveTextContent("500-level");
     expect(preview).toHaveTextContent("100 grades");
@@ -131,10 +148,45 @@ describe("SearchBox", () => {
     });
     fireEvent.click(swapBtn);
     expect(
-      await screen.findByRole("link", {
+      await screen.findByRole("option", {
         name: "Elementary Matrix and Linear Algebra",
       }),
     ).toHaveTextContent("MATH 340");
+  });
+
+  it("highlights a high-confidence match and navigates on Enter", async () => {
+    const secondCourse = {
+      ...algorithmsWithGrades,
+      id: "math-340",
+      code: "gmup",
+      number: "340",
+      codes: ["MATH 340"],
+      title: "Elementary Matrix and Linear Algebra",
+    };
+    const assign = vi.fn();
+    vi.stubGlobal("location", { href: "http://localhost/", assign });
+    try {
+      render(
+        <SearchBox
+          variant="hero"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={fakeApi([algorithmsWithGrades, secondCourse])}
+        />,
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.input(input, { target: { value: "COMP SCI 577" } });
+      const preview = await screen.findByRole("option", {
+        name: "Introduction to Algorithms",
+      });
+      expect(preview).toHaveClass("is-confident");
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(assign).toHaveBeenCalledWith(
+        "/courses/gxsj/introduction-to-algorithms",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("auto-fills the box and shows live results when tapping a Try chip", async () => {
@@ -150,7 +202,7 @@ describe("SearchBox", () => {
     fireEvent.click(chip);
     expect(screen.getByRole("combobox")).toHaveValue("COMP SCI 300");
     expect(
-      await screen.findByRole("link", { name: "Introduction to Algorithms" }),
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
     ).toBeInTheDocument();
   });
 

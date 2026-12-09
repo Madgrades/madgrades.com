@@ -9,6 +9,7 @@ import { formatList, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import { subjectPath } from "../../../domain/url/entity-path.ts";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
@@ -24,12 +25,22 @@ const { title, listings, grades } = Astro.props;
 <div class="course-heading">
   <h1>{title}</h1>
   <div class="facts">
-    <SubjectChip label={listings.main} size="md" />
-    {listings.also.map((listing) => (
-      <SubjectChip label={listing} size="md" />
+    {[listings.main, ...listings.also].map((listing) => (
+      <SubjectChip
+        label={listing.label}
+        size="md"
+        href={
+          listing.subject === undefined
+            ? undefined
+            : subjectPath(listing.subject)
+        }
+      />
     ))}
     {listings.more.length > 0 && (
-      <span class="more" title={formatList(listings.more)}>
+      <span
+        class="more"
+        title={formatList(listings.more.map((listing) => listing.label))}
+      >
         {t(m.more, { count: listings.more.length })}
       </span>
     )}

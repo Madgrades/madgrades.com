@@ -135,6 +135,12 @@ msgstr ""
 msgid "subject.description"
 msgstr ""
 
+#. Under the instructor picker: a link to the picked instructor's own page, separate from filtering by them.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructorPage"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
@@ -985,8 +991,18 @@ msgid "entitySelect.instructors"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.searchCourses"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.searchCourses"
 msgstr ""
 
 #. js-lingui-explicit-id

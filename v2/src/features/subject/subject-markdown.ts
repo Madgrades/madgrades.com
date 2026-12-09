@@ -14,14 +14,9 @@ import {
   recentTerms,
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
-import { coursePath } from "../../domain/url/entity-path.ts";
+import { coursePath, subjectPath } from "../../domain/url/entity-path.ts";
 import { subjectCodes } from "../course/course-page/course-labels.ts";
 import { subjectPageRequest, subjectQueryFromUrl } from "./subject-query.ts";
-
-/** A subject's path. */
-export function subjectPath(code: string): string {
-  return `/subjects/${encodeURIComponent(code)}`;
-}
 
 /** The subject page as markdown, in English: its first page of courses. */
 export function subjectMarkdown(

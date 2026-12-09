@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+import { pick, picker } from "./option-select.ts";
+
+// In the e2e fixture (e2e/fixture/): COMP SCI 252 / E C E 252 and
+// PHYSICS 104, which GAGE BONNER taught.
+const computerEngineering =
+  "/courses/ixjw/introduction-to-computer-engineering";
+const physics104 = "/courses/kxsx/general-physics";
+
+test.describe(
+  "links to instructor and subject pages",
+  {
+    tag: "@journey:course",
+  },
+  () => {
+    test("a course's listing chips open their subjects' pages", async ({
+      page,
+    }) => {
+      await page.goto(computerEngineering);
+      await page.getByRole("link", { name: "E C E 252" }).click();
+      await expect(page).toHaveURL(/\/subjects\/\d+$/);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    });
+
+    test("a picked instructor links to their own page", async ({ page }) => {
+      await page.goto(physics104);
+      await pick(picker(page, "Instructors"), "GAGE BONNER");
+      await expect(page).toHaveURL(/instructorId=/);
+      // The link is with the pickers; on a phone, in the filter sheet.
+      const filters = page.getByRole("button", { name: /^Filters/ });
+      if (await filters.isVisible()) {
+        await filters.click();
+      }
+      await page.getByRole("link", { name: "GAGE BONNER's page" }).click();
+      await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
+    });
+
+    test("explore's instructor and subject rows open their pages", async ({
+      page,
+    }) => {
+      await page.goto("/explore/instructor");
+      const instructor = page.locator("a.name").first();
+      await expect(instructor).toHaveAttribute(
+        "href",
+        /^\/instructors\/[a-z]+/,
+      );
+      await page.goto("/explore/subject");
+      const subject = page.locator("a.name").first();
+      await expect(subject).toHaveAttribute("href", /^\/subjects\/\w+$/);
+    });
+  },
+);

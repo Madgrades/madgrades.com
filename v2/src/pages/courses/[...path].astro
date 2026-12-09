@@ -81,7 +81,9 @@ const listings = headingListings(
   data.view.latestSubjectCodes,
   data.subjects,
 );
-const codes = [listings.main, ...listings.also].join(", ");
+const codes = [listings.main, ...listings.also]
+  .map((listing) => listing.label)
+  .join(", ");
 const path = courseCanonicalPath(data.course);
 ---
 

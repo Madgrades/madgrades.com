@@ -7,8 +7,11 @@ import type {
 } from "../../domain/listing/list-views.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import type { Term } from "../../domain/terms/term.ts";
-import { coursePath } from "../../domain/url/entity-path.ts";
-import { queryString } from "../../domain/url/url-params.ts";
+import {
+  coursePath,
+  instructorPath,
+  subjectPath,
+} from "../../domain/url/entity-path.ts";
 import type {
   ExploreEntity,
   ExploreQuery,
@@ -62,15 +65,15 @@ const sorts: Readonly<Record<ExploreSort, ExploreRequest["sort"]>> = {
   gpa: "gpa",
 };
 
-/** Where a row links: a course's page, or a search for the others. */
+/** Where a row links: the course's, instructor's or subject's own page. */
 function hrefOf(entity: ExploreEntity, row: ExploreRowView): string {
   switch (entity) {
     case "course":
       return coursePath({ code: row.code, title: row.name });
     case "instructor":
-      return `/search${queryString({ instructors: [row.id] })}`;
+      return instructorPath({ code: row.code, name: row.name });
     case "subject":
-      return `/search${queryString({ subjects: [row.id] })}`;
+      return subjectPath(row.id);
   }
 }
 

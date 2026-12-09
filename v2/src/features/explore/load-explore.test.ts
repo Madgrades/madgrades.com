@@ -59,16 +59,14 @@ describe("loadExplore", () => {
     ]);
   });
 
-  it("links a course to its page and the others to a search, as v1", async () => {
+  it("links each row to its own page", async () => {
     expect((await load("course", "")).data.rows[0]?.href).toBe(
       "/courses/gxsj/algorithms",
     );
     expect((await load("instructor", "")).data.rows[0]?.href).toBe(
-      "/search?instructors=c1",
+      "/instructors/gxsj/algorithms",
     );
-    expect((await load("subject", "")).data.rows[0]?.href).toBe(
-      "/search?subjects=c1",
-    );
+    expect((await load("subject", "")).data.rows[0]?.href).toBe("/subjects/c1");
   });
 
   it("passes the pages and chips through", async () => {

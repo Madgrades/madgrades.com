@@ -76,7 +76,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       page.getByRole("button", { name: "Remove Mathematics" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Clear" }).click();
+    await page.getByRole("button", { name: "Clear", exact: true }).click();
     await expect(form.getByRole("searchbox", { name: "Search" })).toHaveValue(
       "",
     );
@@ -151,5 +151,54 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       page.getByRole("button", { name: "Remove Mathematics" }),
     ).toBeVisible();
+  });
+
+  test("the search page's header box keeps the query and the filters", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=introduction&subjects=600");
+    const box = page.locator("header").getByRole("combobox", {
+      name: "Search courses",
+    });
+    await expect(box).toHaveValue("introduction");
+    await expect(box).not.toBeFocused();
+    await box.fill("number theory");
+    await box.press("Enter");
+    await expect(page).toHaveURL(/query=number\+theory/);
+    await expect(page).toHaveURL(/subjects=600/);
+  });
+
+  test("an empty search page focuses its box", async ({ page }) => {
+    await page.goto("/search");
+    await expect(
+      page.locator("header").getByRole("combobox", { name: "Search courses" }),
+    ).toBeFocused();
+  });
+
+  test("on a phone the search page's bar stays on screen", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    await page.goto("/search?query=introduction");
+    await page.mouse.wheel(0, 1500);
+    await expect
+      .poll(async () => (await page.locator("header").boundingBox())?.y)
+      .toBe(0);
+  });
+
+  test("on a phone other pages open search full screen from an icon", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout only");
+    await page.goto("/explore/courses");
+    await page.getByRole("link", { name: "Search courses" }).click();
+    const view = page.getByRole("dialog", { name: "Search courses" });
+    await expect(view).toBeVisible();
+    const box = view.getByRole("combobox", { name: "Search courses" });
+    await expect(box).toBeFocused();
+    await box.fill("algorithms");
+    await expect(view.getByRole("option").first()).toBeVisible();
+    await view.getByRole("button", { name: "Close search" }).click();
+    await expect(view).toBeHidden();
   });
 });

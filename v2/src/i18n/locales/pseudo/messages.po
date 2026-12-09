@@ -387,6 +387,11 @@ msgid "searchFilters.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.clear"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr ""
@@ -394,6 +399,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
 msgid "filterSheet.close"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.closeSearch"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -990,6 +1000,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.quick.search.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.openSearch"
 msgstr ""
 
 #. js-lingui-explicit-id

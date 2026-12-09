@@ -390,6 +390,11 @@ msgid "searchFilters.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.clear"
+msgstr "清除搜索"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "关闭"
@@ -398,6 +403,11 @@ msgstr "关闭"
 #: src/ui/filter-sheet/filter-sheet.messages.ts
 msgid "filterSheet.close"
 msgstr "关闭筛选"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.closeSearch"
+msgstr "关闭搜索"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -994,6 +1004,11 @@ msgstr "搜索并可视化威斯康星大学麦迪逊分校（UW Madison）的�
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.quick.search.title"
 msgstr "搜索任意课程或老师"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.openSearch"
+msgstr "搜索课程"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts

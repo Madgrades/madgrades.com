@@ -28,6 +28,7 @@ export function searchBoxLabels(): SearchBoxLabels {
     label: t(m.label),
     placeholder: t(m.placeholder),
     submit: t(m.submit),
+    clear: t(m.clear),
     noResults: t(m.noResults),
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),

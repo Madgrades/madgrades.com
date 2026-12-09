@@ -17,6 +17,18 @@ export interface Course {
   readonly gpa: number | undefined;
 }
 
+/** A course suggestion returned by `/suggest/courses`. */
+export interface CourseSuggestion {
+  readonly id: string;
+  readonly code: string;
+  readonly number: string;
+  readonly subjectCodes: readonly string[];
+  readonly title: string;
+  readonly codes?: readonly string[];
+  readonly grades?: Grades;
+  readonly lastTermLabel?: string | undefined;
+}
+
 /** A subject, such as COMP SCI. */
 export interface Subject {
   readonly code: string;

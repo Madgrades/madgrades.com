@@ -5,16 +5,17 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import type {
-  Course,
+  CourseSuggestion,
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
 import {
   coursePath,
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import { levelOf } from "../../domain/course/course-cues.ts";
+import { levelOf, mostCommonGrade } from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -155,7 +156,7 @@ export function SearchBox(props: SearchBoxProps) {
     }, debounceMs);
   }
 
-  const hrefOf = (course: Course) =>
+  const hrefOf = (course: CourseSuggestion) =>
     props.compareWith === undefined
       ? coursePath(course)
       : `/courses/${props.compareWith}?compareWith=${course.code}`;
@@ -392,23 +393,31 @@ export function SearchBox(props: SearchBoxProps) {
                 id={optionId(courseStart + index)}
                 role="option"
                 aria-selected={courseStart + index === active}
-                className="search-box-option"
+                className="search-box-option search-box-option-course"
                 href={hrefOf(course)}
               >
-                <span className="search-box-option-top">
+                <span className="search-box-option-main">
                   <span className="search-box-title">{course.title}</span>
-                  {(levelOf(course.number) ?? 0) > 0 && (
-                    <span className="search-box-level">
-                      {labels.level.replace(
-                        "{level}",
-                        String(levelOf(course.number)),
-                      )}
+                  <span className="search-box-meta">
+                    <span className="search-box-code">
+                      {courseCode(course, subjects)}
                     </span>
-                  )}
+                    {(levelOf(course.number) ?? 0) > 0 && (
+                      <span className="search-box-level">
+                        {labels.level.replace(
+                          "{level}",
+                          String(levelOf(course.number)),
+                        )}
+                      </span>
+                    )}
+                    {course.lastTermLabel !== undefined && (
+                      <span className="search-box-level">
+                        {course.lastTermLabel}
+                      </span>
+                    )}
+                  </span>
                 </span>
-                <span className="search-box-code">
-                  {courseCode(course, subjects)}
-                </span>
+                <SuggestionSpark grades={course.grades} />
               </a>
             ))}
           </div>
@@ -468,4 +477,53 @@ function useTypedExample(examplesUrl: string | undefined): string | undefined {
   }, [examplesUrl]);
 
   return text;
+}
+
+/** Seven-bar distribution thumbnail shown beside graded course suggestions. */
+function SuggestionSpark(props: { readonly grades: Grades | undefined }) {
+  const { grades } = props;
+  if (grades?.kind !== "graded") {
+    return null;
+  }
+  const width = 56;
+  const height = 22;
+  const slot = width / gpaGrades.length;
+  const bar = 6;
+  const top = mostCommonGrade(grades);
+  const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
+  if (top === undefined || peak === 0) {
+    return null;
+  }
+  return (
+    <svg
+      className="search-box-spark"
+      width={width}
+      height={height}
+      viewBox={`0 0 ${String(width)} ${String(height)}`}
+      aria-hidden="true"
+    >
+      <line
+        className="search-box-spark-base"
+        x1="0"
+        x2={width}
+        y1={height - 0.5}
+        y2={height - 0.5}
+      />
+      {gpaGrades.map((grade, index) => {
+        const count = grades.counts[grade];
+        const h = count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
+        return (
+          <rect
+            key={grade}
+            x={index * slot + (slot - bar) / 2}
+            y={height - 1 - h}
+            width={bar}
+            height={h}
+            rx="1"
+            className={grade === top ? "top" : undefined}
+          />
+        );
+      })}
+    </svg>
+  );
 }

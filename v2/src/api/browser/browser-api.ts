@@ -1,12 +1,15 @@
 import type {
-  Course,
+  CourseSuggestion,
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
 
 /** The searches islands run as people type. */
 export interface BrowserApi {
-  searchCourses(query: string, signal: AbortSignal): Promise<readonly Course[]>;
+  searchCourses(
+    query: string,
+    signal: AbortSignal,
+  ): Promise<readonly CourseSuggestion[]>;
   searchInstructors(
     query: string,
     signal: AbortSignal,

@@ -5,6 +5,7 @@ import {
   formatGpa,
   formatPercent,
   formatShortGpa,
+  formatWholePercent,
 } from "./format.ts";
 
 describe("format", () => {
@@ -18,5 +19,6 @@ describe("format", () => {
     expect(formatGpa(2.97812)).toBe("2.978");
     expect(formatShortGpa(3.0943)).toBe("3.09");
     expect(formatPercent(0.27354)).toBe("27.4%");
+    expect(formatWholePercent(0.44)).toBe("44%");
   });
 });

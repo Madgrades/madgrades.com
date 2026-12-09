@@ -8,48 +8,31 @@ export const homeHeroMessages = {
     message:
       "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions.",
   },
+  range: /*i18n*/ {
+    id: "home.range",
+    message: "UW-Madison registrar reports, {first} to {last}",
+    comment:
+      "Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.",
+  },
+  fallbackRange: /*i18n*/ {
+    id: "home.fallbackRange",
+    message: "UW-Madison registrar reports since 1996",
+    comment:
+      "Eyebrow above the home headline when the exact date range is unavailable.",
+  },
   headline: /*i18n*/ {
     id: "home.headline",
-    message: "Grade distributions for every UW Madison course",
+    message: "Grade distributions for UW-Madison courses",
   },
   subline: /*i18n*/ {
     id: "home.subline",
-    message: "From the registrar's public reports, since 1996.",
+    message:
+      "Look up historical grades for any course, subject, or instructor.",
   },
   tryLabel: /*i18n*/ {
     id: "home.try",
     message: "Try",
     comment:
       "Before example searches under the search box, as in Try: COMP SCI 300",
-  },
-  searchTitle: /*i18n*/ {
-    id: "home.quick.search.title",
-    message: "Search any course or instructor",
-  },
-  searchText: /*i18n*/ {
-    id: "home.quick.search.text",
-    message: "See the grades given, term by term.",
-  },
-  exploreTitle: /*i18n*/ {
-    id: "home.quick.explore.title",
-    message: "Explore subjects and courses",
-  },
-  exploreText: /*i18n*/ {
-    id: "home.quick.explore.text",
-    message: "Browse every subject, course and instructor.",
-  },
-  aiTitle: /*i18n*/ {
-    id: "home.quick.ai.title",
-    message: "Ask your AI assistant",
-  },
-  aiText: /*i18n*/ {
-    id: "home.quick.ai.text",
-    message: "Use Madgrades in ChatGPT or Claude.",
-  },
-  seeMore: /*i18n*/ {
-    id: "home.seeMore",
-    message: "See more",
-    comment:
-      "Link at the bottom of the home page's first screen down to the rest.",
   },
 };

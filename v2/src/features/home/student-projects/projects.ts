@@ -81,16 +81,6 @@ export const projects: readonly Project[] = [
     added: "2025-11-22",
   },
   {
-    name: "enRollBadge",
-    description: /*i18n*/ {
-      id: "project.enrollbadge",
-      message:
-        "Sign up today to receive real-time notifications when classes open!",
-    },
-    url: "https://enrollbadge.com",
-    added: "2023-01-01",
-  },
-  {
     name: "MadHousing",
     description: /*i18n*/ {
       id: "project.madhousing",

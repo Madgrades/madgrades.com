@@ -1139,11 +1139,6 @@ msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.enrollbadge"
-msgstr "立即注册，课程开放时实时收到通知！"
-
-#. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.skip"
 msgstr "跳到正文"

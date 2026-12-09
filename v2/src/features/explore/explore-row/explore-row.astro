@@ -72,8 +72,23 @@ const { row, cells } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
 
+  .explore-row {
+    position: relative;
+    /* Safari does not make a table row a containing block with position alone. */
+    transform: translate(0);
+    cursor: pointer;
+  }
+
   .explore-row:hover > * {
     background: var(--color-surface-hover);
+  }
+
+  .explore-row:hover .name {
+    color: var(--color-link-hover);
+  }
+
+  .explore-row:active {
+    opacity: 0.85;
   }
 
   .name {
@@ -81,6 +96,13 @@ const { row, cells } = Astro.props;
     font-size: 1.07rem;
     font-weight: 700;
     color: var(--color-link);
+  }
+
+  /* Stretch the row link over the entire row so clicking anywhere opens it. */
+  .name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
 
   .codes {
@@ -109,6 +131,10 @@ const { row, cells } = Astro.props;
 
     .explore-row:hover > * {
       background: none;
+    }
+
+    .explore-row:hover {
+      background: var(--color-surface-hover);
     }
 
     th,

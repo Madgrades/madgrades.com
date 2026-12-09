@@ -37,34 +37,39 @@ const { name, description, url, isNew } = Astro.props;
   .promo-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    min-height: 100%;
-    padding: var(--space-5);
+    gap: var(--space-1);
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
     color: var(--color-text);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-raised);
-    transition: transform var(--duration-fast);
+    box-shadow: var(--shadow-subtle);
+    transition: opacity var(--duration-fast);
   }
 
   .promo-card:hover {
     color: var(--color-text);
-    border-color: var(--color-accent);
-    transform: translateY(-4px);
+    background: var(--color-surface-hover);
+    border-color: var(--color-text-faint);
+  }
+
+  .promo-card:active {
+    opacity: 0.7;
   }
 
   .header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .name {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     font-weight: 700;
   }
 
@@ -78,17 +83,16 @@ const { name, description, url, isNew } = Astro.props;
   }
 
   .external {
-    color: var(--color-accent);
-    opacity: 0.5;
+    color: var(--color-text-faint);
   }
 
   .promo-card:hover .external {
-    opacity: 1;
+    color: var(--color-accent);
   }
 
   .description {
-    font-size: 0.95rem;
-    line-height: 1.5;
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
     color: var(--color-text-muted);
   }
 </style>

@@ -33,3 +33,29 @@ describe("SiteFooter copyright", () => {
     expect(html).toContain("© 2018–2031 Madgrades 版权所有");
   });
 });
+
+describe("SiteFooter links", () => {
+  it("keeps every link it had", async () => {
+    const html = await render("en", new Date("2031-03-01T12:00:00Z"));
+    for (const href of [
+      "/about",
+      "/ai",
+      "https://api.madgrades.com",
+      "/about#data",
+      "https://keenant.com",
+      "https://stats.uptimerobot.com/pZaStpJFAt",
+    ]) {
+      expect(html).toContain(`href="${href}"`);
+    }
+    expect(html).toContain("Courses updated Fall 2025.");
+    expect(html).toContain("Data may contain errors.");
+    expect(html).toContain("github.com/Madgrades/madgrades.com/commit/");
+  });
+
+  it("heads its columns", async () => {
+    const html = await render("en", new Date("2031-03-01T12:00:00Z"));
+    for (const heading of ["Madgrades", "Data", "Language"]) {
+      expect(html).toMatch(new RegExp(`<h2[^>]*>${heading}</h2>`));
+    }
+  });
+});

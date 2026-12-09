@@ -8,36 +8,6 @@ msgstr ""
 "Language: en\n"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.suffix"
-msgstr " compass."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.suffix"
-msgstr " enrollment."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.suffix"
-msgstr " your semester."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.suffix"
-msgstr "."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.suffix"
-msgstr "."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.suffix"
-msgstr "."
-
-#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr "(Unknown name)"
@@ -208,6 +178,11 @@ msgid "header.about"
 msgstr "About"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.about"
+msgstr "About"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr "About"
@@ -293,6 +268,11 @@ msgid "ai.examples"
 msgstr "Ask things like"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.title"
+msgstr "Ask your AI assistant"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
 msgstr "Ask your AI assistant about grades"
@@ -338,14 +318,14 @@ msgid "explore.col.gpa"
 msgstr "Avg. GPA"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.highlight"
-msgstr "Badger"
-
-#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.text"
+msgstr "Browse every subject, course and instructor."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -406,11 +386,6 @@ msgstr "Compare with this course"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.mode"
 msgstr "Comparison Mode"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.highlight"
-msgstr "confidence"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -499,6 +474,12 @@ msgstr "Cumulative"
 msgid "course.cumulative"
 msgstr "Cumulative"
 
+#. Heading of the footer's column on where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.data"
+msgstr "Data"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.data"
@@ -515,11 +496,6 @@ msgid "sponsor.dismiss"
 msgstr "Dismiss"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.prefix"
-msgstr "Enroll with "
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "Explore"
@@ -528,6 +504,11 @@ msgstr "Explore"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "Explore {entity} GPA Statistics"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.title"
+msgstr "Explore subjects and courses"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -571,6 +552,11 @@ msgid "about.dataReport"
 msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>."
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "From the registrar's public reports, since 1996."
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class."
@@ -609,8 +595,8 @@ msgstr "Grade distribution: {first} vs {second}"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.prefix"
-msgstr "Grade distributions, "
+msgid "home.headline"
+msgstr "Grade distributions for every UW Madison course"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -672,6 +658,11 @@ msgstr "Instructors"
 msgid "ai.free"
 msgstr "It's free and needs no account. Setup takes a minute."
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.language"
+msgstr "Language"
+
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
@@ -697,6 +688,12 @@ msgstr "Love your dorm or don't? Come share your opinion! Review UW-Madison dorm
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.madeBy"
 msgstr "Made by"
+
+#. Heading of the footer's column of links about the site.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.product"
+msgstr "Madgrades"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -752,11 +749,6 @@ msgstr "Menu"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "Name it Madgrades, paste the link and choose Add."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.highlight"
-msgstr "Navigate"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -890,16 +882,6 @@ msgid "about.dataErrors"
 msgstr "Parsing and matching can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.highlight"
-msgstr "peace of mind"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.prefix"
-msgstr "Plan with "
-
-#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr "Previous page"
@@ -965,6 +947,11 @@ msgid "home.description"
 msgstr "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions."
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.title"
+msgstr "Search any course or instructor"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
 msgstr "Search courses"
@@ -998,6 +985,11 @@ msgstr "Search..."
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
 msgstr "See all results"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.text"
+msgstr "See the grades given, term by term."
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -1038,11 +1030,6 @@ msgstr "Skip to content"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "Slow down"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.highlight"
-msgstr "Smarter"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1184,6 +1171,12 @@ msgstr "Totals count every term since {term}, summers included."
 msgid "project.madenroll"
 msgstr "Track UW course and section availability with email alerts for seat openings."
 
+#. Before example searches under the search box, as in Try: COMP SCI 300
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.try"
+msgstr "Try"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
@@ -1206,6 +1199,11 @@ msgstr "Use Madgrades in ChatGPT or Claude"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.text"
+msgstr "Use Madgrades in ChatGPT or Claude."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "UW Madison Grade Distributions"
 
@@ -1213,16 +1211,6 @@ msgstr "UW Madison Grade Distributions"
 #: src/features/home/student-projects/projects.ts
 msgid "project.uwcoursemap"
 msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000+ courses, view detailed course info, and check professor ratings all in one place."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subtitle"
-msgstr "Visualize historical grade data for UW-Madison to compare course and section difficulty. Pick your classes with confidence."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.highlight"
-msgstr "visualized"
 
 #. js-lingui-explicit-id
 #: src/features/home/feature-cards/feature-cards.messages.ts
@@ -1273,11 +1261,6 @@ msgstr "You're loading pages too quickly. Try again in a few seconds."
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
 msgstr "You're offline. Couldn't load that selection."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.prefix"
-msgstr "Your "
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

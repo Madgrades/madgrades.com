@@ -158,6 +158,7 @@ only.
 - Plain words that say what the tap does. Sentence case.
 - No em-dashes; use a period or a colon.
 - Numbers and names over adjectives.
+- Keep the school name "UW-Madison" untranslated in localized catalogs (such as `zh-CN`).
 - Errors say what happened and what to do.
 
 ### Glossary

@@ -1305,6 +1305,11 @@ msgstr ""
 msgid "project.madenroll"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.janus"
+msgstr ""
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts

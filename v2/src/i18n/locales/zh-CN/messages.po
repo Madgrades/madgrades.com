@@ -1206,6 +1206,11 @@ msgid "error.title"
 msgstr "出错了"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.sortBy"
+msgstr "排序方式"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.sheetSortBy"
 msgstr "排序方式"
@@ -1214,16 +1219,6 @@ msgstr "排序方式"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.sortBy"
 msgstr "按{column}排序"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sortBy"
-msgstr "排序：{sort}"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sortOptions"
-msgstr "排序选项"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts

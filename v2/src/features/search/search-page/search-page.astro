@@ -1,19 +1,18 @@
 ---
-// The search page: filters on the left, the count, sort and result cards
-// on the right, as today's layout. On phones the results come first under
-// the header's search bar and a summary of the filters, whose sheet holds
-// the form.
-// Every control is a link or a GET form.
+// The search page: filters and sort on the left, the count and result cards
+// on the right. On phones the results come first directly under the sticky
+// header search bar, with Filters inline beside the result count opening the
+// bottom sheet. Every control is a link or a GET form.
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
-import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
-import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
+import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
+import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
-import CompareBanner from "../compare-banner/compare-banner.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import CompareBanner from "../compare-banner/compare-banner.astro";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
 import type { SearchResults } from "../load-search.ts";
@@ -70,20 +69,15 @@ const chips = [
     }),
   })),
 ];
-// What the filters form keeps besides its own fields.
+const activeCount = chips.length + (query.sort === "relevance" ? 0 : 1);
 const kept = {
   ...sortParams(query.sort),
   ...(query.compareWith === undefined
     ? {}
     : { compareWith: query.compareWith }),
 };
-// The ad sits after this many results on phones, so it is in the first
-// screen on a 375x812 phone; the subject and instructor links take the
-// room of one result.
 const adAfter =
   matches.subjects.length + matches.instructors.length > 0 ? 1 : 2;
-// As v1: the card opens the course; while comparing, its button opens the
-// comparison with the course the visitor started from.
 const compareHrefFor = (code: string) =>
   query.compareWith === undefined
     ? undefined
@@ -99,10 +93,14 @@ const compareHrefFor = (code: string) =>
   )}
   <div class="columns">
     <aside class="filters">
-      <FilterSheet id="search-filters" active={chips.length}>
-        <FilterChips slot="summary" chips={chips} />
+      <FilterSheet id="search-filters" active={activeCount} bar={false}>
         <SearchFilters
           query={query.query}
+          sorts={sorts.map((s) => ({
+            label: s.label,
+            href: urlFor({ sort: s.sort, page: 1 }),
+            selected: s.sort === query.sort,
+          }))}
           subjects={query.subjects.map((code) => ({
             id: code,
             label: subjectLabel(code),
@@ -110,9 +108,14 @@ const compareHrefFor = (code: string) =>
           instructors={results.instructors}
           hidden={kept}
           clearHref={
-            chips.length === 0
+            activeCount === 0
               ? undefined
-              : urlFor({ subjects: [], instructors: [], page: 1 })
+              : urlFor({
+                  subjects: [],
+                  instructors: [],
+                  sort: "relevance",
+                  page: 1,
+                })
           }
         />
       </FilterSheet>
@@ -121,22 +124,11 @@ const compareHrefFor = (code: string) =>
     <section class="results">
       <div class="heading">
         <h2>{count}</h2>
-        <DropdownMenu
-          label={t(m.sortBy, {
-            sort: sorts.find((s) => s.sort === query.sort)?.label ?? "",
-          })}
-          align="right"
-          header={t(m.sortOptions)}
-          choices={sorts.map((s) => ({
-            label: s.label,
-            href: urlFor({ sort: s.sort, page: 1 }),
-            selected: s.sort === query.sort,
-          }))}
-        />
+        <FilterSheetButton sheet="search-filters" active={activeCount} />
       </div>
       <EntityMatches matches={matches} />
       {chips.length > 0 && (
-        <div class="wide-chips">
+        <div class="chips-row">
           <FilterChips chips={chips} />
         </div>
       )}
@@ -216,7 +208,7 @@ const compareHrefFor = (code: string) =>
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-2) var(--space-3);
     padding-bottom: var(--space-3);
     margin-bottom: var(--space-4);
     border-bottom: 1px solid var(--color-divider);
@@ -228,19 +220,7 @@ const compareHrefFor = (code: string) =>
     font-size: var(--font-size-lg);
   }
 
-  /* The sort control as a compact pill. */
-  .heading :global(.dropdown-menu summary) {
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--font-size-sm);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-  }
-
-  .heading :global(.dropdown-menu summary:active) {
-    opacity: 0.7;
-  }
-
-  .wide-chips {
+  .chips-row {
     margin-bottom: var(--space-3);
   }
 
@@ -268,20 +248,28 @@ const compareHrefFor = (code: string) =>
     .columns {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
-      padding-top: var(--space-2);
+      padding-top: var(--space-3);
     }
 
     .heading {
+      padding-bottom: var(--space-2);
       margin-bottom: var(--space-3);
     }
 
-    /* Phones show the chips in the filters' summary line. */
-    .wide-chips {
-      display: none;
+    .heading :global(.filter-sheet-open) {
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      font-size: var(--font-size-sm);
     }
 
     h2 {
       font-size: var(--font-size-md);
+    }
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .columns {
+      gap: 0;
     }
   }
 </style>

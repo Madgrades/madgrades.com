@@ -1203,6 +1203,11 @@ msgid "error.title"
 msgstr "Something went wrong"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.sortBy"
+msgstr "Sort by"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.sheetSortBy"
 msgstr "Sort by"
@@ -1211,16 +1216,6 @@ msgstr "Sort by"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.sortBy"
 msgstr "Sort by {column}"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sortBy"
-msgstr "Sort by: {sort}"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sortOptions"
-msgstr "Sort options"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts

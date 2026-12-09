@@ -117,7 +117,8 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     await expect(
       row.getByRole("img", { name: /^Grade distribution: most common grade / }),
     ).toBeVisible();
-    await expect(row.getByText(/-level$/)).toBeVisible();
+    await expect(row.getByText(/students\/yr$/)).toBeVisible();
+    await expect(row).not.toContainText("-level");
     // The GPA sort still works.
     await page
       .getByRole("link", { name: /Avg\. GPA/ })

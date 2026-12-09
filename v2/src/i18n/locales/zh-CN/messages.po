@@ -142,12 +142,6 @@ msgstr "{instructor}：累计"
 msgid "explore.valueLabel"
 msgstr "{label}："
 
-#. A course's level from its number, such as 500-level for 577.
-#. js-lingui-explicit-id
-#: src/ui/course-cues/course-cues.messages.ts
-msgid "courseCues.level"
-msgstr "{level} 级"
-
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"

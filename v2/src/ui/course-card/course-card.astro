@@ -36,7 +36,7 @@ const sparkGrades = cues?.grades ?? grades;
         <SubjectChip label={code} />
       ))}
     </span>
-    {cues !== undefined && <CourseCues cues={cues} code={codes[0]} />}
+    {cues !== undefined && <CourseCues cues={cues} />}
     {detail !== undefined && <span class="detail">{detail}</span>}
     {compareHref !== undefined && (
       <a class="button button-primary compare" href={compareHref}>

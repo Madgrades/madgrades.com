@@ -4,15 +4,29 @@ import {
   createBrowserApi,
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
-import type { Course } from "../../domain/course/course.ts";
-import { coursePath } from "../../domain/url/entity-path.ts";
+import type {
+  Course,
+  Instructor,
+  Subject,
+} from "../../domain/course/course.ts";
+import {
+  coursePath,
+  instructorPath,
+  subjectPath,
+} from "../../domain/url/entity-path.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import {
   loadExamples,
   loadSubjectNames,
   type SubjectNames,
 } from "./lazy-data.ts";
-import { courseCode, moveActive, type Suggestions } from "./suggestions.ts";
+import {
+  courseCode,
+  courseSuggestionCount,
+  entitySuggestionCount,
+  moveActive,
+  type Suggestions,
+} from "./suggestions.ts";
 import "./search-box.css";
 
 /** The box's text, translated on the server so the island ships no catalog. */
@@ -22,6 +36,10 @@ export interface SearchBoxLabels {
   readonly submit: string;
   /** The ✕ that empties the box. */
   readonly clear: string;
+  /** The suggestion groups' headings. */
+  readonly courses: string;
+  readonly subjects: string;
+  readonly instructors: string;
   readonly noResults: string;
   readonly noResultsHint: string;
   readonly unavailable: string;
@@ -100,13 +118,30 @@ export function SearchBox(props: SearchBoxProps) {
       const controller = new AbortController();
       requestRef.current = controller;
       clientRef.current ??= createBrowserApi();
+      const client = clientRef.current;
+      // Subjects and instructors are extras: while comparing, only a
+      // course can be picked, and a failed lookup just leaves its group out.
+      const extra = <T,>(
+        find: (q: string, s: AbortSignal) => Promise<readonly T[]>,
+      ): Promise<readonly T[]> =>
+        props.compareWith === undefined
+          ? find(trimmed, controller.signal).catch(() => [])
+          : Promise.resolve([]);
       Promise.all([
-        clientRef.current.searchCourses(trimmed, controller.signal),
+        client.searchCourses(trimmed, controller.signal),
+        extra((q, signal) => client.searchSubjects(q, signal)),
+        extra((q, signal) => client.searchInstructors(q, signal)),
         loadSubjectNames(props.subjectNamesUrl),
       ]).then(
-        ([courses, names]) => {
+        ([courses, foundSubjects, instructors, names]) => {
           setSubjects(names);
-          setSuggestions({ kind: "ready", query: trimmed, courses });
+          setSuggestions({
+            kind: "ready",
+            query: trimmed,
+            courses,
+            subjects: foundSubjects.slice(0, entitySuggestionCount),
+            instructors: instructors.slice(0, entitySuggestionCount),
+          });
           setActive(-1);
         },
         () => {
@@ -118,26 +153,45 @@ export function SearchBox(props: SearchBoxProps) {
     }, debounceMs);
   }
 
-  const courses = suggestions.kind === "ready" ? suggestions.courses : [];
-  const open = suggestions.kind === "ready" || suggestions.kind === "failed";
-  const listId = `${id}-list`;
-  const optionId = (index: number) => `${id}-option-${String(index)}`;
   const hrefOf = (course: Course) =>
     props.compareWith === undefined
       ? coursePath(course)
       : `/courses/${props.compareWith}?compareWith=${course.code}`;
+  const ready = suggestions.kind === "ready" ? suggestions : undefined;
+  const subjectOptions: readonly Subject[] = ready?.subjects ?? [];
+  const instructorOptions: readonly Instructor[] = ready?.instructors ?? [];
+  const courses = (ready?.courses ?? []).slice(
+    0,
+    courseSuggestionCount(
+      subjectOptions.length + instructorOptions.length,
+      ready?.courses.length ?? 0,
+    ),
+  );
+  // One list for the arrow keys, in the order the groups show.
+  const hrefs = [
+    ...courses.map((course) => hrefOf(course)),
+    ...subjectOptions.map((subject) => subjectPath(subject.code)),
+    ...instructorOptions.map((instructor) => instructorPath(instructor)),
+  ];
+  const empty = hrefs.length === 0;
+  // Headings only once there is more than courses, so a course-only list
+  // looks as it always has.
+  const grouped = subjectOptions.length + instructorOptions.length > 0;
+  const open = suggestions.kind === "ready" || suggestions.kind === "failed";
+  const listId = `${id}-list`;
+  const optionId = (index: number) => `${id}-option-${String(index)}`;
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      setActive(moveActive(active, courses.length, event.key));
+      setActive(moveActive(active, hrefs.length, event.key));
     } else if (event.key === "Escape") {
       setSuggestions({ kind: "closed" });
     } else if (event.key === "Enter" && active >= 0) {
-      const course = courses[active];
-      if (course !== undefined) {
+      const href = hrefs[active];
+      if (href !== undefined) {
         event.preventDefault();
-        window.location.assign(hrefOf(course));
+        window.location.assign(href);
       }
     }
   }
@@ -256,34 +310,101 @@ export function SearchBox(props: SearchBoxProps) {
         {suggestions.kind === "failed" && (
           <p className="search-box-message">{labels.unavailable}</p>
         )}
-        {suggestions.kind === "ready" && courses.length === 0 && (
+        {suggestions.kind === "ready" && empty && (
           <div className="search-box-message">
             <strong>{labels.noResults}</strong>
             <span>{labels.noResultsHint}</span>
           </div>
         )}
-        {courses.map((course, index) => (
-          <a
-            key={course.id}
-            id={optionId(index)}
-            role="option"
-            aria-selected={index === active}
-            className="search-box-option"
-            href={hrefOf(course)}
-          >
-            <span className="search-box-option-top">
-              <span className="search-box-title">{course.title}</span>
-              {course.gpa !== undefined && (
-                <span className="search-box-gpa">
-                  {formatShortGpa(course.gpa)}
+        {courses.length > 0 && (
+          <div role="group" aria-labelledby={`${id}-courses`}>
+            <div
+              id={`${id}-courses`}
+              className="search-box-group"
+              role="presentation"
+              hidden={grouped ? undefined : true}
+            >
+              {labels.courses}
+            </div>
+            {courses.map((course, index) => (
+              <a
+                key={course.id}
+                id={optionId(index)}
+                role="option"
+                aria-selected={index === active}
+                className="search-box-option"
+                href={hrefOf(course)}
+              >
+                <span className="search-box-option-top">
+                  <span className="search-box-title">{course.title}</span>
+                  {course.gpa !== undefined && (
+                    <span className="search-box-gpa">
+                      {formatShortGpa(course.gpa)}
+                    </span>
+                  )}
                 </span>
-              )}
-            </span>
-            <span className="search-box-code">
-              {courseCode(course, subjects)}
-            </span>
-          </a>
-        ))}
+                <span className="search-box-code">
+                  {courseCode(course, subjects)}
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
+        {subjectOptions.length > 0 && (
+          <div role="group" aria-labelledby={`${id}-subjects`}>
+            <div
+              id={`${id}-subjects`}
+              className="search-box-group"
+              role="presentation"
+            >
+              {labels.subjects}
+            </div>
+            {subjectOptions.map((subject, index) => {
+              const at = courses.length + index;
+              return (
+                <a
+                  key={subject.code}
+                  id={optionId(at)}
+                  role="option"
+                  aria-selected={at === active}
+                  className="search-box-option"
+                  href={subjectPath(subject.code)}
+                >
+                  <span className="search-box-title">{subject.name}</span>
+                  <span className="search-box-code">
+                    {subject.abbreviation}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        )}
+        {instructorOptions.length > 0 && (
+          <div role="group" aria-labelledby={`${id}-instructors`}>
+            <div
+              id={`${id}-instructors`}
+              className="search-box-group"
+              role="presentation"
+            >
+              {labels.instructors}
+            </div>
+            {instructorOptions.map((instructor, index) => {
+              const at = courses.length + subjectOptions.length + index;
+              return (
+                <a
+                  key={instructor.id}
+                  id={optionId(at)}
+                  role="option"
+                  aria-selected={at === active}
+                  className="search-box-option"
+                  href={instructorPath(instructor)}
+                >
+                  <span className="search-box-title">{instructor.name}</span>
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
     </form>
   );

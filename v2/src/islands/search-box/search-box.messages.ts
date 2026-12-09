@@ -16,4 +16,7 @@ export const searchBoxMessages = {
     message: "Suggestions are unavailable. Press Enter to search.",
   },
   seeAll: /*i18n*/ { id: "searchBox.seeAll", message: "See all results" },
+  courses: /*i18n*/ { id: "searchBox.courses", message: "Courses" },
+  subjects: /*i18n*/ { id: "searchBox.subjects", message: "Subjects" },
+  instructors: /*i18n*/ { id: "searchBox.instructors", message: "Instructors" },
 };

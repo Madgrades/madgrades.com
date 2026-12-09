@@ -10,14 +10,14 @@ export const explorePageMessages = {
   },
   heading: /*i18n*/ {
     id: "explore.heading",
-    message: "Explore {entity} GPA Statistics",
+    message: "Explore",
   },
-  course: /*i18n*/ { id: "explore.entity.course", message: "Course" },
+  course: /*i18n*/ { id: "explore.entity.course", message: "Courses" },
   instructor: /*i18n*/ {
     id: "explore.entity.instructor",
-    message: "Instructor",
+    message: "Instructors",
   },
-  subject: /*i18n*/ { id: "explore.entity.subject", message: "Subject" },
+  subject: /*i18n*/ { id: "explore.entity.subject", message: "Subjects" },
   filterSubjects: /*i18n*/ {
     id: "explore.filterSubjects",
     message: "Filter subjects",
@@ -29,7 +29,7 @@ export const explorePageMessages = {
   apply: /*i18n*/ { id: "explore.apply", message: "Apply filters" },
   omitted: /*i18n*/ {
     id: "explore.omitted",
-    message: "* Some entries are omitted due to small class sizes.",
+    message: "Classes too small to report are left out.",
   },
   coverage: /*i18n*/ {
     id: "explore.coverage",

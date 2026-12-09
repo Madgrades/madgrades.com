@@ -1,10 +1,14 @@
 ---
-// The course's title, then one row: its listings as chips (the main one
-// first) and its key numbers, the GPA and how many grades it counts. Kept
-// short so the grade chart under it fits on a phone's first screen.
+// The course's name as a reference entry: its listings above in small red
+// capitals (each subject a link to that subject, the number plain text, so
+// what is clickable is what it says), the title in the serif, then the
+// numbers the page is about, the GPA largest, with its letter-scale meaning.
 import type { Grades } from "../../../domain/grades/grades.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import type { HeadingListings } from "../course-page/course-labels.ts";
+import type {
+  HeadingListings,
+  Listing,
+} from "../course-page/course-labels.ts";
 import {
   formatCompactCount,
   formatList,
@@ -12,7 +16,6 @@ import {
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
-import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
@@ -22,24 +25,38 @@ interface Props {
   listings: HeadingListings;
   /** The whole course's grades, which the numbers describe. */
   grades: Grades;
+  /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
+  range?: string | undefined;
 }
-const { title, listings, grades } = Astro.props;
+const { title, listings, grades, range } = Astro.props;
+
+/** "COMP SCI 577" as its subject and its number. */
+function parts(listing: Listing): { subject: string; number: string } {
+  const cut = listing.label.lastIndexOf(" ");
+  return cut < 0
+    ? { subject: listing.label, number: "" }
+    : {
+        subject: listing.label.slice(0, cut),
+        number: listing.label.slice(cut + 1),
+      };
+}
 ---
 
-<div class="course-heading">
-  <h1>{title}</h1>
-  <div class="facts">
-    {[listings.main, ...listings.also].map((listing) => (
-      <StatBadge
-        href={
-          listing.subject === undefined
-            ? undefined
-            : subjectPath(listing.subject)
-        }
-      >
-        {listing.label}
-      </StatBadge>
-    ))}
+<header class="course-heading">
+  <p class="listings">
+    {[listings.main, ...listings.also].map((listing) => {
+      const { subject, number } = parts(listing);
+      return (
+        <span class="listing course-code">
+          {listing.subject === undefined ? (
+            <span>{subject}</span>
+          ) : (
+            <a href={subjectPath(listing.subject)}>{subject}</a>
+          )}{" "}
+          <span class="number">{number}</span>
+        </span>
+      );
+    })}
     {listings.more.length > 0 && (
       <span
         class="more"
@@ -48,24 +65,28 @@ const { title, listings, grades } = Astro.props;
         {t(m.more, { count: listings.more.length })}
       </span>
     )}
-    {grades.kind === "graded" && (
-      <>
-        <StatBadge>
-          <strong>{formatShortGpa(gpaOf(grades.counts))}</strong>
-          {t(stat.gpa)}
+  </p>
+  <h1>{title}</h1>
+  {grades.kind === "graded" && (
+    <div class="facts">
+      <p class="gpa">
+        <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
+        <span class="gpa-text">
+          <span class="label">{t(stat.gpa)}</span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />
-        </StatBadge>
-        <StatBadge>
-          <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
-            {t(stat.gradesCompact, {
-              count: formatCompactCount(gradedTotal(grades.counts)),
-            })}
-          </span>
-        </StatBadge>
-      </>
-    )}
-  </div>
-</div>
+        </span>
+      </p>
+      <p class="meta">
+        <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
+          {t(stat.gradesCompact, {
+            count: formatCompactCount(gradedTotal(grades.counts)),
+          })}
+        </span>
+        {range !== undefined && <span>{range}</span>}
+      </p>
+    </div>
+  )}
+</header>
 
 <style>
   .course-heading {
@@ -74,10 +95,51 @@ const { title, listings, grades } = Astro.props;
     gap: var(--space-2);
   }
 
+  .listings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+  }
+
+  .listing {
+    color: var(--color-accent);
+  }
+
+  .listing a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .listing a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .number {
+    color: var(--color-text);
+  }
+
+  .listing + .listing .number,
+  .listing + .listing {
+    color: var(--color-text-muted);
+  }
+
+  .more {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
   h1 {
     margin: 0;
-    font-size: var(--font-size-2xl);
-    line-height: 1.2;
+    max-width: 30ch;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
 
   /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
@@ -85,18 +147,62 @@ const { title, listings, grades } = Astro.props;
     position: relative;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-3);
   }
 
-  .more {
+  .gpa {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .big {
+    font-size: 3.25rem;
+    line-height: 0.85;
+    color: var(--color-heading);
+  }
+
+  .gpa-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .gpa-text :global(.gpa-scale) {
+    font-size: var(--font-size-sm);
+  }
+
+  .gpa-text :global(.gpa-scale > span[aria-hidden]) {
+    display: none;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   @media (max-width: 767px) {
     h1 {
-      font-size: 1.6rem;
+      font-size: 2.1rem;
+    }
+
+    .big {
+      font-size: 2.75rem;
+    }
+
+    .facts {
+      gap: var(--space-3) var(--space-5);
     }
   }
 </style>

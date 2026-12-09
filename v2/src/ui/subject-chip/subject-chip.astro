@@ -21,13 +21,12 @@ const { label, size = "sm", href } = Astro.props;
 <style>
   .subject-chip {
     display: inline-block;
-    padding: 0.3em 0.6em;
-    font-size: 0.78rem;
+    font-size: var(--font-size-xs);
     font-weight: 700;
-    line-height: 1;
-    color: var(--color-chip-text);
-    background: var(--color-chip-bg);
-    border-radius: var(--radius-md);
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--color-accent);
     white-space: nowrap;
   }
 
@@ -37,8 +36,8 @@ const { label, size = "sm", href } = Astro.props;
   }
 
   .link:hover {
-    color: var(--color-text);
-    background: var(--color-button-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .link:active {
@@ -46,8 +45,6 @@ const { label, size = "sm", href } = Astro.props;
   }
 
   .md {
-    font-size: 0.95rem;
-    font-weight: 400;
-    padding: 0.35em 0.5em;
+    font-size: var(--font-size-sm);
   }
 </style>

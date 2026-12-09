@@ -1,9 +1,9 @@
 export const gpaScaleMessages = {
   near: /*i18n*/ {
     id: "gpaScale.near",
-    message: "≈ {grade}",
+    message: "about {grade}",
     comment:
-      "Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.",
+      "Beside a GPA within 0.1 of a letter grade's points, such as 'about AB'.",
   },
   between: /*i18n*/ {
     id: "gpaScale.between",

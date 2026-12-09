@@ -21,7 +21,7 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
       await page.goto(computerEngineering);
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
-        page.locator(".stat-badge", { hasText: "GPA" }),
+        page.locator(".course-heading .gpa"),
         page.locator("#grade-chart"),
       ]) {
         const box = await locator.boundingBox();

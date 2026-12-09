@@ -31,14 +31,13 @@ const { subjects, totalSubjects } = Astro.props;
       )}
     </div>
 
-    <div class="grid">
+    <ol class="index">
       {subjects.map((subject) => (
-        <a class="subject-card" href={subject.href}>
-          <div class="top">
-            <span class="abbr">{subject.abbreviation}</span>
+        <li>
+          <a class="row" href={subject.href}>
+            <span class="abbr course-code">{subject.abbreviation}</span>
             <span class="name">{subject.name}</span>
-          </div>
-          <div class="bottom">
+            <GradeSpark grades={subject.grades} />
             <span
               class="count"
               title={t(stat.grades, { count: subject.graded })}
@@ -47,24 +46,23 @@ const { subjects, totalSubjects } = Astro.props;
                 count: formatCompactCount(subject.graded),
               })}
             </span>
-            <GradeSpark grades={subject.grades} />
-          </div>
-        </a>
+          </a>
+        </li>
       ))}
-    </div>
+    </ol>
   </section>
 )}
 
 <style>
   .popular-subjects {
     max-width: calc(var(--container-width) + 2 * var(--space-4));
-    padding-top: var(--space-6);
+    padding-top: var(--space-7);
   }
 
   .head {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
     margin-bottom: var(--space-4);
@@ -72,12 +70,11 @@ const { subjects, totalSubjects } = Astro.props;
 
   h2 {
     margin: 0 0 var(--space-1);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-xl);
   }
 
   .subtitle {
     margin: 0;
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -86,103 +83,90 @@ const { subjects, totalSubjects } = Astro.props;
     align-items: center;
     gap: 2px;
     min-height: 44px;
-    font-size: var(--font-size-sm);
-    font-weight: 700;
+    font-weight: 650;
     color: var(--color-link-accent);
-    transition: opacity var(--duration-fast);
   }
 
   .all:hover {
     color: var(--color-link-hover);
   }
 
-  .all:active {
-    opacity: 0.7;
-  }
-
-  .grid {
+  /* An index, as at the back of a book: two columns of entries, no boxes. */
+  .index {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-3);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .subject-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto 4.5rem;
+    align-items: center;
     gap: var(--space-3);
-    min-width: 0;
-    min-height: 48px;
-    padding: var(--space-3) var(--space-4);
+    min-height: 56px;
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-2) var(--space-3);
     color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-subtle);
+    border-radius: var(--radius-md);
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    transition:
-      background-color var(--duration-fast),
-      border-color var(--duration-fast),
-      opacity var(--duration-fast);
+    transition: background-color var(--duration-fast);
   }
 
-  .subject-card:hover {
+  .row:hover {
     color: var(--color-text);
-    background: var(--color-surface-hover);
-    border-color: var(--color-text-faint);
-  }
-
-  .subject-card:active {
-    opacity: 0.75;
-  }
-
-  .top {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
+    background: var(--color-tint);
   }
 
   .abbr {
-    font-size: var(--font-size-xs);
-    font-weight: 700;
     color: var(--color-accent);
   }
 
   .name {
     overflow: hidden;
-    font-size: var(--font-size-md);
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--color-heading);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .bottom {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-2);
+    color: var(--color-heading);
   }
 
   .count {
     font-size: var(--font-size-xs);
-    font-variant-numeric: tabular-nums;
+    text-align: right;
     color: var(--color-text-muted);
   }
 
-  @media (max-width: 959px) {
-    .grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 599px) {
-    .grid {
+  @media (max-width: 767px) {
+    .index {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
+    }
+
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "abbr spark"
+        "name spark";
+      row-gap: 0;
+    }
+
+    .abbr {
+      grid-area: abbr;
+    }
+
+    .name {
+      grid-area: name;
+    }
+
+    .row :global(.grade-spark) {
+      grid-area: spark;
+    }
+
+    .count {
+      display: none;
     }
   }
 </style>

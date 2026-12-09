@@ -1,14 +1,13 @@
 ---
-// "Explore [Course ▾] GPA Statistics": the entity picker, the subject and
-// instructor filters, and the sortable table, as today's explore page. On
-// phones the picker is a row of tabs and the filters a summary line whose
-// sheet holds them and the sort, so the table starts on the first screen.
+// Explore: tabs for courses, subjects and instructors, the subject and
+// instructor filters, and the sortable table. On phones the filters are a
+// summary line whose sheet holds them and the sort, so the table starts on
+// the first screen.
 import { queryString } from "../../../domain/url/url-params.ts";
 import { EntitySelect } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
-import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Icon from "../../../ui/icon/icon.astro";
@@ -31,8 +30,8 @@ const { query, data } = Astro.props;
 
 const entities: readonly { entity: ExploreEntity; label: string }[] = [
   { entity: "course", label: t(m.course) },
-  { entity: "instructor", label: t(m.instructor) },
   { entity: "subject", label: t(m.subject) },
+  { entity: "instructor", label: t(m.instructor) },
 ];
 const urlFor = (changes: Partial<ExploreQuery>) => {
   const next = { ...query, ...changes };
@@ -44,11 +43,6 @@ const urlFor = (changes: Partial<ExploreQuery>) => {
     instructors: next.instructors,
   })}`;
 };
-// The heading is one sentence with the picker in it: "Explore {entity} GPA Statistics".
-const [before = "", after = ""] = t(m.heading, { entity: "\u0000" }).split(
-  "\u0000",
-);
-const current = entities.find((e) => e.entity === query.entity)?.label ?? "";
 const chips = [
   ...query.subjects.map((code) => ({
     label: data.subjects.find((s) => s.id === code)?.label ?? code,
@@ -73,30 +67,19 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
 ---
 
 <div class="container explore-page">
-  <h1>
-    {before}
-    <span class="phone-entity">{current}</span>
-    <DropdownMenu
-      variant="title"
-      label={current}
-      choices={entities.map((e) => ({
-        label: e.label,
-        href: `/explore/${e.entity}`,
-        selected: e.entity === query.entity,
-      }))}
-    />
-    {after}
-  </h1>
-  <nav class="tabs" aria-label={t(m.entities)}>
-    {entities.map((tab) => (
-      <a
-        href={`/explore/${tab.entity}`}
-        aria-current={tab.entity === query.entity ? "page" : undefined}
-      >
-        {tab.label}
-      </a>
-    ))}
-  </nav>
+  <div class="masthead">
+    <h1>{t(m.heading)}</h1>
+    <nav class="tabs" aria-label={t(m.entities)}>
+      {entities.map((tab) => (
+        <a
+          href={`/explore/${tab.entity}`}
+          aria-current={tab.entity === query.entity ? "page" : undefined}
+        >
+          {tab.label}
+        </a>
+      ))}
+    </nav>
+  </div>
   {query.entity !== "subject" && (
     <FilterSheet id="explore-filters" active={chips.length}>
       <FilterChips slot="summary" chips={chips} />
@@ -184,19 +167,57 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
 
 <style>
   .explore-page {
-    padding-top: var(--space-5);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-7);
+  }
+
+  /* The page's name, then what to explore as tabs beside it: one tap
+     between courses, subjects and instructors, never a menu to open. */
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-5);
   }
 
   h1 {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0 0.5em;
-    font-size: 2rem;
+    margin: 0;
+    font-size: var(--font-size-2xl);
   }
 
-  .phone-entity,
-  .tabs,
+  .tabs {
+    display: flex;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--color-tint);
+    border-radius: 999px;
+  }
+
+  .tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0 var(--space-5);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+
+  .tabs a:hover {
+    color: var(--color-text);
+  }
+
+  .tabs a[aria-current="page"] {
+    color: var(--color-bg);
+    background: var(--color-heading);
+  }
+
   .sheet-sort {
     display: none;
   }
@@ -207,57 +228,32 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
     gap: var(--space-4);
   }
 
+  .notes {
+    margin-top: var(--space-5);
+  }
+
   .note {
-    font-size: 0.95rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 767px) {
     .explore-page {
-      padding-top: var(--space-4);
+      padding-top: var(--space-5);
+    }
+
+    .masthead {
+      flex-direction: column;
+      align-items: stretch;
     }
 
     h1 {
-      margin-bottom: var(--space-3);
-      font-size: var(--font-size-lg);
-    }
-
-    h1 :global(.dropdown-menu) {
-      display: none;
-    }
-
-    .phone-entity {
-      display: inline;
-    }
-
-    .tabs {
-      display: flex;
-      gap: var(--space-1);
-      padding: var(--space-1);
-      margin-bottom: var(--space-3);
-      background: var(--color-chip-bg);
-      border-radius: var(--radius-lg);
+      font-size: var(--font-size-xl);
     }
 
     .tabs a {
       flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 2.5rem;
-      font-weight: 700;
-      color: var(--color-chip-text);
-      border-radius: var(--radius-md);
-      transition: opacity var(--duration-fast);
-    }
-
-    .tabs a:active {
-      opacity: 0.8;
-    }
-
-    .tabs a[aria-current="page"] {
-      color: var(--color-text);
-      background: var(--color-surface);
-      box-shadow: var(--shadow-subtle);
+      padding: 0;
     }
 
     .filters {
@@ -281,7 +277,6 @@ const sortChoices: readonly { sort: ExploreSort; label: string }[] = [
       justify-content: space-between;
       min-height: 48px;
       color: var(--color-text);
-      border-bottom: 1px solid var(--color-divider);
     }
 
     .sort-choice[aria-current="true"] {

@@ -12,8 +12,10 @@
 }
 
 html {
-  font-size: 14px;
+  font-size: 16px;
   -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
@@ -32,14 +34,40 @@ main {
   flex: 1 0 auto;
 }
 
+/* Names are set in the serif, tight and a touch heavy, like a reference
+   book's entries. */
 h1,
 h2,
 h3,
 h4 {
-  font-weight: 700;
-  line-height: 1.2857;
+  font-family: var(--font-serif);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
   color: var(--color-heading);
   margin: 0 0 var(--space-4);
+  text-wrap: balance;
+}
+
+/* Numbers line up in every table, list and chart label. */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The serif's own figures, for the big numbers pages lead with. */
+.numeral {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* A subject and number, such as COMP SCI 577: small, spaced capitals. */
+.course-code {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 p {
@@ -113,12 +141,12 @@ select {
 
 .field-input {
   width: 100%;
-  min-height: 2.7rem;
-  padding: 0.6786em 1em;
+  min-height: 2.75rem;
+  padding: 0.6em 0.9em;
   font: inherit;
   color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-tint);
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   appearance: none;
 }
@@ -128,6 +156,7 @@ select {
 }
 
 .field-input:focus {
+  background: var(--color-surface);
   border-color: var(--color-focus);
   outline: none;
 }
@@ -149,17 +178,19 @@ select.field-input {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 2.7rem;
-  padding: 0.7857em 1.5em;
+  min-height: 2.75rem;
+  padding: 0.7em 1.25em;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   color: var(--color-button-text);
   background: var(--color-button-bg);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   cursor: pointer;
-  transition: opacity var(--duration-fast);
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
 }
 
 .button:hover {
@@ -209,4 +240,18 @@ select.field-input {
     transition-duration: 0s !important;
     animation-duration: 0s !important;
   }
+}
+
+/* Links inside running text are underlined, since links are ink, not blue. */
+p a,
+li a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-text-faint);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+p a:hover,
+li a:hover {
+  text-decoration-color: currentColor;
 }

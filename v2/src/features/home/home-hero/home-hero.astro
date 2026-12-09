@@ -1,11 +1,20 @@
 ---
-// The home page's first screen: centered course search hero with interactive
-// "Try" chips embedded cleanly inside the search island.
+// The home page's first screen. On the left, what the site is and the
+// search, set like the opening of a reference book; on the right a real
+// specimen from the record (the most graded subject's grades, A to F), so
+// the first thing a visitor sees is the data itself, not an illustration.
 import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import {
+  formatCompactCount,
+  formatWholePercent,
+} from "../../../i18n/format.ts";
+import { sharesOf } from "../../../domain/grades/grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import type { PopularSubject } from "../load-home.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
 
@@ -13,72 +22,110 @@ interface Props {
   search: Chrome["search"];
   firstTerm?: Term | undefined;
   updatedTerm?: string | undefined;
+  specimen?: PopularSubject | undefined;
 }
-const { search, firstTerm, updatedTerm } = Astro.props;
+const { search, firstTerm, updatedTerm, specimen } = Astro.props;
 
-const eyebrow =
+const kicker =
   firstTerm !== undefined && updatedTerm !== undefined
     ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
     : t(m.fallbackRange);
+const shares =
+  specimen?.grades.kind === "graded"
+    ? sharesOf(specimen.grades.counts)
+    : [];
+const peak = Math.max(0, ...shares.map((s) => s.share));
+// Each word kept whole, so "UW-Madison" never breaks at its hyphen.
+const headlineWords = t(m.headline).split(" ");
 ---
 
 <section class="home-hero">
   <div class="container hero-inner">
-    <p class="eyebrow">{eyebrow}</p>
-    <h1 class="title">{t(m.headline)}</h1>
-    <p class="subtitle">{t(m.subline)}</p>
-    <div class="search">
-      <SearchBox
-        client:load
-        variant="hero"
-        autoFocus
-        {...search}
-        examplesUrl={searchExamplesFile.url}
-      />
+    <div class="lead">
+      <p class="kicker">{kicker}</p>
+      <h1 class="title">
+        {headlineWords.map((word, index) => (
+          <>
+            {index > 0 && " "}
+            <span class="word">{word}</span>
+          </>
+        ))}
+      </h1>
+      <p class="subtitle">{t(m.subline)}</p>
+      <div class="search">
+        <SearchBox
+          client:load
+          variant="hero"
+          autoFocus
+          {...search}
+          examplesUrl={searchExamplesFile.url}
+        />
+      </div>
     </div>
+    {specimen !== undefined && shares.length > 0 && (
+      <a class="specimen" href={specimen.href} aria-hidden="true" tabindex="-1">
+        <div class="bars">
+          {shares.map((s) => (
+            <div class:list={["col", { peak: s.share === peak }]}>
+              <span class="pct">{formatWholePercent(s.share)}</span>
+              <span
+                class="bar"
+                style={`--h: ${String(Math.max(2, (s.share / peak) * 100))}%`}
+              />
+              <span class="grade">{s.grade}</span>
+            </div>
+          ))}
+        </div>
+        <p class="caption">
+          <span class="caption-name">{specimen.name}</span>
+          <span class="caption-meta">
+            {t(stat.gradesCompact, {
+              count: formatCompactCount(specimen.graded),
+            })}
+          </span>
+        </p>
+      </a>
+    )}
   </div>
 </section>
 
 <style>
   .home-hero {
-    padding-block: var(--space-7);
-    border-bottom: 1px solid var(--color-divider);
+    padding-block: var(--space-8) var(--space-7);
   }
 
   .hero-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 720px;
-    text-align: center;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: end;
+    gap: var(--space-8);
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    margin: 0 0 var(--space-3);
-    padding: 0.25rem 0.65rem;
+  .kicker {
+    margin: 0 0 var(--space-4);
     font-size: var(--font-size-xs);
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-accent);
-    background: var(--color-accent-soft);
-    border-radius: 999px;
   }
 
   .title {
-    margin: 0 0 var(--space-3);
-    max-width: 17ch;
-    font-size: clamp(2rem, 4.4vw, 2.85rem);
-    font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
+    margin: 0 0 var(--space-4);
+    font-size: clamp(2.4rem, 4.4vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .word {
+    white-space: nowrap;
   }
 
   .subtitle {
-    margin: 0 0 var(--space-5);
-    max-width: 44ch;
-    font-size: var(--font-size-md);
+    margin: 0 0 var(--space-6);
+    max-width: 38ch;
+    font-size: 1.2rem;
     line-height: 1.5;
     color: var(--color-text-muted);
   }
@@ -87,29 +134,137 @@ const eyebrow =
     position: relative;
     z-index: 5;
     width: 100%;
-    max-width: 600px;
+    max-width: 620px;
+  }
+
+  /* The specimen: a big, quiet version of every chart on the site. */
+  .specimen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    color: inherit;
+  }
+
+  .specimen:hover {
+    color: inherit;
+  }
+
+  .bars {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 10px;
+    height: 280px;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+
+  .bar {
+    width: 100%;
+    height: calc(var(--h) * 0.8);
+    background: var(--color-chart-bar);
+    border-radius: 6px 6px 2px 2px;
+    opacity: 0.55;
+    transform-origin: bottom;
+    animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .col:nth-child(2) .bar { animation-delay: 40ms; }
+  .col:nth-child(3) .bar { animation-delay: 80ms; }
+  .col:nth-child(4) .bar { animation-delay: 120ms; }
+  .col:nth-child(5) .bar { animation-delay: 160ms; }
+  .col:nth-child(6) .bar { animation-delay: 200ms; }
+  .col:nth-child(7) .bar { animation-delay: 240ms; }
+
+  .peak .bar {
+    background: var(--color-accent);
+    opacity: 1;
+  }
+
+  .pct {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .peak .pct {
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .grade {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    padding-top: var(--space-2);
+  }
+
+  .caption-name {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  .caption-meta {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .specimen:hover .caption-name {
+    color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bar {
+      animation: none;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @media (max-width: 959px) {
+    .hero-inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-6);
+    }
+
+    .specimen {
+      display: none;
+    }
   }
 
   @media (max-width: 767px) {
     .home-hero {
-      padding-block: var(--space-5);
-    }
-
-    .hero-inner {
-      align-items: flex-start;
-      text-align: left;
-    }
-
-    .eyebrow {
-      margin-bottom: var(--space-2);
+      padding-block: var(--space-6) var(--space-5);
     }
 
     .title {
-      max-width: none;
+      font-size: 2.35rem;
     }
 
     .subtitle {
-      margin-bottom: var(--space-4);
+      font-size: var(--font-size-md);
+      margin-bottom: var(--space-5);
     }
 
     .search {

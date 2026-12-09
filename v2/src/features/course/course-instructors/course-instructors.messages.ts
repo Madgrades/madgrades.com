@@ -5,7 +5,7 @@ export const courseInstructorsMessages = {
   },
   hint: /*i18n*/ {
     id: "course.instructorsHint",
-    message: "Select Filter to focus the charts.",
+    message: "Tap a name for their page, or Filter to chart only their sections.",
   },
   years: /*i18n*/ {
     id: "course.instructorsYears",

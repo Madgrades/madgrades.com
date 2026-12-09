@@ -11,18 +11,18 @@ export const aboutMessages = {
     message:
       "Madgrades is a small, open source project built by UW-Madison students and alumni. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996.",
   },
-  help: /*i18n*/ { id: "about.help", message: "Help out!" },
+  help: /*i18n*/ { id: "about.help", message: "Get involved" },
   helpText: /*i18n*/ {
     id: "about.helpText",
     message:
-      "Questions, problems or ideas for the site? Provide feedback and we'll get back to you soon.",
+      "Found a bug or have an idea? Tell us. We read everything.",
   },
   openSource: /*i18n*/ {
     id: "about.openSource",
     message:
       "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix.",
   },
-  feedback: /*i18n*/ { id: "about.feedback", message: "Provide feedback" },
+  feedback: /*i18n*/ { id: "about.feedback", message: "Send feedback" },
   data: /*i18n*/ { id: "about.data", message: "Data and accuracy" },
   dataSource: /*i18n*/ {
     id: "about.dataSource",
@@ -52,6 +52,6 @@ export const aboutMessages = {
   adsText: /*i18n*/ {
     id: "about.adsText",
     message:
-      "Hosting this site costs money: servers, domains and engineering time. One ad on the search page helps fund the project. We don't sell other ad slots, but we're happy to link to other student projects. Feel free to reach out!",
+      "Servers and the domain cost money. One ad on the search page pays for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it.",
   },
 };

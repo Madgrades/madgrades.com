@@ -37,7 +37,7 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(
       section.getByRole("heading", { name: "Browse by subject" }),
     ).toBeVisible();
-    const cards = section.locator(".subject-card");
+    const cards = section.locator(".row");
     await expect(cards.first()).toBeVisible();
     await expect(cards.first().locator(".grade-spark")).toBeVisible();
     await expect(section).not.toContainText(/\b[0-4]\.\d\d\b/);
@@ -51,21 +51,6 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("combobox")).toHaveValue("PSYCH 202");
     await expect(page.locator(".search-box-results")).toBeVisible();
-  });
-
-  test("the utility strip links open explore, AI, and about", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    for (const [name, url] of [
-      [/Explore the catalog/, /\/explore$/],
-      [/Ask an AI assistant/, /\/ai$/],
-      [/About and open data/, /\/about$/],
-    ] as const) {
-      await page.getByRole("link", { name }).click();
-      await expect(page).toHaveURL(url);
-      await page.goBack();
-    }
   });
 
   test("student project category pills filter visible cards", async ({

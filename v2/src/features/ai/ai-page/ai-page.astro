@@ -201,6 +201,9 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
   /* The link stays on one line; on a phone the button wraps under it. */
   .link-url {
     flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
     padding: var(--space-2) var(--space-3);
     font-size: 1.07rem;
     white-space: nowrap;

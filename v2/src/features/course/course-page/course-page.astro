@@ -104,6 +104,7 @@ const gpaSeries: GpaSeries[] = [
     title={title}
     listings={headingListings(course, view.latestSubjectCodes, subjects)}
     grades={view.cumulative}
+    range={range}
   />
   {view.range === undefined ? (
     <div class="no-grades">
@@ -154,50 +155,54 @@ const gpaSeries: GpaSeries[] = [
           </a>
         )}
       </div>
-      <section class="top">
-        <div class="filters-col">
-          <div class="filters">
-            <FilterSheet id="course-filters" active={activeFilters} bar={false}>
-              <CourseFilters
-                instructors={view.instructorOptions}
-                terms={view.termOptions}
-                instructorId={view.selection.instructorId}
-                termCode={view.selection.termCode}
-              />
-            </FilterSheet>
-          </div>
-          <a class="button compare" href={compareHref}>
-            {t(m.compare)}
-          </a>
+      <div class="layout">
+        <div class="main">
+          <ChartCard title={cardTitle} subtitle={range} filterResults>
+            <SaveImage slot="action" title={chartTitle} series={series} />
+            <GradeChart
+              id="grade-chart"
+              title={chartTitle}
+              series={series}
+              caption="hidden"
+            />
+          </ChartCard>
+          {gpa.terms.length > 0 && (
+            <ChartCard
+              title={
+                instructorName === undefined
+                  ? t(gpaChartMessages.cardTitle)
+                  : t(m.gpaTitle, { instructor: instructorName })
+              }
+              filterResults
+            >
+              <GpaChart terms={gpa.terms.map(termName)} series={gpaSeries} />
+            </ChartCard>
+          )}
         </div>
-        <ChartCard title={cardTitle} subtitle={range} filterResults>
-          <SaveImage slot="action" title={chartTitle} series={series} />
-          <GradeChart
-            id="grade-chart"
-            title={chartTitle}
-            series={series}
-            caption="hidden"
+        <aside class="rail">
+          <div class="filters-col">
+            <div class="filters">
+              <FilterSheet id="course-filters" active={activeFilters} bar={false}>
+                <CourseFilters
+                  instructors={view.instructorOptions}
+                  terms={view.termOptions}
+                  instructorId={view.selection.instructorId}
+                  termCode={view.selection.termCode}
+                />
+              </FilterSheet>
+            </div>
+            <a class="button compare" href={compareHref}>
+              {t(m.compare)}
+            </a>
+          </div>
+          <OfferingPattern terms={allCourseTerms} />
+          <CourseInstructors
+            instructors={view.instructorOptions}
+            selectedId={view.selection.instructorId}
+            courseUrl={courseUrl}
           />
-        </ChartCard>
-      </section>
-      {gpa.terms.length > 0 && (
-        <ChartCard
-          title={
-            instructorName === undefined
-              ? t(gpaChartMessages.cardTitle)
-              : t(m.gpaTitle, { instructor: instructorName })
-          }
-          filterResults
-        >
-          <GpaChart terms={gpa.terms.map(termName)} series={gpaSeries} />
-        </ChartCard>
-      )}
-      <OfferingPattern terms={allCourseTerms} />
-      <CourseInstructors
-        instructors={view.instructorOptions}
-        selectedId={view.selection.instructorId}
-        courseUrl={courseUrl}
-      />
+        </aside>
+      </div>
     </>
   )}
 </div>
@@ -206,20 +211,36 @@ const gpaSeries: GpaSeries[] = [
   .course-page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-6);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-8);
   }
 
   .quick-pills {
     display: none;
   }
 
-  .top {
+  /* The charts take the page; everything that narrows or explains them
+     sits in a quiet rail beside them, set straight on the page. */
+  .layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) 340px;
     align-items: start;
-    gap: var(--space-4);
+    gap: var(--space-8);
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    min-width: 0;
   }
 
   .filters-col {
@@ -230,8 +251,7 @@ const gpaSeries: GpaSeries[] = [
 
   .filters {
     padding: var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background: var(--color-tint);
     border-radius: var(--radius-lg);
   }
 
@@ -255,8 +275,8 @@ const gpaSeries: GpaSeries[] = [
 
   @media (max-width: 767px) {
     .course-page {
-      gap: var(--space-3);
-      padding-top: var(--space-3);
+      gap: var(--space-4);
+      padding-top: var(--space-5);
     }
 
     .quick-pills {
@@ -278,13 +298,13 @@ const gpaSeries: GpaSeries[] = [
       min-height: 40px;
       padding: 0 var(--space-3);
       font-family: inherit;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
       color: var(--color-text);
       white-space: nowrap;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
+      background: var(--color-tint);
+      border: 0;
+      border-radius: 999px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       transition:
@@ -305,16 +325,20 @@ const gpaSeries: GpaSeries[] = [
 
     .compare-pill {
       margin-left: auto;
-      border-style: dashed;
+      color: var(--color-accent);
+      background: var(--color-accent-soft);
     }
 
     .filters-col {
       display: contents;
     }
 
-    .top {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
+    .layout,
+    .main,
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
     }
   }
 

@@ -1,6 +1,5 @@
 ---
 import { apiForRequest } from "../api/server/site-api.ts";
-import FeatureCards from "../features/home/feature-cards/feature-cards.astro";
 import HomeHero from "../features/home/home-hero/home-hero.astro";
 import { homeHeroMessages as m } from "../features/home/home-hero/home-hero.messages.ts";
 import { loadHome } from "../features/home/load-home.ts";
@@ -29,11 +28,11 @@ const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
     search={chrome.search}
     firstTerm={home.firstTerm}
     updatedTerm={chrome.updatedTerm}
+    specimen={home.popularSubjects[0]}
   />
   <PopularSubjects
     subjects={home.popularSubjects}
     totalSubjects={home.totalSubjects}
   />
-  <FeatureCards />
   <StudentProjects now={chrome.now} />
 </PageLayout>

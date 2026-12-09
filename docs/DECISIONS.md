@@ -513,3 +513,32 @@ a new entry, not an edit.
   support.apple.com/en-us/119829, developers.facebook.com
   docs/sharing/webmasters/web-crawlers, commoncrawl.org/ccbot,
   Cloudflare's Content Signals Policy.
+
+- **Two self-hosted variable fonts: Source Serif 4 and Source Sans 3**
+  (2026-12-09, owner request for the visual redesign). This replaces the
+  system font stack entry above. Names and numbers (course, instructor
+  and subject names, titles, GPAs, counts) set in Source Serif 4; labels,
+  controls and body text in Source Sans 3, its sister family, so the two
+  read as one voice. Why: the redesign's identity rests on the serif, and
+  system stacks give a different face on every platform (SF Pro, Segoe
+  UI, Roboto, and no shared serif at all), so the look would not be the
+  same for every visitor. Cost: about 80 KB of woff2 for the two latin
+  subsets (variable weight axis, so one file per family covers every
+  weight), served with hashed names from `@fontsource-variable` (pinned,
+  OFL-1.1) and cached across pages; `font-display: swap` keeps text
+  visible on the first frame with the system fallbacks listed in
+  `--font-sans` and `--font-serif`. The other subsets (latin-ext,
+  cyrillic, greek, vietnamese) load only when a page uses those
+  characters; Chinese text keeps the CJK system fonts listed after the
+  web fonts. The CSS budget still holds (docs/PERFORMANCE.md).
+  Alternatives: the system stack (no shared identity, no serif on
+  Android), a single serif for everything (dense in small UI labels), a
+  font CDN (a third-party request and no control over caching).
+- **The almanac look** (2026-12-09, owner request). Warm paper and ink
+  tokens, a light header on the page color with the wordmark, sections
+  without boxes, Badger red reserved for data and focus, tonal fills for
+  chips and fields (docs/DESIGN.md "Visual language"). Flows, places,
+  labels and URLs are unchanged; explore's title dropdown became tabs with
+  the same three destinations and URLs, and copy is plainer in English
+  and Chinese. The browser bar (`theme-color`) now matches the page color
+  instead of the old dark header.

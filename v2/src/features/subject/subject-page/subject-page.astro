@@ -1,7 +1,8 @@
 ---
-// The subject page: its name and terms, its cumulative grade chart and GPA
-// over time, then its courses in the explore table, sorted and paged the
-// same way, each linking to its course page.
+// The subject page: a short heading (name, abbreviation, key numbers,
+// terms), its cumulative grade chart and GPA over time in cards, then its
+// courses in the explore table, sorted and paged the same way, each linking
+// to its course page.
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
@@ -9,7 +10,16 @@ import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import { formatShortGpa } from "../../../i18n/format.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import SaveImage from "../../../ui/save-image/save-image.astro";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import ExploreTable from "../../explore/explore-table/explore-table.astro";
 import {
@@ -46,35 +56,49 @@ const urlFor = (changes: Partial<SubjectQuery>) => {
     order: next.order === "desc" ? undefined : next.order,
   })}`;
 };
+const chartTitle = t(m.chartTitle, { subject: subject.name });
+const series: GradeSeries[] = [
+  { name: t(m.cumulative), tone: "primary", grades: view.grades },
+];
 const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
 ---
 
 <div class="container subject-page">
   <div class="heading">
     <h1>{subject.name}</h1>
-    <p class="meta">
-      <span class="abbreviation">{subject.abbreviation}</span>
-      {range !== undefined && <span>{range}</span>}
-      <a href={`/search${queryString({ subjects: [subject.code] })}`}>
+    <div class="facts">
+      <SubjectChip label={subject.abbreviation} size="md" />
+      {view.grades.kind === "graded" && (
+        <>
+          <StatBadge tone="primary">
+            <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
+            {t(stat.gpa)}
+            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
+          </StatBadge>
+          <StatBadge>
+            {t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+          </StatBadge>
+        </>
+      )}
+      {range !== undefined && <span class="range">{range}</span>}
+      <a
+        class="search-link"
+        href={`/search${queryString({ subjects: [subject.code] })}`}
+      >
         {t(m.searchCourses)}
       </a>
-    </p>
+    </div>
   </div>
   {view.grades.kind === "none" ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <>
-      <section class="chart">
-        <GradeChart
-          id="grade-chart"
-          title={t(m.chartTitle, { subject: subject.name })}
-          series={[
-            { name: t(m.cumulative), tone: "primary", grades: view.grades },
-          ]}
-        />
-      </section>
+      <ChartCard>
+        <SaveImage slot="action" title={chartTitle} series={series} />
+        <GradeChart id="grade-chart" title={chartTitle} series={series} />
+      </ChartCard>
       {gpa.terms.length > 0 && (
-        <section class="gpa">
+        <ChartCard>
           <h2>{t(m.gpaTitle)}</h2>
           <GpaChart
             terms={gpa.terms.map(termName)}
@@ -86,7 +110,7 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
               },
             ]}
           />
-        </section>
+        </ChartCard>
       )}
     </>
   )}
@@ -111,42 +135,52 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
 
 <style>
   .subject-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
   }
 
   .heading {
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
   }
 
   h1 {
     margin: 0;
+    font-size: var(--font-size-2xl);
+    line-height: 1.2;
   }
 
-  .meta {
+  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
+  .facts {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    margin: var(--space-2) 0 0;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .range,
+  .search-link {
+    font-size: var(--font-size-sm);
+  }
+
+  .range {
     color: var(--color-text-muted);
   }
 
-  .abbreviation {
-    font-weight: 700;
-  }
-
-  .chart,
-  .gpa,
-  .courses {
-    padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--color-divider);
-  }
-
   h2 {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-3);
     text-align: center;
     font-size: 1.07rem;
     font-weight: 400;
+  }
+
+  .courses {
+    padding-top: var(--space-2);
   }
 
   .courses h2 {
@@ -156,7 +190,18 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
   }
 
   .no-grades {
-    padding: var(--space-7) 0;
+    padding: var(--space-6) 0;
     color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .subject-page {
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+    }
   }
 </style>

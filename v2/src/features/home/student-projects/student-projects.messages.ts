@@ -1,12 +1,12 @@
 export const studentProjectsMessages = {
   title: /*i18n*/ {
     id: "home.projects.title",
-    message: "Built by UW-Madison students",
+    message: "Made by other students",
   },
   subtitle: /*i18n*/ {
     id: "home.projects.subtitle",
     message:
-      "Independent tools made by Badgers. Not affiliated with Madgrades.",
+      "Tools other Badgers built for planning classes and finding housing. We don't run them.",
   },
   legend: /*i18n*/ {
     id: "home.projects.legend",

@@ -164,8 +164,12 @@ search get page methods").
 - Scoped styles use Astro's `class` strategy: an `astro-*` class joins
   each element's class attribute instead of a `data-astro-cid-*`
   attribute, with the same specificity.
-- No web fonts: text uses the system font stack (`--font-sans`), so there
-  is no font file to download and no font swap to shift layout.
+- Two web fonts only: Source Serif 4 and Source Sans 3, self-hosted
+  variable woff2 files from `@fontsource-variable`, about 80 KB for the
+  two latin subsets, with hashed names so browsers cache them across
+  pages. `font-display: swap` keeps
+  text visible while they load; other scripts load their subset only when
+  a page uses them (docs/DECISIONS.md).
 - HTML: English pages are `public, max-age=0, s-maxage=300,
   stale-while-revalidate=60`, so on staging Cloudflare's nearest location
   answers repeat loads (a Cache Rule makes HTML cacheable; Chinese pages,

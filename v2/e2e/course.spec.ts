@@ -21,7 +21,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     );
     await expect(page.locator("#grade-chart")).toBeVisible();
     await expect(page.locator(".gpa-chart")).toBeVisible();
-    await expect(page.getByText(/^Fall 1996 to /)).toBeVisible();
+    await expect(page.getByText(/^Fall 1996 to /).first()).toBeVisible();
     await expect(page).toHaveTitle(/Introduction to Algorithms/);
     const description = await page
       .locator('meta[name="description"]')

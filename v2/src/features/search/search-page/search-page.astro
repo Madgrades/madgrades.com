@@ -188,13 +188,14 @@ const compareHrefFor = (code: string) =>
 
 <style>
   .search-page {
-    padding-top: var(--space-5);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
   }
 
   .columns {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: var(--space-4);
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--space-8);
   }
 
   .filters {
@@ -210,14 +211,13 @@ const compareHrefFor = (code: string) =>
     justify-content: space-between;
     gap: var(--space-2) var(--space-3);
     padding-bottom: var(--space-3);
-    margin-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
+    margin-bottom: var(--space-2);
     font-weight: 700;
   }
 
   h2 {
     margin: 0;
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-xl);
   }
 
   .chips-row {
@@ -227,8 +227,8 @@ const compareHrefFor = (code: string) =>
   .cards {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 0.75rem;
+    gap: 0;
+    margin-bottom: var(--space-5);
   }
 
   .corrected {

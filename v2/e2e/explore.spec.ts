@@ -8,7 +8,7 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     await page.getByRole("link", { name: /Avg\. GPA/ }).click();
     await expect(page).toHaveURL(/sort=gpa/);
     await expect(
-      page.getByText("Some entries are omitted due to small class sizes."),
+      page.getByText("Classes too small to report are left out."),
     ).toBeVisible();
     await expect(
       page.getByText(

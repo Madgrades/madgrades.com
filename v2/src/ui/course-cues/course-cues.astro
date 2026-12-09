@@ -45,19 +45,23 @@ const perYear = roughly(cues.gradedPerYear);
   .course-cues {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1);
+    gap: 0 var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Plain facts in a line, set apart by a middle dot, never outlined. */
   li {
-    padding: 0.15rem 0.5rem;
-    font-size: 0.8rem;
-    line-height: 1.4;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
     white-space: nowrap;
     color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
+  }
+
+  li + li::before {
+    content: "·";
+    margin-right: var(--space-2);
+    color: var(--color-text-faint);
   }
 </style>

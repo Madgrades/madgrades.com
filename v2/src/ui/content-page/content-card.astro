@@ -29,11 +29,7 @@ const { title, level: Heading, icon, id } = Astro.props;
 <style>
   .content-card {
     min-width: 0;
-    padding: var(--space-5);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-subtle);
+    padding: var(--space-5) 0;
     /* A link to the card (the footer's #data) keeps it clear of the top. */
     scroll-margin-top: var(--space-4);
   }
@@ -63,7 +59,7 @@ const { title, level: Heading, icon, id } = Astro.props;
 
   @media (max-width: 600px) {
     .content-card {
-      padding: var(--space-4);
+      padding: var(--space-4) 0;
     }
   }
 

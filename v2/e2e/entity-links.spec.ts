@@ -17,7 +17,7 @@ test.describe(
       page,
     }) => {
       await page.goto(computerEngineering);
-      await page.getByRole("link", { name: "E C E 252" }).click();
+      await page.getByRole("link", { name: "E C E", exact: true }).click();
       await expect(page).toHaveURL(/\/subjects\/\d+$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     });

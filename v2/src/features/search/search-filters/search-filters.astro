@@ -94,10 +94,8 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-4);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    background: var(--color-tint);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-subtle);
   }
 
   .head {
@@ -121,7 +119,6 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
     margin: 0;
     padding: 0;
     list-style: none;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     overflow: hidden;
   }
@@ -136,7 +133,6 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
     font-size: var(--font-size-sm);
     color: var(--color-text);
     background: var(--color-surface);
-    border-bottom: 1px solid var(--color-divider);
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     transition: background-color var(--duration-fast);

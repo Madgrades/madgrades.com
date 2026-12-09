@@ -24,9 +24,9 @@ Every v2 page follows these. The first one wins any conflict.
    JavaScript the filters stay a plain GET form.
 4. **Rows: identity, not grades.** Course rows show identity chips and a
    mini histogram, no GPA number, so lists don't encourage grade hunting.
-5. **Modern but restrained, and cohesive.** One card style (`ChartCard`:
-   `--radius-lg`, 1px `--color-border`, a left-aligned header line with
-   its actions on the right), one heading badge style (`StatBadge`), the
+5. **Modern but restrained, and cohesive.** One section style (`ChartCard`:
+   no box, a serif heading line with its actions on the right, the content
+   on the page), one heading badge style (`StatBadge`), the
    site's `.button` for every button, one vertical rhythm from the spacing
    tokens, and the type scale tokens in charts too. A chart card never
    repeats the page title; the grade chart's axis stops just above its
@@ -44,8 +44,8 @@ Every v2 page follows these. The first one wins any conflict.
    listing the scale. `GpaScale` (`v2/src/ui/gpa-scale/`) computes it with
    `gpaScalePlace`; the number keeps its size.
 9. **Speed budgets hold.** LCP, CLS, TBT, CSS and island limits in
-   [PERFORMANCE.md](PERFORMANCE.md); server-rendered, no new libraries or
-   fonts.
+   [PERFORMANCE.md](PERFORMANCE.md); server-rendered, no new libraries.
+   The two self-hosted fonts in Foundations are the only web fonts.
 
 ## 1. Principles
 
@@ -92,13 +92,34 @@ Tokens live in `v2/src/theme/tokens.css` (light on `:root`, dark on
 `v2/src/theme/clean.css` under `[data-look="clean"]`. Components use tokens
 only.
 
-- Color roles: background, surface, surface raised, text, text muted,
+### Visual language
+
+The site reads like an almanac of the registrar's record: printed
+reference, not a dashboard.
+
+- Paper and ink. The page is warm paper (`--color-bg`, `#f7f5f0` light,
+  `#14120f` dark) with near-black ink text. The header sits on the same
+  paper with the Madgrades wordmark; the browser bar (`theme-color`)
+  matches the page in each theme.
+- Serif for names and numbers. Course, instructor and subject names,
+  page titles, GPAs and big counts use `--font-serif` (Source Serif 4).
+  Everything else, labels, controls and body text, uses `--font-sans`
+  (Source Sans 3), the serif's sister family, so the two read as one
+  voice. Code uses `--font-mono`. Number columns use `tabular-nums`.
+  Sizes `--font-size-xs` to `--font-size-hero`.
+- No boxes. Structure comes from type and space. Cards, charts and lists
+  sit on the page without borders or shadows; a section is a serif heading
+  and its content. A hairline (`--color-divider`) separates rows only
+  where a list needs it.
+- Red is for data. Badger red (`--color-accent`, `#c5050c`) marks the
+  thing that matters: the highlighted bar, the GPA line, the selection,
+  the hovered link, focus rings. Plain bars are a muted warm grey, links
+  at rest are ink, and red is never decoration.
+- Tonal fills, not outlines. Chips, fields, buttons and the hovered row
+  are one step off the page (`--color-tint`, `--color-surface-hover`),
+  never a bordered box.
+- Color roles: background, surface, tint, text, text muted, text faint,
   accent, success, warning, danger, each in light and dark.
-- Typography: the system font stack, as on keenant.com (Tailwind's
-  default): `--font-sans` for text, `--font-mono` for code. SF Pro on
-  Apple devices, Segoe UI on Windows, Roboto on Android; no font file is
-  downloaded. Number columns in tables use `tabular-nums`. Sizes `--font-size-xs` to
-  `--font-size-hero`.
 - Spacing and size: `--space-1` (0.25rem) to `--space-8` (4rem);
   `--container-width` 1127px as today.
 - Radii `--radius-sm|md|lg`; shadows `--shadow-subtle|card|raised`;
@@ -184,7 +205,8 @@ was machine-translated by Claude and needs review by a native speaker; its
 header says so. Course titles, subjects and instructor names come from data
 and stay in English; term names go through `termName` (2025年秋季). The
 switcher names each language in its own language (English, 简体中文). Chinese
-text uses CJK system fonts listed in `--font-sans`, never a web font.
+text uses CJK system fonts listed after the Latin web fonts in
+`--font-sans` and `--font-serif`; the web fonts carry Latin glyphs only.
 
 - One message per full sentence with named placeholders. Never join
   translated pieces or add an "s" in code.

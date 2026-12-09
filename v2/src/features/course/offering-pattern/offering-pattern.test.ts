@@ -41,7 +41,7 @@ describe("summarizeOfferings", () => {
         ],
       },
     });
-    expect(html).toContain("When it is offered");
+    expect(html).toContain("When it&#39;s offered");
     expect(html).toContain("Fall &amp; Spring");
     expect(html).not.toContain("Fall and Spring terms");
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);

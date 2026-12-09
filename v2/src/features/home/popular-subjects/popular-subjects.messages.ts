@@ -5,7 +5,7 @@ export const popularSubjectsMessages = {
   },
   subtitle: /*i18n*/ {
     id: "home.subjects.subtitle",
-    message: "Most graded UW-Madison departments.",
+    message: "The departments with the most grades on record.",
   },
   all: /*i18n*/ {
     id: "home.subjects.all",

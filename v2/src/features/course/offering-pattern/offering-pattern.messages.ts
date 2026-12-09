@@ -1,7 +1,7 @@
 export const offeringPatternMessages = {
   title: /*i18n*/ {
     id: "course.offeringTitle",
-    message: "When it is offered",
+    message: "When it's offered",
   },
   cadence: /*i18n*/ {
     id: "course.offeringCadence",

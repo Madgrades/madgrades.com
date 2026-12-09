@@ -131,9 +131,8 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     table-layout: fixed;
     border-collapse: separate;
     border-spacing: 0;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
+    background: transparent;
+    border: 0;
     box-shadow: var(--shadow-subtle);
   }
 
@@ -142,8 +141,8 @@ const valueOf = (row: ExploreRow, column: ExploreSort) =>
     padding: var(--space-3);
     text-align: left;
     vertical-align: middle;
-    border-bottom: 1px solid var(--color-border);
-    border-left: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-divider);
+    border-left: 0;
   }
 
   th:first-child,

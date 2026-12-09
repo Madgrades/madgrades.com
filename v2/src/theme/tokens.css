@@ -1,77 +1,84 @@
 /*
  * Design tokens: the only place colors, type, spacing, radii and shadows are
  * written as values. Components use these custom properties only.
- * Light values match today's site (Semantic UI with the Madgrades red);
- * dark values match its dark mode.
+ *
+ * The look is an almanac of the registrar's record: warm paper, ink type, a
+ * bookish serif for names and numbers, and Badger red kept for the data
+ * itself (the bar that matters, the selection, the link you came for).
+ * Structure comes from type and space, not from boxes and rules.
  */
 :root {
   color-scheme: light;
 
-  --color-bg: #ffffff;
+  --color-bg: #f7f5f0;
   --color-surface: #ffffff;
-  --color-surface-hover: #f3f3f3;
-  --color-header-bg: #1b1c1d;
-  --color-header-text: #ffffff;
-  --color-header-text-muted: rgba(255, 255, 255, 0.7);
-  --color-header-input-bg: #ffffff;
-  --color-header-input-text: rgba(0, 0, 0, 0.87);
-  --color-text: rgba(0, 0, 0, 0.87);
-  --color-text-muted: #695f5e;
-  --color-text-faint: #999999;
-  --color-heading: #1b1c1d;
-  --color-link: #4183c4;
-  --color-link-hover: #1e70bf;
-  /* Explore's and links' accent: the link blue here, the red in dark mode. */
-  --color-link-accent: var(--color-link);
+  /* Tonal fills: chips, fields, the hovered row. One step off the page. */
+  --color-tint: #eeeae1;
+  --color-surface-hover: #ebe6dc;
+  --color-header-bg: var(--color-bg);
+  --color-header-text: #1f1c17;
+  --color-header-text-muted: #645d52;
+  --color-header-input-bg: var(--color-tint);
+  --color-header-input-text: #1f1c17;
+  --color-text: #1f1c17;
+  --color-text-muted: #645d52;
+  --color-text-faint: #958d80;
+  --color-heading: #15130f;
+  --color-link: #1f1c17;
+  --color-link-hover: #c5050c;
+  --color-link-accent: #c5050c;
   --color-accent: #c5050c;
   --color-accent-text: #ffffff;
-  --color-accent-soft: rgba(197, 5, 12, 0.1);
-  --color-border: #d4d4d5;
-  --color-divider: rgba(34, 36, 38, 0.15);
-  --color-chip-bg: #e8e8e8;
-  --color-chip-text: rgba(0, 0, 0, 0.6);
-  --color-button-bg: #e0e1e2;
-  --color-button-text: rgba(0, 0, 0, 0.75);
-  --color-button-hover: #cacbcd;
-  --color-table-head: #f9fafb;
-  --color-table-head-sorted: #f2f2f2;
-  --color-chart-bar: #262626;
+  --color-accent-soft: #f6e0dd;
+  --color-border: #ddd7cb;
+  --color-divider: rgba(31, 28, 23, 0.09);
+  --color-chip-bg: var(--color-tint);
+  --color-chip-text: #3e3830;
+  --color-button-bg: var(--color-tint);
+  --color-button-text: #1f1c17;
+  --color-button-hover: #e3ddd1;
+  --color-table-head: transparent;
+  --color-table-head-sorted: var(--color-tint);
+  --color-chart-bar: #a39a8b;
   --color-chart-bar-compare: #c5050c;
-  --color-chart-grid: #e6e6e6;
-  --color-chart-axis: #333333;
-  --color-chart-line: #ff6b6b;
-  --color-chart-area: rgba(110, 110, 230, 0.07);
+  --color-chart-grid: #e6e1d6;
+  --color-chart-axis: #645d52;
+  --color-chart-line: #c5050c;
+  --color-chart-area: rgba(197, 5, 12, 0.06);
   --color-badge-api: #00b5ad;
-  --color-badge-rev: #1b1c1d;
+  --color-badge-rev: #1f1c17;
   --color-badge-ok: #21ba45;
   --color-badge-warn: #fbbd08;
   --color-badge-orange: #f2711c;
   --color-badge-bad: #db2828;
   --color-badge-text: #ffffff;
-  --color-info-bg: #f8ffff;
-  --color-info-border: #a9d5de;
-  --color-info-text: #276f86;
-  --color-focus: #85b7d9;
+  --color-info-bg: #eef4f2;
+  --color-info-border: #c9dcd6;
+  --color-info-text: #2a5d52;
+  --color-focus: #c5050c;
 
-  /* The system font stack, as on keenant.com (Tailwind's default): SF Pro on
-     Apple devices, Segoe UI on Windows, Roboto on Android, and no font file
-     to download. The CJK names keep Chinese text in Simplified Chinese forms
-     where the system UI font has no Chinese glyphs. */
+  /* Names and numbers in a bookish serif; everything else in a plain
+     humanist sans from the same family, so the two sit as one voice. Both
+     are self-hosted variable fonts (imported in PageLayout) with system
+     fallbacks. */
   --font-sans:
-    ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif, "Apple Color Emoji",
-    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    "Source Sans 3 Variable", ui-sans-serif, system-ui, "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  --font-serif:
+    "Source Serif 4 Variable", "Iowan Old Style", Charter, Georgia,
+    "Songti SC", "Noto Serif CJK SC", serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 1.75rem;
-  --font-size-2xl: 2rem;
-  --font-size-hero: 3.5rem;
-  --line-height: 1.4285;
+  --font-size-xs: 0.8125rem;
+  --font-size-sm: 0.9375rem;
+  --font-size-md: 1.0625rem;
+  --font-size-lg: 1.375rem;
+  --font-size-xl: 1.875rem;
+  --font-size-2xl: 2.5rem;
+  --font-size-hero: 4rem;
+  --line-height: 1.5;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -80,64 +87,61 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: 4rem;
+  --space-8: 4.5rem;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.2857rem;
-  --radius-lg: 0.75rem;
-  --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-subtle: 0 1px 2px 0 rgba(34, 36, 38, 0.15);
-  --color-backdrop: rgba(0, 0, 0, 0.6);
-  --color-header-outline: rgba(255, 255, 255, 0.4);
-  --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.15);
-  --container-width: 1127px;
-  /* The header bar and everything in it, in pixels (the 14px root font makes
-     rem misleading here). The bar is today's: 14px of padding around its
-     69px menu. Every link, button and the search box in it is one control
-     height, centred on the bar's centre line by flex, never by font metrics. */
-  --header-height: 97px;
-  /* Phones: one row of 44px controls, so pages start higher. */
-  --header-height-phone: 64px;
-  --header-control-height: 40px;
-  --duration-fast: 150ms;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  /* Only things that float over the page (menus, sheets) cast a shadow. */
+  --shadow-raised: 0 12px 32px rgba(31, 28, 23, 0.14);
+  --shadow-subtle: none;
+  --color-backdrop: rgba(20, 18, 15, 0.45);
+  --color-header-outline: var(--color-divider);
+  --shadow-raised-hover: 0 12px 32px rgba(31, 28, 23, 0.14);
+  --container-width: 1160px;
+  /* The header and everything in it, in pixels. Every link, button and the
+     search box in it is one control height, centred by flex. */
+  --header-height: 76px;
+  --header-height-phone: 60px;
+  --header-control-height: 42px;
+  --duration-fast: 160ms;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --color-bg: #0a0a0a;
-  --color-surface: #1a1a1a;
-  /* Hovered and keyboard-highlighted rows; must stand out from surface. */
-  --color-surface-hover: #3a3a3a;
-  --color-header-bg: #0a0a0a;
-  --color-header-input-bg: #2a2a2a;
-  --color-header-input-text: rgba(255, 255, 255, 0.9);
-  --color-text: rgba(255, 255, 255, 0.9);
-  --color-text-muted: #b3b3b3;
-  --color-text-faint: #888888;
-  --color-heading: rgba(255, 255, 255, 0.9);
-  --color-link: rgba(255, 255, 255, 0.9);
-  --color-link-hover: #ffffff;
-  --color-link-accent: var(--color-accent);
-  --color-border: #303030;
-  --color-divider: #303030;
-  --color-chip-bg: #2a2a2a;
-  --color-chip-text: rgba(255, 255, 255, 0.75);
-  --color-button-bg: #2a2a2a;
-  --color-button-text: rgba(255, 255, 255, 0.9);
-  --color-button-hover: #3a3a3a;
-  --color-table-head: #1f1f1f;
-  --color-table-head-sorted: #262626;
-  /* The light theme's near-black bars, inverted: strong against the page,
-     not a flat mid-grey. */
-  --color-chart-bar: #d9d9d9;
-  --color-chart-bar-compare: #e0484e;
-  --color-chart-grid: #333333;
-  --color-chart-axis: #e0e0e0;
-  --color-chart-area: rgba(255, 107, 107, 0.06);
-  --color-info-bg: #10282d;
-  --color-info-border: #276f86;
-  --color-info-text: #a9d5de;
-  --shadow-raised: 0 4px 6px rgba(0, 0, 0, 0.3);
-  --shadow-raised-hover: 0 8px 15px rgba(0, 0, 0, 0.4);
+  --color-bg: #14120f;
+  --color-surface: #1e1b17;
+  --color-tint: #26231e;
+  --color-surface-hover: #302c26;
+  --color-header-text: #ece6da;
+  --color-header-text-muted: #a69e90;
+  --color-header-input-text: #ece6da;
+  --color-text: #ece6da;
+  --color-text-muted: #a69e90;
+  --color-text-faint: #7a7366;
+  --color-heading: #f5f0e6;
+  --color-link: #ece6da;
+  --color-link-hover: #f06a6d;
+  --color-link-accent: #f06a6d;
+  --color-accent: #e8484d;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: #3a1e1c;
+  --color-border: #3a352d;
+  --color-divider: rgba(236, 230, 218, 0.08);
+  --color-chip-text: #d6cfc2;
+  --color-button-text: #ece6da;
+  --color-button-hover: #302c26;
+  --color-chart-bar: #7d7568;
+  --color-chart-bar-compare: #e8484d;
+  --color-chart-grid: #2c2823;
+  --color-chart-axis: #a69e90;
+  --color-chart-line: #e8484d;
+  --color-chart-area: rgba(232, 72, 77, 0.08);
+  --color-info-bg: #16241f;
+  --color-info-border: #2a4a40;
+  --color-info-text: #a9d1c4;
+  --color-focus: #f06a6d;
+  --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --shadow-raised-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
 }

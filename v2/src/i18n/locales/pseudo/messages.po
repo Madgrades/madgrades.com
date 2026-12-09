@@ -208,11 +208,6 @@ msgid "site.titleSuffix"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.omitted"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
 msgstr ""
@@ -226,12 +221,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.perYear"
-msgstr ""
-
-#. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.near"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -249,9 +238,10 @@ msgstr ""
 msgid "about.title"
 msgstr ""
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as 'about AB'.
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.about.title"
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -358,11 +348,6 @@ msgid "explore.apply"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.ai.title"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr ""
@@ -424,16 +409,6 @@ msgid "home.subjects.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.explore.text"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.title"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
 msgstr ""
@@ -456,6 +431,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.omitted"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -544,11 +524,6 @@ msgstr ""
 msgid "ai.copy"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.course"
-msgstr ""
-
 #. The whole course's line on the GPA chart, beside an instructor's.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -578,6 +553,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.course"
 msgstr ""
 
 #. The subject page's course table heading, with how many courses the subject has.
@@ -670,11 +650,6 @@ msgid "explore.entities"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.explore.title"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.pageTitle"
 msgstr ""
@@ -742,7 +717,17 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.help"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -800,24 +785,21 @@ msgstr ""
 msgid "gradeSpark.label"
 msgstr ""
 
+#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
+msgid "home.range"
 msgstr ""
 
+#. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.help"
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.adsText"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -843,16 +825,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -883,6 +855,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -932,11 +909,6 @@ msgid "theme.light"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.janus"
 msgstr ""
@@ -951,6 +923,11 @@ msgstr ""
 msgid "footer.madeBy"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.title"
+msgstr ""
+
 #. Heading of the footer's column of links about the site.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -960,6 +937,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.name"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.warning"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -983,11 +965,6 @@ msgid "about.dataNotOfficial"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
-msgid "leave.warning"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr ""
@@ -1005,11 +982,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/popular-subjects/popular-subjects.messages.ts
-msgid "home.subjects.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1159,26 +1131,6 @@ msgid "pagination.previous"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.ai.text"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.helpText"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/feature-cards/feature-cards.messages.ts
-msgid "home.utility.about.text"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.remove"
 msgstr ""
@@ -1222,6 +1174,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1290,11 +1247,6 @@ msgid "compare.pick"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsHint"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr ""
@@ -1302,6 +1254,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.adsText"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1395,11 +1357,6 @@ msgid "gradeChart.axis"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.subject"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.subjects"
 msgstr ""
@@ -1417,6 +1374,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.subjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/explore/explore-page/explore-page.messages.ts
+msgid "explore.entity.subject"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1460,6 +1422,11 @@ msgid "chartCard.table"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
 msgstr ""
@@ -1477,6 +1444,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/popular-subjects/popular-subjects.messages.ts
+msgid "home.subjects.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1500,8 +1472,18 @@ msgid "footer.theme"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
+msgid "leave.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1560,16 +1542,9 @@ msgstr ""
 msgid "gpaScale.scale"
 msgstr ""
 
-#. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr ""
-
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
+msgid "home.headline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1595,11 +1570,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
-msgid "leave.intro"
 msgstr ""
 
 #. js-lingui-explicit-id

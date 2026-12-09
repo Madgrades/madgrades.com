@@ -26,7 +26,7 @@ test.describe("screenshots", { tag: "@screens" }, () => {
 
   for (const scheme of ["light", "dark"] as const) {
     test.describe(scheme, () => {
-      test.use({ colorScheme: scheme });
+      test.use({ colorScheme: scheme, reducedMotion: "reduce" });
 
       for (const [name, path] of Object.entries(pages)) {
         test(name, async ({ page }, info) => {

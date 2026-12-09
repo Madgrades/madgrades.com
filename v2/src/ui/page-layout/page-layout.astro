@@ -2,6 +2,8 @@
 // Every page's frame: head, header, main and footer. Pages pass their title
 // and description; the theme is set before first paint from what the
 // visitor chose or their system setting.
+import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/source-sans-3";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
@@ -82,20 +84,20 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Madgrades" />
-    {/* The browser bar matches the header: --color-header-bg in each theme. */}
+    {/* The browser bar matches the page: --color-bg in each theme. */}
     <meta
       name="theme-color"
-      content="#1b1c1d"
+      content="#f7f5f0"
       media="(prefers-color-scheme: light)"
-      data-light="#1b1c1d"
-      data-dark="#0a0a0a"
+      data-light="#f7f5f0"
+      data-dark="#14120f"
     />
     <meta
       name="theme-color"
-      content="#0a0a0a"
+      content="#14120f"
       media="(prefers-color-scheme: dark)"
-      data-light="#1b1c1d"
-      data-dark="#0a0a0a"
+      data-light="#f7f5f0"
+      data-dark="#14120f"
     />
     <link rel="icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />

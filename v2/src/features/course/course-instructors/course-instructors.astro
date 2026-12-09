@@ -80,9 +80,6 @@ function filterHref(instructor: InstructorOption): string {
 <style>
   .course-instructors {
     overflow: hidden;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
   }
 
   .ci-head {
@@ -91,14 +88,13 @@ function filterHref(instructor: InstructorOption): string {
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-1) var(--space-3);
-    padding: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
+    padding: 0 0 var(--space-3);
   }
 
   h2 {
     margin: 0;
-    font-size: var(--font-size-md);
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
     color: var(--color-heading);
   }
 
@@ -117,7 +113,6 @@ function filterHref(instructor: InstructorOption): string {
     align-items: stretch;
     gap: var(--space-2);
     min-height: 48px;
-    border-bottom: 1px solid var(--color-divider);
   }
 
   .ci-row:last-child {
@@ -147,7 +142,9 @@ function filterHref(instructor: InstructorOption): string {
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+    margin-left: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
     color: var(--color-text);
     -webkit-tap-highlight-color: transparent;
     transition:
@@ -229,11 +226,10 @@ function filterHref(instructor: InstructorOption): string {
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding: 0 var(--space-4);
+    padding: 0;
     font-size: var(--font-size-sm);
     font-weight: 700;
     color: var(--color-link-accent);
-    border-top: 1px solid var(--color-divider);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }

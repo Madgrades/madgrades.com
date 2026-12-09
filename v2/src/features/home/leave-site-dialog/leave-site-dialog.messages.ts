@@ -2,12 +2,12 @@ export const leaveSiteMessages = {
   title: /*i18n*/ { id: "leave.title", message: "Leaving madgrades.com" },
   intro: /*i18n*/ {
     id: "leave.intro",
-    message: "You are about to visit an external website:",
+    message: "This link goes to:",
   },
   warning: /*i18n*/ {
     id: "leave.warning",
     message:
-      "Madgrades is not affiliated with this site and cannot guarantee its security, privacy, or integrity. Please proceed at your own risk. Do not enter personal information unless you trust the destination.",
+      "Madgrades doesn't run this site and can't vouch for it. Be careful about what you share there.",
   },
   cancel: /*i18n*/ { id: "leave.cancel", message: "Cancel" },
   continue: /*i18n*/ { id: "leave.continue", message: "Continue" },

@@ -1,38 +1,57 @@
 ---
-// A key number in a page's heading, as a pill: the GPA filled (`primary`,
-// with the number in bold through <strong>), counts outlined.
+// The one badge a page heading uses, for its listings (as links with
+// `href`), its GPA and its counts: neutral fill, one height, radius and
+// type, so a heading's badges read as one row. A number inside goes in
+// <strong>.
 interface Props {
-  tone?: "primary" | "plain";
+  /** Makes the badge a link, such as a listing to its subject's page. */
+  href?: string | undefined;
 }
-const { tone = "plain" } = Astro.props;
+const { href } = Astro.props;
 ---
 
-<span class:list={["stat-badge", tone]}>
-  <slot />
-</span>
+{href === undefined ? (
+  <span class="stat-badge">
+    <slot />
+  </span>
+) : (
+  <a class="stat-badge link" href={href}>
+    <slot />
+  </a>
+)}
 
 <style>
   .stat-badge {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.3em;
-    padding: 0.3em 0.7em;
+    min-height: 1.9rem;
+    padding: 0 var(--space-2);
     font-size: var(--font-size-sm);
     line-height: 1.2;
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
+    color: var(--color-chip-text);
+    background: var(--color-chip-bg);
+    border-radius: var(--radius-md);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .primary {
+  .stat-badge :global(strong) {
     color: var(--color-text);
-    background: var(--color-accent-soft);
-    border-color: transparent;
   }
 
-  .primary :global(strong) {
-    font-size: 1rem;
+  .link {
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .link:hover {
+    color: var(--color-text);
+    background: var(--color-button-hover);
+  }
+
+  .link:active {
+    opacity: 0.7;
   }
 </style>

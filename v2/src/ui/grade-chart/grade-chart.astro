@@ -15,7 +15,7 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
-import GpaScale from "../gpa-scale/gpa-scale.astro";
+import { axisMax, axisTicks } from "./grade-axis.ts";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 
@@ -24,15 +24,24 @@ interface Props {
   series: readonly GradeSeries[];
   /** The ID the "Save image" button finds the chart by. */
   id?: string;
+  /**
+   * Whether the title shows above the chart, or only to screen readers
+   * because a card header already names it.
+   */
+  caption?: "shown" | "hidden";
 }
-const { title, series, id } = Astro.props;
+const { title, series, id, caption = "shown" } = Astro.props;
 
 const width = 700;
 const height = 240;
-const ticks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const graded = series.flatMap((s) =>
   s.grades.kind === "graded" ? [{ ...s, counts: s.grades.counts }] : [],
 );
+// The axis stops a little above the tallest bar, so the bars fill the chart.
+const max = axisMax(
+  Math.max(0, ...graded.flatMap((s) => sharesOf(s.counts).map((b) => b.share))),
+);
+const ticks = axisTicks(max);
 const groupWidth = width / gpaGrades.length;
 const barWidth = Math.min(
   groupWidth * 0.48,
@@ -48,14 +57,18 @@ const bars = graded.flatMap((s, seriesIndex) =>
       tone: s.tone,
       x: center - barWidth / 2,
       center,
-      barHeight: share.share * height,
+      barHeight: ((share.share * 100) / max) * height,
     };
   }),
 );
 ---
 
 <figure class:list={["grade-chart", { paired: graded.length > 1 }]} id={id}>
-  <figcaption class="title">{title}</figcaption>
+  <figcaption
+    class:list={["title", { "visually-hidden": caption === "hidden" }]}
+  >
+    {title}
+  </figcaption>
   {graded.length === 0 ? (
     <p class="empty">{t(m.empty)}</p>
   ) : (
@@ -64,7 +77,9 @@ const bars = graded.flatMap((s, seriesIndex) =>
         <div class="axis-title">{t(m.axis)}</div>
         <div class="y-ticks">
           {ticks.map((tick) => (
-            <span style={`top:${String(100 - tick)}%`}>{tick}</span>
+            <span style={`top:${String(100 - (tick / max) * 100)}%`}>
+              {tick}
+            </span>
           ))}
         </div>
         <div class="plot">
@@ -72,7 +87,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
             <path
               class="grid"
               d={gridPath(
-                ticks.map((tick) => height - (tick / 100) * height),
+                ticks.map((tick) => height - (tick / max) * height),
                 width,
               )}
             />
@@ -118,7 +133,6 @@ const bars = graded.flatMap((s, seriesIndex) =>
               name: s.name,
               gpa: formatShortGpa(gpaOf(s.counts)),
             })}
-            <GpaScale gpa={gpaOf(s.counts)} />
           </li>
         ))}
       </ul>
@@ -172,7 +186,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
   .title {
     margin-bottom: var(--space-6);
     text-align: center;
-    font-size: 1.07rem;
+    font-size: var(--font-size-md);
     color: var(--color-text);
   }
 
@@ -186,7 +200,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
     display: grid;
     grid-template-columns: 1.5rem 2.25rem 1fr;
     grid-template-rows: 240px 2rem;
-    font-size: 0.857rem;
+    font-size: var(--font-size-sm);
   }
 
   .axis-title {
@@ -243,11 +257,12 @@ const bars = graded.flatMap((s, seriesIndex) =>
   }
 
   .bar-label strong {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
   }
 
   .bar-label small {
-    font-size: 0.6rem;
+    font-size: var(--font-size-xs);
+    font-weight: 400;
     color: var(--color-text-muted);
   }
 
@@ -269,7 +284,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
     margin: var(--space-2) 0 0;
     padding: 0;
     list-style: none;
-    font-size: 0.857rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text);
   }
 
@@ -293,7 +308,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
 
   @media (max-width: 767px) {
     .bar-label strong {
-      font-size: 0.7rem;
+      font-size: var(--font-size-xs);
     }
 
     /* Two courses' labels can't fit side by side on a phone; each bar's

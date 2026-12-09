@@ -24,9 +24,13 @@ Every v2 page follows these. The first one wins any conflict.
    JavaScript the filters stay a plain GET form.
 4. **Rows: identity, not grades.** Course rows show identity chips and a
    mini histogram, no GPA number, so lists don't encourage grade hunting.
-5. **Modern but restrained cards.** One radius (`--radius-lg`), a 1px
-   `--color-border`, no heavy shadows, consistent spacing; theme tokens,
-   the system font, light and dark.
+5. **Modern but restrained, and cohesive.** One card style (`ChartCard`:
+   `--radius-lg`, 1px `--color-border`, a left-aligned header line with
+   its actions on the right), one heading badge style (`StatBadge`), the
+   site's `.button` for every button, one vertical rhythm from the spacing
+   tokens, and the type scale tokens in charts too. A chart card never
+   repeats the page title; the grade chart's axis stops just above its
+   tallest bar.
 6. **App-like, not an app.** Press feedback (`:active`) on everything
    tappable, 44px targets, no hover-only affordances, sheets that slide up
    (off under reduced motion), no layout shift. No install prompts, fake
@@ -34,7 +38,8 @@ Every v2 page follows these. The first one wins any conflict.
 7. **Search everywhere.** A box in the header on desktop, an icon opening
    a full-screen search on phones.
 8. **Every GPA says where it sits on UW's scale.** Beside the number,
-   quietly: "between B and AB", or "≈ AB" within 0.1 of a letter
+   quietly and once per page, in the heading: "between B and AB", or
+   "≈ AB" within 0.1 of a letter
    (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0), with a help tip
    listing the scale. `GpaScale` (`v2/src/ui/gpa-scale/`) computes it with
    `gpaScalePlace`; the number keeps its size.

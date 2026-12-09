@@ -63,7 +63,7 @@ describe("SubjectPage", () => {
     expect(html).toContain("COMP SCI");
     expect(html).toContain("Fall 2024 to Spring 2025");
     expect(html).toContain("Computer Sciences: Cumulative");
-    expect(html).toContain("Average GPA over time");
+    expect(html).toContain("GPA by term");
     expect(html).toContain("Courses (31)");
     expect(html).toContain('href="/courses/aaaa/introduction-to-algorithms"');
     expect(html).toContain("COMP SCI 577");
@@ -95,7 +95,7 @@ describe("SubjectPage", () => {
       },
     });
     expect(html).toContain("No grades have been reported for this subject.");
-    expect(html).not.toContain("Average GPA over time");
+    expect(html).not.toContain("GPA by term");
     expect(html).not.toContain("Courses (");
   });
 });

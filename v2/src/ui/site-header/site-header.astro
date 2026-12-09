@@ -38,7 +38,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   <div class="container bar">
     <details class="menu">
       <summary class="menu-button" aria-label={t(m.menu)}>
-        <Icon name="menu" size={18} />
+        <Icon name="menu" size={20} />
       </summary>
     </details>
     <a class="home" href="/" aria-label={t(m.home)}>
@@ -284,10 +284,10 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       opacity: 0.7;
     }
 
+    /* A bare icon, as the search button beside it. */
     .menu-button {
       list-style: none;
       cursor: pointer;
-      border: 1px solid var(--color-header-outline);
     }
 
     .menu-button::-webkit-details-marker {

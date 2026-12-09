@@ -13,6 +13,12 @@ export const coursePageMessages = {
     id: "course.chartTitleCompare",
     message: "{course}: Cumulative vs. {selection}",
   },
+  cardTitleCompare: /*i18n*/ {
+    id: "course.cardTitleCompare",
+    message: "Cumulative vs. {selection}",
+    comment:
+      "The grade chart card's header when an instructor or semester is picked.",
+  },
   gpaTitle: /*i18n*/ {
     id: "course.gpaTitle",
     message: "Average GPA: Course vs {instructor}",

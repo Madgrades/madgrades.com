@@ -14,12 +14,12 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { formatShortGpa } from "../../../i18n/format.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import ExploreTable from "../../explore/explore-table/explore-table.astro";
 import {
@@ -67,10 +67,10 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
   <div class="heading">
     <h1>{subject.name}</h1>
     <div class="facts">
-      <SubjectChip label={subject.abbreviation} size="md" />
+      <StatBadge>{subject.abbreviation}</StatBadge>
       {view.grades.kind === "graded" && (
         <>
-          <StatBadge tone="primary">
+          <StatBadge>
             <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
             {t(stat.gpa)}
             <GpaScale gpa={gpaOf(view.grades.counts)} tip />
@@ -93,13 +93,17 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <>
-      <ChartCard>
+      <ChartCard title={t(m.cumulative)}>
         <SaveImage slot="action" title={chartTitle} series={series} />
-        <GradeChart id="grade-chart" title={chartTitle} series={series} />
+        <GradeChart
+          id="grade-chart"
+          title={chartTitle}
+          series={series}
+          caption="hidden"
+        />
       </ChartCard>
       {gpa.terms.length > 0 && (
-        <ChartCard>
-          <h2>{t(m.gpaTitle)}</h2>
+        <ChartCard title={t(gpaChartMessages.cardTitle)}>
           <GpaChart
             terms={gpa.terms.map(termName)}
             series={[
@@ -172,21 +176,9 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
     color: var(--color-text-muted);
   }
 
-  h2 {
-    margin: 0 0 var(--space-3);
-    text-align: center;
-    font-size: 1.07rem;
-    font-weight: 400;
-  }
-
-  .courses {
-    padding-top: var(--space-2);
-  }
-
   .courses h2 {
-    text-align: left;
-    font-size: 1.28rem;
-    font-weight: 700;
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-lg);
   }
 
   .no-grades {

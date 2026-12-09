@@ -21,7 +21,7 @@ describe("GradeChart", () => {
     });
     expect(html).toContain("30.0%");
     expect(html).toContain("<table");
-    expect(html).toContain("Cumulative - 3.");
+    expect(html).toContain("Cumulative · 3.");
   });
 
   it("says there are no grades instead of drawing zeros", async () => {

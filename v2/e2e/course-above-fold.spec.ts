@@ -21,7 +21,7 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
       await page.goto(computerEngineering);
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
-        page.locator(".stat-badge.primary"),
+        page.locator(".stat-badge", { hasText: "GPA" }),
         page.locator("#grade-chart"),
       ]) {
         const box = await locator.boundingBox();
@@ -43,7 +43,7 @@ test.describe("subject above the fold", { tag: "@journey:course" }, () => {
     await page.goto("/subjects/266");
     for (const locator of [
       page.getByRole("heading", { level: 1 }),
-      page.locator(".stat-badge.primary"),
+      page.locator(".stat-badge", { hasText: "GPA" }),
       page.locator("#grade-chart"),
       page.getByRole("button", { name: "Save image" }),
     ]) {
@@ -63,7 +63,7 @@ test.describe("instructor above the fold", { tag: "@journey:course" }, () => {
     await page.goto(bonner);
     for (const locator of [
       page.getByRole("heading", { level: 1 }),
-      page.locator(".stat-badge.primary"),
+      page.locator(".stat-badge", { hasText: "GPA" }),
       page.locator("#grade-chart"),
       page.getByRole("button", { name: "Save image" }),
     ]) {
@@ -107,8 +107,8 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await expect(
       page.getByRole("button", { name: "Filters 1 filter on" }),
     ).toBeVisible();
-    await expect(page.locator(".filter-sheet .selection")).toHaveText(
-      "Fall 2024",
+    await expect(page.locator(".chart-card h2").first()).toHaveText(
+      "Cumulative vs. Fall 2024",
     );
 
     // The pick took the sheet's history entry: one Back is the course.

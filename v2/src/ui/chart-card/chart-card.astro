@@ -1,49 +1,70 @@
 ---
-// A chart in the site's card: rounded, bordered, with an optional small
-// action (the Save image icon) in its top-right corner, which the chart's
-// centred title keeps clear of.
+// A chart in the site's card: a header line with the chart's name on the
+// left and its small actions (Filters on a phone, Save image) on the right,
+// then the chart. The chart's own caption is hidden for screen readers
+// only, so the name shows once.
 interface Props {
+  /** The card header's text, such as "Cumulative" or "GPA by term". */
+  title: string;
   class?: string;
   /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
   filterResults?: boolean;
 }
-const { class: className, filterResults = false } = Astro.props;
+const { title, class: className, filterResults = false } = Astro.props;
 ---
 
 <section
   class:list={["chart-card", className]}
   data-filter-results={filterResults ? "" : undefined}
 >
-  {Astro.slots.has("action") && (
-    <div class="action">
-      <slot name="action" />
-    </div>
-  )}
+  <div class="head">
+    <h2>{title}</h2>
+    {Astro.slots.has("action") && (
+      <div class="actions">
+        <slot name="action" />
+      </div>
+    )}
+  </div>
   <slot />
 </section>
 
 <style>
   .chart-card {
-    position: relative;
-    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-4);
     background: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
   }
 
-  .action {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 44px;
   }
 
-  .chart-card :global(.grade-chart .title) {
-    padding-inline: 44px;
+  h2 {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   @media (max-width: 767px) {
     .chart-card {
-      padding: var(--space-3) var(--space-2);
+      padding: var(--space-2) var(--space-3) var(--space-3);
     }
   }
 </style>

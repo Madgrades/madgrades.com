@@ -124,7 +124,7 @@ msgstr "{level} 级"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
-msgstr "{name} - GPA {gpa}"
+msgstr "{name} · GPA {gpa}"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -348,16 +348,6 @@ msgid "gpaChart.summary"
 msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.gpaTitle"
-msgstr "各学期平均 GPA"
-
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-page/instructor-page.messages.ts
-msgid "instructor.gpaTitle"
-msgstr "各学期平均 GPA"
-
-#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gpaTitle"
 msgstr "平均 GPA：{first} vs {second}"
@@ -555,6 +545,12 @@ msgstr "累计"
 msgid "course.cumulative"
 msgstr "累计"
 
+#. The grade chart card's header when an instructor or semester is picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCompare"
+msgstr "累计 vs. {selection}"
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -669,6 +665,12 @@ msgstr "GPA"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courseDetail"
 msgstr "GPA {gpa}，{years}"
+
+#. The header of the card holding the GPA over time chart.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.cardTitle"
+msgstr "各学期 GPA"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts

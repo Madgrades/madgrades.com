@@ -7,7 +7,7 @@ export const gradeChartMessages = {
     id: "gradeChart.bar",
     message: "{grade}: {share} ({count} students)",
   },
-  legend: /*i18n*/ { id: "gradeChart.legend", message: "{name} - {gpa} GPA" },
+  legend: /*i18n*/ { id: "gradeChart.legend", message: "{name} · {gpa} GPA" },
   empty: /*i18n*/ {
     id: "gradeChart.empty",
     message: "No grades for this selection.",

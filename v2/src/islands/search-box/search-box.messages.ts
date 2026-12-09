@@ -24,9 +24,11 @@ export const searchBoxMessages = {
   },
   subjects: /*i18n*/ { id: "searchBox.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "searchBox.instructors", message: "Instructors" },
-  fullCourseDetails: /*i18n*/ {
-    id: "searchBox.fullCourseDetails",
-    message: "Full page",
+  tryLabel: /*i18n*/ {
+    id: "searchBox.tryLabel",
+    message: "Try",
+    comment:
+      "Before example searches under the search box, as in Try: COMP SCI 300",
   },
   quickPicks: /*i18n*/ {
     id: "searchBox.quickPicks",

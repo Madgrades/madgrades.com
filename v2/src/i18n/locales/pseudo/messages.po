@@ -66,12 +66,6 @@ msgstr ""
 msgid "compare.legend"
 msgstr ""
 
-#. Accessible summary for the grade bars on the home page card.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.distributionLabel"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
@@ -714,11 +708,6 @@ msgid "about.dataReport"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.fullCourseDetails"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr ""
@@ -1110,12 +1099,6 @@ msgstr ""
 msgid "about.dataErrors"
 msgstr ""
 
-#. Accessible label for the featured course tabs on the home page.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.legend"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.previewChart"
@@ -1469,8 +1452,8 @@ msgstr ""
 
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.try"
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.tryLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1523,12 +1506,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsProfile"
-msgstr ""
-
-#. Link from the featured course card to the full course page.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.viewCourse"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -40,7 +40,7 @@ export function searchBoxLabels(): SearchBoxLabels {
     noResults: t(m.noResults),
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),
-    fullCourseDetails: t(m.fullCourseDetails),
+    tryLabel: t(m.tryLabel),
     quickPicks: t(m.quickPicks),
     gradesCount: t(m.gradesCount, { count: "{count}" }),
     everyTerm: t(m.everyTerm),

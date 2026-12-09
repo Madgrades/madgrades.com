@@ -27,7 +27,6 @@ const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
 >
   <HomeHero
     search={chrome.search}
-    featuredCourses={home.featuredCourses}
     firstTerm={home.firstTerm}
     updatedTerm={chrome.updatedTerm}
   />

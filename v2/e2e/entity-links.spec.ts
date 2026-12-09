@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pick, picker } from "./option-select.ts";
+import { openFilters, pick, picker } from "./option-select.ts";
 
 // In the e2e fixture (e2e/fixture/): COMP SCI 252 / E C E 252 and
 // PHYSICS 104, which GAGE BONNER taught.
@@ -27,10 +27,7 @@ test.describe(
       await pick(picker(page, "Instructors"), "GAGE BONNER");
       await expect(page).toHaveURL(/instructorId=/);
       // The link is with the pickers; on a phone, in the filter sheet.
-      const filters = page.getByRole("button", { name: /^Filters/ });
-      if (await filters.isVisible()) {
-        await filters.click();
-      }
+      await openFilters(page);
       await page.getByRole("link", { name: "GAGE BONNER's page" }).click();
       await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
     });

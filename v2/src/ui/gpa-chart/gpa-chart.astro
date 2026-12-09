@@ -304,7 +304,7 @@ const lastTerm = terms.at(-1) ?? "";
     height: 0.7rem;
     border: 2px solid var(--color-chart-line);
     border-radius: 50%;
-    background: var(--color-bg);
+    background: var(--color-surface);
     transform: translate(-50%, -50%);
     opacity: 0;
   }
@@ -488,12 +488,32 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   @media (max-width: 767px) {
-    .x-ticks .thin {
-      display: inline;
+    .gpa-chart {
+      grid-template-columns: 2rem 1fr;
+      grid-template-rows: 132px 3.75rem auto;
+      margin: var(--space-1) 0 0;
+      padding-right: 0.75rem;
     }
 
-    .gpa-chart {
-      padding-right: 1.5rem;
+    .axis-title {
+      display: none;
+    }
+
+    .y-ticks {
+      grid-column: 1;
+    }
+
+    .plot,
+    .x-ticks {
+      grid-column: 2;
+    }
+
+    .plot svg {
+      height: 132px;
+    }
+
+    .x-ticks .thin {
+      display: inline;
     }
 
     .x-ticks .minor {

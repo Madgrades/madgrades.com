@@ -14,25 +14,71 @@ local before done (only the relevant ones), CI on every PR, CI with the
 | Unit and property | logic in pure functions | `npm test` (Vitest) | local, every PR |
 | Component (Astro Container API, Testing Library for islands) | server components rendering every state; island behavior | `npm test` | local, every PR |
 | Island stories | islands in each state, light and dark | `npm run storybook` | local for island changes |
-| End-to-end (journey tagged) | broken user journeys: search, course, explore | `npm run e2e -- search course explore` | touched specs locally; full suite before merge |
+| End-to-end (journey tagged) | broken user journeys: search, course, explore, crawlers, language, page width | `npm run build && npm run e2e:hermetic` (hermetic stack, below); `npm run e2e -- search course` against a dev server | touched specs locally; full suite every PR and on main (CI `e2e` job) |
 | Page screenshots | visual regressions against today's site, both looks | `SHOTS_DIR=<dir> npm run e2e -- screenshots` | local for UI changes |
 | Performance budgets | page weight, LCP, CLS, TBT, TTFB | `npm run budgets` (CI); `npm run lighthouse` (local, needs the API) | budgets every PR; Lighthouse before merge of UI changes |
 | Server render times | a page that renders slowly on a cache miss | `npm run build && npm run perf` (starts api-v2 in Docker) | every PR, on the self-hosted runner once one is registered (`PERF_RUNNER`) |
 
 ## The hermetic stack
 
-The site needs only api-v2 and a course data release. Run the published
-image with a release directory and a config (see docs/DEPLOYMENT.md, Local):
-`docker run -d --name site-v2-api --user 1000:1000 -p 18090:8080 -v <dir>:/data ghcr.io/madgrades/api-v2:latest`,
-make a site key for `http://localhost:4321` and put it in `v2/.env`, then
-`npm run dev` in `v2/`. Playwright reuses that dev server
-(`BASE_URL` points it elsewhere).
+`npm run build && npm run e2e:hermetic` (`v2/scripts/e2e.ts`) is what CI
+runs, and it runs the same way locally (needs Docker):
 
-- Each checkout runs its own stack on a slot hashed from its path. Never
-  stop a stack you did not start.
-- The server accepts emulator tokens only in test or development mode with
-  a demo project.
+- api-v2 from the image pinned by digest in `scripts/e2e.ts`
+  (`E2E_API_IMAGE` overrides it), in its own container on a free port, with
+  its own `api.sqlite` and `course_data { no_updates {} }`, serving
+  `e2e/fixture/course-db.sqlite.gz` after checking its SHA-256. It never
+  asks GitHub for a release.
+- A site key for the run's origin, made with `site-key create` as
+  `scripts/perf.ts` does (both use `scripts/api-v2.ts`), and the site's
+  rate limit lifted, since every test is a visitor from one address.
+- The production build (`node dist/server/start.mjs`), started by
+  Playwright, with `ANALYTICS=off` and no `GA4_ID`, AdSense client or
+  UptimeRobot key, whatever the shell or `v2/.env` has.
+- Chromium resolves no host but 127.0.0.1 and localhost
+  (`--host-resolver-rules`), so a request to anything else fails at once.
+  Staging and production are never called.
+
+Arguments go to Playwright: `npm run e2e:hermetic -- --project=phone
+course`. The run stops only the container it started.
+
+`npm run e2e` alone reuses a dev server (`npm run dev` with a local api-v2,
+see docs/DEPLOYMENT.md, Local) or `BASE_URL`, such as staging after a
+deploy.
+
+- Each checkout runs its own stack on its own ports. Never stop a stack you
+  did not start.
 - Test builds refuse production endpoints.
+
+## The fixture
+
+`v2/e2e/fixture/course-db.sqlite.gz` is course-db's end-to-end fixture
+(Madgrades/madgrades-course-db, `fixture/README.md`): course-data cut down
+to about 80 listed courses, each whole, and built exactly as a release, so
+it has every table and the `mv_schema` version api-v2 checks at startup,
+and the courses keep their release IDs, legacy IDs and codes. The specs
+name these courses: COMP SCI 577 (`gxsj`, v1 and v2 IDs, Marc Renault),
+MATH 340 (`gmup`), ENVIR ST 402 (a long title), PHYSICS 104 (`kxsx`) with
+GAGE BONNER, PSYCH 202, POLI SCI 365 and E C E 252 (cross-listed), LAW 821
+(renamed), MATH courses for the subject filter, 17 courses over the explore
+page's default minimums (two pages), and small courses that make
+"introduction" and "chemistry" page in search. Instructors with and
+without grades and typo searches come with them.
+
+Refresh it when api-v2 needs a newer schema (it refuses an older
+`mv_schema`) or a spec needs a course it lacks:
+
+1. Add any course to course-db's `fixture/courses.txt` (a course-db PR).
+2. Get the fixture: the `course-db-fixture.sqlite.gz` asset of the course-db
+   release with that change, or build it from a course-db checkout with
+   `java -jar target/madgrades-course-db.jar fixture --database
+   <export>.sqlite -o course-db-fixture.sqlite` and `gzip -9n` it.
+3. Copy it to `v2/e2e/fixture/course-db.sqlite.gz`, then
+   `sha256sum course-db.sqlite.gz > course-db.sqlite.gz.sha256` in that
+   folder.
+4. Bump `pinnedImage` in `scripts/e2e.ts` to an api-v2 digest that reads
+   that schema, run `npm run e2e:hermetic`, and fix the specs in the same
+   PR.
 
 ## Goldens
 
@@ -71,9 +117,22 @@ accounts or data in production.
 ## CI
 
 `.github/workflows/v2.yml` runs on every PR and push to main that touches
-`v2/`: `npm ci`, `npm audit` (production, high and up), typecheck, lint,
-`npm test`, build, `npm run budgets`; a separate job runs `npm run perf`
-on the self-hosted runner (docs/PERFORMANCE.md, "Server render check").
-E2e, screenshots and Lighthouse need the API and a data release, so they
-run locally before merge. Read a
-failed run with `gh run view <id> --log-failed`.
+`v2/`:
+
+- `check`: `npm ci`, `npm audit` (production, high and up), typecheck,
+  lint, `npm test`, build, `npm run budgets`.
+- `e2e`: the whole Playwright suite, desktop and Pixel 7, on the hermetic
+  stack (`npm run e2e:hermetic`), on a GitHub-hosted runner (free for this
+  public repository; docs/DECISIONS.md). Playwright's browsers are cached
+  by version. A failed run uploads the HTML report and the traces as the
+  `playwright-report` artifact: download it and run `npx playwright
+  show-report` or `npx playwright show-trace <trace.zip>`. The job takes
+  about 3 minutes, the suite itself under a minute, so it is not sharded.
+- `docker`: builds and boots the image; main pushes it.
+- `perf`: `npm run perf` on the self-hosted runner (docs/PERFORMANCE.md,
+  "Server render check").
+
+Screenshots and Lighthouse run locally before merge. `npm run
+check-examples` checks the home page's search examples against staging
+only, since their ranking needs the whole catalogue. Read a failed run with
+`gh run view <id> --log-failed`.

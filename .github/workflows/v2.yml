@@ -1,6 +1,7 @@
 # Checks for the new site in v2/: types, lint, unit and component tests, the
-# production build and its size budgets, and server render times against
-# the API. E2e, screenshots and Lighthouse run locally (docs/TESTING.md).
+# production build and its size budgets, the Playwright suite against a
+# hermetic stack, and server render times against the API. Screenshots and
+# Lighthouse run locally (docs/TESTING.md).
 name: v2
 
 on:
@@ -40,6 +41,52 @@ jobs:
         env:
           PUBLIC_GIT_REV: ${{ github.sha }}
       - run: npm run budgets
+
+  e2e:
+    name: End-to-end
+    # The Playwright suite, desktop and Pixel 7, against the production
+    # build and the pinned api-v2 serving the committed course-db fixture
+    # (v2/e2e/fixture/), never a release download, staging or production.
+    # The browser resolves only the site's address; analytics and ads are
+    # off (scripts/e2e.ts). This repository is public, so hosted runners
+    # cost nothing (docs/DECISIONS.md).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: v2/.nvmrc
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - name: Find the Playwright version
+        id: playwright
+        run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright's browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+        env:
+          PUBLIC_GIT_REV: ${{ github.sha }}
+      - run: npm run e2e:hermetic
+      - name: Keep the report and traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            v2/playwright-report/
+            v2/test-results/
+          retention-days: 14
 
   perf:
     name: Server render times

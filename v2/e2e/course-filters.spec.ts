@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { filter, pick, picker } from "./option-select.ts";
 
 // PHYSICS 104, General Physics, as the owner saw it: GAGE BONNER taught it
-// only in Spring 2022.
+// only in Spring 2022. Both are in the e2e fixture (e2e/fixture/).
 const physics104 = "kxsx";
 const physics104Url = `/courses/${physics104}/general-physics`;
 const bonner = "0005703142";

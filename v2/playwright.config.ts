@@ -3,27 +3,42 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end journeys and page screenshots against a running site and API.
  * Locally they reuse `npm run dev` (with the API proxy on); set BASE_URL to
- * point at another server.
+ * point at another server. `npm run e2e:hermetic` (scripts/e2e.ts) sets
+ * E2E_HERMETIC: it starts the production build itself, and the browser
+ * resolves no host but the site's, so nothing reaches the internet.
  */
 const baseURL = process.env.BASE_URL ?? "http://localhost:4321";
+const hermetic = process.env.E2E_HERMETIC === "true";
+const ci = process.env.CI !== undefined;
 
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
-  forbidOnly: process.env.CI !== undefined,
+  forbidOnly: ci,
   retries: 0,
-  reporter: [["list"]],
+  reporter: ci ? [["list"], ["html", { open: "never" }]] : [["list"]],
   timeout: 60_000,
-  use: { baseURL, trace: "retain-on-failure" },
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+    launchOptions: hermetic
+      ? {
+          args: [
+            "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost",
+          ],
+        }
+      : {},
+  },
   projects: [
     { name: "desktop", use: { viewport: { width: 1366, height: 900 } } },
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
   webServer: {
-    command: "npm run dev",
+    // The hermetic run's settings come from scripts/e2e.ts, not v2/.env.
+    command: hermetic ? "node dist/server/start.mjs" : "npm run dev",
     // A static file, so readiness does not depend on any page or the API.
     url: `${baseURL}/favicon.ico`,
-    reuseExistingServer: true,
+    reuseExistingServer: !hermetic,
     timeout: 120_000,
   },
 });

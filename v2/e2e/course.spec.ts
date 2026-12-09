@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { pick, picker } from "./option-select.ts";
 
-/** COMP SCI 577's code, its URL, its v2 UUID and a v1 UUID it replaced. */
+/**
+ * COMP SCI 577's code, its URL, its v2 UUID and a v1 UUID it replaced. Every
+ * course here is in the e2e fixture (e2e/fixture/), with its release IDs.
+ */
 const algorithms = "gxsj";
 const algorithmsUrl = "/courses/gxsj/introduction-to-algorithms";
 const algorithmsUuid = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";

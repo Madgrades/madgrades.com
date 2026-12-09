@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+// COMP SCI 577, in the e2e fixture (e2e/fixture/).
 const algorithms = "gxsj";
 const legacyAlgorithms = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
 

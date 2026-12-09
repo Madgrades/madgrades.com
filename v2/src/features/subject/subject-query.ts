@@ -6,16 +6,26 @@ import {
   type SortOrder,
 } from "../explore/explore-query.ts";
 
-/** A subject page's request: its course table's page, sort and order. */
+/** A subject page's request: optional term filter, plus paging/sort for markdown. */
 export interface SubjectQuery {
   readonly page: number;
   readonly sort: ExploreSort;
   readonly order: SortOrder;
+  readonly termCode?: number | undefined;
 }
 
-/** Parses a subject page URL's parameters, as the explore table reads them. */
+function parseTermCode(raw: string | null): number | undefined {
+  if (raw === null || !/^\d{3,4}$/.test(raw)) {
+    return undefined;
+  }
+  return Number(raw);
+}
+
+/** Parses a subject page URL's parameters. */
 export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
-  return sortFromUrl(params);
+  const termCode = parseTermCode(params.get("term"));
+  const base = sortFromUrl(params);
+  return termCode === undefined ? base : { ...base, termCode };
 }
 
 /** The subject page method's paging and order for `query`. */

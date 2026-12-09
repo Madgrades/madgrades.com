@@ -4,10 +4,7 @@ import { subjectPath } from "../../domain/url/entity-path.ts";
 import { loadSubjectMarkdown } from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
 import { subjectPageMessages as m } from "../../features/subject/subject-page/subject-page.messages.ts";
-import {
-  subjectPageRequest,
-  subjectQueryFromUrl,
-} from "../../features/subject/subject-query.ts";
+import { subjectQueryFromUrl } from "../../features/subject/subject-query.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
   markdownPath,
@@ -27,10 +24,11 @@ if (prefersMarkdown(Astro.request.headers.get("accept"))) {
   return markdownResponse(await loadSubjectMarkdown(api, code), "negotiated");
 }
 const query = subjectQueryFromUrl(Astro.url.searchParams);
-// One call loads the page; the subjects (for course codes) are cached.
+// Loads the full subject catalog (100 courses per page, parallel if > 100);
+// subjects (for course codes) are cached.
 const [chrome, view, subjects] = await Promise.all([
   loadChrome(api),
-  api.subjectPage(code, subjectPageRequest(query)),
+  api.subjectCatalog(code),
   api.subjects(),
 ]);
 if (view === undefined) {

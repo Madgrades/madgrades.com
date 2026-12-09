@@ -39,6 +39,12 @@ msgstr "{codes} UW Madison course grade distribution and average GPA over time o
 msgid "search.countFor"
 msgstr "{count, plural, one {# course for “{query}”} other {# courses for “{query}”}}"
 
+#. How many courses are shown in the subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courseCount"
+msgstr "{count, plural, one {# course} other {# courses}}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
@@ -82,6 +88,18 @@ msgstr "{count} grades"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr "{course} ({selection})"
+
+#. Accessible label for a filled cell in the instructor teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabel"
+msgstr "{course}, {term}"
+
+#. Accessible label for a filled timeline cell when the instructor taught multiple sections.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabelSections"
+msgstr "{course}, {term}, {count, plural, one {# section} other {# sections}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -144,6 +162,18 @@ msgstr "{instructor}: Cumulative"
 msgid "explore.valueLabel"
 msgstr "{label}:"
 
+#. Short jump link label for a course level group.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelJump"
+msgstr "{level, select, under100 {<100} l100 {100s} l200 {200s} l300 {300s} l400 {400s} l500 {500s} other {600+}}"
+
+#. Course level group heading in a subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelHeading"
+msgstr "{level, select, under100 {Under 100-level} l100 {100-level, intro} l200 {200-level} l300 {300-level} l400 {400-level} l500 {500-level} other {600-level and up}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -200,6 +230,12 @@ msgstr "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} sum
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
+msgstr "{season, select, fall {Fa} spring {Sp} summer {Su} other {}}"
 
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
@@ -539,6 +575,11 @@ msgstr "Copied"
 msgid "ai.copy"
 msgstr "Copy"
 
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.courseColumn"
+msgstr "Course"
+
 #. The whole course's line on the GPA chart, beside an instructor's.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -575,12 +616,6 @@ msgstr "Courses"
 msgid "explore.entity.course"
 msgstr "Courses"
 
-#. The subject page's course table heading, with how many courses the subject has.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.courses"
-msgstr "Courses ({count})"
-
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.courses"
@@ -590,6 +625,11 @@ msgstr "Courses & study"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
 msgstr "Courses taught"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.regionLabel"
+msgstr "Courses taught by term"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -882,6 +922,12 @@ msgstr "Instructors"
 msgid "ai.free"
 msgstr "It's free and needs no account. Setup takes a minute."
 
+#. Accessible label for the level jump links on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelNav"
+msgstr "Jump to course level"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.language"
@@ -1016,6 +1062,11 @@ msgid "searchBox.noResults"
 msgstr "No courses found"
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noCoursesInTerm"
+msgstr "No courses in this subject were offered in {term}."
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.empty"
 msgstr "No courses match. Try fewer words or filters."
@@ -1055,6 +1106,12 @@ msgstr "No results found."
 msgid "explore.noGpa"
 msgstr "None"
 
+#. Screen-reader text for an empty cell in the teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.notTaught"
+msgstr "Not taught"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.none"
@@ -1074,6 +1131,12 @@ msgstr "Number (Lowest First)"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "Occasionally"
+
+#. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.offeredFilter"
+msgstr "Offered {term}"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1104,6 +1167,12 @@ msgstr "Other assistants"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.otherMatches"
 msgstr "Other matches"
+
+#. Section heading and jump link for the subject's overall grade charts.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.overallGrades"
+msgstr "Overall grades"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1257,6 +1326,11 @@ msgid "compare.pick"
 msgstr "Select a course to compare with {course}."
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.hint"
+msgstr "Select a term for its grades."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "Semester: All"
@@ -1290,6 +1364,11 @@ msgstr "Show"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsMore"
 msgstr "Show all {count} instructors"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCourses"
+msgstr "Show all courses"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -1430,6 +1509,11 @@ msgstr "System"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "Table"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.heading"
+msgstr "Teaching timeline"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts

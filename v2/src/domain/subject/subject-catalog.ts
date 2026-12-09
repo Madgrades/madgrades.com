@@ -1,0 +1,124 @@
+import type { Term } from "../terms/term.ts";
+import type { SubjectCourseRow } from "./subject-view.ts";
+
+/** Level buckets for grouping a subject's courses like the UW bulletin. */
+export type LevelBucket =
+  "under-100" | "100" | "200" | "300" | "400" | "500" | "600+";
+
+export const levelBuckets: readonly LevelBucket[] = [
+  "under-100",
+  "100",
+  "200",
+  "300",
+  "400",
+  "500",
+  "600+",
+];
+
+/** One level section in a subject catalog. */
+export interface LevelGroup {
+  readonly bucket: LevelBucket;
+  readonly courses: readonly SubjectCourseRow[];
+}
+
+const titleOrder = new Intl.Collator("en", { numeric: true });
+
+function numericCourseNumber(courseNumber: string): number {
+  const match = /\d+/.exec(courseNumber);
+  return match === null ? Number.MAX_SAFE_INTEGER : Number(match[0]);
+}
+
+/** The level bucket for a course number such as "577" or "41". */
+export function levelBucketOf(courseNumber: string): LevelBucket {
+  const n = numericCourseNumber(courseNumber);
+  if (n < 100) {
+    return "under-100";
+  }
+  if (n < 200) {
+    return "100";
+  }
+  if (n < 300) {
+    return "200";
+  }
+  if (n < 400) {
+    return "300";
+  }
+  if (n < 500) {
+    return "400";
+  }
+  if (n < 600) {
+    return "500";
+  }
+  return "600+";
+}
+
+function byCourseNumber(a: SubjectCourseRow, b: SubjectCourseRow): number {
+  const diff =
+    numericCourseNumber(a.course.number) - numericCourseNumber(b.course.number);
+  if (diff !== 0) {
+    return diff;
+  }
+  return titleOrder.compare(a.course.title, b.course.title);
+}
+
+/**
+ * Groups courses by level bucket in bulletin order (under-100 through 600+),
+ * omitting empty buckets and sorting each bucket by course number ascending.
+ */
+export function groupCoursesByLevel(
+  rows: readonly SubjectCourseRow[],
+): readonly LevelGroup[] {
+  const buckets = new Map<LevelBucket, SubjectCourseRow[]>();
+  for (const row of rows) {
+    const bucket = levelBucketOf(row.course.number);
+    const list = buckets.get(bucket);
+    if (list === undefined) {
+      buckets.set(bucket, [row]);
+    } else {
+      list.push(row);
+    }
+  }
+  const groups: LevelGroup[] = [];
+  for (const bucket of levelBuckets) {
+    const list = buckets.get(bucket);
+    if (list !== undefined && list.length > 0) {
+      list.sort(byCourseNumber);
+      groups.push({ bucket, courses: list });
+    }
+  }
+  return groups;
+}
+
+/**
+ * The newest term appearing across the subject's course rows, or undefined
+ * when the API response has no offering cues.
+ */
+export function latestOfferedTerm(
+  rows: readonly SubjectCourseRow[],
+): Term | undefined {
+  let latest: Term | undefined;
+  for (const row of rows) {
+    const candidates = [
+      ...(row.cues?.lastTerm === undefined ? [] : [row.cues.lastTerm]),
+      ...(row.cues?.recentTerms ?? []),
+    ];
+    for (const term of candidates) {
+      if (latest === undefined || term.code > latest.code) {
+        latest = term;
+      }
+    }
+  }
+  return latest;
+}
+
+/** Courses offered in `termCode`, based on their offering cues. */
+export function filterOfferedInTerm(
+  rows: readonly SubjectCourseRow[],
+  termCode: number,
+): readonly SubjectCourseRow[] {
+  return rows.filter(
+    (row) =>
+      row.cues?.lastTerm?.code === termCode ||
+      (row.cues?.recentTerms.some((term) => term.code === termCode) ?? false),
+  );
+}

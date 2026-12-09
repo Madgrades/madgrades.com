@@ -1,25 +1,28 @@
 ---
-// The instructor page: a short heading (name, terms, link to search), then the
-// courses they taught as search-style cards linking to the course page
-// narrowed to them.
-import { coursePath } from "../../../domain/url/entity-path.ts";
+// The instructor page: a short heading (name, terms, link to search), the
+// term-by-course teaching timeline grid, and the courses they taught as
+// shared course rows linking to the course page narrowed to them.
 import type { Subject } from "../../../domain/course/course.ts";
+import type { InstructorTimeline as TimelineData } from "../../../domain/instructor/instructor-timeline.ts";
 import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
+import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
 
 interface Props {
   view: InstructorView;
   subjects: ReadonlyMap<string, Subject>;
+  timeline?: TimelineData | undefined;
 }
-const { view, subjects } = Astro.props;
+const { view, subjects, timeline } = Astro.props;
 const name =
   view.instructor.name === "" ? t(m.unknownName) : view.instructor.name;
 const range =
@@ -41,7 +44,7 @@ const yearsLabel = (c: InstructorCourse) =>
 ---
 
 <div class="container instructor-page">
-  <div class="heading">
+  <header class="heading">
     <h1>{name}</h1>
     <div class="facts">
       {range !== undefined && <span class="range">{range}</span>}
@@ -52,7 +55,16 @@ const yearsLabel = (c: InstructorCourse) =>
         {t(m.searchCourses)}
       </a>
     </div>
-  </div>
+  </header>
+
+  {timeline !== undefined && timeline.rows.length > 0 && (
+    <InstructorTimeline
+      timeline={timeline}
+      instructorId={view.instructor.id}
+      subjects={subjects}
+    />
+  )}
+
   {view.courses.length === 0 ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
@@ -77,9 +89,9 @@ const yearsLabel = (c: InstructorCourse) =>
   .instructor-page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-6);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-8);
   }
 
   .heading {
@@ -90,35 +102,54 @@ const yearsLabel = (c: InstructorCourse) =>
 
   h1 {
     margin: 0;
-    font-size: var(--font-size-2xl);
-    line-height: 1.2;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
 
   .facts {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin-top: var(--space-1);
+    font-size: var(--font-size-sm);
   }
 
   .range {
-    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .search-link {
-    font-size: var(--font-size-sm);
+    color: var(--color-link-accent);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .search-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .courses {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
   }
 
   .courses h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--font-size-lg);
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
   }
 
   .course-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
   }
 
   .no-grades {
@@ -128,12 +159,16 @@ const yearsLabel = (c: InstructorCourse) =>
 
   @media (max-width: 767px) {
     .instructor-page {
-      gap: var(--space-3);
-      padding-top: var(--space-4);
+      gap: var(--space-5);
+      padding-top: var(--space-5);
     }
 
     h1 {
-      font-size: 1.6rem;
+      font-size: 2.1rem;
+    }
+
+    .courses h2 {
+      font-size: var(--font-size-lg);
     }
   }
 </style>

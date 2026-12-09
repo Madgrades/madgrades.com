@@ -129,7 +129,9 @@ const columns = gpaGrades.map((grade, index) => {
                     </div>
                   ) : (
                     column.entries[0] !== undefined && (
-                      <span class="col-label">
+                      <span
+                        class:list={["col-label", { top: column.isSinglePeak }]}
+                      >
                         <strong>
                           {formatPercent(column.entries[0].share)}
                         </strong>
@@ -340,6 +342,15 @@ const columns = gpaGrades.map((grade, index) => {
     color: var(--color-text-muted);
   }
 
+  .col-label.top strong {
+    color: var(--color-chart-bar-compare);
+  }
+
+  .col-label.top small {
+    color: var(--color-chart-bar-compare);
+    opacity: 0.85;
+  }
+
   .col-pair-labels {
     display: flex;
     flex-direction: column;
@@ -374,7 +385,12 @@ const columns = gpaGrades.map((grade, index) => {
 
   .pair-pct.compare {
     font-weight: 700;
-    color: var(--color-accent);
+    color: var(--color-chart-bar-compare);
+  }
+
+  .pair-pct.compare small {
+    color: var(--color-chart-bar-compare);
+    opacity: 0.85;
   }
 
   .track {
@@ -427,7 +443,7 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .grade.top {
-    color: var(--color-accent);
+    color: var(--color-chart-bar-compare);
   }
 
   .legend {

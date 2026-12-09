@@ -22,6 +22,12 @@ msgstr ""
 msgid "course.offeringCadence"
 msgstr ""
 
+#. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterPill"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
@@ -295,6 +301,12 @@ msgstr ""
 msgid "home.projects.filter.all"
 msgstr ""
 
+#. Short unfiltered label inside a compared course's phone filter chip.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterAll"
+msgstr ""
+
 #. Link from home page popular subjects grid to /explore/subjects.
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
@@ -379,11 +391,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-comparison/course-comparison.messages.ts
-msgid "compare.gpaTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -480,6 +487,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.comparePill"
+msgstr ""
+
+#. Heading at the top of the course comparison page.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -749,6 +762,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.grade"
+msgstr ""
+
+#. Header of the card holding the paired grade distribution chart.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeCardTitle"
 msgstr ""
 
 #. js-lingui-explicit-id

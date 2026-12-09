@@ -11,6 +11,8 @@ const pages = [
   "/courses/641b1ff9-9047-3bfe-ada1-1cb95eb9c07a?termCode=1252",
   // Elementary Matrix and Linear Algebra, cross-listed in MATH and COMP SCI.
   "/courses/d7d1cfd4-742a-30c0-997e-00a3ce4c6086",
+  // Side-by-side comparison of two courses.
+  "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
   // Special Topics: Social Perspectives in Environmental Studies, a long title.
   "/courses/135eab6d-cc64-336a-ab6f-91922945f14e",
   "/instructors/0005703142",

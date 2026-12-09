@@ -1,21 +1,35 @@
 ---
-// Two courses side by side: the combined grade distribution, then GPA over
-// time (the course page's order), then each course with its own pickers.
+// Two courses side by side: summary cards with swatch, listings, selection,
+// GPA on the letter scale, and grade count; paired grade distribution and
+// GPA over time in ChartCards; then per-course filters (in a 2-column row
+// below on desktop, or a shared bottom sheet from quick-pills on phones).
 // The second course's choices live in `course2InstructorId` and
 // `course2TermCode`.
-import { coursePath } from "../../../domain/url/entity-path.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
-import type { CoursePageData } from "../load-course.ts";
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import { formatList, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
+import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
-import CourseFilters from "../course-filters/course-filters.astro";
-import { selectionLabel, subjectCodes } from "../course-page/course-labels.ts";
-import { coursePageMessages } from "../course-page/course-page.messages.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
-import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import CourseFilters from "../course-filters/course-filters.astro";
+import { courseHeadingMessages as headingMessages } from "../course-heading/course-heading.messages.ts";
+import {
+  headingListings,
+  selectionLabel,
+} from "../course-page/course-labels.ts";
+import { coursePageMessages } from "../course-page/course-page.messages.ts";
+import type { CoursePageData } from "../load-course.ts";
 import { courseComparisonMessages as m } from "./course-comparison.messages.ts";
 
 type Ready = Extract<CoursePageData, { kind: "ready" }>;
@@ -30,10 +44,16 @@ const courses = [first, second].map((data, index) => {
       ? t(coursePageMessages.unknownName)
       : data.course.title;
   const selection = selectionLabel(data.view);
+  const listings = headingListings(
+    data.course,
+    data.view.latestSubjectCodes,
+    data.subjects,
+  );
   return {
     data,
     title,
     selection,
+    listings,
     legend: t(m.legend, { course: title, selection }),
     tone: index === 0 ? ("primary" as const) : ("compare" as const),
   };
@@ -63,10 +83,20 @@ const firstParams = new URLSearchParams(
   }),
 ).toString();
 const removeHref = `${coursePath(first.course)}${firstParams === "" ? "" : `?${firstParams}`}`;
+const resetHref = `${coursePath(first.course)}?compareWith=${encodeURIComponent(second.course.code)}`;
+const activeFilters =
+  (firstSelection.instructorId === undefined ? 0 : 1) +
+  (firstSelection.termCode === undefined ? 0 : 1) +
+  (secondSelection.instructorId === undefined ? 0 : 1) +
+  (secondSelection.termCode === undefined ? 0 : 1);
+
 const columns = [
   {
     course: one,
     prefix: "",
+    hasFilter:
+      firstSelection.instructorId !== undefined ||
+      firstSelection.termCode !== undefined,
     hidden: keep({
       compareWith: second.course.code,
       course2InstructorId: secondSelection.instructorId,
@@ -77,6 +107,9 @@ const columns = [
   {
     course: two,
     prefix: "course2",
+    hasFilter:
+      secondSelection.instructorId !== undefined ||
+      secondSelection.termCode !== undefined,
     hidden: keep({
       instructorId: firstSelection.instructorId,
       termCode: firstSelection.termCode,
@@ -88,18 +121,125 @@ const columns = [
 ---
 
 <div class="container course-comparison">
-  <div class="actions">
-    <a class="button" href={removeHref}>
+  <div class="compare-head">
+    <h1>{t(m.title)}</h1>
+    <a class="remove-link" href={removeHref}>
+      <Icon name="close" size={16} />
       {t(m.remove)}
     </a>
-    <SaveImage title={gradeTitle} series={series} />
   </div>
-  <section class="combined" data-filter-results>
-    <GradeChart id="grade-chart" title={gradeTitle} series={series} />
-  </section>
+
+  <div class="summary-grid">
+    {columns.map((column) => (
+      <section class:list={["summary-card", column.course.tone]}>
+        <div class="card-top">
+          <div class="card-codes">
+            <span
+              class:list={["swatch", column.course.tone]}
+              aria-hidden="true"
+            />
+            {[column.course.listings.main, ...column.course.listings.also].map(
+              (listing) => (
+                <StatBadge
+                  href={
+                    listing.subject === undefined
+                      ? undefined
+                      : subjectPath(listing.subject)
+                  }
+                >
+                  {listing.label}
+                </StatBadge>
+              ),
+            )}
+            {column.course.listings.more.length > 0 && (
+              <span
+                class="more"
+                title={formatList(
+                  column.course.listings.more.map((l) => l.label),
+                )}
+              >
+                {t(headingMessages.more, {
+                  count: column.course.listings.more.length,
+                })}
+              </span>
+            )}
+          </div>
+          <a class="button replace" href={column.replaceHref}>
+            {t(m.replace)}
+          </a>
+        </div>
+        <div class="card-body">
+          <h2 class="course-title">{column.course.title}</h2>
+          <p class="selection">{column.course.selection}</p>
+        </div>
+        <div class="facts">
+          {column.course.data.view.grades.kind === "graded" ? (
+            <>
+              <StatBadge>
+                <strong>
+                  {formatShortGpa(gpaOf(column.course.data.view.grades.counts))}
+                </strong>
+                {t(stat.gpa)}
+                <GpaScale
+                  gpa={gpaOf(column.course.data.view.grades.counts)}
+                  tip
+                />
+              </StatBadge>
+              <StatBadge>
+                {t(stat.grades, {
+                  count: gradedTotal(column.course.data.view.grades.counts),
+                })}
+              </StatBadge>
+            </>
+          ) : (
+            <StatBadge>{t(gpaChartMessages.noGrades)}</StatBadge>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <div class="quick-pills">
+    {columns.map((column) => (
+      <button
+        type="button"
+        class:list={["quick-pill", { active: column.hasFilter }]}
+        data-opens-sheet="compare-filters"
+      >
+        <span
+          class:list={["pill-swatch", column.course.tone]}
+          aria-hidden="true"
+        />
+        <span class="pill-label">
+          {t(m.filterPill, {
+            code: column.course.listings.main.label,
+            selection: column.hasFilter
+              ? column.course.selection
+              : t(m.filterAll),
+          })}
+        </span>
+        <Icon name="chevron-down" size={14} />
+      </button>
+    ))}
+    {activeFilters > 0 && (
+      <a class="quick-pill" href={resetHref}>
+        {t(coursePageMessages.resetFilters)}
+      </a>
+    )}
+  </div>
+
+  <ChartCard title={t(m.gradeCardTitle)} filterResults>
+    <SaveImage slot="action" title={gradeTitle} series={series} />
+    <GradeChart
+      id="grade-chart"
+      title={gradeTitle}
+      series={series}
+      caption="hidden"
+    />
+  </ChartCard>
+
   {gpa.terms.length > 0 && (
-    <section class="combined" data-filter-results>
-      <h2>{t(m.gpaTitle, { first: one.legend, second: two.legend })}</h2>
+    <ChartCard title={t(gpaChartMessages.cardTitle)} filterResults>
       <GpaChart
         terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({
@@ -108,99 +248,337 @@ const columns = [
           values: gpa.values[i] ?? [],
         }))}
       />
-    </section>
+    </ChartCard>
   )}
-  <div class="columns">
-    {columns.map((column) => (
-      <section class="column">
-        <h2 class="course-title">{column.course.title}</h2>
-        <div class="codes">
-          {subjectCodes(
-            column.course.data.course,
-            column.course.data.subjects,
-          ).map((code) => (
-            <SubjectChip label={code} size="md" />
-          ))}
-        </div>
-        <a class="button replace" href={column.replaceHref}>
-          {t(m.replace)}
-        </a>
-        <CourseFilters
-          instructors={column.course.data.view.instructorOptions}
-          terms={column.course.data.view.termOptions}
-          instructorId={column.course.data.view.selection.instructorId}
-          termCode={column.course.data.view.selection.termCode}
-          hidden={column.hidden}
-          prefix={column.prefix}
-        />
-      </section>
-    ))}
-  </div>
+
+  <section class="filters-section">
+    <FilterSheet id="compare-filters" active={activeFilters} bar={false}>
+      <div class="filter-columns">
+        {columns.map((column) => (
+          <div class="filter-card">
+            <div class="filter-card-head">
+              <span
+                class:list={["swatch", column.course.tone]}
+                aria-hidden="true"
+              />
+              <h2>{column.course.title}</h2>
+            </div>
+            <CourseFilters
+              instructors={column.course.data.view.instructorOptions}
+              terms={column.course.data.view.termOptions}
+              instructorId={column.course.data.view.selection.instructorId}
+              termCode={column.course.data.view.selection.termCode}
+              hidden={column.hidden}
+              prefix={column.prefix}
+            />
+          </div>
+        ))}
+      </div>
+    </FilterSheet>
+  </section>
 </div>
 
 <style>
   .course-comparison {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
   }
 
-  .actions {
+  .compare-head {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-bottom: var(--space-5);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
   }
 
-  .combined {
-    padding-bottom: var(--space-5);
+  .compare-head h1 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    line-height: 1.2;
   }
 
-  h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--font-size-lg);
+  .remove-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition:
+      color var(--duration-fast),
+      background var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
-  .columns {
+  .remove-link:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .remove-link:active {
+    opacity: 0.7;
+  }
+
+  .summary-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    border-top: 1px solid var(--color-divider);
+    gap: var(--space-4);
   }
 
-  .column {
-    padding: var(--space-5) var(--space-5) var(--space-5) 0;
+  .summary-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
   }
 
-  .column + .column {
-    padding: var(--space-5) 0 var(--space-5) var(--space-5);
-    border-left: 1px solid var(--color-divider);
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 
-  .course-title {
-    font-size: var(--font-size-2xl);
-  }
-
-  .codes {
+  .card-codes {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-4);
+    min-width: 0;
+  }
+
+  .swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-chart-bar);
+  }
+
+  .swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  .more {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 
   .replace {
-    margin-bottom: var(--space-4);
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-xs);
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .course-title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    line-height: 1.25;
+  }
+
+  .selection {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
+  .facts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+
+  .quick-pills {
+    display: none;
+  }
+
+  .filter-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .filter-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .filter-card-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .filter-card-head h2 {
+    margin: 0;
+    font-size: var(--font-size-md);
+    line-height: 1.3;
   }
 
   @media (max-width: 767px) {
-    .columns {
+    .course-comparison {
+      gap: var(--space-3);
+      padding-top: var(--space-3);
+    }
+
+    .compare-head h1 {
+      font-size: var(--font-size-lg);
+    }
+
+    .summary-grid {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
     }
 
-    .column,
-    .column + .column {
-      padding: var(--space-5) 0;
-      border-left: 0;
+    .summary-card {
+      gap: var(--space-2);
+      padding: var(--space-3);
     }
 
-    .column + .column {
+    .course-title {
+      font-size: var(--font-size-md);
+    }
+
+    .selection {
+      font-size: var(--font-size-xs);
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-pill {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 40px;
+      padding: 0 var(--space-3);
+      font-family: inherit;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-text);
+      white-space: nowrap;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        opacity var(--duration-fast),
+        transform var(--duration-fast);
+    }
+
+    .quick-pill:active {
+      opacity: 0.82;
+      transform: scale(0.98);
+    }
+
+    .quick-pill.active {
+      color: var(--color-accent-text);
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
+    .pill-swatch {
+      display: inline-block;
+      flex-shrink: 0;
+      width: 0.65rem;
+      height: 0.65rem;
+      border-radius: 999px;
+      background: var(--color-chart-bar);
+    }
+
+    .pill-swatch.compare {
+      background: var(--color-chart-bar-compare);
+    }
+
+    .quick-pill.active .pill-swatch {
+      outline: 1.5px solid var(--color-accent-text);
+    }
+
+    .pill-label {
+      max-width: 13rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .filter-columns {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+
+    .filter-card {
+      padding: var(--space-3);
+    }
+
+    .course-comparison :global(.gpa-chart .legend) {
+      margin-top: var(--space-4);
+    }
+  }
+
+  @media (scripting: none) {
+    .quick-pills {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .filters-section {
+      display: contents;
+    }
+
+    .filter-card {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .filter-columns {
+      gap: var(--space-4);
+    }
+
+    .filter-card + .filter-card {
+      padding-top: var(--space-4);
       border-top: 1px solid var(--color-divider);
     }
   }

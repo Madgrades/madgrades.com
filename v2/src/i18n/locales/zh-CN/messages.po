@@ -25,6 +25,12 @@ msgstr "（名称未知）"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
 
+#. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterPill"
+msgstr "{code}：{selection}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
@@ -298,6 +304,12 @@ msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评�
 msgid "home.projects.filter.all"
 msgstr "全部"
 
+#. Short unfiltered label inside a compared course's phone filter chip.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterAll"
+msgstr "全部"
+
 #. Link from home page popular subjects grid to /explore/subjects.
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
@@ -383,11 +395,6 @@ msgstr "平均 GPA"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
 msgstr "各学期平均 GPA，从 {first} 到 {last}。"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-comparison/course-comparison.messages.ts
-msgid "compare.gpaTitle"
-msgstr "平均 GPA：{first} vs {second}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -484,6 +491,12 @@ msgstr "关闭搜索"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.comparePill"
 msgstr "对比"
+
+#. Heading at the top of the course comparison page.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.title"
+msgstr "课程对比"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -753,6 +766,12 @@ msgstr "各学期 GPA"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.grade"
 msgstr "成绩"
+
+#. Header of the card holding the paired grade distribution chart.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeCardTitle"
+msgstr "成绩分布"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts

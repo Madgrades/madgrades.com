@@ -1,0 +1,180 @@
+import { getContainerRenderer } from "@astrojs/preact/container-renderer";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
+import { describe, expect, it } from "vitest";
+import type { Course, Subject } from "../../../domain/course/course.ts";
+import type { CourseView } from "../../../domain/course/course-view.ts";
+import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import type { CoursePageData } from "../load-course.ts";
+import CourseComparison from "./course-comparison.astro";
+
+type Ready = Extract<CoursePageData, { kind: "ready" }>;
+
+const fall = {
+  code: 1252,
+  season: "fall",
+  year: 2024,
+  label: "Fall 2024",
+} as const;
+const spring = {
+  code: 1254,
+  season: "spring",
+  year: 2025,
+  label: "Spring 2025",
+} as const;
+
+const subjects = new Map<string, Subject>([
+  [
+    "266",
+    {
+      code: "266",
+      name: "Computer Sciences",
+      abbreviation: "COMP SCI",
+      graded: 1000,
+      averageGraded: 100,
+      gpa: 3.2,
+    },
+  ],
+  [
+    "600",
+    {
+      code: "600",
+      name: "Mathematics",
+      abbreviation: "MATH",
+      graded: 1000,
+      averageGraded: 100,
+      gpa: 3.1,
+    },
+  ],
+]);
+
+function makeCourse(
+  overrides: Partial<Course> & Pick<Course, "id" | "code" | "title">,
+): Course {
+  return {
+    number: "577",
+    subjectCodes: ["266"],
+    graded: 10,
+    averageGraded: 10,
+    gpa: 3.5,
+    ...overrides,
+  };
+}
+
+function makeView(
+  counts: GradeCounts,
+  overrides: Partial<CourseView> = {},
+): CourseView {
+  return {
+    instructorOptions: [
+      {
+        id: "001",
+        name: "Marc Renault",
+        gpa: 3.5,
+        years: { first: 2020, last: 2025 },
+      },
+    ],
+    termOptions: [
+      { ...fall, gpa: 3.5 },
+      { ...spring, gpa: 3.4 },
+    ],
+    selection: { instructorId: undefined, termCode: undefined },
+    latestSubjectCodes: ["266"],
+    cumulative: { kind: "graded", counts },
+    grades: { kind: "graded", counts },
+    range: { first: fall, last: spring },
+    gpaSeries: [
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring, counts },
+    ],
+    cumulativeGpaSeries: [
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring, counts },
+    ],
+    ...overrides,
+  };
+}
+
+const first: Ready = {
+  kind: "ready",
+  course: makeCourse({
+    id: "c1",
+    code: "gxsj",
+    number: "577",
+    subjectCodes: ["266"],
+    title: "Introduction to Algorithms",
+  }),
+  subjects,
+  view: makeView({ A: 4, AB: 2, B: 2, BC: 1, C: 1, D: 0, F: 0 }),
+};
+
+const second: Ready = {
+  kind: "ready",
+  course: makeCourse({
+    id: "c2",
+    code: "gmup",
+    number: "340",
+    subjectCodes: ["600"],
+    title: "Elementary Matrix and Linear Algebra",
+  }),
+  subjects,
+  view: makeView(
+    { A: 2, AB: 2, B: 4, BC: 1, C: 1, D: 0, F: 0 },
+    {
+      latestSubjectCodes: ["600"],
+      selection: { instructorId: undefined, termCode: 1252 },
+    },
+  ),
+};
+
+async function render(a: Ready, b: Ready) {
+  const renderers = await loadRenderers([getContainerRenderer()]);
+  const container = await AstroContainer.create({ renderers });
+  return container.renderToString(CourseComparison, {
+    props: { first: a, second: b },
+  });
+}
+
+describe("CourseComparison", () => {
+  it("renders summary cards with GPA scale, chart cards, and per-course filters", async () => {
+    const html = await render(first, second);
+    expect(html).toContain("Compare courses");
+    expect(html).toContain("Remove comparison");
+    expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+    expect(html).toContain("Introduction to Algorithms");
+    expect(html).toContain("Elementary Matrix and Linear Algebra");
+    expect(html).toContain("COMP SCI 577");
+    expect(html).toContain("MATH 340");
+    expect(html).toContain("3.40");
+    expect(html).toContain("3.15");
+    expect(html).toContain("GPA");
+    expect(html).toContain("between B and AB");
+    expect(html).toContain("10 grades");
+    expect(html).toContain('href="/search?compareWith=gmup&amp;replacing=1"');
+    expect(html).toContain('href="/search?compareWith=gxsj&amp;replacing=2"');
+    expect(html).toContain("Grade distribution");
+    expect(html).toContain('id="grade-chart"');
+    expect(html).toContain("Save image");
+    expect(html).toContain("GPA by term");
+    expect(html).toContain('name="instructorId"');
+    expect(html).toContain('name="course2InstructorId"');
+    expect(html).toContain('name="termCode"');
+    expect(html).toContain('name="course2TermCode"');
+    expect(html).toContain("Reset");
+  });
+
+  it("handles a selection with no grades without throwing", async () => {
+    const ungraded: Ready = {
+      ...second,
+      view: {
+        ...second.view,
+        grades: { kind: "none" },
+        range: undefined,
+        gpaSeries: [],
+      },
+    };
+    const html = await render(first, ungraded);
+    expect(html).toContain("No grades");
+    expect(html).toContain('id="grade-chart"');
+  });
+});

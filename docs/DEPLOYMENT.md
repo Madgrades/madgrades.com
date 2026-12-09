@@ -143,55 +143,35 @@ Chrome/131...' -H 'Accept: text/html'`): a course page's second fetch says
 `cf-cache-status: HIT`; with `Accept-Language: zh-CN` or `Cookie:
 lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 
-## Zaraz in production
+## Analytics in production
 
-Approved by the owner on 2026-12-08 for when v2 launches on madgrades.com
-(#264, trial in #258). Nothing here is done yet: Cloudflare and production
-are unchanged until the cut-over, and production v1 keeps loading gtag.js.
-Staging already runs this setup against the "Madgrades staging (test)"
-property.
+v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
+(docs/DECISIONS.md, "No Cloudflare Zaraz", #286), not Cloudflare Zaraz.
 
-1. **Zaraz tool.** In the madgrades.com zone's Zaraz, add a second Google
-   Analytics 4 tool, "GA4 production", with measurement ID
-   `G-B98Z7LLBL2` (the property v1 sends to). Give it its own blocking
-   trigger, "Not production host": Hostname does not match
-   `^madgrades\.com$` (www.madgrades.com redirects at the edge, so no page
-   is served there). Fire it on the built-in Pageview trigger and send
-   `zaraz.track` events through a custom action without "Mark as
-   conversion", as the staging tool does. Leave the staging tool and its
-   "Not staging host" trigger as they are, and keep auto-inject, data
-   layer compatibility and SPA page views off, so v1's HTML gets no Zaraz.
-2. **GA4.** In the production property, register `metric_rating` and
-   `navigation_type` as event-scoped custom dimensions and `sample_rate`
-   as an event-scoped custom metric (docs/PERFORMANCE.md).
-3. **Compose.** In Madgrades/dockerfiles `docker-compose.yml`, set
-   `ANALYTICS: zaraz` on the site-v2 service (`site`) and drop its
-   `GA4_ID`, which Zaraz does not read; the property lives in the Zaraz
-   tool. Leave `WEB_VITALS_SAMPLE` unset for 0.2.
-4. **No double counting at cut-over.** v1 pages load gtag.js and send to
-   `G-B98Z7LLBL2` themselves; v2 pages load only Zaraz. Each page comes
-   from one of the two, so a view is counted once, as long as:
-   - a v2 production page loads `/cdn-cgi/zaraz/i.js` and no
-     `googletagmanager.com/gtag/js`, and the browser makes no request to
-     `google-analytics.com/g/collect` (DevTools, Network);
-   - v1 HTML, still in browsers' or Cloudflare's caches during the switch,
-     has no `/cdn-cgi/zaraz` (`curl -s https://madgrades.com/ | grep -c
-     zaraz` is 0 while v1 serves);
-   - GA4 DebugView or Realtime shows one `page_view` per page load of a v2
-     page, including one pressed (prerendered) and then clicked, and none
-     for a page pressed but not clicked.
-   Expect fewer GA4 views per day than v1 had: v1 counts each landing page
-   view twice, v2 once. Note the cut-over date in GA4 as an annotation so
-   the step is not read as lost traffic.
-5. **Budget.** In the first week, read Zaraz's monthly usage (zone,
-   Zaraz, Monitoring) and project the month. Over 1,000,000 projected:
-   lower `WEB_VITALS_SAMPLE` in the compose file (docs/DECISIONS.md, "Web
-   vitals sampled at 20%"). Paid usage stays off unless the owner turns it
-   on.
-
-Rolling back: set `ANALYTICS: gtag` and `GA4_ID: G-B98Z7LLBL2` on the
-site service again; the Zaraz tool can stay, since no page loads Zaraz
-then.
+- **Compose.** Production's site-v2 service (`site` in Madgrades/dockerfiles
+  `docker-compose.yml`) sets `GA4_ID: G-B98Z7LLBL2`, the property v1 sends
+  to; `ANALYTICS` defaults to `gtag` and `WEB_VITALS_SAMPLE` to 0.2, so
+  neither needs setting. Staging sets `ANALYTICS: gtag` and the "Madgrades
+  staging (test)" property, `GA4_ID: G-NYF11M3ZPW`, so staging visits never
+  reach production's property.
+- **GA4.** In the production property, register `metric_rating` and
+  `navigation_type` as event-scoped custom dimensions and `sample_rate` as
+  an event-scoped custom metric (docs/PERFORMANCE.md).
+- **No double counting at cut-over.** v1 and v2 pages both load gtag.js
+  for `G-B98Z7LLBL2`, and each page comes from one of the two, so a view is
+  counted once. Check on a v2 production page that DevTools, Network shows
+  one `googletagmanager.com/gtag/js` request about 3 s after load and one
+  `page_view` in `g/collect` (or GA4 DebugView with Google's Tag Assistant):
+  one per page load, one for a page pressed (prerendered) and then clicked
+  (turn DevTools off for the press, it disables prerendering), none for a
+  page pressed but not clicked. Expect fewer GA4 views per day than v1 had:
+  v1 counts each landing page view twice, v2 once. Note the cut-over date
+  in GA4 as an annotation so the step is not read as lost traffic.
+- **Zaraz.** Nothing loads Zaraz. The madgrades.com zone still has the
+  staging GA4 tool and its "Not staging host" trigger from the trial
+  (#258); the owner can turn Zaraz off for the zone (zone, Zaraz,
+  Settings) whenever convenient. Auto-inject is off, so leaving it on
+  changes no page.
 
 ## Crawlers
 

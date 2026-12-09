@@ -59,25 +59,21 @@ async function render(
 }
 
 describe("PageLayout's analytics", () => {
-  it("loads gtag.js for the GA4 property by default", async () => {
+  it("loads gtag.js for the GA4 property, vitals from a fifth of views", async () => {
     const html = await render("gtag", "G-TEST");
     expect(html).toContain('data-ga="G-TEST"');
     expect(html).toContain("googletagmanager.com/gtag/js");
-    expect(html).not.toContain("/cdn-cgi/zaraz");
-    expect(html).toContain('data-vitals-sample="1"');
-  });
-
-  it("loads Zaraz and no gtag.js with ANALYTICS=zaraz", async () => {
-    const html = await render("zaraz", "G-TEST");
-    expect(html).toContain('"/cdn-cgi/zaraz/i.js"');
-    expect(html).toContain("prerenderingchange");
-    expect(html).not.toContain("googletagmanager");
-    expect(html).not.toContain("G-TEST");
     expect(html).toContain('data-vitals-sample="0.2"');
   });
 
+  it("waits for a prerendered page to be shown and counts back-forward restores", async () => {
+    const html = await render("gtag", "G-TEST");
+    expect(html).toContain("prerenderingchange");
+    expect(html).toContain("event.persisted");
+  });
+
   it("passes WEB_VITALS_SAMPLE to the page", async () => {
-    const html = await render("zaraz", undefined, 0.5);
+    const html = await render("gtag", "G-TEST", 0.5);
     expect(html).toContain('data-vitals-sample="0.5"');
   });
 
@@ -86,9 +82,8 @@ describe("PageLayout's analytics", () => {
       await render("off", "G-TEST"),
       await render("gtag", undefined),
     ]) {
-      expect(html).not.toContain("analyticsScript");
       expect(html).not.toContain("googletagmanager");
-      expect(html).not.toContain("/cdn-cgi/zaraz");
+      expect(html).not.toContain("G-TEST");
       expect(html).not.toContain("data-vitals-sample");
     }
   });

@@ -1,29 +1,17 @@
 ---
-// The instructor page: a short heading (name, key numbers, terms), their
-// cumulative grade chart in a card, GPA over time, then the courses they
-// taught, each linking to the course page narrowed to them.
+// The instructor page: a short heading (name, terms, link to search), then the
+// courses they taught as search-style cards linking to the course page
+// narrowed to them.
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import type { Subject } from "../../../domain/course/course.ts";
-import { alignGpa } from "../../../domain/course/compare-gpa.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { formatGpa, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
-import SaveImage from "../../../ui/save-image/save-image.astro";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
-import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
-import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
-import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
-import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
 
@@ -43,41 +31,19 @@ const range =
           first: termName(view.range.first),
           last: termName(view.range.last),
         });
-const gpa = alignGpa([view.gpaSeries]);
-const chartTitle = t(m.chartTitle, { instructor: name });
-const series: GradeSeries[] = [
-  { name: t(m.cumulative), tone: "primary", grades: view.grades },
-];
-const detail = (c: InstructorCourse) => {
-  const years =
-    c.years.first === c.years.last
-      ? String(c.years.first)
-      : t(m.years, {
-          first: String(c.years.first),
-          last: String(c.years.last),
-        });
-  return c.grades.kind === "graded"
-    ? t(m.courseDetail, { gpa: formatGpa(gpaOf(c.grades.counts)), years })
-    : t(m.courseDetailNoGpa, { years });
-};
+const yearsLabel = (c: InstructorCourse) =>
+  c.years.first === c.years.last
+    ? String(c.years.first)
+    : t(m.years, {
+        first: String(c.years.first),
+        last: String(c.years.last),
+      });
 ---
 
 <div class="container instructor-page">
   <div class="heading">
     <h1>{name}</h1>
     <div class="facts">
-      {view.grades.kind === "graded" && (
-        <>
-          <StatBadge>
-            <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
-            {t(stat.gpa)}
-            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
-          </StatBadge>
-          <StatBadge>
-            {t(stat.grades, { count: gradedTotal(view.grades.counts) })}
-          </StatBadge>
-        </>
-      )}
       {range !== undefined && <span class="range">{range}</span>}
       <a
         class="search-link"
@@ -87,36 +53,9 @@ const detail = (c: InstructorCourse) => {
       </a>
     </div>
   </div>
-  {view.grades.kind === "none" ? (
+  {view.courses.length === 0 ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
-    <>
-      <ChartCard title={t(m.cumulative)}>
-        <SaveImage slot="action" title={chartTitle} series={series} />
-        <GradeChart
-          id="grade-chart"
-          title={chartTitle}
-          series={series}
-          caption="hidden"
-        />
-      </ChartCard>
-      {gpa.terms.length > 0 && (
-        <ChartCard title={t(gpaChartMessages.cardTitle)}>
-          <GpaChart
-            terms={gpa.terms.map(termName)}
-            series={[
-              {
-                name: t(m.cumulative),
-                tone: "primary",
-                values: gpa.values[0] ?? [],
-              },
-            ]}
-          />
-        </ChartCard>
-      )}
-    </>
-  )}
-  {view.courses.length > 0 && (
     <section class="courses">
       <h2>{t(m.courses)}</h2>
       <div class="course-list">
@@ -125,7 +64,8 @@ const detail = (c: InstructorCourse) => {
             title={c.course.title}
             codes={subjectCodes(c.course, subjects)}
             href={`${coursePath(c.course)}?instructorId=${view.instructor.id}`}
-            detail={detail(c)}
+            detail={yearsLabel(c)}
+            grades={c.grades}
           />
         ))}
       </div>
@@ -154,9 +94,7 @@ const detail = (c: InstructorCourse) => {
     line-height: 1.2;
   }
 
-  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
   .facts {
-    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -178,9 +116,9 @@ const detail = (c: InstructorCourse) => {
   }
 
   .course-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
-    gap: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .no-grades {

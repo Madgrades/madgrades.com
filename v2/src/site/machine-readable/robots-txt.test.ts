@@ -86,14 +86,16 @@ describe("robotsTxt", () => {
     );
   });
 
-  it("disallows only paths that are not pages", () => {
+  it("disallows non-page paths and instructor pages", () => {
     const disallowed = groups(text)[0]?.rules.filter(([f]) => f === "disallow");
     expect(disallowed?.map(([, path]) => path)).toEqual([...disallowedPaths]);
+    expect(
+      disallowed?.some(([, path]) => "/instructors/1".startsWith(path)),
+    ).toBe(true);
     for (const page of [
       "/",
       "/courses/x",
       "/courses/x.md",
-      "/instructors/1",
       "/subjects/266",
       "/search",
       "/explore/course",

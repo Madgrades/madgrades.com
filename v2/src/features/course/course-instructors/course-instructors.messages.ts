@@ -5,7 +5,7 @@ export const courseInstructorsMessages = {
   },
   hint: /*i18n*/ {
     id: "course.instructorsHint",
-    message: "Tap an instructor to filter the charts.",
+    message: "Select Filter to focus the charts.",
   },
   years: /*i18n*/ {
     id: "course.instructorsYears",
@@ -13,15 +13,19 @@ export const courseInstructorsMessages = {
   },
   filterChart: /*i18n*/ {
     id: "course.instructorsFilter",
-    message: "Filter chart",
+    message: "Filter",
   },
   showing: /*i18n*/ {
     id: "course.instructorsShowing",
     message: "Showing",
   },
-  profileLabel: /*i18n*/ {
-    id: "course.instructorsProfile",
-    message: "View {name} courses",
+  filterLabel: /*i18n*/ {
+    id: "course.instructorsFilterLabel",
+    message: "Filter chart by {name}",
+  },
+  showingLabel: /*i18n*/ {
+    id: "course.instructorsShowingLabel",
+    message: "Showing {name}, clear chart filter",
   },
   showMore: /*i18n*/ {
     id: "course.instructorsMore",

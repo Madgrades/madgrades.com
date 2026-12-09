@@ -32,6 +32,29 @@ test.describe(
       await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
     });
 
+    test("a course's instructor rows open their profile on name click and filter on Filter click", async ({
+      page,
+    }) => {
+      await page.goto(physics104);
+      const list = page.locator(".course-instructors");
+      await list
+        .getByRole("link", { name: /GAGE BONNER/ })
+        .first()
+        .click();
+      await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
+
+      await page.goto(physics104);
+      await list
+        .getByRole("link", { name: "Filter chart by GAGE BONNER" })
+        .click();
+      await expect(page).toHaveURL(/instructorId=/);
+      await expect(
+        list.getByRole("link", {
+          name: "Showing GAGE BONNER, clear chart filter",
+        }),
+      ).toBeVisible();
+    });
+
     test("explore's instructor and subject rows open their pages", async ({
       page,
     }) => {

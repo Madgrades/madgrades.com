@@ -439,6 +439,16 @@ msgid "leave.cancel"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.chart"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.viewLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr ""
@@ -476,6 +486,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.closeSearch"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.groupLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -612,6 +627,11 @@ msgstr ""
 msgid "course.cardTitleCompare"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.dark"
+msgstr ""
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -682,6 +702,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilter"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilterLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -899,6 +924,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.light"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1260,6 +1290,11 @@ msgid "compare.pick"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr ""
@@ -1287,6 +1322,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowingLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1410,8 +1450,13 @@ msgid "theme.toLight"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsHint"
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.system"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.table"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1447,6 +1492,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.theme"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1520,11 +1570,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.range"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsProfile"
 msgstr ""
 
 #. js-lingui-explicit-id

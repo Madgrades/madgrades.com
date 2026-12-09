@@ -112,19 +112,24 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     {clean && <link rel="stylesheet" href={cleanLook} />}
     <script is:inline>
       (() => {
-        const apply = () => {
-          let theme = null;
+        const key = "madgrades-theme";
+        const media = matchMedia("(prefers-color-scheme: dark)");
+        const readPref = () => {
           try {
-            theme = localStorage.getItem("madgrades-theme");
+            const stored = localStorage.getItem(key);
+            if (stored === "dark" || stored === "light") {
+              return stored;
+            }
           } catch {
             // Storage may be blocked; fall back to the system setting.
           }
-          if (theme !== "dark" && theme !== "light") {
-            theme = matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          }
-          document.documentElement.dataset.theme = theme;
+          return "system";
+        };
+        const apply = () => {
+          const mode = readPref();
+          document.documentElement.dataset.themeMode = mode;
+          document.documentElement.dataset.theme =
+            mode === "system" ? (media.matches ? "dark" : "light") : mode;
         };
         // A theme picked on the site, not the system's, colours the browser
         // bar too, now and when the toggle changes it.
@@ -141,6 +146,13 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
         new MutationObserver(paint).observe(document.documentElement, {
           attributeFilter: ["data-theme"],
         });
+        if (typeof media.addEventListener === "function") {
+          media.addEventListener("change", () => {
+            if (readPref() === "system") {
+              apply();
+            }
+          });
+        }
         // A page prerendered on press may have been made before the visitor
         // switched theme on the page they came from.
         if (document.prerendering) {

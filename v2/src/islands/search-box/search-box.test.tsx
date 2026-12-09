@@ -101,7 +101,9 @@ describe("SearchBox", () => {
     });
     expect(option).toHaveTextContent("COMP SCI 577");
     expect(option).toHaveTextContent("Fall 2025");
-    expect(option.querySelectorAll(".search-box-spark rect")).toHaveLength(7);
+    expect(
+      option.parentElement?.querySelectorAll(".search-box-spark rect"),
+    ).toHaveLength(7);
     expect(option.textContent).not.toMatch(/\d\.\d\d/);
   });
 
@@ -143,15 +145,25 @@ describe("SearchBox", () => {
     expect(preview.textContent).not.toMatch(/\d\.\d\d/);
     expect(container.querySelectorAll(".search-box-live-bar")).toHaveLength(7);
 
-    const swapBtn = screen.getByRole("button", {
+    expect(container.querySelector(".search-box-preview-btn")).toBeNull();
+    const sparkBtn = screen.getByRole("button", {
       name: "Preview grade distribution: Elementary Matrix and Linear Algebra",
     });
-    fireEvent.click(swapBtn);
+    expect(sparkBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(sparkBtn);
     expect(
       await screen.findByRole("option", {
         name: "Elementary Matrix and Linear Algebra",
       }),
     ).toHaveTextContent("MATH 340");
+    expect(sparkBtn).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(sparkBtn);
+    expect(
+      await screen.findByRole("option", {
+        name: "Introduction to Algorithms",
+      }),
+    ).toHaveTextContent("COMP SCI 577");
+    expect(sparkBtn).toHaveAttribute("aria-pressed", "false");
   });
 
   it("highlights a high-confidence match and navigates on Enter", async () => {
@@ -277,7 +289,7 @@ describe("SearchBox", () => {
     ).toBeInTheDocument();
   });
 
-  it("does not swap the preview card on phone touch tap or focus, only via preview button or mouse hover", async () => {
+  it("never swaps preview on link hover or focus, only via sparkline hover/tap or arrow keys", async () => {
     const secondCourse = {
       ...algorithmsWithGrades,
       id: "math-340",
@@ -286,53 +298,62 @@ describe("SearchBox", () => {
       codes: ["MATH 340"],
       title: "Elementary Matrix and Linear Algebra",
     };
-    let phone = true;
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({
-        matches: phone,
-        media: "(max-width: 767px)",
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-      })),
+    render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades, secondCourse])}
+      />,
     );
-    try {
-      render(
-        <SearchBox
-          variant="hero"
-          subjectNamesUrl={noSubjectNames}
-          labels={searchBoxLabels}
-          client={fakeApi([algorithmsWithGrades, secondCourse])}
-        />,
-      );
-      fireEvent.input(screen.getByRole("combobox"), {
-        target: { value: "alg" },
-      });
-      expect(
-        await screen.findByRole("option", {
-          name: "Introduction to Algorithms",
-        }),
-      ).toHaveTextContent("COMP SCI 577");
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, { target: { value: "alg" } });
+    expect(
+      await screen.findByRole("option", {
+        name: "Introduction to Algorithms",
+      }),
+    ).toHaveTextContent("COMP SCI 577");
 
-      const secondary = screen.getByRole("option", {
-        name: /Elementary Matrix and Linear Algebra/,
-      });
-      fireEvent.pointerEnter(secondary, { pointerType: "touch" });
-      fireEvent.focus(secondary);
-      expect(
-        screen.getByRole("option", { name: "Introduction to Algorithms" }),
-      ).toBeInTheDocument();
+    const secondary = screen.getByRole("option", {
+      name: /Elementary Matrix and Linear Algebra/,
+    });
+    fireEvent.pointerEnter(secondary, { pointerType: "mouse" });
+    fireEvent.focus(secondary);
+    expect(
+      screen.getByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
 
-      phone = false;
-      fireEvent.pointerEnter(secondary, { pointerType: "mouse" });
-      expect(
-        await screen.findByRole("option", {
-          name: "Elementary Matrix and Linear Algebra",
-        }),
-      ).toBeInTheDocument();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    const sparkBtn = screen.getByRole("button", {
+      name: "Preview grade distribution: Elementary Matrix and Linear Algebra",
+    });
+    fireEvent.pointerEnter(sparkBtn, { pointerType: "mouse" });
+    expect(
+      await screen.findByRole("option", {
+        name: "Elementary Matrix and Linear Algebra",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.pointerLeave(sparkBtn, { pointerType: "mouse" });
+    expect(
+      await screen.findByRole("option", {
+        name: "Introduction to Algorithms",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(
+      await screen.findByRole("option", {
+        name: "Elementary Matrix and Linear Algebra",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(
+      await screen.findByRole("option", {
+        name: "Introduction to Algorithms",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("keeps open header dialog suggestions intact when blur has no relatedTarget", async () => {

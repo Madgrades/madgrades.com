@@ -3,6 +3,7 @@ export type IconName =
   | "search"
   | "moon"
   | "sun"
+  | "monitor"
   | "menu"
   | "external"
   | "code"

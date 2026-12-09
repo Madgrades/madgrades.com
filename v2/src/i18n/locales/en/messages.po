@@ -439,6 +439,16 @@ msgid "leave.cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.chart"
+msgstr "Chart"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.viewLabel"
+msgstr "Chart view"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
@@ -477,6 +487,11 @@ msgstr "Close filters"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.closeSearch"
 msgstr "Close search"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.groupLabel"
+msgstr "Color theme"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -612,6 +627,11 @@ msgstr "Cumulative"
 msgid "course.cardTitleCompare"
 msgstr "Cumulative vs. {selection}"
 
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.dark"
+msgstr "Dark"
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -682,7 +702,12 @@ msgstr "Fall & Spring"
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilter"
-msgstr "Filter chart"
+msgstr "Filter"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilterLabel"
+msgstr "Filter chart by {name}"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -900,6 +925,11 @@ msgstr "Leave Comparison Mode"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
 msgstr "Leaving madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.light"
+msgstr "Light"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1260,6 +1290,11 @@ msgid "compare.pick"
 msgstr "Select a course to compare with {course}."
 
 #. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr "Select Filter to focus the charts."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "Semester: All"
@@ -1288,6 +1323,11 @@ msgstr "Show all {count} instructors"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
 msgstr "Showing"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowingLabel"
+msgstr "Showing {name}, clear chart filter"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1410,9 +1450,14 @@ msgid "theme.toLight"
 msgstr "Switch to light mode"
 
 #. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsHint"
-msgstr "Tap an instructor to filter the charts."
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.system"
+msgstr "System"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.table"
+msgstr "Table"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -1448,6 +1493,11 @@ msgstr "The Madgrades link"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr "The total number of students with grades reported."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.theme"
+msgstr "Theme"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -1521,11 +1571,6 @@ msgstr "UW-Madison registrar reports since 1996"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.range"
 msgstr "UW-Madison registrar reports, {first} to {last}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsProfile"
-msgstr "View {name} courses"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

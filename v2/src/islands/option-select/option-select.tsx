@@ -76,7 +76,7 @@ export function OptionSelect(props: OptionSelectProps) {
   const [active, setActive] = useState(0);
   const [chosen, setChosen] = useState("");
   // What the page was rendered for, which a form reset puts back.
-  const [rendered, setRendered] = useState("");
+  const renderedRef = useRef("");
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const submitRef = useRef(false);
@@ -85,8 +85,8 @@ export function OptionSelect(props: OptionSelectProps) {
     const select = rootRef.current?.querySelector("select");
     if (select !== null && select !== undefined) {
       const native = readOptions(select);
+      renderedRef.current = native.selected;
       setChosen(native.selected);
-      setRendered(native.selected);
       setAll(native.all);
     }
   }, []);
@@ -101,7 +101,7 @@ export function OptionSelect(props: OptionSelectProps) {
     }
     const revert = () => {
       submitRef.current = false;
-      setChosen(rendered);
+      setChosen(renderedRef.current);
       setOpen(false);
       setText("");
     };
@@ -109,7 +109,7 @@ export function OptionSelect(props: OptionSelectProps) {
     return () => {
       form.removeEventListener("reset", revert);
     };
-  }, [rendered]);
+  }, []);
 
   // Submitting needs the hidden field Preact just rendered.
   useEffect(() => {

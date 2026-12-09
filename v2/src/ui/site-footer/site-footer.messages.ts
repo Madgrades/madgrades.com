@@ -11,6 +11,7 @@ export const siteFooterMessages = {
     comment: "Heading of the footer's column on where the grades come from.",
   },
   language: /*i18n*/ { id: "footer.language", message: "Language" },
+  theme: /*i18n*/ { id: "footer.theme", message: "Theme" },
   madeBy: /*i18n*/ { id: "footer.madeBy", message: "Made by" },
   unaffiliated: /*i18n*/ {
     id: "footer.unaffiliated",

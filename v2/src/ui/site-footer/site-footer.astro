@@ -12,6 +12,7 @@ import { sponsorMessages } from "../sponsor-banner/sponsor-banner.messages.ts";
 import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import Logo from "../logo/logo.astro";
+import ThemeToggle from "../theme-toggle/theme-toggle.astro";
 import { siteFooterMessages as m } from "./site-footer.messages.ts";
 
 interface Props {
@@ -69,6 +70,8 @@ const shortRevision = revision.slice(0, 7);
       <section class="column" aria-labelledby="footer-language">
         <h2 id="footer-language">{t(m.language)}</h2>
         <LanguageSwitcher place="footer" />
+        <h2 class="theme-heading">{t(m.theme)}</h2>
+        <ThemeToggle place="footer" />
       </section>
     </div>
     <div class="bottom">
@@ -141,6 +144,10 @@ const shortRevision = revision.slice(0, 7);
     margin-bottom: var(--space-2);
     font-size: var(--font-size-sm);
     color: var(--color-heading);
+  }
+
+  .theme-heading {
+    margin-top: var(--space-4);
   }
 
   ul {

@@ -1,8 +1,11 @@
 ---
-// The course's title, its main listing's chip and its other listings, and
-// the button that starts a comparison.
+// The course's title, then one row: its listings as chips (the main one
+// first) and its key numbers, the GPA and how many grades it counts. Kept
+// short so the grade chart under it fits on a phone's first screen.
+import type { Grades } from "../../../domain/grades/grades.ts";
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type { HeadingListings } from "../course-page/course-labels.ts";
-import { formatList } from "../../../i18n/format.ts";
+import { formatList, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
@@ -10,57 +13,89 @@ import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 interface Props {
   title: string;
   listings: HeadingListings;
-  /** The course's code, which the comparison search starts from. */
-  courseCode: string;
+  /** The whole course's grades, which the numbers describe. */
+  grades: Grades;
 }
-const { title, listings, courseCode } = Astro.props;
-const others = [...listings.also, ...listings.more];
+const { title, listings, grades } = Astro.props;
 ---
 
 <div class="course-heading">
-  <div>
-    <h1>{title}</h1>
-    <div class="codes">
-      <SubjectChip label={listings.main} size="md" />
-      {others.length > 0 && (
-        <span class="also" title={formatList(others)}>
-          {t(m.also, {
-            listings: formatList(listings.also),
-            more: listings.more.length,
-          })}
+  <h1>{title}</h1>
+  <div class="facts">
+    <SubjectChip label={listings.main} size="md" />
+    {listings.also.map((listing) => (
+      <SubjectChip label={listing} size="md" />
+    ))}
+    {listings.more.length > 0 && (
+      <span class="more" title={formatList(listings.more)}>
+        {t(m.more, { count: listings.more.length })}
+      </span>
+    )}
+    {grades.kind === "graded" && (
+      <>
+        <span class="stat gpa">
+          <strong>{formatShortGpa(gpaOf(grades.counts))}</strong>
+          {t(m.gpa)}
         </span>
-      )}
-    </div>
+        <span class="stat">
+          {t(m.grades, { count: gradedTotal(grades.counts) })}
+        </span>
+      </>
+    )}
   </div>
-  <a class="button" href={`/search?compareWith=${courseCode}`}>
-    {t(m.compare)}
-  </a>
 </div>
 
 <style>
   .course-heading {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
+    flex-direction: column;
+    gap: var(--space-2);
   }
 
   h1 {
-    margin: 0 0 var(--space-1);
+    margin: 0;
     font-size: var(--font-size-2xl);
+    line-height: 1.2;
   }
 
-  .codes {
+  .facts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .also {
+  .more {
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+  }
+
+  .stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    padding: 0.3em 0.7em;
+    font-size: var(--font-size-sm);
+    line-height: 1.2;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gpa {
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+    border-color: transparent;
+  }
+
+  .gpa strong {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 767px) {
+    h1 {
+      font-size: 1.6rem;
+    }
   }
 </style>

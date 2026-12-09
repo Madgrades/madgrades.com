@@ -1,7 +1,7 @@
 ---
-// Today's "Save image" export: a PNG of the grade chart. The drawing code
-// loads only when the button is clicked, so the page ships almost no
-// JavaScript for it.
+// Today's "Save image" export, as a small download icon button: a PNG of
+// the grade chart. The drawing code loads only when the button is clicked,
+// so the page ships almost no JavaScript for it.
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import { gpaOf, sharesOf } from "../../../domain/grades/grades.ts";
 import {
@@ -47,13 +47,14 @@ const chart: ChartImage = {
 {chart.series.length > 0 && (
   <button
     type="button"
-    class="button save-image"
+    class="save-image"
     data-save-chart
     data-chart={JSON.stringify(chart)}
     data-saving={t(m.saving)}
+    aria-label={t(m.save)}
+    title={t(m.save)}
   >
-    <Icon name="download" size={14} />
-    <span>{t(m.save)}</span>
+    <Icon name="download" size={18} />
   </button>
 )}
 
@@ -62,24 +63,50 @@ const chart: ChartImage = {
     .querySelectorAll<HTMLButtonElement>("[data-save-chart]")
     .forEach((button) => {
       button.addEventListener("click", () => {
-        const label = button.querySelector("span");
-        const before = label?.textContent ?? "";
-        if (label) {
-          label.textContent = button.dataset.saving ?? before;
-        }
+        const label = button.getAttribute("aria-label") ?? "";
+        const saving = button.dataset.saving ?? label;
+        button.setAttribute("aria-label", saving);
+        button.title = saving;
+        button.setAttribute("aria-busy", "true");
         void import("./save-chart.ts")
           .then(({ saveChart }) => saveChart(button))
           .finally(() => {
-            if (label) {
-              label.textContent = before;
-            }
+            button.setAttribute("aria-label", label);
+            button.title = label;
+            button.removeAttribute("aria-busy");
           });
       });
     });
 </script>
 
 <style>
+  /* A small icon button, so it never takes a row of its own. */
   .save-image {
-    align-self: flex-start;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: opacity var(--duration-fast);
+  }
+
+  .save-image:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .save-image:active {
+    opacity: 0.6;
+  }
+
+  .save-image[aria-busy="true"] {
+    opacity: 0.5;
   }
 </style>

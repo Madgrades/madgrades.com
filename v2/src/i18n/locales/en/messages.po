@@ -22,6 +22,12 @@ msgstr "(Unknown name)"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
 
+#. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterPill"
+msgstr "{code}: {selection}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
@@ -295,6 +301,12 @@ msgstr "Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ra
 msgid "home.projects.filter.all"
 msgstr "All"
 
+#. Short unfiltered label inside a compared course's phone filter chip.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.filterAll"
+msgstr "All"
+
 #. Link from home page popular subjects grid to /explore/subjects.
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
@@ -380,11 +392,6 @@ msgstr "Average GPA"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.summary"
 msgstr "Average GPA by term, from {first} to {last}."
-
-#. js-lingui-explicit-id
-#: src/features/course/course-comparison/course-comparison.messages.ts
-msgid "compare.gpaTitle"
-msgstr "Average GPA: {first} vs {second}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -481,6 +488,12 @@ msgstr "Close search"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.comparePill"
 msgstr "Compare"
+
+#. Heading at the top of the course comparison page.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.title"
+msgstr "Compare courses"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -750,6 +763,12 @@ msgstr "GPA by term"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.grade"
 msgstr "Grade"
+
+#. Header of the card holding the paired grade distribution chart.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.gradeCardTitle"
+msgstr "Grade distribution"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts

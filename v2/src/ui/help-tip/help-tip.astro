@@ -1,7 +1,7 @@
 ---
 // Today's grey question mark with an explanation on hover, also on focus
 // and tap, in CSS only.
-import Icon from "../../../ui/icon/icon.astro";
+import Icon from "../icon/icon.astro";
 
 interface Props {
   text: string;
@@ -37,6 +37,8 @@ const { text, align = "center" } = Astro.props;
     font-size: 0.9rem;
     font-weight: 400;
     line-height: 1.4;
+    /* Wraps even inside a label that doesn't, such as a stat badge. */
+    white-space: normal;
     color: var(--color-text);
     background: var(--color-surface);
     border: 1px solid var(--color-border);

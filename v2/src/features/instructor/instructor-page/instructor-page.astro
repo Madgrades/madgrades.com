@@ -18,6 +18,7 @@ import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
@@ -69,6 +70,7 @@ const detail = (c: InstructorCourse) => {
           <StatBadge tone="primary">
             <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
             {t(stat.gpa)}
+            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
           </StatBadge>
           <StatBadge>
             {t(stat.grades, { count: gradedTotal(view.grades.counts) })}
@@ -147,7 +149,9 @@ const detail = (c: InstructorCourse) => {
     line-height: 1.2;
   }
 
+  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
   .facts {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

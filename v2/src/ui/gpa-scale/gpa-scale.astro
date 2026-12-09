@@ -1,0 +1,42 @@
+---
+// What a GPA means on UW Madison's letter scale, said quietly beside the
+// number: "· between B and AB", or "· ≈ AB" within 0.1 of a letter. With
+// `tip`, a help tip lists the scale.
+import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
+import { t } from "../../i18n/i18n.ts";
+import HelpTip from "../help-tip/help-tip.astro";
+import { gpaScaleMessages as m } from "./gpa-scale.messages.ts";
+
+interface Props {
+  gpa: number;
+  tip?: boolean;
+}
+const { gpa, tip = false } = Astro.props;
+const place = gpaScalePlace(gpa);
+const label =
+  place.kind === "near"
+    ? t(m.near, { grade: place.grade })
+    : t(m.between, { lower: place.lower, upper: place.upper });
+---
+
+<span class="gpa-scale">
+  <span aria-hidden="true">· </span>
+  {label}
+  {tip && <HelpTip text={t(m.scale)} />}
+</span>
+
+<style>
+  .gpa-scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 0.85em;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  /* The label stays on one line; the help tip's bubble wraps. */
+  .label {
+    white-space: nowrap;
+  }
+</style>

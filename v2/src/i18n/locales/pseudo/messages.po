@@ -178,6 +178,12 @@ msgstr ""
 msgid "course.moreListings"
 msgstr ""
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
@@ -337,6 +343,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
+msgstr ""
+
+#. Beside a GPA that falls between two letter grades' points, such as 'between B and AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1249,6 +1261,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.scale"
 msgstr ""
 
 #. js-lingui-explicit-id

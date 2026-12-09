@@ -52,6 +52,18 @@ describe("AiPage", () => {
     expect(html).toContain('href="/about#data"');
   });
 
+  it("shows student-driven example questions", async () => {
+    const html = await render("en");
+    expect(html).toContain(
+      "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302.",
+    );
+    expect(html).toContain(
+      "How have grades in ECON 101 changed over the years?",
+    );
+    expect(html).not.toContain("highest grades");
+    expect(html).not.toContain("highest GPA");
+  });
+
   it("has no em-dashes", async () => {
     expect(await render("en")).not.toContain("—");
   });

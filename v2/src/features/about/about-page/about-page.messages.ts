@@ -9,7 +9,7 @@ export const aboutMessages = {
   aboutText: /*i18n*/ {
     id: "about.aboutText",
     message:
-      "Madgrades is a small, open source project by a UW Madison student. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996.",
+      "Madgrades is a small, open source project built by UW-Madison students and alumni. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996.",
   },
   help: /*i18n*/ { id: "about.help", message: "Help out!" },
   helpText: /*i18n*/ {

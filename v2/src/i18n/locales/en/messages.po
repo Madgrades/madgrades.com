@@ -491,8 +491,8 @@ msgstr "Compare courses"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example2"
-msgstr "Compare MATH 221 and MATH 217."
+msgid "ai.example1"
+msgstr "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -802,7 +802,12 @@ msgstr "Housing"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example5"
+msgid "ai.example3"
+msgstr "How does the grade distribution in CHEM 103 vary across instructors?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
 
 #. js-lingui-explicit-id
@@ -940,7 +945,7 @@ msgstr "Madgrades is <0>open source</0>. Pull requests are welcome: there are al
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
-msgstr "Madgrades is a small, open source project by a UW Madison student. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996."
+msgstr "Madgrades is a small, open source project built by UW-Madison students and alumni. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1534,8 +1539,13 @@ msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example3"
-msgstr "What's the average GPA in COMP SCI 577?"
+msgid "ai.example5"
+msgstr "What are the largest introductory PSYCH courses, and how are grades spread?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr "What courses cover machine learning, and how are they graded?"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
@@ -1546,16 +1556,6 @@ msgstr "When it is offered"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "Where the data comes from"
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example1"
-msgstr "Which CHEM 103 instructor gives the highest grades?"
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example4"
-msgstr "Which PSYCH courses have the highest GPA?"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

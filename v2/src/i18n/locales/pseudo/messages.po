@@ -491,7 +491,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example2"
+msgid "ai.example1"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -802,7 +802,12 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example5"
+msgid "ai.example3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1534,7 +1539,12 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example3"
+msgid "ai.example5"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1545,16 +1555,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example1"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example4"
 msgstr ""
 
 #. js-lingui-explicit-id

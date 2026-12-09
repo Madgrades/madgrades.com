@@ -25,13 +25,13 @@ test.describe("language", { tag: "@journey:language" }, () => {
 
   test("switches from the phone menu", async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "the menu is for phones");
-    await page.goto("/explore");
+    await page.goto("/subjects");
     await page.getByLabel("Menu").click();
     await page
       .locator("header")
       .getByRole("link", { name: "简体中文" })
       .click();
-    await expect(page).toHaveURL(/\/explore$/);
+    await expect(page).toHaveURL(/\/subjects$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   });
 

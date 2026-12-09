@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { gradesFromCounts } from "../../domain/grades/grades.ts";
+import {
+  instructorsQueryFromUrl,
+  loadInstructorsDirectory,
+} from "./load-instructors-directory.ts";
+
+const sampleGrades = gradesFromCounts({
+  A: 20,
+  AB: 10,
+  B: 10,
+  BC: 5,
+  C: 3,
+  D: 1,
+  F: 1,
+});
+
+describe("instructorsQueryFromUrl", () => {
+  it("parses query, letter, subjects and page", () => {
+    expect(
+      instructorsQueryFromUrl(new URLSearchParams("letter=m&page=2")),
+    ).toEqual({
+      query: "",
+      letter: "M",
+      subjects: [],
+      page: 2,
+    });
+    expect(
+      instructorsQueryFromUrl(
+        new URLSearchParams("query=renault&letter=M&subjects=266"),
+      ),
+    ).toEqual({
+      query: "renault",
+      letter: undefined,
+      subjects: ["266"],
+      page: 1,
+    });
+  });
+});
+
+describe("loadInstructorsDirectory", () => {
+  it("searches instructors by query", async () => {
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () =>
+          Promise.resolve([
+            {
+              id: "0006043085",
+              code: "vzghw",
+              name: "MARC RENAULT",
+              graded: 6001,
+              averageGraded: 166,
+              gpa: 2.99,
+            },
+          ]),
+        explorePage: () => {
+          throw new Error("should not call explorePage");
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("query=renault")),
+      "en",
+    );
+    expect(dir.entries).toHaveLength(1);
+    expect(dir.entries[0]?.href).toBe("/instructors/vzghw/marc-renault");
+    expect(dir.pages).toBe(1);
+  });
+
+  it("filters and sorts A to Z when a letter is chosen", async () => {
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () =>
+          Promise.resolve([
+            {
+              id: "1",
+              code: "aaaa",
+              name: "MIKE Z",
+              graded: 500,
+              averageGraded: 50,
+              gpa: 3.1,
+            },
+            {
+              id: "2",
+              code: "bbbb",
+              name: "MARC RENAULT",
+              graded: 600,
+              averageGraded: 50,
+              gpa: 3.0,
+            },
+            {
+              id: "3",
+              code: "cccc",
+              name: "ALAN SMITH",
+              graded: 700,
+              averageGraded: 50,
+              gpa: 3.2,
+            },
+          ]),
+        explorePage: () => {
+          throw new Error("should not call explorePage");
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("letter=M")),
+      "en",
+    );
+    expect(dir.entries.map((e) => e.name)).toEqual(["MARC RENAULT", "MIKE Z"]);
+  });
+
+  it("loads default pages with sparklines and subject filter chips", async () => {
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () => {
+          throw new Error("should not call searchInstructors");
+        },
+        explorePage: () =>
+          Promise.resolve({
+            rows: [
+              {
+                id: "0006043085",
+                code: "vzghw",
+                name: "MARC RENAULT",
+                codes: [],
+                graded: 6001,
+                averageGraded: 166,
+                gpa: 2.99,
+                grades: sampleGrades,
+                cues: undefined,
+              },
+            ],
+            pages: 3,
+            subjects: [{ id: "266", label: "Computer Sciences" }],
+            instructors: [],
+            firstTerm: undefined,
+          }),
+      },
+      instructorsQueryFromUrl(new URLSearchParams("subjects=266")),
+      "en",
+    );
+    expect(dir.pages).toBe(3);
+    expect(dir.subjects).toEqual([{ id: "266", label: "Computer Sciences" }]);
+    expect(dir.entries[0]?.grades).toEqual(sampleGrades);
+  });
+});

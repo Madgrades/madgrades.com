@@ -1,0 +1,28 @@
+---
+import { apiForRequest } from "../../api/server/site-api.ts";
+import { loadSubjectsDirectory } from "../../features/directories/load-subjects-directory.ts";
+import SubjectsPage from "../../features/directories/subjects-page/subjects-page.astro";
+import { subjectsPageMessages as m } from "../../features/directories/subjects-page/subjects-page.messages.ts";
+import { htmlLang, t } from "../../i18n/i18n.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+const [chrome, directory] = await Promise.all([
+  loadChrome(api),
+  loadSubjectsDirectory(api, htmlLang()),
+]);
+---
+
+<PageLayout
+  title={t(m.pageTitle)}
+  description={t(m.description)}
+  active="subjects"
+  chrome={chrome}
+>
+  <SubjectsPage directory={directory} />
+</PageLayout>

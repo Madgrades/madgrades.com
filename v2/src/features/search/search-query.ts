@@ -1,3 +1,4 @@
+import type { OfferingFilter } from "../../domain/listing/list-views.ts";
 import {
   choiceParam,
   instructorsParam,
@@ -8,7 +9,19 @@ import {
 /** How results are sorted, as v1's "Sort by" offered. */
 export type SearchSort = "relevance" | "number" | "number_desc";
 
-/** A search page's request, parsed from v1's URL parameters. */
+/** Course levels from the hundreds digit of the course number; 700 is 700+. */
+export const courseLevels = [100, 200, 300, 400, 500, 600, 700] as const;
+export type CourseLevel = (typeof courseLevels)[number];
+
+/** Offering pattern choices supported by the API. */
+export const offeringChoices: readonly OfferingFilter[] = [
+  "every-term",
+  "fall",
+  "spring",
+  "summer",
+];
+
+/** A search page's request, parsed from URL parameters. */
 export interface SearchQuery {
   readonly query: string;
   readonly page: number;
@@ -16,6 +29,23 @@ export interface SearchQuery {
   readonly instructors: readonly string[];
   readonly sort: SearchSort;
   readonly compareWith: string | undefined;
+  readonly level: CourseLevel | undefined;
+  readonly termCode: number | undefined;
+  readonly offering: OfferingFilter | undefined;
+}
+
+function levelParam(params: URLSearchParams): CourseLevel | undefined {
+  const value = Number(params.get("level") ?? "");
+  return courseLevels.find((level) => level === value);
+}
+
+function termCodeParam(params: URLSearchParams): number | undefined {
+  const raw = params.get("term") ?? "";
+  if (!/^\d{4}$/.test(raw)) {
+    return undefined;
+  }
+  const value = Number(raw);
+  return Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
 /**
@@ -37,6 +67,9 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
           : "number"
         : "relevance",
     compareWith: params.get("compareWith") ?? undefined,
+    level: levelParam(params),
+    termCode: termCodeParam(params),
+    offering: choiceParam(params, "offering", offeringChoices),
   };
 }
 

@@ -8,21 +8,21 @@ const linearAlgebra = "gmup";
 
 const pages: Record<string, string> = {
   home: "/",
+  catalog: "/search",
   search: "/search?query=calculus",
+  subjects: "/subjects",
+  instructors: "/instructors",
   course: `/courses/${algorithms}`,
   "course-focused": `/courses/${algorithms}?instructorId=0006043085`,
   "course-instructor": `/courses/${algorithms}?termCode=1252`,
   compare: `/courses/${algorithms}?compareWith=${linearAlgebra}`,
-  explore: "/explore",
-  "explore-instructors": "/explore/instructors",
-  "explore-subjects": "/explore/subjects",
   subject: "/subjects/266",
   instructor: "/instructors/vzghw/marc-renault",
   about: "/about",
   ai: "/ai",
   "not-found": "/nope",
 };
-const trial = ["home", "course", "explore"];
+const trial = ["home", "course", "catalog"];
 
 test.describe("screenshots", { tag: "@screens" }, () => {
   test.skip(dir === undefined, "SHOTS_DIR is not set");

@@ -497,6 +497,7 @@ describe("MadgradesApi page methods", () => {
       instructors: [{ id: "0006043085", label: "MARC RENAULT" }],
       compareCourse: undefined,
       correctedQuery: "theatre",
+      matchingInstructors: [],
     });
     expect(exact.correctedQuery).toBeUndefined();
   });

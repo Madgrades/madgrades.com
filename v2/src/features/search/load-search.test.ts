@@ -54,8 +54,56 @@ describe("loadSearch", () => {
         sort: "number",
         page: 2,
         compareWith: "c9",
+        termCode: undefined,
+        offeringPattern: undefined,
       },
     ]);
     expect(results).toBe(view);
+  });
+
+  it("uses number order for queryless catalog browsing and forwards term/offering", async () => {
+    const requests: SearchRequest[] = [];
+    await loadSearch(
+      {
+        searchPage: (request) => {
+          requests.push(request);
+          return Promise.resolve(view);
+        },
+      },
+      searchQueryFromUrl(new URLSearchParams("term=1272&offering=fall")),
+    );
+    expect(requests[0]?.sort).toBe("number");
+    expect(requests[0]?.termCode).toBe(1272);
+    expect(requests[0]?.offeringPattern).toBe("fall");
+  });
+
+  it("filters by course level across pages", async () => {
+    const firstCourse = view.courses[0];
+    if (firstCourse === undefined) {
+      throw new Error("expected sample course");
+    }
+    const results = await loadSearch(
+      {
+        searchPage: () =>
+          Promise.resolve({
+            ...view,
+            courses: [
+              firstCourse,
+              {
+                ...firstCourse,
+                id: "c2",
+                code: "efgh",
+                title: "Algorithms",
+                codes: ["COMP SCI 577"],
+              },
+            ],
+            total: 2,
+            pages: 1,
+          }),
+      },
+      searchQueryFromUrl(new URLSearchParams("level=500")),
+    );
+    expect(results.total).toBe(1);
+    expect(results.courses.map((c) => c.code)).toEqual(["efgh"]);
   });
 });

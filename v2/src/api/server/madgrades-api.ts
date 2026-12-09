@@ -15,6 +15,7 @@ import {
 } from "../../gen/madgrades/v2/explore_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
+  OfferingPattern,
   SearchPageService,
   SearchPageSort,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
@@ -36,6 +37,7 @@ import type {
 import type {
   ExploreRequest,
   ExploreView,
+  OfferingFilter,
   SearchRequest,
   SearchView,
 } from "../../domain/listing/list-views.ts";
@@ -228,6 +230,13 @@ const searchSorts: Readonly<Record<SearchRequest["sort"], SearchPageSort>> = {
   relevance: SearchPageSort.UNSPECIFIED,
   number: SearchPageSort.NUMBER,
   number_desc: SearchPageSort.NUMBER_DESCENDING,
+};
+
+const offeringPatterns: Readonly<Record<OfferingFilter, OfferingPattern>> = {
+  "every-term": OfferingPattern.EVERY_TERM,
+  fall: OfferingPattern.FALL,
+  spring: OfferingPattern.SPRING,
+  summer: OfferingPattern.SUMMER,
 };
 
 /** One course on its page: the course and its view. */
@@ -541,12 +550,13 @@ export class VisitorApi {
   searchInstructors(
     query: string,
     pageSize: number,
+    skip = 0,
   ): Promise<readonly Instructor[]> {
     return this.#cached(
-      `search-instructors:${String(pageSize)}:${query}`,
+      `search-instructors:${String(pageSize)}:${String(skip)}:${query}`,
       (o) =>
         this.#api.clients.instructors
-          .searchInstructors({ query, pageSize }, o)
+          .searchInstructors({ query, pageSize, skip }, o)
           .then((r) => r.instructors.map(instructorFromWire)),
     );
   }
@@ -607,6 +617,11 @@ export class VisitorApi {
         request.compareWith === undefined
           ? ""
           : `courses/${request.compareWith}`,
+      termCode: request.termCode ?? 0,
+      offeringPattern:
+        request.offeringPattern === undefined
+          ? OfferingPattern.UNSPECIFIED
+          : offeringPatterns[request.offeringPattern],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages

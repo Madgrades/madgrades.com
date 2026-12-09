@@ -29,7 +29,8 @@ const { active, search, bar } = Astro.props;
 
 const links: readonly { item: NavItem; href: string; label: string }[] = [
   { item: "courses", href: "/search", label: t(m.courses) },
-  { item: "explore", href: "/explore", label: t(m.explore) },
+  { item: "subjects", href: "/subjects", label: t(m.subjects) },
+  { item: "instructors", href: "/instructors", label: t(m.instructors) },
   { item: "about", href: "/about", label: t(m.about) },
 ];
 ---

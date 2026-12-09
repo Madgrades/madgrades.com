@@ -1,0 +1,248 @@
+---
+// Searchable A to Z directory of UW-Madison instructors. Plain GET form and
+// A to Z letter links; rows reuse DirectoryRow with no GPA numbers.
+import { queryString } from "../../../domain/url/url-params.ts";
+import { t } from "../../../i18n/i18n.ts";
+import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
+import Pagination from "../../../ui/pagination/pagination.astro";
+import { alphabet, type Letter } from "../letter-index.ts";
+import type {
+  InstructorsDirectory,
+  InstructorsDirectoryQuery,
+} from "../load-instructors-directory.ts";
+import { instructorsPageMessages as m } from "./instructors-page.messages.ts";
+
+interface Props {
+  query: InstructorsDirectoryQuery;
+  directory: InstructorsDirectory;
+}
+const { query, directory } = Astro.props;
+
+const urlFor = (changes: Partial<InstructorsDirectoryQuery>) => {
+  const next = { ...query, ...changes };
+  return `/instructors${queryString({
+    query: next.query,
+    letter: next.letter,
+    subjects: next.subjects,
+    page: next.page === 1 ? undefined : next.page,
+  })}`;
+};
+const chips = directory.subjects.map((subject) => ({
+  label: subject.label,
+  removeHref: urlFor({
+    subjects: query.subjects.filter((code) => code !== subject.id),
+    page: 1,
+  }),
+}));
+---
+
+<div class="container instructors-directory">
+  <header class="head">
+    <h1>{t(m.heading)}</h1>
+    <form class="search-form" action="/instructors" method="get" role="search">
+      <label class="visually-hidden" for="instructor-search">
+        {t(m.searchLabel)}
+      </label>
+      <input
+        id="instructor-search"
+        class="search-input"
+        type="search"
+        name="query"
+        value={query.query}
+        placeholder={t(m.searchPlaceholder)}
+      />
+      <button class="button button-primary" type="submit">
+        {t(m.searchButton)}
+      </button>
+      {(query.query !== "" || query.letter !== undefined) && (
+        <a class="clear" href="/instructors">
+          {t(m.clear)}
+        </a>
+      )}
+    </form>
+  </header>
+
+  <nav class="letters" aria-label={t(m.letterNav)}>
+    <a
+      class="letter-link"
+      href={urlFor({ query: "", letter: undefined, page: 1 })}
+      aria-current={
+        query.query === "" && query.letter === undefined ? "true" : undefined
+      }
+    >
+      {t(m.all)}
+    </a>
+    {alphabet.map((letter: Letter) => (
+      <a
+        class="letter-link"
+        href={urlFor({ query: "", letter, subjects: [], page: 1 })}
+        aria-current={query.letter === letter ? "true" : undefined}
+      >
+        {letter}
+      </a>
+    ))}
+  </nav>
+
+  {chips.length > 0 && (
+    <div class="chips-row">
+      <FilterChips chips={chips} />
+    </div>
+  )}
+
+  {directory.entries.length === 0 ? (
+    <p class="empty">{t(m.empty)}</p>
+  ) : (
+    <ol class="index">
+      {directory.entries.map((entry) => (
+        <li>
+          <DirectoryRow
+            name={entry.name}
+            href={entry.href}
+            grades={entry.grades}
+            graded={entry.graded}
+          />
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <Pagination
+    page={query.page}
+    pages={directory.pages}
+    href={(page: number) => urlFor({ page })}
+  />
+</div>
+
+<style>
+  .instructors-directory {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--font-size-2xl);
+  }
+
+  .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    max-width: 440px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+  }
+
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-5);
+  }
+
+  .letter-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: var(--radius-sm);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast);
+  }
+
+  .letter-link:hover,
+  .letter-link:active {
+    color: var(--color-accent);
+    background: var(--color-surface-hover);
+  }
+
+  .letter-link[aria-current="true"] {
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+  }
+
+  .chips-row {
+    margin-bottom: var(--space-4);
+  }
+
+  .index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .instructors-directory {
+      padding-top: var(--space-4);
+    }
+
+    h1 {
+      font-size: var(--font-size-xl);
+    }
+
+    .search-form {
+      max-width: none;
+      width: 100%;
+    }
+
+    .letter-link {
+      min-width: 40px;
+      min-height: 40px;
+    }
+
+    .index {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

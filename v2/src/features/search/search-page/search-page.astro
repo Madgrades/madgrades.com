@@ -1,24 +1,33 @@
 ---
-// The search page: filters and sort on the left, the count and result cards
-// on the right. On phones the results come first directly under the sticky
-// header search bar, with Filters inline beside the result count opening the
-// bottom sheet. Every control is a link or a GET form.
+// The course browser: filters and sort on the left, the count and result cards
+// on the right. Without a query it reads like a catalog grouped by subject then
+// number; with a query it ranks by relevance with matching subjects and
+// instructors on top. Every control is a link or a GET form.
+import type {
+  CourseCardView,
+  OfferingFilter,
+} from "../../../domain/listing/list-views.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { t } from "../../../i18n/i18n.ts";
+import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
+import CourseCard from "../../../ui/course-card/course-card.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
-import CourseCard from "../../../ui/course-card/course-card.astro";
+import { groupCatalogCourses } from "../catalog-groups.ts";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
 import type { SearchResults } from "../load-search.ts";
 import SearchFilters from "../search-filters/search-filters.astro";
 import {
+  courseLevels,
   sortParams,
+  type CourseLevel,
   type SearchQuery,
   type SearchSort,
 } from "../search-query.ts";
@@ -28,8 +37,9 @@ interface Props {
   query: SearchQuery;
   results: SearchResults;
   matches: Matches;
+  latestTerm: Term | undefined;
 }
-const { query, results, matches } = Astro.props;
+const { query, results, matches, latestTerm } = Astro.props;
 
 const urlFor = (changes: Partial<SearchQuery>) => {
   const next = { ...query, ...changes };
@@ -37,15 +47,69 @@ const urlFor = (changes: Partial<SearchQuery>) => {
     query: next.query,
     subjects: next.subjects,
     instructors: next.instructors,
+    level: next.level,
+    term: next.termCode,
+    offering: next.offering,
     ...sortParams(next.sort),
     compareWith: next.compareWith,
     page: next.page === 1 ? undefined : next.page,
   })}`;
 };
+const catalogMode = query.query === "" && query.sort === "relevance";
 const sorts: readonly { sort: SearchSort; label: string }[] = [
-  { sort: "relevance", label: t(m.relevance) },
+  {
+    sort: "relevance",
+    label: query.query === "" ? t(m.catalog) : t(m.relevance),
+  },
   { sort: "number", label: t(m.number) },
   { sort: "number_desc", label: t(m.numberDesc) },
+];
+const levelLabel = (level: CourseLevel) =>
+  level === 700 ? t(m.levelGrad) : t(m.levelBand, { level: String(level) });
+const levels = [
+  {
+    label: t(m.allLevels),
+    href: urlFor({ level: undefined, page: 1 }),
+    selected: query.level === undefined,
+  },
+  ...courseLevels.map((level) => ({
+    label: levelLabel(level),
+    href: urlFor({ level, page: 1 }),
+    selected: query.level === level,
+  })),
+];
+const offeringLabels: Readonly<Record<OfferingFilter, string>> = {
+  "every-term": t(m.offeringEveryTerm),
+  fall: t(m.offeringFall),
+  spring: t(m.offeringSpring),
+  summer: t(m.offeringSummer),
+};
+const offerings = [
+  {
+    label: t(m.anyTime),
+    href: urlFor({ termCode: undefined, offering: undefined, page: 1 }),
+    selected: query.termCode === undefined && query.offering === undefined,
+  },
+  ...(latestTerm === undefined
+    ? []
+    : [
+        {
+          label: t(m.offeredTerm, { term: termName(latestTerm) }),
+          href: urlFor({
+            termCode: latestTerm.code,
+            offering: undefined,
+            page: 1,
+          }),
+          selected: query.termCode === latestTerm.code,
+        },
+      ]),
+  ...(
+    ["every-term", "fall", "spring", "summer"] as readonly OfferingFilter[]
+  ).map((pattern) => ({
+    label: offeringLabels[pattern],
+    href: urlFor({ termCode: undefined, offering: pattern, page: 1 }),
+    selected: query.offering === pattern,
+  })),
 ];
 const count =
   query.query === ""
@@ -53,6 +117,12 @@ const count =
     : t(m.countFor, { count: results.total, query: query.query });
 const subjectLabel = (code: string) =>
   results.subjects.find((s) => s.id === code)?.label ?? code;
+const termChipLabel =
+  query.termCode === undefined
+    ? undefined
+    : latestTerm?.code === query.termCode
+      ? t(m.offeredTerm, { term: termName(latestTerm) })
+      : t(m.offeredTerm, { term: String(query.termCode) });
 const chips = [
   ...query.subjects.map((code) => ({
     label: subjectLabel(code),
@@ -68,20 +138,86 @@ const chips = [
       page: 1,
     }),
   })),
+  ...(query.level === undefined
+    ? []
+    : [
+        {
+          label: levelLabel(query.level),
+          removeHref: urlFor({ level: undefined, page: 1 }),
+        },
+      ]),
+  ...(termChipLabel === undefined
+    ? []
+    : [
+        {
+          label: termChipLabel,
+          removeHref: urlFor({ termCode: undefined, page: 1 }),
+        },
+      ]),
+  ...(query.offering === undefined
+    ? []
+    : [
+        {
+          label: offeringLabels[query.offering],
+          removeHref: urlFor({ offering: undefined, page: 1 }),
+        },
+      ]),
 ];
 const activeCount = chips.length + (query.sort === "relevance" ? 0 : 1);
-const kept = {
+const kept: Record<string, string> = {
   ...sortParams(query.sort),
   ...(query.compareWith === undefined
     ? {}
     : { compareWith: query.compareWith }),
+  ...(query.level === undefined ? {} : { level: String(query.level) }),
+  ...(query.termCode === undefined ? {} : { term: String(query.termCode) }),
+  ...(query.offering === undefined ? {} : { offering: query.offering }),
+};
+// Prefer matchingInstructors from ShowSearchPage (PR #244) when populated,
+// falling back to loadMatches for older API builds.
+const resolvedMatches: Matches = {
+  subjects: matches.subjects,
+  instructors:
+    (results.matchingInstructors?.length ?? 0) > 0
+      ? (results.matchingInstructors ?? []).map((i) => ({
+          id: i.id,
+          code: i.code,
+          name: i.name,
+          graded: 0,
+          averageGraded: 0,
+          gpa: undefined,
+        }))
+      : matches.instructors,
 };
 const adAfter =
-  matches.subjects.length + matches.instructors.length > 0 ? 1 : 2;
+  resolvedMatches.subjects.length + resolvedMatches.instructors.length > 0
+    ? 1
+    : 2;
 const compareHrefFor = (code: string) =>
   query.compareWith === undefined
     ? undefined
     : `/courses/${query.compareWith}${queryString({ compareWith: code })}`;
+const detailFor = (course: CourseCardView): string | undefined => {
+  const matched = course.matchedInstructor;
+  if (matched === undefined) {
+    return undefined;
+  }
+  return matched.firstYear === matched.lastYear
+    ? t(m.taughtByYear, {
+        name: matched.name,
+        year: String(matched.firstYear),
+      })
+    : t(m.taughtByRange, {
+        name: matched.name,
+        firstYear: String(matched.firstYear),
+        lastYear: String(matched.lastYear),
+      });
+};
+const catalogGroups = catalogMode
+  ? groupCatalogCourses(results.courses, htmlLang())
+  : undefined;
+const adIndex = Math.min(adAfter, results.courses.length) - 1;
+let renderedCardIndex = 0;
 ---
 
 <div class="container search-page">
@@ -101,6 +237,8 @@ const compareHrefFor = (code: string) =>
             href: urlFor({ sort: s.sort, page: 1 }),
             selected: s.sort === query.sort,
           }))}
+          levels={levels}
+          offerings={offerings}
           subjects={query.subjects.map((code) => ({
             id: code,
             label: subjectLabel(code),
@@ -113,6 +251,9 @@ const compareHrefFor = (code: string) =>
               : urlFor({
                   subjects: [],
                   instructors: [],
+                  level: undefined,
+                  termCode: undefined,
+                  offering: undefined,
                   sort: "relevance",
                   page: 1,
                 })
@@ -126,7 +267,7 @@ const compareHrefFor = (code: string) =>
         <h2>{count}</h2>
         <FilterSheetButton sheet="search-filters" active={activeCount} />
       </div>
-      <EntityMatches matches={matches} />
+      <EntityMatches matches={resolvedMatches} />
       {chips.length > 0 && (
         <div class="chips-row">
           <FilterChips chips={chips} />
@@ -139,20 +280,43 @@ const compareHrefFor = (code: string) =>
       )}
       {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
       <div class="cards">
-        {results.courses.map((course, index) => (
-          <>
-            <CourseCard
-              title={course.title}
-              codes={course.codes}
-              href={coursePath(course)}
-              compareHref={compareHrefFor(course.code)}
-              cues={course.cues}
-            />
-            {index === Math.min(adAfter, results.courses.length) - 1 && (
-              <AdSlot placement="inline" />
-            )}
-          </>
-        ))}
+        {catalogGroups !== undefined
+          ? catalogGroups.map((group) => (
+              <section class="catalog-group">
+                {group.subject !== "" && (
+                  <h3 class="catalog-subject">{group.subject}</h3>
+                )}
+                {group.courses.map((course) => {
+                  const index = renderedCardIndex++;
+                  return (
+                    <>
+                      <CourseCard
+                        title={course.title}
+                        codes={course.codes}
+                        href={coursePath(course)}
+                        compareHref={compareHrefFor(course.code)}
+                        detail={detailFor(course)}
+                        cues={course.cues}
+                      />
+                      {index === adIndex && <AdSlot placement="inline" />}
+                    </>
+                  );
+                })}
+              </section>
+            ))
+          : results.courses.map((course, index) => (
+              <>
+                <CourseCard
+                  title={course.title}
+                  codes={course.codes}
+                  href={coursePath(course)}
+                  compareHref={compareHrefFor(course.code)}
+                  detail={detailFor(course)}
+                  cues={course.cues}
+                />
+                {index === adIndex && <AdSlot placement="inline" />}
+              </>
+            ))}
       </div>
       <Pagination
         page={query.page}
@@ -229,6 +393,22 @@ const compareHrefFor = (code: string) =>
     flex-direction: column;
     gap: 0;
     margin-bottom: var(--space-5);
+  }
+
+  .catalog-group + .catalog-group {
+    margin-top: var(--space-5);
+  }
+
+  .catalog-subject {
+    margin: 0 0 var(--space-1);
+    padding-bottom: var(--space-1);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-divider);
   }
 
   .corrected {

@@ -20,9 +20,9 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/",
       "https://staging.madgrades.com/about",
       "https://staging.madgrades.com/ai",
-      "https://staging.madgrades.com/explore/course",
-      "https://staging.madgrades.com/explore/instructor",
-      "https://staging.madgrades.com/explore/subject",
+      "https://staging.madgrades.com/search",
+      "https://staging.madgrades.com/subjects",
+      "https://staging.madgrades.com/instructors",
       "https://staging.madgrades.com/subjects/266",
       "https://staging.madgrades.com/subjects/A%26B",
     ]);

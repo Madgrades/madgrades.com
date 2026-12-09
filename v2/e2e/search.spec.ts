@@ -213,7 +213,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     page,
   }, info) => {
     test.skip(info.project.name !== "phone", "phone layout only");
-    await page.goto("/explore/courses");
+    await page.goto("/subjects");
     await page.getByRole("link", { name: "Search courses" }).click();
     const view = page.getByRole("dialog", { name: "Search courses" });
     await expect(view).toBeVisible();
@@ -246,7 +246,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     page,
   }, info) => {
     test.skip(info.project.name === "phone", "the phone opens search first");
-    await page.goto("/explore/courses");
+    await page.goto("/subjects");
     const box = page
       .locator("header")
       .getByRole("combobox", { name: "Search courses" });
@@ -292,5 +292,33 @@ test.describe("search", { tag: "@journey:search" }, () => {
       .getByRole("link", { name: /MARC RENAULT/ })
       .click();
     await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
+  });
+
+  test("without a query /search reads like a catalog grouped by subject", async ({
+    page,
+  }) => {
+    await page.goto("/search");
+    await expect(page.locator(".catalog-subject").first()).toBeVisible();
+    await expect(page.locator(".course-card").first()).toBeVisible();
+    await expect(page.locator(".cards")).not.toContainText(/\b[0-4]\.\d\d\b/);
+  });
+
+  test("level and when offered facets update the URL and show chips", async ({
+    page,
+  }, info) => {
+    await page.goto("/search?subjects=600");
+    await showFilters(page, info.project.name === "phone");
+    await page.getByRole("link", { name: "300s", exact: true }).click();
+    await expect(page).toHaveURL(/level=300/);
+    await expect(
+      page.getByRole("link", { name: "Remove filter 300s" }),
+    ).toBeVisible();
+
+    await showFilters(page, info.project.name === "phone");
+    await page.getByRole("link", { name: "Usually fall", exact: true }).click();
+    await expect(page).toHaveURL(/offering=fall/);
+    await expect(
+      page.getByRole("link", { name: "Remove filter Usually fall" }),
+    ).toBeVisible();
   });
 });

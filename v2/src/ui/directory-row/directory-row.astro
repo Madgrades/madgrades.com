@@ -1,0 +1,121 @@
+---
+// A single directory row for a subject or instructor: whole-row link in the
+// almanac index style, with optional code/abbreviation, mini grade histogram,
+// and compact grade count. Never prints a GPA number.
+import type { Grades } from "../../domain/grades/grades.ts";
+import { formatCompactCount } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import GradeSpark from "../grade-spark/grade-spark.astro";
+import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
+
+interface Props {
+  name: string;
+  href: string;
+  code?: string | undefined;
+  grades?: Grades | undefined;
+  graded?: number | undefined;
+}
+const { name, href, code, grades, graded } = Astro.props;
+---
+
+<a class:list={["directory-row", { "has-code": code !== undefined }]} href={href}>
+  {code !== undefined && <span class="code course-code">{code}</span>}
+  <span class="name">{name}</span>
+  <span class="meta">
+    {grades !== undefined && <GradeSpark grades={grades} />}
+    {graded !== undefined && graded > 0 && (
+      <span class="count" title={t(stat.grades, { count: graded })}>
+        {t(stat.gradesCompact, { count: formatCompactCount(graded) })}
+      </span>
+    )}
+  </span>
+</a>
+
+<style>
+  .directory-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 52px;
+    margin-inline: calc(-1 * var(--space-3));
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--duration-fast);
+  }
+
+  .directory-row.has-code {
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  }
+
+  .directory-row:hover {
+    color: var(--color-text);
+    background: var(--color-tint);
+  }
+
+  .directory-row:active {
+    background: var(--color-surface-hover);
+  }
+
+  .code {
+    color: var(--color-accent);
+  }
+
+  .name {
+    overflow: hidden;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-heading);
+  }
+
+  .directory-row:hover .name {
+    color: var(--color-accent);
+  }
+
+  .meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .count {
+    min-width: 4.5rem;
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .directory-row.has-code {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "code meta"
+        "name meta";
+      row-gap: 0;
+    }
+
+    .has-code .code {
+      grid-area: code;
+    }
+
+    .has-code .name {
+      grid-area: name;
+    }
+
+    .has-code .meta {
+      grid-area: meta;
+    }
+
+    .count {
+      display: none;
+    }
+  }
+</style>

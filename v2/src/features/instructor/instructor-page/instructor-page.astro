@@ -1,19 +1,24 @@
 ---
-// The instructor page: their name and terms, their cumulative grade chart
-// and GPA over time, then the courses they taught, each linking to the
-// course page narrowed to them.
+// The instructor page: a short heading (name, key numbers, terms), their
+// cumulative grade chart in a card, GPA over time, then the courses they
+// taught, each linking to the course page narrowed to them.
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
-import { gpaOf } from "../../../domain/grades/grades.ts";
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
-import { formatGpa } from "../../../i18n/format.ts";
+import { formatGpa, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import SaveImage from "../../../ui/save-image/save-image.astro";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
@@ -36,6 +41,10 @@ const range =
           last: termName(view.range.last),
         });
 const gpa = alignGpa([view.gpaSeries]);
+const chartTitle = t(m.chartTitle, { instructor: name });
+const series: GradeSeries[] = [
+  { name: t(m.cumulative), tone: "primary", grades: view.grades },
+];
 const detail = (c: InstructorCourse) => {
   const years =
     c.years.first === c.years.last
@@ -53,23 +62,31 @@ const detail = (c: InstructorCourse) => {
 <div class="container instructor-page">
   <div class="heading">
     <h1>{name}</h1>
-    {range !== undefined && <p class="range">{range}</p>}
+    <div class="facts">
+      {view.grades.kind === "graded" && (
+        <>
+          <StatBadge tone="primary">
+            <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
+            {t(stat.gpa)}
+          </StatBadge>
+          <StatBadge>
+            {t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+          </StatBadge>
+        </>
+      )}
+      {range !== undefined && <span class="range">{range}</span>}
+    </div>
   </div>
   {view.grades.kind === "none" ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <>
-      <section class="chart">
-        <GradeChart
-          id="grade-chart"
-          title={t(m.chartTitle, { instructor: name })}
-          series={[
-            { name: t(m.cumulative), tone: "primary", grades: view.grades },
-          ]}
-        />
-      </section>
+      <ChartCard>
+        <SaveImage slot="action" title={chartTitle} series={series} />
+        <GradeChart id="grade-chart" title={chartTitle} series={series} />
+      </ChartCard>
       {gpa.terms.length > 0 && (
-        <section class="gpa">
+        <ChartCard>
           <h2>{t(m.gpaTitle)}</h2>
           <GpaChart
             terms={gpa.terms.map(termName)}
@@ -81,7 +98,7 @@ const detail = (c: InstructorCourse) => {
               },
             ]}
           />
-        </section>
+        </ChartCard>
       )}
     </>
   )}
@@ -104,35 +121,46 @@ const detail = (c: InstructorCourse) => {
 
 <style>
   .instructor-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
   }
 
   .heading {
-    padding-bottom: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
   }
 
   h1 {
     margin: 0;
+    font-size: var(--font-size-2xl);
+    line-height: 1.2;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .range {
-    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
-  .chart,
-  .gpa,
-  .courses {
-    padding: var(--space-5) 0;
-    border-bottom: 1px solid var(--color-divider);
-  }
-
   h2 {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-3);
     text-align: center;
     font-size: 1.07rem;
     font-weight: 400;
+  }
+
+  .courses {
+    padding-top: var(--space-2);
   }
 
   .courses h2 {
@@ -148,7 +176,18 @@ const detail = (c: InstructorCourse) => {
   }
 
   .no-grades {
-    padding: var(--space-7) 0;
+    padding: var(--space-6) 0;
     color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .instructor-page {
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+    }
+
+    h1 {
+      font-size: 1.6rem;
+    }
   }
 </style>

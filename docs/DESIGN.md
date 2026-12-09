@@ -112,6 +112,9 @@ only.
 | Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Removable chips for the filters a page shows (a FilterSheet's summary) | `FilterChips` | `v2/src/ui/filter-chips/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
+| A chart in a card, with a corner action | `ChartCard` | `v2/src/ui/chart-card/` |
+| Save a chart as a PNG (small icon button) | `SaveImage` | `v2/src/ui/save-image/` |
+| Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 

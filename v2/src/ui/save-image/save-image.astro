@@ -2,16 +2,16 @@
 // Today's "Save image" export, as a small download icon button: a PNG of
 // the grade chart. The drawing code loads only when the button is clicked,
 // so the page ships almost no JavaScript for it.
-import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
-import { gpaOf, sharesOf } from "../../../domain/grades/grades.ts";
+import type { GradeSeries } from "../grade-chart/grade-series.ts";
+import { gpaOf, sharesOf } from "../../domain/grades/grades.ts";
 import {
   formatCount,
   formatPercent,
   formatShortGpa,
-} from "../../../i18n/format.ts";
-import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
-import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
+} from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { gradeChartMessages } from "../grade-chart/grade-chart.messages.ts";
 import type { ChartImage } from "./chart-image.ts";
 import { saveImageMessages as m } from "./save-image.messages.ts";
 

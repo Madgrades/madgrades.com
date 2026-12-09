@@ -6,6 +6,7 @@ import { openFilters, pick, picker } from "./option-select.ts";
 const computerEngineering =
   "/courses/ixjw/introduction-to-computer-engineering";
 const algorithms = "/courses/gxsj/introduction-to-algorithms";
+const bonner = "/instructors/wupnv/gage-bonner";
 
 test.describe("course above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
@@ -20,7 +21,7 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
       await page.goto(computerEngineering);
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
-        page.locator(".course-heading .gpa"),
+        page.locator(".stat-badge.primary"),
         page.locator("#grade-chart"),
       ]) {
         const box = await locator.boundingBox();
@@ -32,6 +33,26 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
       }
     });
   }
+});
+
+test.describe("instructor above the fold", { tag: "@journey:course" }, () => {
+  test("the name, GPA and whole grade chart fit a phone's first screen", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(bonner);
+    for (const locator of [
+      page.getByRole("heading", { level: 1 }),
+      page.locator(".stat-badge.primary"),
+      page.locator("#grade-chart"),
+      page.getByRole("button", { name: "Save image" }),
+    ]) {
+      const box = await locator.boundingBox();
+      expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+        812,
+      );
+    }
+  });
 });
 
 test.describe("course filter sheet", { tag: "@journey:course" }, () => {

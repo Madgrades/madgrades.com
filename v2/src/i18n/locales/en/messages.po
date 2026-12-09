@@ -33,9 +33,9 @@ msgstr "{count, plural, one {# course} other {# courses}}"
 msgid "filterSheet.active"
 msgstr "{count, plural, one {# filter on} other {# filters on}}"
 
-#. How many A to F grades the course's chart counts.
+#. How many A to F grades a page's chart counts.
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
@@ -588,9 +588,9 @@ msgstr "Go home"
 msgid "ai.claude2"
 msgstr "Go to Settings, then Connectors."
 
-#. Label beside the course's average GPA, such as '3.42 GPA'.
+#. Label beside an average GPA in a page's heading, such as '3.42 GPA'.
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
 msgstr "GPA"
 
@@ -940,12 +940,12 @@ msgid "footer.revision"
 msgstr "rev {revision}"
 
 #. js-lingui-explicit-id
-#: src/features/course/save-image/save-image.messages.ts
+#: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "Save image"
 
 #. js-lingui-explicit-id
-#: src/features/course/save-image/save-image.messages.ts
+#: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.saving"
 msgstr "Saving..."
 

@@ -36,6 +36,9 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page.locator(".course-card")).toHaveCount(25);
     // The whole card opens the course, not just its title, as on v1.
     const first = page.locator(".course-card").first();
+    // On a phone the first card starts below the fold, and a click outside
+    // the viewport lands on nothing.
+    await first.scrollIntoViewIfNeeded();
     const box = await first.boundingBox();
     if (box === null) {
       throw new Error("The first card has no box.");

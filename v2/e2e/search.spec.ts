@@ -231,4 +231,38 @@ test.describe("search", { tag: "@journey:search" }, () => {
     ).toBeVisible();
     await expect(card).not.toContainText("GPA");
   });
+
+  test("suggestions offer matching subjects and instructors", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "the phone opens search first");
+    await page.goto("/explore/courses");
+    const box = page
+      .locator("header")
+      .getByRole("combobox", { name: "Search courses" });
+    await box.fill("renault");
+    const instructors = page.getByRole("group", { name: "Instructors" });
+    await expect(instructors).toBeVisible();
+    await instructors.getByRole("option", { name: /MARC RENAULT/ }).click();
+    await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
+  });
+
+  test("a search names the subjects and instructors it matches", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=mathematics");
+    const subjects = page.getByRole("navigation", { name: "Subjects" });
+    await subjects
+      .getByRole("link", { name: /Mathematics/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/subjects\/600/);
+
+    await page.goto("/search?query=renault");
+    await page
+      .getByRole("navigation", { name: "Instructors" })
+      .getByRole("link", { name: /MARC RENAULT/ })
+      .click();
+    await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
+  });
 });

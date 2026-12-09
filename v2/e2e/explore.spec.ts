@@ -126,6 +126,23 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     await expect(page).toHaveURL(/sort=gpa/);
   });
 
+  test("instructor and subject rows show their grades' shape where the GPA was", async ({
+    page,
+  }) => {
+    for (const path of [
+      "/explore/instructor?min_gpa_total=0&min_count_avg=0",
+      "/explore/subjects?min_gpa_total=0&min_count_avg=0",
+    ]) {
+      await page.goto(path);
+      const row = page.locator("tbody tr.explore-row").first();
+      await expect(
+        row.getByRole("img", {
+          name: /^Grade distribution: most common grade /,
+        }),
+      ).toBeVisible();
+    }
+  });
+
   test("clicking anywhere in an explore row opens its page", async ({
     page,
   }) => {

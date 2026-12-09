@@ -1,6 +1,7 @@
 ---
-// The course page: heading, pickers and the cumulative grade chart, then
-// the GPA over time, as today's layout.
+// The course page: a short heading with the key numbers, the grade chart
+// right under it (on a phone's first screen too), the pickers beside it or,
+// on a phone, behind a Filters button, then the GPA over time.
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
@@ -10,10 +11,10 @@ import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
-import { courseFiltersMessages } from "../course-filters/course-filters.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
 import SaveImage from "../save-image/save-image.astro";
+import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
@@ -23,6 +24,10 @@ interface Props {
   view: CourseView;
 }
 const { course, subjects, view } = Astro.props;
+const activeFilters =
+  (view.selection.instructorId === undefined ? 0 : 1) +
+  (view.selection.termCode === undefined ? 0 : 1);
+const compareHref = `/search?compareWith=${course.code}`;
 const title = course.title === "" ? t(m.unknownName) : course.title;
 const selection = selectionLabel(view);
 const cumulative = t(m.cumulative);
@@ -79,33 +84,45 @@ const gpaSeries: GpaSeries[] = [
   <CourseHeading
     title={title}
     listings={headingListings(course, view.latestSubjectCodes, subjects)}
-    courseCode={course.code}
+    grades={view.cumulative}
   />
   {view.range === undefined ? (
-    <p class="no-grades">{t(m.noGrades)}</p>
+    <div class="no-grades">
+      <p>{t(m.noGrades)}</p>
+      <a class="button" href={compareHref}>
+        {t(m.compare)}
+      </a>
+    </div>
   ) : (
     <>
       <section class="top">
         <div class="filters">
-          <CourseFilters
-            instructors={view.instructorOptions}
-            terms={view.termOptions}
-            instructorId={view.selection.instructorId}
-            termCode={view.selection.termCode}
-          >
-            <div>
-              <span class="field-label">{t(courseFiltersMessages.export)}</span>
-              <SaveImage title={chartTitle} series={series} />
-            </div>
-          </CourseFilters>
+          <FilterSheet id="course-filters" active={activeFilters}>
+            <span slot="summary" class="selection">
+              {selection}
+            </span>
+            <CourseFilters
+              instructors={view.instructorOptions}
+              terms={view.termOptions}
+              instructorId={view.selection.instructorId}
+              termCode={view.selection.termCode}
+            >
+              <a class="button compare" href={compareHref}>
+                {t(m.compare)}
+              </a>
+            </CourseFilters>
+          </FilterSheet>
         </div>
-        <div class="chart" data-filter-results>
+        <div class="chart card" data-filter-results>
+          <div class="save">
+            <SaveImage title={chartTitle} series={series} />
+          </div>
           <GradeChart id="grade-chart" title={chartTitle} series={series} />
           {range !== undefined && <p class="range">{range}</p>}
         </div>
       </section>
       {gpa.terms.length > 0 && (
-        <section class="gpa" data-filter-results>
+        <section class="gpa card" data-filter-results>
           {instructorName !== undefined && (
             <h2 class="gpa-title">
               {t(m.gpaTitle, { instructor: instructorName })}
@@ -120,19 +137,62 @@ const gpaSeries: GpaSeries[] = [
 
 <style>
   .course-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     padding-top: var(--space-5);
+    padding-bottom: var(--space-6);
   }
 
   .top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: var(--space-6);
-    padding: var(--space-5) 0 var(--space-6);
-    border-bottom: 1px solid var(--color-divider);
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .card {
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .filters {
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .compare {
+    align-self: flex-start;
+  }
+
+  .chart {
+    position: relative;
+  }
+
+  /* The save button sits in the chart's corner; the centred title keeps
+     clear of it. */
+  .save {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+  }
+
+  .chart :global(.grade-chart .title) {
+    padding-inline: 44px;
+  }
+
+  .selection {
+    overflow: hidden;
+    font-weight: 700;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   .gpa-title {
-    margin: var(--space-5) 0 0;
+    margin: 0 0 var(--space-3);
     text-align: center;
     font-size: 1.07rem;
     font-weight: 400;
@@ -146,13 +206,40 @@ const gpaSeries: GpaSeries[] = [
   }
 
   .no-grades {
-    padding: var(--space-7) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-6) 0;
     color: var(--color-text-muted);
   }
 
+  .no-grades p {
+    margin: 0;
+  }
+
   @media (max-width: 767px) {
+    .course-page {
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+    }
+
     .top {
       grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+
+    .card {
+      padding: var(--space-3) var(--space-2);
+    }
+  }
+
+  /* On a phone with JavaScript, the filters are a summary line whose
+     button opens them in a sheet: no box around the line. */
+  @media (max-width: 767px) and (scripting: enabled) {
+    .filters {
+      padding: 0;
+      border: 0;
     }
   }
 </style>

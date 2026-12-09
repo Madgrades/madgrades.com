@@ -135,8 +135,11 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     expect(href).toMatch(/\/courses\//);
     const box = await firstRow.locator("td").last().boundingBox();
     expect(box).not.toBeNull();
-    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    const escaped = href!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (box === null || href === null) {
+      throw new Error("expected course link and trailing cell bounding box");
+    }
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const escaped = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     await expect(page).toHaveURL(new RegExp(`${escaped}$`));
   });
 });

@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { pick, picker } from "./option-select.ts";
 
 /** COMP SCI 577's code, its URL, its v2 UUID and a v1 UUID it replaced. */
 const algorithms = "gxsj";
@@ -6,15 +7,6 @@ const algorithmsUrl = "/courses/gxsj/introduction-to-algorithms";
 const algorithmsUuid = "641b1ff9-9047-3bfe-ada1-1cb95eb9c07a";
 const legacyAlgorithms = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
 const linearAlgebra = "gmup";
-
-/** Picks `label` in a searchable picker (the OptionSelect combobox). */
-async function pick(picker: Locator, label: string) {
-  await picker.click();
-  // The list opens only once the island has hydrated.
-  await expect(picker).toHaveAttribute("aria-expanded", "true");
-  await picker.fill(label);
-  await picker.press("Enter");
-}
 
 test.describe("course", { tag: "@journey:course" }, () => {
   test("shows the grade chart, the GPA over time and the range", async ({
@@ -36,7 +28,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
 
   test("picking a semester puts termCode in the URL", async ({ page }) => {
     await page.goto(algorithmsUrl);
-    await pick(page.getByRole("combobox", { name: "Semesters" }), "Fall 2024");
+    await pick(picker(page, "Semesters"), "Fall 2024");
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
       page
@@ -129,10 +121,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: "Replace course" }),
     ).toHaveCount(2);
     await page.goto(`/courses/${algorithms}?compareWith=${linearAlgebra}`);
-    await pick(
-      page.getByRole("combobox", { name: "Semesters" }).nth(1),
-      "Fall 2025",
-    );
+    await pick(picker(page, "Semesters").nth(1), "Fall 2025");
     await expect(page).toHaveURL(/course2TermCode=1262/);
     await expect(page).toHaveURL(new RegExp(`compareWith=${linearAlgebra}`));
   });

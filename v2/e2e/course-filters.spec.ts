@@ -1,25 +1,14 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { filter, pick, picker } from "./option-select.ts";
 
 // PHYSICS 104, General Physics, as the owner saw it: GAGE BONNER taught it
 // only in Spring 2022.
-const physics104 = "38430913-e12c-3291-a0dd-68476b5df730";
+const physics104 = "kxsx";
+const physics104Url = `/courses/${physics104}/general-physics`;
 const bonner = "0005703142";
+const bonnerUrl = "/instructors/wupnv/gage-bonner";
 const spring2022 = "1224";
-const bonnerSpring = `/courses/${physics104}?instructorId=${bonner}&termCode=${spring2022}`;
-
-/** Opens the semester list and picks `label` (the OptionSelect combobox). */
-async function pick(picker: Locator, label: string) {
-  await picker.click();
-  // The list opens only once the island has hydrated.
-  await expect(picker).toHaveAttribute("aria-expanded", "true");
-  await picker.fill(label);
-  await picker.press("Enter");
-}
-
-/** A hydrated picker: the island's text box, not the native select. */
-function picker(page: Page, name: string) {
-  return page.getByRole("combobox", { name }).and(page.locator("input"));
-}
+const bonnerSpring = `${physics104Url}?instructorId=${bonner}&termCode=${spring2022}`;
 
 function semesters(page: Page) {
   return picker(page, "Semesters");
@@ -96,7 +85,10 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
           }).observe(chart, { attributes: true });
         }),
     );
-    await pick(semesters(page), "All semesters");
+    // Enter from the keyboard, not the locator: a locator press waits for
+    // the navigation it starts to commit, and this one is held until fail().
+    await filter(semesters(page), "All semesters");
+    await page.keyboard.press("Enter");
     expect(await busy).toBe("true");
     const requestFailed = page.waitForEvent("requestfailed");
     fail(undefined);
@@ -143,9 +135,9 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
   test("a course opened from a pressed link shows its own selection", async ({
     page,
   }) => {
-    await page.goto(`/instructors/${bonner}`);
+    await page.goto(bonnerUrl);
     const link = page.locator(
-      `a[href="/courses/${physics104}?instructorId=${bonner}"]`,
+      `a[href="${physics104Url}?instructorId=${bonner}"]`,
     );
     // Pressed and held, as a thumb does, so load-on-press adds its rule
     // before the click. Chrome refuses to prerender under DevTools

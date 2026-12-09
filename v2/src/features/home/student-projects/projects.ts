@@ -11,6 +11,16 @@ export interface Project {
 
 export const projects: readonly Project[] = [
   {
+    name: "Janus",
+    description: /*i18n*/ {
+      id: "project.janus",
+      message:
+        "Looking for new study buddies on campus? Add your classes, create study groups, track your studying, and post your study sessions.",
+    },
+    url: "https://janusproof.com",
+    added: "2026-09-15",
+  },
+  {
     name: "MadEnroll",
     description: /*i18n*/ {
       id: "project.madenroll",

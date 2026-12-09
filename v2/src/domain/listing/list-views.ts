@@ -1,4 +1,5 @@
 import type { CourseCues } from "../course/course-cues.ts";
+import type { Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 
 /**
@@ -26,6 +27,8 @@ export interface ExploreRowView {
   readonly graded: number;
   readonly averageGraded: number;
   readonly gpa: number | undefined;
+  /** The entity's A to F grade counts, for the row's sparkline. */
+  readonly grades: Grades | undefined;
   /** A course's row cues; instructors and subjects have none. */
   readonly cues: CourseCues | undefined;
 }

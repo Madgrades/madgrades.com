@@ -2,9 +2,10 @@
 // One row of the explore table: the course, instructor or subject with its
 // link and codes, then a cell per column. What a row shows lives here only,
 // so it can change without touching the table. On phones the values sit
-// side by side under the name, each with its label. A course row shows its
-// cues under the name and its grades' shape where the GPA would be, so the
-// row confirms the course without ranking it by GPA.
+// side by side under the name, each with its label. A row shows its grades'
+// shape where the GPA would be when grade counts are present (and courses
+// also show their cues under the name), so the row summarizes grades without
+// printing a headline GPA.
 import { t } from "../../../i18n/i18n.ts";
 import CourseCues from "../../../ui/course-cues/course-cues.astro";
 import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
@@ -18,6 +19,7 @@ interface Props {
   cells: readonly { sort: ExploreSort; label: string; value: string }[];
 }
 const { row, cells } = Astro.props;
+const sparkGrades = row.grades ?? row.cues?.grades;
 ---
 
 <tr class="explore-row">
@@ -37,9 +39,9 @@ const { row, cells } = Astro.props;
     )}
   </th>
   {cells.map((cell) =>
-    cell.sort === "gpa" && row.cues !== undefined ? (
+    cell.sort === "gpa" && sparkGrades !== undefined ? (
       <td class="spark">
-        <GradeSpark grades={row.cues.grades} />
+        <GradeSpark grades={sparkGrades} />
       </td>
     ) : (
       <td>

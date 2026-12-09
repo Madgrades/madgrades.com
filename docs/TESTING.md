@@ -58,7 +58,10 @@ test.
 ## Flakes
 
 Find the cause with repeat runs and wait on the real condition. No added
-retries. A known broken spec is marked `fixme` with a reason and an issue.
+retries. Pick in a course filter through `v2/e2e/option-select.ts`: it waits
+for the island's text box, since a click on the native select it replaces
+is lost on a slow hydration (a cold `npm run dev`). A known broken spec
+is marked `fixme` with a reason and an issue.
 
 ## Production checks
 

@@ -16,6 +16,8 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await box.fill("algorithms");
     const suggestion = page.getByRole("option").first();
     await expect(suggestion).toBeVisible();
+    // Suggestions never rank by GPA: a level, no GPA badge.
+    await expect(suggestion).not.toContainText(/\d\.\d\d/);
     await suggestion.click();
     await expect(page).toHaveURL(/\/courses\/[a-z]{4,5}\/[a-z0-9-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -14,7 +14,7 @@ import {
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import { formatShortGpa } from "../../i18n/format.ts";
+import { levelOf } from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -36,6 +36,8 @@ export interface SearchBoxLabels {
   readonly submit: string;
   /** The ✕ that empties the box. */
   readonly clear: string;
+  /** "{level}-level", with the level filled in by the island. */
+  readonly level: string;
   /** The suggestion groups' headings. */
   readonly courses: string;
   readonly subjects: string;
@@ -395,9 +397,12 @@ export function SearchBox(props: SearchBoxProps) {
               >
                 <span className="search-box-option-top">
                   <span className="search-box-title">{course.title}</span>
-                  {course.gpa !== undefined && (
-                    <span className="search-box-gpa">
-                      {formatShortGpa(course.gpa)}
+                  {(levelOf(course.number) ?? 0) > 0 && (
+                    <span className="search-box-level">
+                      {labels.level.replace(
+                        "{level}",
+                        String(levelOf(course.number)),
+                      )}
                     </span>
                   )}
                 </span>

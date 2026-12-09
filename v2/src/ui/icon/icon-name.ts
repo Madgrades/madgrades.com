@@ -21,4 +21,5 @@ export type IconName =
   | "globe"
   | "copy"
   | "message"
-  | "heart";
+  | "heart"
+  | "check";

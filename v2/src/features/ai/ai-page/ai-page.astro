@@ -34,13 +34,23 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
           type="button"
           class="button button-primary copy"
           data-copy={mcpUrl}
-          data-copied={t(m.copied)}
         >
-          <Icon name="copy" size={14} />
-          <span data-copy-label aria-live="polite">
+          {/* Both faces share one grid cell, so the button keeps the width
+              of the longer one and nothing moves when it says Copied. */}
+          <span class="face" data-face="copy">
+            <Icon name="copy" size={14} />
             {t(m.copy)}
           </span>
+          <span class="face" data-face="copied">
+            <Icon name="check" size={14} />
+            {t(m.copied)}
+          </span>
         </button>
+        <span
+          class="visually-hidden"
+          aria-live="polite"
+          data-copy-status
+        ></span>
       </div>
       <p class="link-hint">{t(m.linkHint)}</p>
     </div>
@@ -119,11 +129,11 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
 </div>
 
 <script is:inline>
-  // Copies the link; where the clipboard is refused (an http page, an old
-  // browser) it selects the link's text so it can be copied by hand.
+  // Copies the link and shows Copied for two seconds; where the clipboard is
+  // refused (an http page, an old browser) it selects the link's text so it
+  // can be copied by hand.
   document.querySelectorAll("[data-copy]").forEach((button) => {
-    const label = button.querySelector("[data-copy-label]");
-    const original = label.textContent;
+    let timer;
     const select = () => {
       const target = button.parentElement.querySelector("[data-copy-target]");
       const range = document.createRange();
@@ -137,9 +147,15 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
         return;
       }
       navigator.clipboard.writeText(button.dataset.copy).then(() => {
-        label.textContent = button.dataset.copied;
-        setTimeout(() => {
-          label.textContent = original;
+        const status = button.parentElement.querySelector("[data-copy-status]");
+        button.dataset.state = "copied";
+        status.textContent = button
+          .querySelector('[data-face="copied"]')
+          .textContent.trim();
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          delete button.dataset.state;
+          status.textContent = "";
         }, 2000);
       }, select);
     });
@@ -193,9 +209,29 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
   }
 
   .copy {
+    display: grid;
     flex: 1 0 auto;
     min-height: 48px;
     border-radius: var(--radius-lg);
+  }
+
+  .face {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  /* The hidden face keeps its space but leaves the accessible name, which
+     is the visible face's text. */
+  [data-face="copied"],
+  .copy[data-state="copied"] [data-face="copy"] {
+    visibility: hidden;
+  }
+
+  .copy[data-state="copied"] [data-face="copied"] {
+    visibility: visible;
   }
 
   @media (min-width: 600px) {

@@ -1,4 +1,16 @@
 export const siteFooterMessages = {
+  product: /*i18n*/ {
+    id: "footer.product",
+    message: "Madgrades",
+    comment: "Heading of the footer's column of links about the site.",
+  },
+  about: /*i18n*/ { id: "footer.about", message: "About" },
+  data: /*i18n*/ {
+    id: "footer.data",
+    message: "Data",
+    comment: "Heading of the footer's column on where the grades come from.",
+  },
+  language: /*i18n*/ { id: "footer.language", message: "Language" },
   madeBy: /*i18n*/ { id: "footer.madeBy", message: "Made by" },
   unaffiliated: /*i18n*/ {
     id: "footer.unaffiliated",

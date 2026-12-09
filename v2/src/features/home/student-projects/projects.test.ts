@@ -8,8 +8,8 @@ describe("projects", () => {
     expect(isNew("2026-01-01", now)).toBe(false);
   });
 
-  it("keeps today's nine projects with https links", () => {
-    expect(projects).toHaveLength(9);
+  it("keeps today's eight projects with https links", () => {
+    expect(projects).toHaveLength(8);
     expect(projects.every((p) => p.url.startsWith("https://"))).toBe(true);
   });
 });

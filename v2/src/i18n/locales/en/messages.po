@@ -1136,11 +1136,6 @@ msgid "search.corrected"
 msgstr "Showing results for {query}"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.enrollbadge"
-msgstr "Sign up today to receive real-time notifications when classes open!"
-
-#. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.skip"
 msgstr "Skip to content"

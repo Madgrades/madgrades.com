@@ -64,6 +64,7 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;
+  --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
@@ -127,7 +128,9 @@
   --color-button-hover: #3a3a3a;
   --color-table-head: #1f1f1f;
   --color-table-head-sorted: #262626;
-  --color-chart-bar: #8a8a8a;
+  /* The light theme's near-black bars, inverted: strong against the page,
+     not a flat mid-grey. */
+  --color-chart-bar: #d9d9d9;
   --color-chart-bar-compare: #e0484e;
   --color-chart-grid: #333333;
   --color-chart-axis: #e0e0e0;

@@ -86,7 +86,7 @@ describe("InstructorPage", () => {
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
     expect(html).toContain("MARC RENAULT: Cumulative");
-    expect(html).toContain("Average GPA over time");
+    expect(html).toContain("GPA by term");
     // Each course links to its page narrowed to the instructor.
     expect(html).toContain(
       'href="/courses/aaaa/introduction-to-algorithms?instructorId=7"',
@@ -107,7 +107,7 @@ describe("InstructorPage", () => {
       },
     });
     expect(html).toContain("No grades have been reported for this instructor.");
-    expect(html).not.toContain("Average GPA over time");
+    expect(html).not.toContain("GPA by term");
     expect(html).toContain("Directed Study");
   });
 

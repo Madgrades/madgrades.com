@@ -11,7 +11,6 @@ import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
-import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
 interface Props {
@@ -27,15 +26,15 @@ const { title, listings, grades } = Astro.props;
   <h1>{title}</h1>
   <div class="facts">
     {[listings.main, ...listings.also].map((listing) => (
-      <SubjectChip
-        label={listing.label}
-        size="md"
+      <StatBadge
         href={
           listing.subject === undefined
             ? undefined
             : subjectPath(listing.subject)
         }
-      />
+      >
+        {listing.label}
+      </StatBadge>
     ))}
     {listings.more.length > 0 && (
       <span
@@ -47,7 +46,7 @@ const { title, listings, grades } = Astro.props;
     )}
     {grades.kind === "graded" && (
       <>
-        <StatBadge tone="primary">
+        <StatBadge>
           <strong>{formatShortGpa(gpaOf(grades.counts))}</strong>
           {t(stat.gpa)}
           <GpaScale gpa={gpaOf(grades.counts)} tip />

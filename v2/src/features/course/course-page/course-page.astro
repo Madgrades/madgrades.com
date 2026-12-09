@@ -16,6 +16,8 @@ import CourseHeading from "../course-heading/course-heading.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
+import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
+import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
@@ -45,6 +47,9 @@ const series: GradeSeries[] = comparing
 const chartTitle = comparing
   ? t(m.chartTitleCompare, { course: title, selection })
   : t(m.chartTitle, { course: title, selection });
+// The card's header: the selection alone, since the page title names the
+// course.
+const cardTitle = comparing ? t(m.cardTitleCompare, { selection }) : selection;
 const range =
   view.range === undefined
     ? undefined
@@ -98,10 +103,7 @@ const gpaSeries: GpaSeries[] = [
     <>
       <section class="top">
         <div class="filters">
-          <FilterSheet id="course-filters" active={activeFilters}>
-            <span slot="summary" class="selection">
-              {selection}
-            </span>
+          <FilterSheet id="course-filters" active={activeFilters} bar={false}>
             <CourseFilters
               instructors={view.instructorOptions}
               terms={view.termOptions}
@@ -114,19 +116,29 @@ const gpaSeries: GpaSeries[] = [
             </CourseFilters>
           </FilterSheet>
         </div>
-        <ChartCard filterResults>
-          <SaveImage slot="action" title={chartTitle} series={series} />
-          <GradeChart id="grade-chart" title={chartTitle} series={series} />
+        <ChartCard title={cardTitle} filterResults>
+          <Fragment slot="action">
+            <FilterSheetButton sheet="course-filters" active={activeFilters} />
+            <SaveImage title={chartTitle} series={series} />
+          </Fragment>
+          <GradeChart
+            id="grade-chart"
+            title={chartTitle}
+            series={series}
+            caption="hidden"
+          />
           {range !== undefined && <p class="range">{range}</p>}
         </ChartCard>
       </section>
       {gpa.terms.length > 0 && (
-        <ChartCard class="gpa" filterResults>
-          {instructorName !== undefined && (
-            <h2 class="gpa-title">
-              {t(m.gpaTitle, { instructor: instructorName })}
-            </h2>
-          )}
+        <ChartCard
+          title={
+            instructorName === undefined
+              ? t(gpaChartMessages.cardTitle)
+              : t(m.gpaTitle, { instructor: instructorName })
+          }
+          filterResults
+        >
           <GpaChart terms={gpa.terms.map(termName)} series={gpaSeries} />
         </ChartCard>
       )}
@@ -160,22 +172,8 @@ const gpaSeries: GpaSeries[] = [
     align-self: flex-start;
   }
 
-  .selection {
-    overflow: hidden;
-    font-weight: 700;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .gpa-title {
-    margin: 0 0 var(--space-3);
-    text-align: center;
-    font-size: 1.07rem;
-    font-weight: 400;
-  }
-
   .range {
-    margin: var(--space-2) 0 0;
+    margin: 0;
     text-align: center;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -202,16 +200,15 @@ const gpaSeries: GpaSeries[] = [
 
     .top {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
+      gap: var(--space-3);
     }
   }
 
-  /* On a phone with JavaScript, the filters are a summary line whose
-     button opens them in a sheet: no box around the line. */
+  /* On a phone with JavaScript, the filters are a sheet the chart card's
+     Filters button opens: nothing of them takes a row. */
   @media (max-width: 767px) and (scripting: enabled) {
     .filters {
-      padding: 0;
-      border: 0;
+      display: contents;
     }
   }
 </style>

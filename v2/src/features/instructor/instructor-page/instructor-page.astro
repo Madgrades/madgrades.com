@@ -22,6 +22,7 @@ import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
+import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
@@ -67,7 +68,7 @@ const detail = (c: InstructorCourse) => {
     <div class="facts">
       {view.grades.kind === "graded" && (
         <>
-          <StatBadge tone="primary">
+          <StatBadge>
             <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
             {t(stat.gpa)}
             <GpaScale gpa={gpaOf(view.grades.counts)} tip />
@@ -90,13 +91,17 @@ const detail = (c: InstructorCourse) => {
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <>
-      <ChartCard>
+      <ChartCard title={t(m.cumulative)}>
         <SaveImage slot="action" title={chartTitle} series={series} />
-        <GradeChart id="grade-chart" title={chartTitle} series={series} />
+        <GradeChart
+          id="grade-chart"
+          title={chartTitle}
+          series={series}
+          caption="hidden"
+        />
       </ChartCard>
       {gpa.terms.length > 0 && (
-        <ChartCard>
-          <h2>{t(m.gpaTitle)}</h2>
+        <ChartCard title={t(gpaChartMessages.cardTitle)}>
           <GpaChart
             terms={gpa.terms.map(termName)}
             series={[
@@ -167,21 +172,9 @@ const detail = (c: InstructorCourse) => {
     font-size: var(--font-size-sm);
   }
 
-  h2 {
-    margin: 0 0 var(--space-3);
-    text-align: center;
-    font-size: 1.07rem;
-    font-weight: 400;
-  }
-
-  .courses {
-    padding-top: var(--space-2);
-  }
-
   .courses h2 {
-    text-align: left;
-    font-size: 1.28rem;
-    font-weight: 700;
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-lg);
   }
 
   .course-list {

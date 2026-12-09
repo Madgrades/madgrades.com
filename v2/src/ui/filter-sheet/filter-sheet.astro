@@ -4,9 +4,11 @@
 // button and a count badge that opens them in a native <dialog> bottom
 // sheet. Without JavaScript the filters stay inline at every width, so
 // their GET form still works. One Back closes the sheet
-// (filter-sheet-history.ts).
+// (filter-sheet-history.ts). With `bar={false}` the page draws its own
+// FilterSheetButton elsewhere.
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import FilterSheetButton from "./filter-sheet-button.astro";
 import { filterSheetMessages as m } from "./filter-sheet.messages.ts";
 
 interface Props {
@@ -14,32 +16,22 @@ interface Props {
   id: string;
   /** How many filters are on; the badge shows when there are any. */
   active: number;
+  /** Whether to draw the summary line and its Filters button. */
+  bar?: boolean;
 }
-const { id, active } = Astro.props;
+const { id, active, bar = true } = Astro.props;
 const titleId = `${id}-title`;
 ---
 
 <div class="filter-sheet">
-  <div class="bar">
-    <div class="summary">
-      <slot name="summary" />
+  {bar && (
+    <div class="bar">
+      <div class="summary">
+        <slot name="summary" />
+      </div>
+      <FilterSheetButton sheet={id} active={active} />
     </div>
-    <button
-      type="button"
-      class="button open"
-      data-opens-sheet={id}
-      aria-haspopup="dialog"
-    >
-      <Icon name="sliders" />
-      {t(m.open)}
-      {active > 0 && (
-        <span class="badge">
-          <span aria-hidden="true">{active}</span>
-          <span class="visually-hidden">{t(m.active, { count: active })}</span>
-        </span>
-      )}
-    </button>
-  </div>
+  )}
   <dialog class="sheet" id={id} data-filter-sheet aria-labelledby={titleId}>
     <div class="sheet-head">
       <h2 id={titleId}>{t(m.open)}</h2>
@@ -93,26 +85,6 @@ const titleId = `${id}-title`;
       flex-wrap: wrap;
       gap: var(--space-2);
       min-width: 0;
-    }
-
-    .open {
-      flex-shrink: 0;
-      min-height: 44px;
-      padding: 0 var(--space-4);
-      border-radius: 999px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 1.4rem;
-      height: 1.4rem;
-      padding: 0 0.35rem;
-      font-size: 0.8rem;
-      color: var(--color-accent-text);
-      background: var(--color-accent);
-      border-radius: 999px;
     }
 
     .sheet:not([open]) {

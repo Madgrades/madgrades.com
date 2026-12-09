@@ -345,16 +345,6 @@ msgid "gpaChart.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.gpaTitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-page/instructor-page.messages.ts
-msgid "instructor.gpaTitle"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gpaTitle"
 msgstr ""
@@ -552,6 +542,12 @@ msgstr ""
 msgid "course.cumulative"
 msgstr ""
 
+#. The grade chart card's header when an instructor or semester is picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCompare"
+msgstr ""
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -665,6 +661,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courseDetail"
+msgstr ""
+
+#. The header of the card holding the GPA over time chart.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.cardTitle"
 msgstr ""
 
 #. js-lingui-explicit-id

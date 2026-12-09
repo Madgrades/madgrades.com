@@ -14,10 +14,6 @@ export const subjectPageMessages = {
     message: "{subject}: Cumulative",
   },
   range: /*i18n*/ { id: "subject.range", message: "{first} to {last}" },
-  gpaTitle: /*i18n*/ {
-    id: "subject.gpaTitle",
-    message: "Average GPA over time",
-  },
   courses: /*i18n*/ {
     id: "subject.courses",
     message: "Courses ({count})",

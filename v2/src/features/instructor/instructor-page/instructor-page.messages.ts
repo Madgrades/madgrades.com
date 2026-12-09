@@ -10,10 +10,6 @@ export const instructorPageMessages = {
     message: "{instructor}: Cumulative",
   },
   range: /*i18n*/ { id: "instructor.range", message: "{first} to {last}" },
-  gpaTitle: /*i18n*/ {
-    id: "instructor.gpaTitle",
-    message: "Average GPA over time",
-  },
   searchCourses: /*i18n*/ {
     id: "instructor.searchCourses",
     message: "Search their courses",

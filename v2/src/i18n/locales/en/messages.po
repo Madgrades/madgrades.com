@@ -1305,6 +1305,11 @@ msgstr "Totals count every term since {term}, summers included."
 msgid "project.madenroll"
 msgstr "Track UW course and section availability with email alerts for seat openings."
 
+#. js-lingui-explicit-id
+#: src/features/home/student-projects/projects.ts
+msgid "project.janus"
+msgstr "Looking for new study buddies on campus? Add your classes, create study groups, track your studying, and post your study sessions."
+
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts

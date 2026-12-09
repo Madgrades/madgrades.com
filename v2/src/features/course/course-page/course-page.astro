@@ -5,6 +5,7 @@
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
@@ -13,6 +14,8 @@ import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
+import CourseInstructors from "../course-instructors/course-instructors.astro";
+import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
@@ -64,6 +67,16 @@ const range =
 const instructorName = view.instructorOptions.find(
   (i) => i.id === view.selection.instructorId,
 )?.name;
+const chosenTerm = view.termOptions.find(
+  (term) => term.code === view.selection.termCode,
+);
+const courseUrl = coursePath(course);
+const allCourseTerms =
+  view.cumulativeGpaSeries.length > 0
+    ? view.cumulativeGpaSeries.map((point) => point.term)
+    : view.gpaSeries.length > 0
+      ? view.gpaSeries.map((point) => point.term)
+      : view.termOptions;
 const gpa =
   instructorName === undefined
     ? alignGpa([view.gpaSeries])
@@ -101,6 +114,34 @@ const gpaSeries: GpaSeries[] = [
     </div>
   ) : (
     <>
+      <div class="quick-pills">
+        <button
+          type="button"
+          class:list={["quick-pill", { active: instructorName !== undefined }]}
+          data-opens-sheet="course-filters"
+        >
+          {instructorName === undefined
+            ? t(m.instructorAllPill)
+            : t(m.instructorSelectedPill, { name: instructorName })}
+        </button>
+        <button
+          type="button"
+          class:list={["quick-pill", { active: chosenTerm !== undefined }]}
+          data-opens-sheet="course-filters"
+        >
+          {chosenTerm === undefined
+            ? t(m.semesterAllPill)
+            : termName(chosenTerm)}
+        </button>
+        <a class="quick-pill" href={compareHref}>
+          {t(m.comparePill)}
+        </a>
+        {activeFilters > 0 && (
+          <a class="quick-pill" href={courseUrl}>
+            {t(m.resetFilters)}
+          </a>
+        )}
+      </div>
       <section class="top">
         <div class="filters">
           <FilterSheet id="course-filters" active={activeFilters} bar={false}>
@@ -142,6 +183,12 @@ const gpaSeries: GpaSeries[] = [
           <GpaChart terms={gpa.terms.map(termName)} series={gpaSeries} />
         </ChartCard>
       )}
+      <OfferingPattern terms={allCourseTerms} />
+      <CourseInstructors
+        instructors={view.instructorOptions}
+        selectedId={view.selection.instructorId}
+        courseUrl={courseUrl}
+      />
     </>
   )}
 </div>
@@ -153,6 +200,10 @@ const gpaSeries: GpaSeries[] = [
     gap: var(--space-4);
     padding-top: var(--space-5);
     padding-bottom: var(--space-6);
+  }
+
+  .quick-pills {
+    display: none;
   }
 
   .top {
@@ -198,9 +249,50 @@ const gpaSeries: GpaSeries[] = [
       padding-top: var(--space-4);
     }
 
+    .quick-pills {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-pill {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      min-height: 36px;
+      padding: 0 var(--space-3);
+      font-family: inherit;
+      font-size: var(--font-size-xs);
+      font-weight: 700;
+      color: var(--color-text);
+      white-space: nowrap;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .quick-pill.active {
+      color: var(--color-accent-text);
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
+
     .top {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);
+    }
+  }
+
+  @media (scripting: none) {
+    button.quick-pill {
+      display: none;
     }
   }
 

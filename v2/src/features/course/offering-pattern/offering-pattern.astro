@@ -1,0 +1,143 @@
+---
+import type { Offering } from "../../../domain/course/course-cues.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { summarizeOfferings } from "./offering-pattern.ts";
+import { offeringPatternMessages as m } from "./offering-pattern.messages.ts";
+
+interface Props {
+  terms: readonly Pick<Term, "season" | "year">[];
+}
+const { terms } = Astro.props;
+const summary = summarizeOfferings(terms);
+const selectKey: Readonly<Record<Offering, string>> = {
+  "every-term": "every",
+  fall: "fall",
+  spring: "spring",
+  summer: "summer",
+  occasionally: "other",
+};
+---
+
+{summary.years.length > 0 && (
+  <section class="offering-pattern">
+    <div class="op-head">
+      <h2>{t(m.title)}</h2>
+      {summary.cadence !== undefined && (
+        <span class="op-cadence">
+          {t(m.cadence, { cadence: selectKey[summary.cadence] })}
+        </span>
+      )}
+    </div>
+    <p class="op-summary">
+      {t(m.summary, {
+        offered: summary.fallSpringOffered,
+        total: summary.fallSpringTotal,
+      })}
+    </p>
+    <div class="op-rows">
+      {summary.years.map((row) => (
+        <div class="op-row">
+          <span class="op-year">{row.year}</span>
+          <div class="op-terms">
+            <span class:list={["op-term", { offered: row.spring }]}>
+              {t(m.spring)}
+            </span>
+            <span class:list={["op-term", { offered: row.summer }]}>
+              {t(m.summer)}
+            </span>
+            <span class:list={["op-term", { offered: row.fall }]}>
+              {t(m.fall)}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .offering-pattern {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .op-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .op-cadence {
+    padding: 0.15rem 0.6rem;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+  }
+
+  .op-summary {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .op-rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .op-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .op-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .op-year {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .op-terms {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .op-term {
+    padding: 0.15rem 0.55rem;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-faint);
+    border-radius: var(--radius-sm);
+  }
+
+  .op-term.offered {
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+</style>

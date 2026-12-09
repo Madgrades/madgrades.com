@@ -21,6 +21,11 @@ msgid "course.unknownName"
 msgstr "（名称未知）"
 
 #. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadence"
+msgstr "{cadence, select, every {每学期} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.description"
 msgstr "{codes}：威斯康星大学麦迪逊分校课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
@@ -53,6 +58,11 @@ msgstr "{count, plural, other {# 个成绩}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生}}"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.gradesCount"
+msgstr "{count} 份成绩"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -94,6 +104,11 @@ msgstr "{first} 至 {last}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.range"
+msgstr "{first} 至 {last}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsYears"
 msgstr "{first} 至 {last}"
 
 #. js-lingui-explicit-id
@@ -210,6 +225,11 @@ msgstr "© 2018–{year} Madgrades 版权所有"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
 msgstr "另有 {count} 个"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr "约 {count}/年"
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
 #. js-lingui-explicit-id
@@ -385,6 +405,11 @@ msgid "explore.col.gpa"
 msgstr "平均 GPA"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.closeSearch"
+msgstr "返回"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
@@ -454,6 +479,11 @@ msgstr "关闭筛选"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.closeSearch"
 msgstr "关闭搜索"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.comparePill"
+msgstr "对比"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -600,6 +630,11 @@ msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr "每学期"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "探索"
@@ -629,6 +664,21 @@ msgstr "探索威斯康星大学麦迪逊分校课程"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "按 GPA 和成绩数量探索威斯康星大学麦迪逊分校的课程、教师和学科。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fallOnly"
+msgstr "秋季"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFall"
+msgstr "秋季"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFilter"
+msgstr "筛选图表"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -665,6 +715,11 @@ msgstr "开发者"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发送反馈</1>。"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.fullCourseDetails"
+msgstr "完整页面"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -766,6 +821,16 @@ msgid "explore.entity.instructor"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorSelectedPill"
+msgstr "讲师：{name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.instructorAllPill"
+msgstr "讲师：全部"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.instructors"
 msgstr "教师"
@@ -784,6 +849,11 @@ msgstr "教师"
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.instructors"
 msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsTitle"
+msgstr "讲师"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -984,6 +1054,16 @@ msgid "search.sort.number"
 msgstr "课号（从低到高）"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.occasionally"
+msgstr "不定期"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummary"
+msgstr "最近 {total} 个秋春季学期中开设了 {offered} 次。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt2"
 msgstr "打开 Apps & Connectors（应用和连接器）。在 Advanced（高级）中打开 Developer mode（开发者模式）。"
@@ -1007,6 +1087,11 @@ msgstr "打开外部网站"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.others"
 msgstr "其他助手"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.otherMatches"
+msgstr "其他匹配"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1033,6 +1118,11 @@ msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教
 #: src/features/home/featured-course/featured-course.messages.ts
 msgid "home.featured.legend"
 msgstr "热门威斯康星大学麦迪逊分校课程"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.previewChart"
+msgstr "预览成绩分布"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1079,6 +1169,11 @@ msgstr "移除筛选 {label}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
 msgstr "更换课程"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFilters"
+msgstr "重置"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1166,6 +1261,11 @@ msgid "compare.pick"
 msgstr "选择一门课程与 {course} 对比。"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.semesterAllPill"
+msgstr "学期：全部"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "学期"
@@ -1179,6 +1279,16 @@ msgstr "在你的 AI 助手中设置"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr "显示"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsMore"
+msgstr "显示全部 {count} 位讲师"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsShowing"
+msgstr "当前显示"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1226,6 +1336,16 @@ msgid "sponsor.sponsoredBy"
 msgstr "赞助方"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.springOnly"
+msgstr "春季"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSpring"
+msgstr "春季"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
@@ -1271,6 +1391,16 @@ msgid "searchBox.unavailable"
 msgstr "暂时无法提供建议。按回车键搜索。"
 
 #. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.summerOnly"
+msgstr "夏季"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringSummer"
+msgstr "夏季"
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
 msgstr "切换到深色模式"
@@ -1279,6 +1409,11 @@ msgstr "切换到深色模式"
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toLight"
 msgstr "切换到浅色模式"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsHint"
+msgstr "点击讲师以筛选图表。"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -1343,6 +1478,11 @@ msgstr "试试"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.quickPicks"
+msgstr "试试一门课"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResultsHint"
 msgstr "试试课号、学科或课程名称。"
 
@@ -1383,6 +1523,11 @@ msgstr "自 1996 年起的威斯康星大学麦迪逊分校注册处报告"
 msgid "home.range"
 msgstr "威斯康星大学麦迪逊分校注册处报告，{first}至{last}"
 
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsProfile"
+msgstr "查看 {name} 的课程"
+
 #. Link from the featured course card to the full course page.
 #. js-lingui-explicit-id
 #: src/features/home/featured-course/featured-course.messages.ts
@@ -1398,6 +1543,11 @@ msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课�
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"
 msgstr "COMP SCI 577 的平均 GPA 是多少？"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringTitle"
+msgstr "开设时间"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

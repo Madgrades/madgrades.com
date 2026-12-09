@@ -168,11 +168,14 @@ export function SearchBox(props: SearchBoxProps) {
     ),
   );
   // One list for the arrow keys, in the order the groups show.
+  // Subjects and instructors first: at most 3 each, they stay in view,
+  // and the courses follow.
   const hrefs = [
-    ...courses.map((course) => hrefOf(course)),
     ...subjectOptions.map((subject) => subjectPath(subject.code)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
+    ...courses.map((course) => hrefOf(course)),
   ];
+  const courseStart = subjectOptions.length + instructorOptions.length;
   const empty = hrefs.length === 0;
   // Headings only once there is more than courses, so a course-only list
   // looks as it always has.
@@ -316,40 +319,6 @@ export function SearchBox(props: SearchBoxProps) {
             <span>{labels.noResultsHint}</span>
           </div>
         )}
-        {courses.length > 0 && (
-          <div role="group" aria-labelledby={`${id}-courses`}>
-            <div
-              id={`${id}-courses`}
-              className="search-box-group"
-              role="presentation"
-              hidden={grouped ? undefined : true}
-            >
-              {labels.courses}
-            </div>
-            {courses.map((course, index) => (
-              <a
-                key={course.id}
-                id={optionId(index)}
-                role="option"
-                aria-selected={index === active}
-                className="search-box-option"
-                href={hrefOf(course)}
-              >
-                <span className="search-box-option-top">
-                  <span className="search-box-title">{course.title}</span>
-                  {course.gpa !== undefined && (
-                    <span className="search-box-gpa">
-                      {formatShortGpa(course.gpa)}
-                    </span>
-                  )}
-                </span>
-                <span className="search-box-code">
-                  {courseCode(course, subjects)}
-                </span>
-              </a>
-            ))}
-          </div>
-        )}
         {subjectOptions.length > 0 && (
           <div role="group" aria-labelledby={`${id}-subjects`}>
             <div
@@ -360,7 +329,7 @@ export function SearchBox(props: SearchBoxProps) {
               {labels.subjects}
             </div>
             {subjectOptions.map((subject, index) => {
-              const at = courses.length + index;
+              const at = index;
               return (
                 <a
                   key={subject.code}
@@ -389,7 +358,7 @@ export function SearchBox(props: SearchBoxProps) {
               {labels.instructors}
             </div>
             {instructorOptions.map((instructor, index) => {
-              const at = courses.length + subjectOptions.length + index;
+              const at = subjectOptions.length + index;
               return (
                 <a
                   key={instructor.id}
@@ -403,6 +372,40 @@ export function SearchBox(props: SearchBoxProps) {
                 </a>
               );
             })}
+          </div>
+        )}
+        {courses.length > 0 && (
+          <div role="group" aria-labelledby={`${id}-courses`}>
+            <div
+              id={`${id}-courses`}
+              className="search-box-group"
+              role="presentation"
+              hidden={grouped ? undefined : true}
+            >
+              {labels.courses}
+            </div>
+            {courses.map((course, index) => (
+              <a
+                key={course.id}
+                id={optionId(courseStart + index)}
+                role="option"
+                aria-selected={courseStart + index === active}
+                className="search-box-option"
+                href={hrefOf(course)}
+              >
+                <span className="search-box-option-top">
+                  <span className="search-box-title">{course.title}</span>
+                  {course.gpa !== undefined && (
+                    <span className="search-box-gpa">
+                      {formatShortGpa(course.gpa)}
+                    </span>
+                  )}
+                </span>
+                <span className="search-box-code">
+                  {courseCode(course, subjects)}
+                </span>
+              </a>
+            ))}
           </div>
         )}
       </div>

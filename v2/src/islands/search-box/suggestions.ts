@@ -21,8 +21,8 @@ export type Suggestions =
 export const entitySuggestionCount = 3;
 
 /**
- * Courses lead; with subjects or instructors to show too, fewer courses,
- * so every group fits the list without scrolling far.
+ * With subjects or instructors to show too, fewer courses, so every group
+ * fits the list without scrolling far.
  */
 export function courseSuggestionCount(others: number, courses: number): number {
   return others > 0 ? Math.min(courses, 5) : courses;

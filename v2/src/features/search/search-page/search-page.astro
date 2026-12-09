@@ -14,6 +14,8 @@ import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import EntityMatches from "../entity-matches/entity-matches.astro";
+import type { EntityMatches as Matches } from "../load-matches.ts";
 import type { SearchResults } from "../load-search.ts";
 import SearchFilters from "../search-filters/search-filters.astro";
 import {
@@ -26,8 +28,9 @@ import { searchPageMessages as m } from "./search-page.messages.ts";
 interface Props {
   query: SearchQuery;
   results: SearchResults;
+  matches: Matches;
 }
-const { query, results } = Astro.props;
+const { query, results, matches } = Astro.props;
 
 const urlFor = (changes: Partial<SearchQuery>) => {
   const next = { ...query, ...changes };
@@ -128,6 +131,7 @@ const compareHrefFor = (code: string) =>
           }))}
         />
       </div>
+      <EntityMatches matches={matches} />
       {chips.length > 0 && (
         <div class="wide-chips">
           <FilterChips chips={chips} />

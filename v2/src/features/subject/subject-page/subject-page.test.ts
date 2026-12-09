@@ -26,7 +26,17 @@ const subject: Subject = {
   gpa: 3.75,
 };
 const subjects = new Map<string, Subject>([["266", subject]]);
-const course: Course = {
+const introCourse: Course = {
+  id: "c0",
+  code: "bbbb",
+  number: "100",
+  subjectCodes: ["266"],
+  title: "Programming Fundamentals",
+  graded: 500,
+  averageGraded: 100,
+  gpa: 3.12,
+};
+const algoCourse: Course = {
   id: "c1",
   code: "aaaa",
   number: "577",
@@ -44,7 +54,29 @@ const view: SubjectView = {
     { kind: "graded", term: fall, counts },
     { kind: "graded", term: spring, counts },
   ],
-  courses: { items: [course], total: 31 },
+  courses: { items: [algoCourse, introCourse], total: 2 },
+  courseRows: [
+    {
+      course: algoCourse,
+      codes: ["COMP SCI 577"],
+      cues: {
+        grades: { kind: "graded", counts },
+        lastTerm: spring,
+        recentTerms: [fall, spring],
+        gradedPerYear: 420,
+      },
+    },
+    {
+      course: introCourse,
+      codes: ["COMP SCI 100"],
+      cues: {
+        grades: { kind: "graded", counts },
+        lastTerm: fall,
+        recentTerms: [fall],
+        gradedPerYear: 210,
+      },
+    },
+  ],
 };
 const query: SubjectQuery = { page: 1, sort: "gpa_total", order: "desc" };
 
@@ -56,32 +88,57 @@ async function render(props: { view: SubjectView; query?: SubjectQuery }) {
 }
 
 describe("SubjectPage", () => {
-  it("shows the subject's terms, charts and courses", async () => {
+  it("groups courses by level using shared course rows without row GPAs", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
     expect(html).toContain("Computer Sciences");
     expect(html).toContain("COMP SCI");
     expect(html).toContain("Fall 2024 to Spring 2025");
+    expect(html).toContain("100-level, intro");
+    expect(html).toContain("500-level");
+    expect(html).toContain('href="/courses/aaaa/introduction-to-algorithms"');
+    expect(html).toContain('href="/courses/bbbb/programming-fundamentals"');
+    expect(html).toContain("COMP SCI 577");
+    expect(html).toContain("COMP SCI 100");
+    // Shared course rows render mini histograms and cues, never row GPAs.
+    expect(html).toMatch(/class="grade-spark\b/);
+    expect(html).not.toContain("3.12");
+    expect(html).not.toContain("3.25");
+    // Overall charts follow the catalog.
+    expect(html).toContain("Overall grades");
     expect(html).toContain("Computer Sciences: Cumulative");
     expect(html).toContain("GPA by term");
-    expect(html).toContain("Courses (31)");
-    expect(html).toContain('href="/courses/aaaa/introduction-to-algorithms"');
-    expect(html).toContain("COMP SCI 577");
-    expect(html).toContain("1.23K");
+    expect(html.indexOf("100-level, intro")).toBeLessThan(
+      html.indexOf('id="overall-grades"'),
+    );
   });
 
-  it("sorts and pages within the subject's URL", async () => {
-    const html = await render({
+  it("filters courses to the latest offered term when the chip is active", async () => {
+    const unfiltered = await render({ view });
+    expect(unfiltered).toContain("Offered Spring 2025");
+    expect(unfiltered).toContain('href="/subjects/266?term=1254"');
+    expect(unfiltered).toContain("Programming Fundamentals");
+
+    const filtered = await render({
       view,
-      query: { page: 2, sort: "gpa", order: "asc" },
+      query: { ...query, termCode: spring.code },
     });
-    // Clicking the sorted column flips it; another sorts ascending from page 1.
-    expect(html).toContain('href="/subjects/266?sort=gpa"');
-    expect(html).toContain('href="/subjects/266?sort=count_avg&amp;order=asc"');
-    // 31 courses are 3 pages of 15.
-    expect(html).toContain(
-      'href="/subjects/266?page=3&amp;sort=gpa&amp;order=asc"',
-    );
+    expect(filtered).toContain('aria-pressed="true"');
+    expect(filtered).toContain('href="/subjects/266"');
+    expect(filtered).toContain("Introduction to Algorithms");
+    expect(filtered).not.toContain("Programming Fundamentals");
+  });
+
+  it("falls back cleanly when course rows have no cues", async () => {
+    const html = await render({
+      view: {
+        ...view,
+        courseRows: [{ course: algoCourse, codes: [], cues: undefined }],
+      },
+    });
+    expect(html).toContain("COMP SCI 577");
+    expect(html).toContain("Introduction to Algorithms");
+    expect(html).not.toContain("Offered Spring 2025");
   });
 
   it("says when there are no grades", async () => {
@@ -92,10 +149,11 @@ describe("SubjectPage", () => {
         range: undefined,
         gpaSeries: [],
         courses: { items: [], total: 0 },
+        courseRows: [],
       },
     });
     expect(html).toContain("No grades have been reported for this subject.");
     expect(html).not.toContain("GPA by term");
-    expect(html).not.toContain("Courses (");
+    expect(html).not.toContain("Overall grades");
   });
 });

@@ -39,6 +39,7 @@ const view: SubjectView = {
     ],
     total: 250,
   },
+  courseRows: [],
 };
 
 describe("subjectMarkdown", () => {

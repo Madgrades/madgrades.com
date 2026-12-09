@@ -1,0 +1,310 @@
+---
+// Term-by-course teaching timeline grid for an instructor page.
+// Rows are courses they taught; columns are terms (newest first so recent
+// teaching is visible without scrolling on phones). Each filled cell links
+// to the course page filtered to this instructor and term.
+import type { Subject } from "../../../domain/course/course.ts";
+import type { InstructorTimeline } from "../../../domain/instructor/instructor-timeline.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import { subjectCodes } from "../../course/course-page/course-labels.ts";
+import { instructorTimelineMessages as m } from "./instructor-timeline.messages.ts";
+
+interface Props {
+  timeline: InstructorTimeline;
+  instructorId: string;
+  subjects: ReadonlyMap<string, Subject>;
+}
+const { timeline, instructorId, subjects } = Astro.props;
+---
+
+{timeline.rows.length > 0 && timeline.terms.length > 0 && (
+  <section class="instructor-timeline">
+    <div class="head">
+      <h2>{t(m.heading)}</h2>
+      <p class="hint">{t(m.hint)}</p>
+    </div>
+    <div
+      class="timeline-scroll"
+      role="region"
+      aria-label={t(m.regionLabel)}
+      tabindex="0"
+    >
+      <table class="timeline-grid">
+        <thead>
+          <tr>
+            <th scope="col" class="course-col corner">
+              {t(m.courseColumn)}
+            </th>
+            {timeline.terms.map((term) => (
+              <th scope="col" class="term-col" title={termName(term)}>
+                <span class="season" aria-hidden="true">
+                  {t(m.shortSeason, { season: term.season })}
+                </span>
+                <span class="year" aria-hidden="true">
+                  {String(term.year)}
+                </span>
+                <span class="visually-hidden">{termName(term)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {timeline.rows.map((row) => {
+            const codes = subjectCodes(row.course.course, subjects);
+            const primaryCode = codes[0] ?? row.course.course.number;
+            const courseLabel =
+              primaryCode === ""
+                ? row.course.course.title
+                : `${primaryCode}: ${row.course.course.title}`;
+            const courseHref = `${coursePath(row.course.course)}${queryString({
+              instructorId,
+            })}`;
+            return (
+              <tr>
+                <th scope="row" class="course-col">
+                  <a class="course-link" href={courseHref}>
+                    <span class="course-code code">{primaryCode}</span>
+                    <span class="course-title">{row.course.course.title}</span>
+                  </a>
+                </th>
+                {timeline.terms.map((term) => {
+                  const cell = row.cells.get(term.code);
+                  if (cell === undefined) {
+                    return (
+                      <td class="cell empty">
+                        <span class="empty-mark" aria-hidden="true" />
+                        <span class="visually-hidden">{t(m.notTaught)}</span>
+                      </td>
+                    );
+                  }
+                  const href = `${coursePath(row.course.course)}${queryString({
+                    instructorId,
+                    termCode: term.code,
+                  })}`;
+                  const label =
+                    cell.sectionCount > 1
+                      ? t(m.cellLabelSections, {
+                          course: courseLabel,
+                          term: termName(term),
+                          count: cell.sectionCount,
+                        })
+                      : t(m.cellLabel, {
+                          course: courseLabel,
+                          term: termName(term),
+                        });
+                  return (
+                    <td class="cell">
+                      <a
+                        class="taught"
+                        href={href}
+                        aria-label={label}
+                        title={label}
+                      >
+                        <span class="mark" aria-hidden="true" />
+                      </a>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+<style>
+  .instructor-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .hint {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .timeline-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-inline: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3);
+    padding-bottom: var(--space-2);
+  }
+
+  .timeline-grid {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .course-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 210px;
+    max-width: 280px;
+    padding: var(--space-2) var(--space-4) var(--space-2) 0;
+    text-align: left;
+    vertical-align: middle;
+    background: var(--color-bg);
+    border-right: 1px solid var(--color-divider);
+  }
+
+  .corner {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    vertical-align: bottom;
+    padding-bottom: var(--space-2);
+  }
+
+  .term-col {
+    min-width: 52px;
+    padding: 0 var(--space-1) var(--space-2);
+    text-align: center;
+    vertical-align: bottom;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .season {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
+  }
+
+  .year {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  tbody tr th,
+  tbody tr td {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .course-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-1) 0;
+    text-decoration: none;
+    color: var(--color-text);
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--duration-fast);
+  }
+
+  .course-link:hover .course-title {
+    color: var(--color-accent);
+  }
+
+  .code {
+    color: var(--color-accent);
+  }
+
+  .course-title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--color-heading);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cell {
+    padding: var(--space-1);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .taught {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .mark {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-sm);
+    background: var(--color-accent-soft);
+    border: 1.5px solid var(--color-accent);
+    transition:
+      background-color var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .taught:hover .mark {
+    background: var(--color-accent);
+  }
+
+  .taught:active {
+    transform: scale(0.92);
+  }
+
+  .taught:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .empty-mark {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-divider);
+  }
+
+  @media (max-width: 767px) {
+    h2 {
+      font-size: var(--font-size-lg);
+    }
+
+    .course-col {
+      min-width: 150px;
+      max-width: 175px;
+      padding-right: var(--space-3);
+    }
+
+    .term-col {
+      min-width: 48px;
+    }
+  }
+</style>

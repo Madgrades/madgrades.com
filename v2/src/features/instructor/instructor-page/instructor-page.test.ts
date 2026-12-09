@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Subject } from "../../../domain/course/course.ts";
+import type { InstructorTimeline } from "../../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
 import InstructorPage from "./instructor-page.astro";
 
@@ -72,7 +73,10 @@ const view: InstructorView = {
   ],
 };
 
-async function render(props: { view: InstructorView }) {
+async function render(props: {
+  view: InstructorView;
+  timeline?: InstructorTimeline;
+}) {
   const container = await AstroContainer.create();
   return container.renderToString(InstructorPage, {
     props: { ...props, subjects },
@@ -120,5 +124,29 @@ describe("InstructorPage", () => {
       view: { ...view, instructor: { ...view.instructor, name: "" } },
     });
     expect(html).toContain("(Unknown name)");
+  });
+
+  it("renders the teaching timeline when provided", async () => {
+    const firstCourse = view.courses[0];
+    expect(firstCourse).toBeDefined();
+    if (firstCourse === undefined) {
+      return;
+    }
+    const html = await render({
+      view,
+      timeline: {
+        terms: [spring, fall],
+        rows: [
+          {
+            course: firstCourse,
+            cells: new Map([[spring.code, { term: spring, sectionCount: 1 }]]),
+          },
+        ],
+      },
+    });
+    expect(html).toContain("Teaching timeline");
+    expect(html).toContain(
+      'href="/courses/aaaa/introduction-to-algorithms?instructorId=7&amp;termCode=1254"',
+    );
   });
 });

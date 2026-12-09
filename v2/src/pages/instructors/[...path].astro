@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { buildInstructorTimeline } from "../../domain/instructor/instructor-timeline.ts";
 import { instructorCanonicalPath } from "../../domain/url/entity-path.ts";
 import { loadInstructorMarkdown } from "../../features/instructor/instructor-markdown.ts";
 import InstructorPage from "../../features/instructor/instructor-page/instructor-page.astro";
@@ -32,11 +33,12 @@ const api = apiForRequest(
 if (prefersMarkdown(Astro.request.headers.get("accept"))) {
   return markdownResponse(await loadInstructorMarkdown(api, key), "negotiated");
 }
-// One call loads the page; the subjects (for course codes) are cached.
-const [chrome, view, subjects] = await Promise.all([
+// Loads the instructor page, cached subjects and cached terms in parallel.
+const [chrome, view, subjects, terms] = await Promise.all([
   loadChrome(api),
   api.instructorPage(key),
   api.subjects(),
+  api.terms(),
 ]);
 if (view === undefined) {
   return Astro.rewrite("/404");
@@ -49,6 +51,8 @@ const moved = movedInstructorUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
+const offerings = await api.instructorOfferings(view.instructor.id);
+const timeline = buildInstructorTimeline(view.courses, offerings, terms);
 const path = instructorCanonicalPath(view.instructor);
 ---
 
@@ -61,5 +65,5 @@ const path = instructorCanonicalPath(view.instructor);
   structuredData={[instructorData({ path, name: view.instructor.name })]}
   canonicalPath={path}
 >
-  <InstructorPage view={view} subjects={subjects} />
+  <InstructorPage view={view} subjects={subjects} timeline={timeline} />
 </PageLayout>

@@ -132,9 +132,9 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     page,
   }) => {
     await page.goto(bonnerUrl);
-    const link = page.locator(
-      `a[href="${physics104Url}?instructorId=${bonner}"]`,
-    );
+    const link = page
+      .locator(`a[href="${physics104Url}?instructorId=${bonner}"]`)
+      .first();
     // Pressed and held, as a thumb does, so load-on-press adds its rule
     // before the click. Chrome refuses to prerender under DevTools
     // (PrerenderingDisabledByDevTools), so here the page comes from the

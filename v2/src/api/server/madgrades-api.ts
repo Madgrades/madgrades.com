@@ -39,6 +39,7 @@ import type {
   SearchRequest,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import type { InstructorOffering } from "../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
 import type { Term } from "../../domain/terms/term.ts";
@@ -48,6 +49,7 @@ import {
   coursePageCourseFromWire,
   exploreViewFromWire,
   instructorFromWire,
+  instructorOfferingsFromWire,
   searchViewFromWire,
   instructorPageFromWire,
   subjectPageFromWire,
@@ -379,6 +381,20 @@ export class VisitorApi {
   }
 
   /**
+   * Every graded course offering an instructor taught, for the teaching
+   * timeline grid. Empty when the instructor has no graded offerings.
+   */
+  instructorOfferings(id: string): Promise<readonly InstructorOffering[]> {
+    return this.#cached(`instructor-offerings:${id}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.instructors
+          .getInstructorGrades({ name: `instructors/${id}/grades` }, o)
+          .then(instructorOfferingsFromWire),
+      ).then((offerings) => offerings ?? []),
+    );
+  }
+
+  /**
    * Everything the subject page shows, with the page of its courses `query`
    * asks for (its filter is ignored), in one call. Undefined when the
    * subject doesn't exist.
@@ -400,6 +416,66 @@ export class VisitorApi {
           .then(subjectPageFromWire),
       ),
     );
+  }
+
+  /**
+   * The full subject catalog: reads the first 100 courses and any remaining
+   * pages in parallel so the page can group every course by level.
+   */
+  subjectCatalog(code: string): Promise<SubjectView | undefined> {
+    return this.#cached(`subject-catalog:${code}`, async (o) => {
+      const first = await notFoundAsUndefined(
+        this.#api.clients.subjectPages
+          .showSubjectPage(
+            {
+              name: `subjects/${code}`,
+              orderBy: "",
+              skip: 0,
+              pageSize: maxPageSize,
+            },
+            o,
+          )
+          .then(subjectPageFromWire),
+      );
+      if (first === undefined || first.courses.total <= maxPageSize) {
+        return first;
+      }
+      const skips: number[] = [];
+      for (
+        let skip = maxPageSize;
+        skip < first.courses.total;
+        skip += maxPageSize
+      ) {
+        skips.push(skip);
+      }
+      const rest = await Promise.all(
+        skips.map((skip) =>
+          this.#api.clients.subjectPages
+            .showSubjectPage(
+              {
+                name: `subjects/${code}`,
+                orderBy: "",
+                skip,
+                pageSize: maxPageSize,
+              },
+              o,
+            )
+            .then(subjectPageFromWire),
+        ),
+      );
+      const allPages = [
+        first,
+        ...rest.filter((p): p is SubjectView => p !== undefined),
+      ];
+      return {
+        ...first,
+        courses: {
+          items: allPages.flatMap((p) => p.courses.items),
+          total: first.courses.total,
+        },
+        courseRows: allPages.flatMap((p) => p.courseRows),
+      };
+    });
   }
 
   /** Every term, by code. */

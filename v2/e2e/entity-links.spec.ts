@@ -70,5 +70,32 @@ test.describe(
       const subject = page.locator("a.name").first();
       await expect(subject).toHaveAttribute("href", /^\/subjects\/\w+$/);
     });
+
+    test("a subject page groups courses by level and links to course pages", async ({
+      page,
+    }) => {
+      await page.goto("/subjects/266");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Computer Sciences" }),
+      ).toBeVisible();
+      await expect(page.locator(".level-group").first()).toBeVisible();
+      await expect(page.locator(".course-card").first()).toBeVisible();
+      await expect(page.locator("#overall-grades")).toBeVisible();
+    });
+
+    test("an instructor page timeline cell opens the course filtered to that instructor and term", async ({
+      page,
+    }) => {
+      await page.goto("/instructors/vzghw/marc-renault");
+      await expect(
+        page.getByRole("heading", { level: 1, name: "MARC RENAULT" }),
+      ).toBeVisible();
+      const cell = page.locator(".instructor-timeline a.taught").first();
+      await expect(cell).toBeVisible();
+      await cell.click();
+      await expect(page).toHaveURL(
+        /\/courses\/.+\?instructorId=.+&termCode=\d+/,
+      );
+    });
   },
 );

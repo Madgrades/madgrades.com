@@ -12,6 +12,7 @@ import type {
 import type {
   CourseGrades as WireCourseGrades,
   GradeDistribution,
+  InstructorGrades as WireInstructorGrades,
 } from "../../gen/madgrades/v2/grades_pb.ts";
 import type {
   ExploreRow as WireExploreRow,
@@ -46,7 +47,14 @@ import type {
   SearchView,
 } from "../../domain/listing/list-views.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
-import type { SubjectView } from "../../domain/subject/subject-view.ts";
+import {
+  courseIdFromOfferingName,
+  type InstructorOffering,
+} from "../../domain/instructor/instructor-timeline.ts";
+import type {
+  SubjectCourseRow,
+  SubjectView,
+} from "../../domain/subject/subject-view.ts";
 import {
   gradesFromCounts,
   noGrades,
@@ -353,12 +361,49 @@ export function subjectPageFromWire(
     page.firstTerm === undefined ? undefined : termFromWire(page.firstTerm);
   const last =
     page.lastTerm === undefined ? undefined : termFromWire(page.lastTerm);
+  const courses = page.courses.map(courseFromWire);
+  const courseRows: SubjectCourseRow[] =
+    page.courseRows.length > 0
+      ? page.courseRows.flatMap((row) =>
+          row.course === undefined
+            ? []
+            : [
+                {
+                  course: courseFromWire(row.course),
+                  codes: row.codes,
+                  cues: courseCuesFromWire(row),
+                },
+              ],
+        )
+      : courses.map((course) => ({ course, codes: [], cues: undefined }));
   return {
     subject: subjectFromWire(page.subject),
     grades: gpaGradesFromWire(page.grades),
     range:
       first === undefined || last === undefined ? undefined : { first, last },
     gpaSeries: gpaPointsFromWire(page.gpaSeries),
-    courses: { items: page.courses.map(courseFromWire), total: page.totalSize },
+    courses: { items: courses, total: page.totalSize },
+    courseRows,
   };
+}
+
+/** Course offerings an instructor taught, from GetInstructorGrades. */
+export function instructorOfferingsFromWire(
+  grades: WireInstructorGrades,
+): InstructorOffering[] {
+  const offerings: InstructorOffering[] = [];
+  for (const offering of grades.courseOfferings) {
+    const courseId = courseIdFromOfferingName(offering.courseOffering);
+    const termCode = termCodeOf(offering.term);
+    if (courseId === undefined || termCode === undefined) {
+      continue;
+    }
+    offerings.push({
+      courseId,
+      termCode,
+      sectionCount: Math.max(1, offering.sections.length),
+      grades: gradesFromWire(offering.distribution),
+    });
+  }
+  return offerings;
 }

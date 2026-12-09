@@ -16,6 +16,8 @@ const pages: Record<string, string> = {
   explore: "/explore",
   "explore-instructors": "/explore/instructors",
   "explore-subjects": "/explore/subjects",
+  subject: "/subjects/266",
+  instructor: "/instructors/vzghw/marc-renault",
   about: "/about",
   ai: "/ai",
   "not-found": "/nope",

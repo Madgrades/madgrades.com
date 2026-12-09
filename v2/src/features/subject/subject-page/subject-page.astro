@@ -1,33 +1,37 @@
 ---
-// The subject page: a short heading (name, abbreviation, key numbers,
-// terms), its cumulative grade chart and GPA over time in cards, then its
-// courses in the explore table, sorted and paged the same way, each linking
-// to its course page.
+// The subject page as a catalog: heading with key numbers, courses grouped by
+// level (100s through 600+) using the shared course row, an optional filter
+// chip for the latest offered term, and the subject's overall grade charts
+// below the list.
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import {
+  filterOfferedInTerm,
+  groupCoursesByLevel,
+  latestOfferedTerm,
+  type LevelBucket,
+} from "../../../domain/subject/subject-catalog.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { formatCount } from "../../../i18n/format.ts";
+import {
+  formatCompactCount,
+  formatCount,
+  formatShortGpa,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import CourseCard from "../../../ui/course-card/course-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
-import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
-import ExploreTable from "../../explore/explore-table/explore-table.astro";
-import {
-  nextSort,
-  rowsPerPage,
-  type ExploreSort,
-} from "../../explore/explore-query.ts";
-import { courseRow } from "../../explore/load-explore.ts";
+import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import type { SubjectQuery } from "../subject-query.ts";
 import { subjectPageMessages as m } from "./subject-page.messages.ts";
 
@@ -48,97 +52,181 @@ const range =
           last: termName(view.range.last),
         });
 const gpa = alignGpa([view.gpaSeries]);
-const urlFor = (changes: Partial<SubjectQuery>) => {
-  const next = { ...query, ...changes };
-  return `/subjects/${subject.code}${queryString({
-    page: next.page === 1 ? undefined : next.page,
-    sort: next.sort === "gpa_total" ? undefined : next.sort,
-    order: next.order === "desc" ? undefined : next.order,
-  })}`;
-};
 const chartTitle = t(m.chartTitle, { subject: subject.name });
 const series: GradeSeries[] = [
   { name: t(m.cumulative), tone: "primary", grades: view.grades },
 ];
-const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
+
+const allRows = view.courseRows;
+const latestTerm = latestOfferedTerm(allRows);
+const filteringByTerm =
+  query.termCode !== undefined && query.termCode === latestTerm?.code;
+const visibleRows = filteringByTerm
+  ? filterOfferedInTerm(allRows, latestTerm.code)
+  : allRows;
+const groups = groupCoursesByLevel(visibleRows);
+const offeredCount =
+  latestTerm === undefined
+    ? 0
+    : filterOfferedInTerm(allRows, latestTerm.code).length;
+const showOfferedChip = latestTerm !== undefined && offeredCount > 0;
+const baseUrl = subjectPath(subject.code);
+const offeredToggleHref =
+  latestTerm === undefined
+    ? baseUrl
+    : filteringByTerm
+      ? baseUrl
+      : `${baseUrl}${queryString({ term: latestTerm.code })}`;
+const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
+  "under-100": "under100",
+  "100": "l100",
+  "200": "l200",
+  "300": "l300",
+  "400": "l400",
+  "500": "l500",
+  "600+": "other",
+};
 ---
 
 <div class="container subject-page">
-  <div class="heading">
+  <header class="heading">
+    <p class="abbr course-code">{subject.abbreviation}</p>
     <h1>{subject.name}</h1>
     <div class="facts">
-      <StatBadge>{subject.abbreviation}</StatBadge>
       {view.grades.kind === "graded" && (
-        <>
-          <StatBadge>
-            <strong>{formatShortGpa(gpaOf(view.grades.counts))}</strong>
-            {t(stat.gpa)}
+        <p class="gpa">
+          <span class="numeral big">
+            {formatShortGpa(gpaOf(view.grades.counts))}
+          </span>
+          <span class="gpa-text">
+            <span class="label">{t(stat.gpa)}</span>
             <GpaScale gpa={gpaOf(view.grades.counts)} tip />
-          </StatBadge>
-          <StatBadge>
-            <span
-              title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
-            >
-              {t(stat.gradesCompact, {
-                count: formatCompactCount(gradedTotal(view.grades.counts)),
-              })}
-            </span>
-          </StatBadge>
-        </>
+          </span>
+        </p>
       )}
-      {range !== undefined && <span class="range">{range}</span>}
-      <a
-        class="search-link"
-        href={`/search${queryString({ subjects: [subject.code] })}`}
-      >
-        {t(m.searchCourses)}
-      </a>
+      <p class="meta">
+        {view.grades.kind === "graded" && (
+          <span
+            title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+          >
+            {t(stat.gradesCompact, {
+              count: formatCompactCount(gradedTotal(view.grades.counts)),
+            })}
+          </span>
+        )}
+        {range !== undefined && <span>{range}</span>}
+        <a
+          class="search-link"
+          href={`/search${queryString({ subjects: [subject.code] })}`}
+        >
+          {t(m.searchCourses)}
+        </a>
+      </p>
     </div>
-  </div>
+  </header>
+
+  {allRows.length > 0 && (
+    <section class="catalog">
+      <div class="catalog-bar">
+        <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
+        <div class="controls">
+          {showOfferedChip && (
+            <a
+              class:list={["chip", "filter-chip", { active: filteringByTerm }]}
+              href={offeredToggleHref}
+              aria-pressed={filteringByTerm ? "true" : "false"}
+            >
+              {t(m.offeredFilter, { term: termName(latestTerm) })}
+            </a>
+          )}
+          {(groups.length > 1 || view.grades.kind === "graded") && (
+            <nav class="level-nav" aria-label={t(m.levelNav)}>
+              {groups.length > 1 &&
+                groups.map((group) => (
+                  <a class="chip jump-chip" href={`#level-${group.bucket}`}>
+                    {t(m.levelJump, { level: levelSelectKey[group.bucket] })}
+                  </a>
+                ))}
+              {view.grades.kind === "graded" && (
+                <a class="chip jump-chip" href="#overall-grades">
+                  {t(m.overallGrades)}
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+      </div>
+
+      {groups.length === 0 && latestTerm !== undefined ? (
+        <div class="empty-term">
+          <p>{t(m.noCoursesInTerm, { term: termName(latestTerm) })}</p>
+          <a class="button" href={baseUrl}>
+            {t(m.showAllCourses)}
+          </a>
+        </div>
+      ) : (
+        <div class="levels">
+          {groups.map((group) => (
+            <section class="level-group" id={`level-${group.bucket}`}>
+              <div class="level-head">
+                <h2>
+                  {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
+                </h2>
+                <span class="level-count">
+                  {formatCount(group.courses.length)}
+                </span>
+              </div>
+              <div class="course-list">
+                {group.courses.map((row) => (
+                  <CourseCard
+                    title={row.course.title}
+                    codes={
+                      row.codes.length > 0
+                        ? row.codes
+                        : subjectCodes(row.course, subjects)
+                    }
+                    href={coursePath(row.course)}
+                    cues={row.cues}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </section>
+  )}
+
   {view.grades.kind === "none" ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
-    <>
-      <ChartCard title={t(m.cumulative)}>
-        <SaveImage slot="action" title={chartTitle} series={series} />
-        <GradeChart
-          id="grade-chart"
-          title={chartTitle}
-          series={series}
-          caption="hidden"
-        />
-      </ChartCard>
-      {gpa.terms.length > 0 && (
-        <ChartCard title={t(gpaChartMessages.cardTitle)}>
-          <GpaChart
-            terms={gpa.terms.map(termName)}
-            series={[
-              {
-                name: t(m.cumulative),
-                tone: "primary",
-                values: gpa.values[0] ?? [],
-              },
-            ]}
+    <section class="overall-grades" id="overall-grades">
+      <h2 class="overall-heading">{t(m.overallGrades)}</h2>
+      <div class="charts">
+        <ChartCard title={t(m.cumulative)} subtitle={range}>
+          <SaveImage slot="action" title={chartTitle} series={series} />
+          <GradeChart
+            id="grade-chart"
+            title={chartTitle}
+            series={series}
+            caption="hidden"
           />
         </ChartCard>
-      )}
-    </>
-  )}
-  {view.courses.total > 0 && (
-    <section class="courses">
-      <h2>{t(m.courses, { count: formatCount(view.courses.total) })}</h2>
-      <ExploreTable
-        entity="course"
-        rows={view.courses.items.map((c) => courseRow(c, subjects))}
-        sort={query.sort}
-        order={query.order}
-        page={query.page}
-        pages={pages}
-        sortHref={(sort: ExploreSort) =>
-          urlFor({ ...nextSort(query, sort), page: 1 })
-        }
-        pageHref={(page: number) => urlFor({ page })}
-      />
+        {gpa.terms.length > 0 && (
+          <ChartCard title={t(gpaChartMessages.cardTitle)}>
+            <GpaChart
+              terms={gpa.terms.map(termName)}
+              series={[
+                {
+                  name: t(m.cumulative),
+                  tone: "primary",
+                  values: gpa.values[0] ?? [],
+                },
+              ]}
+            />
+          </ChartCard>
+        )}
+      </div>
     </section>
   )}
 </div>
@@ -147,9 +235,9 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
   .subject-page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-6);
+    gap: var(--space-6);
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-8);
   }
 
   .heading {
@@ -158,10 +246,18 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
     gap: var(--space-2);
   }
 
+  .abbr {
+    margin: 0;
+    color: var(--color-accent);
+  }
+
   h1 {
     margin: 0;
-    font-size: var(--font-size-2xl);
-    line-height: 1.2;
+    max-width: 30ch;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
 
   /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
@@ -169,22 +265,211 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
     position: relative;
     display: flex;
     flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-3);
+  }
+
+  .gpa {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .big {
+    font-size: 3.25rem;
+    line-height: 0.85;
+    color: var(--color-heading);
+  }
+
+  .gpa-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .label {
+    font-weight: 700;
+  }
+
+  .gpa-text :global(.gpa-scale) {
+    font-size: var(--font-size-sm);
+  }
+
+  .gpa-text :global(.gpa-scale > span[aria-hidden]) {
+    display: none;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .search-link {
+    color: var(--color-link-accent);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .search-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .catalog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .catalog-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .count {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .range,
-  .search-link {
-    font-size: var(--font-size-sm);
+  .level-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
-  .range {
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    white-space: nowrap;
+    background: var(--color-tint);
+    border-radius: 999px;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .chip:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-heading);
+  }
+
+  .chip:active {
+    transform: scale(0.98);
+  }
+
+  .filter-chip.active {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+  }
+
+  .filter-chip.active:hover {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    opacity: 0.92;
+  }
+
+  .levels {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+  }
+
+  .level-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+  }
+
+  .level-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .level-head h2 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .level-count {
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
-  .courses h2 {
-    margin: 0 0 var(--space-3);
-    font-size: var(--font-size-lg);
+  .course-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .empty-term {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-5) 0;
+    color: var(--color-text-muted);
+  }
+
+  .empty-term p {
+    margin: 0;
+  }
+
+  .overall-grades {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+  }
+
+  .overall-heading {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
+  }
+
+  .charts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
   }
 
   .no-grades {
@@ -194,12 +479,30 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
 
   @media (max-width: 767px) {
     .subject-page {
-      gap: var(--space-3);
-      padding-top: var(--space-4);
+      gap: var(--space-5);
+      padding-top: var(--space-5);
     }
 
     h1 {
-      font-size: 1.6rem;
+      font-size: 2.1rem;
+    }
+
+    .big {
+      font-size: 2.75rem;
+    }
+
+    .facts {
+      gap: var(--space-3) var(--space-5);
+    }
+
+    .level-group,
+    .overall-grades {
+      scroll-margin-top: calc(var(--header-height-phone) + var(--space-3));
+    }
+
+    .level-head h2,
+    .overall-heading {
+      font-size: var(--font-size-lg);
     }
   }
 </style>

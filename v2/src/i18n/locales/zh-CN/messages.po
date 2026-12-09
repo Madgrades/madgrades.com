@@ -42,6 +42,12 @@ msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师
 msgid "search.countFor"
 msgstr "{count, plural, other {“{query}”的 # 门课程}}"
 
+#. How many courses are shown in the subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courseCount"
+msgstr "{count, plural, other {# 门课程}}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
@@ -85,6 +91,18 @@ msgstr "{count} 份成绩"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr "{course}（{selection}）"
+
+#. Accessible label for a filled cell in the instructor teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabel"
+msgstr "{course}，{term}"
+
+#. Accessible label for a filled timeline cell when the instructor taught multiple sections.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.cellLabelSections"
+msgstr "{course}，{term}，{count, plural, other {# 个班次}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -147,6 +165,18 @@ msgstr "{instructor}：累计"
 msgid "explore.valueLabel"
 msgstr "{label}："
 
+#. Short jump link label for a course level group.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelJump"
+msgstr "{level, select, under100 {100以下} l100 {100级} l200 {200级} l300 {300级} l400 {400级} l500 {500级} other {600+}}"
+
+#. Course level group heading in a subject catalog.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelHeading"
+msgstr "{level, select, under100 {100 级以下} l100 {100 级（入门）} l200 {200 级} l300 {300 级} l400 {400 级} l500 {500 级} other {600 级及以上}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -203,6 +233,12 @@ msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summe
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "在线率 {percent}%"
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
+msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
@@ -542,6 +578,11 @@ msgstr "已复制"
 msgid "ai.copy"
 msgstr "复制"
 
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.courseColumn"
+msgstr "课程"
+
 #. The whole course's line on the GPA chart, beside an instructor's.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -578,12 +619,6 @@ msgstr "课程"
 msgid "explore.entity.course"
 msgstr "课程"
 
-#. The subject page's course table heading, with how many courses the subject has.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.courses"
-msgstr "课程（{count}）"
-
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.courses"
@@ -593,6 +628,11 @@ msgstr "课程与学习"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
 msgstr "所授课程"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.regionLabel"
+msgstr "按学期排列的授课课程"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -885,6 +925,12 @@ msgstr "教师"
 msgid "ai.free"
 msgstr "免费，无需账号。设置只需一分钟。"
 
+#. Accessible label for the level jump links on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.levelNav"
+msgstr "跳转到课程级别"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.language"
@@ -1019,6 +1065,11 @@ msgid "searchBox.noResults"
 msgstr "未找到课程"
 
 #. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noCoursesInTerm"
+msgstr "该学科在 {term} 未开设课程。"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.empty"
 msgstr "没有匹配的课程。请减少关键词或筛选条件。"
@@ -1058,6 +1109,12 @@ msgstr "未找到结果。"
 msgid "explore.noGpa"
 msgstr "无"
 
+#. Screen-reader text for an empty cell in the teaching timeline.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.notTaught"
+msgstr "未授课"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.none"
@@ -1077,6 +1134,12 @@ msgstr "课号（从低到高）"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "不定期"
+
+#. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.offeredFilter"
+msgstr "{term} 开设"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1107,6 +1170,12 @@ msgstr "其他助手"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.otherMatches"
 msgstr "其他匹配"
+
+#. Section heading and jump link for the subject's overall grade charts.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.overallGrades"
+msgstr "总体成绩"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1260,6 +1329,11 @@ msgid "compare.pick"
 msgstr "选择一门课程与 {course} 对比。"
 
 #. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.hint"
+msgstr "选择学期查看成绩。"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "学期：全部"
@@ -1293,6 +1367,11 @@ msgstr "显示"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsMore"
 msgstr "显示全部 {count} 位讲师"
+
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCourses"
+msgstr "显示全部课程"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -1433,6 +1512,11 @@ msgstr "跟随系统"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "表格"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.heading"
+msgstr "授课时间线"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts

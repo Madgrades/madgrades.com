@@ -1,0 +1,119 @@
+---
+// One row of the explore table: the course, instructor or subject with its
+// link and codes, then a cell per column. What a row shows lives here only,
+// so it can change without touching the table. On phones the values sit
+// side by side under the name, each with its label.
+import { t } from "../../../i18n/i18n.ts";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import type { ExploreRow } from "../load-explore.ts";
+import { exploreTableMessages as m } from "../explore-table/explore-table.messages.ts";
+
+interface Props {
+  row: ExploreRow;
+  cells: readonly { label: string; value: string }[];
+}
+const { row, cells } = Astro.props;
+---
+
+<tr class="explore-row">
+  <th scope="row">
+    <a class="name" href={row.href}>
+      {row.name}
+    </a>
+    {row.codes.length > 0 && (
+      <span class="codes">
+        {row.codes.map((code) => (
+          <SubjectChip label={code} />
+        ))}
+      </span>
+    )}
+  </th>
+  {cells.map((cell) => (
+    <td>
+      <strong class="mobile-label">
+        {t(m.valueLabel, { label: cell.label })}{" "}
+      </strong>
+      {cell.value}
+    </td>
+  ))}
+</tr>
+
+<style>
+  th,
+  td {
+    padding: var(--space-3);
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border);
+  }
+
+  th {
+    font-weight: 400;
+    border-left: 0;
+  }
+
+  /* System fonts default to proportional digits; keep grade columns lined up. */
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .explore-row:hover > * {
+    background: var(--color-surface-hover);
+  }
+
+  .name {
+    display: block;
+    font-size: 1.07rem;
+    font-weight: 700;
+    color: var(--color-link);
+  }
+
+  .codes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+  }
+
+  .mobile-label {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .explore-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-1) var(--space-2);
+      padding: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .explore-row:hover > * {
+      background: none;
+    }
+
+    th,
+    td {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    th {
+      grid-column: 1 / -1;
+      margin-bottom: var(--space-1);
+    }
+
+    td {
+      font-weight: 700;
+    }
+
+    .mobile-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--color-text-muted);
+    }
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+// The filters a page is showing, in one line for phones: a Filters button
+// with a count that opens the page's FilterSheet, then a chip per filter
+// whose link drops it. Without JavaScript the button links to the filters.
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { filterSummaryMessages as m } from "./filter-summary.messages.ts";
+
+interface Props {
+  /** The FilterSheet's id. */
+  sheetId: string;
+  chips: readonly { label: string; removeHref: string }[];
+}
+const { sheetId, chips } = Astro.props;
+const count = chips.length;
+---
+
+<div class="filter-summary">
+  <a
+    class="filters-button button"
+    href={`#${sheetId}`}
+    aria-haspopup="dialog"
+    aria-label={t(m.filtersCount, { count })}
+    data-open-sheet={sheetId}
+  >
+    <Icon name="filter" size={18} />
+    <span>{t(m.filters)}</span>
+    {count > 0 && <span class="badge">{count}</span>}
+  </a>
+  {count > 0 && (
+    <ul class="chips" aria-label={t(m.active)}>
+      {chips.map((chip) => (
+        <li>
+          <a
+            class="chip"
+            href={chip.removeHref}
+            aria-label={t(m.remove, { label: chip.label })}
+          >
+            <span class="chip-label">{chip.label}</span>
+            <Icon name="close" size={14} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>
+
+<style>
+  .filter-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .filters-button {
+    flex-shrink: 0;
+    min-height: 2.5rem;
+    padding: 0 var(--space-3);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+  }
+
+  .filters-button:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .badge {
+    min-width: 1.4rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-radius: 999px;
+  }
+
+  /* One line that scrolls sideways, so the bar never grows. */
+  .chips {
+    display: flex;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 14rem;
+    min-height: 2.5rem;
+    padding: 0 var(--space-2) 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--color-chip-text);
+    background: var(--color-chip-bg);
+    border-radius: 999px;
+    transition: opacity var(--duration-fast);
+  }
+
+  .chip:hover {
+    color: var(--color-text);
+  }
+
+  .chip:active {
+    opacity: 0.8;
+  }
+
+  .chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

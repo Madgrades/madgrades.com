@@ -74,7 +74,9 @@ only.
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
 | Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
-| Ad slot with reserved size | `AdSlot` | `v2/src/ui/ad-slot/` |
+| Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
+| Filters inline on wide screens, a bottom sheet on phones | `FilterSheet` | `v2/src/ui/filter-sheet/` |
+| Filters button with a count, and removable filter chips | `FilterSummary` | `v2/src/ui/filter-summary/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 

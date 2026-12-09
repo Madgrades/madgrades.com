@@ -35,4 +35,13 @@ export const explorePageMessages = {
     id: "explore.coverage",
     message: "Totals count every term since {term}, summers included.",
   },
+  entities: /*i18n*/ {
+    id: "explore.entities",
+    comment:
+      "The name of the tabs that switch between courses, instructors and subjects.",
+    message: "Explore by",
+  },
+  sortBy: /*i18n*/ { id: "explore.sheetSortBy", message: "Sort by" },
+  clear: /*i18n*/ { id: "explore.clear", message: "Clear filters" },
+  done: /*i18n*/ { id: "explore.done", message: "Show results" },
 };

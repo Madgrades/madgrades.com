@@ -1,16 +1,22 @@
 ---
 // The search page: filters on the left, the count, sort and result cards
-// on the right, as today's layout. Every control is a link or a GET form.
+// on the right, as today's layout. On phones the results come first under
+// a search bar and a summary of the filters, whose sheet holds the form.
+// Every control is a link or a GET form.
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
 import DropdownMenu from "../../../ui/dropdown-menu/dropdown-menu.astro";
+import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
+import FilterSummary from "../../../ui/filter-summary/filter-summary.astro";
+import Icon from "../../../ui/icon/icon.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import type { SearchResults } from "../load-search.ts";
 import SearchFilters from "../search-filters/search-filters.astro";
+import { searchFiltersMessages as fm } from "../search-filters/search-filters.messages.ts";
 import {
   sortParams,
   type SearchQuery,
@@ -41,6 +47,33 @@ const sorts: readonly { sort: SearchSort; label: string }[] = [
   { sort: "number_desc", label: t(m.numberDesc) },
 ];
 const count = t(m.count, { count: results.total });
+const subjectLabel = (code: string) =>
+  results.subjects.find((s) => s.id === code)?.label ?? code;
+const chips = [
+  ...query.subjects.map((code) => ({
+    label: subjectLabel(code),
+    removeHref: urlFor({
+      subjects: query.subjects.filter((c) => c !== code),
+      page: 1,
+    }),
+  })),
+  ...results.instructors.map((instructor) => ({
+    label: instructor.label,
+    removeHref: urlFor({
+      instructors: query.instructors.filter((id) => id !== instructor.id),
+      page: 1,
+    }),
+  })),
+];
+// What the phone search bar keeps when only the words change.
+const kept = {
+  ...sortParams(query.sort),
+  ...(query.compareWith === undefined
+    ? {}
+    : { compareWith: query.compareWith }),
+};
+// The ad sits after this many results on phones.
+const adAfter = 3;
 // As v1: the card opens the course; while comparing, its button opens the
 // comparison with the course the visitor started from.
 const compareHrefFor = (code: string) =>
@@ -56,23 +89,50 @@ const compareHrefFor = (code: string) =>
       leaveHref={coursePath(results.compareCourse)}
     />
   )}
+  <div class="phone-bar">
+    <form class="quick-search" action="/search" method="get" role="search">
+      {query.subjects.map((code) => (
+        <input type="hidden" name="subjects" value={code} />
+      ))}
+      {query.instructors.map((id) => (
+        <input type="hidden" name="instructors" value={id} />
+      ))}
+      {Object.entries(kept).map(([key, value]) => (
+        <input type="hidden" name={key} value={value} />
+      ))}
+      <input
+        class="field-input"
+        type="search"
+        name="query"
+        value={query.query}
+        placeholder={t(fm.placeholder)}
+        aria-label={t(fm.search)}
+        data-quick-query
+      />
+      <button
+        class="button button-primary"
+        type="submit"
+        aria-label={t(fm.submit)}
+      >
+        <Icon name="search" size={18} />
+      </button>
+    </form>
+    <FilterSummary sheetId="search-filters" chips={chips} />
+  </div>
   <div class="columns">
     <aside class="filters">
-      <SearchFilters
-        query={query.query}
-        subjects={query.subjects.map((code) => ({
-          id: code,
-          label: results.subjects.find((s) => s.id === code)?.label ?? code,
-        }))}
-        instructors={results.instructors}
-        hidden={{
-          ...(query.compareWith === undefined
-            ? {}
-            : { compareWith: query.compareWith }),
-          ...sortParams(query.sort),
-        }}
-      />
-      <AdSlot />
+      <FilterSheet id="search-filters">
+        <SearchFilters
+          query={query.query}
+          subjects={query.subjects.map((code) => ({
+            id: code,
+            label: subjectLabel(code),
+          }))}
+          instructors={results.instructors}
+          hidden={kept}
+        />
+      </FilterSheet>
+      <AdSlot placement="sidebar" />
     </aside>
     <section class="results">
       <div class="heading">
@@ -97,13 +157,18 @@ const compareHrefFor = (code: string) =>
       )}
       {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
       <div class="cards">
-        {results.courses.map((course) => (
-          <CourseCard
-            title={course.title}
-            codes={course.codes}
-            href={coursePath(course)}
-            compareHref={compareHrefFor(course.code)}
-          />
+        {results.courses.map((course, index) => (
+          <>
+            <CourseCard
+              title={course.title}
+              codes={course.codes}
+              href={coursePath(course)}
+              compareHref={compareHrefFor(course.code)}
+            />
+            {index === Math.min(adAfter, results.courses.length) - 1 && (
+              <AdSlot placement="inline" />
+            )}
+          </>
         ))}
       </div>
       <Pagination
@@ -115,9 +180,25 @@ const compareHrefFor = (code: string) =>
   </div>
 </div>
 
+<script is:inline>
+  // The sheet's search field starts from what the phone bar says now.
+  (() => {
+    const sheet = document.getElementById("search-filters");
+    const quick = document.querySelector("[data-quick-query]");
+    sheet?.addEventListener("sheet-open", () => {
+      const words = sheet.querySelector('input[name="query"]');
+      if (words && quick) words.value = quick.value;
+    });
+  })();
+</script>
+
 <style>
   .search-page {
     padding-top: var(--space-5);
+  }
+
+  .phone-bar {
+    display: none;
   }
 
   .columns {
@@ -134,9 +215,11 @@ const compareHrefFor = (code: string) =>
 
   .heading {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: var(--space-4);
+    gap: var(--space-2) var(--space-4);
+    padding-bottom: var(--space-3);
     margin-bottom: var(--space-4);
     border-bottom: 1px solid var(--color-divider);
     font-weight: 700;
@@ -144,7 +227,7 @@ const compareHrefFor = (code: string) =>
 
   h2 {
     margin: 0;
-    font-size: 1.71rem;
+    font-size: var(--font-size-lg);
   }
 
   .cards {
@@ -164,8 +247,51 @@ const compareHrefFor = (code: string) =>
   }
 
   @media (max-width: 767px) {
+    .search-page {
+      padding-top: 0;
+    }
+
+    /* The words and the filters stay in reach while the results scroll. */
+    .phone-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-inline: calc(-1 * var(--space-4));
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-bg);
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .quick-search {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .quick-search .button {
+      flex-shrink: 0;
+      width: 2.7rem;
+      padding: 0;
+    }
+
     .columns {
       grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--space-3);
+    }
+
+    /* Without JavaScript the filters form follows the results. */
+    .filters {
+      order: 2;
+    }
+
+    .heading {
+      margin-bottom: var(--space-3);
+    }
+
+    h2 {
+      font-size: var(--font-size-md);
     }
   }
 </style>

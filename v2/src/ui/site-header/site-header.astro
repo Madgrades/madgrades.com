@@ -1,6 +1,6 @@
 ---
 // Today's header: a dark bar with the logo, the search box (except on the
-// home page, which has its own), Courses, Explore, AI, About and the dark mode
+// home page, which has its own), Courses, Explore, About and the dark mode
 // toggle. On phones the links fold behind a menu button (no JavaScript).
 import type { Chrome } from "../../site/load-chrome.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
@@ -22,7 +22,6 @@ const { active, search } = Astro.props;
 const links: readonly { item: NavItem; href: string; label: string }[] = [
   { item: "courses", href: "/search", label: t(m.courses) },
   { item: "explore", href: "/explore", label: t(m.explore) },
-  { item: "ai", href: "/ai", label: t(m.ai) },
   { item: "about", href: "/about", label: t(m.about) },
 ];
 ---

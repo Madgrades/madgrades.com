@@ -128,6 +128,9 @@ export function SearchBox(props: SearchBoxProps) {
   const [active, setActive] = useState(-1);
   const [focused, setFocused] = useState(false);
   const [previewId, setPreviewId] = useState<string | undefined>(undefined);
+  const [hoverPreviewId, setHoverPreviewId] = useState<string | undefined>(
+    undefined,
+  );
   const [subjects, setSubjects] = useState<SubjectNames>({});
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestRef = useRef<AbortController | undefined>(undefined);
@@ -202,11 +205,13 @@ export function SearchBox(props: SearchBoxProps) {
     if (trimmed === "") {
       setSuggestions({ kind: "closed" });
       setPreviewId(undefined);
+      setHoverPreviewId(undefined);
       return;
     }
     const cached = getCachedSuggestions(trimmed, props.compareWith);
     if (cached !== undefined) {
       setPreviewId(cached.courses[0]?.id);
+      setHoverPreviewId(undefined);
       setSuggestions({
         kind: "ready",
         query: trimmed,
@@ -250,6 +255,7 @@ export function SearchBox(props: SearchBoxProps) {
             return;
           }
           setPreviewId(courses[0]?.id);
+          setHoverPreviewId(undefined);
           setSuggestions({
             kind: "ready",
             query: trimmed,
@@ -317,8 +323,9 @@ export function SearchBox(props: SearchBoxProps) {
       ready?.courses.length ?? 0,
     ),
   );
+  const activePreviewId = hoverPreviewId ?? previewId;
   const previewCourse =
-    courses.find((course) => course.id === previewId) ?? courses[0];
+    courses.find((course) => course.id === activePreviewId) ?? courses[0];
   const hasLive = previewCourse?.grades?.kind === "graded";
   const topHasLive = courses[0]?.grades?.kind === "graded";
   const otherCourses = hasLive && topHasLive ? courses.slice(1) : courses;
@@ -366,11 +373,18 @@ export function SearchBox(props: SearchBoxProps) {
       event.preventDefault();
       const next = moveActive(active, hrefs.length, event.key);
       setActive(next);
+      setHoverPreviewId(undefined);
       if (next >= otherStart) {
         const pickedCourse = otherCourses[next - otherStart];
         if (pickedCourse !== undefined) {
           setPreviewId(pickedCourse.id);
         }
+      } else if (
+        next === courseStart &&
+        topHasLive &&
+        courses[0] !== undefined
+      ) {
+        setPreviewId(courses[0].id);
       }
     } else if (event.key === "Escape") {
       closeFocus();
@@ -506,6 +520,7 @@ export function SearchBox(props: SearchBoxProps) {
               onClick={() => {
                 setQuery("");
                 setPreviewId(undefined);
+                setHoverPreviewId(undefined);
                 setSuggestions({ kind: "closed" });
                 inputRef.current?.focus();
               }}
@@ -654,8 +669,6 @@ export function SearchBox(props: SearchBoxProps) {
               {otherCourses.map((course, index) => {
                 const isPreview = course.id === previewCourse?.id;
                 const optionIndex = otherStart + index;
-                const showSwap =
-                  otherCourses.length > 0 && course.grades?.kind === "graded";
                 return (
                   <div key={course.id} className="search-box-option-wrap">
                     <a
@@ -664,16 +677,6 @@ export function SearchBox(props: SearchBoxProps) {
                       aria-selected={optionIndex === active}
                       className="search-box-option search-box-option-course"
                       href={hrefOf(course)}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType === "mouse") {
-                          setPreviewId(course.id);
-                        }
-                      }}
-                      onFocus={() => {
-                        if (!isPhoneViewport()) {
-                          setPreviewId(course.id);
-                        }
-                      }}
                     >
                       <span className="search-box-option-main">
                         <span className="search-box-title">{course.title}</span>
@@ -688,51 +691,26 @@ export function SearchBox(props: SearchBoxProps) {
                           )}
                         </span>
                       </span>
-                      <SuggestionSpark grades={course.grades} />
                     </a>
-                    {showSwap && (
-                      <button
-                        type="button"
-                        className="search-box-preview-btn"
-                        aria-label={`${labels.previewChart}: ${course.title}`}
-                        aria-pressed={isPreview}
-                        onClick={() => {
-                          setPreviewId(course.id);
-                        }}
-                      >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <rect
-                            x="3"
-                            y="12"
-                            width="4"
-                            height="8"
-                            rx="1"
-                            fill="currentColor"
-                          />
-                          <rect
-                            x="10"
-                            y="6"
-                            width="4"
-                            height="14"
-                            rx="1"
-                            fill="currentColor"
-                          />
-                          <rect
-                            x="17"
-                            y="9"
-                            width="4"
-                            height="11"
-                            rx="1"
-                            fill="currentColor"
-                          />
-                        </svg>
-                      </button>
-                    )}
+                    <SuggestionSpark
+                      grades={course.grades}
+                      label={`${labels.previewChart}: ${course.title}`}
+                      pressed={isPreview}
+                      onHoverStart={() => {
+                        setHoverPreviewId(course.id);
+                      }}
+                      onHoverEnd={() => {
+                        setHoverPreviewId((current) =>
+                          current === course.id ? undefined : current,
+                        );
+                      }}
+                      onToggle={() => {
+                        setHoverPreviewId(undefined);
+                        setPreviewId((current) =>
+                          current === course.id ? courses[0]?.id : course.id,
+                        );
+                      }}
+                    />
                   </div>
                 );
               })}
@@ -1017,9 +995,16 @@ function useTypedExample(examplesUrl: string | undefined): string | undefined {
   return text;
 }
 
-/** Seven-bar distribution thumbnail shown beside graded course suggestions. */
-function SuggestionSpark(props: { readonly grades: Grades | undefined }) {
-  const { grades } = props;
+/** Interactive seven-bar distribution thumbnail beside graded course suggestions. */
+function SuggestionSpark(props: {
+  readonly grades: Grades | undefined;
+  readonly label: string;
+  readonly pressed: boolean;
+  readonly onHoverStart: () => void;
+  readonly onHoverEnd: () => void;
+  readonly onToggle: () => void;
+}) {
+  const { grades, label, pressed, onHoverStart, onHoverEnd, onToggle } = props;
   if (grades?.kind !== "graded") {
     return null;
   }
@@ -1033,35 +1018,54 @@ function SuggestionSpark(props: { readonly grades: Grades | undefined }) {
     return null;
   }
   return (
-    <svg
-      className="search-box-spark"
-      width={width}
-      height={height}
-      viewBox={`0 0 ${String(width)} ${String(height)}`}
-      aria-hidden="true"
+    <button
+      type="button"
+      className="search-box-spark-btn"
+      aria-label={label}
+      aria-pressed={pressed}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") {
+          onHoverStart();
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") {
+          onHoverEnd();
+        }
+      }}
+      onClick={onToggle}
     >
-      <line
-        className="search-box-spark-base"
-        x1="0"
-        x2={width}
-        y1={height - 0.5}
-        y2={height - 0.5}
-      />
-      {gpaGrades.map((grade, index) => {
-        const count = grades.counts[grade];
-        const h = count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
-        return (
-          <rect
-            key={grade}
-            x={index * slot + (slot - bar) / 2}
-            y={height - 1 - h}
-            width={bar}
-            height={h}
-            rx="1"
-            className={grade === top ? "top" : undefined}
-          />
-        );
-      })}
-    </svg>
+      <svg
+        className="search-box-spark"
+        width={width}
+        height={height}
+        viewBox={`0 0 ${String(width)} ${String(height)}`}
+        aria-hidden="true"
+      >
+        <line
+          className="search-box-spark-base"
+          x1="0"
+          x2={width}
+          y1={height - 0.5}
+          y2={height - 0.5}
+        />
+        {gpaGrades.map((grade, index) => {
+          const count = grades.counts[grade];
+          const h =
+            count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
+          return (
+            <rect
+              key={grade}
+              x={index * slot + (slot - bar) / 2}
+              y={height - 1 - h}
+              width={bar}
+              height={h}
+              rx="1"
+              className={grade === top ? "top" : undefined}
+            />
+          );
+        })}
+      </svg>
+    </button>
   );
 }

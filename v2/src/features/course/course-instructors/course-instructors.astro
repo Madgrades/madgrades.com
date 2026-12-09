@@ -1,7 +1,6 @@
 ---
 import type { InstructorOption } from "../../../domain/course/course-view.ts";
 import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 
 interface Props {
@@ -25,7 +24,7 @@ function yearsLabel(instructor: InstructorOption): string | undefined {
       });
 }
 
-function rowHref(instructor: InstructorOption): string {
+function filterHref(instructor: InstructorOption): string {
   return selectedId === instructor.id
     ? courseUrl
     : `${courseUrl}?instructorId=${encodeURIComponent(instructor.id)}`;
@@ -47,21 +46,24 @@ function rowHref(instructor: InstructorOption): string {
         const years = yearsLabel(instructor);
         return (
           <div class:list={["ci-row", { active }]}>
-            <a class="ci-main" href={rowHref(instructor)}>
-              <span class="ci-text">
-                <span class="ci-name">{instructor.name}</span>
-                {years !== undefined && <span class="ci-years">{years}</span>}
-              </span>
-              <span class:list={["ci-action", { active }]}>
-                {active ? t(m.showing) : t(m.filterChart)}
-              </span>
-            </a>
             <a
               class="ci-profile"
               href={`/instructors/${encodeURIComponent(instructor.id)}`}
-              aria-label={t(m.profileLabel, { name: instructor.name })}
             >
-              <Icon name="chevron-right" size={18} />
+              <span class="ci-name">{instructor.name}</span>
+              {years !== undefined && <span class="ci-years">{years}</span>}
+            </a>
+            <a
+              class:list={["ci-filter", { active }]}
+              href={filterHref(instructor)}
+              aria-label={
+                active
+                  ? t(m.showingLabel, { name: instructor.name })
+                  : t(m.filterLabel, { name: instructor.name })
+              }
+              aria-current={active ? "true" : undefined}
+            >
+              {active ? t(m.showing) : t(m.filterChart)}
             </a>
           </div>
         );
@@ -113,6 +115,7 @@ function rowHref(instructor: InstructorOption): string {
   .ci-row {
     display: flex;
     align-items: stretch;
+    gap: var(--space-2);
     min-height: 48px;
     border-bottom: 1px solid var(--color-divider);
   }
@@ -138,28 +141,32 @@ function rowHref(instructor: InstructorOption): string {
     background: var(--color-accent-soft);
   }
 
-  .ci-main {
+  .ci-profile {
     display: flex;
     flex: 1;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
+    flex-direction: column;
+    justify-content: center;
     min-width: 0;
     padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
     color: var(--color-text);
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--duration-fast);
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
-  .ci-main:hover {
+  .ci-profile:hover {
     color: var(--color-text);
     background: var(--color-surface-hover);
   }
 
-  .ci-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .ci-profile:hover .ci-name {
+    color: var(--color-link-accent);
+    text-decoration: underline;
+  }
+
+  .ci-profile:active {
+    opacity: 0.75;
   }
 
   .ci-name {
@@ -175,36 +182,46 @@ function rowHref(instructor: InstructorOption): string {
     color: var(--color-text-muted);
   }
 
-  .ci-action {
+  .ci-filter {
+    display: inline-flex;
     flex-shrink: 0;
-    padding: 0.2rem 0.55rem;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    min-height: 34px;
+    margin-right: var(--space-3);
+    padding: 0.3rem 0.75rem;
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
     background: var(--color-chip-bg);
     border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
-  .ci-action.active {
+  .ci-filter:hover {
+    color: var(--color-text);
+    background: var(--color-button-hover);
+  }
+
+  .ci-filter:active {
+    opacity: 0.75;
+  }
+
+  .ci-filter.active {
     font-weight: 700;
     color: var(--color-accent-text);
     background: var(--color-accent);
   }
 
-  .ci-profile {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    color: var(--color-text-muted);
-    border-left: 1px solid var(--color-divider);
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .ci-profile:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
+  .ci-filter.active:hover {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    opacity: 0.9;
   }
 
   .ci-more-toggle {

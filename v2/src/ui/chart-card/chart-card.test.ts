@@ -1,0 +1,65 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
+import { withLocale } from "../../i18n/i18n.ts";
+import ChartCard from "./chart-card.astro";
+
+describe("ChartCard", () => {
+  it("renders a Chart | Table toggle by default alongside action slot", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: {
+          title: "Cumulative",
+          subtitle: "Fall 2020 to Spring 2026",
+          filterResults: true,
+        },
+        slots: {
+          default:
+            '<figure><div class="chart"></div><div class="visually-hidden"><table></table></div></figure>',
+          action: '<button type="button">Save</button>',
+        },
+      }),
+    );
+    expect(html).toContain("Cumulative");
+    expect(html).toContain("Fall 2020 to Spring 2026");
+    expect(html).toContain("data-filter-results");
+    expect(html).toContain('role="group"');
+    expect(html).toContain('aria-label="Chart view"');
+    expect(html).toContain('data-chart-view="chart"');
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('data-chart-view="table"');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain("Save");
+  });
+
+  it("omits the toggle when tableToggle is false", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: {
+          title: "GPA by term",
+          tableToggle: false,
+        },
+        slots: {
+          default: "<p>Chart</p>",
+        },
+      }),
+    );
+    expect(html).not.toContain("data-chart-view");
+    expect(html).not.toContain('class="actions"');
+  });
+
+  it("translates the toggle labels in Chinese", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("zh-CN", () =>
+      container.renderToString(ChartCard, {
+        props: { title: "累计" },
+        slots: {
+          default: '<div class="visually-hidden"><table></table></div>',
+        },
+      }),
+    );
+    expect(html).toContain("图表");
+    expect(html).toContain("表格");
+  });
+});

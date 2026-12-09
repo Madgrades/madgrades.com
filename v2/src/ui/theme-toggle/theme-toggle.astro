@@ -1,55 +1,144 @@
 ---
-// The dark mode toggle, remembered under the same storage key as v1. Pages are cached at the edge for everyone, so the
-// theme is applied in the browser: the head script in PageLayout sets it
-// before the first paint, and this button flips and remembers it.
+// The theme controls, remembered under the same storage key as v1
+// ("madgrades-theme"). Pages are cached at the edge, so PageLayout applies
+// the stored or system preference before first paint; header toggles light/dark
+// directly while footer offers the 3-way System / Light / Dark segmented pill,
+// and both stay synced via data-theme and data-theme-mode.
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { themeToggleMessages as m } from "./theme-toggle.messages.ts";
+
+interface Props {
+  /** "header" renders the icon button; "footer" renders the 3-way pill. */
+  place?: "header" | "footer";
+}
+const { place = "header" } = Astro.props;
+
+const choices = [
+  { mode: "system", icon: "monitor", label: t(m.system) },
+  { mode: "light", icon: "sun", label: t(m.light) },
+  { mode: "dark", icon: "moon", label: t(m.dark) },
+] as const;
 ---
 
-<button
-  type="button"
-  class="theme-toggle"
-  data-theme-toggle
-  data-label-dark={t(m.toDark)}
-  data-label-light={t(m.toLight)}
-  aria-label={t(m.toDark)}
->
-  <span class="moon">
-    <Icon name="moon" size={16} />
-  </span>
-  <span class="sun">
-    <Icon name="sun" size={16} />
-  </span>
-</button>
+{place === "header" ? (
+  <button
+    type="button"
+    class="theme-toggle"
+    data-theme-toggle
+    data-label-dark={t(m.toDark)}
+    data-label-light={t(m.toLight)}
+    aria-label={t(m.toDark)}
+  >
+    <span class="moon">
+      <Icon name="moon" size={16} />
+    </span>
+    <span class="sun">
+      <Icon name="sun" size={16} />
+    </span>
+  </button>
+) : (
+  <div class="theme-picker" role="group" aria-label={t(m.groupLabel)}>
+    {choices.map((choice) => (
+      <button
+        type="button"
+        class="theme-option"
+        data-theme-choice={choice.mode}
+        aria-pressed="false"
+      >
+        <Icon name={choice.icon} size={14} />
+        <span>{choice.label}</span>
+      </button>
+    ))}
+  </div>
+)}
 
-<script is:inline>
-  document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-    const label = () =>
-      document.documentElement.dataset.theme === "dark"
-        ? button.dataset.labelLight
-        : button.dataset.labelDark;
-    button.setAttribute("aria-label", label());
-    // The page layout sets the theme again when a prerendered page is shown.
-    if (document.prerendering) {
-      document.addEventListener(
-        "prerenderingchange",
-        () => button.setAttribute("aria-label", label()),
-        { once: true },
-      );
-    }
-    button.addEventListener("click", () => {
-      const next =
-        document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem("madgrades-theme", next);
-      } catch {
-        // Private windows may refuse storage; the toggle still works for the page.
+<script>
+  const key = "madgrades-theme";
+  const root = document.documentElement;
+  const media = matchMedia("(prefers-color-scheme: dark)");
+
+  function readPref(): "system" | "light" | "dark" {
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored === "light" || stored === "dark") {
+        return stored;
       }
-      button.setAttribute("aria-label", label());
+    } catch {
+      // Private windows may refuse storage; the toggle still works for the page.
+    }
+    return "system";
+  }
+
+  function setMode(mode: "system" | "light" | "dark"): void {
+    try {
+      if (mode === "system") {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, mode);
+      }
+    } catch {
+      // Private windows may refuse storage; the toggle still works for the page.
+    }
+    root.dataset.themeMode = mode;
+    root.dataset.theme =
+      mode === "system" ? (media.matches ? "dark" : "light") : mode;
+  }
+
+  function sync(): void {
+    const mode =
+      root.dataset.themeMode === "light" ||
+      root.dataset.themeMode === "dark" ||
+      root.dataset.themeMode === "system"
+        ? root.dataset.themeMode
+        : readPref();
+    const dark = root.dataset.theme === "dark";
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+      .forEach((button) => {
+        const label = dark
+          ? button.dataset.labelLight
+          : button.dataset.labelDark;
+        if (label !== undefined) {
+          button.setAttribute("aria-label", label);
+        }
+      });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-theme-choice]")
+      .forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          button.dataset.themeChoice === mode ? "true" : "false",
+        );
+      });
+  }
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        setMode(root.dataset.theme === "dark" ? "light" : "dark");
+      });
     });
+
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-theme-choice]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const choice = button.dataset.themeChoice;
+        if (choice === "system" || choice === "light" || choice === "dark") {
+          setMode(choice);
+        }
+      });
+    });
+
+  sync();
+  new MutationObserver(sync).observe(root, {
+    attributeFilter: ["data-theme", "data-theme-mode"],
   });
+  if (document.prerendering) {
+    document.addEventListener("prerenderingchange", sync, { once: true });
+  }
 </script>
 
 <style>
@@ -87,5 +176,59 @@ import { themeToggleMessages as m } from "./theme-toggle.messages.ts";
 
   :global([data-theme="dark"]) .sun {
     display: flex;
+  }
+
+  .theme-picker {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .theme-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 30px;
+    padding: 0.25rem 0.65rem;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--radius-md) - 2px);
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .theme-option:hover {
+    color: var(--color-text);
+  }
+
+  .theme-option:active {
+    opacity: 0.75;
+  }
+
+  .theme-option[aria-pressed="true"] {
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  @media (max-width: 768px) {
+    .theme-option {
+      min-height: 40px;
+      padding: 0.35rem 0.75rem;
+    }
   }
 </style>

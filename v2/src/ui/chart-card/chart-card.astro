@@ -1,6 +1,10 @@
 ---
 // A chart in the site's card: a header line with the chart's name (and optional
-// quiet subtitle) on the left and its small actions on the right, then the chart.
+// quiet subtitle) on the left and its Chart | Table toggle and small actions on
+// the right, then the chart (or its un-hidden semantic table).
+import { t } from "../../i18n/i18n.ts";
+import { chartCardMessages as m } from "./chart-card.messages.ts";
+
 interface Props {
   /** The card header's text, such as "Cumulative" or "GPA by term". */
   title: string;
@@ -9,12 +13,15 @@ interface Props {
   class?: string;
   /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
   filterResults?: boolean;
+  /** Shows a Chart | Table toggle when the card contains a semantic table. */
+  tableToggle?: boolean;
 }
 const {
   title,
   subtitle,
   class: className,
   filterResults = false,
+  tableToggle = true,
 } = Astro.props;
 ---
 
@@ -27,14 +34,63 @@ const {
       <h2>{title}</h2>
       {subtitle !== undefined && <span class="subtitle">{subtitle}</span>}
     </div>
-    {Astro.slots.has("action") && (
+    {(tableToggle || Astro.slots.has("action")) && (
       <div class="actions">
+        {tableToggle && (
+          <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
+            <button
+              type="button"
+              class="view-btn"
+              data-chart-view="chart"
+              aria-pressed="true"
+            >
+              {t(m.chart)}
+            </button>
+            <button
+              type="button"
+              class="view-btn"
+              data-chart-view="table"
+              aria-pressed="false"
+            >
+              {t(m.table)}
+            </button>
+          </div>
+        )}
         <slot name="action" />
       </div>
     )}
   </div>
   <slot />
 </section>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".chart-card").forEach((card) => {
+    const buttons =
+      card.querySelectorAll<HTMLButtonElement>("[data-chart-view]");
+    if (buttons.length === 0) {
+      return;
+    }
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const view = button.dataset.chartView;
+        if (view !== "chart" && view !== "table") {
+          return;
+        }
+        if (view === "table") {
+          card.dataset.view = "table";
+        } else {
+          delete card.dataset.view;
+        }
+        for (const other of buttons) {
+          other.setAttribute(
+            "aria-pressed",
+            other === button ? "true" : "false",
+          );
+        }
+      });
+    }
+  });
+</script>
 
 <style>
   .chart-card {
@@ -81,6 +137,153 @@ const {
     flex-shrink: 0;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .chart-card:not(:has(.visually-hidden table)) .view-toggle {
+    display: none;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0.25rem 0.65rem;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--radius-md) - 2px);
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .view-btn:hover {
+    color: var(--color-text);
+  }
+
+  .view-btn:active {
+    opacity: 0.75;
+  }
+
+  .view-btn[aria-pressed="true"] {
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .chart-card[data-view="table"] :global(figure) {
+    display: block;
+    margin: 0;
+    padding-right: 0;
+  }
+
+  .chart-card[data-view="table"]
+    :global(figure > :not(.visually-hidden):not(figcaption)) {
+    display: none;
+  }
+
+  .chart-card[data-view="table"] :global(figure > .visually-hidden:has(table)) {
+    position: static;
+    width: auto;
+    height: auto;
+    max-height: 24rem;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    clip: auto;
+    clip-path: none;
+    white-space: normal;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .chart-card[data-view="table"] :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+
+  .chart-card[data-view="table"] :global(caption) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chart-card[data-view="table"] :global(thead th) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    background: var(--color-table-head);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .chart-card[data-view="table"] :global(thead th:first-child) {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    text-align: left;
+  }
+
+  .chart-card[data-view="table"] :global(tbody th) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    padding: var(--space-2) var(--space-3);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .chart-card[data-view="table"] :global(tbody td) {
+    padding: var(--space-2) var(--space-3);
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .chart-card[data-view="table"] :global(tbody tr:last-child th),
+  .chart-card[data-view="table"] :global(tbody tr:last-child td) {
+    border-bottom: 0;
+  }
+
+  .chart-card[data-view="table"] :global(tbody tr:hover th),
+  .chart-card[data-view="table"] :global(tbody tr:hover td) {
+    background: var(--color-surface-hover);
   }
 
   @media (max-width: 767px) {

@@ -1,0 +1,303 @@
+---
+// Quiet almanac-style data source attribution paired with an optional
+// zero-JS "Report a data issue" disclosure. Single-term mode links directly
+// to the Registrar PDF page and CSV rows; cumulative mode credits the
+// Registrar archive and optionally jumps to the per-term table below.
+import {
+  buildDataIssueLinks,
+  type DataIssueContext,
+} from "../../domain/course/data-issue-report.ts";
+import {
+  COURSE_DATA_URL,
+  PDF_ARCHIVE_URL,
+  formatPdfPages,
+  type TermSource,
+} from "../../domain/course/term-source.ts";
+import { t } from "../../i18n/i18n.ts";
+import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
+
+interface Props {
+  /** Selected term's provenance, when a specific term is active and has one. */
+  termSource?: TermSource | undefined;
+  /** Localized display name of the selected term, such as "Spring 2026". */
+  termLabel?: string | undefined;
+  /** Whether per-term provenance exists in the GPA by term table below. */
+  hasTermSources?: boolean | undefined;
+  /** In-page anchor to the GPA by term card, such as "#gpa-by-term". */
+  termTableHref?: string | undefined;
+  /** Page context for the pre-filled "Report a data issue" disclosure. */
+  report?: DataIssueContext | undefined;
+}
+
+const {
+  termSource,
+  termLabel,
+  hasTermSources = false,
+  termTableHref,
+  report,
+} = Astro.props;
+
+interface SourceLink {
+  readonly label: string;
+  readonly href: string;
+  readonly external: boolean;
+}
+
+const singleTermLinks: SourceLink[] = [];
+if (termSource !== undefined && termLabel !== undefined) {
+  const pages = formatPdfPages(termSource);
+  if (termSource.pdfUrl !== "") {
+    singleTermLinks.push({
+      label:
+        pages === undefined
+          ? t(m.termPdf, { term: termLabel })
+          : t(m.termPdfWithPages, { term: termLabel, pages }),
+      href: termSource.pdfUrl,
+      external: true,
+    });
+  }
+  if (termSource.cleanCsvUrl !== "") {
+    singleTermLinks.push({
+      label: t(m.csv),
+      href: termSource.cleanCsvUrl,
+      external: true,
+    });
+  }
+  if (termSource.rawCsvUrl !== "") {
+    singleTermLinks.push({
+      label: t(m.rawCsv),
+      href: termSource.rawCsvUrl,
+      external: true,
+    });
+  }
+}
+
+const isSingleTerm = singleTermLinks.length > 0;
+
+const cumulativeLinks: SourceLink[] = [
+  { label: t(m.pdfArchive), href: PDF_ARCHIVE_URL, external: true },
+  { label: t(m.csvData), href: COURSE_DATA_URL, external: true },
+  ...(hasTermSources && termTableHref !== undefined
+    ? [{ label: t(m.byTerm), href: termTableHref, external: false }]
+    : []),
+];
+
+const reportLinks =
+  report === undefined ? undefined : buildDataIssueLinks(report);
+---
+
+<div class="source-attribution">
+  <p class="source-line">
+    {isSingleTerm ? (
+      <>
+        <span class="label">{t(m.label)}</span>
+        <span class="links">
+          {singleTermLinks.map((link, index) => (
+            <>
+              {index > 0 && (
+                <span class="sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            </>
+          ))}
+        </span>
+      </>
+    ) : (
+      <>
+        <span class="credit">
+          {t(m.label)} {t(m.registrarReports)}
+        </span>
+        <span class="sep lead-sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="links">
+          {cumulativeLinks.map((link, index) => (
+            <>
+              {index > 0 && (
+                <span class="sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {link.external ? (
+                <a href={link.href} target="_blank" rel="noopener noreferrer">
+                  {link.label}
+                </a>
+              ) : (
+                <a href={link.href}>{link.label}</a>
+              )}
+            </>
+          ))}
+        </span>
+      </>
+    )}
+  </p>
+  {reportLinks !== undefined && (
+    <details class="report">
+      <summary class="report-trigger">{t(m.reportIssue)}</summary>
+      <div class="report-panel">
+        <a class="report-action" href={reportLinks.mailtoUrl}>
+          {t(m.reportEmail)}
+        </a>
+        <a
+          class="report-action"
+          href={reportLinks.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t(m.reportGithub)}
+        </a>
+      </div>
+    </details>
+  )}
+</div>
+
+<style>
+  .source-attribution {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .source-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) 0.4rem;
+    margin: 0;
+  }
+
+  .credit,
+  .label {
+    color: var(--color-text-muted);
+  }
+
+  .links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) 0.4rem;
+  }
+
+  .sep {
+    color: var(--color-text-faint);
+    user-select: none;
+  }
+
+  .source-line a,
+  .report-trigger {
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 2px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .source-line a:hover,
+  .report-trigger:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .source-line a:active,
+  .report-trigger:active {
+    opacity: 0.7;
+  }
+
+  .report {
+    position: relative;
+  }
+
+  .report-trigger {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .report-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .report-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-2));
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 15rem;
+    padding: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .report-action {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .report-action:hover {
+    color: var(--color-link-hover);
+    background: var(--color-surface-hover);
+  }
+
+  .report-action:active {
+    opacity: 0.75;
+  }
+
+  @media (max-width: 767px) {
+    .source-attribution {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.2rem;
+    }
+
+    .source-line {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .lead-sep {
+      display: none;
+    }
+
+    .report-panel {
+      position: static;
+      margin-top: var(--space-2);
+      min-width: 0;
+      box-shadow: none;
+      background: var(--color-tint);
+      border-color: var(--color-border);
+    }
+
+    .report-action {
+      min-height: 44px;
+    }
+  }
+</style>

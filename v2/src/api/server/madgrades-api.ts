@@ -7,7 +7,10 @@ import {
   type Transport,
 } from "@connectrpc/connect";
 import { CourseService } from "../../gen/madgrades/v2/course_pb.ts";
-import { CoursePageService } from "../../gen/madgrades/v2/course_page_pb.ts";
+import {
+  CoursePageService,
+  type ShowCoursePageResponse,
+} from "../../gen/madgrades/v2/course_page_pb.ts";
 import {
   ExploreEntity,
   ExplorePageService,
@@ -57,10 +60,23 @@ import {
   subjectPageFromWire,
   subjectFromWire,
   termFromWire,
+  type WireTermSource,
 } from "../wire/wire-conversion.ts";
 import type { ApiTiming } from "./api-timing.ts";
 import { ResponseCache } from "./response-cache.ts";
 import { pageKey, visitorKey } from "./transport.ts";
+
+/**
+ * Reads `termSources` when the updated api-v2 proto descriptor is synced,
+ * returning undefined on older descriptors without a type cast.
+ */
+function readResponseTermSources(
+  response: ShowCoursePageResponse & {
+    readonly termSources?: readonly WireTermSource[] | undefined;
+  },
+): readonly WireTermSource[] | undefined {
+  return response.termSources;
+}
 
 /** The API's largest page. */
 const maxPageSize = 100;
@@ -356,10 +372,11 @@ export class VisitorApi {
         this.#api.clients.coursePages
           .showCoursePage(request, o)
           .then((r): CoursePage | undefined => {
+            const responseSources = readResponseTermSources(r);
             const course =
               r.course === undefined
                 ? undefined
-                : coursePageCourseFromWire(r.course);
+                : coursePageCourseFromWire(r.course, responseSources);
             if (course === undefined) {
               return undefined;
             }

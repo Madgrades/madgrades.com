@@ -30,6 +30,7 @@ import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import type { SubjectQuery } from "../subject-query.ts";
@@ -210,6 +211,14 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
             title={chartTitle}
             series={series}
             caption="hidden"
+          />
+          <SourceAttribution
+            report={{
+              entityKind: "subject",
+              entityName: `${subject.abbreviation}: ${subject.name}`,
+              entityCode: subject.code,
+              pagePath: baseUrl,
+            }}
           />
         </ChartCard>
         {gpa.terms.length > 0 && (

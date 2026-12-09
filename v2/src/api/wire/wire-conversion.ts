@@ -41,6 +41,7 @@ import type {
   Subject,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
+import type { TermSource } from "../../domain/course/term-source.ts";
 import type {
   CourseCardView,
   ExploreRowView,
@@ -201,9 +202,56 @@ function gpaPointsFromWire(points: readonly WireGpaPoint[]): GpaPoint[] {
   });
 }
 
+/**
+ * Wire shape of `madgrades.v2.TermSource`, accepted structurally until the
+ * updated api-v2 proto descriptor is synced into `v2/proto/descriptor.binpb`.
+ */
+export interface WireTermSource {
+  readonly termCode: number;
+  readonly pdfPageStart: number;
+  readonly pdfPageEnd: number;
+  readonly cleanCsvLineStart: number;
+  readonly cleanCsvLineEnd: number;
+  readonly rawCsvLineStart: number;
+  readonly rawCsvLineEnd: number;
+  readonly pdfUrl: string;
+  readonly cleanCsvUrl: string;
+  readonly rawCsvUrl: string;
+}
+
+export function termSourcesFromWire(
+  sources: readonly WireTermSource[] | undefined,
+): TermSource[] {
+  if (sources === undefined || sources.length === 0) {
+    return [];
+  }
+  return sources.flatMap((source): TermSource[] => {
+    if (!Number.isInteger(source.termCode) || source.termCode <= 0) {
+      return [];
+    }
+    return [
+      {
+        termCode: source.termCode,
+        pdfPageStart: source.pdfPageStart,
+        pdfPageEnd: source.pdfPageEnd,
+        cleanCsvLineStart: source.cleanCsvLineStart,
+        cleanCsvLineEnd: source.cleanCsvLineEnd,
+        rawCsvLineStart: source.rawCsvLineStart,
+        rawCsvLineEnd: source.rawCsvLineEnd,
+        pdfUrl: source.pdfUrl,
+        cleanCsvUrl: source.cleanCsvUrl,
+        rawCsvUrl: source.rawCsvUrl,
+      },
+    ];
+  });
+}
+
 /** One course on the course page, as the API's page method shaped it. */
 export function coursePageCourseFromWire(
-  page: WireCoursePageCourse,
+  page: WireCoursePageCourse & {
+    readonly termSources?: readonly WireTermSource[] | undefined;
+  },
+  fallbackTermSources?: readonly WireTermSource[],
 ): { course: Course; view: CourseView } | undefined {
   if (page.course === undefined) {
     return undefined;
@@ -243,6 +291,7 @@ export function coursePageCourseFromWire(
         instructor === ""
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
+      termSources: termSourcesFromWire(page.termSources ?? fallbackTermSources),
     },
   };
 }

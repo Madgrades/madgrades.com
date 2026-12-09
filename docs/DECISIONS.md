@@ -412,62 +412,71 @@ a new entry, not an edit.
   (zero specificity, would change which rules win), external base CSS
   (slower first paint), keeping the map in props but shorter (still on
   every page for a box most visitors don't type in).
-- **Cloudflare Zaraz as an analytics option, tried on staging**
-  (2026-12-08, owner approved the trial, #258). `ANALYTICS` picks `gtag`
-  (the default: gtag.js when `GA4_ID` is set, as before), `zaraz` or
-  `off`. With `zaraz` the layout loads Zaraz's loader from
-  `/cdn-cgi/zaraz/i.js` (about 2 KB, same origin) instead of gtag.js
-  (about 190 KB and one 150 to 280 ms long task), and Cloudflare sends the
-  page view and events to GA4 from its edge; the GA4 property lives in the
-  Zaraz dashboard, not in `GA4_ID`. Zaraz's auto-inject is off for the
-  zone, so only pages that include the loader get it (production v1 does
-  not), and the GA4 tool has a blocking trigger for every host other than
-  staging.madgrades.com, sending to a separate "Madgrades staging (test)"
-  property. The loader waits for load, idle and, on a page prerendered on
-  press, activation, as gtag.js did: Zaraz sends its page view as soon as
-  the loader runs, so loading it earlier would count prerenders. Web
-  vitals go through one `window.analyticsEvent`, which calls gtag or
-  `zaraz.track`, holding events until Zaraz's loader has defined it (the
-  loader refuses to run if `window.zaraz` already exists, so the page
-  cannot stub it). Zaraz's data layer compatibility and SPA page views are
-  off: the site uses neither. Cost: 1,000,000 Zaraz events a month free
-  per Cloudflare account, then Zaraz stops until the next month unless paid
-  usage ($5 per extra million) is turned on; each page view and each
-  `zaraz.track` call is one event. Sources: developers.cloudflare.com
-  zaraz/pricing-info, zaraz/advanced/load-zaraz-manually,
-  zaraz/reference/settings, and the GA4 managed component
-  (github.com/managed-components/google-analytics-4).
-- **Web vitals sampled at 20% with Zaraz; production v2 to use Zaraz**
-  (2026-12-08, owner approved Zaraz for production when v2 launches, with
-  vitals sampled at about 20% so usage stays inside Zaraz's free 1,000,000
-  events a month, #264). `WEB_VITALS_SAMPLE` (0 to 1) is the share of page
-  views that report web vitals; unset it is 0.2 with `ANALYTICS=zaraz` and
-  1 with gtag, where events cost nothing. `src/site/web-vitals.ts` draws
+- **No Cloudflare Zaraz; gtag.js loads 3 s after load, then on idle**
+  (2026-12-08, owner, #286; replaces the Zaraz trial in #258 and the
+  production plan in #264). Zaraz was tried on staging: it swapped gtag.js
+  (about 190 KB and one 150 to 300 ms task) for a 2 KB loader, with
+  Cloudflare's edge sending to GA4. Not kept: its free plan counts every
+  page view and event against 1,000,000 a month and then switches off until
+  the next month. Peak months exceed the free cap, so page views would stop
+  being counted exactly when traffic matters most, and paid usage is not an
+  option. `ANALYTICS` is now `gtag` (the default, with `GA4_ID`) or `off`;
+  the Zaraz code is gone, and the zone's Zaraz settings for staging are
+  unused (nothing loads `/cdn-cgi/zaraz/i.js`).
+  - **When gtag.js loads.** The layout's inline script defines `gtag` and
+    queues `config` (which sends the page's one `page_view`) and every
+    event in `dataLayer` at once, so nothing waits for the library. The
+    library itself loads after the load event, then 3 s, then
+    `requestIdleCallback` (2 s timeout; `setTimeout` where Safari has no
+    `requestIdleCallback`). Measured with mobile Lighthouse, median of 5
+    (docs/PERFORMANCE.md): loading on idle right after load put its task
+    inside Lighthouse's window, 141 to 155 ms of Total Blocking Time and a
+    score of 98 or 99; 1 s after load still did (129 to 186 ms); 3 s after
+    load gives 0 ms, the same as analytics off. On a real phone that task
+    then runs while the visitor reads, not while the page paints or
+    answers its first taps.
+  - **Trade-off.** A visit that leaves within about 3 s of load, without
+    switching tabs, sends no `page_view`, since gtag.js has not run. Visits
+    that read a page take longer than that, and a page hidden earlier (a
+    background tab, a tab switch) loads gtag.js at once, when its cost is
+    invisible. Loading on first interaction instead was not kept: a tap on
+    a link is often the first interaction and leaves the page before
+    gtag.js runs, and its task would land on the visitor's next taps.
+    Partytown (gtag.js in a worker) lost almost every hit (#241).
+  - **Counting.** Exactly one `page_view` per page view: gtag's `config`,
+    nothing else sends one (v1 sent two for a landing page). A page
+    prerendered on press starts the wait only on `prerenderingchange`, so a
+    press without a click counts nothing. A back or forward visit restored
+    from the back-forward cache runs no script, so the layout sends one
+    `page_view` on `pageshow` with `persisted`, as the reload it replaces
+    would have counted. Checked with Chromium and no DevTools attached
+    (which would turn prerendering off), GA4 requests read from the net
+    log: one `page_view` per navigation, none while prerendered, one on
+    activation, one per back-forward restore. gtag.js sends a page's
+    `page_view` either at once or, after the session's first, batched when
+    the page is left; both count. The site uses no `history.pushState`, so
+    GA4's enhanced measurement "page changes based on browser history
+    events" adds none; a future popup that pushes a history entry would,
+    and must be checked then.
+  Sources: Google tag docs (gtag.js, "Set up a Google tag", page views and
+  enhanced measurement), Chrome for Developers "Prerender pages in Chrome"
+  (analytics), web.dev "Back/forward cache" (analytics on `pageshow`),
+  developers.cloudflare.com zaraz/pricing-info.
+- **Web vitals sampled at 20%** (2026-12-08, #264, kept with gtag in
+  #286). `WEB_VITALS_SAMPLE` (0 to 1) is the share of page views that
+  report web vitals, 0.2 when unset. `src/site/web-vitals.ts` draws
   `Math.random()` once per page view and sends all of that page's vitals or
   none, so a sampled page's FCP, LCP and TTFB stay together; the web-vitals
   library is not even downloaded for a page sampled out. Page views are
-  never sampled: Zaraz or gtag.js sends them itself. Every vitals event carries
-  `sample_rate`, so a report can divide event counts by it (medians and
-  percentiles need no scaling). Per page view only, not per visitor: a
-  visitor's later pages are drawn again, which keeps the sample spread
-  over all kinds of pages. Alternatives: sampling per metric (a page could
-  report LCP without its TTFB), per visitor in storage (more code, and a
-  visitor's own vitals would all be in or all out), GA4's
-  own sampling (Zaraz counts the event before GA4 sees it).
-  - **Budget.** Zaraz events = page views + 0.2 x about 3 vitals events
-    per page view = 1.6 x page views. The peak month so far is November
-    2026, about 1,050,000 GA4 page views on v1. Taken at face value that
-    is 1,680,000 events, over the allowance, and page views alone would
-    use all of it. But v1 counts each landing page view twice, so v2's
-    count of the same traffic is lower. With vitals at 20% the allowance
-    holds up to 625,000 v2 page views a month, so it fits if at least 40%
-    of v1's November views were those double counts (a two-page visit is
-    three v1 views, one of them doubled). If v2's first weeks project past
-    1,000,000 events, lower `WEB_VITALS_SAMPLE` (0.1 holds 770,000 page
-    views, 0 holds 1,000,000) before turning on paid usage ($5 per extra
-    million). Over the allowance Zaraz stops for the rest of the month and
-    page views stop being counted. docs/DEPLOYMENT.md, "Zaraz in
-    production", has the switch-over steps.
+  never sampled. Every vitals event carries `sample_rate`, so a report can
+  divide event counts by it (medians and percentiles need no scaling). Per
+  page view only, not per visitor: a visitor's later pages are drawn again,
+  which keeps the sample spread over all kinds of pages. A fifth was chosen
+  for Zaraz's event cap; with gtag.js events cost nothing, but a fifth
+  still gives stable medians, so it stays. Alternatives: sampling per
+  metric (a page could report LCP without its TTFB), per visitor in
+  storage (more code, and a visitor's own vitals would all be in or all
+  out), GA4's own sampling (applies to reports, not to what is sent).
 - **No AI training; search and AI answers stay allowed** (2026-12-08,
   owner). robots.txt says `Content-Signal: search=yes, ai-input=yes,
   ai-train=no` and gives the crawlers and tokens whose job is training data

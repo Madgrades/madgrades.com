@@ -52,19 +52,14 @@ A click should show the next page about as soon as its HTML arrives
   (`build.inlineStylesheets: "always"`), so first paint needs only the
   HTML. A long-cached external stylesheet for the shared CSS was measured
   against it and lost (see "Page weight" below).
-- **Real-user timing.** With analytics on (`GA4_ID` for gtag.js, or
-  `ANALYTICS=zaraz`), `src/site/web-vitals.ts` sends
-  `FCP`, `LCP` and `TTFB` events (value in ms, plus `metric_rating` and
-  `navigation_type`). Register `metric_rating` and `navigation_type` as
-  event-scoped custom dimensions in GA4 to split the medians. Vitals are
-  sampled per page view (`WEB_VITALS_SAMPLE`: 0.2 with Zaraz, 1 with
-  gtag.js): a page view sends all three events or none, each with a
+- **Real-user timing.** With analytics on (`GA4_ID`), `src/site/web-vitals.ts`
+  sends `FCP`, `LCP` and `TTFB` events through gtag (value in ms, plus
+  `metric_rating` and `navigation_type`). Register `metric_rating` and
+  `navigation_type` as event-scoped custom dimensions in GA4 to split the
+  medians. Vitals are sampled per page view (`WEB_VITALS_SAMPLE`, 0.2 by
+  default): a page view sends all three events or none, each with a
   `sample_rate` parameter, so event counts are divided by it and medians
-  need no change. Zaraz's budget at 20%: page views + 0.2 x 3 vitals
-  events = 1.6 events per page view, so the free 1,000,000 a month holds
-  625,000 page views. November 2026, the peak month, had about 1,050,000
-  GA4 views on v1, which counts each landing page view twice, so v2's
-  count is lower; see docs/DECISIONS.md, "Web vitals sampled at 20%".
+  need no change (docs/DECISIONS.md, "Web vitals sampled at 20%").
 
 Measured 2026-12-08 on the development machine, production build, headless
 Chromium with 50 ms of added latency, click on a course link (PSYCH 202)
@@ -150,10 +145,11 @@ search get page methods").
   only its own file and the renderer, in parallel. Without it Rolldown
   split that code into five files of 0.3 to 4.6 KB fetched one round after
   the island's file.
-- Third parties stay off the critical path (#233). gtag.js loads after the
-  load event, when the browser is idle. AdSense loads only on pages with
-  an ad slot (search), after load and once the slot is within 400 px of
-  the screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
+- Third parties stay off the critical path (#233, #286). gtag.js loads
+  after the load event, then 3 s, then idle (docs/DECISIONS.md, "No
+  Cloudflare Zaraz"); its calls queue in `dataLayer` until then. AdSense
+  loads only on pages with an ad slot (search), after load and once the
+  slot is within 400 px of the screen; the slot's 300 by 250 space is reserved, so CLS stays 0.
 - A picker's choices are in the page once: the island reads them from the
   native select the server renders (`option-select-native.astro`), not
   from props as well.
@@ -263,6 +259,27 @@ first page): no `page_view` for either page, no other vitals and no
 `user_engagement`, where the idle loader sends all of them. Audience
 numbers matter more than TBT, so gtag.js stays on the main thread, loaded
 after the load event when idle.
+
+### gtag.js after load, 2026-12-08 (#286)
+
+Local production build with `ANALYTICS=gtag` and a GA4 property against
+`ANALYTICS=off`, hermetic api-v2 (the e2e fixture), Lighthouse 13.6
+mobile, simulated throttling, median of 5 runs per page (GA4's collect
+requests blocked). "gtag main thread" is Lighthouse's bootup time for
+gtag.js (parse, compile and run) when it loaded inside the trace.
+
+| Page | Off: score, LCP, TBT | gtag on idle after load | gtag 1 s after load | gtag 3 s after load (kept) |
+| --- | --- | --- | --- | --- |
+| Home | 100, 921 ms, 0 ms | 98, 920 ms, 155 ms | 99, 917 ms, 129 ms | 100, 919 ms, 0 ms |
+| Course | 100, 1,231 ms, 0 ms | 98, 1,249 ms, 141 ms | 98, 1,225 ms, 171 ms | 100, 1,232 ms, 0 ms |
+| Explore | 100, 932 ms, 0 ms | 99, 923 ms, 145 ms | 97, 921 ms, 186 ms | 100, 922 ms, 0 ms |
+
+gtag main thread, median: 246 to 252 ms on idle after load (227 to 303 ms
+across runs), almost all of it one long task; 229 to 293 ms at 1 s. At 3 s
+Lighthouse has finished before gtag.js loads (0 of 15 runs saw it), so the
+kept setting costs the measured page nothing, and the same 230 to 300 ms
+task runs later on a phone, while the visitor reads. LCP is the same in
+every column: gtag.js never touched paint.
 
 ### Edge cache, 2026-12-08 (#242)
 

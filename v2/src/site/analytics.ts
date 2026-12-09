@@ -3,30 +3,26 @@
  * WEB_VITALS_SAMPLE settings.
  */
 export type Analytics =
-  /** Google's gtag.js, loaded in the page, sending to this GA4 property. */
-  | { kind: "gtag"; ga4Id: string; vitalsSample: number }
   /**
-   * Cloudflare Zaraz: the page loads its small loader, and Cloudflare's edge
-   * sends to GA4 with the property set in the Zaraz dashboard.
+   * Google's gtag.js, loaded off the critical path (the page layout says
+   * when), sending to this GA4 property.
    */
-  | { kind: "zaraz"; vitalsSample: number }
-  | { kind: "off" };
+  { kind: "gtag"; ga4Id: string; vitalsSample: number } | { kind: "off" };
 
 /** The ANALYTICS setting's values. */
-export const analyticsKinds = ["gtag", "zaraz", "off"] as const;
+export const analyticsKinds = ["gtag", "off"] as const;
 export type AnalyticsKind = (typeof analyticsKinds)[number];
 
 /**
  * The share of page views that report web vitals when WEB_VITALS_SAMPLE is
- * not set. Zaraz counts every page view and every event against its free
- * 1,000,000 a month, so it reports vitals from a fifth of page views
- * (docs/DECISIONS.md); gtag.js costs nothing per event.
+ * not set: a fifth gives stable medians at the site's traffic with a fifth
+ * of the events (docs/DECISIONS.md).
  */
-export const defaultVitalsSample = { gtag: 1, zaraz: 0.2 } as const;
+export const defaultVitalsSample = 0.2;
 
 /**
  * gtag.js needs a GA4 property, so "gtag" without GA4_ID is off, which keeps
- * a server with neither setting free of analytics as before.
+ * a server with neither setting free of analytics.
  * `vitalsSample` is WEB_VITALS_SAMPLE, between 0 and 1 (astro.config.ts
  * checks the range).
  */
@@ -42,13 +38,8 @@ export function analytics(
         : {
             kind: "gtag",
             ga4Id,
-            vitalsSample: vitalsSample ?? defaultVitalsSample.gtag,
+            vitalsSample: vitalsSample ?? defaultVitalsSample,
           };
-    case "zaraz":
-      return {
-        kind: "zaraz",
-        vitalsSample: vitalsSample ?? defaultVitalsSample.zaraz,
-      };
     case "off":
       return { kind: "off" };
   }

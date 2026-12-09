@@ -130,12 +130,13 @@ test.describe("explore", { tag: "@journey:explore" }, () => {
     page,
   }) => {
     await page.goto("/explore/courses");
-    const lastCell = page
-      .locator("tbody tr.explore-row")
-      .first()
-      .locator("td")
-      .last();
-    await lastCell.click();
-    await expect(page).toHaveURL(/\/courses\//);
+    const firstRow = page.locator("tbody tr.explore-row").first();
+    const href = await firstRow.locator("a.name").getAttribute("href");
+    expect(href).toMatch(/\/courses\//);
+    const box = await firstRow.locator("td").last().boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    const escaped = href!.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    await expect(page).toHaveURL(new RegExp(`${escaped}$`));
   });
 });

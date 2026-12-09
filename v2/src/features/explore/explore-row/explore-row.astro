@@ -74,6 +74,8 @@ const { row, cells } = Astro.props;
 
   .explore-row {
     position: relative;
+    /* Safari does not make a table row a containing block with position alone. */
+    transform: translate(0);
     cursor: pointer;
   }
 

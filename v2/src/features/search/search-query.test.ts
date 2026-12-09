@@ -15,7 +15,26 @@ describe("searchQueryFromUrl", () => {
       instructors: [],
       sort: "number_desc",
       compareWith: undefined,
+      level: undefined,
+      termCode: undefined,
+      offering: undefined,
     });
+  });
+
+  it("parses level, term and offering facets and ignores invalid values", () => {
+    const query = searchQueryFromUrl(
+      new URLSearchParams("level=300&term=1272&offering=fall"),
+    );
+    expect(query.level).toBe(300);
+    expect(query.termCode).toBe(1272);
+    expect(query.offering).toBe("fall");
+
+    const invalid = searchQueryFromUrl(
+      new URLSearchParams("level=999&term=abc&offering=winter"),
+    );
+    expect(invalid.level).toBeUndefined();
+    expect(invalid.termCode).toBeUndefined();
+    expect(invalid.offering).toBeUndefined();
   });
 
   it("defaults to best match and drops instructor IDs that aren't IDs", () => {

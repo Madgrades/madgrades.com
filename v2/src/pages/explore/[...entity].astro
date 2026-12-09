@@ -1,42 +1,9 @@
 ---
-import { apiForRequest } from "../../api/server/site-api.ts";
-import ExplorePage from "../../features/explore/explore-page/explore-page.astro";
-import { explorePageMessages as m } from "../../features/explore/explore-page/explore-page.messages.ts";
-import {
-  entityFromPath,
-  exploreQueryFromUrl,
-} from "../../features/explore/explore-query.ts";
-import { loadExplore } from "../../features/explore/load-explore.ts";
-import { t } from "../../i18n/i18n.ts";
-import { loadChrome } from "../../site/load-chrome.ts";
-import PageLayout from "../../ui/page-layout/page-layout.astro";
+import { exploreRedirectPath } from "../../features/explore/explore-redirect.ts";
 
-const entity = entityFromPath(Astro.params.entity);
-if (entity === undefined) {
+const target = exploreRedirectPath(Astro.params.entity, Astro.url.searchParams);
+if (target === undefined) {
   return Astro.rewrite("/404");
 }
-const api = apiForRequest(
-  Astro.request,
-  Astro.clientAddress,
-  Astro.locals.apiTiming,
-);
-const asked = exploreQueryFromUrl(entity, Astro.url.searchParams);
-const [chrome, data] = await Promise.all([
-  loadChrome(api),
-  loadExplore(api, asked),
-]);
-// Links keep only the instructors that exist, as v1 ignored the others.
-const query = {
-  ...asked,
-  instructors: data.instructors.map((instructor) => instructor.id),
-};
+return Astro.redirect(target, 301);
 ---
-
-<PageLayout
-  title={t(m.pageTitle)}
-  description={t(m.description)}
-  active="explore"
-  chrome={chrome}
->
-  <ExplorePage query={query} data={data} />
-</PageLayout>

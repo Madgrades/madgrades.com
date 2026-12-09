@@ -66,6 +66,11 @@ msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.subtitle"
+msgstr "{count, plural, other {共 # 个学科（A 至 Z）}}"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTerms"
 msgstr "{count, plural, other {# 个学期}}"
@@ -177,6 +182,12 @@ msgstr "{level, select, under100 {100以下} l100 {100级} l200 {200级} l300 {3
 msgid "subject.levelHeading"
 msgstr "{level, select, under100 {100 级以下} l100 {100 级（入门）} l200 {200 级} l300 {300 级} l400 {400 级} l500 {500 级} other {600 级及以上}}"
 
+#. Course number band, such as 100s or 300s.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.band"
+msgstr "{level} 级别"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -272,6 +283,12 @@ msgstr "另有 {count} 个"
 msgid "searchBox.perYear"
 msgstr "约 {count}/年"
 
+#. 700-level and above graduate courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.grad"
+msgstr "700+"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
@@ -330,8 +347,18 @@ msgid "project.badgerbase"
 msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.level.all"
+msgstr "全部"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.all"
+msgstr "全部"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.all"
 msgstr "全部"
 
 #. Short unfiltered label inside a compared course's phone filter chip.
@@ -370,6 +397,11 @@ msgstr "所有学期（{name}）"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.othersText"
 msgstr "任何支持远程 MCP 服务器的应用都可以使用同一个链接。"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.any"
+msgstr "不限学期"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -453,14 +485,29 @@ msgid "gpaScale.between"
 msgstr "介于 {lower} 和 {upper} 之间"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.description"
+msgstr "按 A 至 Z 浏览 UW-Madison 全部学科及其成绩分布摘要。"
+
+#. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.title"
 msgstr "按学科浏览"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterNav"
+msgstr "按字母浏览教师"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
 msgstr "取消"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.catalog"
+msgstr "课程目录（按学科）"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -495,6 +542,11 @@ msgstr "Claude"
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
+msgstr "清除"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
@@ -605,6 +657,11 @@ msgid "header.courses"
 msgstr "课程"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.courses"
+msgstr "课程"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.courses"
 msgstr "课程"
@@ -692,11 +749,6 @@ msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.explore"
-msgstr "探索"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
 msgstr "探索"
@@ -731,6 +783,16 @@ msgstr "秋季"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.everyTerm"
 msgstr "秋春季"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.everyTerm"
+msgstr "秋季和春季"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchPlaceholder"
+msgstr "按教师姓名筛选"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -886,6 +948,16 @@ msgid "course.instructorLabel"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.instructors"
 msgstr "教师"
@@ -911,6 +983,11 @@ msgid "explore.entity.instructor"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.heading"
+msgstr "教师"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
 msgstr "讲师"
@@ -930,6 +1007,11 @@ msgstr "免费，无需账号。设置只需一分钟。"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelNav"
 msgstr "跳转到课程级别"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.jumpNav"
+msgstr "跳转到字母"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -956,6 +1038,11 @@ msgstr "退出对比模式"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
 msgstr "即将离开 madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.level"
+msgstr "课程级别"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1100,9 +1187,19 @@ msgid "subject.noGrades"
 msgstr "这个学科尚未公布任何成绩。"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.empty"
+msgstr "没有匹配的教师。"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
 msgstr "未找到结果。"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.empty"
+msgstr "没有找到学科。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1140,6 +1237,12 @@ msgstr "不定期"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.offeredFilter"
 msgstr "{term} 开设"
+
+#. Filter option for courses offered in a specific term.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.term"
+msgstr "{term}开设"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1259,9 +1362,19 @@ msgid "searchBox.submit"
 msgstr "搜索"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchButton"
+msgstr "搜索"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.subline"
 msgstr "搜索课程、学科或教师。所有图表都来自注册处自己的成绩报告。"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.description"
+msgstr "按姓名搜索或按 A 至 Z 浏览 UW-Madison 教师及其课程成绩记录。"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1277,6 +1390,11 @@ msgstr "搜索课程"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
 msgstr "搜索课程"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.searchLabel"
+msgstr "搜索教师"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -1449,6 +1567,16 @@ msgid "gradeChart.axis"
 msgstr "学生（%）"
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.subjects"
+msgstr "学科"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.subjects"
 msgstr "学科"
@@ -1474,6 +1602,11 @@ msgid "explore.entity.subject"
 msgstr "学科"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.heading"
+msgstr "学科"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.unavailable"
 msgstr "暂时无法提供建议。"
@@ -1487,6 +1620,11 @@ msgstr "暂时无法提供建议。按回车键搜索。"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.summerOnly"
 msgstr "夏季"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.summer"
+msgstr "夏季开设"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
@@ -1512,6 +1650,18 @@ msgstr "跟随系统"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "表格"
+
+#. Detail line on a course card that matched via an instructor.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.matchedInstructor.range"
+msgstr "授课教师：{name}（{firstYear} 至 {lastYear}）"
+
+#. Detail line on a course card when the instructor taught one year.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.matchedInstructor.year"
+msgstr "授课教师：{name}（{year}）"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -1625,9 +1775,29 @@ msgid "footer.ai"
 msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.fall"
+msgstr "通常秋季开设"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.offering.spring"
+msgstr "通常春季开设"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "UW-Madison 成绩分布"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageTitle"
+msgstr "UW-Madison 教师目录"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.pageTitle"
+msgstr "UW-Madison 学科目录"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-scale/gpa-scale.messages.ts
@@ -1657,6 +1827,11 @@ msgstr "有哪些涵盖机器学习的课程，它们的成绩分布如何？"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
+msgstr "开设时间"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.whenOffered"
 msgstr "开设时间"
 
 #. js-lingui-explicit-id

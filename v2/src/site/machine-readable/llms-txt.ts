@@ -32,8 +32,9 @@ What the numbers mean:
 - [Course page](${origin}/courses/{code}): a course's cumulative grade distribution, average GPA, GPA by term and by instructor, and the subjects it is listed under. \`{code}\` is the course's permanent short code, such as \`gxsj\`; a link may add its title after it (\`/courses/gxsj/introduction-to-algorithms\`), and \`/courses/comp-sci-577\` goes to the course listed that way now.
 - [Instructor page](${origin}/instructors/{code}): an instructor's grades, GPA over time and the courses they taught. \`{code}\` is their permanent short code.
 - [Subject page](${origin}/subjects/{code}): a subject's grades, GPA over time and its courses. \`{code}\` is the registrar's subject code, such as 266 for Computer Sciences.
-- [Search](${origin}/search?query=comp+sci+577): courses by code, number or title; for example \`?query=chem 103\`.
-- [Explore](${origin}/explore/course): courses, instructors (\`/explore/instructor\`) or subjects (\`/explore/subject\`) ranked by GPA or students.
+- [Courses](${origin}/search?query=comp+sci+577): browse and filter courses by subject, instructor, level or when offered, or search by code, number or title; for example \`?query=chem 103\`.
+- [Subjects](${origin}/subjects): all UW-Madison subjects A to Z with grade distribution summaries.
+- [Instructors](${origin}/instructors): searchable A to Z directory of UW-Madison instructors.
 
 ## Markdown pages
 

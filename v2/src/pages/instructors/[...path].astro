@@ -59,7 +59,7 @@ const path = instructorCanonicalPath(view.instructor);
 <PageLayout
   title={view.instructor.name}
   description={t(m.description, { name: view.instructor.name })}
-  active="explore"
+  active="instructors"
   chrome={chrome}
   markdownPath={markdownPath(path)}
   structuredData={[instructorData({ path, name: view.instructor.name })]}

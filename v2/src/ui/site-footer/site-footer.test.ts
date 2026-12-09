@@ -38,6 +38,9 @@ describe("SiteFooter links", () => {
   it("keeps every link it had", async () => {
     const html = await render("en", new Date("2031-03-01T12:00:00Z"));
     for (const href of [
+      "/search",
+      "/subjects",
+      "/instructors",
       "/about",
       "/ai",
       "https://api.madgrades.com",

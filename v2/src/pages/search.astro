@@ -18,11 +18,13 @@ const api = apiForRequest(
   Astro.locals.apiTiming,
 );
 const asked = searchQueryFromUrl(Astro.url.searchParams);
-const [chrome, results, matches] = await Promise.all([
+const [chrome, results, matches, terms] = await Promise.all([
   loadChrome(api),
   loadSearch(api, asked),
   loadMatches(api, asked),
+  api.terms(),
 ]);
+const latestTerm = [...terms.values()].sort((a, b) => b.code - a.code)[0];
 // Links keep only the instructors that exist, as v1 ignored the others.
 const query = {
   ...asked,
@@ -33,6 +35,15 @@ const searchBar = {
   keep: [
     ...query.subjects.map((code) => ["subjects", code] as const),
     ...query.instructors.map((id) => ["instructors", id] as const),
+    ...(query.level === undefined
+      ? []
+      : ([["level", String(query.level)]] as const)),
+    ...(query.termCode === undefined
+      ? []
+      : ([["term", String(query.termCode)]] as const)),
+    ...(query.offering === undefined
+      ? []
+      : ([["offering", query.offering]] as const)),
     ...Object.entries(sortParams(query.sort)).map(
       ([key, value]) => [key, value] as const,
     ),
@@ -40,7 +51,10 @@ const searchBar = {
   autoFocus:
     query.query === "" &&
     query.subjects.length === 0 &&
-    query.instructors.length === 0,
+    query.instructors.length === 0 &&
+    query.level === undefined &&
+    query.termCode === undefined &&
+    query.offering === undefined,
   compareWith: query.compareWith,
 };
 ---
@@ -52,5 +66,10 @@ const searchBar = {
   chrome={chrome}
   searchBar={searchBar}
 >
-  <SearchPage query={query} results={results} matches={matches} />
+  <SearchPage
+    query={query}
+    results={results}
+    matches={matches}
+    latestTerm={latestTerm}
+  />
 </PageLayout>

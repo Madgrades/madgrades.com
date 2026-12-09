@@ -20,13 +20,24 @@ export interface SortOption {
 interface Props {
   query: string;
   sorts: readonly SortOption[];
+  levels: readonly SortOption[];
+  offerings: readonly SortOption[];
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
   hidden: Readonly<Record<string, string>>;
   /** The search without its filters or custom sort; undefined when at defaults. */
   clearHref: string | undefined;
 }
-const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
+const {
+  query,
+  sorts,
+  levels,
+  offerings,
+  subjects,
+  instructors,
+  hidden,
+  clearHref,
+} = Astro.props;
 ---
 
 <form class="search-filters" action="/search" method="get">
@@ -81,6 +92,39 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
       labels={entitySelectLabels("instructor", t(m.instructors))}
     />
   </div>
+  <div class="field">
+    <span class="field-label">{t(m.level)}</span>
+    <ul class="level-list">
+      {levels.map((choice) => (
+        <li>
+          <a
+            class="level-choice"
+            href={choice.href}
+            aria-current={choice.selected ? "true" : undefined}
+          >
+            {choice.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="field">
+    <span class="field-label">{t(m.whenOffered)}</span>
+    <ul class="sort-list">
+      {offerings.map((choice) => (
+        <li>
+          <a
+            class="sort-choice"
+            href={choice.href}
+            aria-current={choice.selected ? "true" : undefined}
+          >
+            <span>{choice.label}</span>
+            {choice.selected && <Icon name="check" size={16} />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
   <noscript>
     <button class="button button-primary" type="submit">
       {t(m.apply)}
@@ -132,6 +176,7 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
     color: var(--color-text);
+    text-decoration: none;
     background: var(--color-surface);
     -webkit-tap-highlight-color: transparent;
     user-select: none;
@@ -158,6 +203,43 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
     color: var(--color-accent);
   }
 
+  .level-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .level-choice {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-surface);
+    border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--duration-fast);
+  }
+
+  .level-choice:hover,
+  .level-choice:active {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .level-choice[aria-current="true"] {
+    font-weight: 700;
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+  }
+
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
   @media (max-width: 767px) and (scripting: enabled) {
     .search-filters {
@@ -177,6 +259,10 @@ const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
 
     .sort-choice {
       min-height: 48px;
+    }
+
+    .level-choice {
+      min-height: 44px;
     }
   }
 </style>

@@ -20,6 +20,7 @@ export const searchPageMessages = {
       "{count, plural, one {# course for “{query}”} other {# courses for “{query}”}}",
   },
   relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },
+  catalog: /*i18n*/ { id: "search.sort.catalog", message: "Catalog (Subject)" },
   number: /*i18n*/ {
     id: "search.sort.number",
     message: "Number (Lowest First)",
@@ -27,6 +28,49 @@ export const searchPageMessages = {
   numberDesc: /*i18n*/ {
     id: "search.sort.numberDesc",
     message: "Number (Highest First)",
+  },
+  allLevels: /*i18n*/ { id: "search.level.all", message: "All" },
+  levelBand: /*i18n*/ {
+    id: "search.level.band",
+    comment: "Course number band, such as 100s or 300s.",
+    message: "{level}s",
+  },
+  levelGrad: /*i18n*/ {
+    id: "search.level.grad",
+    comment: "700-level and above graduate courses.",
+    message: "700+",
+  },
+  anyTime: /*i18n*/ { id: "search.offering.any", message: "Any time" },
+  offeredTerm: /*i18n*/ {
+    id: "search.offering.term",
+    comment: "Filter option for courses offered in a specific term.",
+    message: "Offered {term}",
+  },
+  offeringEveryTerm: /*i18n*/ {
+    id: "search.offering.everyTerm",
+    message: "Fall & Spring",
+  },
+  offeringFall: /*i18n*/ {
+    id: "search.offering.fall",
+    message: "Usually fall",
+  },
+  offeringSpring: /*i18n*/ {
+    id: "search.offering.spring",
+    message: "Usually spring",
+  },
+  offeringSummer: /*i18n*/ {
+    id: "search.offering.summer",
+    message: "Summer",
+  },
+  taughtByRange: /*i18n*/ {
+    id: "search.matchedInstructor.range",
+    comment: "Detail line on a course card that matched via an instructor.",
+    message: "Taught by {name} ({firstYear} to {lastYear})",
+  },
+  taughtByYear: /*i18n*/ {
+    id: "search.matchedInstructor.year",
+    comment: "Detail line on a course card when the instructor taught one year.",
+    message: "Taught by {name} ({year})",
   },
   corrected: /*i18n*/ {
     id: "search.corrected",

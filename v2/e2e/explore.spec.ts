@@ -1,163 +1,90 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("explore", { tag: "@journey:explore" }, () => {
-  test("lists courses, sorts by a column and pages", async ({ page }) => {
-    await page.goto("/explore/courses");
-    const rows = page.locator("tbody tr");
-    await expect(rows).toHaveCount(15);
-    await page.getByRole("link", { name: /Avg\. GPA/ }).click();
-    await expect(page).toHaveURL(/sort=gpa/);
-    await expect(
-      page.getByText("Classes too small to report are left out."),
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        /^Totals count every term since Fall \d{4}, summers included\.$/,
-      ),
-    ).toBeVisible();
-    await page.getByRole("link", { name: "Next page" }).click();
-    await expect(page).toHaveURL(/page=2/);
-  });
-
-  test("switches between courses, instructors and subjects", async ({
-    page,
+test.describe("explore redirects and directories", { tag: "@journey:explore" }, () => {
+  test("redirects /explore paths with 301 and preserves mappable filters", async ({
+    request,
   }) => {
-    for (const path of [
-      "/explore",
-      "/explore/instructors",
-      "/explore/subjects",
-    ]) {
-      const response = await page.goto(path);
-      expect(response?.status()).toBe(200);
-      await expect(page.locator("tbody tr").first()).toBeVisible();
+    const cases: readonly [string, string][] = [
+      ["/explore", "/search"],
+      ["/explore/course", "/search"],
+      [
+        "/explore/courses?subjects=266&instructors=6043085&sort=gpa&page=2",
+        "/search?subjects=266&instructors=0006043085&page=2",
+      ],
+      ["/explore/subject", "/subjects"],
+      ["/explore/subjects?sort=gpa", "/subjects"],
+      ["/explore/instructor", "/instructors"],
+      [
+        "/explore/instructors?subjects=600&sort=gpa&page=2",
+        "/instructors?subjects=600&page=2",
+      ],
+    ];
+    for (const [from, expected] of cases) {
+      const response = await request.get(from, { maxRedirects: 0 });
+      expect(response.status(), from).toBe(301);
+      expect(response.headers().location, from).toBe(expected);
     }
   });
 
-  test("keeps the minimum filters from the URL", async ({ page }) => {
-    await page.goto("/explore/courses?min_count_avg=200&min_gpa_total=40000");
-    await expect(page.locator("tbody tr").first()).toBeVisible();
-  });
-
-  test("loads a course when its link is pressed, not when hovered", async ({
-    page,
-  }) => {
-    await page.goto("/explore/courses");
-    const link = page.locator('tbody a[href^="/courses/"]').first();
-    const href = await link.getAttribute("href");
-    const loads: string[] = [];
-    page.on("request", (request) => {
-      if (request.url().endsWith(href ?? "-")) {
-        loads.push(request.headers()["sec-purpose"] ?? "click");
-      }
-    });
-    await link.hover();
-    await page.waitForTimeout(300);
-    expect(loads).toEqual([]);
-    await page.mouse.down();
-    // Playwright's DevTools session turns prerendering off, so Chromium
-    // falls back to the rule's prefetch.
-    await expect.poll(() => loads).toEqual(["prefetch"]);
-    await page.mouse.up();
-    await expect(page).toHaveURL(new RegExp(`${href ?? "-"}$`));
-  });
-
-  test("on a phone the table starts on the first screen", async ({
+  test("header nav shows Courses, Subjects, Instructors and About", async ({
     page,
   }, info) => {
-    test.skip(info.project.name !== "phone", "phone layout only");
-    for (const path of ["/explore/courses", "/explore/instructors"]) {
-      await page.goto(path);
-      const viewport = page.viewportSize()?.height ?? 0;
-      const head = await page.locator(".explore-table thead").boundingBox();
-      const second = await page.locator("tbody tr").nth(1).boundingBox();
-      expect(head?.y ?? Infinity).toBeLessThan(viewport / 2);
-      expect((second?.y ?? Infinity) + (second?.height ?? 0)).toBeLessThan(
-        viewport,
-      );
+    await page.goto("/subjects");
+    if (info.project.name === "phone") {
+      await page.locator("header summary.menu-button").click();
     }
+    const nav = page.getByRole("navigation", { name: "Main" });
+    for (const label of ["Courses", "Subjects", "Instructors", "About"]) {
+      await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    }
+    await expect(nav.getByRole("link", { name: "Explore" })).toHaveCount(0);
   });
 
-  test("on a phone the filters open in a sheet and chips drop them", async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== "phone", "phone layout only");
-    await page.goto("/explore/courses?subjects=600");
-    await expect(
-      page.getByRole("button", { name: "Filters 1 filter on" }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: /^Filters/ }).click();
-    const sheet = page.getByRole("dialog", { name: "Filters" });
-    await expect(sheet).toBeVisible();
-    await sheet.getByRole("link", { name: /^Avg\. GPA/ }).click();
-    await expect(page).toHaveURL(/sort=gpa/);
-    await expect(page).toHaveURL(/subjects=600/);
-    await page.getByRole("link", { name: "Remove filter Mathematics" }).click();
-    await expect(page).not.toHaveURL(/subjects/);
-    await expect(page).toHaveURL(/sort=gpa/);
-  });
-
-  test("on a phone the tabs switch what is explored", async ({
-    page,
-  }, info) => {
-    test.skip(info.project.name !== "phone", "phone layout only");
-    await page.goto("/explore/courses");
-    const tabs = page.getByRole("navigation", { name: "Explore by" });
-    await tabs.getByRole("link", { name: "Instructor" }).click();
-    await expect(page).toHaveURL(/\/explore\/instructor$/);
-    await expect(
-      tabs.getByRole("link", { name: "Instructor" }),
-    ).toHaveAttribute("aria-current", "page");
-  });
-
-  test("course rows show their grades' shape where the GPA was", async ({
+  test("/subjects lists all subjects A to Z with mini histograms and no GPA", async ({
     page,
   }) => {
-    await page.goto("/explore/courses");
-    const row = page.locator("tbody tr").first();
+    await page.goto("/subjects");
     await expect(
-      row.getByRole("img", { name: /^Grade distribution: most common grade / }),
+      page.getByRole("heading", { level: 1, name: "Subjects" }),
     ).toBeVisible();
-    await expect(row.getByText(/students\/yr$/)).toBeVisible();
-    await expect(row).not.toContainText("-level");
-    // The GPA sort still works.
+    const rows = page.locator(".directory-row");
+    await expect(rows.first()).toBeVisible();
+    await expect(
+      page.locator(".directory-row .grade-spark").first(),
+    ).toBeVisible();
+    await expect(page.locator(".subjects-directory")).not.toContainText(
+      /\b[0-4]\.\d\d\b/,
+    );
     await page
-      .getByRole("link", { name: /Avg\. GPA/ })
-      .first()
+      .locator(".directory-row", { hasText: "Computer Sciences" })
       .click();
-    await expect(page).toHaveURL(/sort=gpa/);
+    await expect(page).toHaveURL(/\/subjects\/266$/);
   });
 
-  test("instructor and subject rows show their grades' shape where the GPA was", async ({
+  test("/instructors supports search and A to Z browsing without GPA", async ({
     page,
   }) => {
-    for (const path of [
-      "/explore/instructor?min_gpa_total=0&min_count_avg=0",
-      "/explore/subjects?min_gpa_total=0&min_count_avg=0",
-    ]) {
-      await page.goto(path);
-      const row = page.locator("tbody tr.explore-row").first();
-      await expect(
-        row.getByRole("img", {
-          name: /^Grade distribution: most common grade /,
-        }),
-      ).toBeVisible();
-    }
-  });
+    await page.goto("/instructors");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Instructors" }),
+    ).toBeVisible();
+    await expect(page.locator(".directory-row").first()).toBeVisible();
+    await expect(page.locator(".instructors-directory")).not.toContainText(
+      /\b[0-4]\.\d\d\b/,
+    );
 
-  test("clicking anywhere in an explore row opens its page", async ({
-    page,
-  }) => {
-    await page.goto("/explore/courses");
-    const firstRow = page.locator("tbody tr.explore-row").first();
-    const href = await firstRow.locator("a.name").getAttribute("href");
-    expect(href).toMatch(/\/courses\//);
-    const box = await firstRow.locator("td").last().boundingBox();
-    expect(box).not.toBeNull();
-    if (box === null || href === null) {
-      throw new Error("expected course link and trailing cell bounding box");
-    }
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    const escaped = href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    await expect(page).toHaveURL(new RegExp(`${escaped}$`));
+    await page
+      .getByRole("navigation", { name: "Browse instructors by letter" })
+      .getByRole("link", { name: "M", exact: true })
+      .click();
+    await expect(page).toHaveURL(/\/instructors\?letter=M/);
+    await expect(page.locator(".directory-row").first()).toBeVisible();
+
+    const search = page.getByRole("searchbox", { name: "Search instructors" });
+    await search.fill("renault");
+    await search.press("Enter");
+    await expect(page).toHaveURL(/\/instructors\?query=renault/);
+    await page.locator(".directory-row", { hasText: "MARC RENAULT" }).click();
+    await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
   });
 });

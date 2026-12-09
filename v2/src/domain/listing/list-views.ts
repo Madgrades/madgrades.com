@@ -45,6 +45,27 @@ export interface ExploreView {
   readonly firstTerm: Term | undefined;
 }
 
+/** How regularly a course is offered, as a search facet. */
+export type OfferingFilter = "every-term" | "fall" | "spring" | "summer";
+
+/** Why a course matched a search via an instructor who taught it. */
+export interface MatchedInstructor {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly firstYear: number;
+  readonly lastYear: number;
+}
+
+/** An instructor whose name matches a search query, with their active span. */
+export interface MatchingInstructor {
+  readonly id: string;
+  readonly code: string;
+  readonly name: string;
+  readonly firstTerm: Term | undefined;
+  readonly lastTerm: Term | undefined;
+}
+
 /** A course as a search result's card shows it. */
 export interface CourseCardView {
   readonly id: string;
@@ -54,6 +75,8 @@ export interface CourseCardView {
   /** Such as "COMP SCI 577", one per subject. */
   readonly codes: readonly string[];
   readonly cues: CourseCues;
+  /** Present when the course matched through a matching instructor. */
+  readonly matchedInstructor?: MatchedInstructor | undefined;
 }
 
 /** A page of search results, with what the page's filters and banners show. */
@@ -67,6 +90,8 @@ export interface SearchView {
   readonly compareCourse: CourseCardView | undefined;
   /** What the search corrected misspelled words to, such as "theatre 100". */
   readonly correctedQuery: string | undefined;
+  /** Instructors whose names match the query, when returned by the API. */
+  readonly matchingInstructors?: readonly MatchingInstructor[] | undefined;
 }
 
 /** What an explore page asks for. */
@@ -95,4 +120,8 @@ export interface SearchRequest {
   readonly page: number;
   /** The course being compared, if any. */
   readonly compareWith: string | undefined;
+  /** Only courses offered in this term, or undefined for any. */
+  readonly termCode?: number | undefined;
+  /** Only courses with this offering pattern, or undefined for any. */
+  readonly offeringPattern?: OfferingFilter | undefined;
 }

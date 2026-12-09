@@ -21,7 +21,9 @@ import type {
 } from "../../gen/madgrades/v2/explore_page_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
 import type {
+  MatchedInstructor as WireMatchedInstructor,
   SearchPageCourse,
+  SearchPageInstructor,
   ShowSearchPageResponse,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
@@ -44,6 +46,8 @@ import type {
   ExploreRowView,
   ExploreView,
   FilterChoice,
+  MatchedInstructor,
+  MatchingInstructor,
   SearchView,
 } from "../../domain/listing/list-views.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
@@ -293,6 +297,36 @@ export function exploreViewFromWire(
   };
 }
 
+function matchedInstructorFromWire(
+  instructor: WireMatchedInstructor,
+): MatchedInstructor {
+  return {
+    id: idOf(instructor.instructor),
+    code: instructor.code,
+    name: instructor.displayName,
+    firstYear: instructor.firstYear,
+    lastYear: instructor.lastYear,
+  };
+}
+
+function matchingInstructorFromWire(
+  instructor: SearchPageInstructor,
+): MatchingInstructor {
+  return {
+    id: idOf(instructor.instructor),
+    code: instructor.code,
+    name: instructor.displayName,
+    firstTerm:
+      instructor.firstTerm === undefined
+        ? undefined
+        : termFromWire(instructor.firstTerm),
+    lastTerm:
+      instructor.lastTerm === undefined
+        ? undefined
+        : termFromWire(instructor.lastTerm),
+  };
+}
+
 function courseCardFromWire(course: SearchPageCourse): CourseCardView {
   return {
     id: idOf(course.course),
@@ -300,6 +334,13 @@ function courseCardFromWire(course: SearchPageCourse): CourseCardView {
     title: course.title,
     codes: course.codes,
     cues: courseCuesFromWire(course),
+    ...(course.matchedInstructor === undefined
+      ? {}
+      : {
+          matchedInstructor: matchedInstructorFromWire(
+            course.matchedInstructor,
+          ),
+        }),
   };
 }
 
@@ -316,6 +357,9 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
         : courseCardFromWire(page.compareCourse),
     correctedQuery:
       page.correctedQuery === "" ? undefined : page.correctedQuery,
+    matchingInstructors: page.matchingInstructors.map(
+      matchingInstructorFromWire,
+    ),
   };
 }
 

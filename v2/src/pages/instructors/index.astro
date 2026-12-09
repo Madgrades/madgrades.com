@@ -1,0 +1,32 @@
+---
+import { apiForRequest } from "../../api/server/site-api.ts";
+import InstructorsPage from "../../features/directories/instructors-page/instructors-page.astro";
+import { instructorsPageMessages as m } from "../../features/directories/instructors-page/instructors-page.messages.ts";
+import {
+  instructorsQueryFromUrl,
+  loadInstructorsDirectory,
+} from "../../features/directories/load-instructors-directory.ts";
+import { htmlLang, t } from "../../i18n/i18n.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+const query = instructorsQueryFromUrl(Astro.url.searchParams);
+const [chrome, directory] = await Promise.all([
+  loadChrome(api),
+  loadInstructorsDirectory(api, query, htmlLang()),
+]);
+---
+
+<PageLayout
+  title={t(m.pageTitle)}
+  description={t(m.description)}
+  active="instructors"
+  chrome={chrome}
+>
+  <InstructorsPage query={query} directory={directory} />
+</PageLayout>

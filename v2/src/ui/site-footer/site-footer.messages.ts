@@ -4,6 +4,9 @@ export const siteFooterMessages = {
     message: "Madgrades",
     comment: "Heading of the footer's column of links about the site.",
   },
+  courses: /*i18n*/ { id: "footer.courses", message: "Courses" },
+  subjects: /*i18n*/ { id: "footer.subjects", message: "Subjects" },
+  instructors: /*i18n*/ { id: "footer.instructors", message: "Instructors" },
   about: /*i18n*/ { id: "footer.about", message: "About" },
   data: /*i18n*/ {
     id: "footer.data",

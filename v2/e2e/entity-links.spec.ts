@@ -57,17 +57,19 @@ test.describe(
       ).toBeVisible();
     });
 
-    test("explore's instructor and subject rows open their pages", async ({
+    test("directory instructor and subject rows open their pages", async ({
       page,
     }) => {
       await page.goto("/explore/instructor");
-      const instructor = page.locator("a.name").first();
+      await expect(page).toHaveURL(/\/instructors$/);
+      const instructor = page.locator("a.directory-row").first();
       await expect(instructor).toHaveAttribute(
         "href",
         /^\/instructors\/[a-z]+/,
       );
       await page.goto("/explore/subject");
-      const subject = page.locator("a.name").first();
+      await expect(page).toHaveURL(/\/subjects$/);
+      const subject = page.locator("a.directory-row").first();
       await expect(subject).toHaveAttribute("href", /^\/subjects\/\w+$/);
     });
 

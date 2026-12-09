@@ -80,23 +80,26 @@ async function render(props: { view: InstructorView }) {
 }
 
 describe("InstructorPage", () => {
-  it("shows the instructor's terms, charts and courses", async () => {
+  it("shows the instructor's terms and courses taught without GPA charts", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
-    expect(html).toContain("MARC RENAULT: Cumulative");
-    expect(html).toContain("GPA by term");
+    expect(html).not.toContain("MARC RENAULT: Cumulative");
+    expect(html).not.toContain("GPA by term");
+    expect(html).not.toContain("GPA 3.750");
+    expect(html).not.toContain("No A to F grades");
     // Each course links to its page narrowed to the instructor.
     expect(html).toContain(
       'href="/courses/aaaa/introduction-to-algorithms?instructorId=7"',
     );
     expect(html).toContain("COMP SCI 577");
-    expect(html).toContain("GPA 3.750, 2024 to 2025");
-    expect(html).toContain("No A to F grades, 2025");
+    expect(html).toContain("2024 to 2025");
+    expect(html).toContain("2025");
+    expect(html).toMatch(/class="grade-spark\b/);
   });
 
-  it("says when there are no grades, and still lists courses", async () => {
+  it("lists courses even when no grades were reported", async () => {
     const html = await render({
       view: {
         ...view,
@@ -106,9 +109,10 @@ describe("InstructorPage", () => {
         courses: view.courses.slice(1),
       },
     });
-    expect(html).toContain("No grades have been reported for this instructor.");
     expect(html).not.toContain("GPA by term");
+    expect(html).not.toContain("No A to F grades");
     expect(html).toContain("Directed Study");
+    expect(html).toContain("2025");
   });
 
   it("names an instructor without a name", async () => {

@@ -36,10 +36,11 @@ export const trainingCrawlers = [
 ] as const;
 
 /**
- * Paths that are not pages: the language switch sets a cookie and
- * redirects, and the search box's suggestions are JSON for the browser.
+ * Paths that are excluded from crawlers: the language switch sets a cookie
+ * and redirects, search suggestions are JSON for the browser, and
+ * instructor pages are excluded from indexing.
  */
-export const disallowedPaths = ["/lang", "/suggest/"] as const;
+export const disallowedPaths = ["/lang", "/suggest/", "/instructors/"] as const;
 
 /**
  * The site's robots.txt: every page is open to search engines and AI

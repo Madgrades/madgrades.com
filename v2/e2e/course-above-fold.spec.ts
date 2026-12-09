@@ -56,16 +56,16 @@ test.describe("subject above the fold", { tag: "@journey:course" }, () => {
 });
 
 test.describe("instructor above the fold", { tag: "@journey:course" }, () => {
-  test("the name, GPA and whole grade chart fit a phone's first screen", async ({
+  test("the name and first course taught fit a phone's first screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(bonner);
+    await expect(page.locator("#grade-chart")).toHaveCount(0);
+    await expect(page.locator(".stat-badge")).toHaveCount(0);
     for (const locator of [
       page.getByRole("heading", { level: 1 }),
-      page.locator(".stat-badge", { hasText: "GPA" }),
-      page.locator("#grade-chart"),
-      page.getByRole("button", { name: "Save image" }),
+      page.locator(".course-card").first(),
     ]) {
       const box = await locator.boundingBox();
       expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(

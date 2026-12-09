@@ -13,6 +13,7 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain("User-agent: OAI-SearchBot");
     expect(robots).toContain("Allow: /");
+    expect(robots).toContain("Disallow: /instructors/");
     expect(robots).toMatch(
       /^User-agent: GPTBot\n(User-agent: .+\n)*Disallow: \/$/m,
     );

@@ -39,6 +39,12 @@ msgstr "{count, plural, one {# filter on} other {# filters on}}"
 msgid "course.gradesStat"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
+#. About how many students get a grade in the course each year.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.perYear"
+msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -100,6 +106,12 @@ msgstr "{instructor}: Cumulative"
 msgid "explore.valueLabel"
 msgstr "{label}:"
 
+#. A course's level from its number, such as 500-level for 577.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.level"
+msgstr "{level}-level"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -140,6 +152,12 @@ msgstr "{name}: UW Madison grade distribution, average GPA over time and every c
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructorPage"
 msgstr "{name}'s page"
+
+#. How often a course has run in the last 3 years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.offering"
+msgstr "{offering, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -208,6 +226,11 @@ msgstr "About Madgrades"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.description"
 msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.cues"
+msgstr "About this course"
 
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
@@ -638,6 +661,12 @@ msgstr "Grade"
 msgid "compare.gradeTitle"
 msgstr "Grade distribution: {first} vs {second}"
 
+#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.label"
+msgstr "Grade distribution: most common grade {grade}"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
@@ -713,6 +742,11 @@ msgstr "Language"
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
 msgstr "Language"
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.lastTaught"
+msgstr "Last taught {term}"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts

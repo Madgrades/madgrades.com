@@ -42,6 +42,12 @@ msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
+#. About how many students get a grade in the course each year.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.perYear"
+msgstr "{count, plural, other {每年约 # 名学生}}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -103,6 +109,12 @@ msgstr "{instructor}：累计"
 msgid "explore.valueLabel"
 msgstr "{label}："
 
+#. A course's level from its number, such as 500-level for 577.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.level"
+msgstr "{level} 级"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -143,6 +155,12 @@ msgstr "{name}：威斯康星大学麦迪逊分校成绩分布、各学期平均
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructorPage"
 msgstr "{name} 的主页"
+
+#. How often a course has run in the last 3 years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.offering"
+msgstr "{offering, select, every {每学期} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -211,6 +229,11 @@ msgstr "关于 Madgrades"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.description"
 msgstr "关于 Madgrades：一个展示威斯康星大学麦迪逊分校课程成绩分布的开源项目。"
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.cues"
+msgstr "课程概况"
 
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
@@ -641,6 +664,12 @@ msgstr "成绩"
 msgid "compare.gradeTitle"
 msgstr "成绩分布：{first} vs {second}"
 
+#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.label"
+msgstr "成绩分布：最常见的成绩为 {grade}"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
@@ -716,6 +745,11 @@ msgstr "语言"
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
 msgstr "语言"
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.lastTaught"
+msgstr "最近开课：{term}"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts

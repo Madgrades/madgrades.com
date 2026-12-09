@@ -1,3 +1,4 @@
+import type { CourseCues } from "../course/course-cues.ts";
 import type { Term } from "../terms/term.ts";
 
 /**
@@ -25,6 +26,8 @@ export interface ExploreRowView {
   readonly graded: number;
   readonly averageGraded: number;
   readonly gpa: number | undefined;
+  /** A course's row cues; instructors and subjects have none. */
+  readonly cues: CourseCues | undefined;
 }
 
 /** A page of the explore table, with what its filters and notes show. */
@@ -47,6 +50,7 @@ export interface CourseCardView {
   readonly title: string;
   /** Such as "COMP SCI 577", one per subject. */
   readonly codes: readonly string[];
+  readonly cues: CourseCues;
 }
 
 /** A page of search results, with what the page's filters and banners show. */

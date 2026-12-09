@@ -172,6 +172,22 @@ function fakeApi(version: () => Promise<string>) {
               code: "abcd",
               title: "Theatre",
               codes: ["THEATRE 100"],
+              grades: { aCount: 30, abCount: 10, bCount: 5 },
+              lastTerm: {
+                name: "terms/1264",
+                displayName: "Spring 2026",
+                season: Term_Season.SPRING,
+                year: 2026,
+              },
+              recentTerms: [
+                {
+                  name: "terms/1264",
+                  displayName: "Spring 2026",
+                  season: Term_Season.SPRING,
+                  year: 2026,
+                },
+              ],
+              recentGradedPerYear: 15,
             },
           ],
           totalCount: 1,
@@ -447,7 +463,33 @@ describe("MadgradesApi page methods", () => {
     });
     expect(corrected).toEqual({
       courses: [
-        { id: "c1", code: "abcd", title: "Theatre", codes: ["THEATRE 100"] },
+        {
+          id: "c1",
+          code: "abcd",
+          title: "Theatre",
+          codes: ["THEATRE 100"],
+          cues: {
+            grades: {
+              kind: "graded",
+              counts: { A: 30, AB: 10, B: 5, BC: 0, C: 0, D: 0, F: 0 },
+            },
+            lastTerm: {
+              code: 1264,
+              season: "spring",
+              year: 2026,
+              label: "Spring 2026",
+            },
+            recentTerms: [
+              {
+                code: 1264,
+                season: "spring",
+                year: 2026,
+                label: "Spring 2026",
+              },
+            ],
+            gradedPerYear: 15,
+          },
+        },
       ],
       total: 1,
       pages: 1,

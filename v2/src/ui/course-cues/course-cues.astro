@@ -1,0 +1,70 @@
+---
+// The small facts that help confirm a course is the one meant: its level,
+// how often it runs, when it last ran and about how many students take it
+// a year. Facts it lacks are left out.
+import {
+  levelOf,
+  offeringOf,
+  roughly,
+  type CourseCues,
+  type Offering,
+} from "../../domain/course/course-cues.ts";
+import { t } from "../../i18n/i18n.ts";
+import { courseCuesMessages as m } from "./course-cues.messages.ts";
+
+interface Props {
+  cues: CourseCues;
+  /** One of the course's codes, such as "COMP SCI 577", for its level. */
+  code: string | undefined;
+}
+const { cues, code } = Astro.props;
+const selectKey: Readonly<Record<Offering, string>> = {
+  "every-term": "every",
+  fall: "fall",
+  spring: "spring",
+  summer: "summer",
+  occasionally: "other",
+};
+const level = code === undefined ? undefined : levelOf(code);
+const offering = offeringOf(cues.recentTerms);
+const perYear = roughly(cues.gradedPerYear);
+---
+
+<ul class="course-cues" aria-label={t(m.cues)}>
+  {level !== undefined && level > 0 && (
+    <li>{t(m.level, { level: String(level) })}</li>
+  )}
+  {offering !== undefined && (
+    <li>{t(m.offering, { offering: selectKey[offering] })}</li>
+  )}
+  {cues.lastTerm !== undefined && (
+    <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
+      <span aria-hidden="true">{cues.lastTerm.label}</span>
+      <span class="visually-hidden">
+        {t(m.lastTaught, { term: cues.lastTerm.label })}
+      </span>
+    </li>
+  )}
+  {perYear > 0 && <li>{t(m.perYear, { count: perYear })}</li>}
+</ul>
+
+<style>
+  .course-cues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 0.15rem 0.5rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+  }
+</style>

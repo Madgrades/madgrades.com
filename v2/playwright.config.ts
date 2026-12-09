@@ -12,12 +12,21 @@ const hermetic = process.env.E2E_HERMETIC === "true";
 const ci = process.env.CI !== undefined;
 
 export default defineConfig({
-  testDir: "e2e",
+  testDir: ".",
+  testMatch: ["e2e/**/*.spec.ts", "src/**/*.golden.spec.ts"],
+  snapshotPathTemplate: "{testDir}/{testFileDir}/screenshots/{arg}{ext}",
   fullyParallel: true,
   forbidOnly: ci,
   retries: 0,
   reporter: ci ? [["list"], ["html", { open: "never" }]] : [["list"]],
   timeout: 60_000,
+  expect: {
+    toHaveScreenshot: {
+      threshold: 0.25,
+      maxDiffPixelRatio: 0.03,
+      animations: "disabled",
+    },
+  },
   use: {
     baseURL,
     trace: "retain-on-failure",

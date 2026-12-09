@@ -232,7 +232,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     const card = page.locator(".course-card", {
       hasText: "Introduction to Algorithms",
     });
-    await expect(card.getByText("500-level")).toBeVisible();
+    await expect(card).not.toContainText("-level");
     await expect(card.getByText(/students\/yr$/)).toBeVisible();
     await expect(
       card.getByRole("img", {

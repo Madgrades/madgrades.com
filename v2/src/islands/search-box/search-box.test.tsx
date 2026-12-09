@@ -138,7 +138,7 @@ describe("SearchBox", () => {
     expect(screen.queryByText("Full page")).toBeNull();
     expect(screen.getAllByRole("option")).toHaveLength(2);
     expect(preview).toHaveTextContent("COMP SCI 577");
-    expect(preview).toHaveTextContent("500-level");
+    expect(preview).not.toHaveTextContent("500-level");
     expect(preview).toHaveTextContent("100 grades");
     expect(preview.textContent).not.toMatch(/\d\.\d\d/);
     expect(container.querySelectorAll(".search-box-live-bar")).toHaveLength(7);
@@ -224,6 +224,147 @@ describe("SearchBox", () => {
     expect(container.querySelector(".search-box")).not.toHaveClass(
       "is-focused",
     );
+  });
+
+  it("keeps the dropdown open with skeleton blocks while changing queries", async () => {
+    let resolveSecond:
+      ((courses: readonly (typeof algorithmsWithGrades)[]) => void) | undefined;
+    let calls = 0;
+    const api = fakeApi([algorithmsWithGrades]);
+    const controlledApi = {
+      ...api,
+      searchCourses: (q: string, signal: AbortSignal) => {
+        calls += 1;
+        if (calls === 1) {
+          return api.searchCourses(q, signal);
+        }
+        return new Promise<readonly (typeof algorithmsWithGrades)[]>(
+          (resolve) => {
+            resolveSecond = resolve;
+          },
+        );
+      },
+    };
+    const { container } = render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={controlledApi}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.input(input, { target: { value: "alg" } });
+    expect(
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
+
+    fireEvent.input(input, { target: { value: "algo" } });
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    const listbox = screen.getByRole("listbox");
+    expect(listbox).toBeVisible();
+    expect(listbox).toHaveClass("is-loading");
+    expect(container.querySelector(".search-box-skel-live")).not.toBeNull();
+    expect(container.querySelectorAll(".search-box-skel-row")).toHaveLength(3);
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+
+    await vi.waitFor(() => {
+      expect(resolveSecond).toBeDefined();
+    });
+    resolveSecond?.([algorithmsWithGrades]);
+    expect(
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not swap the preview card on phone touch tap or focus, only via preview button or mouse hover", async () => {
+    const secondCourse = {
+      ...algorithmsWithGrades,
+      id: "math-340",
+      code: "gmup",
+      number: "340",
+      codes: ["MATH 340"],
+      title: "Elementary Matrix and Linear Algebra",
+    };
+    let phone = true;
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: phone,
+        media: "(max-width: 767px)",
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    try {
+      render(
+        <SearchBox
+          variant="hero"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={fakeApi([algorithmsWithGrades, secondCourse])}
+        />,
+      );
+      fireEvent.input(screen.getByRole("combobox"), {
+        target: { value: "alg" },
+      });
+      expect(
+        await screen.findByRole("option", {
+          name: "Introduction to Algorithms",
+        }),
+      ).toHaveTextContent("COMP SCI 577");
+
+      const secondary = screen.getByRole("option", {
+        name: /Elementary Matrix and Linear Algebra/,
+      });
+      fireEvent.pointerEnter(secondary, { pointerType: "touch" });
+      fireEvent.focus(secondary);
+      expect(
+        screen.getByRole("option", { name: "Introduction to Algorithms" }),
+      ).toBeInTheDocument();
+
+      phone = false;
+      fireEvent.pointerEnter(secondary, { pointerType: "mouse" });
+      expect(
+        await screen.findByRole("option", {
+          name: "Elementary Matrix and Linear Algebra",
+        }),
+      ).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("keeps open header dialog suggestions intact when blur has no relatedTarget", async () => {
+    const dialog = document.createElement("dialog");
+    dialog.setAttribute("open", "");
+    document.body.appendChild(dialog);
+    try {
+      render(
+        <SearchBox
+          variant="header"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={fakeApi([algorithmsWithGrades])}
+        />,
+        { container: dialog },
+      );
+      const input = screen.getByRole("combobox");
+      fireEvent.focus(input);
+      fireEvent.input(input, { target: { value: "alg" } });
+      expect(
+        await screen.findByRole("option", {
+          name: "Introduction to Algorithms",
+        }),
+      ).toBeInTheDocument();
+
+      fireEvent.blur(input, { relatedTarget: null });
+      expect(
+        screen.getByRole("option", { name: "Introduction to Algorithms" }),
+      ).toBeVisible();
+    } finally {
+      dialog.remove();
+    }
   });
 
   it("shows subject codes when the abbreviations don't load", async () => {

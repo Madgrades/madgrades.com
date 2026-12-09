@@ -11,7 +11,6 @@ export const searchBoxLabels: SearchBoxLabels = {
   noResults: "No results found.",
   clear: "Clear search",
   closeSearch: "Back",
-  level: "{level}-level",
   courses: "Courses",
   otherMatches: "Other matches",
   subjects: "Subjects",

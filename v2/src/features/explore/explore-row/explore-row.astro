@@ -34,9 +34,7 @@ const sparkGrades = row.grades ?? row.cues?.grades;
         ))}
       </span>
     )}
-    {row.cues !== undefined && (
-      <CourseCues cues={row.cues} code={row.codes[0]} />
-    )}
+    {row.cues !== undefined && <CourseCues cues={row.cues} />}
   </th>
   {cells.map((cell) =>
     cell.sort === "gpa" && sparkGrades !== undefined ? (

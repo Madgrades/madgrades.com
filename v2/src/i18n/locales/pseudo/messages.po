@@ -202,7 +202,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.about"
+msgid "about.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -498,11 +498,6 @@ msgid "sponsor.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.helpText"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title1.prefix"
 msgstr ""
@@ -687,6 +682,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.home"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -882,7 +882,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
+msgid "about.helpText"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -978,6 +978,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.setup"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1133,11 +1143,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.openSource"
 msgstr ""
 
 #. js-lingui-explicit-id

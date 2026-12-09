@@ -41,8 +41,8 @@ test.describe("language", { tag: "@journey:language" }, () => {
     test("gets Chinese without picking it", async ({ page }) => {
       await page.goto("/about");
       await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
-      await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(
-        "关于",
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        "关于 Madgrades",
       );
     });
   });

@@ -19,4 +19,6 @@ export type IconName =
   | "help"
   | "download"
   | "globe"
-  | "copy";
+  | "copy"
+  | "message"
+  | "heart";

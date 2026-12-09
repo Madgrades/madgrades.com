@@ -5,24 +5,24 @@ export const aboutMessages = {
     message:
       "About Madgrades, an open source project for UW Madison course grade distributions.",
   },
-  about: /*i18n*/ { id: "about.about", message: "About" },
+  heading: /*i18n*/ { id: "about.heading", message: "About Madgrades" },
   aboutText: /*i18n*/ {
     id: "about.aboutText",
     message:
-      "Madgrades is a small, open source project created by a UW Madison student with the goal of making it easier to understand course grade distributions. The office of the registrar publishes PDF files which document GPA and grade reports for almost every course from each semester since 1996, and this website makes sense of that data.",
+      "Madgrades is a small, open source project by a UW Madison student. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996.",
   },
-  help: /*i18n*/ { id: "about.help", message: "Help out!" },
+  help: /*i18n*/ { id: "about.help", message: "Help out" },
   helpText: /*i18n*/ {
     id: "about.helpText",
     message:
-      "Do you have issues, questions, or suggestions regarding the website? Click the 'Provide Feedback' link and we can get back to you soon.",
+      "Questions, problems or ideas for the site? Send feedback and we'll get back to you soon.",
   },
   openSource: /*i18n*/ {
     id: "about.openSource",
     message:
-      "This project is <0>open source</0>. Pull requests are welcome, as I am sure there are awesome features yet to add and plenty of bugs to fix.",
+      "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix.",
   },
-  feedback: /*i18n*/ { id: "about.feedback", message: "Provide Feedback" },
+  feedback: /*i18n*/ { id: "about.feedback", message: "Send feedback" },
   data: /*i18n*/ { id: "about.data", message: "Data and accuracy" },
   dataSource: /*i18n*/ {
     id: "about.dataSource",
@@ -52,6 +52,6 @@ export const aboutMessages = {
   adsText: /*i18n*/ {
     id: "about.adsText",
     message:
-      "Hosting this website costs money: server costs, domain fees, and engineering efforts. There is a single ad on the search page that helps fund the project. We do not sell any other ad slots, but we are happy to link out to support other student projects. Feel free to reach out!",
+      "Hosting this site costs money: servers, domains and engineering time. One ad on the search page helps fund the project. We don't sell other ad slots, but we're happy to link to other student projects. Feel free to reach out!",
   },
 };

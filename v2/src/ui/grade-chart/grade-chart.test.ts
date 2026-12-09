@@ -21,7 +21,31 @@ describe("GradeChart", () => {
     });
     expect(html).toContain("30.0%");
     expect(html).toContain("<table");
+    expect(html).not.toMatch(/<ul class="legend\b/);
+  });
+
+  it("shows a legend when comparing two series", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, {
+      props: {
+        title: "Comparison",
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            grades: gradesFromCounts(counts),
+          },
+          {
+            name: "Fall 2024",
+            tone: "compare",
+            grades: gradesFromCounts(counts),
+          },
+        ],
+      },
+    });
+    expect(html).toMatch(/<ul class="legend\b/);
     expect(html).toContain("Cumulative · 3.");
+    expect(html).toContain("Fall 2024 · 3.");
   });
 
   it("says there are no grades instead of drawing zeros", async () => {

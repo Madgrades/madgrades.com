@@ -66,12 +66,6 @@ msgstr "{count} grades"
 msgid "compare.legend"
 msgstr "{course} ({selection})"
 
-#. Accessible summary for the grade bars on the home page card.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.distributionLabel"
-msgstr "{course} grade distribution, most common grade {grade}"
-
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
@@ -714,11 +708,6 @@ msgid "about.dataReport"
 msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>."
 
 #. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.fullCourseDetails"
-msgstr "Full page"
-
-#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class."
@@ -1110,12 +1099,6 @@ msgstr "Pages"
 msgid "about.dataErrors"
 msgstr "Parsing and matching can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
 
-#. Accessible label for the featured course tabs on the home page.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.legend"
-msgstr "Popular UW-Madison courses"
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.previewChart"
@@ -1469,8 +1452,8 @@ msgstr "Track UW course and section availability with email alerts for seat open
 
 #. Before example searches under the search box, as in Try: COMP SCI 300
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.try"
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.tryLabel"
 msgstr "Try"
 
 #. js-lingui-explicit-id
@@ -1524,12 +1507,6 @@ msgstr "UW-Madison registrar reports, {first} to {last}"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsProfile"
 msgstr "View {name} courses"
-
-#. Link from the featured course card to the full course page.
-#. js-lingui-explicit-id
-#: src/features/home/featured-course/featured-course.messages.ts
-msgid "home.featured.viewCourse"
-msgstr "View course"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

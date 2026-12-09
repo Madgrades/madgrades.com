@@ -112,9 +112,14 @@ describe("SearchBox", () => {
     fireEvent.input(screen.getByRole("combobox"), {
       target: { value: "alg" },
     });
-    const preview = await screen.findByRole("region", {
+    const preview = await screen.findByRole("link", {
       name: "Introduction to Algorithms",
     });
+    expect(preview).toHaveAttribute(
+      "href",
+      "/courses/gxsj/introduction-to-algorithms",
+    );
+    expect(screen.queryByText("Full page")).toBeNull();
     expect(preview).toHaveTextContent("COMP SCI 577");
     expect(preview).toHaveTextContent("500-level");
     expect(preview).toHaveTextContent("100 grades");
@@ -126,10 +131,27 @@ describe("SearchBox", () => {
     });
     fireEvent.click(swapBtn);
     expect(
-      await screen.findByRole("region", {
+      await screen.findByRole("link", {
         name: "Elementary Matrix and Linear Algebra",
       }),
     ).toHaveTextContent("MATH 340");
+  });
+
+  it("auto-fills the box and shows live results when tapping a Try chip", async () => {
+    render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades])}
+      />,
+    );
+    const chip = screen.getByRole("link", { name: "COMP SCI 300" });
+    fireEvent.click(chip);
+    expect(screen.getByRole("combobox")).toHaveValue("COMP SCI 300");
+    expect(
+      await screen.findByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
   });
 
   it("opens focus mode with quick picks on mobile hero tap and closes on Back", () => {
@@ -142,6 +164,7 @@ describe("SearchBox", () => {
       />,
     );
     const input = screen.getByRole("combobox");
+    fireEvent.click(input);
     fireEvent.focus(input);
     expect(container.querySelector(".search-box")).toHaveClass("is-focused");
     expect(screen.getByText("Try a course")).toBeInTheDocument();

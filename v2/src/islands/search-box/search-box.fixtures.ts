@@ -18,7 +18,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   instructors: "Instructors",
   noResultsHint: "Try a course name or number.",
   unavailable: "Search is unavailable right now.",
-  fullCourseDetails: "Full page",
+  tryLabel: "Try",
   quickPicks: "Try a course",
   gradesCount: "{count} grades",
   everyTerm: "Every term",

@@ -55,10 +55,27 @@ export function fillCount(template: string, count: string): string {
   return template.replace("{count}", count);
 }
 
-/** Keeps the mobile focused search overlay sized to the visual viewport above any keyboard. */
+/** Whether the browser viewport is currently at phone width. */
+export function isPhoneViewport(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(max-width: 767px)").matches
+  );
+}
+
+/** Whether the search form currently sits inside an open mobile dialog. */
+export function isInOpenDialog(form: HTMLFormElement | null): boolean {
+  return form?.closest("dialog[open]") !== null && form !== null;
+}
+
+/** Keeps mobile search overlays sized to the visual viewport above any keyboard. */
 export function bindMobileSearchViewport(
   form: HTMLFormElement,
-  onOutsidePointer: () => void,
+  options: {
+    readonly lockScroll: boolean;
+    readonly onOutsidePointer?: (() => void) | undefined;
+  },
 ): () => void {
   const heightVar = "--search-vv-height";
   const lockClass = "search-focus-lock";
@@ -68,30 +85,43 @@ export function bindMobileSearchViewport(
       : undefined;
   const apply = () => {
     if (mq !== undefined && !mq.matches) {
-      form.style.removeProperty(heightVar);
+      document.documentElement.style.removeProperty(heightVar);
       document.documentElement.classList.remove(lockClass);
       return;
     }
-    document.documentElement.classList.add(lockClass);
+    if (options.lockScroll) {
+      document.documentElement.classList.add(lockClass);
+    }
     const height = window.visualViewport?.height ?? window.innerHeight;
-    form.style.setProperty(heightVar, `${String(Math.round(height))}px`);
+    document.documentElement.style.setProperty(
+      heightVar,
+      `${String(Math.round(height))}px`,
+    );
   };
   const onPointerDown = (event: PointerEvent) => {
-    if (event.target instanceof Node && !form.contains(event.target)) {
-      onOutsidePointer();
+    if (
+      options.onOutsidePointer !== undefined &&
+      event.target instanceof Node &&
+      !form.contains(event.target)
+    ) {
+      options.onOutsidePointer();
     }
   };
   apply();
   window.visualViewport?.addEventListener("resize", apply);
   window.visualViewport?.addEventListener("scroll", apply);
   mq?.addEventListener("change", apply);
-  document.addEventListener("pointerdown", onPointerDown);
+  if (options.onOutsidePointer !== undefined) {
+    document.addEventListener("pointerdown", onPointerDown);
+  }
   return () => {
     window.visualViewport?.removeEventListener("resize", apply);
     window.visualViewport?.removeEventListener("scroll", apply);
     mq?.removeEventListener("change", apply);
-    document.removeEventListener("pointerdown", onPointerDown);
-    form.style.removeProperty(heightVar);
+    if (options.onOutsidePointer !== undefined) {
+      document.removeEventListener("pointerdown", onPointerDown);
+    }
+    document.documentElement.style.removeProperty(heightVar);
     document.documentElement.classList.remove(lockClass);
   };
 }

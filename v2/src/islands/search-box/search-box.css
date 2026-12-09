@@ -1,7 +1,46 @@
 .search-box {
   position: relative;
   display: flex;
+  flex-direction: column;
   width: 100%;
+}
+
+.search-box-try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.search-box-try-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-chip-text);
+  background: var(--color-chip-bg);
+  border-radius: 999px;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.search-box-try-chip:hover {
+  color: var(--color-text);
+}
+
+.search-box-try-chip:active {
+  opacity: 0.78;
+  transform: scale(0.97);
 }
 
 .search-box-bar {
@@ -157,12 +196,12 @@
   box-shadow: var(--shadow-raised-hover);
 }
 
-.search-box-header .search-box-results {
-  width: max(100%, min(calc(100vw - 2rem), 24rem));
+.search-box-hero .search-box-results {
+  top: calc(4.2rem + 0.45rem);
 }
 
-.search-box-results[hidden] {
-  display: none;
+.search-box-header .search-box-results {
+  width: max(100%, min(calc(100vw - 2rem), 24rem));
 }
 
 .search-box-group {
@@ -338,7 +377,9 @@
 }
 
 .search-box-quick-chip {
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   padding: 0 var(--space-3);
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -346,8 +387,17 @@
   background: var(--color-chip-bg);
   border: 0;
   border-radius: 999px;
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.search-box-quick-chip:active {
+  opacity: 0.78;
+  transform: scale(0.97);
 }
 
 /* Live course distribution card pinned above matches on phones and beside on desktop. */
@@ -356,8 +406,25 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
+  color: inherit;
+  text-decoration: none;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.search-box-live:hover {
+  color: inherit;
+  background: var(--color-surface-hover);
+}
+
+.search-box-live:active {
+  opacity: 0.85;
 }
 
 .search-box-live-head {
@@ -388,24 +455,10 @@
   white-space: nowrap;
 }
 
-.search-box-live-cta {
-  display: inline-flex;
+.search-box-live-chevron {
   flex-shrink: 0;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  color: var(--color-accent-text);
-  background: var(--color-accent);
-  border-radius: var(--radius-md);
-  white-space: nowrap;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.search-box-live-cta:hover {
-  color: var(--color-accent-text);
-  opacity: 0.92;
+  margin-top: 2px;
+  color: var(--color-text-muted);
 }
 
 .search-box-live-cues {
@@ -484,18 +537,28 @@
 }
 
 @media (min-width: 768px) {
-  .search-box-hero .search-box-results.has-live {
+  .search-box-results.has-live {
     display: grid;
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    align-items: start;
+    align-items: stretch;
     width: min(740px, calc(100vw - 2 * var(--space-4)));
     max-height: 28rem;
+    overflow: hidden;
+  }
+
+  .search-box-hero .search-box-results.has-live {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .search-box-header .search-box-results.has-live {
+    width: min(680px, calc(100vw - 6rem));
   }
 
   .search-box-results.has-live .search-box-live {
-    position: sticky;
-    top: 0;
-    height: 100%;
+    position: static;
+    height: auto;
+    overflow-y: auto;
     border-bottom: 0;
     border-right: 1px solid var(--color-border);
   }
@@ -506,10 +569,17 @@
 
   .search-box-results.has-live .search-box-list {
     min-width: 0;
+    max-height: 28rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
 @media (max-width: 767px) {
+  .search-box-try {
+    justify-content: flex-start;
+  }
+
   html.search-focus-lock,
   html.search-focus-lock body {
     overflow: hidden;

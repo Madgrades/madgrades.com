@@ -29,10 +29,4 @@ export const homeHeroMessages = {
     message:
       "Look up historical grades for any course, subject, or instructor.",
   },
-  tryLabel: /*i18n*/ {
-    id: "home.try",
-    message: "Try",
-    comment:
-      "Before example searches under the search box, as in Try: COMP SCI 300",
-  },
 };

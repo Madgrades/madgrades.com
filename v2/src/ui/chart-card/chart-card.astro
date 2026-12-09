@@ -1,16 +1,21 @@
 ---
-// A chart in the site's card: a header line with the chart's name on the
-// left and its small actions (Filters on a phone, Save image) on the right,
-// then the chart. The chart's own caption is hidden for screen readers
-// only, so the name shows once.
+// A chart in the site's card: a header line with the chart's name (and optional
+// quiet subtitle) on the left and its small actions on the right, then the chart.
 interface Props {
   /** The card header's text, such as "Cumulative" or "GPA by term". */
   title: string;
+  /** Quiet context shown alongside or beneath the title, such as a term span. */
+  subtitle?: string | undefined;
   class?: string;
   /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
   filterResults?: boolean;
 }
-const { title, class: className, filterResults = false } = Astro.props;
+const {
+  title,
+  subtitle,
+  class: className,
+  filterResults = false,
+} = Astro.props;
 ---
 
 <section
@@ -18,7 +23,10 @@ const { title, class: className, filterResults = false } = Astro.props;
   data-filter-results={filterResults ? "" : undefined}
 >
   <div class="head">
-    <h2>{title}</h2>
+    <div class="head-text">
+      <h2>{title}</h2>
+      {subtitle !== undefined && <span class="subtitle">{subtitle}</span>}
+    </div>
     {Astro.slots.has("action") && (
       <div class="actions">
         <slot name="action" />
@@ -34,7 +42,7 @@ const { title, class: className, filterResults = false } = Astro.props;
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4) var(--space-4);
-    background: var(--color-bg);
+    background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
   }
@@ -44,7 +52,15 @@ const { title, class: className, filterResults = false } = Astro.props;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-    min-height: 44px;
+    min-height: 40px;
+  }
+
+  .head-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem var(--space-2);
+    min-width: 0;
   }
 
   h2 {
@@ -53,6 +69,11 @@ const { title, class: className, filterResults = false } = Astro.props;
     font-size: var(--font-size-md);
     font-weight: 700;
     line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
   .actions {
@@ -64,7 +85,12 @@ const { title, class: className, filterResults = false } = Astro.props;
 
   @media (max-width: 767px) {
     .chart-card {
+      gap: var(--space-2);
       padding: var(--space-2) var(--space-3) var(--space-3);
+    }
+
+    .head {
+      min-height: 36px;
     }
   }
 </style>

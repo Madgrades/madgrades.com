@@ -13,3 +13,26 @@ defineGolden({
     await page.getByRole("option").first().waitFor({ state: "visible" });
   },
 });
+
+defineGolden({
+  name: "search-box-header",
+  path: "/courses/gxsj/introduction-to-algorithms",
+  selector: (project) =>
+    project === "phone"
+      ? "dialog.search-view[open]"
+      : ".search-box-header .search-box-results",
+  prepare: async (page, project) => {
+    if (project === "phone") {
+      await page.getByRole("link", { name: "Search courses" }).click();
+    }
+    const input =
+      project === "phone"
+        ? page
+            .getByRole("dialog", { name: "Search courses" })
+            .getByRole("combobox")
+        : page.getByRole("combobox", { name: "Search courses" });
+    await input.fill("algorithms");
+    await page.locator(".search-box-live").waitFor({ state: "visible" });
+    await page.getByRole("option").first().waitFor({ state: "visible" });
+  },
+});

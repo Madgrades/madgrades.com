@@ -22,38 +22,12 @@ test.describe("home", { tag: "@journey:home" }, () => {
         );
       }
 
-      if (width >= 900) {
-        const preview = await page.locator(".featured-course").boundingBox();
-        expect(preview).not.toBeNull();
-        expect(
-          (preview?.y ?? 0) + (preview?.height ?? Infinity),
-        ).toBeLessThanOrEqual(height);
-      }
-
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth,
       );
       expect(overflow).toBeLessThanOrEqual(width);
     });
   }
-
-  test("featured course tabs switch the active distribution without leaving the page", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const tabs = page.locator(".featured-course .fc-tab");
-    const count = await tabs.count();
-    expect(count).toBeGreaterThan(1);
-
-    const firstHref = await page
-      .locator(".featured-course .fc-panel:visible .fc-more")
-      .getAttribute("href");
-    await tabs.nth(1).click();
-    const secondHref = await page
-      .locator(".featured-course .fc-panel:visible .fc-more")
-      .getAttribute("href");
-    expect(secondHref).not.toBe(firstHref);
-  });
 
   test("popular subjects show grade sparklines without GPA numbers", async ({
     page,
@@ -69,10 +43,14 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(section).not.toContainText(/\b[0-4]\.\d\d\b/);
   });
 
-  test("an example search runs on tap", async ({ page }) => {
+  test("tapping a Try chip fills the live search box in place", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "PSYCH 202", exact: true }).click();
-    await expect(page).toHaveURL(/\/search\?query=PSYCH%20202$/);
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("combobox")).toHaveValue("PSYCH 202");
+    await expect(page.locator(".search-box-results")).toBeVisible();
   });
 
   test("the utility strip links open explore, AI, and about", async ({

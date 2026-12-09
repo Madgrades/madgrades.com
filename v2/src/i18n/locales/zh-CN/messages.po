@@ -1028,6 +1028,12 @@ msgstr "搜索..."
 msgid "searchBox.seeAll"
 msgstr "查看全部结果"
 
+#. Link at the bottom of the home page's first screen down to the rest.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.seeMore"
+msgstr "查看更多"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.quick.search.text"

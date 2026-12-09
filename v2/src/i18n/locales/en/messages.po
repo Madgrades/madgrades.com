@@ -1025,6 +1025,12 @@ msgstr "Search..."
 msgid "searchBox.seeAll"
 msgstr "See all results"
 
+#. Link at the bottom of the home page's first screen down to the rest.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.seeMore"
+msgstr "See more"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.quick.search.text"

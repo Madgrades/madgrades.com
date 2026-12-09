@@ -5,19 +5,11 @@
 // each page in a fresh server process so the site's response cache is
 // empty. Releases are kept in PERF_DATA_DIR (default
 // ~/.cache/madgrades-perf) between runs. docs/PERFORMANCE.md explains it.
-import { spawn, type ChildProcess, execFileSync } from "node:child_process";
-import {
-  appendFileSync,
-  mkdirSync,
-  existsSync,
-  mkdtempSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { createServer } from "node:net";
-import { homedir, tmpdir } from "node:os";
+import { spawn, type ChildProcess } from "node:child_process";
+import { appendFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { freePort, sleep, startApiV2 } from "./api-v2.ts";
 import {
   ciBudget,
   knownExceptions,
@@ -35,46 +27,6 @@ const dataDir =
 /** How long the API may take to download a release on a first run. */
 const apiReadyTimeoutMs = 15 * 60_000;
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      server.close(() => {
-        if (address === null || typeof address === "string") {
-          reject(new Error("no port"));
-        } else {
-          resolve(address.port);
-        }
-      });
-    });
-  });
-}
-
-/**
- * Pulls `image`, or uses the local one when it has no registry to come from,
- * such as an API branch built with `docker build -t madgrades-api-v2:branch`.
- */
-function pullUnlessLocal(image: string): void {
-  try {
-    docker(["pull", "--quiet", image]);
-  } catch (error) {
-    try {
-      docker(["image", "inspect", image]);
-    } catch {
-      throw error;
-    }
-  }
-}
-
-function docker(args: string[]): string {
-  return execFileSync("docker", args, { encoding: "utf8" }).trim();
-}
-
-/** api-v2 in a container, with its own api.sqlite and a site key for `origin`. */
 /**
  * Empties the release cache unless it holds course-db's latest release, so
  * the API, which downloads the latest when it has none, serves that one.
@@ -97,81 +49,10 @@ async function keepOnlyLatestRelease(courseData: string): Promise<void> {
   }
 }
 
-function startApi(origin: string): {
-  url: string;
-  siteKey: string;
-  stop: () => void;
-} {
+function startApi(origin: string) {
   const courseData = join(dataDir, "course-data");
   mkdirSync(courseData, { recursive: true });
-  const state = mkdtempSync(join(tmpdir(), "madgrades-perf-api-"));
-  writeFileSync(
-    join(state, "config.textproto"),
-    [
-      'listen_address: "0.0.0.0:8080"',
-      'base_uri: "http://localhost"',
-      'api_db_path: "/state/api.sqlite"',
-      // The site forwards each visitor's address, so each timed request is
-      // its own visitor to the rate limiter.
-      "trusted_proxy: true",
-      'course_data { dir: "/course-data" }',
-    ].join("\n"),
-  );
-  const user = `${String(process.getuid?.() ?? 1000)}:${String(process.getgid?.() ?? 1000)}`;
-  const mounts = [
-    "--user",
-    user,
-    "-v",
-    `${state}:/state`,
-    "-v",
-    `${courseData}:/course-data`,
-    "-e",
-    "MADGRADES_CONFIG=/state/config.textproto",
-  ];
-  pullUnlessLocal(image);
-  const siteKey = docker([
-    "run",
-    "--rm",
-    ...mounts,
-    image,
-    "site-key",
-    "create",
-    "--origin",
-    origin,
-  ]);
-  // A deep page reads a list up to its offset, more calls than one
-  // visitor's burst today (Madgrades/api.madgrades.com#183); unlimited here
-  // so those pages are timed rather than refused.
-  const db = new DatabaseSync(join(state, "api.sqlite"));
-  db.exec(
-    "UPDATE accounts SET rate_burst = 1000000, rate_per_second = 1000000 WHERE kind = 'site'",
-  );
-  db.close();
-  const container = docker([
-    "run",
-    "-d",
-    "--rm",
-    "-p",
-    "127.0.0.1::8080",
-    ...mounts,
-    image,
-  ]);
-  const stop = () => {
-    execFileSync("docker", ["rm", "-f", container], { stdio: "ignore" });
-    rmSync(state, { recursive: true, force: true });
-  };
-  try {
-    const port = /:(\d+)$/.exec(
-      docker(["port", container, "8080/tcp"]).split("\n")[0] ?? "",
-    )?.[1];
-    if (port === undefined) {
-      throw new Error("api-v2's port is not published");
-    }
-    return { url: `http://127.0.0.1:${port}`, siteKey, stop };
-  } catch (error) {
-    stop();
-    throw error;
-  }
+  return startApiV2({ image, courseData, origin });
 }
 
 interface Site {

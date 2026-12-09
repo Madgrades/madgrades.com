@@ -316,6 +316,31 @@ a new entry, not an edit.
   pages in Chrome for instant page navigations" (eagerness, limits,
   analytics), Astro's prefetch and view transitions guides.
 
+- **The Playwright suite runs in CI on every PR and push to main, on
+  GitHub-hosted runners, against a hermetic stack** (2026-12-08). A spec
+  broken on main had passed review because the suite only ran by hand. The
+  bootstrap rule "Hosted runners cost money ... Run CI on a self-hosted
+  runner on the dev machine" and "the full suite runs with a `ci` label or
+  on main" exist to save paid minutes; this repository is public, so
+  standard GitHub-hosted runners are free and the reason does not apply.
+  The suite takes well under a minute on a fixture, so it runs on every PR
+  rather than behind a label. Server render times (`perf`) stay on the
+  self-hosted runner: they need steady timings, not free minutes.
+  - The stack is the production build, api-v2 pinned by digest in
+    `v2/scripts/e2e.ts`, and course-db's end-to-end fixture committed in
+    `v2/e2e/fixture/` with its SHA-256 (about 1 MB gzipped, 80 courses).
+    The API runs with `no_updates`, so nothing downloads a release; the
+    browser resolves only 127.0.0.1 (Chromium host resolver rules);
+    analytics are off and there is no AdSense client. Staging and
+    production are never called.
+  - The fixture comes from course-db's `fixture` command
+    (Madgrades/madgrades-course-db `fixture/`), which cuts course-data down
+    to listed courses and builds them as a release, so the schema, IDs,
+    legacy IDs and codes are a release's. Committing a copy here, rather
+    than fetching it, keeps the specs and the data they name in one commit.
+  - `npm run check-examples` still checks the home page's search examples
+    against staging only: it needs the full catalogue's search ranking.
+
 ## Product
 
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,

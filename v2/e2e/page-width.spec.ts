@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // No page may scroll sideways on a phone. A chart label or a tooltip that
 // runs a few pixels past the screen makes the whole page slide, so every
-// kind of page is checked at the narrowest common phone widths.
+// kind of page is checked at the narrowest common phone widths. The courses
+// and instructor are in the e2e fixture (e2e/fixture/).
 const pages = [
   // Introduction to Algorithms, cross-listed, with a long GPA history.
   "/courses/641b1ff9-9047-3bfe-ada1-1cb95eb9c07a",

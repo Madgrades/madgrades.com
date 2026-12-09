@@ -19,6 +19,7 @@
     "test": "vitest run",
     "messages": "lingui extract --clean && lingui compile --typescript",
     "e2e": "playwright test",
+    "e2e:hermetic": "node --disable-warning=ExperimentalWarning scripts/e2e.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "budgets": "node scripts/check-budgets.ts",

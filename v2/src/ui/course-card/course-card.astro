@@ -4,6 +4,7 @@
 // instructor's GPA in it. The title's link covers the whole card. While
 // picking a course to compare, a button leads to the comparison instead.
 import type { CourseCues as Cues } from "../../domain/course/course-cues.ts";
+import type { Grades } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import CourseCues from "../course-cues/course-cues.astro";
 import GradeSpark from "../grade-spark/grade-spark.astro";
@@ -18,8 +19,11 @@ interface Props {
   detail?: string | undefined;
   /** What helps confirm it's the right course, on search results. */
   cues?: Cues | undefined;
+  /** Grade distribution for the mini sparkline when cues are not provided. */
+  grades?: Grades | undefined;
 }
-const { title, codes, href, compareHref, detail, cues } = Astro.props;
+const { title, codes, href, compareHref, detail, cues, grades } = Astro.props;
+const sparkGrades = cues?.grades ?? grades;
 ---
 
 <article class="course-card">
@@ -40,14 +44,14 @@ const { title, codes, href, compareHref, detail, cues } = Astro.props;
       </a>
     )}
   </div>
-  {cues !== undefined && <GradeSpark grades={cues.grades} />}
+  {sparkGrades !== undefined && <GradeSpark grades={sparkGrades} />}
 </article>
 
 <style>
   .course-card {
     position: relative;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--space-3);
     padding: var(--space-4);
     background: var(--color-surface);

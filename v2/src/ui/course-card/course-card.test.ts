@@ -44,4 +44,20 @@ describe("CourseCard", () => {
     });
     expect(html).toMatch(/<span class="detail[^"]*"[^>]*>GPA 3.12<\/span>/);
   });
+
+  it("renders a grade sparkline when grades are provided", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCard, {
+      props: {
+        title: "Linear Algebra",
+        codes: ["MATH 340"],
+        href: "/courses/2",
+        grades: {
+          kind: "graded",
+          counts: { A: 3, AB: 1, B: 0, BC: 0, C: 0, D: 0, F: 0 },
+        },
+      },
+    });
+    expect(html).toContain('class="grade-spark"');
+  });
 });

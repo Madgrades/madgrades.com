@@ -50,9 +50,115 @@ export const quickPickQueries = [
   "MATH 340",
 ] as const;
 
+/** Compact number formatting for dense browser UI labels, such as `11.1K`. */
+const compactNumber = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumSignificantDigits: 3,
+});
+
+export function formatCompact(value: number): string {
+  return value < 1000
+    ? Math.round(value).toLocaleString("en")
+    : compactNumber.format(value);
+}
+
 /** Substitutes a formatted count into a server-translated template string. */
 export function fillCount(template: string, count: string): string {
   return template.replace("{count}", count);
+}
+
+/** Cached suggestion bundle so repeated or edited queries feel instant. */
+export interface CachedSuggestions {
+  readonly courses: readonly CourseSuggestion[];
+  readonly subjects: readonly Subject[];
+  readonly instructors: readonly Instructor[];
+}
+
+const maxSuggestionCache = 50;
+const suggestionCache = new Map<string, CachedSuggestions>();
+
+function cacheKey(query: string, compareWith: string | undefined): string {
+  return `${compareWith ?? ""}\0${query.trim().toLowerCase().replace(/\s+/g, " ")}`;
+}
+
+/** Returns cached suggestions (and refreshes LRU order), if present. */
+export function getCachedSuggestions(
+  query: string,
+  compareWith: string | undefined,
+): CachedSuggestions | undefined {
+  const key = cacheKey(query, compareWith);
+  const hit = suggestionCache.get(key);
+  if (hit !== undefined) {
+    suggestionCache.delete(key);
+    suggestionCache.set(key, hit);
+  }
+  return hit;
+}
+
+/** Stores a completed suggestion lookup in the bounded in-memory cache. */
+export function setCachedSuggestions(
+  query: string,
+  compareWith: string | undefined,
+  entry: CachedSuggestions,
+): void {
+  const key = cacheKey(query, compareWith);
+  if (suggestionCache.has(key)) {
+    suggestionCache.delete(key);
+  } else if (suggestionCache.size >= maxSuggestionCache) {
+    const oldest = suggestionCache.keys().next().value;
+    if (oldest !== undefined) {
+      suggestionCache.delete(oldest);
+    }
+  }
+  suggestionCache.set(key, entry);
+}
+
+/** Clears the client-side suggestion cache (for isolated unit tests). */
+export function clearSuggestionCache(): void {
+  suggestionCache.clear();
+}
+
+function normalizeMatchText(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/**
+ * Whether the top course is an unambiguous, high-confidence match for `query`
+ * (sole course hit with no entity groups, exact course code, or exact title).
+ */
+export function isHighConfidenceMatch(
+  query: string,
+  courses: readonly CourseSuggestion[],
+  subjects: readonly Subject[],
+  instructors: readonly Instructor[],
+  abbreviations: Readonly<Record<string, string>>,
+): boolean {
+  const top = courses[0];
+  if (top?.grades?.kind !== "graded") {
+    return false;
+  }
+  if (
+    courses.length === 1 &&
+    subjects.length === 0 &&
+    instructors.length === 0
+  ) {
+    return true;
+  }
+  const q = normalizeMatchText(query);
+  if (q === "") {
+    return false;
+  }
+  if (normalizeMatchText(top.title) === q) {
+    return true;
+  }
+  const qNoSpace = q.replace(/\s+/g, "");
+  const candidateCodes =
+    top.codes !== undefined && top.codes.length > 0
+      ? top.codes
+      : top.subjectCodes.map((s) => `${abbreviations[s] ?? s} ${top.number}`);
+  return candidateCodes.some(
+    (code) => normalizeMatchText(code).replace(/\s+/g, "") === qNoSpace,
+  );
 }
 
 /** Whether the browser viewport is currently at phone width. */

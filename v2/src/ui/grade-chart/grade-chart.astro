@@ -1,16 +1,20 @@
 ---
-// A grade distribution as seven tracked columns matching the live search chart:
-// percentages and student counts sit above each column, rounded bars fill a soft
-// track with the peak grade highlighted on single-series charts, and an
-// accessible table carries the exact numbers for screen readers.
+// A grade distribution with an honest Y-axis percentage scale, rounded-top
+// tracked bars highlighting each series' dominant grade, percentages and
+// compact counts visible at both desktop and phone widths, and a screen-reader
+// table carrying full exact counts.
 import { mostCommonGrade } from "../../domain/course/course-cues.ts";
 import { gpaGrades, gpaOf, sharesOf } from "../../domain/grades/grades.ts";
 import {
+  formatCompactCount,
   formatCount,
   formatPercent,
   formatShortGpa,
+  formatWholePercent,
 } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import { percent } from "../chart-geometry/chart-geometry.ts";
+import { axisMax, axisTicks } from "./grade-axis.ts";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 
@@ -27,30 +31,34 @@ interface Props {
 }
 const { title, series, id, caption = "shown" } = Astro.props;
 
-const graded = series.flatMap((s) =>
-  s.grades.kind === "graded"
-    ? [{ ...s, counts: s.grades.counts, shares: sharesOf(s.grades.counts) }]
-    : [],
-);
+const graded = series.flatMap((s) => {
+  if (s.grades.kind !== "graded") {
+    return [];
+  }
+  return [
+    {
+      ...s,
+      counts: s.grades.counts,
+      shares: sharesOf(s.grades.counts),
+      topGrade: mostCommonGrade({ kind: "graded", counts: s.grades.counts }),
+    },
+  ];
+});
 const paired = graded.length > 1;
 const single = graded.length === 1 ? graded[0] : undefined;
-const topGrade =
-  single === undefined
-    ? undefined
-    : mostCommonGrade({ kind: "graded", counts: single.counts });
-const peak = Math.max(
-  0,
-  ...graded.flatMap((s) => s.shares.map((entry) => entry.share)),
+const max = axisMax(
+  Math.max(0, ...graded.flatMap((s) => s.shares.map((b) => b.share))),
 );
+const ticks = axisTicks(max);
 
 const columns = gpaGrades.map((grade, index) => {
   const entries = graded.map((s) => {
     const share = s.shares[index] ?? { grade, count: 0, share: 0 };
     const heightPct =
-      peak === 0 || share.count === 0
+      share.count === 0
         ? 0
-        : Math.max(4, Math.round((share.share / peak) * 100));
-    const isPeak = !paired && share.count > 0 && grade === topGrade;
+        : Math.max(2, Math.round(((share.share * 100) / max) * 1000) / 10);
+    const isPeak = share.count > 0 && grade === s.topGrade;
     return {
       tone: s.tone,
       share: share.share,
@@ -66,7 +74,7 @@ const columns = gpaGrades.map((grade, index) => {
   });
   return {
     grade,
-    isPeak: !paired && grade === topGrade,
+    isSinglePeak: !paired && grade === single?.topGrade,
     entries,
   };
 });
@@ -82,39 +90,72 @@ const columns = gpaGrades.map((grade, index) => {
     <p class="empty">{t(m.empty)}</p>
   ) : (
     <>
-      <div class="columns" aria-hidden="true">
-        {columns.map((column) => (
-          <div class="col">
-            {paired ? (
-              <div class="col-pair-labels">
-                {column.entries.map((entry) => (
-                  <span class:list={["pair-pct", entry.tone]}>
-                    {formatPercent(entry.share)}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              column.entries[0] !== undefined && (
-                <span class="col-label">
-                  <strong>{formatPercent(column.entries[0].share)}</strong>
-                  <small>{formatCount(column.entries[0].count)}</small>
-                </span>
-              )
-            )}
-            <div class="track">
-              {column.entries.map((entry) => (
-                <div
-                  class:list={["bar", entry.tone, { top: entry.isPeak }]}
-                  style={`height:${String(entry.heightPct)}%`}
-                  title={entry.title}
-                />
-              ))}
-            </div>
-            <span class:list={["grade", { top: column.isPeak }]}>
-              {column.grade}
-            </span>
+      <div class="chart" aria-hidden="true">
+        <div class="axis-title">{t(m.axis)}</div>
+        <div class="y-ticks">
+          {ticks.map((tick) => (
+            <span style={`bottom:${percent(tick / max)}`}>{tick}%</span>
+          ))}
+        </div>
+        <div class="plot-area">
+          <div class="grid-lines">
+            {ticks.map((tick) => (
+              <span class="grid-line" style={`bottom:${percent(tick / max)}`} />
+            ))}
           </div>
-        ))}
+          <div class="columns">
+            {columns.map((column) => (
+              <div class="col">
+                <div class="track-wrap">
+                  {paired ? (
+                    <div class="col-pair-labels">
+                      {column.entries.map((entry) => (
+                        <span
+                          class:list={[
+                            "pair-pct",
+                            entry.tone,
+                            { top: entry.isPeak },
+                          ]}
+                        >
+                          <span class="pct-full">
+                            {formatPercent(entry.share)}
+                          </span>
+                          <span class="pct-short">
+                            {formatWholePercent(entry.share)}
+                          </span>
+                          <small>{formatCompactCount(entry.count)}</small>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    column.entries[0] !== undefined && (
+                      <span class="col-label">
+                        <strong>
+                          {formatPercent(column.entries[0].share)}
+                        </strong>
+                        <small>
+                          {formatCompactCount(column.entries[0].count)}
+                        </small>
+                      </span>
+                    )
+                  )}
+                  <div class="track">
+                    {column.entries.map((entry) => (
+                      <div
+                        class:list={["bar", entry.tone, { top: entry.isPeak }]}
+                        style={`height:${String(entry.heightPct)}%`}
+                        title={entry.title}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <span class:list={["grade", { top: column.isSinglePeak }]}>
+                  {column.grade}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
       {paired && (
         <ul class="legend" aria-hidden="true">
@@ -189,10 +230,75 @@ const columns = gpaGrades.map((grade, index) => {
     color: var(--color-text-muted);
   }
 
+  .chart {
+    --plot-height: 168px;
+    --label-space: 2.35rem;
+    --grade-space: 1.5rem;
+    display: grid;
+    grid-template-columns: 1.25rem 2.5rem minmax(0, 1fr);
+    grid-template-rows: var(--label-space) var(--plot-height) var(
+        --grade-space
+      );
+    font-size: var(--font-size-xs);
+  }
+
+  .paired .chart {
+    --label-space: 2.85rem;
+  }
+
+  .axis-title {
+    grid-column: 1;
+    grid-row: 2;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+  }
+
+  .y-ticks {
+    position: relative;
+    grid-column: 2;
+    grid-row: 2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .y-ticks span {
+    position: absolute;
+    right: var(--space-2);
+    transform: translateY(50%);
+    white-space: nowrap;
+  }
+
+  .plot-area {
+    position: relative;
+    grid-column: 3;
+    grid-row: 1 / 4;
+    display: grid;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+
+  .grid-lines {
+    position: relative;
+    grid-row: 2;
+    grid-column: 1;
+    pointer-events: none;
+  }
+
+  .grid-line {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--color-chart-grid);
+  }
+
   .columns {
+    grid-row: 1 / 4;
+    grid-column: 1;
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: flex-end;
     gap: var(--space-2);
+    min-width: 0;
   }
 
   .col {
@@ -200,15 +306,24 @@ const columns = gpaGrades.map((grade, index) => {
     flex: 1;
     flex-direction: column;
     align-items: center;
-    gap: 0.25rem;
     min-width: 0;
+  }
+
+  .track-wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    width: 100%;
+    height: calc(var(--label-space) + var(--plot-height));
   }
 
   .col-label {
     display: flex;
     flex-direction: column;
     align-items: center;
-    line-height: 1.15;
+    padding-bottom: 0.2rem;
+    line-height: 1.12;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -229,10 +344,27 @@ const columns = gpaGrades.map((grade, index) => {
     display: flex;
     flex-direction: column;
     align-items: center;
-    line-height: 1.15;
+    padding-bottom: 0.2rem;
+    line-height: 1.12;
     font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .pair-pct {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+
+  .pair-pct .pct-short {
+    display: none;
+  }
+
+  .pair-pct small {
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
   }
 
   .pair-pct.primary {
@@ -250,18 +382,16 @@ const columns = gpaGrades.map((grade, index) => {
     align-items: flex-end;
     gap: 3px;
     width: 100%;
-    height: 164px;
-    padding: 6px 4px 0;
-    background: var(--color-table-head);
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    height: var(--plot-height);
+    padding: 0 3px;
   }
 
   .bar {
     flex: 1;
     min-width: 0;
     background: var(--color-chart-bar);
-    opacity: 0.72;
-    border-radius: 3px 3px 0 0;
+    opacity: 0.65;
+    border-radius: 4px 4px 0 0;
   }
 
   .bar.top {
@@ -270,15 +400,27 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .paired .bar.primary {
-    opacity: 0.85;
+    background: var(--color-chart-bar);
+    opacity: 0.45;
   }
 
-  .bar.compare {
+  .paired .bar.primary.top {
+    opacity: 1;
+  }
+
+  .paired .bar.compare {
     background: var(--color-chart-bar-compare);
+    opacity: 0.45;
+  }
+
+  .paired .bar.compare.top {
     opacity: 1;
   }
 
   .grade {
+    display: flex;
+    align-items: center;
+    height: var(--grade-space);
     font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--color-text);
@@ -319,23 +461,62 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   @media (max-width: 767px) {
-    .columns {
-      gap: var(--space-1);
+    .chart {
+      --plot-height: 120px;
+      --label-space: 2.15rem;
+      --grade-space: 1.35rem;
+      grid-template-columns: 2.1rem minmax(0, 1fr);
     }
 
-    .track {
-      height: 108px;
-      padding: 4px 2px 0;
+    .paired .chart {
+      --label-space: 2.35rem;
+    }
+
+    .axis-title {
+      display: none;
+    }
+
+    .y-ticks {
+      grid-column: 1;
+      font-size: 0.65rem;
+    }
+
+    .plot-area {
+      grid-column: 2;
+    }
+
+    .columns {
+      gap: 3px;
+    }
+
+    .col-label strong {
+      font-size: 0.64rem;
     }
 
     .col-label small {
+      font-size: 0.58rem;
+    }
+
+    .pair-pct {
+      gap: 0.12rem;
+      font-size: 0.6rem;
+    }
+
+    .pair-pct .pct-full {
       display: none;
     }
 
-    /* Two courses' labels can't fit cleanly per column on a phone; bar titles
-       and the screen-reader table still carry every number. */
-    .col-pair-labels {
+    .pair-pct .pct-short {
+      display: inline;
+    }
+
+    .pair-pct small {
       display: none;
+    }
+
+    .track {
+      gap: 2px;
+      padding: 0 1px;
     }
   }
 </style>

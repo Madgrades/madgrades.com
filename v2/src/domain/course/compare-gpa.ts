@@ -22,12 +22,25 @@ export function alignGpa(series: readonly (readonly GpaPoint[])[]): AlignedGpa {
     }
   }
   const ordered = [...terms.values()].sort((a, b) => a.code - b.code);
-  const values = series.map((points) => {
+  const rawValues = series.map((points) => {
     const byCode = new Map(points.map((p) => [p.term.code, p]));
     return ordered.map((term) => {
       const point = byCode.get(term.code);
       return point?.kind === "graded" ? gpaOf(point.counts) : undefined;
     });
   });
-  return { terms: ordered, values };
+  const hasValueAt = (index: number) =>
+    rawValues.some((row) => row[index] !== undefined);
+  const first = ordered.findIndex((_, index) => hasValueAt(index));
+  if (first === -1) {
+    return { terms: [], values: rawValues.map(() => []) };
+  }
+  let last = ordered.length - 1;
+  while (last > first && !hasValueAt(last)) {
+    last -= 1;
+  }
+  return {
+    terms: ordered.slice(first, last + 1),
+    values: rawValues.map((row) => row.slice(first, last + 1)),
+  };
 }

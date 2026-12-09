@@ -11,7 +11,7 @@ import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import { formatShortGpa } from "../../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -76,7 +76,13 @@ const pages = Math.max(1, Math.ceil(view.courses.total / rowsPerPage));
             <GpaScale gpa={gpaOf(view.grades.counts)} tip />
           </StatBadge>
           <StatBadge>
-            {t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+            <span
+              title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+            >
+              {t(stat.gradesCompact, {
+                count: formatCompactCount(gradedTotal(view.grades.counts)),
+              })}
+            </span>
           </StatBadge>
         </>
       )}

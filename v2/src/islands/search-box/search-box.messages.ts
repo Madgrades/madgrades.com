@@ -40,7 +40,7 @@ export const searchBoxMessages = {
   },
   everyTerm: /*i18n*/ {
     id: "searchBox.everyTerm",
-    message: "Every term",
+    message: "Fall & Spring",
   },
   fallOnly: /*i18n*/ { id: "searchBox.fallOnly", message: "Fall" },
   springOnly: /*i18n*/ { id: "searchBox.springOnly", message: "Spring" },

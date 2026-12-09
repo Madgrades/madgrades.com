@@ -20,7 +20,7 @@ msgstr "(Unknown name)"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringCadence"
-msgstr "{cadence, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
+msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -55,6 +55,12 @@ msgstr "{count, plural, one {# grade} other {# grades}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
+
+#. Compact grade total in badges and cards, such as '73.7K grades'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gradesCompact"
+msgstr "{count} grades"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -178,7 +184,7 @@ msgstr "{name}'s page"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.offering"
-msgstr "{offering, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
+msgstr "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -621,11 +627,6 @@ msgid "sponsor.dismiss"
 msgstr "Dismiss"
 
 #. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.everyTerm"
-msgstr "Every term"
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "Explore"
@@ -665,6 +666,11 @@ msgstr "Fall"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringFall"
 msgstr "Fall"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr "Fall & Spring"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

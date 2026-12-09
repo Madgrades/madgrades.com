@@ -82,8 +82,19 @@ const noResults = t(entitySelectMessages.noResults);
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
-  <div class="field">
-    <span class="field-label">{t(m.instructors)}</span>
+  <div class="field" data-picker-field="instructor">
+    <div class="field-head">
+      <span class="field-label">{t(m.instructors)}</span>
+      {chosenInstructor !== undefined && (
+        <a
+          class="instructor-page"
+          href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
+        >
+          {t(m.instructorPage, { name: chosenInstructor.name })}
+          <Icon name="chevron-right" />
+        </a>
+      )}
+    </div>
     <OptionSelect
       client:idle
       name={name("instructorId")}
@@ -98,17 +109,8 @@ const noResults = t(entitySelectMessages.noResults);
         selected={instructorId ?? ""}
       />
     </OptionSelect>
-    {chosenInstructor !== undefined && (
-      <a
-        class="instructor-page"
-        href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
-      >
-        {t(m.instructorPage, { name: chosenInstructor.name })}
-        <Icon name="chevron-right" />
-      </a>
-    )}
   </div>
-  <div class="field">
+  <div class="field" data-picker-field="semester">
     <span class="field-label">{t(m.semesters)}</span>
     <OptionSelect
       client:idle
@@ -150,13 +152,22 @@ const noResults = t(entitySelectMessages.noResults);
     display: block;
   }
 
+  .field-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-2);
+  }
+
   /* The instructor's own page, apart from the picker that filters by
      them. */
   .instructor-page {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 44px;
+    min-height: 32px;
+    font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--color-link-accent);
     text-decoration: none;

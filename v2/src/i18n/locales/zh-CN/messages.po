@@ -23,7 +23,7 @@ msgstr "（名称未知）"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringCadence"
-msgstr "{cadence, select, every {每学期} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
+msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -58,6 +58,12 @@ msgstr "{count, plural, other {# 个成绩}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生}}"
+
+#. Compact grade total in badges and cards, such as '73.7K grades'.
+#. js-lingui-explicit-id
+#: src/ui/stat-badge/stat-badge.messages.ts
+msgid "course.gradesCompact"
+msgstr "{count} 份成绩"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -181,7 +187,7 @@ msgstr "{name} 的主页"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.offering"
-msgstr "{offering, select, every {每学期} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
+msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -624,11 +630,6 @@ msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.everyTerm"
-msgstr "每学期"
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "探索"
@@ -668,6 +669,11 @@ msgstr "秋季"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringFall"
 msgstr "秋季"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.everyTerm"
+msgstr "秋春季"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

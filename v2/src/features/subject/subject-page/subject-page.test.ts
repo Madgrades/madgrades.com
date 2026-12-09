@@ -67,7 +67,7 @@ describe("SubjectPage", () => {
     expect(html).toContain("Courses (31)");
     expect(html).toContain('href="/courses/aaaa/introduction-to-algorithms"');
     expect(html).toContain("COMP SCI 577");
-    expect(html).toContain("1,234");
+    expect(html).toContain("1.23K");
   });
 
   it("sorts and pages within the subject's URL", async () => {

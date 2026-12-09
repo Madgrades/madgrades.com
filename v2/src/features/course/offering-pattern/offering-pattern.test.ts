@@ -44,7 +44,7 @@ describe("summarizeOfferings", () => {
       },
     });
     expect(html).toContain("When it is offered");
-    expect(html).toContain("Every term");
+    expect(html).toContain("Fall &amp; Spring");
     expect(html).toContain("4 of the last 4 Fall and Spring terms");
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });

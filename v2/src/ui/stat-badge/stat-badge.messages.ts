@@ -10,4 +10,9 @@ export const statBadgeMessages = {
     message: "{count, plural, one {# grade} other {# grades}}",
     comment: "How many A to F grades a page's chart counts.",
   },
+  gradesCompact: /*i18n*/ {
+    id: "course.gradesCompact",
+    message: "{count} grades",
+    comment: "Compact grade total in badges and cards, such as '73.7K grades'.",
+  },
 };

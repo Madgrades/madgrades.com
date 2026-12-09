@@ -224,11 +224,6 @@ msgid "project.badgerbase"
 msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
 
 #. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.ai"
-msgstr "AI"
-
-#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
 msgstr "所有教师"

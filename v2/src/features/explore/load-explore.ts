@@ -1,4 +1,5 @@
 import type { CourseCues } from "../../domain/course/course-cues.ts";
+import type { Grades } from "../../domain/grades/grades.ts";
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type {
   ExploreRequest,
@@ -29,6 +30,8 @@ export interface ExploreRow {
   readonly averageGraded: number;
   readonly graded: number;
   readonly gpa: number | undefined;
+  /** The entity's A to F grade counts, for the row's sparkline. */
+  readonly grades: Grades | undefined;
   /** A course's row cues on the explore page; none elsewhere. */
   readonly cues: CourseCues | undefined;
 }
@@ -48,6 +51,7 @@ export function courseRow(
     averageGraded: course.averageGraded,
     graded: course.graded,
     gpa: course.gpa,
+    grades: undefined,
     cues: undefined,
   };
 }
@@ -105,6 +109,7 @@ export async function loadExplore(
       averageGraded: row.averageGraded,
       graded: row.graded,
       gpa: row.gpa,
+      grades: row.grades,
       cues: row.cues,
     })),
     pages: view.pages,

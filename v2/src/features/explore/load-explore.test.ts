@@ -1,10 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { gradesFromCounts } from "../../domain/grades/grades.ts";
 import type {
   ExploreRequest,
   ExploreView,
 } from "../../domain/listing/list-views.ts";
 import { exploreQueryFromUrl } from "./explore-query.ts";
 import { loadExplore } from "./load-explore.ts";
+
+const sampleGrades = gradesFromCounts({
+  A: 10,
+  AB: 5,
+  B: 3,
+  BC: 1,
+  C: 1,
+  D: 0,
+  F: 0,
+});
 
 const view: ExploreView = {
   rows: [
@@ -16,6 +27,7 @@ const view: ExploreView = {
       graded: 900,
       averageGraded: 45,
       gpa: 3.1,
+      grades: sampleGrades,
       cues: undefined,
     },
   ],
@@ -70,10 +82,11 @@ describe("loadExplore", () => {
     expect((await load("subject", "")).data.rows[0]?.href).toBe("/subjects/c1");
   });
 
-  it("passes the pages and chips through", async () => {
-    const { data } = await load("course", "");
+  it("passes the pages, chips and row grades through", async () => {
+    const { data } = await load("instructor", "");
     expect(data.pages).toBe(3);
     expect(data.subjects).toEqual([{ id: "266", label: "Computer Sciences" }]);
     expect(data.rows[0]?.codes).toEqual(["COMP SCI 577"]);
+    expect(data.rows[0]?.grades).toEqual(sampleGrades);
   });
 });

@@ -266,6 +266,7 @@ function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
     graded: row.graded,
     averageGraded: row.averageGraded,
     gpa: row.gpa,
+    grades: row.grades === undefined ? undefined : gradesFromWire(row.grades),
     // Only course rows have a last term.
     cues: row.lastTerm === undefined ? undefined : courseCuesFromWire(row),
   };

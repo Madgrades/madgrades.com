@@ -71,6 +71,7 @@ only.
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
 | GPA over time | `GpaChart` | `v2/src/ui/gpa-chart/` |
 | Pages of results | `Pagination` | `v2/src/ui/pagination/` |
+| Text page hero (h1, subline, main action) and its cards | `ContentHero`, `ContentCard` | `v2/src/ui/content-page/` |
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
 | Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |

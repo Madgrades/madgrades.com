@@ -117,6 +117,16 @@ const { name, size = 16, label } = Astro.props;
       <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
     </>
   )}
+  {name === "message" && (
+    <path d="M4 5h16v11H9l-5 4z" stroke-linejoin="round" />
+  )}
+  {name === "heart" && (
+    <path
+      d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"
+      stroke-linejoin="round"
+    />
+  )}
+  {name === "check" && <path d="m5 12 5 5 9-10" />}
   {name === "sliders" && (
     <>
       <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />

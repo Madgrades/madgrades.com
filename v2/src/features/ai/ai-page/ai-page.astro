@@ -1,8 +1,9 @@
 ---
 // How a student connects Madgrades to Claude, ChatGPT or another AI
-// assistant: example questions, the MCP server's link with a copy button,
-// setup steps per assistant, where the data comes from and a note for
-// developers. Server rendered; the copy button is the only script.
+// assistant: a hero with the MCP server's link and a copy button, the
+// Claude and ChatGPT steps side by side, example questions, then small cards
+// on other assistants, the data and developers. Server rendered; the copy
+// button is the only script.
 import { t } from "../../../i18n/i18n.ts";
 import {
   apiDocsUrl,
@@ -10,9 +11,10 @@ import {
   mcpDocsUrl,
   mcpUrl,
 } from "../../../site/machine-readable/llms-txt.ts";
+import ContentCard from "../../../ui/content-page/content-card.astro";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
-import SectionDivider from "../../about/section-divider/section-divider.astro";
 import { aiPageMessages as m } from "./ai-page.messages.ts";
 
 const examples = [m.example1, m.example2, m.example3, m.example4, m.example5];
@@ -21,92 +23,117 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
 ---
 
 <div class="container ai-page">
-  <h1>{t(m.heading)}</h1>
-  <p class="lead">{t(m.intro)}</p>
-  <p>{t(m.free)}</p>
+  <ContentHero title={t(m.heading)} subtitle={t(m.intro)}>
+    <div class="link-card">
+      <p class="link-label">{t(m.link)}</p>
+      <div class="link-row">
+        <code class="link-url" data-copy-target>
+          {mcpUrl}
+        </code>
+        <button
+          type="button"
+          class="button button-primary copy"
+          data-copy={mcpUrl}
+        >
+          {/* Both faces share one grid cell, so the button keeps the width
+              of the longer one and nothing moves when it says Copied. */}
+          <span class="face" data-face="copy">
+            <Icon name="copy" size={14} />
+            {t(m.copy)}
+          </span>
+          <span class="face" data-face="copied">
+            <Icon name="check" size={14} />
+            {t(m.copied)}
+          </span>
+        </button>
+        <span
+          class="visually-hidden"
+          aria-live="polite"
+          data-copy-status
+        ></span>
+      </div>
+      <p class="link-hint">{t(m.linkHint)}</p>
+    </div>
+    <p class="free">{t(m.free)}</p>
+  </ContentHero>
 
-  <SectionDivider label={t(m.examples)} />
-  <ul class="examples">
-    {examples.map((example) => (
-      <li>{t(example)}</li>
-    ))}
-  </ul>
+  <section class="section">
+    <h2>{t(m.setup)}</h2>
+    <div class="setup">
+      <ContentCard title={t(m.claude)} level="h3">
+        <ol class="steps">
+          <li>
+            <RichText
+              message={t(m.claude1)}
+              links={[{ href: "https://claude.ai", external: true }]}
+            />
+          </li>
+          {claudeSteps.map((step) => (
+            <li>{t(step)}</li>
+          ))}
+        </ol>
+      </ContentCard>
+      <ContentCard title={t(m.chatgpt)} level="h3">
+        <ol class="steps">
+          <li>
+            <RichText
+              message={t(m.chatgpt1)}
+              links={[{ href: "https://chatgpt.com", external: true }]}
+            />
+          </li>
+          {chatgptSteps.map((step) => (
+            <li>{t(step)}</li>
+          ))}
+        </ol>
+      </ContentCard>
+    </div>
+    <p class="note">{t(m.plans)}</p>
+  </section>
 
-  <SectionDivider label={t(m.link)} />
-  <p>{t(m.linkHint)}</p>
-  <div class="link-box">
-    <code class="link-url" data-copy-target>
-      {mcpUrl}
-    </code>
-    <button
-      type="button"
-      class="button button-primary copy"
-      data-copy={mcpUrl}
-      data-copied={t(m.copied)}
-    >
-      <Icon name="copy" size={14} />
-      <span data-copy-label aria-live="polite">
-        {t(m.copy)}
-      </span>
-    </button>
+  <section class="section">
+    <h2>{t(m.examples)}</h2>
+    <ul class="examples">
+      {examples.map((example) => (
+        <li>
+          <Icon name="message" size={16} />
+          <span>{t(example)}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="notes">
+    <ContentCard title={t(m.others)} level="h2" icon="globe">
+      <p>{t(m.othersText)}</p>
+    </ContentCard>
+    <ContentCard title={t(m.data)} level="h2" icon="database">
+      <p>
+        <RichText
+          message={t(m.dataText)}
+          links={[
+            { href: gradeReportsUrl, external: true },
+            { href: "/about#data" },
+          ]}
+        />
+      </p>
+    </ContentCard>
+    <ContentCard title={t(m.developers)} level="h2" icon="code">
+      <p>
+        <RichText
+          message={t(m.developersText)}
+          links={[{ href: mcpDocsUrl }, { href: apiDocsUrl }]}
+        />
+      </p>
+    </ContentCard>
   </div>
-
-  <SectionDivider label={t(m.claude)} />
-  <ol class="steps">
-    <li>
-      <RichText
-        message={t(m.claude1)}
-        links={[{ href: "https://claude.ai", external: true }]}
-      />
-    </li>
-    {claudeSteps.map((step) => (
-      <li>{t(step)}</li>
-    ))}
-  </ol>
-
-  <SectionDivider label={t(m.chatgpt)} />
-  <ol class="steps">
-    <li>
-      <RichText
-        message={t(m.chatgpt1)}
-        links={[{ href: "https://chatgpt.com", external: true }]}
-      />
-    </li>
-    {chatgptSteps.map((step) => (
-      <li>{t(step)}</li>
-    ))}
-  </ol>
-  <p class="note">{t(m.plans)}</p>
-
-  <SectionDivider label={t(m.others)} />
-  <p>{t(m.othersText)}</p>
-
-  <SectionDivider label={t(m.data)} />
-  <p>
-    <RichText
-      message={t(m.dataText)}
-      links={[
-        { href: gradeReportsUrl, external: true },
-        { href: "/about#data" },
-      ]}
-    />
-  </p>
-
-  <SectionDivider label={t(m.developers)} />
-  <p>
-    <RichText
-      message={t(m.developersText)}
-      links={[{ href: mcpDocsUrl }, { href: apiDocsUrl }]}
-    />
-  </p>
 </div>
 
 <script is:inline>
-  // Copies the link; where the clipboard is refused (an http page, an old
-  // browser) it selects the link's text so it can be copied by hand.
+  // Copies the link and shows Copied for two seconds; where the clipboard is
+  // refused (an http page, an old browser) it selects the link's text so it
+  // can be copied by hand.
   document.querySelectorAll("[data-copy]").forEach((button) => {
-    const label = button.querySelector("[data-copy-label]");
-    const original = label.textContent;
+    let timer;
     const select = () => {
       const target = button.parentElement.querySelector("[data-copy-target]");
       const range = document.createRange();
@@ -120,9 +147,15 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
         return;
       }
       navigator.clipboard.writeText(button.dataset.copy).then(() => {
-        label.textContent = button.dataset.copied;
-        setTimeout(() => {
-          label.textContent = original;
+        const status = button.parentElement.querySelector("[data-copy-status]");
+        button.dataset.state = "copied";
+        status.textContent = button
+          .querySelector('[data-face="copied"]')
+          .textContent.trim();
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          delete button.dataset.state;
+          status.textContent = "";
         }, 2000);
       }, select);
     });
@@ -131,68 +164,74 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
 
 <style>
   .ai-page {
-    max-width: calc(700px + 2 * var(--space-4));
-    padding-top: var(--space-7);
-    font-size: 1.07rem;
-    line-height: 1.7;
-    color: var(--color-text-muted);
+    max-width: calc(960px + 2 * var(--space-4));
+    padding-bottom: var(--space-8);
   }
 
-  h1 {
-    font-size: var(--font-size-2xl);
-  }
-
-  .lead {
-    color: var(--color-text);
-  }
-
-  .examples {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .examples li {
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-text);
+  /* The page's focus: the link to paste and its Copy button. */
+  .link-card {
+    max-width: 36rem;
+    margin: var(--space-6) auto 0;
+    padding: var(--space-4);
+    text-align: left;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
   }
 
-  .examples li::before {
-    content: "\201C";
+  .link-label {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-heading);
   }
 
-  .examples li::after {
-    content: "\201D";
-  }
-
-  .link-box {
+  .link-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2);
-    background: var(--color-surface);
+    padding: var(--space-1);
+    background: var(--color-bg);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
   }
 
   /* The link stays on one line; on a phone the button wraps under it. */
   .link-url {
     flex: 1 1 auto;
-    padding-inline: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: 1.07rem;
     white-space: nowrap;
     color: var(--color-text);
     user-select: all;
   }
 
   .copy {
+    display: grid;
     flex: 1 0 auto;
     min-height: 48px;
+    border-radius: var(--radius-lg);
+  }
+
+  .face {
+    display: inline-flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  /* The hidden face keeps its space but leaves the accessible name, which
+     is the visible face's text. */
+  [data-face="copied"],
+  .copy[data-state="copied"] [data-face="copy"] {
+    visibility: hidden;
+  }
+
+  .copy[data-state="copied"] [data-face="copied"] {
+    visibility: visible;
   }
 
   @media (min-width: 600px) {
@@ -201,22 +240,115 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
     }
   }
 
+  .link-hint {
+    margin: var(--space-3) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .free {
+    margin: var(--space-4) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .section {
+    margin-bottom: var(--space-7);
+  }
+
+  .section h2 {
+    font-size: var(--font-size-xl);
+  }
+
+  .setup {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: var(--space-4);
+  }
+
   .steps {
-    margin: 0 0 var(--space-4);
-    padding-left: 1.5em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    line-height: 1.6;
+    /* Muted so the links in the steps stand out in dark mode too. */
+    color: var(--color-text-muted);
   }
 
   .steps li {
-    margin-bottom: var(--space-2);
-    padding-left: var(--space-1);
+    position: relative;
+    margin-bottom: var(--space-3);
+    padding-left: 2.25rem;
+    counter-increment: step;
   }
 
-  .steps li::marker {
+  .steps li:last-child {
+    margin-bottom: 0;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: var(--font-size-sm);
     font-weight: 700;
-    color: var(--color-heading);
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-radius: 50%;
   }
 
   .note {
+    margin: var(--space-3) 0 0;
     font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  /* Chat bubbles, not boxes: they are things to say, not fields to fill.
+     Chip grey reads as a bubble in both themes; the red tint vanished in
+     dark mode. */
+  .examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .examples li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    line-height: 1.5;
+    color: var(--color-text);
+    background: var(--color-chip-bg);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg)
+      var(--radius-sm);
+  }
+
+  .examples :global(.icon) {
+    margin-top: 0.15em;
+    color: var(--color-accent);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-4);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  /* Notes rank below the steps, so their headings are body sized. */
+  .notes :global(.title) {
+    font-size: var(--font-size-md);
   }
 </style>

@@ -214,8 +214,8 @@ msgstr "About"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.about"
-msgstr "About"
+msgid "about.heading"
+msgstr "About Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -515,11 +515,6 @@ msgid "sponsor.dismiss"
 msgstr "Dismiss"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.helpText"
-msgstr "Do you have issues, questions, or suggestions regarding the website? Click the 'Provide Feedback' link and we can get back to you soon."
-
-#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title1.prefix"
 msgstr "Enroll with "
@@ -630,7 +625,7 @@ msgstr "Helping the campus community find and post available sublease listings."
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
-msgstr "Hosting this website costs money: server costs, domain fees, and engineering efforts. There is a single ad on the search page that helps fund the project. We do not sell any other ad slots, but we are happy to link out to support other student projects. Feel free to reach out!"
+msgstr "Hosting this site costs money: servers, domains and engineering time. One ad on the search page helps fund the project. We don't sell other ad slots, but we're happy to link to other student projects. Feel free to reach out!"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -715,8 +710,13 @@ msgstr "Madgrades home"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
-msgstr "Madgrades is a small, open source project created by a UW Madison student with the goal of making it easier to understand course grade distributions. The office of the registrar publishes PDF files which document GPA and grade reports for almost every course from each semester since 1996, and this website makes sense of that data."
+msgstr "Madgrades is a small, open source project by a UW Madison student. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -907,7 +907,12 @@ msgstr "Previous page"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
-msgstr "Provide Feedback"
+msgstr "Provide feedback"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr "Questions, problems or ideas for the site? Provide feedback and we'll get back to you soon."
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -1003,6 +1008,11 @@ msgstr "Select a course to compare with {course}."
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semesters"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.setup"
+msgstr "Set it up in your assistant"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -1158,11 +1168,6 @@ msgstr "The total number of students with grades reported."
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "This page doesn't exist or has moved."
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.openSource"
-msgstr "This project is <0>open source</0>. Pull requests are welcome, as I am sure there are awesome features yet to add and plenty of bugs to fix."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

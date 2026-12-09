@@ -1,0 +1,44 @@
+---
+// The centered opening of a text page (About, AI): the page's h1, one
+// subline and an optional slot for the page's main action under them.
+interface Props {
+  title: string;
+  subtitle: string;
+}
+const { title, subtitle } = Astro.props;
+---
+
+<header class="content-hero">
+  <h1>{title}</h1>
+  <p class="subtitle">{subtitle}</p>
+  <slot />
+</header>
+
+<style>
+  .content-hero {
+    padding: var(--space-8) 0 var(--space-7);
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: var(--space-4);
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    max-width: 40rem;
+    margin: 0 auto;
+    font-size: var(--font-size-lg);
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 768px) {
+    .content-hero {
+      padding: var(--space-7) 0 var(--space-6);
+    }
+  }
+</style>

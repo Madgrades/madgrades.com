@@ -110,9 +110,25 @@ const groups = [
     color: var(--color-text-muted);
   }
 
+  /* On a phone each group is one line that scrolls sideways, so the links
+     take the room of about one result and the ad after it stays in the
+     first screen. */
   @media (max-width: 767px) {
+    ul {
+      flex-wrap: nowrap;
+      width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    li {
+      flex-shrink: 0;
+    }
+
     .match {
       min-height: 44px;
+      white-space: nowrap;
     }
   }
 </style>

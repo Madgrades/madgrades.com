@@ -78,8 +78,10 @@ const kept = {
     : { compareWith: query.compareWith }),
 };
 // The ad sits after this many results on phones, so it is in the first
-// screen on a 375x812 phone.
-const adAfter = 2;
+// screen on a 375x812 phone; the subject and instructor links take the
+// room of one result.
+const adAfter =
+  matches.subjects.length + matches.instructors.length > 0 ? 1 : 2;
 // As v1: the card opens the course; while comparing, its button opens the
 // comparison with the course the visitor started from.
 const compareHrefFor = (code: string) =>

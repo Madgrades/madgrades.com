@@ -1,26 +1,32 @@
 ---
-// The search page's filters: a card titled Filters with the subject and
-// instructor pickers, which apply as soon as they change, as explore's do.
-// A GET form, so the filters live in the URL; the words come from the
-// header's search bar and ride along hidden. Clear is a link to the same
-// search without filters. Without JavaScript an Apply button shows.
+// The search page's filters and sort options: a card titled Filters with the
+// sort links plus the subject and instructor pickers. A GET form keeps filters
+// in the URL; words in the header search bar ride along hidden.
 import {
   EntitySelect,
   type EntityOption,
 } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import { searchFiltersMessages as m } from "./search-filters.messages.ts";
+
+export interface SortOption {
+  readonly label: string;
+  readonly href: string;
+  readonly selected: boolean;
+}
 
 interface Props {
   query: string;
+  sorts: readonly SortOption[];
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
   hidden: Readonly<Record<string, string>>;
-  /** The search without its filters; undefined when there are none. */
+  /** The search without its filters or custom sort; undefined when at defaults. */
   clearHref: string | undefined;
 }
-const { query, subjects, instructors, hidden, clearHref } = Astro.props;
+const { query, sorts, subjects, instructors, hidden, clearHref } = Astro.props;
 ---
 
 <form class="search-filters" action="/search" method="get">
@@ -36,6 +42,23 @@ const { query, subjects, instructors, hidden, clearHref } = Astro.props;
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
+  <div class="field">
+    <span class="field-label">{t(m.sortBy)}</span>
+    <ul class="sort-list">
+      {sorts.map((choice) => (
+        <li>
+          <a
+            class="sort-choice"
+            href={choice.href}
+            aria-current={choice.selected ? "true" : undefined}
+          >
+            <span>{choice.label}</span>
+            {choice.selected && <Icon name="check" size={16} />}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
   <div class="field">
     <span class="field-label">{t(m.subjects)}</span>
     <EntitySelect
@@ -89,11 +112,57 @@ const { query, subjects, instructors, hidden, clearHref } = Astro.props;
   }
 
   .clear {
+    margin-left: auto;
     font-size: var(--font-size-sm);
     font-weight: 700;
   }
 
-  /* In the phone sheet, which has its own title: no card, no heading. */
+  .sort-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .sort-choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-divider);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--duration-fast);
+  }
+
+  li:last-child .sort-choice {
+    border-bottom: 0;
+  }
+
+  .sort-choice:hover,
+  .sort-choice:active {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .sort-choice[aria-current="true"] {
+    font-weight: 700;
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+  }
+
+  .sort-choice[aria-current="true"] :global(.icon) {
+    color: var(--color-accent);
+  }
+
+  /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
   @media (max-width: 767px) and (scripting: enabled) {
     .search-filters {
       padding: 0;
@@ -103,7 +172,15 @@ const { query, subjects, instructors, hidden, clearHref } = Astro.props;
     }
 
     h2 {
-      visibility: hidden;
+      display: none;
+    }
+
+    .head:empty {
+      display: none;
+    }
+
+    .sort-choice {
+      min-height: 48px;
     }
   }
 </style>

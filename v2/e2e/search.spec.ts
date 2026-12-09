@@ -48,13 +48,15 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/\/courses\//);
   });
 
-  test("sorting and paging stay in the URL", async ({ page }) => {
+  test("sorting and paging stay in the URL", async ({ page }, info) => {
     await page.goto("/search?query=chemistry&sort=number&order=asc");
     await expect(page.locator(".course-card").first()).toBeVisible();
     await page.getByRole("link", { name: "Page 2", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
-    await page.getByText(/^Sort by:/).click();
-    await expect(page.getByText("Sort options")).toBeVisible();
+    await showFilters(page, info.project.name === "phone");
+    await page.getByRole("link", { name: "Number (Highest First)" }).click();
+    await expect(page).toHaveURL(/sort=number/);
+    await expect(page).toHaveURL(/order=desc/);
   });
 
   test("words with a subject filter search within it, sorted by number", async ({

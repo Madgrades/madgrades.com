@@ -20,5 +20,8 @@ export type IconName =
   | "download"
   | "globe"
   | "copy"
+  | "message"
+  | "heart"
+  | "check"
   | "sliders"
   | "close";

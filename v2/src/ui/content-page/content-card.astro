@@ -1,0 +1,73 @@
+---
+// A card on a text page: an optional icon tile, a heading and the card's
+// content. Not a link, so it has no hover or press state.
+import Icon from "../icon/icon.astro";
+import type { IconName } from "../icon/icon-name.ts";
+
+interface Props {
+  title: string;
+  /** h2 for a card that is its own section, h3 for one inside a section. */
+  level: "h2" | "h3";
+  icon?: IconName;
+  id?: string;
+}
+const { title, level: Heading, icon, id } = Astro.props;
+---
+
+<section class="content-card" id={id}>
+  <div class="head">
+    {icon !== undefined && (
+      <span class="tile">
+        <Icon name={icon} size={18} />
+      </span>
+    )}
+    <Heading class="title">{title}</Heading>
+  </div>
+  <slot />
+</section>
+
+<style>
+  .content-card {
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-subtle);
+    /* A link to the card (the footer's #data) keeps it clear of the top. */
+    scroll-margin-top: var(--space-4);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-lg);
+  }
+
+  .title {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+
+  @media (max-width: 600px) {
+    .content-card {
+      padding: var(--space-4);
+    }
+  }
+
+  .content-card > :global(:last-child) {
+    margin-bottom: 0;
+  }
+</style>

@@ -22,10 +22,13 @@ test.describe("ai assistants", { tag: "@journey:ai" }, () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "Ask your AI assistant about grades",
     );
-    // Its name changes when clicked, so match both labels.
+    // Its name changes when clicked, so match both labels. Both faces stay
+    // in the button so its size never changes; only the shown one names it.
     const copy = page.getByRole("button", { name: /^Cop(y|ied)$/ });
+    const before = await copy.boundingBox();
     await copy.click();
-    await expect(copy).toHaveText("Copied");
+    await expect(copy).toHaveAccessibleName("Copied");
+    expect(await copy.boundingBox()).toEqual(before);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       mcpUrl,
     );

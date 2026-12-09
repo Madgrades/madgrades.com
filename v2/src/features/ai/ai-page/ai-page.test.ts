@@ -24,6 +24,18 @@ describe("AiPage", () => {
     );
   });
 
+  it("leads with the heading, then the link, then the setup steps", async () => {
+    const html = await render("en");
+    const h1 = html.indexOf("<h1");
+    const link = html.indexOf("data-copy-target");
+    const setup = html.indexOf("Set it up in your assistant");
+    const examples = html.indexOf("Ask things like");
+    expect(h1).toBeGreaterThanOrEqual(0);
+    expect(link).toBeGreaterThan(h1);
+    expect(setup).toBeGreaterThan(link);
+    expect(examples).toBeGreaterThan(setup);
+  });
+
   it("walks through Claude and ChatGPT", async () => {
     const html = await render("en");
     expect(html).toContain("Choose Add custom connector.");

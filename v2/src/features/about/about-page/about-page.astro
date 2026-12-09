@@ -1,87 +1,114 @@
 ---
-// Today's about page: About, Help out! with the feedback button, Data and
-// accuracy (the footer links to it as #data), and Advertisements, in a
-// narrow text column.
+// The about page: a hero saying what Madgrades is, then today's sections in
+// today's order as cards: Help out with the feedback button, Data and
+// accuracy (the footer links to it as #data) and Advertisements.
 import { t } from "../../../i18n/i18n.ts";
+import ContentCard from "../../../ui/content-page/content-card.astro";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
-import SectionDivider from "../section-divider/section-divider.astro";
 import { aboutMessages as m } from "./about-page.messages.ts";
 
 const feedbackUrl = "https://form.jotform.com/80705132647151";
+const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
 ---
 
 <div class="container about-page">
-  <SectionDivider label={t(m.about)} />
-  <p>{t(m.aboutText)}</p>
-  <SectionDivider label={t(m.help)} />
-  <p>{t(m.helpText)}</p>
-  <p>
-    <RichText
-      message={t(m.openSource)}
-      links={[{ href: "https://github.com/Madgrades", external: true }]}
-    />
-  </p>
-  <p class="feedback">
-    <a
-      class="button"
-      href={feedbackUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Icon name="thumbs-up" size={14} />
-      {t(m.feedback)}
-    </a>
-  </p>
-  <section id="data" class="data">
-    <SectionDivider label={t(m.data)} />
-    <p>
-      <RichText
-        message={t(m.dataSource)}
-        links={[
-          {
-            href: "https://keenant.com/articles/madgrades-transparency-report-2026",
-            external: true,
-          },
-          { href: "https://registrar.wisc.edu/grade-reports/", external: true },
-        ]}
-      />
-    </p>
-    <p>{t(m.dataNotOfficial)}</p>
-    <p>{t(m.dataErrors)}</p>
-    <p>{t(m.dataAsIs)}</p>
-    <p>
-      <RichText
-        message={t(m.dataReport)}
-        links={[
-          {
-            href: "https://github.com/Madgrades/madgrades.com/issues",
-            external: true,
-          },
-          { href: feedbackUrl, external: true },
-        ]}
-      />
-    </p>
-  </section>
-  <SectionDivider label={t(m.ads)} />
-  <p>{t(m.adsText)}</p>
+  <ContentHero title={t(m.heading)} subtitle={t(m.aboutText)} />
+
+  <div class="cards">
+    <ContentCard title={t(m.help)} level="h2" icon="thumbs-up">
+      <p>{t(m.helpText)}</p>
+      <p>
+        <RichText
+          message={t(m.openSource)}
+          links={[{ href: "https://github.com/Madgrades", external: true }]}
+        />
+      </p>
+      <a
+        class="button button-primary feedback"
+        href={feedbackUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="thumbs-up" size={14} />
+        {t(m.feedback)}
+      </a>
+    </ContentCard>
+    <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
+      <p>
+        <RichText
+          message={t(m.dataSource)}
+          links={[
+            {
+              href: "https://keenant.com/articles/madgrades-transparency-report-2026",
+              external: true,
+            },
+            {
+              href: "https://registrar.wisc.edu/grade-reports/",
+              external: true,
+            },
+          ]}
+        />
+      </p>
+      <ul class="cautions">
+        {cautions.map((caution) => (
+          <li>{t(caution)}</li>
+        ))}
+      </ul>
+      <p>
+        <RichText
+          message={t(m.dataReport)}
+          links={[
+            {
+              href: "https://github.com/Madgrades/madgrades.com/issues",
+              external: true,
+            },
+            { href: feedbackUrl, external: true },
+          ]}
+        />
+      </p>
+    </ContentCard>
+
+    <ContentCard title={t(m.ads)} level="h2" icon="heart">
+      <p>{t(m.adsText)}</p>
+    </ContentCard>
+  </div>
 </div>
 
 <style>
   .about-page {
-    max-width: calc(700px + 2 * var(--space-4));
-    padding-top: var(--space-7);
-    font-size: 1.07rem;
-    line-height: 1.7;
+    max-width: calc(800px + 2 * var(--space-4));
+    padding-bottom: var(--space-8);
+    line-height: 1.6;
     color: var(--color-text-muted);
   }
 
-  .feedback {
-    text-align: center;
+  /* The fine print, set apart in one quiet panel. */
+  .cautions {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+    background: var(--color-table-head);
+    border-radius: var(--radius-lg);
   }
 
-  /* The footer's link lands here; keep the heading clear of the top edge. */
-  .data {
-    scroll-margin-top: var(--space-4);
+  .cautions li + li {
+    margin-top: var(--space-2);
+  }
+
+  .feedback {
+    min-height: 48px;
+  }
+
+  /* On a phone the one action spans the card, where the thumb is. */
+  @media (max-width: 600px) {
+    .feedback {
+      width: 100%;
+    }
+  }
+
+  .cards {
+    display: grid;
+    gap: var(--space-4);
   }
 </style>

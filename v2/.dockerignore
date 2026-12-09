@@ -11,3 +11,4 @@ playwright-report
 test-results
 lighthouse
 storybook-static
+e2e

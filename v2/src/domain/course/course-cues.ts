@@ -1,0 +1,78 @@
+import { gpaGrades, type GpaGrade, type Grades } from "../grades/grades.ts";
+import type { Term } from "../terms/term.ts";
+
+/**
+ * What a course's search or explore row shows to help confirm it is the
+ * right course, rather than ranking it by GPA: the shape of its grades,
+ * when it runs and how big it is.
+ */
+export interface CourseCues {
+  /** Every term's A to F grades together. */
+  readonly grades: Grades;
+  /** The newest term it was offered in. */
+  readonly lastTerm: Term | undefined;
+  /** The terms it was offered in during the data's last 3 years. */
+  readonly recentTerms: readonly Term[];
+  /** A to F grades a year over those 3 years; 0 when none. */
+  readonly gradedPerYear: number;
+}
+
+/** How often a course runs, from its recent terms. */
+export type Offering =
+  "every-term" | "fall" | "spring" | "summer" | "occasionally";
+
+/**
+ * "Every term" when it ran in at least 2 of the 3 falls and 2 of the 3
+ * springs; one season when only that one is regular; "occasionally" for
+ * anything else it ran in; undefined when it hasn't run recently.
+ */
+export function offeringOf(recentTerms: readonly Term[]): Offering | undefined {
+  if (recentTerms.length === 0) {
+    return undefined;
+  }
+  const count = (season: Term["season"]) =>
+    recentTerms.filter((term) => term.season === season).length;
+  const fall = count("fall") >= 2;
+  const spring = count("spring") >= 2;
+  if (fall && spring) {
+    return "every-term";
+  }
+  if (fall) {
+    return "fall";
+  }
+  if (spring) {
+    return "spring";
+  }
+  return count("summer") >= 2 ? "summer" : "occasionally";
+}
+
+/** The hundreds a course number is in, such as 500 for COMP SCI 577. */
+export function levelOf(code: string): number | undefined {
+  const number = /(\d+)\s*$/.exec(code)?.[1];
+  return number === undefined
+    ? undefined
+    : Math.floor(Number(number) / 100) * 100;
+}
+
+/** The grade given most often; the better grade wins a tie. */
+export function mostCommonGrade(grades: Grades): GpaGrade | undefined {
+  if (grades.kind === "none") {
+    return undefined;
+  }
+  let best: GpaGrade = "A";
+  for (const grade of gpaGrades) {
+    if (grades.counts[grade] > grades.counts[best]) {
+      best = grade;
+    }
+  }
+  return best;
+}
+
+/** Rounds to 2 significant figures, as "~2,400 students a year" shows it. */
+export function roughly(value: number): number {
+  if (value <= 0) {
+    return 0;
+  }
+  const scale = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1);
+  return Math.round(value / scale) * scale;
+}

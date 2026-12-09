@@ -16,6 +16,7 @@ const view: ExploreView = {
       graded: 900,
       averageGraded: 45,
       gpa: 3.1,
+      cues: undefined,
     },
   ],
   pages: 3,

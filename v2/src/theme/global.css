@@ -87,7 +87,6 @@ select {
   touch-action: manipulation;
 }
 
-
 /* Read by screen readers, never drawn or scrolled to. A table ignores a
    1px width, so wrap tables in a div with this class rather than putting it
    on the table. */

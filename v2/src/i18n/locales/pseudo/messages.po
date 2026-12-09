@@ -39,6 +39,12 @@ msgstr ""
 msgid "course.gradesStat"
 msgstr ""
 
+#. About how many students get a grade in the course each year.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.perYear"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -100,6 +106,12 @@ msgstr ""
 msgid "explore.valueLabel"
 msgstr ""
 
+#. A course's level from its number, such as 500-level for 577.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.level"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -139,6 +151,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructorPage"
+msgstr ""
+
+#. How often a course has run in the last 3 years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.offering"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -207,6 +225,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.cues"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -638,6 +661,12 @@ msgstr ""
 msgid "compare.gradeTitle"
 msgstr ""
 
+#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.label"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
@@ -712,6 +741,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.lastTaught"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -2,6 +2,7 @@
  * The one conversion from the API's wire messages to the site's models.
  * Everything above the API layer uses the models, never the wire types.
  */
+import type { CourseCues } from "../../domain/course/course-cues.ts";
 import type { Course as WireCourse } from "../../gen/madgrades/v2/course_pb.ts";
 import type {
   CoursePageCourse as WireCoursePageCourse,
@@ -238,6 +239,24 @@ function filterChoiceFromWire(choice: WireFilterChoice): FilterChoice {
   return { id: idOf(choice.resource), label: choice.displayName };
 }
 
+/** A course's row cues from a search or explore row's fields. */
+function courseCuesFromWire(row: {
+  grades?: GradeDistribution | undefined;
+  lastTerm?: WireTerm | undefined;
+  recentTerms: readonly WireTerm[];
+  recentGradedPerYear: number;
+}): CourseCues {
+  return {
+    grades: gradesFromWire(row.grades),
+    lastTerm:
+      row.lastTerm === undefined ? undefined : termFromWire(row.lastTerm),
+    recentTerms: row.recentTerms
+      .map(termFromWire)
+      .filter((term) => term !== undefined),
+    gradedPerYear: row.recentGradedPerYear,
+  };
+}
+
 function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
   return {
     id: idOf(row.resource),
@@ -247,6 +266,8 @@ function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
     graded: row.graded,
     averageGraded: row.averageGraded,
     gpa: row.gpa,
+    // Only course rows have a last term.
+    cues: row.lastTerm === undefined ? undefined : courseCuesFromWire(row),
   };
 }
 
@@ -269,6 +290,7 @@ function courseCardFromWire(course: SearchPageCourse): CourseCardView {
     code: course.code,
     title: course.title,
     codes: course.codes,
+    cues: courseCuesFromWire(course),
   };
 }
 

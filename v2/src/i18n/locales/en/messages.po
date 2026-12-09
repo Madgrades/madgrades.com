@@ -178,6 +178,12 @@ msgstr "© 2018–{year} Madgrades"
 msgid "course.moreListings"
 msgstr "+{count} more"
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr "≈ {grade}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
@@ -338,6 +344,12 @@ msgstr "Avg. GPA"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
+
+#. Beside a GPA that falls between two letter grades' points, such as 'between B and AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr "between {lower} and {upper}"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1250,6 +1262,11 @@ msgstr "Use Madgrades in ChatGPT or Claude."
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "UW Madison Grade Distributions"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.scale"
+msgstr "UW Madison's grade points: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

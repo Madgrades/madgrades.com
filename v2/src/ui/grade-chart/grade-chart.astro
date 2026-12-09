@@ -15,6 +15,7 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
+import GpaScale from "../gpa-scale/gpa-scale.astro";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 
@@ -117,6 +118,7 @@ const bars = graded.flatMap((s, seriesIndex) =>
               name: s.name,
               gpa: formatShortGpa(gpaOf(s.counts)),
             })}
+            <GpaScale gpa={gpaOf(s.counts)} />
           </li>
         ))}
       </ul>

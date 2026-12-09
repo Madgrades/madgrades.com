@@ -33,7 +33,12 @@ Every v2 page follows these. The first one wins any conflict.
    native chrome or bottom tab bar.
 7. **Search everywhere.** A box in the header on desktop, an icon opening
    a full-screen search on phones.
-8. **Speed budgets hold.** LCP, CLS, TBT, CSS and island limits in
+8. **Every GPA says where it sits on UW's scale.** Beside the number,
+   quietly: "between B and AB", or "≈ AB" within 0.1 of a letter
+   (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0), with a help tip
+   listing the scale. `GpaScale` (`v2/src/ui/gpa-scale/`) computes it with
+   `gpaScalePlace`; the number keeps its size.
+9. **Speed budgets hold.** LCP, CLS, TBT, CSS and island limits in
    [PERFORMANCE.md](PERFORMANCE.md); server-rendered, no new libraries or
    fonts.
 
@@ -114,6 +119,8 @@ only.
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
 | A chart in a card, with a corner action | `ChartCard` | `v2/src/ui/chart-card/` |
 | Save a chart as a PNG (small icon button) | `SaveImage` | `v2/src/ui/save-image/` |
+| A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
+| Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |

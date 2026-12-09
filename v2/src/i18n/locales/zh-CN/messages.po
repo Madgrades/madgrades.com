@@ -181,6 +181,12 @@ msgstr "© 2018–{year} Madgrades 版权所有"
 msgid "course.moreListings"
 msgstr "另有 {count} 个"
 
+#. Beside a GPA within 0.1 of a letter grade's points, such as '≈ AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.near"
+msgstr "≈ {grade}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.about"
@@ -341,6 +347,12 @@ msgstr "平均 GPA"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
+
+#. Beside a GPA that falls between two letter grades' points, such as 'between B and AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr "介于 {lower} 和 {upper} 之间"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1253,6 +1265,11 @@ msgstr "在 ChatGPT 或 Claude 中使用 Madgrades。"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "威斯康星大学麦迪逊分校成绩分布"
+
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.scale"
+msgstr "威斯康星大学麦迪逊分校的绩点：A 4.0，AB 3.5，B 3.0，BC 2.5，C 2.0，D 1.0，F 0。"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

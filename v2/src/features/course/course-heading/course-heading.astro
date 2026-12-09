@@ -7,6 +7,7 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type { HeadingListings } from "../course-page/course-labels.ts";
 import { formatList, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
@@ -49,6 +50,7 @@ const { title, listings, grades } = Astro.props;
         <StatBadge tone="primary">
           <strong>{formatShortGpa(gpaOf(grades.counts))}</strong>
           {t(stat.gpa)}
+          <GpaScale gpa={gpaOf(grades.counts)} tip />
         </StatBadge>
         <StatBadge>
           {t(stat.grades, { count: gradedTotal(grades.counts) })}
@@ -71,7 +73,9 @@ const { title, listings, grades } = Astro.props;
     line-height: 1.2;
   }
 
+  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
   .facts {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;

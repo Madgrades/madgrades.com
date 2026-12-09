@@ -2,6 +2,7 @@ export const searchBoxMessages = {
   label: /*i18n*/ { id: "searchBox.label", message: "Search courses" },
   placeholder: /*i18n*/ { id: "searchBox.placeholder", message: "Search..." },
   submit: /*i18n*/ { id: "searchBox.submit", message: "Search" },
+  clear: /*i18n*/ { id: "searchBox.clear", message: "Clear search" },
   noResults: /*i18n*/ {
     id: "searchBox.noResults",
     message: "No courses found",

@@ -52,6 +52,39 @@
   cursor: pointer;
 }
 
+/* The ✕ sits left of the submit button while there are words. */
+.search-box-clear {
+  position: absolute;
+  top: 0;
+  right: 2.6em;
+  bottom: 0;
+  width: 2.4em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-faint);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.search-box-clear svg {
+  display: block;
+}
+
+.search-box:has(.search-box-clear) .search-box-input {
+  padding-right: 5em;
+}
+
+.search-box-hero .search-box-clear {
+  right: 3.5rem;
+}
+
+.search-box-hero:has(.search-box-clear) .search-box-input {
+  padding-right: 6.5rem;
+}
+
 .search-box-hero .search-box-input {
   min-height: 4.2rem;
   padding: 1.2rem 3.5rem 1.2rem 1.5rem;

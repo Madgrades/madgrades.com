@@ -95,6 +95,8 @@
      69px menu. Every link, button and the search box in it is one control
      height, centred on the bar's centre line by flex, never by font metrics. */
   --header-height: 97px;
+  /* Phones: one row of 44px controls, so pages start higher. */
+  --header-height-phone: 64px;
   --header-control-height: 40px;
   --duration-fast: 150ms;
 }

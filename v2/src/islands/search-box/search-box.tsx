@@ -20,6 +20,8 @@ export interface SearchBoxLabels {
   readonly label: string;
   readonly placeholder: string;
   readonly submit: string;
+  /** The ✕ that empties the box. */
+  readonly clear: string;
   readonly noResults: string;
   readonly noResultsHint: string;
   readonly unavailable: string;
@@ -40,6 +42,8 @@ export interface SearchBoxProps {
   readonly examplesUrl?: string;
   /** Kept on the results page while picking a course to compare with. */
   readonly compareWith?: string;
+  /** Other fields a new search keeps, such as the search page's filters. */
+  readonly keep?: readonly (readonly [string, string])[];
   /** For tests and stories: the API to call instead of the real one. */
   readonly client?: BrowserApi;
 }
@@ -187,6 +191,35 @@ export function SearchBox(props: SearchBoxProps) {
       />
       {props.compareWith !== undefined && (
         <input type="hidden" name="compareWith" value={props.compareWith} />
+      )}
+      {props.keep?.map(([name, value]) => (
+        <input
+          key={`${name}=${value}`}
+          type="hidden"
+          name={name}
+          value={value}
+        />
+      ))}
+      {query !== "" && (
+        <button
+          className="search-box-clear"
+          type="button"
+          aria-label={labels.clear}
+          onClick={() => {
+            setQuery("");
+            setSuggestions({ kind: "closed" });
+            inputRef.current?.focus();
+          }}
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
       )}
       <button
         className="search-box-submit"

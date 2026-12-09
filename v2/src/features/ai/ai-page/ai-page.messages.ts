@@ -1,0 +1,112 @@
+export const aiPageMessages = {
+  title: /*i18n*/ { id: "ai.title", message: "Use Madgrades in AI assistants" },
+  description: /*i18n*/ {
+    id: "ai.description",
+    message:
+      "Ask Claude, ChatGPT or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed.",
+  },
+  heading: /*i18n*/ {
+    id: "ai.heading",
+    message: "Ask your AI assistant about grades",
+  },
+  intro: /*i18n*/ {
+    id: "ai.intro",
+    message:
+      "Connect Madgrades to Claude, ChatGPT or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades.",
+  },
+  free: /*i18n*/ {
+    id: "ai.free",
+    message: "It's free and needs no account. Setup takes a minute.",
+  },
+  examples: /*i18n*/ { id: "ai.examples", message: "Ask things like" },
+  example1: /*i18n*/ {
+    id: "ai.example1",
+    message: "Which CHEM 103 instructor gives the highest grades?",
+  },
+  example2: /*i18n*/ {
+    id: "ai.example2",
+    message: "Compare MATH 221 and MATH 217.",
+  },
+  example3: /*i18n*/ {
+    id: "ai.example3",
+    message: "What's the average GPA in COMP SCI 577?",
+  },
+  example4: /*i18n*/ {
+    id: "ai.example4",
+    message: "Which PSYCH courses have the highest GPA?",
+  },
+  example5: /*i18n*/ {
+    id: "ai.example5",
+    message: "How have grades in ECON 101 changed over the years?",
+  },
+  link: /*i18n*/ { id: "ai.link", message: "The Madgrades link" },
+  linkHint: /*i18n*/ {
+    id: "ai.linkHint",
+    message: "You paste this into your assistant's settings.",
+  },
+  copy: /*i18n*/ { id: "ai.copy", message: "Copy" },
+  copied: /*i18n*/ { id: "ai.copied", message: "Copied" },
+  claude: /*i18n*/ { id: "ai.claude", message: "Claude" },
+  claude1: /*i18n*/ {
+    id: "ai.claude1",
+    message:
+      "Open Claude on the web at <0>claude.ai</0> or in the desktop app.",
+  },
+  claude2: /*i18n*/ {
+    id: "ai.claude2",
+    message: "Go to Settings, then Connectors.",
+  },
+  claude3: /*i18n*/ {
+    id: "ai.claude3",
+    message: "Choose Add custom connector.",
+  },
+  claude4: /*i18n*/ {
+    id: "ai.claude4",
+    message: "Name it Madgrades, paste the link and choose Add.",
+  },
+  claude5: /*i18n*/ {
+    id: "ai.claude5",
+    message: "In a chat, turn Madgrades on from the tools menu. Then ask away.",
+  },
+  chatgpt: /*i18n*/ { id: "ai.chatgpt", message: "ChatGPT" },
+  chatgpt1: /*i18n*/ {
+    id: "ai.chatgpt1",
+    message:
+      "Open ChatGPT on the web at <0>chatgpt.com</0> and go to Settings.",
+  },
+  chatgpt2: /*i18n*/ {
+    id: "ai.chatgpt2",
+    message: "Open Apps & Connectors. Under Advanced, turn on Developer mode.",
+  },
+  chatgpt3: /*i18n*/ {
+    id: "ai.chatgpt3",
+    message:
+      "Create a connector. Name it Madgrades, paste the link and pick No authentication.",
+  },
+  chatgpt4: /*i18n*/ {
+    id: "ai.chatgpt4",
+    message: "In a chat, pick Madgrades from the tools menu. Then ask away.",
+  },
+  plans: /*i18n*/ {
+    id: "ai.plans",
+    message:
+      "Some plans and school accounts don't allow custom connectors. If you can't find the setting, that's probably why.",
+  },
+  others: /*i18n*/ { id: "ai.others", message: "Other assistants" },
+  othersText: /*i18n*/ {
+    id: "ai.othersText",
+    message: "Any app that supports remote MCP servers can use the same link.",
+  },
+  data: /*i18n*/ { id: "ai.data", message: "Where the data comes from" },
+  dataText: /*i18n*/ {
+    id: "ai.dataText",
+    message:
+      "Your assistant reads the same data as this site: the registrar's public <0>grade reports</0>. Assistants can still get things wrong, so check the numbers on Madgrades before you count on them. <1>More about the data</1>.",
+  },
+  developers: /*i18n*/ { id: "ai.developers", message: "For developers" },
+  developersText: /*i18n*/ {
+    id: "ai.developersText",
+    message:
+      "The link is an MCP server. Setup for Claude Code, Cursor and VS Code, and its tools, are in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token.",
+  },
+};

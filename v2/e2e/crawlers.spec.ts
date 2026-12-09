@@ -20,6 +20,7 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     const sitemap = /^Sitemap: (.+)$/m.exec(robots)?.[1] ?? "";
     const xml = await (await request.get(new URL(sitemap).pathname)).text();
     expect(xml).toContain("/subjects/266</loc>");
+    expect(xml).toContain("/ai</loc>");
   });
 
   test("llms.txt describes the site", async ({ request }) => {

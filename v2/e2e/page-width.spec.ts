@@ -19,6 +19,7 @@ const pages = [
   "/explore/subjects",
   "/search?query=calculus",
   "/about",
+  "/ai",
 ];
 
 test.describe("page width", { tag: "@journey:page-width" }, () => {

@@ -221,6 +221,11 @@ msgid "project.badgerbase"
 msgstr "Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ratings into a single connected dataset for advanced querying."
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.ai"
+msgstr "AI"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
 msgstr "All instructors"
@@ -246,6 +251,11 @@ msgid "home.student.text"
 msgstr "An independent, open-source project built by Badgers to help Badgers."
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.othersText"
+msgstr "Any app that supports remote MCP servers can use the same link."
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
 msgstr "API"
@@ -264,6 +274,21 @@ msgstr "API Unstable"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.apply"
 msgstr "Apply filters"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.description"
+msgstr "Ask Claude, ChatGPT or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.examples"
+msgstr "Ask things like"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.heading"
+msgstr "Ask your AI assistant about grades"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -321,9 +346,24 @@ msgid "leave.cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt"
+msgstr "ChatGPT"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Check out these helpful tools built by UW Madison students. These projects are not affiliated with Madgrades. Use at your own risk."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude3"
+msgstr "Choose Add custom connector."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude"
+msgstr "Claude"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -334,6 +374,11 @@ msgstr "Clear"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "Close"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
+msgstr "Compare MATH 221 and MATH 217."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -356,9 +401,24 @@ msgid "home.title1.highlight"
 msgstr "confidence"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.intro"
+msgstr "Connect Madgrades to Claude, ChatGPT or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades."
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.continue"
 msgstr "Continue"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copied"
+msgstr "Copied"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copy"
+msgstr "Copy"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -406,6 +466,11 @@ msgstr "Courses taught"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
 msgstr "Courses updated {term}."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt3"
+msgstr "Create a connector. Name it Madgrades, paste the link and pick No authentication."
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -488,6 +553,11 @@ msgid "explore.filterSubjects"
 msgstr "Filter subjects"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developers"
+msgstr "For developers"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>send feedback</1>."
@@ -501,6 +571,11 @@ msgstr "Get notified instantly when seats open up in your courses. Real-time upd
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "Go home"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude2"
+msgstr "Go to Settings, then Connectors."
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -539,9 +614,24 @@ msgid "about.adsText"
 msgstr "Hosting this website costs money: server costs, domain fees, and engineering efforts. There is a single ad on the search page that helps fund the project. We do not sell any other ad slots, but we are happy to link out to support other student projects. Feel free to reach out!"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example5"
+msgstr "How have grades in ECON 101 changed over the years?"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.placeholder"
 msgstr "i.e. Math 222, Music in Performance"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt4"
+msgstr "In a chat, pick Madgrades from the tools menu. Then ask away."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude5"
+msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -562,6 +652,11 @@ msgstr "Instructors"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
 msgstr "Instructors"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.free"
+msgstr "It's free and needs no account. Setup takes a minute."
 
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
@@ -633,6 +728,11 @@ msgstr "Main"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
 msgstr "Menu"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude4"
+msgstr "Name it Madgrades, paste the link and choose Add."
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -716,9 +816,29 @@ msgid "search.sort.number"
 msgstr "Number (Lowest First)"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt2"
+msgstr "Open Apps & Connectors. Under Advanced, turn on Developer mode."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt1"
+msgstr "Open ChatGPT on the web at <0>chatgpt.com</0> and go to Settings."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude1"
+msgstr "Open Claude on the web at <0>claude.ai</0> or in the desktop app."
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
 msgstr "Opens an external site"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.others"
+msgstr "Other assistants"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -896,6 +1016,11 @@ msgid "home.title4.highlight"
 msgstr "Smarter"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.plans"
+msgstr "Some plans and school accounts don't allow custom connectors. If you can't find the setting, that's probably why."
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.title"
 msgstr "Something went wrong"
@@ -996,6 +1121,16 @@ msgid "about.dataAsIs"
 msgstr "The data is provided as is, without warranty of any kind."
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developersText"
+msgstr "The link is an MCP server. Setup for Claude Code, Cursor and VS Code, and its tools, are in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.link"
+msgstr "The Madgrades link"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr "The total number of students with grades reported."
@@ -1036,6 +1171,16 @@ msgid "footer.unknown"
 msgstr "Unknown Status"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.title"
+msgstr "Use Madgrades in AI assistants"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.ai"
+msgstr "Use Madgrades in ChatGPT or Claude"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "UW Madison Grade Distributions"
@@ -1066,9 +1211,34 @@ msgid "home.visualized.text"
 msgstr "We transform millions of rows of raw PDF data into simple, readable charts."
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example3"
+msgstr "What's the average GPA in COMP SCI 577?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.data"
+msgstr "Where the data comes from"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
+msgstr "Which CHEM 103 instructor gives the highest grades?"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr "Which PSYCH courses have the highest GPA?"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "You are about to visit an external website:"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.linkHint"
+msgstr "You paste this into your assistant's settings."
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -1084,3 +1254,8 @@ msgstr "You're offline. Couldn't load that selection."
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title3.prefix"
 msgstr "Your "
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.dataText"
+msgstr "Your assistant reads the same data as this site: the registrar's public <0>grade reports</0>. Assistants can still get things wrong, so check the numbers on Madgrades before you count on them. <1>More about the data</1>."

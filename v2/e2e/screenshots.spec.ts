@@ -16,6 +16,7 @@ const pages: Record<string, string> = {
   "explore-instructors": "/explore/instructors",
   "explore-subjects": "/explore/subjects",
   about: "/about",
+  ai: "/ai",
   "not-found": "/nope",
 };
 const trial = ["home", "course", "explore"];

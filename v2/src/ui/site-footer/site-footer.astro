@@ -1,5 +1,6 @@
 ---
-// Today's footer: the muted logo, who made it, the data note with its link to
+// Today's footer: the muted logo, who made it, the link to the AI
+// assistant page, the data note with its link to
 // the about page's data section, the sponsor, and the API, revision and
 // uptime badges. Uptime is read on the server
 // (site/uptime.ts), so the footer needs no JavaScript.
@@ -47,6 +48,9 @@ const shortRevision = revision.slice(0, 7);
       <div>
         <div>
           {t(m.madeBy)} <a href="https://keenant.com">Keenan Thompson</a>
+        </div>
+        <div class="ai">
+          <a href="/ai">{t(m.ai)}</a>
         </div>
         <small>
           {t(m.unaffiliated)} <a href="/about#data">{t(m.dataErrors)}</a>
@@ -122,6 +126,11 @@ const shortRevision = revision.slice(0, 7);
 
   .about small {
     font-size: 0.8rem;
+  }
+
+  .ai {
+    margin-block: var(--space-1);
+    font-size: 0.9rem;
   }
 
   .languages {

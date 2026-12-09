@@ -16,6 +16,10 @@ export const siteFooterMessages = {
     id: "footer.copyright",
     message: "© 2018–{year} Madgrades",
   },
+  ai: /*i18n*/ {
+    id: "footer.ai",
+    message: "Use Madgrades in ChatGPT or Claude",
+  },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },
   uptime: /*i18n*/ { id: "footer.uptime", message: "{percent}% Uptime" },

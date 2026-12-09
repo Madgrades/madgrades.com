@@ -224,6 +224,11 @@ msgid "project.badgerbase"
 msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.ai"
+msgstr "AI"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
 msgstr "所有教师"
@@ -249,6 +254,11 @@ msgid "home.student.text"
 msgstr "由 Badger 打造、为 Badger 服务的独立开源项目。"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.othersText"
+msgstr "任何支持远程 MCP 服务器的应用都可以使用同一个链接。"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
 msgstr "API"
@@ -267,6 +277,21 @@ msgstr "API 不稳定"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.apply"
 msgstr "应用筛选"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.description"
+msgstr "向 Claude、ChatGPT 或其他 AI 助手询问威斯康星大学麦迪逊分校的成绩，它会在 Madgrades 上查找。免费，无需账号。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.examples"
+msgstr "可以这样问"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.heading"
+msgstr "向你的 AI 助手询问成绩"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -324,9 +349,24 @@ msgid "leave.cancel"
 msgstr "取消"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt"
+msgstr "ChatGPT"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "看看这些由威斯康星大学麦迪逊分校学生开发的实用工具。这些项目与 Madgrades 无关，使用风险自负。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude3"
+msgstr "选择 Add custom connector（添加自定义连接器）。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude"
+msgstr "Claude"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -337,6 +377,11 @@ msgstr "清除"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "关闭"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
+msgstr "比较 MATH 221 和 MATH 217。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -359,9 +404,24 @@ msgid "home.title1.highlight"
 msgstr "更有把握"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.intro"
+msgstr "把 Madgrades 连接到 Claude、ChatGPT 或其他 AI 助手。然后问它威斯康星大学麦迪逊分校的成绩，它会在 Madgrades 上查找。"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.continue"
 msgstr "继续"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copied"
+msgstr "已复制"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copy"
+msgstr "复制"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -409,6 +469,11 @@ msgstr "所授课程"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt3"
+msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 No authentication（无需验证）。"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -491,6 +556,11 @@ msgid "explore.filterSubjects"
 msgstr "筛选学科"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developers"
+msgstr "开发者"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发送反馈</1>。"
@@ -504,6 +574,11 @@ msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "返回首页"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude2"
+msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -542,9 +617,24 @@ msgid "about.adsText"
 msgstr "运营这个网站需要花钱：服务器费用、域名费用以及开发投入。搜索页面上有一个广告位，用来帮助项目维持运营。我们不出售其他广告位，但很乐意链接其他学生项目来支持他们。欢迎随时联系我们！"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example5"
+msgstr "ECON 101 的成绩这些年有什么变化？"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.placeholder"
 msgstr "例如 Math 222、Music in Performance"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt4"
+msgstr "在对话中，从工具菜单里选择 Madgrades。然后尽管提问。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude5"
+msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -565,6 +655,11 @@ msgstr "教师"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
 msgstr "教师"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.free"
+msgstr "免费，无需账号。设置只需一分钟。"
 
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
@@ -636,6 +731,11 @@ msgstr "主导航"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
 msgstr "菜单"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude4"
+msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -719,9 +819,29 @@ msgid "search.sort.number"
 msgstr "课号（从低到高）"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt2"
+msgstr "打开 Apps & Connectors（应用和连接器）。在 Advanced（高级）中打开 Developer mode（开发者模式）。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt1"
+msgstr "在网页版 <0>chatgpt.com</0> 打开 ChatGPT，进入 Settings（设置）。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude1"
+msgstr "在网页版 <0>claude.ai</0> 或桌面应用中打开 Claude。"
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
 msgstr "打开外部网站"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.others"
+msgstr "其他助手"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -899,6 +1019,11 @@ msgid "home.title4.highlight"
 msgstr "更聪明"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.plans"
+msgstr "部分套餐和学校账号不允许添加自定义连接器。如果找不到这个设置，多半是这个原因。"
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.title"
 msgstr "出错了"
@@ -999,6 +1124,16 @@ msgid "about.dataAsIs"
 msgstr "数据按“原样”提供，不作任何形式的保证。"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developersText"
+msgstr "这个链接是一个 MCP 服务器。Claude Code、Cursor 和 VS Code 的设置方法及其工具，请见 <0>MCP 文档</0>。要开发你自己的应用，请使用 <1>Madgrades API</1> 和免费令牌。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.link"
+msgstr "Madgrades 链接"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr "有成绩记录的学生总数。"
@@ -1039,6 +1174,16 @@ msgid "footer.unknown"
 msgstr "状态未知"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.title"
+msgstr "在 AI 助手中使用 Madgrades"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.ai"
+msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "威斯康星大学麦迪逊分校成绩分布"
@@ -1069,9 +1214,34 @@ msgid "home.visualized.text"
 msgstr "我们把数百万行原始 PDF 数据转换成简洁易读的图表。"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example3"
+msgstr "COMP SCI 577 的平均 GPA 是多少？"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.data"
+msgstr "数据来源"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
+msgstr "CHEM 103 的哪位老师给分最高？"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr "哪些 PSYCH 课程的 GPA 最高？"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "你即将访问一个外部网站："
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.linkHint"
+msgstr "把它粘贴到你的助手设置中。"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -1087,3 +1257,8 @@ msgstr "你已离线，无法加载所选内容。"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title3.prefix"
 msgstr "每位 "
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.dataText"
+msgstr "你的助手读取的数据和本网站相同：注册办公室公开的<0>成绩报告</0>。AI 助手仍可能出错，所以在依赖这些数字之前，请在 Madgrades 上核对。<1>关于数据的更多信息</1>。"

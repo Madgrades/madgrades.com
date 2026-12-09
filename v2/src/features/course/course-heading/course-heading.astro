@@ -5,7 +5,11 @@
 import type { Grades } from "../../../domain/grades/grades.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type { HeadingListings } from "../course-page/course-labels.ts";
-import { formatList, formatShortGpa } from "../../../i18n/format.ts";
+import {
+  formatCompactCount,
+  formatList,
+  formatShortGpa,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
@@ -52,7 +56,11 @@ const { title, listings, grades } = Astro.props;
           <GpaScale gpa={gpaOf(grades.counts)} tip />
         </StatBadge>
         <StatBadge>
-          {t(stat.grades, { count: gradedTotal(grades.counts) })}
+          <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
+            {t(stat.gradesCompact, {
+              count: formatCompactCount(gradedTotal(grades.counts)),
+            })}
+          </span>
         </StatBadge>
       </>
     )}

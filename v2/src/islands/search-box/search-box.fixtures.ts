@@ -21,7 +21,7 @@ export const searchBoxLabels: SearchBoxLabels = {
   tryLabel: "Try",
   quickPicks: "Try a course",
   gradesCount: "{count} grades",
-  everyTerm: "Every term",
+  everyTerm: "Fall & Spring",
   fallOnly: "Fall",
   springOnly: "Spring",
   summerOnly: "Summer",

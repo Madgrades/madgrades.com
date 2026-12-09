@@ -10,7 +10,10 @@ defineGolden({
   prepare: async (page) => {
     await page.getByRole("combobox").fill("algorithms");
     await page.locator(".search-box-live").waitFor({ state: "visible" });
-    await page.getByRole("option").first().waitFor({ state: "visible" });
+    await page
+      .locator(".search-box-live-bar")
+      .first()
+      .waitFor({ state: "visible" });
   },
 });
 
@@ -31,8 +34,8 @@ defineGolden({
             .getByRole("dialog", { name: "Search courses" })
             .getByRole("combobox")
         : page.getByRole("combobox", { name: "Search courses" });
-    await input.fill("algorithms");
+    await input.fill("math");
     await page.locator(".search-box-live").waitFor({ state: "visible" });
-    await page.getByRole("option").first().waitFor({ state: "visible" });
+    await page.getByRole("option").nth(1).waitFor({ state: "visible" });
   },
 });

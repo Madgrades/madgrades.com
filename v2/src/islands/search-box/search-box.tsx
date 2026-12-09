@@ -36,10 +36,14 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
+  formatCompact,
+  getCachedSuggestions,
+  isHighConfidenceMatch,
   isInOpenDialog,
   isPhoneViewport,
   moveActive,
   quickPickQueries,
+  setCachedSuggestions,
   type Suggestions,
 } from "./suggestions.ts";
 import "./search-box.css";
@@ -96,7 +100,7 @@ export interface SearchBoxProps {
   readonly client?: BrowserApi;
 }
 
-const debounceMs = 200;
+const debounceMs = 80;
 
 function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
   switch (offering) {
@@ -203,6 +207,20 @@ export function SearchBox(props: SearchBoxProps) {
       setPreviewId(undefined);
       return;
     }
+    const cached = getCachedSuggestions(trimmed, props.compareWith);
+    if (cached !== undefined) {
+      setPreviewId(cached.courses[0]?.id);
+      setSuggestions({
+        kind: "ready",
+        query: trimmed,
+        ...cached,
+      });
+      setActive(-1);
+      void loadSubjectNames(props.subjectNamesUrl).then((names) => {
+        setSubjects(names);
+      });
+      return;
+    }
     setSuggestions({ kind: "loading", query: trimmed });
     const run = () => {
       const controller = new AbortController();
@@ -217,23 +235,56 @@ export function SearchBox(props: SearchBoxProps) {
         props.compareWith === undefined
           ? find(trimmed, controller.signal).catch(() => [])
           : Promise.resolve([]);
-      Promise.all([
-        client.searchCourses(trimmed, controller.signal),
-        extra((q, signal) => client.searchSubjects(q, signal)),
-        extra((q, signal) => client.searchInstructors(q, signal)),
-        loadSubjectNames(props.subjectNamesUrl),
-      ]).then(
-        ([courses, foundSubjects, instructors, names]) => {
-          setSubjects(names);
+
+      const coursesPromise = client.searchCourses(trimmed, controller.signal);
+      const subjectsPromise = extra((q, signal) =>
+        client.searchSubjects(q, signal),
+      );
+      const instructorsPromise = extra((q, signal) =>
+        client.searchInstructors(q, signal),
+      );
+      const namesPromise = loadSubjectNames(props.subjectNamesUrl);
+
+      // Render course suggestions + live chart immediately as soon as courses
+      // return, without blocking on slower subject/instructor lookups.
+      void coursesPromise.then(
+        (courses) => {
+          if (controller.signal.aborted) {
+            return;
+          }
           setPreviewId(courses[0]?.id);
           setSuggestions({
             kind: "ready",
             query: trimmed,
             courses,
-            subjects: foundSubjects.slice(0, entitySuggestionCount),
-            instructors: instructors.slice(0, entitySuggestionCount),
+            subjects: [],
+            instructors: [],
           });
           setActive(-1);
+          void Promise.all([
+            subjectsPromise,
+            instructorsPromise,
+            namesPromise,
+          ]).then(([foundSubjects, instructors, names]) => {
+            if (controller.signal.aborted) {
+              return;
+            }
+            const nextSubjects = foundSubjects.slice(0, entitySuggestionCount);
+            const nextInstructors = instructors.slice(0, entitySuggestionCount);
+            setSubjects(names);
+            setCachedSuggestions(trimmed, props.compareWith, {
+              courses,
+              subjects: nextSubjects,
+              instructors: nextInstructors,
+            });
+            setSuggestions({
+              kind: "ready",
+              query: trimmed,
+              courses,
+              subjects: nextSubjects,
+              instructors: nextInstructors,
+            });
+          });
         },
         () => {
           if (!controller.signal.aborted) {
@@ -269,20 +320,33 @@ export function SearchBox(props: SearchBoxProps) {
       ready?.courses.length ?? 0,
     ),
   );
-  // One list for the arrow keys, in the order the groups show.
-  // Subjects and instructors first: at most 3 each, they stay in view,
-  // and the courses follow.
-  const hrefs = [
-    ...subjectOptions.map((subject) => subjectPath(subject.code)),
-    ...instructorOptions.map((instructor) => instructorPath(instructor)),
-    ...courses.map((course) => hrefOf(course)),
-  ];
-  const courseStart = subjectOptions.length + instructorOptions.length;
-  const empty = hrefs.length === 0;
-  const grouped = subjectOptions.length + instructorOptions.length > 0;
   const previewCourse =
     courses.find((course) => course.id === previewId) ?? courses[0];
   const hasLive = previewCourse?.grades?.kind === "graded";
+  const topHasLive = courses[0]?.grades?.kind === "graded";
+  const otherCourses = hasLive && topHasLive ? courses.slice(1) : courses;
+  const highConfidence = isHighConfidenceMatch(
+    query,
+    courses,
+    subjectOptions,
+    instructorOptions,
+    subjects,
+  );
+  // One list for the arrow keys: subjects, instructors, live preview card (when shown), then other matches.
+  const hrefs = [
+    ...subjectOptions.map((subject) => subjectPath(subject.code)),
+    ...instructorOptions.map((instructor) => instructorPath(instructor)),
+    ...(hasLive ? [hrefOf(previewCourse)] : []),
+    ...otherCourses.map((course) => hrefOf(course)),
+  ];
+  const courseStart = subjectOptions.length + instructorOptions.length;
+  const otherStart = courseStart + (hasLive ? 1 : 0);
+  const hasList =
+    otherCourses.length > 0 ||
+    subjectOptions.length > 0 ||
+    instructorOptions.length > 0;
+  const empty = hrefs.length === 0;
+  const grouped = subjectOptions.length + instructorOptions.length > 0;
   const showQuickPicks =
     (mobileFocused || inModalDialog) &&
     suggestions.kind === "closed" &&
@@ -305,17 +369,24 @@ export function SearchBox(props: SearchBoxProps) {
       event.preventDefault();
       const next = moveActive(active, hrefs.length, event.key);
       setActive(next);
-      const pickedCourse = courses[next - courseStart];
-      if (pickedCourse !== undefined) {
-        setPreviewId(pickedCourse.id);
+      if (next >= otherStart) {
+        const pickedCourse = otherCourses[next - otherStart];
+        if (pickedCourse !== undefined) {
+          setPreviewId(pickedCourse.id);
+        }
       }
     } else if (event.key === "Escape") {
       closeFocus();
-    } else if (event.key === "Enter" && active >= 0) {
-      const href = hrefs[active];
-      if (href !== undefined) {
+    } else if (event.key === "Enter") {
+      if (active >= 0) {
+        const href = hrefs[active];
+        if (href !== undefined) {
+          event.preventDefault();
+          window.location.assign(href);
+        }
+      } else if (highConfidence && courses[0] !== undefined) {
         event.preventDefault();
-        window.location.assign(href);
+        window.location.assign(hrefOf(courses[0]));
       }
     }
   }
@@ -393,7 +464,9 @@ export function SearchBox(props: SearchBoxProps) {
             }}
             onKeyDown={onKeyDown}
             onFocus={() => {
-              setFocused(true);
+              if (variant === "header") {
+                setFocused(true);
+              }
               // Fetched while the visitor types, so suggestions don't wait on it.
               void loadSubjectNames(props.subjectNamesUrl);
             }}
@@ -502,7 +575,11 @@ export function SearchBox(props: SearchBoxProps) {
         />
       ))}
       <div
-        className={["search-box-results", hasLive ? "has-live" : ""]
+        className={[
+          "search-box-results",
+          hasLive ? "has-live" : "",
+          hasList ? "has-list" : "",
+        ]
           .filter(Boolean)
           .join(" ")}
         id={listId}
@@ -540,6 +617,9 @@ export function SearchBox(props: SearchBoxProps) {
         {previewCourse !== undefined &&
           previewCourse.grades?.kind === "graded" && (
             <LiveCourseChart
+              id={optionId(courseStart)}
+              selected={courseStart === active}
+              confident={highConfidence && previewCourse.id === courses[0]?.id}
               course={previewCourse}
               href={hrefOf(previewCourse)}
               subjects={subjects}
@@ -547,7 +627,7 @@ export function SearchBox(props: SearchBoxProps) {
             />
           )}
         <div className="search-box-list">
-          {courses.length > 0 && (
+          {otherCourses.length > 0 && (
             <div role="group" aria-labelledby={`${id}-courses`}>
               <div
                 id={`${id}-courses`}
@@ -555,28 +635,19 @@ export function SearchBox(props: SearchBoxProps) {
                 role="presentation"
                 hidden={!hasLive && !grouped ? true : undefined}
               >
-                {hasLive && courses.length > 1
-                  ? labels.otherMatches
-                  : labels.courses}
+                {hasLive ? labels.otherMatches : labels.courses}
               </div>
-              {courses.map((course, index) => {
+              {otherCourses.map((course, index) => {
                 const isPreview = course.id === previewCourse?.id;
+                const optionIndex = otherStart + index;
                 const showSwap =
-                  courses.length > 1 && course.grades?.kind === "graded";
+                  otherCourses.length > 0 && course.grades?.kind === "graded";
                 return (
-                  <div
-                    key={course.id}
-                    className={[
-                      "search-box-option-wrap",
-                      isPreview ? "is-preview" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
+                  <div key={course.id} className="search-box-option-wrap">
                     <a
-                      id={optionId(courseStart + index)}
+                      id={optionId(optionIndex)}
                       role="option"
-                      aria-selected={courseStart + index === active}
+                      aria-selected={optionIndex === active}
                       className="search-box-option search-box-option-course"
                       href={hrefOf(course)}
                       onMouseEnter={() => {
@@ -720,12 +791,15 @@ export function SearchBox(props: SearchBoxProps) {
 
 /** Compact live grade distribution card pinned above or beside suggestions. */
 function LiveCourseChart(props: {
+  readonly id: string;
+  readonly selected: boolean;
+  readonly confident: boolean;
   readonly course: CourseSuggestion;
   readonly href: string;
   readonly subjects: SubjectNames;
   readonly labels: SearchBoxLabels;
 }) {
-  const { course, href, subjects, labels } = props;
+  const { id, selected, confident, course, href, subjects, labels } = props;
   if (course.grades?.kind !== "graded") {
     return null;
   }
@@ -742,7 +816,16 @@ function LiveCourseChart(props: {
   const code = courseCode(course, subjects);
 
   return (
-    <a className="search-box-live" href={href} aria-label={course.title}>
+    <a
+      id={id}
+      role="option"
+      aria-selected={selected}
+      className={["search-box-live", confident ? "is-confident" : ""]
+        .filter(Boolean)
+        .join(" ")}
+      href={href}
+      aria-label={course.title}
+    >
       <div className="search-box-live-head">
         <div className="search-box-live-titles">
           <span className="search-box-live-code">{code}</span>
@@ -803,7 +886,7 @@ function LiveCourseChart(props: {
         })}
       </div>
       <div className="search-box-live-foot">
-        <span>{fillCount(labels.gradesCount, total.toLocaleString())}</span>
+        <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>
         )}

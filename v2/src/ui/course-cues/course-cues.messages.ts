@@ -8,7 +8,7 @@ export const courseCuesMessages = {
     id: "courseCues.offering",
     comment: "How often a course has run in the last 3 years.",
     message:
-      "{offering, select, every {Every term} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
+      "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
   },
   lastTaught: /*i18n*/ {
     id: "courseCues.lastTaught",

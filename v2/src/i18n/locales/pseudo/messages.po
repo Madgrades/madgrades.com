@@ -882,6 +882,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
 msgstr ""
 
@@ -978,11 +983,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
 msgstr ""
 
 #. js-lingui-explicit-id

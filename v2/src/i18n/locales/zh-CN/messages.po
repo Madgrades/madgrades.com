@@ -594,7 +594,7 @@ msgstr "成绩分布，"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
-msgstr "参与帮助"
+msgstr "帮帮我们！"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -885,8 +885,13 @@ msgstr "上一页"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "提供反馈"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "对网站有疑问、问题或建议？发送反馈，我们会尽快回复你。"
+msgstr "对网站有疑问、问题或建议？提供反馈，我们会尽快回复你。"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -982,11 +987,6 @@ msgstr "选择一门课程与 {course} 对比。"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "学期"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
-msgstr "发送反馈"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

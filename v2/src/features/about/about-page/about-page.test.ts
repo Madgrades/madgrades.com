@@ -13,9 +13,23 @@ describe("AboutPage", () => {
     const html = await render("en");
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain("About Madgrades");
-    for (const heading of ["Data and accuracy", "Help out", "Advertisements"]) {
+    for (const heading of [
+      "Data and accuracy",
+      "Help out!",
+      "Advertisements",
+    ]) {
       expect(html).toMatch(new RegExp(`<h2[^>]*>${heading}</h2>`));
     }
+  });
+
+  it("keeps today's sections in today's order", async () => {
+    const html = await render("en");
+    const help = html.indexOf("Help out!");
+    const data = html.indexOf("Data and accuracy");
+    const ads = html.indexOf("Advertisements");
+    expect(help).toBeGreaterThan(0);
+    expect(data).toBeGreaterThan(help);
+    expect(ads).toBeGreaterThan(data);
   });
 
   it("keeps the footer's #data link target on the data section", async () => {
@@ -28,7 +42,7 @@ describe("AboutPage", () => {
   it("links the feedback form and the source code", async () => {
     const html = await render("en");
     expect(html).toContain('href="https://form.jotform.com/80705132647151"');
-    expect(html).toContain("Send feedback");
+    expect(html).toContain("Provide feedback");
     expect(html).toContain('href="https://github.com/Madgrades"');
   });
 

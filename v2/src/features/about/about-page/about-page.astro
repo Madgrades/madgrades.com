@@ -1,7 +1,7 @@
 ---
-// The about page: a hero saying what Madgrades is, Data and accuracy as a
-// full-width card (the footer links to it as #data), then Help out with the
-// feedback button and Advertisements side by side.
+// The about page: a hero saying what Madgrades is, then today's sections in
+// today's order as cards: Help out with the feedback button, Data and
+// accuracy (the footer links to it as #data) and Advertisements.
 import { t } from "../../../i18n/i18n.ts";
 import ContentCard from "../../../ui/content-page/content-card.astro";
 import ContentHero from "../../../ui/content-page/content-hero.astro";
@@ -16,39 +16,7 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
 <div class="container about-page">
   <ContentHero title={t(m.heading)} subtitle={t(m.aboutText)} />
 
-  <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
-    <p>
-      <RichText
-        message={t(m.dataSource)}
-        links={[
-          {
-            href: "https://keenant.com/articles/madgrades-transparency-report-2026",
-            external: true,
-          },
-          { href: "https://registrar.wisc.edu/grade-reports/", external: true },
-        ]}
-      />
-    </p>
-    <ul class="cautions">
-      {cautions.map((caution) => (
-        <li>{t(caution)}</li>
-      ))}
-    </ul>
-    <p>
-      <RichText
-        message={t(m.dataReport)}
-        links={[
-          {
-            href: "https://github.com/Madgrades/madgrades.com/issues",
-            external: true,
-          },
-          { href: feedbackUrl, external: true },
-        ]}
-      />
-    </p>
-  </ContentCard>
-
-  <div class="pair">
+  <div class="cards">
     <ContentCard title={t(m.help)} level="h2" icon="thumbs-up">
       <p>{t(m.helpText)}</p>
       <p>
@@ -63,10 +31,45 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
         target="_blank"
         rel="noopener noreferrer"
       >
-        <Icon name="message" size={14} />
+        <Icon name="thumbs-up" size={14} />
         {t(m.feedback)}
       </a>
     </ContentCard>
+    <ContentCard title={t(m.data)} level="h2" icon="database" id="data">
+      <p>
+        <RichText
+          message={t(m.dataSource)}
+          links={[
+            {
+              href: "https://keenant.com/articles/madgrades-transparency-report-2026",
+              external: true,
+            },
+            {
+              href: "https://registrar.wisc.edu/grade-reports/",
+              external: true,
+            },
+          ]}
+        />
+      </p>
+      <ul class="cautions">
+        {cautions.map((caution) => (
+          <li>{t(caution)}</li>
+        ))}
+      </ul>
+      <p>
+        <RichText
+          message={t(m.dataReport)}
+          links={[
+            {
+              href: "https://github.com/Madgrades/madgrades.com/issues",
+              external: true,
+            },
+            { href: feedbackUrl, external: true },
+          ]}
+        />
+      </p>
+    </ContentCard>
+
     <ContentCard title={t(m.ads)} level="h2" icon="heart">
       <p>{t(m.adsText)}</p>
     </ContentCard>
@@ -104,10 +107,8 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
     }
   }
 
-  .pair {
+  .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
     gap: var(--space-4);
-    margin-top: var(--space-4);
   }
 </style>

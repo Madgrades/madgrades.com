@@ -591,7 +591,7 @@ msgstr "Grade distributions, "
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
-msgstr "Help out"
+msgstr "Help out!"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -882,8 +882,13 @@ msgstr "Previous page"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.feedback"
+msgstr "Provide feedback"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "Questions, problems or ideas for the site? Send feedback and we'll get back to you soon."
+msgstr "Questions, problems or ideas for the site? Provide feedback and we'll get back to you soon."
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -979,11 +984,6 @@ msgstr "Select a course to compare with {course}."
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semesters"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.feedback"
-msgstr "Send feedback"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

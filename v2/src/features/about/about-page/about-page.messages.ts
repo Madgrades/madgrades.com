@@ -11,18 +11,18 @@ export const aboutMessages = {
     message:
       "Madgrades is a small, open source project by a UW Madison student. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996.",
   },
-  help: /*i18n*/ { id: "about.help", message: "Help out" },
+  help: /*i18n*/ { id: "about.help", message: "Help out!" },
   helpText: /*i18n*/ {
     id: "about.helpText",
     message:
-      "Questions, problems or ideas for the site? Send feedback and we'll get back to you soon.",
+      "Questions, problems or ideas for the site? Provide feedback and we'll get back to you soon.",
   },
   openSource: /*i18n*/ {
     id: "about.openSource",
     message:
       "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix.",
   },
-  feedback: /*i18n*/ { id: "about.feedback", message: "Send feedback" },
+  feedback: /*i18n*/ { id: "about.feedback", message: "Provide feedback" },
   data: /*i18n*/ { id: "about.data", message: "Data and accuracy" },
   dataSource: /*i18n*/ {
     id: "about.dataSource",

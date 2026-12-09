@@ -221,6 +221,11 @@ msgid "project.badgerbase"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.ai"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
 msgstr ""
@@ -246,6 +251,11 @@ msgid "home.student.text"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.othersText"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
 msgstr ""
@@ -263,6 +273,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.apply"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.examples"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -321,8 +346,23 @@ msgid "leave.cancel"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -333,6 +373,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -356,8 +401,23 @@ msgid "home.title1.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.continue"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copied"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.copy"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -405,6 +465,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.updated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt3"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -488,6 +553,11 @@ msgid "explore.filterSubjects"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developers"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr ""
@@ -500,6 +570,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude2"
 msgstr ""
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
@@ -539,8 +614,23 @@ msgid "about.adsText"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example5"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.placeholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt4"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude5"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -561,6 +651,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.free"
 msgstr ""
 
 #. Accessible name of the list of languages a visitor can pick.
@@ -632,6 +727,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.menu"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude4"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -716,8 +816,28 @@ msgid "search.sort.number"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt2"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.chatgpt1"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.claude1"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.others"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -896,6 +1016,11 @@ msgid "home.title4.highlight"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.plans"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.title"
 msgstr ""
@@ -996,6 +1121,16 @@ msgid "about.dataAsIs"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.developersText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.link"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr ""
@@ -1036,6 +1171,16 @@ msgid "footer.unknown"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.ai"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr ""
@@ -1066,8 +1211,33 @@ msgid "home.visualized.text"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.data"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example4"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.linkHint"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1083,4 +1253,9 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.title3.prefix"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.dataText"
 msgstr ""

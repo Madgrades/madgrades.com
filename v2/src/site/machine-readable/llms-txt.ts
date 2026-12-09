@@ -4,6 +4,9 @@ export const apiDocsUrl = "https://api.madgrades.com/docs";
 /** The MCP server (streamable HTTP) that api-v2 serves for AI assistants. */
 export const mcpUrl = "https://api.madgrades.com/mcp";
 
+/** The MCP server's developer docs: clients, tools and rate limit. */
+export const mcpDocsUrl = "https://api.madgrades.com/docs/mcp";
+
 /** Where the grades come from. */
 export const gradeReportsUrl = "https://registrar.wisc.edu/grade-reports/";
 
@@ -39,7 +42,8 @@ Every course, instructor and subject page has a compact markdown version with it
 ## API and MCP
 
 - [API docs](${apiDocsUrl}): free API keys for the course, instructor, subject and grade data, over gRPC or Connect (JSON).
-- [MCP server](${apiDocsUrl}): \`${mcpUrl}\` (streamable HTTP) lets AI assistants search courses and read grade summaries; its setup is in the API docs.
+- [MCP server](${mcpDocsUrl}): \`${mcpUrl}\` (streamable HTTP) lets AI assistants search courses and read grade summaries; free, no account. Its setup for developers is in the MCP docs.
+- [Madgrades in AI assistants](${origin}/ai): step by step setup for students in Claude and ChatGPT.
 
 ## Citing
 

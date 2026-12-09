@@ -1,0 +1,13 @@
+export const statBadgeMessages = {
+  gpa: /*i18n*/ {
+    id: "course.gpaStat",
+    message: "GPA",
+    comment:
+      "Label beside an average GPA in a page's heading, such as '3.42 GPA'.",
+  },
+  grades: /*i18n*/ {
+    id: "course.gradesStat",
+    message: "{count, plural, one {# grade} other {# grades}}",
+    comment: "How many A to F grades a page's chart counts.",
+  },
+};

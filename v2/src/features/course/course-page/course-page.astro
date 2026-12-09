@@ -13,7 +13,8 @@ import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
-import SaveImage from "../save-image/save-image.astro";
+import SaveImage from "../../../ui/save-image/save-image.astro";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -113,23 +114,21 @@ const gpaSeries: GpaSeries[] = [
             </CourseFilters>
           </FilterSheet>
         </div>
-        <div class="chart card" data-filter-results>
-          <div class="save">
-            <SaveImage title={chartTitle} series={series} />
-          </div>
+        <ChartCard filterResults>
+          <SaveImage slot="action" title={chartTitle} series={series} />
           <GradeChart id="grade-chart" title={chartTitle} series={series} />
           {range !== undefined && <p class="range">{range}</p>}
-        </div>
+        </ChartCard>
       </section>
       {gpa.terms.length > 0 && (
-        <section class="gpa card" data-filter-results>
+        <ChartCard class="gpa" filterResults>
           {instructorName !== undefined && (
             <h2 class="gpa-title">
               {t(m.gpaTitle, { instructor: instructorName })}
             </h2>
           )}
           <GpaChart terms={gpa.terms.map(termName)} series={gpaSeries} />
-        </section>
+        </ChartCard>
       )}
     </>
   )}
@@ -151,13 +150,6 @@ const gpaSeries: GpaSeries[] = [
     gap: var(--space-4);
   }
 
-  .card {
-    padding: var(--space-4);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-  }
-
   .filters {
     padding: var(--space-4);
     border: 1px solid var(--color-border);
@@ -166,22 +158,6 @@ const gpaSeries: GpaSeries[] = [
 
   .compare {
     align-self: flex-start;
-  }
-
-  .chart {
-    position: relative;
-  }
-
-  /* The save button sits in the chart's corner; the centred title keeps
-     clear of it. */
-  .save {
-    position: absolute;
-    top: var(--space-1);
-    right: var(--space-1);
-  }
-
-  .chart :global(.grade-chart .title) {
-    padding-inline: 44px;
   }
 
   .selection {
@@ -227,10 +203,6 @@ const gpaSeries: GpaSeries[] = [
     .top {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2);
-    }
-
-    .card {
-      padding: var(--space-3) var(--space-2);
     }
   }
 

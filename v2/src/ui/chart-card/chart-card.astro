@@ -1,0 +1,49 @@
+---
+// A chart in the site's card: rounded, bordered, with an optional small
+// action (the Save image icon) in its top-right corner, which the chart's
+// centred title keeps clear of.
+interface Props {
+  class?: string;
+  /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
+  filterResults?: boolean;
+}
+const { class: className, filterResults = false } = Astro.props;
+---
+
+<section
+  class:list={["chart-card", className]}
+  data-filter-results={filterResults ? "" : undefined}
+>
+  {Astro.slots.has("action") && (
+    <div class="action">
+      <slot name="action" />
+    </div>
+  )}
+  <slot />
+</section>
+
+<style>
+  .chart-card {
+    position: relative;
+    padding: var(--space-4);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .action {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+  }
+
+  .chart-card :global(.grade-chart .title) {
+    padding-inline: 44px;
+  }
+
+  @media (max-width: 767px) {
+    .chart-card {
+      padding: var(--space-3) var(--space-2);
+    }
+  }
+</style>

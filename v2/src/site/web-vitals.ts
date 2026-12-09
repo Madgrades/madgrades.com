@@ -4,8 +4,7 @@ declare global {
   interface Window {
     /**
      * Defined by the page layout's analytics script when analytics is on:
-     * sends a GA4 event through gtag.js or Cloudflare Zaraz, holding it until
-     * the analytics script has loaded.
+     * sends a GA4 event through gtag, queued until gtag.js has loaded.
      */
     analyticsEvent?: (name: string, params: GaVitalParams) => void;
     /**

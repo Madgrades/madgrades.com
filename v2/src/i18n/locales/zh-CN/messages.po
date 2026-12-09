@@ -11,36 +11,6 @@ msgstr ""
 "Language: zh-CN\n"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.suffix"
-msgstr " 的选课指南。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.suffix"
-msgstr "地选课。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.suffix"
-msgstr "你的学期。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.suffix"
-msgstr "。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.suffix"
-msgstr "。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.suffix"
-msgstr "。"
-
-#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr "（名称未知）"
@@ -66,9 +36,9 @@ msgstr "{count, plural, other {# 门课程}}"
 msgid "filterSheet.active"
 msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 
-#. How many A to F grades the course's chart counts.
+#. How many A to F grades a page's chart counts.
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
@@ -211,14 +181,19 @@ msgid "header.about"
 msgstr "关于"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.about"
+msgstr "关于"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.title"
 msgstr "关于"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.about"
-msgstr "关于"
+msgid "about.heading"
+msgstr "关于 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -307,6 +282,11 @@ msgid "ai.examples"
 msgstr "可以这样问"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.title"
+msgstr "问你的 AI 助手"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
 msgstr "向你的 AI 助手询问成绩"
@@ -352,14 +332,14 @@ msgid "explore.col.gpa"
 msgstr "平均 GPA"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.highlight"
-msgstr "Badger"
-
-#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.text"
+msgstr "浏览每个学科、课程和老师。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -430,11 +410,6 @@ msgstr "与此课程对比"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.mode"
 msgstr "对比模式"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.highlight"
-msgstr "更有把握"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -523,6 +498,12 @@ msgstr "累计"
 msgid "course.cumulative"
 msgstr "累计"
 
+#. Heading of the footer's column on where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.data"
+msgstr "数据"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.data"
@@ -539,16 +520,6 @@ msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.helpText"
-msgstr "对网站有问题、疑问或建议吗？点击“提供反馈”链接，我们会尽快回复你。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title1.prefix"
-msgstr "选课"
-
-#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.explore"
 msgstr "探索"
@@ -563,6 +534,11 @@ msgstr "探索{entity} GPA 统计"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entities"
 msgstr "浏览方式"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.explore.title"
+msgstr "浏览学科和课程"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -606,6 +582,11 @@ msgid "about.dataReport"
 msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发送反馈</1>。"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "数据来自注册处的公开报告，始于 1996 年。"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
@@ -620,9 +601,9 @@ msgstr "返回首页"
 msgid "ai.claude2"
 msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
 
-#. Label beside the course's average GPA, such as '3.42 GPA'.
+#. Label beside an average GPA in a page's heading, such as '3.42 GPA'.
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
 msgstr "GPA"
 
@@ -644,8 +625,8 @@ msgstr "成绩分布：{first} vs {second}"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.prefix"
-msgstr "成绩分布，"
+msgid "home.headline"
+msgstr "威斯康星大学麦迪逊分校每门课程的成绩分布"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -660,7 +641,7 @@ msgstr "帮助校园社区查找和发布转租房源。"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
-msgstr "运营这个网站需要花钱：服务器费用、域名费用以及开发投入。搜索页面上有一个广告位，用来帮助项目维持运营。我们不出售其他广告位，但很乐意链接其他学生项目来支持他们。欢迎随时联系我们！"
+msgstr "运营这个网站需要花钱：服务器、域名和开发时间。搜索页面上的一个广告位帮助维持项目运营。我们不出售其他广告位，但很乐意链接其他学生项目。欢迎随时联系我们！"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -707,6 +688,11 @@ msgstr "教师"
 msgid "ai.free"
 msgstr "免费，无需账号。设置只需一分钟。"
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.language"
+msgstr "语言"
+
 #. Accessible name of the list of languages a visitor can pick.
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
@@ -733,6 +719,12 @@ msgstr "喜欢你的宿舍吗？来分享你的看法吧！评价威斯康星大
 msgid "footer.madeBy"
 msgstr "作者"
 
+#. Heading of the footer's column of links about the site.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.product"
+msgstr "Madgrades"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.name"
@@ -745,8 +737,13 @@ msgstr "Madgrades 首页"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
+msgid "about.openSource"
+msgstr "Madgrades 是<0>开源</0>的。欢迎提交 Pull Request：总有新功能可以添加，也总有 bug 需要修复。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
-msgstr "Madgrades 是一个由威斯康星大学麦迪逊分校学生创建的小型开源项目，目的是让课程成绩分布更容易理解。注册处会发布 PDF 文件，记录自 1996 年以来每个学期几乎所有课程的 GPA 和成绩报告，而本网站将这些数据整理得一目了然。"
+msgstr "Madgrades 是一名威斯康星大学麦迪逊分校学生创建的小型开源项目。它把注册处发布的 PDF 成绩报告整理得一目了然，涵盖自 1996 年以来每个学期几乎所有课程。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -782,11 +779,6 @@ msgstr "菜单"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title5.highlight"
-msgstr "规划"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -920,16 +912,6 @@ msgid "about.dataErrors"
 msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.highlight"
-msgstr "更安心"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title2.prefix"
-msgstr "规划"
-
-#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
 msgstr "上一页"
@@ -938,6 +920,11 @@ msgstr "上一页"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "提供反馈"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.helpText"
+msgstr "对网站有疑问、问题或建议？提供反馈，我们会尽快回复你。"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -966,12 +953,12 @@ msgid "footer.revision"
 msgstr "版本 {revision}"
 
 #. js-lingui-explicit-id
-#: src/features/course/save-image/save-image.messages.ts
+#: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "保存图片"
 
 #. js-lingui-explicit-id
-#: src/features/course/save-image/save-image.messages.ts
+#: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.saving"
 msgstr "正在保存..."
 
@@ -994,6 +981,11 @@ msgstr "搜索"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "搜索并可视化威斯康星大学麦迪逊分校（UW Madison）的课程成绩分布。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.title"
+msgstr "搜索任意课程或老师"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -1036,6 +1028,11 @@ msgid "searchBox.seeAll"
 msgstr "查看全部结果"
 
 #. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.search.text"
+msgstr "逐学期查看给出的成绩。"
+
+#. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
 msgstr "选择一门课程与 {course} 对比。"
@@ -1044,6 +1041,11 @@ msgstr "选择一门课程与 {course} 对比。"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "学期"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.setup"
+msgstr "在你的 AI 助手中设置"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -1069,11 +1071,6 @@ msgstr "跳到正文"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "请放慢速度"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title4.highlight"
-msgstr "更聪明"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1206,11 +1203,6 @@ msgid "notFound.text"
 msgstr "此页面不存在或已移动。"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.openSource"
-msgstr "本项目是<0>开源</0>的。欢迎提交 Pull Request，相信还有很多很棒的功能有待添加，也有不少 bug 等着修复。"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.total"
 msgstr "成绩总数"
@@ -1224,6 +1216,12 @@ msgstr "总计涵盖自{term}以来的每个学期，包括夏季学期。"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madenroll"
 msgstr "跟踪威斯康星大学麦迪逊分校课程和班级的名额，有空位时发邮件提醒。"
+
+#. Before example searches under the search box, as in Try: COMP SCI 300
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.try"
+msgstr "试试"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1247,6 +1245,11 @@ msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.quick.ai.text"
+msgstr "在 ChatGPT 或 Claude 中使用 Madgrades。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
 msgstr "威斯康星大学麦迪逊分校成绩分布"
 
@@ -1254,16 +1257,6 @@ msgstr "威斯康星大学麦迪逊分校成绩分布"
 #: src/features/home/student-projects/projects.ts
 msgid "project.uwcoursemap"
 msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课程，查看详细课程信息和教授评分，一站搞定。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subtitle"
-msgstr "查看威斯康星大学麦迪逊分校的历史成绩数据，比较课程和班级的难度。选课更有把握。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title6.highlight"
-msgstr "一目了然"
 
 #. js-lingui-explicit-id
 #: src/features/home/feature-cards/feature-cards.messages.ts
@@ -1314,11 +1307,6 @@ msgstr "页面加载过快，请几秒后再试。"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
 msgstr "你已离线，无法加载所选内容。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.title3.prefix"
-msgstr "每位 "
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

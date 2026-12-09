@@ -47,7 +47,16 @@ const current = htmlLang();
   }
 
   .footer {
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
+  }
+
+  /* On a phone each language is a full-height tap target. */
+  @media (max-width: 768px) {
+    .footer .choice {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
   }
 
   .footer .choice {

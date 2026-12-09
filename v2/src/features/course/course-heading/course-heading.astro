@@ -7,6 +7,8 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type { HeadingListings } from "../course-page/course-labels.ts";
 import { formatList, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
@@ -33,13 +35,13 @@ const { title, listings, grades } = Astro.props;
     )}
     {grades.kind === "graded" && (
       <>
-        <span class="stat gpa">
+        <StatBadge tone="primary">
           <strong>{formatShortGpa(gpaOf(grades.counts))}</strong>
-          {t(m.gpa)}
-        </span>
-        <span class="stat">
-          {t(m.grades, { count: gradedTotal(grades.counts) })}
-        </span>
+          {t(stat.gpa)}
+        </StatBadge>
+        <StatBadge>
+          {t(stat.grades, { count: gradedTotal(grades.counts) })}
+        </StatBadge>
       </>
     )}
   </div>
@@ -68,29 +70,6 @@ const { title, listings, grades } = Astro.props;
   .more {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
-  }
-
-  .stat {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.3em;
-    padding: 0.3em 0.7em;
-    font-size: var(--font-size-sm);
-    line-height: 1.2;
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .gpa {
-    color: var(--color-text);
-    background: var(--color-accent-soft);
-    border-color: transparent;
-  }
-
-  .gpa strong {
-    font-size: 1rem;
   }
 
   @media (max-width: 767px) {

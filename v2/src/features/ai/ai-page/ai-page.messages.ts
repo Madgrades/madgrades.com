@@ -46,6 +46,7 @@ export const aiPageMessages = {
   },
   copy: /*i18n*/ { id: "ai.copy", message: "Copy" },
   copied: /*i18n*/ { id: "ai.copied", message: "Copied" },
+  setup: /*i18n*/ { id: "ai.setup", message: "Set it up in your assistant" },
   claude: /*i18n*/ { id: "ai.claude", message: "Claude" },
   claude1: /*i18n*/ {
     id: "ai.claude1",

@@ -24,7 +24,6 @@ const pages: Record<string, string> = {
 const blockedUrlPatterns = [
   "*google-analytics.com/g/collect*",
   "*analytics.google.com/g/collect*",
-  "*/cdn-cgi/zaraz/t*",
 ];
 
 /**

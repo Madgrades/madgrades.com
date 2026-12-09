@@ -25,6 +25,12 @@ msgstr "（名称未知）"
 msgid "course.description"
 msgstr "{codes}：威斯康星大学麦迪逊分校课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
 
+#. The results heading for a search, such as: 583 courses for “psych”.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.countFor"
+msgstr "{count, plural, other {“{query}”的 # 门课程}}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
@@ -300,6 +306,11 @@ msgstr "API 宕机"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unstable"
 msgstr "API 不稳定"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.apply"
+msgstr "应用筛选"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -592,11 +603,6 @@ msgid "explore.description"
 msgstr "按 GPA 和成绩数量探索威斯康星大学麦迪逊分校的课程、教师和学科。"
 
 #. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.filter"
-msgstr "筛选"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterInstructors"
 msgstr "筛选教师"
@@ -610,6 +616,11 @@ msgstr "筛选学科"
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
 msgid "filterSheet.open"
+msgstr "筛选"
+
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.title"
 msgstr "筛选"
 
 #. js-lingui-explicit-id
@@ -694,11 +705,6 @@ msgstr "运营这个网站需要花钱：服务器、域名和开发时间。搜
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
 msgstr "ECON 101 的成绩这些年有什么变化？"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.placeholder"
-msgstr "例如 Math 222、Music in Performance"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1017,16 +1023,6 @@ msgstr "正在保存..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
-msgstr "搜索"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.search"
-msgstr "搜索"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.submit"
 msgstr "搜索"
 
 #. js-lingui-explicit-id

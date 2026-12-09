@@ -12,6 +12,13 @@ export const searchPageMessages = {
     id: "search.count",
     message: "{count, plural, one {# course} other {# courses}}",
   },
+  countFor: /*i18n*/ {
+    id: "search.countFor",
+    comment:
+      "The results heading for a search, such as: 583 courses for “psych”.",
+    message:
+      "{count, plural, one {# course for “{query}”} other {# courses for “{query}”}}",
+  },
   sortBy: /*i18n*/ { id: "search.sortBy", message: "Sort by: {sort}" },
   sortOptions: /*i18n*/ { id: "search.sortOptions", message: "Sort options" },
   relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },

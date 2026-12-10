@@ -40,4 +40,29 @@ export const shareButtonMessages = {
     message: "Share via...",
     comment: "Optional mobile button that opens the system share sheet",
   },
+  citeThisPage: /*i18n*/ {
+    id: "share.citeThisPage",
+    message: "Cite this page",
+    comment: "Disclosure trigger inside the Share drawer for APA and BibTeX academic citations",
+  },
+  citeApa: /*i18n*/ {
+    id: "share.citeApa",
+    message: "APA",
+    comment: "Heading for the APA citation format block",
+  },
+  citeBibtex: /*i18n*/ {
+    id: "share.citeBibtex",
+    message: "BibTeX",
+    comment: "Heading for the BibTeX citation format block",
+  },
+  copyApa: /*i18n*/ {
+    id: "share.copyApa",
+    message: "Copy APA",
+    comment: "Button label to copy the APA citation to the clipboard",
+  },
+  copyBibtex: /*i18n*/ {
+    id: "share.copyBibtex",
+    message: "Copy BibTeX",
+    comment: "Button label to copy the BibTeX citation to the clipboard",
+  },
 };

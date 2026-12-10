@@ -64,6 +64,62 @@ const titleId = "share-drawer-title";
       </button>
     </div>
 
+    <details class="cite-section" data-share-cite hidden>
+      <summary class="cite-trigger">
+        <span>{t(m.citeThisPage)}</span>
+        <span class="cite-chevron" aria-hidden="true">
+          <Icon name="chevron-down" size={14} />
+        </span>
+      </summary>
+      <div class="cite-panel">
+        <div class="cite-block">
+          <div class="cite-block-head">
+            <span class="cite-format">{t(m.citeApa)}</span>
+            <button
+              type="button"
+              class="cite-copy"
+              data-cite-copy="apa"
+              data-copied="false"
+              data-text-copy={t(m.copyApa)}
+              data-text-copied={t(m.copied)}
+            >
+              <span class="icon-copy" aria-hidden="true">
+                <Icon name="copy" size={13} />
+              </span>
+              <span class="icon-check" aria-hidden="true">
+                <Icon name="check" size={13} />
+              </span>
+              <span data-cite-copy-label>{t(m.copyApa)}</span>
+            </button>
+          </div>
+          <pre class="cite-code" data-cite-apa tabindex="0"></pre>
+        </div>
+
+        <div class="cite-block">
+          <div class="cite-block-head">
+            <span class="cite-format">{t(m.citeBibtex)}</span>
+            <button
+              type="button"
+              class="cite-copy"
+              data-cite-copy="bibtex"
+              data-copied="false"
+              data-text-copy={t(m.copyBibtex)}
+              data-text-copied={t(m.copied)}
+            >
+              <span class="icon-copy" aria-hidden="true">
+                <Icon name="copy" size={13} />
+              </span>
+              <span class="icon-check" aria-hidden="true">
+                <Icon name="check" size={13} />
+              </span>
+              <span data-cite-copy-label>{t(m.copyBibtex)}</span>
+            </button>
+          </div>
+          <pre class="cite-code" data-cite-bibtex tabindex="0"></pre>
+        </div>
+      </div>
+    </details>
+
     <div
       class="visually-hidden"
       role="status"
@@ -76,11 +132,36 @@ const titleId = "share-drawer-title";
 </dialog>
 
 <script>
+  import type { CitationTarget } from "../../domain/share/citation.ts";
   import {
     shareDrawerEvent,
     type ShareDrawerDetail,
   } from "../../domain/share/share-url.ts";
   import type { Timeframe } from "../../domain/terms/timeframe.ts";
+
+  function parseTriggerCitation(
+    button: HTMLButtonElement,
+  ): CitationTarget | undefined {
+    const kind = button.dataset.citeKind;
+    const title = button.dataset.citeTitle?.trim();
+    if (title === undefined || title === "") {
+      return undefined;
+    }
+    const label = button.dataset.citeLabel?.trim() || undefined;
+    if (kind === "course") {
+      return { kind: "course", title, listing: label };
+    }
+    if (kind === "subject") {
+      return { kind: "subject", name: title, abbreviation: label };
+    }
+    if (kind === "instructor") {
+      return { kind: "instructor", name: title };
+    }
+    if (kind === "semester") {
+      return { kind: "semester", term: title };
+    }
+    return undefined;
+  }
 
   function parseTriggerTimeframe(button: HTMLButtonElement): Timeframe | undefined {
     const preset = button.dataset.shareRange;
@@ -110,6 +191,7 @@ const titleId = "share-drawer-title";
         url: trigger.dataset.shareUrl || undefined,
         title: trigger.dataset.shareTitle || undefined,
         timeframe: parseTriggerTimeframe(trigger),
+        citation: parseTriggerCitation(trigger),
         trigger,
       });
     });
@@ -130,267 +212,7 @@ const titleId = "share-drawer-title";
 </script>
 
 <style>
-  :global(html.share-drawer-open),
-  :global(html.share-drawer-open body) {
-    overflow: hidden;
-  }
-
   .share-drawer:not([open]) {
     display: none;
-  }
-
-  .share-drawer[open] {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    display: flex;
-    flex-direction: column;
-    width: min(24rem, calc(100vw - 2rem));
-    max-width: 100%;
-    max-height: calc(100dvh - 2rem);
-    padding: 0;
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-raised);
-    overflow: hidden;
-    transition:
-      opacity var(--duration-fast) ease-out,
-      transform var(--duration-fast) ease-out;
-  }
-
-  .share-drawer::backdrop {
-    background: var(--color-backdrop);
-    transition: opacity var(--duration-fast) ease-out;
-  }
-
-  @starting-style {
-    .share-drawer[open] {
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-    }
-
-    .share-drawer[open]::backdrop {
-      opacity: 0;
-    }
-  }
-
-  .drawer-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-2);
-    padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
-  }
-
-  .drawer-titles {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-heading);
-  }
-
-  .drawer-subtitle {
-    margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .drawer-close {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin: -0.35rem -0.25rem 0 0;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .drawer-close:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .drawer-close:active {
-    opacity: 0.7;
-  }
-
-  .drawer-body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-2) var(--space-5) var(--space-5);
-    overflow-y: auto;
-  }
-
-  .qr-card {
-    display: grid;
-    place-items: center;
-    width: 224px;
-    height: 224px;
-    padding: 12px;
-    background: var(--color-qr-bg);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-md);
-    box-sizing: border-box;
-  }
-
-  .qr-card :global(svg) {
-    display: block;
-    width: 200px;
-    height: 200px;
-  }
-
-  .url-preview {
-    width: 100%;
-    padding: var(--space-2) var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--font-size-xs);
-    line-height: 1.4;
-    color: var(--color-text-muted);
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    overflow-x: auto;
-    white-space: nowrap;
-    user-select: all;
-    box-sizing: border-box;
-  }
-
-  .drawer-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    width: 100%;
-  }
-
-  .action-primary,
-  .action-secondary {
-    display: inline-flex;
-    flex: 1 1 auto;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast),
-      transform var(--duration-fast);
-  }
-
-  .action-primary {
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-  }
-
-  .action-primary:hover {
-    opacity: 0.92;
-  }
-
-  .action-primary:active {
-    opacity: 0.8;
-    transform: scale(0.98);
-  }
-
-  .action-primary[data-copied="true"] {
-    background: var(--color-badge-ok);
-  }
-
-  .action-secondary {
-    color: var(--color-button-text);
-    background: var(--color-button-bg);
-  }
-
-  .action-secondary:hover {
-    background: var(--color-button-hover);
-  }
-
-  .action-secondary:active {
-    opacity: 0.8;
-    transform: scale(0.98);
-  }
-
-  .action-secondary[hidden] {
-    display: none;
-  }
-
-  .icon-copy,
-  .icon-check {
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .icon-check,
-  .action-primary[data-copied="true"] .icon-copy {
-    display: none;
-  }
-
-  .action-primary[data-copied="true"] .icon-check {
-    display: inline-flex;
-  }
-
-  @media (max-width: 767px) {
-    .share-drawer[open] {
-      inset: auto 0 0;
-      margin: 0;
-      width: 100%;
-      max-height: 90dvh;
-      border-right: 0;
-      border-bottom: 0;
-      border-left: 0;
-      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    @starting-style {
-      .share-drawer[open] {
-        opacity: 1;
-        transform: translateY(100%);
-      }
-    }
-
-    .drawer-actions {
-      flex-direction: column;
-    }
-
-    .action-primary,
-    .action-secondary {
-      width: 100%;
-      min-height: 48px;
-    }
   }
 </style>

@@ -15,9 +15,8 @@ import type {
 } from "../../../domain/instructor/instructor-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import {
-  applyTimeframeParams,
   defaultTimeframe,
-  isScopedTimeframe,
+  timeframeQueryParams,
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
@@ -87,13 +86,14 @@ const fallbackNotice =
   scoped.fallback === undefined
     ? undefined
     : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
+const extraTimeframeParams = timeframeQueryParams(
+  { timeframe: scoped.effectiveTimeframe, source: timeframeSource },
+  Astro.url.searchParams,
+);
 const courseHrefFor = (c: InstructorCourse) => {
   const params = new URLSearchParams({ instructorId: view.instructor.id });
-  if (
-    timeframeSource === "url" &&
-    isScopedTimeframe(scoped.effectiveTimeframe)
-  ) {
-    applyTimeframeParams(params, scoped.effectiveTimeframe);
+  for (const [key, value] of Object.entries(extraTimeframeParams)) {
+    params.set(key, value);
   }
   return `${coursePath(c.course)}?${params.toString()}`;
 };
@@ -115,7 +115,11 @@ const yearsLabel = (c: InstructorCourse) =>
         <a href="/instructors">{t(header.instructors)}</a>{" "}
         <span class="eyebrow-sep" aria-hidden="true">/</span>
       </nav>
-      <ShareButton title={name} timeframe={scoped.effectiveTimeframe} />
+      <ShareButton
+        title={name}
+        timeframe={scoped.effectiveTimeframe}
+        citation={{ kind: "instructor", name }}
+      />
     </div>
     <h1>{name}</h1>
     <div class="facts">
@@ -123,6 +127,7 @@ const yearsLabel = (c: InstructorCourse) =>
         <TimeframePopover
           label={timeframeShortLabel(scoped.effectiveTimeframe)}
           timeframe={scoped.effectiveTimeframe}
+          availability={scoped.availability}
         />
       </span>
       {range !== undefined && <span class="range">{range}</span>}

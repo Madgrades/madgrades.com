@@ -21,6 +21,7 @@ interface Formats {
   wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
   list: Intl.ListFormat;
+  date: Intl.DateTimeFormat;
 }
 
 function formatsFor(locale: FormatLocale): Formats {
@@ -49,6 +50,10 @@ function formatsFor(locale: FormatLocale): Formats {
     }),
     uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
     list: new Intl.ListFormat(locale, { type: "unit", style: "short" }),
+    date: new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "UTC",
+    }),
   };
 }
 
@@ -111,4 +116,9 @@ export function formatUptime(percent: number): string {
 /** Items listed without a conjunction, such as `E C E 252, MATH 252`. */
 export function formatList(items: readonly string[]): string {
   return formats().list.format(items);
+}
+
+/** A calendar date in UTC, such as `December 10, 2026`. */
+export function formatDate(value: Date): string {
+  return formats().date.format(value);
 }

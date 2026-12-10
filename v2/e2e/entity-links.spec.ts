@@ -137,7 +137,7 @@ test.describe(
       // Toggle 200s on.
       await controls.getByRole("link", { name: "200s", exact: true }).click();
       await expect(page).toHaveURL(
-        "/subjects/266/computer-sciences?levels=200",
+        "/subjects/266/computer-sciences?levels=200#courses",
       );
       await expect(count).toHaveText("2 courses");
       await expect(
@@ -148,7 +148,7 @@ test.describe(
       // Combine with Offered Fall 2026 without losing 200s.
       await controls.getByRole("link", { name: /Offered Fall 2026/ }).click();
       await expect(page).toHaveURL(
-        "/subjects/266/computer-sciences?levels=200&term=1272",
+        "/subjects/266/computer-sciences?levels=200&term=1272#courses",
       );
       await expect(count).toHaveText("1 course");
       await expect(
@@ -161,7 +161,7 @@ test.describe(
       // Combine 500s alongside 200s and term.
       await controls.getByRole("link", { name: "500s", exact: true }).click();
       await expect(page).toHaveURL(
-        "/subjects/266/computer-sciences?levels=200,500&term=1272",
+        "/subjects/266/computer-sciences?levels=200,500&term=1272#courses",
       );
       await expect(count).toHaveText("4 courses");
       await expect(page.locator(".level-group")).toHaveCount(2);
@@ -169,13 +169,13 @@ test.describe(
       // Toggle 200s off while keeping 500s and term.
       await controls.getByRole("link", { name: "200s", exact: true }).click();
       await expect(page).toHaveURL(
-        "/subjects/266/computer-sciences?levels=500&term=1272",
+        "/subjects/266/computer-sciences?levels=500&term=1272#courses",
       );
       await expect(count).toHaveText("3 courses");
 
       // Clear resets both level and term filters.
       await controls.getByRole("link", { name: "Clear", exact: true }).click();
-      await expect(page).toHaveURL("/subjects/266/computer-sciences");
+      await expect(page).toHaveURL("/subjects/266/computer-sciences#courses");
       await expect(count).toHaveText("6 courses");
     });
 

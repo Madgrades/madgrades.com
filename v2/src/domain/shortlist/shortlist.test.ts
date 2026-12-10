@@ -10,8 +10,10 @@ import {
   serializeShortlist,
   shortlistLimit,
   shortlistSharePath,
+  shortlistTimeframeAvailability,
   shortlistViews,
   toggleShortlist,
+  type ShortlistCourse,
 } from "./shortlist.ts";
 
 describe("shortlist domain", () => {
@@ -111,5 +113,49 @@ describe("shortlist domain", () => {
     expect(parseShortlistViewParam("columns")).toBe("columns");
     expect(parseShortlistViewParam("grid")).toBeUndefined();
     expect(parseShortlistViewParam(null)).toBeUndefined();
+  });
+
+  it("computes combined timeframe availability for empty, mixed, and all-retired shortlists", () => {
+    const makeCourse = (
+      code: string,
+      has5y: boolean,
+      has10y: boolean,
+    ): ShortlistCourse => ({
+      code,
+      title: code,
+      href: `/courses/${code}`,
+      listings: [code],
+      grades: { kind: "none" },
+      gpa: undefined,
+      gpaPlace: undefined,
+      totalGraded: 0,
+      range: undefined,
+      timeframeAvailability: { has5y, has10y },
+      offering: undefined,
+      recentYears: [],
+      gradedPerYear: 0,
+      lastTaught: undefined,
+      level: undefined,
+    });
+
+    expect(shortlistTimeframeAvailability([])).toEqual({
+      has5y: true,
+      has10y: true,
+    });
+    expect(
+      shortlistTimeframeAvailability([
+        makeCourse("gxsj", true, true),
+        makeCourse("yvcq", false, false),
+      ]),
+    ).toEqual({ has5y: true, has10y: true });
+    expect(
+      shortlistTimeframeAvailability([
+        makeCourse("yvcq", false, false),
+        makeCourse("old2", false, true),
+      ]),
+    ).toEqual({ has5y: false, has10y: true });
+    expect(
+      shortlistTimeframeAvailability([makeCourse("yvcq", false, false)]),
+    ).toEqual({ has5y: false, has10y: false });
   });
 });

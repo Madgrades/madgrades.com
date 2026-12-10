@@ -17,9 +17,17 @@ interface Props {
   courseUrl?: string | undefined;
   selectedTermCode?: number | undefined;
   instructorId?: string | undefined;
+  /** Extra URL query params (such as `range` or `from`/`to`) preserved on term clicks. */
+  extraParams?: Readonly<Record<string, string>> | undefined;
 }
-const { terms, currentYear, courseUrl, selectedTermCode, instructorId } =
-  Astro.props;
+const {
+  terms,
+  currentYear,
+  courseUrl,
+  selectedTermCode,
+  instructorId,
+  extraParams,
+} = Astro.props;
 const summary = summarizeOfferings(terms, currentYear);
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
@@ -37,6 +45,11 @@ function termFilterHref(code: number): string {
   }
   if (selectedTermCode !== code) {
     params.set("termCode", String(code));
+  }
+  if (extraParams !== undefined) {
+    for (const [key, value] of Object.entries(extraParams)) {
+      params.set(key, value);
+    }
   }
   const query = params.toString();
   return query === "" ? base : `${base}?${query}`;

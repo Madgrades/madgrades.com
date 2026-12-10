@@ -227,6 +227,24 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
     height: 36px;
     min-height: 36px;
     padding: 0;
+    color: var(--color-text-faint);
+    background: transparent;
+  }
+
+  .shortlist-save.icon-only:hover:not(:disabled) {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .shortlist-save.icon-only[aria-pressed="true"] {
+    color: var(--color-link-accent);
+    background: transparent;
+  }
+
+  .shortlist-save.icon-only[aria-pressed="true"]:hover {
+    color: var(--color-link-accent);
+    background: var(--color-accent-soft);
+    opacity: 1;
   }
 
   .label-box {

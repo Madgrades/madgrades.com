@@ -10,7 +10,7 @@ describe("FilterChips", () => {
       },
     });
     expect(html).toMatch(
-      /<a class="chip[^"]*" href="\/search\?query=a" aria-label="Remove filter Mathematics"/,
+      /<a class="chip filter-pill-active[^"]*" href="\/search\?query=a" aria-label="Remove filter Mathematics"/,
     );
   });
 

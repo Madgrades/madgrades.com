@@ -78,6 +78,12 @@ msgstr ""
 msgid "filterSheet.active"
 msgstr ""
 
+#. Quiet count of summed Registrar term reports shown beside the Sources & calculation trigger.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.reportCount"
+msgstr ""
+
 #. How many A to F grades a page's chart counts.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -128,9 +134,21 @@ msgstr ""
 msgid "nonLetterGrades.summary"
 msgstr ""
 
+#. Semester count in source attribution when no date span is available.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.semestersOnly"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleCount"
+msgstr ""
+
+#. Semester count with date span in source attribution, such as '56 semesters (Fall 1996 to Spring 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.semestersWithSpan"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1503,6 +1521,12 @@ msgstr ""
 msgid "about.methodologyProvenanceHeading"
 msgstr ""
 
+#. Note under the GPA equation stating how many non-letter grades were excluded.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.excludedNonLetter"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
@@ -1856,6 +1880,12 @@ msgstr ""
 msgid "ai.example3"
 msgstr ""
 
+#. Short 1-line link inside the GPA scale help popover pointing to /about#methodology.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.howCalculated"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
@@ -2197,6 +2227,12 @@ msgstr ""
 msgid "header.menu"
 msgstr ""
 
+#. Short link to /about#methodology in source attribution.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.methodology"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.methodology"
@@ -2205,6 +2241,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
+msgstr ""
+
+#. Link to /about#methodology at the bottom of the sources disclosure.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.methodologyLink"
 msgstr ""
 
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
@@ -2982,6 +3024,12 @@ msgstr ""
 msgid "searchBox.placeholder"
 msgstr ""
 
+#. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.redactedNote"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
@@ -3270,6 +3318,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.label"
+msgstr ""
+
+#. Collapsible disclosure trigger at the bottom of a course page showing GPA math and Registrar source reports.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3709,6 +3763,18 @@ msgstr ""
 msgid "site.printMasthead"
 msgstr ""
 
+#. Full source credit for subject and instructor pages. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.officeOfRegistrar"
+msgstr ""
+
+#. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.sourcesHeading"
+msgstr ""
+
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3729,6 +3795,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.viewAllTerms"
+msgstr ""
+
+#. Accessible label for the superscript dagger footnote link beside the hero Avg GPA.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.sourcesFootnoteAria"
+msgstr ""
+
+#. Accessible label for the superscript dagger footnote link beside a shortlisted course's GPA
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sourcesFootnoteAria"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3788,6 +3866,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsTitle"
+msgstr ""
+
+#. Subheading above the MathML weighted GPA calculation.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeading"
+msgstr ""
+
+#. Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeadingScoped"
+msgstr ""
+
+#. Screen-reader description of the MathML weighted GPA fraction equation.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.equationAria"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -35,4 +35,10 @@ export const courseHeadingMessages = {
     comment:
       "After a cross-listed course's listing chips, how many listings are not shown, such as '+3 more'.",
   },
+  sourcesFootnoteAria: /*i18n*/ {
+    id: "course.sourcesFootnoteAria",
+    message: "View GPA calculation and sources",
+    comment:
+      "Accessible label for the superscript dagger footnote link beside the hero Avg GPA.",
+  },
 };

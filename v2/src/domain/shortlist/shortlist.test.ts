@@ -8,6 +8,7 @@ import {
   parseShortlistViewParam,
   removeFromShortlist,
   serializeShortlist,
+  shortlistCourseSourcesHref,
   shortlistLimit,
   shortlistSharePath,
   shortlistTimeframeAvailability,
@@ -157,5 +158,50 @@ describe("shortlist domain", () => {
     expect(
       shortlistTimeframeAvailability([makeCourse("yvcq", false, false)]),
     ).toEqual({ has5y: false, has10y: false });
+  });
+});
+
+describe("shortlistCourseSourcesHref", () => {
+  it("preserves explicit range params and #sources hash across all timeframes", () => {
+    expect(
+      shortlistCourseSourcesHref("/courses/gxsj/introduction-to-algorithms"),
+    ).toBe("/courses/gxsj/introduction-to-algorithms?range=all#sources");
+    expect(
+      shortlistCourseSourcesHref("/courses/gxsj/introduction-to-algorithms", {
+        kind: "preset",
+        preset: "all",
+      }),
+    ).toBe("/courses/gxsj/introduction-to-algorithms?range=all#sources");
+    expect(
+      shortlistCourseSourcesHref("/courses/gxsj/introduction-to-algorithms", {
+        kind: "preset",
+        preset: "5y",
+      }),
+    ).toBe("/courses/gxsj/introduction-to-algorithms?range=5y#sources");
+    expect(
+      shortlistCourseSourcesHref("/courses/gxsj/introduction-to-algorithms", {
+        kind: "preset",
+        preset: "10y",
+      }),
+    ).toBe("/courses/gxsj/introduction-to-algorithms?range=10y#sources");
+    expect(
+      shortlistCourseSourcesHref("/courses/gxsj/introduction-to-algorithms", {
+        kind: "custom",
+        fromCode: 1204,
+        toCode: 1264,
+      }),
+    ).toBe(
+      "/courses/gxsj/introduction-to-algorithms?from=1204&to=1264#sources",
+    );
+  });
+
+  it("forces range=all when the course fell back to all-time data", () => {
+    expect(
+      shortlistCourseSourcesHref(
+        "/courses/old1/retired-course",
+        { kind: "preset", preset: "5y" },
+        true,
+      ),
+    ).toBe("/courses/old1/retired-course?range=all#sources");
   });
 });

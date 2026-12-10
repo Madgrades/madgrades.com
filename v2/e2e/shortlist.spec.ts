@@ -39,7 +39,10 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       "true",
     );
     await expect(
-      page.getByRole("link", { name: "Introduction to Algorithms" }),
+      page.getByRole("link", {
+        name: "Introduction to Algorithms",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(page.getByText(/\/yr/).first()).toBeVisible();
     await expect(page.getByText("500-level").first()).toBeVisible();
@@ -189,7 +192,10 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await page.goto(`/shortlist?courses=${algorithms},${linearAlgebra}`);
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
     await expect(
-      page.getByRole("link", { name: "Introduction to Algorithms" }),
+      page.getByRole("link", {
+        name: "Introduction to Algorithms",
+        exact: true,
+      }),
     ).toBeVisible();
 
     await context.close();
@@ -223,7 +229,10 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await expect(page.locator(".shortlist-col")).toHaveCount(1);
     await expect(
-      page.getByRole("link", { name: "Introduction to Algorithms" }),
+      page.getByRole("link", {
+        name: "Introduction to Algorithms",
+        exact: true,
+      }),
     ).toBeVisible();
 
     const toolbarPicker = page.getByRole("combobox", { name: "Add a course" });
@@ -358,5 +367,27 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
+  });
+
+  test("shortlist † footnote links to course #sources with explicit range param and auto-opens it", async ({
+    page,
+  }) => {
+    await page.goto(
+      `/shortlist?courses=${algorithms},${linearAlgebra}&range=5y`,
+    );
+    const footnote = page.getByRole("link", {
+      name: "View GPA calculation and sources for Introduction to Algorithms",
+    });
+    await expect(footnote).toHaveAttribute(
+      "href",
+      "/courses/gxsj/introduction-to-algorithms?range=5y#sources",
+    );
+    await footnote.click();
+    await page.waitForURL(
+      "**/courses/gxsj/introduction-to-algorithms?range=5y#sources",
+    );
+    const sources = page.locator("details#sources");
+    await expect(sources).toHaveAttribute("open", "");
+    await expect(sources.locator("math mfrac")).toBeVisible();
   });
 });

@@ -234,4 +234,10 @@ export const shortlistCompareMessages = {
     comment: "Course level band for numbers below 100",
     message: "Under 100-level",
   },
+  sourcesFootnoteAria: /*i18n*/ {
+    id: "shortlist.sourcesFootnoteAria",
+    comment:
+      "Accessible label for the superscript dagger footnote link beside a shortlisted course's GPA",
+    message: "View GPA calculation and sources for {course}",
+  },
 };

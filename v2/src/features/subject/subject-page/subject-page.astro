@@ -17,6 +17,7 @@ import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import {
   defaultTimeframe,
   isScopedTimeframe,
+  isTermInBounds,
   timeframeQueryParams,
   type Timeframe,
   type TimeframeSource,
@@ -105,6 +106,11 @@ const fallbackNotice =
     ? undefined
     : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
 const gpa = alignGpa([view.gpaSeries]);
+const scopedSemesterCount = view.gpaSeries.filter(
+  (point) =>
+    point.kind === "graded" &&
+    isTermInBounds(point.term.code, scoped.effectiveBounds),
+).length;
 const fiveYear = scopeSubjectToTimeframe(
   view,
   { kind: "preset", preset: "5y" },
@@ -390,6 +396,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         />
         <SourceAttribution
           slot="footer"
+          semesterCount={scopedSemesterCount}
+          spanRange={range}
+          methodologyHref="/about#methodology"
           report={{
             entityKind: "subject",
             entityName: `${subject.abbreviation}: ${displayName}`,

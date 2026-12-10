@@ -32,6 +32,12 @@ interface Props {
   hasTermSources?: boolean | undefined;
   /** In-page anchor to the GPA by term card, such as "#gpa-by-term". */
   termTableHref?: string | undefined;
+  /** Number of graded semesters covered in cumulative mode (e.g. subject/instructor pages). */
+  semesterCount?: number | undefined;
+  /** Human-readable semester span, such as "Fall 1996 to Spring 2026". */
+  spanRange?: string | undefined;
+  /** Optional link to methodology notes, such as "/about#methodology". */
+  methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
 }
@@ -42,6 +48,9 @@ const {
   termCitations,
   hasTermSources = false,
   termTableHref,
+  semesterCount,
+  spanRange,
+  methodologyHref,
   report,
 } = Astro.props;
 
@@ -89,12 +98,21 @@ const citations =
 const isMultiTerm = citations.length > 0;
 
 const cumulativeLinks: SourceLink[] = [
+  ...(methodologyHref !== undefined
+    ? [{ label: t(m.methodology), href: methodologyHref, external: false }]
+    : []),
   { label: t(m.pdfArchive), href: PDF_ARCHIVE_URL, external: true },
   { label: t(m.csvData), href: COURSE_DATA_URL, external: true },
   ...(hasTermSources && termTableHref !== undefined
     ? [{ label: t(m.byTerm), href: termTableHref, external: false }]
     : []),
 ];
+const hasSemesterScope = semesterCount !== undefined && semesterCount > 0;
+const semesterScopeLabel = hasSemesterScope
+  ? spanRange !== undefined
+    ? t(m.semestersWithSpan, { count: semesterCount, span: spanRange })
+    : t(m.semestersOnly, { count: semesterCount })
+  : undefined;
 
 const reportLinks =
   report === undefined ? undefined : buildDataIssueLinks(report);
@@ -210,7 +228,17 @@ const reportLinks =
   ) : (
     <p class="source-line">
       <span class="credit">
-        {t(m.label)} {t(m.registrarReports)}
+        {t(m.label)}{" "}
+        {hasSemesterScope ? t(m.officeOfRegistrar) : t(m.registrarReports)}
+        {semesterScopeLabel !== undefined && (
+          <>
+            {" "}
+            <span class="sep" aria-hidden="true">
+              ·
+            </span>{" "}
+            {semesterScopeLabel}
+          </>
+        )}
       </span>
       <span class="sep lead-sep" aria-hidden="true">
         ·
@@ -261,7 +289,7 @@ const reportLinks =
   )}
 </div>
 
-<style>
+<style is:global>
   .source-attribution {
     display: flex;
     flex-wrap: wrap;
@@ -272,36 +300,24 @@ const reportLinks =
     line-height: 1.5;
     color: var(--color-text-muted);
   }
-
   .source-attribution.has-citations {
     align-items: flex-start;
   }
-
-  .source-line {
-    display: flex;
+  .source-line,
+  .source-attribution .links {
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1) 0.4rem;
     margin: 0;
   }
-
-  .credit,
-  .label {
-    color: var(--color-text-muted);
+  .source-line {
+    display: flex;
   }
-
-  .links {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) 0.4rem;
-  }
-
-  .sep {
+  .source-attribution .sep {
     color: var(--color-text-faint);
     user-select: none;
   }
-
   :is(.source-line a, .report-trigger, .citation-links a) {
     display: inline-flex;
     align-items: center;
@@ -311,78 +327,50 @@ const reportLinks =
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 2px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast),
-      opacity var(--duration-fast);
   }
-
-  :is(.source-line a, .report-trigger, .citation-links a):hover {
+  :is(.source-line a, .report-trigger, .citation-links a):hover,
+  .citations-trigger:hover .citations-count {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
-
-  :is(.source-line a, .report-trigger, .citation-links a):active {
+  :is(.source-line a, .report-trigger, .citation-links a, .citations-trigger):active {
     opacity: 0.7;
   }
-
-  .citations {
+  .source-attribution .citations {
     flex: 1 1 auto;
     min-width: 0;
   }
-
+  .citations-trigger,
+  .report-trigger {
+    list-style: none;
+    cursor: pointer;
+  }
   .citations-trigger {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) 0.4rem;
     min-height: 24px;
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      opacity var(--duration-fast);
   }
-
-  .citations-trigger::-webkit-details-marker {
+  .citations-trigger::-webkit-details-marker,
+  .report-trigger::-webkit-details-marker {
     display: none;
   }
-
   .citations-count {
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
-    color: var(--color-text-muted);
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 2px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast);
   }
-
-  .citations-trigger:hover .citations-count {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
-  .citations-trigger:active {
-    opacity: 0.7;
-  }
-
   .citations-chevron {
     display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
     transition: transform var(--duration-fast);
   }
-
   .citations[open] > .citations-trigger .citations-chevron {
     transform: rotate(180deg);
   }
-
   .citations-list {
     max-height: 15rem;
     margin: var(--space-2) 0 0;
@@ -394,7 +382,6 @@ const reportLinks =
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
   }
-
   .citation-row {
     display: flex;
     flex-wrap: wrap;
@@ -404,45 +391,37 @@ const reportLinks =
     padding: 0.35rem var(--space-3);
     border-bottom: 1px solid var(--color-divider);
   }
-
   .citation-row:last-child {
     border-bottom: 0;
   }
-
   .citation-row.highlighted {
     background: var(--color-accent-soft);
   }
-
   .citation-term-wrap {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
   }
-
   .citation-term {
     font-weight: 500;
     color: var(--color-text);
     white-space: nowrap;
   }
-
   .citation-row.highlighted .citation-term {
     font-weight: 700;
   }
-
   .citation-selected {
     font-size: 0.75rem;
     font-weight: 600;
     color: var(--color-link-accent);
   }
-
   .citation-links {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem;
   }
-
   .citation-links .citation-report-btn {
     justify-content: center;
     min-width: 24px;
@@ -450,27 +429,13 @@ const reportLinks =
     text-decoration: none;
     border-radius: var(--radius-sm);
   }
-
   .citation-links .citation-report-btn:hover {
     background: var(--color-tint);
   }
-
-  .report {
+  .source-attribution .report {
     position: relative;
     flex-shrink: 0;
   }
-
-  .report-trigger {
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .report-trigger::-webkit-details-marker {
-    display: none;
-  }
-
   .report-panel {
     position: absolute;
     right: 0;
@@ -485,77 +450,54 @@ const reportLinks =
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-raised);
   }
-
   .report-action {
     display: flex;
     align-items: center;
     gap: var(--space-2);
     min-height: 36px;
     padding: 0 var(--space-3);
-    font-size: var(--font-size-xs);
     font-weight: 500;
     color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
     border-radius: var(--radius-sm);
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
   }
-
   .report-action:hover {
     color: var(--color-link-hover);
     background: var(--color-surface-hover);
   }
-
-  .report-action:active {
-    opacity: 0.75;
-  }
-
   @media (max-width: 767px) {
-    .source-attribution {
+    .source-attribution,
+    .source-attribution.has-citations {
       flex-direction: column;
       align-items: stretch;
       gap: 0.2rem;
     }
-
-    .source-attribution.has-citations {
-      align-items: stretch;
-    }
-
     .source-line {
       flex-direction: column;
       gap: 0.15rem;
     }
-
-    .lead-sep {
+    .source-attribution .lead-sep {
       display: none;
     }
-
     .citations-trigger {
       min-height: 32px;
     }
-
     .citations-list {
       max-height: 14rem;
       background: var(--color-tint);
     }
-
     .citation-row {
       min-height: 40px;
       padding: var(--space-2) var(--space-3);
     }
-
     .report-panel {
       position: static;
       margin-top: var(--space-2);
       min-width: 0;
       box-shadow: none;
       background: var(--color-tint);
-      border-color: var(--color-border);
     }
-
     .report-action {
       min-height: 44px;
     }

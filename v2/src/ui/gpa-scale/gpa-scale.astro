@@ -22,10 +22,16 @@ const label =
 <span class="gpa-scale">
   <span aria-hidden="true">· </span>
   {label}
-  {tip && <HelpTip text={t(m.scale)} />}
+  {tip && (
+    <HelpTip
+      text={t(m.scale)}
+      linkHref="/about#methodology"
+      linkLabel={t(m.howCalculated)}
+    />
+  )}
 </span>
 
-<style>
+<style is:global>
   .gpa-scale {
     display: inline-flex;
     align-items: center;
@@ -33,10 +39,5 @@ const label =
     font-size: 0.85em;
     font-weight: 400;
     color: var(--color-text-muted);
-  }
-
-  /* The label stays on one line; the help tip's bubble wraps. */
-  .label {
-    white-space: nowrap;
   }
 </style>

@@ -24,6 +24,7 @@ import {
 } from "../../domain/share/share-url.ts";
 import {
   parseShortlistViewSearch,
+  shortlistCourseSourcesHref,
   shortlistLimit,
   shortlistSharePath,
   shortlistTimeframeAvailability,
@@ -106,6 +107,8 @@ export interface ShortlistCompareLabels
   /** Contains `{level}` placeholder. */
   readonly levelBand: string;
   readonly levelUnder100: string;
+  /** Contains `{course}` placeholder. */
+  readonly sourcesFootnoteAria?: string | undefined;
 }
 
 export interface ShortlistCompareProps {
@@ -667,6 +670,7 @@ export function ShortlistCompare({
           isSharedView={isSharedView}
           savedCodes={savedSet}
           isSavedFull={isSavedFull}
+          timeframe={timeframe}
           onToggleSave={handleToggleSaved}
           onRemove={handleRemove}
         />
@@ -733,6 +737,24 @@ export function ShortlistCompare({
                         {course.timeframeFallback !== undefined
                           ? (labels.allTimeGpaLabel ?? labels.gpaLabel)
                           : labels.gpaLabel}
+                        {labels.sourcesFootnoteAria !== undefined && (
+                          <sup className="shortlist-gpa-sup">
+                            <a
+                              className="shortlist-gpa-footnote"
+                              href={shortlistCourseSourcesHref(
+                                course.href,
+                                timeframe,
+                                course.timeframeFallback !== undefined,
+                              )}
+                              aria-label={fillCourse(
+                                labels.sourcesFootnoteAria,
+                                course.title,
+                              )}
+                            >
+                              †
+                            </a>
+                          </sup>
+                        )}
                       </span>
                       {course.gpaPlace !== undefined && (
                         <span className="shortlist-gpa-place">

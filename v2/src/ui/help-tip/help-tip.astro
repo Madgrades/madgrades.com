@@ -1,6 +1,7 @@
 ---
-// Today's grey question mark with an explanation on hover, also on focus
-// and tap, in CSS only.
+// Today's grey question mark with an explanation on hover, focus, and tap.
+// Supports an optional one-line link (such as /about#methodology) outside the
+// trigger button so interactive controls are never nested.
 import Icon from "../icon/icon.astro";
 
 interface Props {
@@ -8,20 +9,42 @@ interface Props {
   /** Where the bubble sits against the icon: start, centred, or ending at it
       for a tip near the right edge of the page. */
   align?: "start" | "center" | "end";
+  /** Optional one-line link shown inside the popover bubble. */
+  linkHref?: string | undefined;
+  linkLabel?: string | undefined;
 }
-const { text, align = "center" } = Astro.props;
+const { text, align = "center", linkHref, linkLabel } = Astro.props;
+const hasLink = linkHref !== undefined && linkLabel !== undefined;
 ---
 
-<button type="button" class="help-tip" aria-expanded="false" aria-label={text}>
-  <Icon name="help" size={15} />
-  <span class:list={["bubble", align]} aria-hidden="true">
-    {text}
+<span class="help-tip-wrap">
+  <button
+    type="button"
+    class="help-tip"
+    aria-expanded="false"
+    aria-label={text}
+  >
+    <Icon name="help" size={15} />
+  </button>
+  <span
+    class:list={["bubble", align]}
+    aria-hidden={hasLink ? undefined : "true"}
+  >
+    <span>{text}</span>
+    {hasLink && (
+      <a class="bubble-link" href={linkHref}>
+        {linkLabel} &rarr;
+      </a>
+    )}
   </span>
-</button>
+</span>
 
 <script>
   document.addEventListener("click", (event) => {
     const target = event.target;
+    if (target instanceof Element && target.closest(".help-tip-wrap .bubble")) {
+      return;
+    }
     const tip =
       target instanceof Element
         ? target.closest<HTMLButtonElement>("button.help-tip")
@@ -65,15 +88,22 @@ const { text, align = "center" } = Astro.props;
   });
 
   document.addEventListener(
-    "blur",
+    "focusout",
     (event) => {
       const target = event.target;
-      if (
-        target instanceof HTMLButtonElement &&
-        target.classList.contains("help-tip")
-      ) {
-        target.setAttribute("aria-expanded", "false");
-        delete target.dataset.dismissed;
+      const wrap =
+        target instanceof Element ? target.closest(".help-tip-wrap") : null;
+      if (wrap === null) {
+        return;
+      }
+      const next = (event as FocusEvent).relatedTarget;
+      if (next instanceof Node && wrap.contains(next)) {
+        return;
+      }
+      const tip = wrap.querySelector<HTMLButtonElement>("button.help-tip");
+      if (tip !== null) {
+        tip.setAttribute("aria-expanded", "false");
+        delete tip.dataset.dismissed;
       }
     },
     true,
@@ -94,9 +124,13 @@ const { text, align = "center" } = Astro.props;
   );
 </script>
 
-<style>
-  .help-tip {
+<style is:global>
+  .help-tip-wrap {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .help-tip {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -110,20 +144,20 @@ const { text, align = "center" } = Astro.props;
     border: 0;
     border-radius: 999px;
     cursor: help;
-    -webkit-tap-highlight-color: transparent;
   }
-
-  .bubble {
+  .help-tip-wrap .bubble {
     position: absolute;
     top: calc(100% + 0.6rem);
     left: 50%;
     z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     width: 16rem;
     padding: 0.8rem 1rem;
     font-size: 0.9rem;
     font-weight: 400;
     line-height: 1.4;
-    /* Wraps even inside a label that doesn't, such as a stat badge. */
     white-space: normal;
     color: var(--color-text);
     background: var(--color-surface);
@@ -135,35 +169,46 @@ const { text, align = "center" } = Astro.props;
     transform: translateX(-50%);
     transition: opacity var(--duration-fast);
   }
-
-  .bubble.start {
+  .help-tip-wrap .bubble::before {
+    content: "";
+    position: absolute;
+    inset: -0.7rem 0 auto;
+    height: 0.7rem;
+  }
+  .help-tip-wrap .bubble.start {
     left: -0.5rem;
     transform: none;
   }
-
-  .bubble.end {
+  .help-tip-wrap .bubble.end {
     right: -0.5rem;
     left: auto;
     transform: none;
   }
-
-  .help-tip:not([data-dismissed]):hover .bubble,
-  .help-tip:not([data-dismissed]):focus-visible .bubble,
-  .help-tip[aria-expanded="true"] .bubble {
-    opacity: 1;
+  .bubble-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--color-link-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
-
-  /* On a phone a bubble centred on its icon can run off the screen, so it
-     spans the nearest positioned box around the tip instead, such as its
-     table cell. */
+  .help-tip:not([data-dismissed]):hover + .bubble,
+  .help-tip:not([data-dismissed]):focus-visible + .bubble,
+  .help-tip[aria-expanded="true"] + .bubble,
+  .help-tip-wrap .bubble:hover,
+  .help-tip-wrap .bubble:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
   @media (max-width: 767px) {
-    .help-tip {
+    .help-tip-wrap {
       position: static;
     }
-
-    .bubble,
-    .bubble.start,
-    .bubble.end {
+    .help-tip-wrap .bubble,
+    .help-tip-wrap .bubble.start,
+    .help-tip-wrap .bubble.end {
       right: 0;
       left: 0;
       width: auto;

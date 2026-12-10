@@ -224,3 +224,26 @@ export function shortlistTimeframeAvailability(
     has10y: courses.some((c) => c.timeframeAvailability?.has10y ?? true),
   };
 }
+
+/**
+ * Builds a direct link from a shortlist course's GPA footnote to that course's
+ * `#sources` disclosure, preserving an explicit timeframe parameter (`range=all`,
+ * `range=5y`, `range=10y`, or `from`/`to`) so any viewer sees the exact same
+ * weighted GPA math and source reports regardless of their timeframe cookie.
+ */
+export function shortlistCourseSourcesHref(
+  courseHref: string,
+  timeframe?: Timeframe,
+  fellBackToAllTime = false,
+): string {
+  const effective: Timeframe =
+    fellBackToAllTime || timeframe === undefined
+      ? { kind: "preset", preset: "all" }
+      : timeframe;
+  const params = new URLSearchParams();
+  applyTimeframeParams(params, effective, { includeExplicitAll: true });
+  const query = params.toString();
+  return query === ""
+    ? `${courseHref}#sources`
+    : `${courseHref}?${query}#sources`;
+}

@@ -68,6 +68,12 @@ const timeline =
   offerings !== undefined && terms !== undefined
     ? buildInstructorTimeline(scoped.courses, scoped.offerings, terms)
     : rawTimeline;
+const semesterCount =
+  timeline !== undefined
+    ? timeline.terms.length
+    : scoped.offerings.length > 0
+      ? new Set(scoped.offerings.map((o) => o.termCode)).size
+      : undefined;
 const coursesExpandId = "ip-courses-expand-all";
 const initialCoursesVisible = 10;
 const hasMoreCourses = scoped.courses.length > initialCoursesVisible;
@@ -162,6 +168,9 @@ const yearsLabel = (c: InstructorCourse) =>
   )}
 
   <SourceAttribution
+    semesterCount={semesterCount}
+    spanRange={range}
+    methodologyHref="/about#methodology"
     report={{
       entityKind: "instructor",
       entityName: name,

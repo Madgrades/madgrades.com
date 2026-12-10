@@ -473,4 +473,31 @@ test.describe("course", { tag: "@journey:course" }, () => {
     const scrollAfter = await page.evaluate(() => window.scrollY);
     expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
   });
+
+  test("hero † footnote jumps to and auto-opens #sources MathML disclosure, and GPA ? tip links to methodology", async ({
+    page,
+  }) => {
+    await page.goto("/courses/gxsj/introduction-to-algorithms");
+    const sources = page.locator("details#sources");
+    await expect(sources).toBeVisible();
+    await expect(sources).not.toHaveAttribute("open", "");
+
+    // GPA ? popover contains 1-line link to /about#methodology.
+    const helpBtn = page.locator("header.course-heading button.help-tip");
+    await helpBtn.click();
+    await expect(
+      page.locator('header.course-heading a[href="/about#methodology"]'),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Clicking † opens #sources and shows MathML equation and methodology link.
+    await page
+      .getByRole("link", { name: "View GPA calculation and sources" })
+      .click();
+    await expect(sources).toHaveAttribute("open", "");
+    await expect(sources.locator("math mfrac")).toBeVisible();
+    await expect(
+      sources.locator('a[href="/about#methodology"]'),
+    ).toBeVisible();
+  });
 });

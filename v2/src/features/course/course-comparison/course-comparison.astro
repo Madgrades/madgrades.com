@@ -467,18 +467,30 @@ const pickerLabels: ComparePickerLabels = {
 </script>
 
 <style>
-  .course-comparison {
+  .course-comparison,
+  .summary-card,
+  .card-body,
+  .filter-card {
     display: flex;
     flex-direction: column;
+  }
+
+  .course-comparison {
     gap: var(--space-5);
     padding-top: var(--space-5);
     padding-bottom: var(--space-7);
   }
 
-  .compare-head {
+  .compare-head,
+  .compare-actions,
+  .card-codes,
+  .facts {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+  }
+
+  .compare-head {
     justify-content: space-between;
     gap: var(--space-3) var(--space-4);
   }
@@ -490,9 +502,6 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .compare-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: var(--space-2);
   }
 
@@ -503,9 +512,7 @@ const pickerLabels: ComparePickerLabels = {
     gap: var(--space-1);
     min-height: 40px;
     padding: 0 var(--space-3);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
+    font: 600 var(--font-size-sm) / 1 var(--font-sans);
     color: var(--color-text);
     background: var(--color-tint);
     border: 0;
@@ -513,11 +520,6 @@ const pickerLabels: ComparePickerLabels = {
     cursor: pointer;
     text-decoration: none;
     white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      background var(--duration-fast),
-      opacity var(--duration-fast);
   }
 
   .action-btn:hover,
@@ -547,8 +549,6 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .summary-card {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-3);
     padding-top: var(--space-4);
     border-top: 3px solid var(--color-chart-bar);
@@ -556,22 +556,6 @@ const pickerLabels: ComparePickerLabels = {
 
   .summary-card.compare {
     border-top-color: var(--color-chart-bar-compare);
-  }
-
-  .listing {
-    color: var(--color-link-accent);
-  }
-
-  .listing a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: inherit;
-  }
-
-  .listing a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
   }
 
   .card-top {
@@ -582,9 +566,6 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .card-codes {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     gap: var(--space-2);
     min-width: 0;
   }
@@ -598,63 +579,14 @@ const pickerLabels: ComparePickerLabels = {
     background: var(--color-chart-bar);
   }
 
-  .swatch.compare {
-    background-color: var(--color-chart-bar-compare);
-    background-image: repeating-linear-gradient(
-      -45deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
-    );
-  }
-
-  .more-listings {
-    display: inline-flex;
-    flex-wrap: wrap;
+  .more-listings,
+  .more-panel {
     align-items: center;
     gap: var(--space-1) var(--space-2);
   }
 
   .more {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .more::-webkit-details-marker {
-    display: none;
-  }
-
-  .more:hover {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
-  .more:active {
-    opacity: 0.7;
-  }
-
-  .more-panel {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-  }
-
-  .more-panel .listing {
-    color: var(--color-text-muted);
   }
 
   .replace {
@@ -665,8 +597,6 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .card-body {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-1);
     min-width: 0;
   }
@@ -687,21 +617,16 @@ const pickerLabels: ComparePickerLabels = {
     text-underline-offset: 3px;
   }
 
-  .selection {
+  .selection,
+  .meta,
+  .range {
     margin: 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
-  .range {
-    color: var(--color-text-muted);
-  }
-
-  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
   .facts {
     position: relative;
-    display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-2) var(--space-4);
     margin-top: auto;
@@ -734,12 +659,6 @@ const pickerLabels: ComparePickerLabels = {
     color: var(--color-text);
   }
 
-  .meta {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
   .quick-pills {
     display: none;
   }
@@ -751,8 +670,6 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .filter-card {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-4);
     background: var(--color-tint);
@@ -833,10 +750,6 @@ const pickerLabels: ComparePickerLabels = {
       scrollbar-width: none;
     }
 
-    .quick-pills::-webkit-scrollbar {
-      display: none;
-    }
-
     .quick-pill {
       display: inline-flex;
       flex-shrink: 0;
@@ -844,24 +757,17 @@ const pickerLabels: ComparePickerLabels = {
       gap: var(--space-1);
       min-height: 44px;
       padding: 0 var(--space-3);
-      font-family: inherit;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
+      font: 700 var(--font-size-xs) / 1 var(--font-sans);
       color: var(--color-text);
       white-space: nowrap;
       background: var(--color-tint);
       border: 0;
       border-radius: 999px;
       cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-      transition:
-        opacity var(--duration-fast),
-        transform var(--duration-fast);
     }
 
     .quick-pill:active {
-      opacity: 0.82;
-      transform: scale(0.98);
+      opacity: 0.72;
     }
 
     .quick-pill.active {
@@ -907,8 +813,7 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   @media (scripting: none) {
-    .quick-pills,
-    .copy-link {
+    .quick-pills {
       display: none;
     }
   }
@@ -921,7 +826,6 @@ const pickerLabels: ComparePickerLabels = {
     .filter-card {
       padding: 0;
       background: transparent;
-      border: 0;
       border-radius: 0;
     }
 

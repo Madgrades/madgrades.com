@@ -25,6 +25,40 @@ export interface ChartColors {
 }
 
 /**
+ * Fills a compared-series rectangle with a diagonal stripe pattern so paired
+ * exports remain distinguishable without relying on color alone.
+ */
+function fillCompareRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  colors: ChartColors,
+): void {
+  context.fillStyle = colors.compare;
+  context.fillRect(x, y, width, height);
+  if (width <= 0 || height <= 0) {
+    return;
+  }
+  context.save();
+  context.beginPath();
+  context.rect(x, y, width, height);
+  context.clip();
+  context.strokeStyle = colors.background;
+  context.globalAlpha = 0.42;
+  context.lineWidth = 3;
+  const step = 10;
+  for (let offset = -height; offset <= width; offset += step) {
+    context.beginPath();
+    context.moveTo(x + offset, y + height);
+    context.lineTo(x + offset + height, y);
+    context.stroke();
+  }
+  context.restore();
+}
+
+/**
  * Draws a grade chart on a canvas context the size of `width` by `height`,
  * as today's "Save image" exports it: title, axis, bars with their share
  * and count, and the legend.
@@ -74,14 +108,14 @@ export function drawChart(
       const offset = (seriesIndex - (chart.series.length - 1) / 2) * barWidth;
       const center = left + groupWidth * gradeIndex + groupWidth / 2 + offset;
       const barHeight = bar.share * plotHeight;
-      context.fillStyle =
-        series.tone === "compare" ? colors.compare : colors.primary;
-      context.fillRect(
-        center - barWidth / 2,
-        bottom - barHeight,
-        barWidth,
-        barHeight,
-      );
+      const barX = center - barWidth / 2;
+      const barY = bottom - barHeight;
+      if (series.tone === "compare") {
+        fillCompareRect(context, barX, barY, barWidth, barHeight, colors);
+      } else {
+        context.fillStyle = colors.primary;
+        context.fillRect(barX, barY, barWidth, barHeight);
+      }
       context.fillStyle = colors.text;
       context.font = `bold 12px ${colors.font}`;
       context.fillText(bar.percent, center, bottom - barHeight - 16);
@@ -103,9 +137,12 @@ export function drawChart(
 
   let x = width / 2 - (chart.series.length * 220) / 2;
   chart.series.forEach((series) => {
-    context.fillStyle =
-      series.tone === "compare" ? colors.compare : colors.primary;
-    context.fillRect(x, bottom + 45, 26, 13);
+    if (series.tone === "compare") {
+      fillCompareRect(context, x, bottom + 45, 26, 13, colors);
+    } else {
+      context.fillStyle = colors.primary;
+      context.fillRect(x, bottom + 45, 26, 13);
+    }
     context.fillStyle = colors.text;
     context.textAlign = "left";
     context.fillText(series.legend, x + 34, bottom + 56);

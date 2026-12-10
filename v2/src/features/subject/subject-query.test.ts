@@ -60,6 +60,18 @@ describe("subjectQueryFromUrl", () => {
       subjectQueryFromUrl(new URLSearchParams("levels=600%2B")).levels,
     ).toEqual(["600+"]);
   });
+
+  it("parses baseline=5y and baseline=all and ignores invalid values", () => {
+    expect(
+      subjectQueryFromUrl(new URLSearchParams("baseline=5y")).baseline,
+    ).toBe("5y");
+    expect(
+      subjectQueryFromUrl(new URLSearchParams("baseline=all")).baseline,
+    ).toBe("all");
+    expect(
+      subjectQueryFromUrl(new URLSearchParams("baseline=subject")).baseline,
+    ).toBeUndefined();
+  });
 });
 
 describe("toggleLevel and subjectFilterHref", () => {
@@ -75,14 +87,20 @@ describe("toggleLevel and subjectFilterHref", () => {
     expect(subjectFilterHref("/subjects/266", { termCode: 1272 })).toBe(
       "/subjects/266?term=1272",
     );
-    expect(
-      subjectFilterHref("/subjects/266", { levels: ["500", "200"] }),
-    ).toBe("/subjects/266?levels=200,500");
+    expect(subjectFilterHref("/subjects/266", { levels: ["500", "200"] })).toBe(
+      "/subjects/266?levels=200,500",
+    );
     expect(
       subjectFilterHref("/subjects/266", {
         levels: ["200", "600+"],
         termCode: 1272,
       }),
     ).toBe("/subjects/266?levels=200,600&term=1272");
+    expect(
+      subjectFilterHref("/subjects/266", {
+        levels: ["200"],
+        baseline: "5y",
+      }),
+    ).toBe("/subjects/266?levels=200&baseline=5y");
   });
 });

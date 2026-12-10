@@ -11,6 +11,7 @@ import type {
 } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
+import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type {
   DataIssueContext,
   TermReportEntity,
@@ -43,6 +44,7 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
@@ -62,12 +64,14 @@ import {
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 import { scopeCourseToTimeframe } from "./course-timeframe.ts";
+import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 
 interface Props {
   course: Course;
   subjects: ReadonlyMap<string, Subject>;
   view: CourseView;
   courseGrades?: CourseGrades | undefined;
+  subjectBaseline?: SubjectView | undefined;
   currentYear?: number | undefined;
   latestTermCode?: number | undefined;
   timeframe?: Timeframe | undefined;
@@ -79,6 +83,7 @@ const {
   subjects,
   view,
   courseGrades,
+  subjectBaseline,
   currentYear,
   latestTermCode,
   timeframe = defaultTimeframe,
@@ -121,16 +126,56 @@ const comparing =
   view.selection.instructorId !== undefined ||
   view.selection.termCode !== undefined;
 const unfilteredNoGrades =
-  !comparing &&
-  view.range === undefined &&
-  view.cumulative.kind !== "graded";
+  !comparing && view.range === undefined && view.cumulative.kind !== "graded";
 const filteredNoGrades =
   comparing && (scoped.grades.kind !== "graded" || view.range === undefined);
 const compareBaselineLabel =
   comparing && scopedActive && view.selection.instructorId !== undefined
     ? t(m.allInstructors)
     : baselineLabel;
+const courseListings = headingListings(
+  course,
+  view.latestSubjectCodes,
+  subjects,
+);
+const primarySubject =
+  courseListings.main.subject === undefined
+    ? undefined
+    : subjects.get(courseListings.main.subject);
+const primarySubjectAbbr =
+  primarySubject === undefined
+    ? undefined
+    : primarySubject.abbreviation.trim() === ""
+      ? primarySubject.name
+      : primarySubject.abbreviation;
+const scopedSubjectBaseline =
+  !comparing && subjectBaseline !== undefined
+    ? scopeSubjectToTimeframe(
+        subjectBaseline,
+        effectiveTimeframe,
+        latestTermCode,
+      )
+    : undefined;
+const subjectAverageLabel =
+  primarySubjectAbbr === undefined
+    ? undefined
+    : t(m.subjectAverage, { subject: primarySubjectAbbr });
+const activeSubjectBaseline =
+  !comparing &&
+  scoped.grades.kind === "graded" &&
+  scopedSubjectBaseline?.grades.kind === "graded" &&
+  subjectAverageLabel !== undefined &&
+  primarySubjectAbbr !== undefined
+    ? {
+        grades: scopedSubjectBaseline.grades,
+        label: subjectAverageLabel,
+        abbr: primarySubjectAbbr,
+      }
+    : undefined;
+const subjectBaselineActive = activeSubjectBaseline !== undefined;
 // As v1: a selection is drawn beside the course baseline, red against grey.
+// With a subject baseline overlay, the parent subject sits as the muted
+// baseline (grey) and this course is highlighted (red + diagonal stripes).
 const series: GradeSeries[] = comparing
   ? [
       {
@@ -140,16 +185,20 @@ const series: GradeSeries[] = comparing
       },
       { name: selection, tone: "compare", grades: scoped.grades },
     ]
-  : [{ name: baselineLabel, tone: "primary", grades: scoped.grades }];
-const chartTitle = comparing
-  ? scopedActive
-    ? t(m.chartTitleBaselineCompare, {
-        course: title,
-        baseline: compareBaselineLabel,
-        selection,
-      })
-    : t(m.chartTitleCompare, { course: title, selection })
-  : t(m.chartTitle, { course: title, selection: baselineLabel });
+  : activeSubjectBaseline !== undefined
+    ? [
+        {
+          name: activeSubjectBaseline.label,
+          tone: "primary",
+          grades: activeSubjectBaseline.grades,
+        },
+        {
+          name: courseListings.main.label,
+          tone: "compare",
+          grades: scoped.grades,
+        },
+      ]
+    : [{ name: baselineLabel, tone: "primary", grades: scoped.grades }];
 // The card's header: the selection alone, since the page title names the
 // course.
 const cardTitle = comparing
@@ -159,21 +208,37 @@ const cardTitle = comparing
         selection,
       })
     : t(m.cardTitleCompare, { selection })
-  : baselineLabel;
+  : activeSubjectBaseline !== undefined
+    ? t(m.cardTitleBaselineCompare, {
+        baseline: courseListings.main.label,
+        selection: activeSubjectBaseline.label,
+      })
+    : baselineLabel;
+const chartTitle = comparing
+  ? scopedActive
+    ? t(m.chartTitleBaselineCompare, {
+        course: title,
+        baseline: compareBaselineLabel,
+        selection,
+      })
+    : t(m.chartTitleCompare, { course: title, selection })
+  : subjectBaselineActive
+    ? t(m.chartTitle, { course: title, selection: cardTitle })
+    : t(m.chartTitle, { course: title, selection: baselineLabel });
 const range = termRangeLabel(scoped.selectionRange);
 const heroRange = termRangeLabel(scoped.cumulativeRange);
 const cardSubtitle =
-  comparing && scopedActive
+  (comparing || subjectBaselineActive) && scopedActive
     ? heroRange !== undefined
       ? t(m.filteredToRange, { timeframe: baselineLabel, range: heroRange })
       : t(m.filteredTo, { timeframe: baselineLabel })
     : comparing
       ? range
-      : scopedActive
+      : subjectBaselineActive || scopedActive
         ? heroRange
         : undefined;
 const pngSubtitle =
-  comparing && scopedActive
+  (comparing || subjectBaselineActive) && scopedActive
     ? cardSubtitle
     : comparing
       ? range
@@ -192,6 +257,20 @@ if (timeframeSource === "url" && scopedActive) {
   }
 }
 const courseUrl = coursePath(course);
+const baselineToggleHref =
+  !comparing && primarySubjectAbbr !== undefined
+    ? (() => {
+        const params = new URLSearchParams();
+        for (const [key, value] of Object.entries(extraTimeframeParams)) {
+          params.set(key, value);
+        }
+        if (!subjectBaselineActive) {
+          params.set("baseline", "subject");
+        }
+        const query = params.toString();
+        return query === "" ? courseUrl : `${courseUrl}?${query}`;
+      })()
+    : undefined;
 const instructorFallback =
   scoped.fallback?.kind === "instructor-empty"
     ? (() => {
@@ -274,11 +353,6 @@ const termSourcesByCode = termSourceMap(view.termSources);
 const selectedTermSource = findTermSource(
   view.termSources,
   view.selection.termCode,
-);
-const courseListings = headingListings(
-  course,
-  view.latestSubjectCodes,
-  subjects,
 );
 const reportParams = new URLSearchParams();
 if (view.selection.instructorId !== undefined) {
@@ -395,7 +469,15 @@ const gradeDownloadName = comparing
       chosenTermSlug,
       chosenTermSlug === undefined ? spanSlug : undefined,
     ])
-  : buildDownloadStem([courseListings.main.label, timeframeSlug, spanSlug]);
+  : activeSubjectBaseline !== undefined
+    ? buildDownloadStem([
+        courseListings.main.label,
+        "vs",
+        activeSubjectBaseline.abbr,
+        timeframeSlug,
+        spanSlug,
+      ])
+    : buildDownloadStem([courseListings.main.label, timeframeSlug, spanSlug]);
 const gpaDownloadName = buildDownloadStem([
   courseListings.main.label,
   instructorName,
@@ -571,10 +653,7 @@ const pickerLabels: ComparePickerLabels = {
             <aside class="fallback-callout" role="status">
               <Icon name="info" size={18} />
               <p>{instructorFallback.message}</p>
-              <a
-                class="fallback-action"
-                href={instructorFallback.clearHref}
-              >
+              <a class="fallback-action" href={instructorFallback.clearHref}>
                 {t(m.clearInstructorAction)}
               </a>
             </aside>
@@ -586,6 +665,19 @@ const pickerLabels: ComparePickerLabels = {
             filterResults
             tableToggle={!filteredNoGrades}
           >
+            {!filteredNoGrades &&
+              primarySubjectAbbr !== undefined &&
+              baselineToggleHref !== undefined && (
+                <BaselineToggle
+                  slot="toolbar"
+                  label={t(m.compareToSubject, { subject: primarySubjectAbbr })}
+                  href={baselineToggleHref}
+                  active={subjectBaselineActive}
+                  activeAriaLabel={t(m.hideSubjectBaseline, {
+                    subject: primarySubjectAbbr,
+                  })}
+                />
+              )}
             {!filteredNoGrades && (
               <SaveImage
                 slot="action"

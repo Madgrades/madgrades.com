@@ -94,7 +94,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-width, 2px) solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -175,7 +175,7 @@ select {
   font: inherit;
   color: var(--color-text);
   background: var(--color-tint);
-  border: 1px solid transparent;
+  border: 1px solid var(--control-border, transparent);
   border-radius: var(--radius-md);
   appearance: none;
 }
@@ -190,7 +190,7 @@ select {
 }
 
 .field-input:focus-visible {
-  outline: 2px solid var(--color-focus);
+  outline: var(--focus-width, 2px) solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -218,7 +218,7 @@ select.field-input {
   line-height: 1;
   color: var(--color-button-text);
   background: var(--color-button-bg);
-  border: 0;
+  border: 1px solid var(--control-border, transparent);
   border-radius: 999px;
   cursor: pointer;
   transition:
@@ -238,6 +238,7 @@ select.field-input {
 .button-primary {
   color: var(--color-accent-text);
   background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .button-primary:hover {
@@ -294,8 +295,8 @@ p a,
 .about-page li a,
 .ai-page li a {
   text-decoration: underline;
-  text-decoration-color: var(--color-text-faint);
-  text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-underline-color, var(--color-text-faint));
+  text-decoration-thickness: var(--link-underline-width, 1px);
   text-underline-offset: 3px;
 }
 
@@ -336,5 +337,15 @@ p a:hover,
     min-height: auto;
     background: var(--color-bg);
     color: var(--color-text);
+  }
+}
+
+@media (forced-colors: active) {
+  .button-primary,
+  .skip-link {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
   }
 }

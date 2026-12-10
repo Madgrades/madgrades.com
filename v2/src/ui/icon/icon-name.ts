@@ -4,6 +4,7 @@ export type IconName =
   | "moon"
   | "sun"
   | "monitor"
+  | "contrast"
   | "menu"
   | "external"
   | "code"

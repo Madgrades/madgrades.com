@@ -120,9 +120,9 @@ const tableNonLetterGrades = nonLetterGrades.filter((grade) =>
 // Non-letter-only fallback when there are zero A-F grades in any series.
 const nonLetterOnlySeries =
   graded.length === 0
-    ? (series.length > 1 && series[1]?.nonLetter?.kind === "some"
-        ? series[1]
-        : series.find((s) => s.nonLetter?.kind === "some"))
+    ? series.length > 1 && series[1]?.nonLetter?.kind === "some"
+      ? series[1]
+      : series.find((s) => s.nonLetter?.kind === "some")
     : undefined;
 const nonLetterOnlyEntries =
   nonLetterOnlySeries?.nonLetter?.kind === "some"
@@ -353,7 +353,9 @@ const nonLetterOnlyEntries =
                 </th>
                 {graded.map((s) => {
                   const count =
-                    s.nonLetter?.kind === "some" ? s.nonLetter.counts[grade] : 0;
+                    s.nonLetter?.kind === "some"
+                      ? s.nonLetter.counts[grade]
+                      : 0;
                   return (
                     <>
                       <td data-sort="">-</td>
@@ -593,7 +595,7 @@ const nonLetterOnlyEntries =
 
   .paired .bar.primary {
     background: var(--color-chart-bar);
-    opacity: 0.74;
+    opacity: var(--chart-opacity, 0.74);
     box-shadow: none;
   }
 
@@ -609,7 +611,7 @@ const nonLetterOnlyEntries =
       transparent 0 4px,
       color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
     );
-    opacity: 0.82;
+    opacity: var(--chart-opacity, 0.82);
     box-shadow: none;
   }
 
@@ -744,6 +746,23 @@ const nonLetterOnlyEntries =
     .track {
       gap: 2px;
       padding: 0 1px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bar,
+    .swatch {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+
+    .paired .bar.compare,
+    .swatch.compare {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent 0 4px,
+        Canvas 4px 7px
+      );
     }
   }
 </style>

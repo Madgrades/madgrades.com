@@ -1761,6 +1761,12 @@ msgstr ""
 msgid "subject.hideLast5Years"
 msgstr ""
 
+#. Footer toggle button label for WCAG AAA high contrast mode.
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.highContrast"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"

@@ -1762,6 +1762,12 @@ msgstr "Ocultar comparación histórica"
 msgid "subject.hideLast5Years"
 msgstr "Ocultar comparación de los últimos 5 años"
 
+#. Footer toggle button label for WCAG AAA high contrast mode.
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.highContrast"
+msgstr "Alto contraste"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"

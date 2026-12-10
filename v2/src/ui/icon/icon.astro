@@ -45,6 +45,12 @@ const { name, size = 16, label } = Astro.props;
       <path d="M8 21h8M12 17v4" />
     </>
   )}
+  {name === "contrast" && (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+    </>
+  )}
   {name === "menu" && <path d="M4 6h16M4 12h16M4 18h16" />}
   {name === "external" && (
     <>

@@ -16,17 +16,17 @@
   --color-tint: #eeeae1;
   --color-surface-hover: #ebe6dc;
   --color-header-bg: var(--color-bg);
-  --color-header-text: #1f1c17;
-  --color-header-text-muted: #645d52;
+  --color-header-text: var(--color-text);
+  --color-header-text-muted: var(--color-text-muted);
   --color-header-input-bg: var(--color-tint);
-  --color-header-input-text: #1f1c17;
+  --color-header-input-text: var(--color-text);
   --color-text: #1f1c17;
   --color-text-muted: #645d52;
   --color-text-faint: #6e675b;
   --color-heading: #15130f;
-  --color-link: #1f1c17;
+  --color-link: var(--color-text);
   --color-link-hover: #c5050c;
-  --color-link-accent: #c5050c;
+  --color-link-accent: var(--color-link-hover);
   --color-accent: #c5050c;
   --color-accent-text: #ffffff;
   --color-accent-soft: #f6e0dd;
@@ -35,7 +35,7 @@
   --color-chip-bg: var(--color-tint);
   --color-chip-text: #3e3830;
   --color-button-bg: var(--color-tint);
-  --color-button-text: #1f1c17;
+  --color-button-text: var(--color-text);
   --color-button-hover: #e3ddd1;
   --color-table-head: transparent;
   --color-table-head-sorted: var(--color-tint);
@@ -45,8 +45,8 @@
   --color-chart-hist-bar-peak: #c5050c;
   --color-chart-hist-label-peak: #b00a10;
   --color-chart-grid: #e6e1d6;
-  --color-chart-axis: #645d52;
-  --color-chart-line: #c5050c;
+  --color-chart-axis: var(--color-text-muted);
+  --color-chart-line: var(--color-chart-bar-compare);
   --color-chart-area: rgba(197, 5, 12, 0.06);
   --color-badge-api: #007c76;
   --color-badge-rev: #1f1c17;
@@ -58,7 +58,7 @@
   --color-info-bg: #eef4f2;
   --color-info-border: #c9dcd6;
   --color-info-text: #2a5d52;
-  --color-focus: #c5050c;
+  --color-focus: var(--color-link-hover);
   /* QR codes stay high-contrast dark ink on white in both light and dark mode
      so phone cameras scan reliably regardless of theme. */
   --color-qr-bg: #ffffff;
@@ -127,23 +127,17 @@
   --color-surface: #1e1b17;
   --color-tint: #26231e;
   --color-surface-hover: #302c26;
-  --color-header-text: #ece6da;
-  --color-header-text-muted: #a69e90;
-  --color-header-input-text: #ece6da;
   --color-text: #ece6da;
   --color-text-muted: #a69e90;
   --color-text-faint: #948c7e;
   --color-heading: #f5f0e6;
-  --color-link: #ece6da;
   --color-link-hover: #f47b7e;
-  --color-link-accent: #f47b7e;
   --color-accent: #c92a30;
   --color-accent-text: #ffffff;
   --color-accent-soft: #3a1e1c;
   --color-border: #3a352d;
   --color-divider: rgba(236, 230, 218, 0.08);
   --color-chip-text: #d6cfc2;
-  --color-button-text: #ece6da;
   --color-button-hover: #302c26;
   --color-chart-bar: #7d7568;
   --color-chart-bar-compare: #e8484d;
@@ -151,13 +145,10 @@
   --color-chart-hist-bar-peak: #e8484d;
   --color-chart-hist-label-peak: #f47b7e;
   --color-chart-grid: #2c2823;
-  --color-chart-axis: #a69e90;
-  --color-chart-line: #e8484d;
   --color-chart-area: rgba(232, 72, 77, 0.08);
   --color-info-bg: #16241f;
   --color-info-border: #2a4a40;
   --color-info-text: #a9d1c4;
-  --color-focus: #f47b7e;
   --color-season-winter-1: rgba(236, 240, 246, 0.42);
   --color-season-winter-2: rgba(205, 216, 230, 0.26);
   --color-season-spring-1: rgba(242, 168, 180, 0.38);
@@ -166,4 +157,155 @@
   --color-season-newyear-2: rgba(248, 224, 158, 0.32);
   --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-raised-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * High contrast (WCAG AAA, >= 7:1 for all text roles, crisp borders and
+ * chart gridlines). Applied via manual toggle (data-contrast="more") or
+ * automatically under prefers-contrast: more unless explicitly turned off.
+ */
+:root[data-contrast="more"] {
+  --color-bg: #fff;
+  --color-surface: #fff;
+  --color-tint: #f0f0f0;
+  --color-surface-hover: #e0e0e0;
+  --color-text: #000;
+  --color-text-muted: #333;
+  --color-text-faint: #424242;
+  --color-heading: var(--color-text);
+  --color-link-hover: #8f0005;
+  --color-accent: #8f0005;
+  --color-accent-text: #fff;
+  --color-accent-soft: #ffe0e0;
+  --color-border: #595959;
+  --color-divider: #595959;
+  --color-chip-text: var(--color-text);
+  --color-button-hover: #d6d6d6;
+  --color-chart-bar: #333;
+  --color-chart-bar-compare: #8f0005;
+  --color-chart-hist-bar: var(--color-chart-bar);
+  --color-chart-hist-bar-peak: var(--color-accent);
+  --color-chart-hist-label-peak: var(--color-link-hover);
+  --color-chart-grid: #666;
+  --color-chart-area: rgba(143, 0, 5, 0.14);
+  --color-badge-api: #005a55;
+  --color-badge-rev: #000;
+  --color-badge-ok: #0b5e20;
+  --color-badge-warn: #664700;
+  --color-badge-orange: #803300;
+  --color-badge-bad: #8f0005;
+  --color-info-bg: #e6f2ef;
+  --color-info-border: #0c3d35;
+  --color-info-text: #0c3d35;
+  --focus-width: 3px;
+  --control-border: var(--color-border);
+  --link-underline-width: 1.5px;
+  --link-underline-color: currentColor;
+  --chart-opacity: 1;
+}
+
+:root[data-theme="dark"][data-contrast="more"] {
+  --color-bg: #000;
+  --color-surface: #121212;
+  --color-tint: #1c1c1c;
+  --color-surface-hover: #2b2b2b;
+  --color-text: #fff;
+  --color-text-muted: #e0e0e0;
+  --color-text-faint: #c7c7c7;
+  --color-link-hover: #ff9e9e;
+  --color-accent: #ff7a7f;
+  --color-accent-text: #000;
+  --color-accent-soft: #3d0c0e;
+  --color-border: #a6a6a6;
+  --color-divider: #8c8c8c;
+  --color-button-hover: #333;
+  --color-chart-bar: #b8b8b8;
+  --color-chart-bar-compare: #ff9e9e;
+  --color-chart-grid: #757575;
+  --color-chart-area: rgba(255, 158, 158, 0.16);
+  --color-info-bg: #0a261f;
+  --color-info-border: #6ee7c8;
+  --color-info-text: #c4f5e7;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-contrast="no-preference"]) {
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-tint: #f0f0f0;
+    --color-surface-hover: #e0e0e0;
+    --color-text: #000;
+    --color-text-muted: #333;
+    --color-text-faint: #424242;
+    --color-heading: var(--color-text);
+    --color-link-hover: #8f0005;
+    --color-accent: #8f0005;
+    --color-accent-text: #fff;
+    --color-accent-soft: #ffe0e0;
+    --color-border: #595959;
+    --color-divider: #595959;
+    --color-chip-text: var(--color-text);
+    --color-button-hover: #d6d6d6;
+    --color-chart-bar: #333;
+    --color-chart-bar-compare: #8f0005;
+    --color-chart-hist-bar: var(--color-chart-bar);
+    --color-chart-hist-bar-peak: var(--color-accent);
+    --color-chart-hist-label-peak: var(--color-link-hover);
+    --color-chart-grid: #666;
+    --color-chart-area: rgba(143, 0, 5, 0.14);
+    --color-badge-api: #005a55;
+    --color-badge-rev: #000;
+    --color-badge-ok: #0b5e20;
+    --color-badge-warn: #664700;
+    --color-badge-orange: #803300;
+    --color-badge-bad: #8f0005;
+    --color-info-bg: #e6f2ef;
+    --color-info-border: #0c3d35;
+    --color-info-text: #0c3d35;
+    --focus-width: 3px;
+    --control-border: var(--color-border);
+    --link-underline-width: 1.5px;
+    --link-underline-color: currentColor;
+    --chart-opacity: 1;
+  }
+
+  :root[data-theme="dark"]:not([data-contrast="no-preference"]) {
+    --color-bg: #000;
+    --color-surface: #121212;
+    --color-tint: #1c1c1c;
+    --color-surface-hover: #2b2b2b;
+    --color-text: #fff;
+    --color-text-muted: #e0e0e0;
+    --color-text-faint: #c7c7c7;
+    --color-link-hover: #ff9e9e;
+    --color-accent: #ff7a7f;
+    --color-accent-text: #000;
+    --color-accent-soft: #3d0c0e;
+    --color-border: #a6a6a6;
+    --color-divider: #8c8c8c;
+    --color-button-hover: #333;
+    --color-chart-bar: #b8b8b8;
+    --color-chart-bar-compare: #ff9e9e;
+    --color-chart-grid: #757575;
+    --color-chart-area: rgba(255, 158, 158, 0.16);
+    --color-info-bg: #0a261f;
+    --color-info-border: #6ee7c8;
+    --color-info-text: #c4f5e7;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme="dark"] {
+    --color-border: ButtonBorder;
+    --control-border: ButtonBorder;
+    --color-focus: Highlight;
+    --focus-width: 3px;
+    --color-chart-grid: GrayText;
+    --color-chart-bar: CanvasText;
+    --color-chart-hist-bar: CanvasText;
+    --color-chart-bar-compare: Highlight;
+    --color-chart-hist-bar-peak: Highlight;
+    --chart-opacity: 1;
+  }
 }

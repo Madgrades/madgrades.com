@@ -38,25 +38,38 @@ const choices = [
     </span>
   </button>
 ) : (
-  <div class="theme-picker" role="group" aria-label={t(m.groupLabel)}>
-    {choices.map((choice) => (
-      <button
-        type="button"
-        class="theme-option"
-        data-theme-choice={choice.mode}
-        aria-pressed="false"
-      >
-        <Icon name={choice.icon} size={14} />
-        <span>{choice.label}</span>
-      </button>
-    ))}
+  <div class="theme-controls">
+    <div class="theme-picker" role="group" aria-label={t(m.groupLabel)}>
+      {choices.map((choice) => (
+        <button
+          type="button"
+          class="theme-option"
+          data-theme-choice={choice.mode}
+          aria-pressed="false"
+        >
+          <Icon name={choice.icon} size={14} />
+          <span>{choice.label}</span>
+        </button>
+      ))}
+    </div>
+    <button
+      type="button"
+      class="contrast-toggle"
+      data-contrast-toggle
+      aria-pressed="false"
+    >
+      <Icon name="contrast" size={14} />
+      <span>{t(m.highContrast)}</span>
+    </button>
   </div>
 )}
 
 <script>
   const key = "madgrades-theme";
+  const contrastKey = "madgrades-contrast";
   const root = document.documentElement;
   const media = matchMedia("(prefers-color-scheme: dark)");
+  const contrastMedia = matchMedia("(prefers-contrast: more)");
 
   function readPref(): "system" | "light" | "dark" {
     try {
@@ -68,6 +81,18 @@ const choices = [
       // Private windows may refuse storage; the toggle still works for the page.
     }
     return "system";
+  }
+
+  function readContrast(): "more" | "no-preference" {
+    try {
+      const stored = localStorage.getItem(contrastKey);
+      if (stored === "more" || stored === "no-preference") {
+        return stored;
+      }
+    } catch {
+      // Private windows may refuse storage; the toggle still works for the page.
+    }
+    return contrastMedia.matches ? "more" : "no-preference";
   }
 
   function setMode(mode: "system" | "light" | "dark"): void {
@@ -85,6 +110,15 @@ const choices = [
       mode === "system" ? (media.matches ? "dark" : "light") : mode;
   }
 
+  function setContrast(contrast: "more" | "no-preference"): void {
+    try {
+      localStorage.setItem(contrastKey, contrast);
+    } catch {
+      // Private windows may refuse storage; the toggle still works for the page.
+    }
+    root.dataset.contrast = contrast;
+  }
+
   function sync(): void {
     const mode =
       root.dataset.themeMode === "light" ||
@@ -93,6 +127,9 @@ const choices = [
         ? root.dataset.themeMode
         : readPref();
     const dark = root.dataset.theme === "dark";
+    const highContrast =
+      root.dataset.contrast === "more" ||
+      (root.dataset.contrast !== "no-preference" && readContrast() === "more");
     document
       .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
       .forEach((button) => {
@@ -110,6 +147,11 @@ const choices = [
           "aria-pressed",
           button.dataset.themeChoice === mode ? "true" : "false",
         );
+      });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-contrast-toggle]")
+      .forEach((button) => {
+        button.setAttribute("aria-pressed", highContrast ? "true" : "false");
       });
   }
 
@@ -132,9 +174,18 @@ const choices = [
       });
     });
 
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-contrast-toggle]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const active = root.dataset.contrast === "more";
+        setContrast(active ? "no-preference" : "more");
+      });
+    });
+
   sync();
   new MutationObserver(sync).observe(root, {
-    attributeFilter: ["data-theme", "data-theme-mode"],
+    attributeFilter: ["data-theme", "data-theme-mode", "data-contrast"],
   });
   if (document.prerendering) {
     document.addEventListener("prerenderingchange", sync, { once: true });
@@ -178,6 +229,13 @@ const choices = [
     display: flex;
   }
 
+  .theme-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   .theme-picker {
     display: inline-flex;
     align-items: center;
@@ -187,7 +245,8 @@ const choices = [
     border-radius: var(--radius-md);
   }
 
-  .theme-option {
+  .theme-option,
+  .contrast-toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -211,11 +270,13 @@ const choices = [
       opacity var(--duration-fast);
   }
 
-  .theme-option:hover {
+  .theme-option:hover,
+  .contrast-toggle:hover {
     color: var(--color-text);
   }
 
-  .theme-option:active {
+  .theme-option:active,
+  .contrast-toggle:active {
     opacity: 0.75;
   }
 
@@ -225,10 +286,43 @@ const choices = [
     box-shadow: var(--shadow-subtle);
   }
 
+  .contrast-toggle {
+    min-height: 36px;
+    padding: 0.25rem 0.7rem;
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .contrast-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .contrast-toggle[aria-pressed="true"] {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
   @media (max-width: 768px) {
     .theme-option {
       min-height: 40px;
       padding: 0.35rem 0.75rem;
+    }
+
+    .contrast-toggle {
+      min-height: 44px;
+      padding: 0.35rem 0.85rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .theme-option[aria-pressed="true"],
+    .contrast-toggle[aria-pressed="true"] {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+      border-color: Highlight;
     }
   }
 </style>

@@ -5,4 +5,9 @@ export const themeToggleMessages = {
   system: /*i18n*/ { id: "theme.system", message: "System" },
   light: /*i18n*/ { id: "theme.light", message: "Light" },
   dark: /*i18n*/ { id: "theme.dark", message: "Dark" },
+  highContrast: /*i18n*/ {
+    id: "theme.highContrast",
+    message: "High contrast",
+    comment: "Footer toggle button label for WCAG AAA high contrast mode.",
+  },
 };

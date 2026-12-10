@@ -988,13 +988,13 @@ const lastTerm = terms.at(-1) ?? "";
 
   .bar-gpa {
     fill: var(--color-chart-bar-compare);
-    opacity: 0.88;
+    opacity: var(--chart-opacity, 0.88);
   }
 
   /* Compared courses take the grade chart's colors: neutral bar, then striped red. */
   .paired .primary .bar-gpa {
     fill: var(--color-chart-bar);
-    opacity: 0.72;
+    opacity: var(--chart-opacity, 0.72);
   }
 
   .paired .compare .bar-gpa {
@@ -1110,6 +1110,19 @@ const lastTerm = terms.at(-1) ?? "";
 
     .x-ticks .minor {
       display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bar-gpa,
+    .hairline,
+    .mark,
+    .tip .swatch {
+      forced-color-adjust: none;
+    }
+
+    .pattern-stripe {
+      fill: Canvas;
     }
   }
 </style>

@@ -1764,6 +1764,12 @@ msgstr "隐藏全部时期对比"
 msgid "subject.hideLast5Years"
 msgstr "隐藏近 5 年对比"
 
+#. Footer toggle button label for WCAG AAA high contrast mode.
+#. js-lingui-explicit-id
+#: src/ui/theme-toggle/theme-toggle.messages.ts
+msgid "theme.highContrast"
+msgstr "高对比度"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"

@@ -110,7 +110,16 @@ describe("PageLayout for crawlers and assistants", () => {
     expect(html).toMatch(
       /<meta name="theme-color" content="#14120f" media="\(prefers-color-scheme: dark\)"/,
     );
+    expect(html).toContain('data-light-more="#ffffff"');
+    expect(html).toContain('data-dark-more="#000000"');
     expect(html).toContain("viewport-fit=cover");
+  });
+
+  it("initializes high-contrast preference before first paint", async () => {
+    const html = await render("en");
+    expect(html).toContain('const contrastKey = "madgrades-contrast"');
+    expect(html).toContain('matchMedia("(prefers-contrast: more)")');
+    expect(html).toContain("document.documentElement.dataset.contrast");
   });
 
   it("preloads the Latin Source Serif 4 variable woff2 font", async () => {

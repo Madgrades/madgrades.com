@@ -130,6 +130,8 @@ const effectiveNoindex =
       media="(prefers-color-scheme: light)"
       data-light="#f7f5f0"
       data-dark="#14120f"
+      data-light-more="#ffffff"
+      data-dark-more="#000000"
     />
     <meta
       name="theme-color"
@@ -137,6 +139,8 @@ const effectiveNoindex =
       media="(prefers-color-scheme: dark)"
       data-light="#f7f5f0"
       data-dark="#14120f"
+      data-light-more="#ffffff"
+      data-dark-more="#000000"
     />
     <link rel="icon" href="/favicon.ico" />
     <link rel="manifest" href="/manifest.json" />
@@ -154,7 +158,9 @@ const effectiveNoindex =
     <script is:inline>
       (() => {
         const key = "madgrades-theme";
+        const contrastKey = "madgrades-contrast";
         const media = matchMedia("(prefers-color-scheme: dark)");
+        const contrastMedia = matchMedia("(prefers-contrast: more)");
         const readPref = () => {
           try {
             const stored = localStorage.getItem(key);
@@ -166,30 +172,55 @@ const effectiveNoindex =
           }
           return "system";
         };
+        const readContrastPref = () => {
+          try {
+            const stored = localStorage.getItem(contrastKey);
+            if (stored === "more" || stored === "no-preference") {
+              return stored;
+            }
+          } catch {
+            // Storage may be blocked; fall back to the system setting.
+          }
+          return null;
+        };
         const apply = () => {
           const mode = readPref();
           document.documentElement.dataset.themeMode = mode;
           document.documentElement.dataset.theme =
             mode === "system" ? (media.matches ? "dark" : "light") : mode;
+          const contrastPref = readContrastPref();
+          document.documentElement.dataset.contrast =
+            contrastPref ?? (contrastMedia.matches ? "more" : "no-preference");
         };
         // A theme picked on the site, not the system's, colours the browser
         // bar too, now and when the toggle changes it.
         const paint = () => {
           const theme = document.documentElement.dataset.theme;
+          const highContrast =
+            document.documentElement.dataset.contrast === "more";
+          const slot = highContrast ? `${theme}More` : theme;
           for (const meta of document.querySelectorAll(
             'meta[name="theme-color"]',
           )) {
-            meta.content = meta.dataset[theme] || meta.content;
+            meta.content =
+              meta.dataset[slot] || meta.dataset[theme] || meta.content;
           }
         };
         apply();
         paint();
         new MutationObserver(paint).observe(document.documentElement, {
-          attributeFilter: ["data-theme"],
+          attributeFilter: ["data-theme", "data-contrast"],
         });
         if (typeof media.addEventListener === "function") {
           media.addEventListener("change", () => {
             if (readPref() === "system") {
+              apply();
+            }
+          });
+        }
+        if (typeof contrastMedia.addEventListener === "function") {
+          contrastMedia.addEventListener("change", () => {
+            if (readContrastPref() === null) {
               apply();
             }
           });

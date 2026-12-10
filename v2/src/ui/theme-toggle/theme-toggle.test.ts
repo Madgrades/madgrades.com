@@ -12,9 +12,10 @@ describe("ThemeToggle", () => {
     expect(html).toContain("data-theme-toggle");
     expect(html).toContain('aria-label="Switch to dark mode"');
     expect(html).not.toContain("data-theme-choice");
+    expect(html).not.toContain("data-contrast-toggle");
   });
 
-  it("renders the 3-way System / Light / Dark segmented pill in the footer", async () => {
+  it("renders the 3-way System / Light / Dark segmented pill and high-contrast toggle in the footer", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(ThemeToggle, { props: { place: "footer" } }),
@@ -27,9 +28,12 @@ describe("ThemeToggle", () => {
     expect(html).toContain("System");
     expect(html).toContain("Light");
     expect(html).toContain("Dark");
+    expect(html).toContain("data-contrast-toggle");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain("High contrast");
   });
 
-  it("translates the 3-way segmented pill in Chinese", async () => {
+  it("translates the footer theme and high-contrast controls in Chinese", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("zh-CN", () =>
       container.renderToString(ThemeToggle, { props: { place: "footer" } }),
@@ -37,5 +41,6 @@ describe("ThemeToggle", () => {
     expect(html).toContain("跟随系统");
     expect(html).toContain("浅色");
     expect(html).toContain("深色");
+    expect(html).toContain("高对比度");
   });
 });

@@ -11,3 +11,9 @@ defineGolden({
   path: "/subjects/266/computer-sciences?levels=200&term=1272",
   selector: ".subject-page",
 });
+
+defineGolden({
+  name: "subject-page-baseline",
+  path: "/subjects/266/computer-sciences?baseline=5y",
+  selector: ".subject-page",
+});

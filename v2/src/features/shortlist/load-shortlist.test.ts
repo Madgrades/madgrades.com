@@ -29,7 +29,12 @@ const samplePage: CoursePage = {
       },
       range: {
         first: { code: 1242, season: "fall", year: 2023, label: "Fall 2023" },
-        last: { code: 1264, season: "spring", year: 2026, label: "Spring 2026" },
+        last: {
+          code: 1264,
+          season: "spring",
+          year: 2026,
+          label: "Spring 2026",
+        },
       },
       gpaSeries: [
         {
@@ -118,6 +123,8 @@ describe("loadShortlistCourses", () => {
     expect(first?.gpa).toBeDefined();
     expect(first?.gpaPlace).toBeTruthy();
     expect(first?.recentYears).toHaveLength(3);
+    expect(first?.lastTaught).toBe("Spring 2026");
+    expect(first?.level).toBe(500);
   });
 
   it("returns empty without calling the API for empty codes", async () => {

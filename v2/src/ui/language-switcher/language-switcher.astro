@@ -16,27 +16,55 @@ const { place } = Astro.props;
 const current = htmlLang();
 ---
 
-<nav class:list={["language-switcher", place]} aria-label={t(m.label)}>
-  <Icon name="globe" size={14} />
-  {locales.map(({ locale, name }) =>
-    locale === current ? (
-      <span class="choice current" lang={locale} aria-current="true">
-        {name}
-      </span>
-    ) : (
-      <a
-        class="choice"
-        href={languageSwitchHref(locale, Astro.url)}
-        lang={locale}
-        hreflang={locale}
-        rel="nofollow"
-        data-astro-prefetch="false"
-      >
-        {name}
-      </a>
-    ),
-  )}
-</nav>
+{place === "footer" ? (
+  <div
+    class:list={["language-switcher", place]}
+    role="group"
+    aria-label={t(m.label)}
+  >
+    <Icon name="globe" size={14} />
+    {locales.map(({ locale, name }) =>
+      locale === current ? (
+        <span class="choice current" lang={locale} aria-current="true">
+          {name}
+        </span>
+      ) : (
+        <a
+          class="choice"
+          href={languageSwitchHref(locale, Astro.url)}
+          lang={locale}
+          hreflang={locale}
+          rel="nofollow"
+          data-astro-prefetch="false"
+        >
+          {name}
+        </a>
+      ),
+    )}
+  </div>
+) : (
+  <nav class:list={["language-switcher", place]} aria-label={t(m.label)}>
+    <Icon name="globe" size={14} />
+    {locales.map(({ locale, name }) =>
+      locale === current ? (
+        <span class="choice current" lang={locale} aria-current="true">
+          {name}
+        </span>
+      ) : (
+        <a
+          class="choice"
+          href={languageSwitchHref(locale, Astro.url)}
+          lang={locale}
+          hreflang={locale}
+          rel="nofollow"
+          data-astro-prefetch="false"
+        >
+          {name}
+        </a>
+      ),
+    )}
+  </nav>
+)}
 
 <style>
   .language-switcher {
@@ -60,6 +88,9 @@ const current = htmlLang();
   }
 
   .footer .choice {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--color-text-muted);
   }
 

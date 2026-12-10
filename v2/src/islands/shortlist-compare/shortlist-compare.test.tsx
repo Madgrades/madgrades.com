@@ -53,6 +53,18 @@ const labels: ShortlistCompareLabels = {
   addCourseAdded: "Added",
   addCourseNoResults: "No matching courses.",
   addCourseUnavailable: "Search is unavailable.",
+  viewLabel: "Comparison layout",
+  viewColumns: "Columns",
+  viewCards: "Cards",
+  gradesRowLabel: "Grades",
+  totalGradesLabel: "Total grades",
+  studentsPerYearLabel: "Students / yr",
+  perYearCompact: "~{count}/yr",
+  whenOfferedLabel: "When offered",
+  lastTaughtLabel: "Last taught",
+  levelLabel: "Level",
+  levelBand: "{level}-level",
+  levelUnder100: "Under 100-level",
 };
 
 const sampleSuggestions: readonly CourseSuggestion[] = [
@@ -104,6 +116,8 @@ const sampleCourses: readonly ShortlistCourse[] = [
     offering: "every-term",
     recentYears: [{ year: 2026, spring: true, summer: false, fall: true }],
     gradedPerYear: 1200,
+    lastTaught: "Spring 2026",
+    level: 500,
   },
   {
     code: "gmup",
@@ -121,6 +135,8 @@ const sampleCourses: readonly ShortlistCourse[] = [
     offering: "every-term",
     recentYears: [{ year: 2026, spring: true, summer: true, fall: true }],
     gradedPerYear: 1600,
+    lastTaught: "Spring 2026",
+    level: 300,
   },
 ];
 
@@ -141,7 +157,7 @@ describe("ShortlistCompare", () => {
     ).toBe("/search");
   });
 
-  it("loads saved courses, shares a single scale, and supports removal", async () => {
+  it("loads saved courses in Columns mode by default, shares a scale, and supports removal", async () => {
     writeShortlist(["gxsj", "gmup"]);
     const loadCourses = vi.fn((codes: readonly string[]) =>
       Promise.resolve(sampleCourses.filter((c) => codes.includes(c.code))),
@@ -162,8 +178,18 @@ describe("ShortlistCompare", () => {
         name: "Elementary Matrix and Linear Algebra",
       }),
     ).toBeTruthy();
-    expect(screen.getAllByText("60%").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByText("~1.2K/yr")).toBeTruthy();
+    expect(screen.getByText("500-level")).toBeTruthy();
+    expect(screen.getByText("300-level")).toBeTruthy();
+    expect(screen.getAllByText("Spring 2026")).toHaveLength(2);
 
     fireEvent.click(
       screen.getByRole("button", {
@@ -178,6 +204,53 @@ describe("ShortlistCompare", () => {
     expect(
       screen.queryByRole("link", { name: "Introduction to Algorithms" }),
     ).toBeNull();
+  });
+
+  it("toggles between Columns and Cards and remembers the choice in localStorage", () => {
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={sampleCourses}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.queryByText("~1,200 students a year")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cards" }));
+    expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+    expect(screen.getAllByText("60%").length).toBeGreaterThanOrEqual(2);
+
+    cleanup();
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={sampleCourses}
+      />,
+    );
+    expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+    expect(screen.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("~1.2K/yr")).toBeTruthy();
   });
 
   it("renders a shared shortlist immediately and allows saving it locally", () => {

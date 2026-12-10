@@ -18,7 +18,10 @@ interface Props {
 const { name, href, code, grades, graded } = Astro.props;
 ---
 
-<a class:list={["directory-row", { "has-code": code !== undefined }]} href={href}>
+<a
+  class:list={["directory-row", { "has-code": code !== undefined }]}
+  href={href}
+>
   {code !== undefined && <span class="code course-code">{code}</span>}
   <span class="name">{name}</span>
   <span class="meta">
@@ -61,7 +64,7 @@ const { name, href, code, grades, graded } = Astro.props;
   }
 
   .code {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .name {
@@ -75,7 +78,7 @@ const { name, href, code, grades, graded } = Astro.props;
   }
 
   .directory-row:hover .name {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .meta {

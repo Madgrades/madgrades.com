@@ -27,6 +27,8 @@ export const searchBoxLabels: SearchBoxLabels = {
   occasionally: "Occasionally",
   perYear: "~{count}/yr",
   previewChart: "Preview grade distribution",
+  oneResult: "1 suggestion available",
+  resultsCount: "{count} suggestions available",
 };
 
 export const algorithms: Course = {

@@ -2609,6 +2609,18 @@ msgstr "跟随系统"
 msgid "chartCard.table"
 msgstr "表格"
 
+#. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainClear"
+msgstr "再次点击清除"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainFilter"
+msgstr "再次点击筛选"
+
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

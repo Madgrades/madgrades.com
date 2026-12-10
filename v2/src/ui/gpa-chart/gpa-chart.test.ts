@@ -195,5 +195,7 @@ describe("GpaChart tooltips", () => {
     );
     expect(html).toContain('aria-current="true"');
     expect(html).toContain("bar-gpa active");
+    expect(html).toContain("Tap again to filter");
+    expect(html).toContain("Tap again to clear");
   });
 });

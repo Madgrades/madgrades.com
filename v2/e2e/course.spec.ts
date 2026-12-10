@@ -278,10 +278,15 @@ test.describe("course", { tag: "@journey:course" }, () => {
 
   test("clicking a GPA by term bar or dot filters by semester and toggles off", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto(`${algorithmsUrl}?instructorId=0006043085`);
     const card = page.locator("#gpa-by-term");
-    await card.getByRole("link", { name: "Filter by Fall 2024" }).click();
+    const fallLink = card.getByRole("link", { name: "Filter by Fall 2024" });
+    await fallLink.click();
+    if (testInfo.project.name === "phone") {
+      await expect(fallLink).toHaveAttribute("data-tip-open", "true");
+      await fallLink.click();
+    }
     await expect(page).toHaveURL(/instructorId=0006043085/);
     await expect(page).toHaveURL(/termCode=1252/);
     const activeLink = card.getByRole("link", {
@@ -292,6 +297,10 @@ test.describe("course", { tag: "@journey:course" }, () => {
     // Clicking the active semester in Dots view clears termCode while keeping instructorId.
     await card.getByRole("button", { name: "Dots", exact: true }).click();
     await activeLink.click();
+    if (testInfo.project.name === "phone") {
+      await expect(activeLink).toHaveAttribute("data-tip-open", "true");
+      await activeLink.click();
+    }
     await expect(page).toHaveURL(/instructorId=0006043085/);
     await expect(page).not.toHaveURL(/termCode=/);
   });

@@ -30,6 +30,7 @@ import { buildInstructorSummaries } from "../course-instructors/instructor-summa
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
@@ -166,6 +167,22 @@ const gpaImageTitle = t(m.chartTitle, {
   course: title,
   selection: gpaCardTitle,
 });
+const chosenTermSlug =
+  chosenTerm === undefined
+    ? undefined
+    : `${chosenTerm.season} ${String(chosenTerm.year)}`;
+const gradeDownloadName = comparing
+  ? buildDownloadStem([
+      courseListings.main.label,
+      instructorName,
+      chosenTermSlug,
+    ])
+  : buildDownloadStem([courseListings.main.label, "cumulative"]);
+const gpaDownloadName = buildDownloadStem([
+  courseListings.main.label,
+  instructorName,
+  "gpa-by-term",
+]);
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -278,12 +295,14 @@ const pickerLabels: ComparePickerLabels = {
           <ChartCard
             title={cardTitle}
             subtitle={comparing ? range : undefined}
+            downloadName={gradeDownloadName}
             filterResults
           >
             <SaveImage
               slot="action"
               title={chartTitle}
               subtitle={comparing ? range : undefined}
+              downloadName={gradeDownloadName}
               series={series}
             />
             <GradeChart
@@ -315,6 +334,7 @@ const pickerLabels: ComparePickerLabels = {
             <ChartCard
               id="gpa-by-term"
               title={gpaCardTitle}
+              downloadName={gpaDownloadName}
               filterResults
               dotsToggle
             >
@@ -323,6 +343,7 @@ const pickerLabels: ComparePickerLabels = {
                 kind="gpa"
                 title={gpaImageTitle}
                 subtitle={range}
+                downloadName={gpaDownloadName}
                 terms={gpa.terms.map(termName)}
                 series={gpaSeries}
               />

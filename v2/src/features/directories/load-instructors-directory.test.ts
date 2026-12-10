@@ -105,6 +105,90 @@ describe("loadInstructorsDirectory", () => {
     expect(dir.entries.map((e) => e.name)).toEqual(["MARC RENAULT", "MIKE Z"]);
   });
 
+  it("matches only names starting with Z and never falls back to middle initials", async () => {
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () =>
+          Promise.resolve([
+            {
+              id: "1",
+              code: "aaaa",
+              name: "SWANSON,SONA Z",
+              graded: 500,
+              averageGraded: 50,
+              gpa: 3.1,
+            },
+            {
+              id: "2",
+              code: "bbbb",
+              name: "WENG,Z KEVIN",
+              graded: 600,
+              averageGraded: 50,
+              gpa: 3.0,
+            },
+            {
+              id: "3",
+              code: "cccc",
+              name: "zachary smith",
+              graded: 700,
+              averageGraded: 50,
+              gpa: 3.2,
+            },
+            {
+              id: "4",
+              code: "dddd",
+              name: "ZANE LI",
+              graded: 400,
+              averageGraded: 50,
+              gpa: 3.4,
+            },
+          ]),
+        explorePage: () => {
+          throw new Error("should not call explorePage");
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("letter=Z")),
+      "en",
+    );
+    expect(dir.entries.map((e) => e.name)).toEqual([
+      "zachary smith",
+      "ZANE LI",
+    ]);
+  });
+
+  it("returns empty entries when no instructor starts with the selected letter", async () => {
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () =>
+          Promise.resolve([
+            {
+              id: "1",
+              code: "aaaa",
+              name: "SWANSON,SONA Z",
+              graded: 500,
+              averageGraded: 50,
+              gpa: 3.1,
+            },
+            {
+              id: "2",
+              code: "bbbb",
+              name: "WENG,Z KEVIN",
+              graded: 600,
+              averageGraded: 50,
+              gpa: 3.0,
+            },
+          ]),
+        explorePage: () => {
+          throw new Error("should not call explorePage");
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("letter=Z")),
+      "en",
+    );
+    expect(dir.entries).toEqual([]);
+    expect(dir.pages).toBe(1);
+  });
+
   it("loads default pages with sparklines and subject filter chips", async () => {
     const dir = await loadInstructorsDirectory(
       {

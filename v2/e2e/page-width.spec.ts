@@ -16,9 +16,12 @@ const pages = [
   // Special Topics: Social Perspectives in Environmental Studies, a long title.
   "/courses/135eab6d-cc64-336a-ab6f-91922945f14e",
   "/instructors/0005703142",
+  // Jeff Henriques, 39 terms in the teaching timeline grid.
+  "/instructors/kvme/jeff-henriques",
   "/subjects/266",
   "/subjects",
   "/instructors",
+  "/instructors?letter=Z",
   "/search",
   "/search?query=calculus",
   "/about",
@@ -44,6 +47,49 @@ test.describe("page width", { tag: "@journey:page-width" }, () => {
             expect(scrollWidth).toBeLessThanOrEqual(width);
           });
         }
+
+        test("long instructor timeline scrolls inside its own container", async ({
+          page,
+        }, info) => {
+          test.skip(info.project.name !== "phone", "phone widths only");
+          const response = await page.goto("/instructors/kvme/jeff-henriques");
+          expect(response?.status()).toBe(200);
+          const scrollRegion = page.locator(".timeline-scroll");
+          await expect(scrollRegion).toBeVisible();
+          const metrics = await scrollRegion.evaluate((el) => {
+            el.scrollLeft = 200;
+            return {
+              clientWidth: el.clientWidth,
+              scrollWidth: el.scrollWidth,
+              scrollLeft: el.scrollLeft,
+              docScrollWidth: document.documentElement.scrollWidth,
+            };
+          });
+          expect(metrics.docScrollWidth).toBeLessThanOrEqual(width);
+          expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+          expect(metrics.scrollLeft).toBeGreaterThan(0);
+        });
+
+        test("2-series comparison chart table scrolls inside its card", async ({
+          page,
+        }, info) => {
+          test.skip(info.project.name !== "phone", "phone widths only");
+          const response = await page.goto(
+            "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085",
+          );
+          expect(response?.status()).toBe(200);
+          const card = page.locator(".main > .chart-card").first();
+          await card.locator('[data-chart-view="table"]').click();
+          const tableWrap = card.locator("figure > .visually-hidden").first();
+          await expect(tableWrap).toBeVisible();
+          const metrics = await tableWrap.evaluate((el) => ({
+            docScrollWidth: document.documentElement.scrollWidth,
+            clientWidth: el.clientWidth,
+            scrollWidth: el.scrollWidth,
+          }));
+          expect(metrics.docScrollWidth).toBeLessThanOrEqual(width);
+          expect(metrics.clientWidth).toBeLessThanOrEqual(width);
+        });
       });
     }
   }

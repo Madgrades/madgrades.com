@@ -3,7 +3,12 @@ import type { Grades } from "../../domain/grades/grades.ts";
 import type { FilterChoice } from "../../domain/listing/list-views.ts";
 import { instructorPath } from "../../domain/url/entity-path.ts";
 import { listParam, pageParam } from "../../domain/url/url-params.ts";
-import { initialLetter, letterParam, type Letter } from "./letter-index.ts";
+import {
+  alphabet,
+  initialLetter,
+  letterParam,
+  type Letter,
+} from "./letter-index.ts";
 
 /** One instructor in the `/instructors` directory (no GPA). */
 export interface InstructorDirectoryEntry {
@@ -31,7 +36,7 @@ export interface InstructorsDirectory {
 }
 
 const searchPageSize = 25;
-const letterFetchLimit = 100;
+const letterPrefixLimit = 25;
 
 /** Parses `/instructors` query parameters. */
 export function instructorsQueryFromUrl(
@@ -82,13 +87,36 @@ export async function loadInstructorsDirectory(
   }
 
   if (query.letter !== undefined) {
-    const found = await api.searchInstructors(query.letter, letterFetchLimit, 0);
-    const startsWith = found.filter(
-      (instructor) => initialLetter(instructor.name) === query.letter,
+    // api-v2 treats a lone 1-letter query as a whole-word match (so "Z" only
+    // matches middle initials), while 2-letter queries run as FTS5 prefixes.
+    // Querying the letter plus each 2-letter prefix finds every leading-letter
+    // match, cached per data version by MadgradesApi.
+    const prefixes = [
+      query.letter,
+      ...alphabet.map((second) => `${query.letter}${second}`),
+    ];
+    const batches = await Promise.all(
+      prefixes.map((prefix) =>
+        api.searchInstructors(prefix, letterPrefixLimit, 0),
+      ),
     );
-    const pool = startsWith.length > 0 ? startsWith : found;
+    const seen = new Set<string>();
+    const startsWith = [];
+    for (const batch of batches) {
+      for (const instructor of batch) {
+        if (
+          initialLetter(instructor.name) === query.letter &&
+          !seen.has(instructor.id)
+        ) {
+          seen.add(instructor.id);
+          startsWith.push(instructor);
+        }
+      }
+    }
     const collator = new Intl.Collator(locale, { sensitivity: "base" });
-    const sorted = [...pool].sort((a, b) => collator.compare(a.name, b.name));
+    const sorted = [...startsWith].sort((a, b) =>
+      collator.compare(a.name, b.name),
+    );
     const pages = Math.max(1, Math.ceil(sorted.length / searchPageSize));
     const start = (query.page - 1) * searchPageSize;
     return {

@@ -132,10 +132,12 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
             0
           </span>
         </a>
-        <ThemeToggle />
       </nav>
-      <div class="menu-languages">
-        <LanguageSwitcher place="menu" />
+      <div class="menu-utilities">
+        <div class="menu-languages">
+          <LanguageSwitcher place="menu" />
+        </div>
+        <ThemeToggle />
       </div>
     </div>
   </div>
@@ -293,7 +295,12 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     display: flex;
     flex: 1;
     align-items: center;
-    gap: var(--space-4);
+    gap: 0;
+  }
+
+  .menu-utilities {
+    display: flex;
+    align-items: center;
   }
 
   /* Desktop has the footer's switcher; the phone menu gets its own. */
@@ -554,6 +561,14 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       border-radius: 0;
     }
 
+    .site-header:has(.menu[open]) {
+      position: relative;
+      z-index: 30;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-raised);
+    }
+
     .collapsible {
       display: none;
       grid-column: 1 / -1;
@@ -589,13 +604,32 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       background: none;
     }
 
-    .links :global(.theme-toggle) {
+    .menu-utilities {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-divider);
+    }
+
+    .menu-utilities :global(.theme-toggle) {
+      flex-shrink: 0;
+      width: 44px;
       height: 44px;
+      padding: 0;
+      color: var(--color-text);
+      background: var(--color-tint);
+      border-radius: var(--radius-md);
     }
 
     .menu-languages {
       display: block;
-      padding-top: var(--space-2);
+    }
+
+    .menu-languages :global(.language-switcher.menu) {
+      justify-content: flex-start;
     }
 
     /* The search page: the logo, the box across the bar, then the menu,

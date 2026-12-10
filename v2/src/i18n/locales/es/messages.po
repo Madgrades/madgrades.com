@@ -115,6 +115,12 @@ msgstr "{count} calificaciones"
 msgid "searchBox.gradesCount"
 msgstr "{count} calificaciones"
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr "{count} sugerencias disponibles"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -351,6 +357,12 @@ msgstr "~{count}/año"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
+msgstr "1 sugerencia disponible"
 
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
@@ -2066,6 +2078,12 @@ msgstr "Quitar comparación"
 msgid "filterChips.remove"
 msgstr "Quitar filtro {label}"
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr "Se quitó {course} de la lista corta."
+
 #. Dialog title when replacing one of the two compared courses.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2135,6 +2153,12 @@ msgstr "Guardado"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "Guardado"
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
+msgstr "Se guardó {course} en la lista corta."
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

@@ -168,7 +168,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                   { active: filteringByTerm },
                 ]}
                 href={offeredToggleHref}
-                aria-pressed={filteringByTerm ? "true" : "false"}
+                aria-current={filteringByTerm ? "true" : undefined}
               >
                 {t(m.offeredFilter, { term: termName(latestTerm) })}
               </a>
@@ -183,7 +183,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
                     })}
-                    aria-pressed={active ? "true" : "false"}
+                    aria-current={active ? "true" : undefined}
                   >
                     {t(m.levelJump, { level: levelSelectKey[bucket] })}
                   </a>
@@ -331,7 +331,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
   .abbr {
     margin: 0;
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   h1 {
@@ -395,6 +395,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .search-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--color-link-accent);
     text-decoration: underline;
     text-decoration-color: transparent;

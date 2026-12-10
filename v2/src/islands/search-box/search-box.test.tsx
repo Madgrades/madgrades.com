@@ -241,11 +241,12 @@ describe("SearchBox", () => {
 
   it("keeps the dropdown open with skeleton blocks while changing queries", async () => {
     let resolveSecond:
-      ((result: {
-        readonly courses: readonly (typeof algorithmsWithGrades)[];
-        readonly subjects: readonly [];
-        readonly instructors: readonly [];
-      }) => void) | undefined;
+      | ((result: {
+          readonly courses: readonly (typeof algorithmsWithGrades)[];
+          readonly subjects: readonly [];
+          readonly instructors: readonly [];
+        }) => void)
+      | undefined;
     let calls = 0;
     const api = fakeApi([algorithmsWithGrades]);
     const controlledApi = {
@@ -511,5 +512,28 @@ describe("SearchBox", () => {
     expect(searchCourses).not.toHaveBeenCalled();
     expect(searchSubjects).not.toHaveBeenCalled();
     expect(searchInstructors).not.toHaveBeenCalled();
+  });
+
+  it("closes suggestions on Escape without blurring the input and announces count", async () => {
+    render(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl={compSciNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithms])}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    input.focus();
+    fireEvent.input(input, { target: { value: "algo" } });
+    await screen.findByRole("option", { name: /Introduction to Algorithms/ });
+
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "1 suggestion available",
+    );
+
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(document.activeElement).toBe(input);
   });
 });

@@ -164,7 +164,7 @@
 
 .shortlist-add-option-code {
   font-size: var(--font-size-xs);
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .shortlist-add-badge {
@@ -210,7 +210,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  color: var(--color-accent);
+  color: var(--color-link-accent);
   padding-top: 0.35rem;
 }
 
@@ -256,7 +256,7 @@
 }
 
 .shortlist-title:hover {
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 @media (min-width: 768px) {
@@ -388,7 +388,7 @@
 
 .shortlist-pct.peak {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .shortlist-bar {
@@ -413,7 +413,7 @@
 }
 
 .shortlist-grade.peak {
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .shortlist-facts {
@@ -486,7 +486,7 @@
 
 .shortlist-term-pill.offered {
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-link-accent);
   background: var(--color-accent-soft);
 }
 

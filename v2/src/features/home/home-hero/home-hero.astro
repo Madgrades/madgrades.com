@@ -30,9 +30,7 @@ const lastYearMatch = /\b(\d{4})\b/.exec(updatedTerm ?? "");
 const lastYear =
   lastYearMatch?.[1] !== undefined ? Number(lastYearMatch[1]) : undefined;
 const kicker =
-  firstTerm !== undefined &&
-  lastYear !== undefined &&
-  lastYear > firstTerm.year
+  firstTerm !== undefined && lastYear !== undefined && lastYear > firstTerm.year
     ? t(m.range, {
         years: String(lastYear - firstTerm.year),
         firstYear: String(firstTerm.year),
@@ -182,7 +180,7 @@ const headlineWords = t(m.headline).split(" ");
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .title {
@@ -255,12 +253,24 @@ const headlineWords = t(m.headline).split(" ");
       opacity 300ms ease;
   }
 
-  .col:nth-child(2) .bar { animation-delay: 40ms; }
-  .col:nth-child(3) .bar { animation-delay: 80ms; }
-  .col:nth-child(4) .bar { animation-delay: 120ms; }
-  .col:nth-child(5) .bar { animation-delay: 160ms; }
-  .col:nth-child(6) .bar { animation-delay: 200ms; }
-  .col:nth-child(7) .bar { animation-delay: 240ms; }
+  .col:nth-child(2) .bar {
+    animation-delay: 40ms;
+  }
+  .col:nth-child(3) .bar {
+    animation-delay: 80ms;
+  }
+  .col:nth-child(4) .bar {
+    animation-delay: 120ms;
+  }
+  .col:nth-child(5) .bar {
+    animation-delay: 160ms;
+  }
+  .col:nth-child(6) .bar {
+    animation-delay: 200ms;
+  }
+  .col:nth-child(7) .bar {
+    animation-delay: 240ms;
+  }
 
   .peak .bar {
     background: var(--color-accent);
@@ -274,7 +284,7 @@ const headlineWords = t(m.headline).split(" ");
 
   .peak .pct {
     font-weight: 700;
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .grade {
@@ -306,7 +316,7 @@ const headlineWords = t(m.headline).split(" ");
   }
 
   .specimen:hover .caption-name {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

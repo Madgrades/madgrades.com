@@ -117,6 +117,12 @@ msgstr "{count} 条成绩"
 msgid "searchBox.gradesCount"
 msgstr "{count} 份成绩"
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr "有 {count} 条建议"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -353,6 +359,12 @@ msgstr "约 {count}/年"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
+msgstr "有 1 条建议"
 
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
@@ -2068,6 +2080,12 @@ msgstr "移除对比"
 msgid "filterChips.remove"
 msgstr "移除筛选 {label}"
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr "已从收藏夹移除 {course}。"
+
 #. Dialog title when replacing one of the two compared courses.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2137,6 +2155,12 @@ msgstr "已收藏"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "已保存"
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
+msgstr "已将 {course} 保存到收藏夹。"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

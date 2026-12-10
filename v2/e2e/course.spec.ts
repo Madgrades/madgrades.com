@@ -38,6 +38,9 @@ test.describe("course", { tag: "@journey:course" }, () => {
         .getByText("Introduction to Algorithms: Cumulative vs. Fall 2024")
         .first(),
     ).toBeVisible();
+    const heading = page.locator("header.course-heading");
+    await expect(heading).toContainText("All-time Avg GPA");
+    await expect(heading).toContainText(/Fall 1996 to /);
   });
 
   test("instructor small multiples focus on tap and link names to profiles", async ({

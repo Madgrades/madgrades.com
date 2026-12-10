@@ -1,9 +1,11 @@
 import type { OfferingFilter } from "../../domain/listing/list-views.ts";
 import {
   choiceParam,
+  courseRefParam,
   instructorsParam,
   listParam,
   pageParam,
+  subjectsParam,
 } from "../../domain/url/url-params.ts";
 
 /** How results are sorted, as v1's "Sort by" offered. */
@@ -82,7 +84,7 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
   return {
     query: (params.get("query") ?? "").trim().slice(0, 200),
     page: pageParam(params),
-    subjects: listParam(params, "subjects"),
+    subjects: subjectsParam(params, "subjects"),
     instructors: instructorsParam(params, "instructors"),
     sort:
       sort === "number_desc"
@@ -92,7 +94,7 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
             ? "number_desc"
             : "number"
           : "relevance",
-    compareWith: params.get("compareWith") ?? undefined,
+    compareWith: courseRefParam(params.get("compareWith")),
     levels: levelsParam(params),
     termCode: termCodeParam(params),
     offering: choiceParam(params, "offering", offeringChoices),

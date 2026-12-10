@@ -1,9 +1,11 @@
 import type { APIRoute } from "astro";
+import { SITE_ORIGIN } from "astro:env/server";
 import {
   localeCookie,
   localeCookieMaxAge,
   parseLocale,
 } from "../../i18n/locale.ts";
+import { formatPreferenceCookie, isHttpsOrigin } from "../../site/cookie.ts";
 import { returnPath } from "./language-switch.ts";
 
 /**
@@ -21,7 +23,13 @@ export const GET: APIRoute = ({ url }) => {
   if (locale !== undefined) {
     headers.set(
       "set-cookie",
-      `${localeCookie}=${locale}; Path=/; Max-Age=${String(localeCookieMaxAge)}; SameSite=Lax`,
+      formatPreferenceCookie({
+        name: localeCookie,
+        value: locale,
+        maxAge: localeCookieMaxAge,
+        httpOnly: true,
+        secure: isHttpsOrigin(SITE_ORIGIN),
+      }),
     );
   }
   return new Response(null, { status: 303, headers });

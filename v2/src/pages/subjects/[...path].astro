@@ -5,6 +5,7 @@ import {
   subjectCodePath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
+import { subjectCode } from "../../domain/url/url-params.ts";
 import { loadSubjectMarkdown } from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
 import { subjectPageMessages as m } from "../../features/subject/subject-page/subject-page.messages.ts";
@@ -21,8 +22,9 @@ import { loadChrome } from "../../site/load-chrome.ts";
 
 // `/subjects/<code>/<slug>`: only the code is looked up; bare codes and stale
 // slugs 301-redirect to the canonical path.
-const [segment = "", ...rest] = (Astro.params.path ?? "").split("/");
-if (segment === "") {
+const [rawSegment = "", ...rest] = (Astro.params.path ?? "").split("/");
+const segment = subjectCode(rawSegment);
+if (segment === undefined) {
   return Astro.rewrite("/404");
 }
 const api = apiForRequest(

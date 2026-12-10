@@ -1,4 +1,5 @@
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
+import { safeReturnPath } from "../../domain/url/url-params.ts";
 
 /** The endpoint that saves a timeframe preference cookie and redirects back. */
 export const timeframeSwitchPath = "/timeframe";
@@ -35,13 +36,9 @@ export function timeframeSwitchHref(
  * site only, with explicit URL timeframe overrides removed.
  */
 export function timeframeReturnPath(back: string | null): string {
-  const base = "https://madgrades.invalid";
-  if (back?.startsWith("/") !== true) {
+  const safe = safeReturnPath(back);
+  if (safe === "/") {
     return "/";
   }
-  const url = new URL(back, base);
-  if (url.origin !== base) {
-    return "/";
-  }
-  return stripTimeframeOverrides(url);
+  return stripTimeframeOverrides(new URL(safe, "https://madgrades.invalid"));
 }

@@ -17,6 +17,7 @@ import CourseCard from "../../../ui/course-card/course-card.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
+import Icon from "../../../ui/icon/icon.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import {
   splitAroundSentinel,
@@ -68,6 +69,10 @@ const sorts: readonly { sort: SearchSort; label: string }[] = [
   { sort: "number_desc", label: t(m.numberDesc) },
 ];
 const quickLevels: readonly CourseLevel[] = [100, 200, 300, 400, 500];
+const quickLevelSet = new Set<CourseLevel>(quickLevels);
+const showQuickFilters = query.query === "";
+const isLatestTerm =
+  latestTerm !== undefined && query.termCode === latestTerm.code;
 const levelLabel = (level: CourseLevel) =>
   level === 700 ? t(m.levelGrad) : t(m.levelBand, { level: String(level) });
 const levels = courseLevels.map((level) => ({
@@ -131,14 +136,16 @@ const chips = [
       page: 1,
     }),
   })),
-  ...query.levels.map((level) => ({
-    label: levelLabel(level),
-    removeHref: urlFor({
-      levels: query.levels.filter((l) => l !== level),
-      page: 1,
-    }),
-  })),
-  ...(termChipLabel === undefined
+  ...query.levels
+    .filter((level) => !(showQuickFilters && quickLevelSet.has(level)))
+    .map((level) => ({
+      label: levelLabel(level),
+      removeHref: urlFor({
+        levels: query.levels.filter((l) => l !== level),
+        page: 1,
+      }),
+    })),
+  ...(termChipLabel === undefined || (showQuickFilters && isLatestTerm)
     ? []
     : [
         {
@@ -155,7 +162,13 @@ const chips = [
         },
       ]),
 ];
-const activeCount = chips.length + (query.sort === "relevance" ? 0 : 1);
+const activeCount =
+  query.subjects.length +
+  results.instructors.length +
+  query.levels.length +
+  (query.termCode === undefined ? 0 : 1) +
+  (query.offering === undefined ? 0 : 1) +
+  (query.sort === "relevance" ? 0 : 1);
 const kept: Record<string, string> =
   query.compareWith === undefined ? {} : { compareWith: query.compareWith };
 // Prefer matchingInstructors from ShowSearchPage (PR #244) when populated,
@@ -220,50 +233,52 @@ const allCoursesActive =
   query.levels.length === 0 &&
   query.termCode === undefined &&
   query.offering === undefined;
-const quickFilters =
-  query.query === ""
-    ? [
-        {
-          label: t(m.allCourses),
-          href: urlFor({
-            subjects: [],
-            instructors: [],
-            levels: [],
-            termCode: undefined,
-            offering: undefined,
-            page: 1,
-          }),
-          active: allCoursesActive,
-        },
-        ...(latestTerm === undefined
-          ? []
-          : [
-              {
-                label: t(m.offeredTerm, { term: termName(latestTerm) }),
-                href: urlFor({
-                  termCode:
-                    query.termCode === latestTerm.code
-                      ? undefined
-                      : latestTerm.code,
-                  offering: undefined,
-                  page: 1,
-                }),
-                active: query.termCode === latestTerm.code,
-              },
-            ]),
-        ...quickLevels.map((level) => ({
+const quickFilters = showQuickFilters
+  ? [
+      {
+        label: t(m.allCourses),
+        href: urlFor({
+          subjects: [],
+          instructors: [],
+          levels: [],
+          termCode: undefined,
+          offering: undefined,
+          page: 1,
+        }),
+        active: allCoursesActive,
+        removable: false,
+      },
+      ...(latestTerm === undefined
+        ? []
+        : [
+            {
+              label: t(m.offeredTerm, { term: termName(latestTerm) }),
+              href: urlFor({
+                termCode: isLatestTerm ? undefined : latestTerm.code,
+                offering: undefined,
+                page: 1,
+              }),
+              active: isLatestTerm,
+              removable: true,
+            },
+          ]),
+      ...quickLevels.map((level) => {
+        const active = query.levels.includes(level);
+        const nextLevels = active
+          ? query.levels.filter((l) => l !== level)
+          : courseLevels.filter((l) => l === level || query.levels.includes(l));
+        return {
           label: levelLabel(level),
           href: urlFor({
-            levels:
-              query.levels.length === 1 && query.levels[0] === level
-                ? []
-                : [level],
+            levels: nextLevels,
             page: 1,
           }),
-          active: query.levels.includes(level),
-        })),
-      ]
-    : [];
+          active,
+          removable: true,
+        };
+      }),
+    ]
+  : [];
 const adIndex = Math.min(adAfter, results.courses.length) - 1;
 ---
 
@@ -320,11 +335,17 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
             {quickFilters.map((filter) => (
               <li>
                 <a
-                  class="quick-filter"
+                  class:list={[
+                    "quick-filter",
+                    { removable: filter.active && filter.removable },
+                  ]}
                   href={filter.href}
                   aria-current={filter.active ? "true" : undefined}
                 >
-                  {filter.label}
+                  <span>{filter.label}</span>
+                  {filter.active && filter.removable && (
+                    <Icon name="close" size={14} />
+                  )}
                 </a>
               </li>
             ))}
@@ -461,6 +482,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
   .quick-filter {
     display: inline-flex;
     align-items: center;
+    gap: var(--space-1);
     min-height: 36px;
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
@@ -492,6 +514,14 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     font-weight: 700;
     color: var(--color-accent);
     background: var(--color-accent-soft);
+  }
+
+  .quick-filter.removable {
+    padding-right: var(--space-2);
+  }
+
+  .quick-filter :global(.icon) {
+    opacity: 0.72;
   }
 
   .chips-row {

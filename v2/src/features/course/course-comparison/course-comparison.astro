@@ -572,7 +572,12 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .swatch.compare {
-    background: var(--color-chart-bar-compare);
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
+    );
   }
 
   .more {

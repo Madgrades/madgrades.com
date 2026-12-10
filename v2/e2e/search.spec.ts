@@ -339,7 +339,27 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       quickNav.getByRole("link", { name: "200s", exact: true }),
     ).toHaveAttribute("aria-current", "true");
+    // Active quick-filter pills are not repeated in FilterChips.
+    await expect(
+      page.getByRole("link", { name: "Remove filter 200s" }),
+    ).toHaveCount(0);
     await expect(page.locator(".course-card").first()).toBeVisible();
+
+    // Tapping another level pill combines it with the active level.
+    await quickNav.getByRole("link", { name: "300s", exact: true }).click();
+    await expect(page).toHaveURL(/level=200/);
+    await expect(page).toHaveURL(/level=300/);
+    await expect(
+      quickNav.getByRole("link", { name: "200s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      quickNav.getByRole("link", { name: "300s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+
+    // Tapping an active quick-filter pill removes only that level.
+    await quickNav.getByRole("link", { name: "200s", exact: true }).click();
+    await expect(page).not.toHaveURL(/level=200/);
+    await expect(page).toHaveURL(/level=300/);
   });
 
   test("multiple levels and when offered apply together in one submit", async ({
@@ -359,17 +379,24 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/level=200/);
     await expect(page).toHaveURL(/level=300/);
     await expect(page).toHaveURL(/offering=fall/);
+    const quickNav = page.getByRole("navigation", { name: "Quick filters" });
+    await expect(
+      quickNav.getByRole("link", { name: "200s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      quickNav.getByRole("link", { name: "300s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
     await expect(
       page.getByRole("link", { name: "Remove filter 200s" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Remove filter 300s" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Remove filter Usually fall" }),
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Remove filter 200s" }).click();
+    await quickNav.getByRole("link", { name: "200s", exact: true }).click();
     await expect(page).not.toHaveURL(/level=200/);
     await expect(page).toHaveURL(/level=300/);
     await expect(page).toHaveURL(/offering=fall/);

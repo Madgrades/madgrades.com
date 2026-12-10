@@ -99,12 +99,7 @@ const trailingCode =
           <GradeSpark grades={sparkGrades} />
         ))}
       {saveCode !== undefined && (
-        <ShortlistSave
-          code={saveCode}
-          courseTitle={title}
-          compact
-          iconOnlyMobile
-        />
+        <ShortlistSave code={saveCode} courseTitle={title} compact iconOnly />
       )}
     </div>
   )}

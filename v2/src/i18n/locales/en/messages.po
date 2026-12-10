@@ -520,6 +520,11 @@ msgid "searchBox.closeSearch"
 msgstr "Back"
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.bars"
+msgstr "Bars"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
@@ -864,6 +869,11 @@ msgstr "Dismiss"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.dots"
+msgstr "Dots"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.downloadCsv"
 msgstr "Download CSV"
 
@@ -934,6 +944,17 @@ msgstr "Fall & Spring"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "Fall only"
+
+#. Accessible label for clicking a term bar or dot on a course page.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.filterTerm"
+msgstr "Filter by {term}"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFilterTerm"
+msgstr "Filter by {term}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -1816,6 +1837,17 @@ msgstr "Showing"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowingLabel"
 msgstr "Showing {name}, clear chart filter"
+
+#. Accessible label for clicking the currently selected term to clear it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.clearTerm"
+msgstr "Showing {term}, clear term filter"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringClearTerm"
+msgstr "Showing {term}, clear term filter"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

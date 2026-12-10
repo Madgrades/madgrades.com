@@ -23,8 +23,9 @@ export type Offering =
 
 /**
  * "Every term" when it ran in at least 2 of the 3 falls and 2 of the 3
- * springs; one season when only that one is regular; "occasionally" for
- * anything else it ran in; undefined when it hasn't run recently.
+ * springs; one season when only that season is regular with 0 in the other
+ * main season; "occasionally" for mixed or sparse recent offerings; undefined
+ * when it has not run in the recent 3-year window.
  */
 export function offeringOf(recentTerms: readonly Term[]): Offering | undefined {
   if (recentTerms.length === 0) {
@@ -32,18 +33,22 @@ export function offeringOf(recentTerms: readonly Term[]): Offering | undefined {
   }
   const count = (season: Term["season"]) =>
     recentTerms.filter((term) => term.season === season).length;
-  const fall = count("fall") >= 2;
-  const spring = count("spring") >= 2;
-  if (fall && spring) {
+  const falls = count("fall");
+  const springs = count("spring");
+  const summers = count("summer");
+  if (falls >= 2 && springs >= 2) {
     return "every-term";
   }
-  if (fall) {
+  if (falls >= 2 && springs === 0) {
     return "fall";
   }
-  if (spring) {
+  if (springs >= 2 && falls === 0) {
     return "spring";
   }
-  return count("summer") >= 2 ? "summer" : "occasionally";
+  if (summers >= 2 && falls === 0 && springs === 0) {
+    return "summer";
+  }
+  return "occasionally";
 }
 
 /** The hundreds a course number is in, such as 500 for COMP SCI 577. */

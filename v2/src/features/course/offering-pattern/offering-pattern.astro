@@ -1,15 +1,25 @@
 ---
 import type { Offering } from "../../../domain/course/course-cues.ts";
-import type { Term } from "../../../domain/terms/term.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { summarizeOfferings } from "./offering-pattern.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import {
+  summarizeOfferings,
+  type OfferingTermInput,
+} from "./offering-pattern.ts";
 import { offeringPatternMessages as m } from "./offering-pattern.messages.ts";
 
 interface Props {
-  terms: readonly Pick<Term, "season" | "year">[];
+  terms: readonly OfferingTermInput[];
+  /** Latest catalog year used to anchor the 3-year cadence window. */
+  currentYear?: number | undefined;
+  /** Course base path; when provided, offered term cells link to ?termCode=... */
+  courseUrl?: string | undefined;
+  selectedTermCode?: number | undefined;
+  instructorId?: string | undefined;
 }
-const { terms } = Astro.props;
-const summary = summarizeOfferings(terms);
+const { terms, currentYear, courseUrl, selectedTermCode, instructorId } =
+  Astro.props;
+const summary = summarizeOfferings(terms, currentYear);
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
   fall: "fall",
@@ -17,6 +27,25 @@ const selectKey: Readonly<Record<Offering, string>> = {
   summer: "summer",
   occasionally: "other",
 };
+
+function termFilterHref(code: number): string {
+  const base = courseUrl ?? "";
+  const params = new URLSearchParams();
+  if (instructorId !== undefined) {
+    params.set("instructorId", instructorId);
+  }
+  if (selectedTermCode !== code) {
+    params.set("termCode", String(code));
+  }
+  const query = params.toString();
+  return query === "" ? base : `${base}?${query}`;
+}
+
+const seasons = [
+  { key: "spring" as const, label: t(m.spring) },
+  { key: "summer" as const, label: t(m.summer) },
+  { key: "fall" as const, label: t(m.fall) },
+];
 ---
 
 {summary.years.length > 0 && (
@@ -34,15 +63,34 @@ const selectKey: Readonly<Record<Offering, string>> = {
         <div class="op-row">
           <span class="op-year">{row.year}</span>
           <div class="op-terms">
-            <span class:list={["op-term", { offered: row.spring }]}>
-              {t(m.spring)}
-            </span>
-            <span class:list={["op-term", { offered: row.summer }]}>
-              {t(m.summer)}
-            </span>
-            <span class:list={["op-term", { offered: row.fall }]}>
-              {t(m.fall)}
-            </span>
+            {seasons.map(({ key, label }) => {
+              const offered = row[key];
+              const code =
+                key === "spring"
+                  ? row.springCode
+                  : key === "summer"
+                    ? row.summerCode
+                    : row.fallCode;
+              const active = code !== undefined && selectedTermCode === code;
+              if (offered && courseUrl !== undefined && code !== undefined) {
+                const fullTerm = termName({ season: key, year: row.year });
+                return (
+                  <a
+                    class:list={["op-term", "offered", "op-link", { active }]}
+                    href={termFilterHref(code)}
+                    aria-label={
+                      active
+                        ? t(m.clearTerm, { term: fullTerm })
+                        : t(m.filterTerm, { term: fullTerm })
+                    }
+                    aria-current={active ? "true" : undefined}
+                  >
+                    {label}
+                  </a>
+                );
+              }
+              return <span class:list={["op-term", { offered }]}>{label}</span>;
+            })}
           </div>
         </div>
       ))}
@@ -55,7 +103,6 @@ const selectKey: Readonly<Record<Offering, string>> = {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-
   }
 
   .op-head {
@@ -120,5 +167,34 @@ const selectKey: Readonly<Record<Offering, string>> = {
     font-weight: 700;
     color: var(--color-accent);
     background: var(--color-accent-soft);
+  }
+
+  .op-link {
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .op-link:hover {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+  }
+
+  .op-link:active {
+    opacity: 0.78;
+  }
+
+  .op-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .op-link.active {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
   }
 </style>

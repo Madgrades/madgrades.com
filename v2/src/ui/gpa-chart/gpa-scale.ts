@@ -2,15 +2,58 @@
 export type LinePoint =
   { readonly kind: "value"; readonly value: number } | { readonly kind: "gap" };
 
+export interface GpaAxis {
+  readonly min: number;
+  readonly max: number;
+  readonly ticks: readonly number[];
+}
+
 /**
  * The full 0 to 4 GPA axis so discrete semester bars start honestly at zero.
  */
-export function gpaAxis(): {
-  min: number;
-  max: number;
-  ticks: number[];
-} {
+export function gpaAxis(): GpaAxis {
   return { min: 0, max: 4, ticks: [0, 1, 2, 3, 4] };
+}
+
+/**
+ * A zoomed GPA axis for discrete dot plots, snapped cleanly to 0.5 ticks
+ * (or 1.0 ticks when the span exceeds 2.5) with at least a 1.0-point span
+ * so real trends stand out without truncating bars.
+ */
+export function zoomedGpaAxis(
+  values: readonly (number | undefined)[],
+): GpaAxis {
+  let dataMin = Infinity;
+  let dataMax = -Infinity;
+  for (const value of values) {
+    if (value !== undefined && Number.isFinite(value)) {
+      if (value < dataMin) dataMin = value;
+      if (value > dataMax) dataMax = value;
+    }
+  }
+  if (!Number.isFinite(dataMin) || !Number.isFinite(dataMax)) {
+    return gpaAxis();
+  }
+  let min = Math.max(0, Math.min(4, Math.floor(dataMin * 2) / 2));
+  let max = Math.max(0, Math.min(4, Math.ceil(dataMax * 2) / 2));
+  while (max - min < 1 && (min > 0 || max < 4)) {
+    if (max < 4) {
+      max = Math.min(4, max + 0.5);
+    }
+    if (max - min < 1 && min > 0) {
+      min = Math.max(0, min - 0.5);
+    }
+  }
+  const step = max - min > 2.5 ? 1 : 0.5;
+  if (step === 1) {
+    min = Math.floor(min);
+    max = Math.ceil(max);
+  }
+  const ticks: number[] = [];
+  for (let tick = min; tick <= max + 1e-9; tick += step) {
+    ticks.push(Math.round(tick * 10) / 10);
+  }
+  return { min, max, ticks };
 }
 
 /**

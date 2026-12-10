@@ -36,10 +36,31 @@ describe("offeringOf", () => {
     );
   });
 
-  it("calls anything less regular occasional, and nothing recent nothing", () => {
+  it("calls anything less regular or mixed occasional, and nothing recent nothing", () => {
     expect(offeringOf([term("fall", 2024), term("spring", 2026)])).toBe(
       "occasionally",
     );
+    expect(
+      offeringOf([
+        term("fall", 2024),
+        term("fall", 2025),
+        term("spring", 2026),
+      ]),
+    ).toBe("occasionally");
+    expect(
+      offeringOf([
+        term("spring", 2024),
+        term("spring", 2025),
+        term("fall", 2025),
+      ]),
+    ).toBe("occasionally");
+    expect(
+      offeringOf([
+        term("summer", 2024),
+        term("summer", 2025),
+        term("fall", 2025),
+      ]),
+    ).toBe("occasionally");
     expect(offeringOf([])).toBeUndefined();
   });
 });

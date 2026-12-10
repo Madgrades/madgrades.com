@@ -175,6 +175,74 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(new RegExp(`compareWith=${linearAlgebra}`));
   });
 
+  test("switches GPA by term between Bars, Dots, and Table views", async ({
+    page,
+  }) => {
+    await page.goto(algorithmsUrl);
+    const card = page.locator("#gpa-by-term");
+    await expect(card).toBeVisible();
+    const barsBtn = card.getByRole("button", { name: "Bars", exact: true });
+    const dotsBtn = card.getByRole("button", { name: "Dots", exact: true });
+    const tableBtn = card.getByRole("button", { name: "Table", exact: true });
+    await expect(barsBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(card.locator(".bars-ticks")).toBeVisible();
+    await expect(card.locator(".dots-ticks")).toBeHidden();
+
+    await dotsBtn.click();
+    await expect(card).toHaveAttribute("data-view", "dots");
+    await expect(dotsBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(barsBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(card.locator(".dots-ticks")).toBeVisible();
+    await expect(card.locator(".bars-ticks")).toBeHidden();
+
+    await tableBtn.click();
+    await expect(card).toHaveAttribute("data-view", "table");
+    await expect(card.locator("table")).toBeVisible();
+
+    await barsBtn.click();
+    await expect(card).not.toHaveAttribute("data-view");
+    await expect(card.locator(".bars-ticks")).toBeVisible();
+  });
+
+  test("clicking a GPA by term bar or dot filters by semester and toggles off", async ({
+    page,
+  }) => {
+    await page.goto(`${algorithmsUrl}?instructorId=0006043085`);
+    const card = page.locator("#gpa-by-term");
+    await card.getByRole("link", { name: "Filter by Fall 2024" }).click();
+    await expect(page).toHaveURL(/instructorId=0006043085/);
+    await expect(page).toHaveURL(/termCode=1252/);
+    const activeLink = card.getByRole("link", {
+      name: "Showing Fall 2024, clear term filter",
+    });
+    await expect(activeLink).toHaveAttribute("aria-current", "true");
+
+    // Clicking the active semester in Dots view clears termCode while keeping instructorId.
+    await card.getByRole("button", { name: "Dots", exact: true }).click();
+    await activeLink.click();
+    await expect(page).toHaveURL(/instructorId=0006043085/);
+    await expect(page).not.toHaveURL(/termCode=/);
+  });
+
+  test("clicking an offered term in When it's offered filters by semester", async ({
+    page,
+  }) => {
+    await page.goto(`${algorithmsUrl}?instructorId=0006043085`);
+    const offering = page.locator(".offering-pattern");
+    await expect(offering).toBeVisible();
+    await offering.getByRole("link", { name: "Filter by Fall 2024" }).click();
+    await expect(page).toHaveURL(/instructorId=0006043085/);
+    await expect(page).toHaveURL(/termCode=1252/);
+    const activeCell = offering.getByRole("link", {
+      name: "Showing Fall 2024, clear term filter",
+    });
+    await expect(activeCell).toHaveAttribute("aria-current", "true");
+
+    await activeCell.click();
+    await expect(page).toHaveURL(/instructorId=0006043085/);
+    await expect(page).not.toHaveURL(/termCode=/);
+  });
+
   test("an unknown course is a 404", async ({ page }) => {
     const response = await page.goto(
       "/courses/00000000-0000-0000-0000-000000000000",

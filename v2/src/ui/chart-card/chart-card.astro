@@ -18,6 +18,8 @@ interface Props {
   filterResults?: boolean;
   /** Shows a Chart | Table toggle when the card contains a semantic table. */
   tableToggle?: boolean;
+  /** Shows Bars | Dots | Table instead of Chart | Table (for GPA by term). */
+  dotsToggle?: boolean;
 }
 const {
   id,
@@ -26,6 +28,7 @@ const {
   class: className,
   filterResults = false,
   tableToggle = true,
+  dotsToggle = false,
 } = Astro.props;
 ---
 
@@ -49,8 +52,18 @@ const {
               data-chart-view="chart"
               aria-pressed="true"
             >
-              {t(m.chart)}
+              {dotsToggle ? t(m.bars) : t(m.chart)}
             </button>
+            {dotsToggle && (
+              <button
+                type="button"
+                class="view-btn"
+                data-chart-view="dots"
+                aria-pressed="false"
+              >
+                {t(m.dots)}
+              </button>
+            )}
             <button
               type="button"
               class="view-btn"
@@ -103,11 +116,11 @@ const {
     for (const button of buttons) {
       button.addEventListener("click", () => {
         const view = button.dataset.chartView;
-        if (view !== "chart" && view !== "table") {
+        if (view !== "chart" && view !== "dots" && view !== "table") {
           return;
         }
-        if (view === "table") {
-          card.dataset.view = "table";
+        if (view === "table" || view === "dots") {
+          card.dataset.view = view;
         } else {
           delete card.dataset.view;
         }
@@ -147,8 +160,10 @@ const {
           rows.sort((a, b) => {
             const cellA = a.cells[colIndex];
             const cellB = b.cells[colIndex];
-            const rawA = cellA?.dataset.sort ?? cellA?.textContent?.trim() ?? "";
-            const rawB = cellB?.dataset.sort ?? cellB?.textContent?.trim() ?? "";
+            const rawA =
+              cellA?.dataset.sort ?? cellA?.textContent?.trim() ?? "";
+            const rawB =
+              cellB?.dataset.sort ?? cellB?.textContent?.trim() ?? "";
             if (rawA === "" && rawB === "") return 0;
             if (rawA === "") return 1;
             if (rawB === "") return -1;
@@ -170,7 +185,9 @@ const {
         });
       });
 
-      const csvBtn = card.querySelector<HTMLButtonElement>("[data-download-csv]");
+      const csvBtn = card.querySelector<HTMLButtonElement>(
+        "[data-download-csv]",
+      );
       csvBtn?.addEventListener("click", () => {
         const rows: string[] = [];
         const headCells = Array.from(
@@ -393,11 +410,13 @@ const {
     color: var(--color-text);
   }
 
-  .chart-card[data-view="table"] :global(thead th[aria-sort="ascending"]::after) {
+  .chart-card[data-view="table"]
+    :global(thead th[aria-sort="ascending"]::after) {
     content: " \2191";
   }
 
-  .chart-card[data-view="table"] :global(thead th[aria-sort="descending"]::after) {
+  .chart-card[data-view="table"]
+    :global(thead th[aria-sort="descending"]::after) {
     content: " \2193";
   }
 

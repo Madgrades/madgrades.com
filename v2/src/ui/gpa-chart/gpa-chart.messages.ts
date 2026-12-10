@@ -36,4 +36,16 @@ export const gpaChartMessages = {
     message: "CSV",
     comment: "Compact CSV source link in a term row.",
   },
+  filterTerm: /*i18n*/ {
+    id: "gpaChart.filterTerm",
+    message: "Filter by {term}",
+    comment:
+      "Accessible label for clicking a term bar or dot on a course page.",
+  },
+  clearTerm: /*i18n*/ {
+    id: "gpaChart.clearTerm",
+    message: "Showing {term}, clear term filter",
+    comment:
+      "Accessible label for clicking the currently selected term to clear it.",
+  },
 };

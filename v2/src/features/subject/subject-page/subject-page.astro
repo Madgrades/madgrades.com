@@ -222,7 +222,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           />
         </ChartCard>
         {gpa.terms.length > 0 && (
-          <ChartCard title={t(gpaChartMessages.cardTitle)}>
+          <ChartCard title={t(gpaChartMessages.cardTitle)} dotsToggle>
             <GpaChart
               terms={gpa.terms.map(termName)}
               series={[

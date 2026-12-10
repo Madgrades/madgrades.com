@@ -139,6 +139,7 @@ export function SearchBox(props: SearchBoxProps) {
   const clientRef = useRef<BrowserApi | undefined>(props.client);
   const formRef = useRef<HTMLFormElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const resultsPointerRef = useRef(false);
   const placeholder = useTypedExample(props.examplesUrl) ?? labels.placeholder;
 
   const mobileFocused = variant === "hero" && focused;
@@ -191,8 +192,9 @@ export function SearchBox(props: SearchBoxProps) {
     return bindMobileSearchViewport(form, {
       lockScroll: mobileFocused,
       onOutsidePointer:
-        variant === "hero"
+        variant === "hero" || !isInOpenDialog(form)
           ? () => {
+              resultsPointerRef.current = false;
               setFocused(false);
               setSuggestions({ kind: "closed" });
             }
@@ -460,6 +462,7 @@ export function SearchBox(props: SearchBoxProps) {
             }}
             onKeyDown={onKeyDown}
             onFocus={() => {
+              resultsPointerRef.current = false;
               if (variant === "header") {
                 setFocused(true);
               }
@@ -478,6 +481,10 @@ export function SearchBox(props: SearchBoxProps) {
               void loadSubjectNames(props.subjectNamesUrl);
             }}
             onBlur={(event) => {
+              if (resultsPointerRef.current) {
+                resultsPointerRef.current = false;
+                return;
+              }
               const next = event.relatedTarget;
               const insideForm =
                 next instanceof Node &&
@@ -597,7 +604,14 @@ export function SearchBox(props: SearchBoxProps) {
           .join(" ")}
         id={listId}
         role="listbox"
+        tabIndex={-1}
         hidden={!open}
+        onMouseDown={() => {
+          resultsPointerRef.current = true;
+        }}
+        onMouseUp={() => {
+          resultsPointerRef.current = false;
+        }}
       >
         {showQuickPicks && (
           <div className="search-box-quick">

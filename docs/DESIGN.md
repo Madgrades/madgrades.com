@@ -133,6 +133,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
+| Section heading with optional subtitle and trailing action link | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
 | GPA over time | `GpaChart` | `v2/src/ui/gpa-chart/` |

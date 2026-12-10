@@ -308,6 +308,95 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).toContain("All-time Avg GPA");
     expect(html).toContain("Last taught Fall 1996 · showing all time");
   });
+
+  it("elevates instructor timeframe fallback into a prominent callout with a Clear instructor link preserving the requested range", async () => {
+    const courseSeries = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+    const instructorSeries = [
+      { kind: "graded", term: fall1996, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: fall1996 },
+        gpaSeries: instructorSeries,
+        cumulativeGpaSeries: courseSeries,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).not.toContain('class="timeframe-notice"');
+    expect(html).toContain("fallback-callout");
+    expect(html).toContain(
+      "Marc Renault has no grades in the last 5 years. Showing all-time grades instead.",
+    );
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?range=5y"',
+    );
+    expect(html).toContain(">Clear instructor</a>");
+  });
+
+  it("uses entity-vs-entity legend labels and a clear timeframe subtitle when comparing an instructor within a scoped timeframe", async () => {
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "10y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).toContain("All instructors vs. Marc Renault");
+    expect(html).toContain("Filtered to Last 10 yrs (Fall 2024 to Spring 2026)");
+    expect(html).toContain("All instructors · ");
+    expect(html).not.toContain("Last 10 yrs vs. Marc Renault");
+    expect(html).not.toContain("Last 10 yrs · ");
+  });
+
+  it("keeps course structure and filters visible when a filtered instructor and semester has zero A-F letter grades", async () => {
+    const html = await render(
+      { instructorId: "001", termCode: 1244 },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "none" },
+        range: undefined,
+      },
+    );
+
+    expect(html).not.toContain("No grades have been reported for this course.");
+    expect(html).toContain("filtered-empty");
+    expect(html).toContain(
+      "Marc Renault taught this course in Spring 2024, with no A-F letter grades reported.",
+    );
+    expect(html).toContain(">Clear filters</a>");
+    expect(html).toContain(">View all terms</a>");
+    expect(html).toContain('id="course-filters"');
+    expect(html).toContain('id="gpa-by-term"');
+    expect(html).toContain("course-instructors");
+    expect(html).toContain("offering-pattern");
+  });
 });
 
 describe("CoursePage source citations", () => {

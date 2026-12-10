@@ -7,6 +7,12 @@ defineGolden({
 });
 
 defineGolden({
+  name: "site-header-home",
+  path: "/",
+  selector: "header.site-header",
+});
+
+defineGolden({
   name: "site-header-menu-open",
   path: "/search",
   projects: ["phone"],

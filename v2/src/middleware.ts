@@ -1,5 +1,9 @@
 import { defineMiddleware } from "astro:middleware";
 import { ApiTiming, serverTiming } from "./api/server/api-timing.ts";
+import {
+  parseTimeframePreset,
+  timeframeCookie,
+} from "./domain/terms/timeframe.ts";
 import { withLocale, type RenderLocale } from "./i18n/i18n.ts";
 import { localeCookie, negotiateLocale } from "./i18n/locale.ts";
 import { cacheControlFor } from "./site/cache-control.ts";
@@ -38,6 +42,9 @@ export const onRequest = defineMiddleware((context, next) => {
           context.cookies.get(localeCookie)?.value,
           context.request.headers.get("accept-language"),
         );
+  const timeframePreset =
+    parseTimeframePreset(context.cookies.get(timeframeCookie)?.value) ?? "all";
+  context.locals.timeframePreset = timeframePreset;
   context.locals.look = "parity";
   if (import.meta.env.DEV) {
     const asked = context.url.searchParams.get("theme");
@@ -62,6 +69,7 @@ export const onRequest = defineMiddleware((context, next) => {
       status: response.status,
       contentType,
       locale,
+      timeframe: timeframePreset,
       // Cookies set through Astro join the response after this runs.
       setsCookie:
         response.headers.has("set-cookie") ||

@@ -10,8 +10,11 @@ interface Props {
   selectedId: string | undefined;
   termCode?: number | undefined;
   courseUrl: string;
+  /** Extra URL query params (such as `range` or `from`/`to`) preserved on tile clicks. */
+  extraParams?: Readonly<Record<string, string>> | undefined;
 }
-const { instructors, selectedId, termCode, courseUrl } = Astro.props;
+const { instructors, selectedId, termCode, courseUrl, extraParams } =
+  Astro.props;
 const expandId = "ci-expand-all";
 const initialVisible = 6;
 const hasMore = instructors.length > initialVisible;
@@ -52,6 +55,11 @@ function filterHref(instructor: InstructorSummary): string {
   }
   if (termCode !== undefined) {
     params.set("termCode", String(termCode));
+  }
+  if (extraParams !== undefined) {
+    for (const [key, value] of Object.entries(extraParams)) {
+      params.set(key, value);
+    }
   }
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;

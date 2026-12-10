@@ -16,6 +16,14 @@ import {
   findTermSource,
   termSourceMap,
 } from "../../../domain/course/term-source.ts";
+import {
+  applyTimeframeParams,
+  defaultTimeframe,
+  isScopedTimeframe,
+  isTermInBounds,
+  type Timeframe,
+  type TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -25,6 +33,7 @@ import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
+import { courseHeadingMessages as hm } from "../course-heading/course-heading.messages.ts";
 import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
@@ -34,6 +43,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import {
   ComparePicker,
@@ -41,12 +51,12 @@ import {
 } from "../../../islands/compare-picker/compare-picker.tsx";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import {
-  cumulativeTermRange,
   headingListings,
   selectionLabel,
   termRangeLabel,
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
+import { scopeCourseToTimeframe } from "./course-timeframe.ts";
 
 interface Props {
   course: Course;
@@ -54,33 +64,137 @@ interface Props {
   view: CourseView;
   courseGrades?: CourseGrades | undefined;
   currentYear?: number | undefined;
+  latestTermCode?: number | undefined;
+  timeframe?: Timeframe | undefined;
+  timeframeSource?: TimeframeSource | undefined;
+  hasNonDefaultCookie?: boolean | undefined;
 }
-const { course, subjects, view, courseGrades, currentYear } = Astro.props;
+const {
+  course,
+  subjects,
+  view,
+  courseGrades,
+  currentYear,
+  latestTermCode,
+  timeframe = defaultTimeframe,
+  timeframeSource = "default",
+  hasNonDefaultCookie = false,
+} = Astro.props;
+const scoped = scopeCourseToTimeframe(
+  view,
+  courseGrades,
+  timeframe,
+  latestTermCode,
+);
+const effectiveTimeframe = scoped.effectiveTimeframe;
+const scopedActive = isScopedTimeframe(effectiveTimeframe);
 const activeFilters =
   (view.selection.instructorId === undefined ? 0 : 1) +
-  (view.selection.termCode === undefined ? 0 : 1);
+  (view.selection.termCode === undefined ? 0 : 1) +
+  (timeframeSource === "url" && scopedActive ? 1 : 0);
 const compareHref = `/search?compareWith=${course.code}`;
 const title = course.title === "" ? t(m.unknownName) : course.title;
 const selection = selectionLabel(view);
 const cumulative = t(m.cumulative);
+const baselineLabel =
+  effectiveTimeframe.kind === "custom"
+    ? t(m.customRangeLabel)
+    : effectiveTimeframe.preset === "5y"
+      ? t(tm.fiveYears)
+      : effectiveTimeframe.preset === "10y"
+        ? t(tm.tenYears)
+        : cumulative;
+const heroGpaLabel =
+  effectiveTimeframe.kind === "custom"
+    ? t(hm.customGpa)
+    : effectiveTimeframe.preset === "5y"
+      ? t(hm.last5YearsGpa)
+      : effectiveTimeframe.preset === "10y"
+        ? t(hm.last10YearsGpa)
+        : t(hm.allTimeGpa);
 const comparing =
   view.selection.instructorId !== undefined ||
   view.selection.termCode !== undefined;
-// As v1: a selection is drawn beside the whole course, red against grey.
+// As v1: a selection is drawn beside the course baseline, red against grey.
 const series: GradeSeries[] = comparing
   ? [
-      { name: cumulative, tone: "primary", grades: view.cumulative },
-      { name: selection, tone: "compare", grades: view.grades },
+      { name: baselineLabel, tone: "primary", grades: scoped.cumulative },
+      { name: selection, tone: "compare", grades: scoped.grades },
     ]
-  : [{ name: cumulative, tone: "primary", grades: view.grades }];
+  : [{ name: baselineLabel, tone: "primary", grades: scoped.grades }];
 const chartTitle = comparing
-  ? t(m.chartTitleCompare, { course: title, selection })
-  : t(m.chartTitle, { course: title, selection });
+  ? scopedActive
+    ? t(m.chartTitleBaselineCompare, {
+        course: title,
+        baseline: baselineLabel,
+        selection,
+      })
+    : t(m.chartTitleCompare, { course: title, selection })
+  : t(m.chartTitle, { course: title, selection: baselineLabel });
 // The card's header: the selection alone, since the page title names the
 // course.
-const cardTitle = comparing ? t(m.cardTitleCompare, { selection }) : selection;
-const range = termRangeLabel(view.range);
-const allTimeRange = termRangeLabel(cumulativeTermRange(view));
+const cardTitle = comparing
+  ? scopedActive
+    ? t(m.cardTitleBaselineCompare, { baseline: baselineLabel, selection })
+    : t(m.cardTitleCompare, { selection })
+  : baselineLabel;
+const range = termRangeLabel(scoped.selectionRange);
+const heroRange = termRangeLabel(scoped.cumulativeRange);
+const cardSubtitle = comparing ? range : scopedActive ? heroRange : undefined;
+const pngSubtitle = comparing ? range : heroRange;
+const fallbackNotice =
+  scoped.fallback === undefined
+    ? undefined
+    : scoped.fallback.kind === "retired-course"
+      ? t(m.fallbackRetired, { term: termName(scoped.fallback.lastTerm) })
+      : scoped.fallback.requested.kind === "custom"
+        ? t(m.fallbackInstructorCustom, {
+            name: scoped.fallback.instructorName,
+          })
+        : scoped.fallback.requested.preset === "10y"
+          ? t(m.fallbackInstructor10y, {
+              name: scoped.fallback.instructorName,
+            })
+          : t(m.fallbackInstructor5y, {
+              name: scoped.fallback.instructorName,
+            });
+const extraTimeframeParams: Record<string, string> = {};
+if (timeframeSource === "url" && scopedActive) {
+  if (effectiveTimeframe.kind === "custom") {
+    extraTimeframeParams.from = String(effectiveTimeframe.fromCode);
+    extraTimeframeParams.to = String(effectiveTimeframe.toCode);
+  } else {
+    extraTimeframeParams.range = effectiveTimeframe.preset;
+  }
+}
+const courseUrl = coursePath(course);
+const driftHint =
+  scoped.driftHint === undefined
+    ? undefined
+    : (() => {
+        const driftParams = new URLSearchParams();
+        if (view.selection.instructorId !== undefined) {
+          driftParams.set("instructorId", view.selection.instructorId);
+        }
+        driftParams.set("range", "5y");
+        return {
+          gpa: scoped.driftHint.fiveYearGpa,
+          href: `${courseUrl}?${driftParams.toString()}`,
+        };
+      })();
+const clearTimeframeHref = (() => {
+  const clearParams = new URLSearchParams();
+  if (view.selection.instructorId !== undefined) {
+    clearParams.set("instructorId", view.selection.instructorId);
+  }
+  applyTimeframeParams(
+    clearParams,
+    { kind: "preset", preset: "all" },
+    { includeExplicitAll: hasNonDefaultCookie },
+  );
+  const query = clearParams.toString();
+  return query === "" ? courseUrl : `${courseUrl}?${query}`;
+})();
 // With an instructor picked, v1 drew the course's line over every term and
 // the instructor's beside it, with gaps where they didn't teach.
 const chosenInstructor = view.instructorOptions.find(
@@ -95,7 +209,6 @@ const selectedTermSource = findTermSource(
   view.termSources,
   view.selection.termCode,
 );
-const courseUrl = coursePath(course);
 const courseListings = headingListings(
   course,
   view.latestSubjectCodes,
@@ -108,6 +221,9 @@ if (view.selection.instructorId !== undefined) {
 if (view.selection.termCode !== undefined) {
   reportParams.set("termCode", String(view.selection.termCode));
 }
+for (const [key, value] of Object.entries(extraTimeframeParams)) {
+  reportParams.set(key, value);
+}
 const reportQuery = reportParams.toString();
 const reportContext: DataIssueContext = {
   entityKind: "course",
@@ -118,18 +234,33 @@ const reportContext: DataIssueContext = {
   termFilter: chosenTerm === undefined ? undefined : termName(chosenTerm),
   termSource: selectedTermSource,
 };
-const clearInstructorHref =
-  view.selection.termCode === undefined
-    ? courseUrl
-    : `${courseUrl}?termCode=${String(view.selection.termCode)}`;
-const clearTermHref =
-  view.selection.instructorId === undefined
-    ? courseUrl
-    : `${courseUrl}?instructorId=${encodeURIComponent(view.selection.instructorId)}`;
+const clearInstructorHref = (() => {
+  const params = new URLSearchParams();
+  if (view.selection.termCode !== undefined) {
+    params.set("termCode", String(view.selection.termCode));
+  }
+  for (const [key, value] of Object.entries(extraTimeframeParams)) {
+    params.set(key, value);
+  }
+  const query = params.toString();
+  return query === "" ? courseUrl : `${courseUrl}?${query}`;
+})();
+const clearTermHref = (() => {
+  const params = new URLSearchParams();
+  if (view.selection.instructorId !== undefined) {
+    params.set("instructorId", view.selection.instructorId);
+  }
+  for (const [key, value] of Object.entries(extraTimeframeParams)) {
+    params.set(key, value);
+  }
+  const query = params.toString();
+  return query === "" ? courseUrl : `${courseUrl}?${query}`;
+})();
 const instructorItems = buildInstructorSummaries(
   view.instructorOptions,
   courseGrades,
   view.selection.termCode,
+  scoped.effectiveBounds,
 );
 const allCourseTerms =
   view.cumulativeGpaSeries.length > 0
@@ -169,17 +300,33 @@ const chosenTermSlug =
   chosenTerm === undefined
     ? undefined
     : `${chosenTerm.season} ${String(chosenTerm.year)}`;
+const spanSlug =
+  !scopedActive || scoped.cumulativeRange === undefined
+    ? undefined
+    : scoped.cumulativeRange.first.year === scoped.cumulativeRange.last.year
+      ? String(scoped.cumulativeRange.first.year)
+      : `${String(scoped.cumulativeRange.first.year)}-${String(scoped.cumulativeRange.last.year)}`;
+const timeframeSlug =
+  effectiveTimeframe.kind === "custom"
+    ? "custom"
+    : effectiveTimeframe.preset === "5y"
+      ? "last-5-yrs"
+      : effectiveTimeframe.preset === "10y"
+        ? "last-10-yrs"
+        : "cumulative";
 const gradeDownloadName = comparing
   ? buildDownloadStem([
       courseListings.main.label,
       instructorName,
       chosenTermSlug,
+      chosenTermSlug === undefined ? spanSlug : undefined,
     ])
-  : buildDownloadStem([courseListings.main.label, "cumulative"]);
+  : buildDownloadStem([courseListings.main.label, timeframeSlug, spanSlug]);
 const gpaDownloadName = buildDownloadStem([
   courseListings.main.label,
   instructorName,
   "gpa-by-term",
+  spanSlug,
 ]);
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
@@ -188,6 +335,11 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   }
   if (view.selection.termCode !== term.code) {
     params.set("termCode", String(term.code));
+  }
+  if (isTermInBounds(term.code, scoped.effectiveBounds)) {
+    for (const [key, value] of Object.entries(extraTimeframeParams)) {
+      params.set(key, value);
+    }
   }
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
@@ -211,9 +363,12 @@ const pickerLabels: ComparePickerLabels = {
 <div class="container course-page">
   <CourseHeading
     title={title}
-    listings={headingListings(course, view.latestSubjectCodes, subjects)}
-    grades={view.cumulative}
-    range={allTimeRange}
+    listings={courseListings}
+    grades={scoped.cumulative}
+    gpaLabel={heroGpaLabel}
+    range={heroRange}
+    driftHint={driftHint}
+    fallbackNotice={fallbackNotice}
     saveCode={course.code}
   />
   {view.range === undefined ? (
@@ -232,17 +387,7 @@ const pickerLabels: ComparePickerLabels = {
   ) : (
     <>
       <div class="quick-pills">
-        {chosenTerm === undefined ? (
-          <button
-            type="button"
-            class="quick-pill"
-            data-opens-sheet="course-filters"
-            data-focus-picker="semester"
-          >
-            <span>{t(m.semesterAllPill)}</span>
-            <Icon name="chevron-down" size={14} />
-          </button>
-        ) : (
+        {chosenTerm !== undefined ? (
           <div class="quick-pill-group active">
             <button
               type="button"
@@ -261,6 +406,34 @@ const pickerLabels: ComparePickerLabels = {
               <Icon name="close" size={14} />
             </a>
           </div>
+        ) : scopedActive ? (
+          <div class="quick-pill-group active">
+            <button
+              type="button"
+              class="quick-pill-main"
+              data-opens-sheet="course-filters"
+            >
+              <span>{baselineLabel}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
+            <a
+              class="quick-pill-clear"
+              href={clearTimeframeHref}
+              aria-label={t(m.clearTimeframe)}
+            >
+              <Icon name="close" size={14} />
+            </a>
+          </div>
+        ) : (
+          <button
+            type="button"
+            class="quick-pill"
+            data-opens-sheet="course-filters"
+            data-focus-picker="semester"
+          >
+            <span>{t(m.semesterAllPill)}</span>
+            <Icon name="chevron-down" size={14} />
+          </button>
         )}
         {chosenInstructor !== undefined && (
           <a
@@ -292,14 +465,14 @@ const pickerLabels: ComparePickerLabels = {
         <div class="main">
           <ChartCard
             title={cardTitle}
-            subtitle={comparing ? range : undefined}
+            subtitle={cardSubtitle}
             downloadName={gradeDownloadName}
             filterResults
           >
             <SaveImage
               slot="action"
               title={chartTitle}
-              subtitle={comparing ? range : undefined}
+              subtitle={pngSubtitle}
               downloadName={gradeDownloadName}
               series={series}
             />
@@ -327,6 +500,7 @@ const pickerLabels: ComparePickerLabels = {
             selectedId={view.selection.instructorId}
             termCode={view.selection.termCode}
             courseUrl={courseUrl}
+            extraParams={extraTimeframeParams}
           />
           {gpa.terms.length > 0 && (
             <ChartCard
@@ -340,7 +514,7 @@ const pickerLabels: ComparePickerLabels = {
                 slot="action"
                 kind="gpa"
                 title={gpaImageTitle}
-                subtitle={range}
+                subtitle={pngSubtitle}
                 downloadName={gpaDownloadName}
                 terms={gpa.terms.map(termName)}
                 series={gpaSeries}
@@ -350,6 +524,7 @@ const pickerLabels: ComparePickerLabels = {
                 termCodes={gpa.terms.map((term) => term.code)}
                 termHrefs={gpaTermHrefs}
                 selectedTermCode={view.selection.termCode}
+                windowBounds={scoped.effectiveBounds}
                 series={gpaSeries}
                 sources={termSourcesByCode}
               />
@@ -391,7 +566,9 @@ const pickerLabels: ComparePickerLabels = {
               )}
               <FilterSheet
                 id="course-filters"
-                active={chosenTerm === undefined ? 0 : 1}
+                active={
+                  (chosenTerm === undefined ? 0 : 1) + (scopedActive ? 1 : 0)
+                }
                 bar={false}
               >
                 <CourseFilters
@@ -400,6 +577,10 @@ const pickerLabels: ComparePickerLabels = {
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   showInstructors={false}
+                  timeframe={effectiveTimeframe}
+                  gradedTerms={scoped.gradedTerms}
+                  courseUrl={courseUrl}
+                  hasNonDefaultCookie={hasNonDefaultCookie}
                 />
               </FilterSheet>
               {activeFilters > 0 && (

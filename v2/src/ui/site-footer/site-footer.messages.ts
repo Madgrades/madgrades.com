@@ -17,6 +17,7 @@ export const siteFooterMessages = {
   },
   language: /*i18n*/ { id: "footer.language", message: "Language" },
   theme: /*i18n*/ { id: "footer.theme", message: "Theme" },
+  timeframe: /*i18n*/ { id: "footer.timeframe", message: "Timeframe" },
   madeBy: /*i18n*/ { id: "footer.madeBy", message: "Made by" },
   unaffiliated: /*i18n*/ {
     id: "footer.unaffiliated",

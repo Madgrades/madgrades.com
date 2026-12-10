@@ -6,20 +6,36 @@ import type {
   ShortlistCourse,
   ShortlistView,
 } from "../../../domain/shortlist/shortlist.ts";
+import {
+  defaultTimeframe,
+  type Timeframe,
+} from "../../../domain/terms/timeframe.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
 import { shortlistCompareMessages as cm } from "../../../islands/shortlist-compare/shortlist-compare.messages.ts";
 import {
   ShortlistCompare,
   type ShortlistCompareLabels,
 } from "../../../islands/shortlist-compare/shortlist-compare.tsx";
+import {
+  timeframeGpaLabel,
+  timeframeShortLabel,
+} from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
+import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 
 interface Props {
   sharedCourses?: readonly ShortlistCourse[] | undefined;
   isSharedView: boolean;
   initialView?: ShortlistView | undefined;
+  timeframe?: Timeframe | undefined;
 }
-const { sharedCourses, isSharedView, initialView } = Astro.props;
+const {
+  sharedCourses,
+  isSharedView,
+  initialView,
+  timeframe = defaultTimeframe,
+} = Astro.props;
 
 const labels: ShortlistCompareLabels = {
   emptyTitle: t(cm.emptyTitle),
@@ -43,7 +59,8 @@ const labels: ShortlistCompareLabels = {
   saveFullHint: t(cm.saveFullHint),
   remove: t(cm.remove),
   removeAria: t(cm.removeAria, { course: "{course}" }),
-  gpaLabel: t(cm.gpaLabel),
+  gpaLabel: timeframeGpaLabel(timeframe),
+  allTimeGpaLabel: t(pm.allTimeGpa),
   gradesCompact: t(cm.gradesCompact, { count: "{count}" }),
   noGrades: t(cm.noGrades),
   perYear: t(cm.perYear, { count: "{count}" }),
@@ -81,7 +98,15 @@ const labels: ShortlistCompareLabels = {
 <div class="container shortlist-page">
   <header class="head">
     <h1>{t(isSharedView ? m.sharedHeading : m.heading)}</h1>
-    <p class="subline">{t(m.subline)}</p>
+    <div class="head-meta">
+      <p class="subline">{t(m.subline)}</p>
+      <span class="head-timeframe">
+        <TimeframePopover
+          label={timeframeShortLabel(timeframe)}
+          timeframe={timeframe}
+        />
+      </span>
+    </div>
   </header>
 
   {!isSharedView && (
@@ -97,6 +122,7 @@ const labels: ShortlistCompareLabels = {
     isSharedView={isSharedView}
     sharedCourses={sharedCourses}
     initialView={initialView}
+    timeframe={timeframe}
   />
 </div>
 
@@ -118,9 +144,21 @@ const labels: ShortlistCompareLabels = {
     letter-spacing: -0.02em;
   }
 
+  .head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
   .subline {
     margin: 0;
     color: var(--color-text-muted);
+  }
+
+  .head-timeframe {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
   }
 
   .needs-js {

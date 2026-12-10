@@ -5,6 +5,10 @@
 // numbers the page is about, the GPA largest, with its letter-scale meaning.
 import type { Grades } from "../../../domain/grades/grades.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import {
+  defaultTimeframe,
+  type Timeframe,
+} from "../../../domain/terms/timeframe.ts";
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import {
   formatCompactCount,
@@ -14,6 +18,7 @@ import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
@@ -22,6 +27,8 @@ interface Props {
   listings: HeadingListings;
   /** The grades the hero numbers describe (all-time or active timeframe). */
   grades: Grades;
+  /** Effective timeframe shown in the heading. */
+  timeframe?: Timeframe | undefined;
   /** Label beside the GPA numeral (defaults to "All-time Avg GPA"). */
   gpaLabel?: string | undefined;
   /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
@@ -37,6 +44,7 @@ const {
   title,
   listings,
   grades,
+  timeframe = defaultTimeframe,
   gpaLabel,
   range,
   driftHint,
@@ -102,13 +110,18 @@ function parts(listing: Listing): { subject: string; number: string } {
   <h1>{title}</h1>
   {grades.kind === "graded" && (
     <div class="facts">
-      <p class="gpa">
+      <div class="gpa">
         <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
         <span class="gpa-text">
-          <span class="label">{gpaLabel ?? t(m.allTimeGpa)}</span>
+          <span class="label">
+            <TimeframePopover
+              label={gpaLabel ?? t(m.allTimeGpa)}
+              timeframe={timeframe}
+            />
+          </span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />
         </span>
-      </p>
+      </div>
       <p class="meta">
         <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
           {t(stat.gradesCompact, {

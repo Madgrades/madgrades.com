@@ -9,7 +9,7 @@ function call(query: string): Response {
 describe("/timeframe endpoint", () => {
   it("sets the mg_range cookie and redirects back cleanly without URL overrides", () => {
     const res = call(
-      "to=5y&back=%2Fcourses%2Fgxsj%3FinstructorId%3D001%26range%3D10y",
+      "to=5y&back=%2Fcourses%2Fgxsj%3FinstructorId%3D001%26termCode%3D1222%26range%3D10y",
     );
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("/courses/gxsj?instructorId=001");

@@ -1,6 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
-import { buildInstructorTimeline } from "../../domain/instructor/instructor-timeline.ts";
+import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { instructorCanonicalPath } from "../../domain/url/entity-path.ts";
 import { loadInstructorMarkdown } from "../../features/instructor/instructor-markdown.ts";
 import InstructorPage from "../../features/instructor/instructor-page/instructor-page.astro";
@@ -52,7 +52,10 @@ if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
 const offerings = await api.instructorOfferings(view.instructor.id);
-const timeline = buildInstructorTimeline(view.courses, offerings, terms);
+const resolvedTimeframe = resolveTimeframe(
+  Astro.url.searchParams,
+  Astro.locals.timeframePreset,
+);
 const path = instructorCanonicalPath(view.instructor);
 ---
 
@@ -65,5 +68,13 @@ const path = instructorCanonicalPath(view.instructor);
   structuredData={[instructorData({ path, name: view.instructor.name })]}
   canonicalPath={path}
 >
-  <InstructorPage view={view} subjects={subjects} timeline={timeline} />
+  <InstructorPage
+    view={view}
+    subjects={subjects}
+    offerings={offerings}
+    terms={terms}
+    latestTermCode={chrome.updatedTermCode}
+    timeframe={resolvedTimeframe.timeframe}
+    timeframeSource={resolvedTimeframe.source}
+  />
 </PageLayout>

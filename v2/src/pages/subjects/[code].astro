@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { subjectPath } from "../../domain/url/entity-path.ts";
 import { loadSubjectMarkdown } from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
@@ -34,6 +35,10 @@ const [chrome, view, subjects] = await Promise.all([
 if (view === undefined) {
   return Astro.rewrite("/404");
 }
+const resolvedTimeframe = resolveTimeframe(
+  Astro.url.searchParams,
+  Astro.locals.timeframePreset,
+);
 ---
 
 <PageLayout
@@ -44,5 +49,12 @@ if (view === undefined) {
   markdownPath={markdownPath(subjectPath(view.subject.code))}
   ogImagePath={`/og/subjects/${encodeURIComponent(view.subject.code)}.png`}
 >
-  <SubjectPage view={view} query={query} subjects={subjects} />
+  <SubjectPage
+    view={view}
+    query={query}
+    subjects={subjects}
+    latestTermCode={chrome.updatedTermCode}
+    timeframe={resolvedTimeframe.timeframe}
+    timeframeSource={resolvedTimeframe.source}
+  />
 </PageLayout>

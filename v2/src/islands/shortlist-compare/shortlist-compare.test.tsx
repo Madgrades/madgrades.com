@@ -454,4 +454,47 @@ describe("ShortlistCompare", () => {
       `${window.location.origin}/shortlist?courses=gxsj,gmup&view=columns`,
     );
   });
+
+  it("includes active timeframe in Copy link and renders fallback notices in Columns and Cards", () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    const [firstCourse, secondCourse] = sampleCourses;
+    if (firstCourse === undefined || secondCourse === undefined) {
+      throw new Error("missing fixture");
+    }
+    const fallbackCourse = {
+      ...firstCourse,
+      timeframeFallback: "Last taught Fall 2017 · showing all time",
+    };
+
+    render(
+      <ShortlistCompare
+        labels={{
+          ...labels,
+          gpaLabel: "Last 5 yrs Avg GPA",
+          allTimeGpaLabel: "All-time Avg GPA",
+        }}
+        locale="en"
+        isSharedView
+        sharedCourses={[fallbackCourse, secondCourse]}
+        timeframe={{ kind: "preset", preset: "5y" }}
+      />,
+    );
+
+    expect(
+      screen.getByText("Last taught Fall 2017 · showing all time"),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/shortlist?courses=gxsj,gmup&view=columns&range=5y`,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cards" }));
+    expect(screen.getByText("All-time Avg GPA")).toBeTruthy();
+    expect(screen.getByText("Last 5 yrs Avg GPA")).toBeTruthy();
+  });
 });

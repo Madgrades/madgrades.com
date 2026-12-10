@@ -55,7 +55,9 @@ function parseTermCode(raw: string): number | undefined {
 }
 
 function termCodeParam(params: URLSearchParams): number | undefined {
-  const explicit = parseTermCode(params.get("term") ?? "");
+  const explicit = parseTermCode(
+    params.get("term") ?? params.get("termCode") ?? "",
+  );
   if (explicit !== undefined) {
     return explicit;
   }

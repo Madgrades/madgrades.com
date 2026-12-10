@@ -69,9 +69,38 @@ export function instructorPath(instructor: {
     : `${instructorCanonicalPath(instructor)}/${label}`;
 }
 
-/** A subject's path, `/subjects/<registrar code>`, such as `/subjects/266`. */
-export function subjectPath(code: string): string {
+/** A subject's URL label: its name's label, falling back to its abbreviation. */
+export function subjectLabel(subject: {
+  readonly name?: string | undefined;
+  readonly abbreviation?: string | undefined;
+}): string {
+  const fromName = subject.name === undefined ? "" : urlLabel(subject.name);
+  if (fromName !== "") {
+    return fromName;
+  }
+  return subject.abbreviation === undefined
+    ? ""
+    : urlLabel(subject.abbreviation);
+}
+
+/** A subject's bare code path, `/subjects/<registrar code>`, such as `/subjects/266`. */
+export function subjectCodePath(code: string): string {
   return `/subjects/${encodeURIComponent(code)}`;
+}
+
+/**
+ * A subject's canonical path, `/subjects/<code>/<slug>`, such as
+ * `/subjects/232/accounting-and-information-systems`. Blank-name retired
+ * subjects fall back to their abbreviation (`/subjects/124/ag-lib`).
+ */
+export function subjectPath(subject: {
+  readonly code: string;
+  readonly name?: string | undefined;
+  readonly abbreviation?: string | undefined;
+}): string {
+  const base = subjectCodePath(subject.code);
+  const label = subjectLabel(subject);
+  return label === "" ? base : `${base}/${label}`;
 }
 
 /** Whether `segment` is shaped like a code: letters only, any case. */

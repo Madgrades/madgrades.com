@@ -61,7 +61,7 @@ export async function loadSubjectsDirectory(
       code: subject.code,
       abbreviation: subject.abbreviation,
       name: subject.name.trim() === "" ? subject.abbreviation : subject.name,
-      href: subjectPath(subject.code),
+      href: subjectPath(subject),
       graded: subject.graded,
       grades: gradesByCode.get(subject.code) ?? noGrades,
     }),

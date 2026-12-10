@@ -50,7 +50,9 @@ describe("subjectMarkdown", () => {
   it("names the subject and its code and links the canonical page", () => {
     expect(markdown).toMatch(/^# Computer Sciences \(COMP SCI\)\n/);
     expect(markdown).toContain("- Subject code: 266\n");
-    expect(markdown).toContain("- Page: https://madgrades.com/subjects/266\n");
+    expect(markdown).toContain(
+      "- Page: https://madgrades.com/subjects/266/computer-sciences\n",
+    );
   });
 
   it("gives the GPA, the grade table, recent terms and its courses", () => {

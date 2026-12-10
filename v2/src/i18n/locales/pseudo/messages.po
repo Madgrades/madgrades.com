@@ -1101,6 +1101,12 @@ msgstr ""
 msgid "searchBox.courses"
 msgstr ""
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -2176,12 +2182,6 @@ msgstr ""
 msgid "privacy.sharingHost"
 msgstr ""
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -2686,6 +2686,12 @@ msgstr ""
 msgid "courseFilters.show"
 msgstr ""
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr ""
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2711,6 +2717,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
+msgstr ""
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
 msgstr ""
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.

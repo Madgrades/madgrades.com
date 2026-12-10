@@ -81,7 +81,7 @@ function hrefOf(entity: ExploreEntity, row: ExploreRowView): string {
     case "instructor":
       return instructorPath({ code: row.code, name: row.name });
     case "subject":
-      return subjectPath(row.id);
+      return subjectPath({ code: row.id, name: row.name });
   }
 }
 

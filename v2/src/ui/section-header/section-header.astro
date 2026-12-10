@@ -1,0 +1,102 @@
+---
+// A page section header: serif h2 (optionally linked), optional muted
+// subtitle, and optional trailing "All ..." action link with a chevron.
+import Icon from "../icon/icon.astro";
+
+interface Props {
+  title: string;
+  /** Makes the heading itself a link (such as a term detail page). */
+  titleHref?: string | undefined;
+  subtitle?: string | undefined;
+  /** Optional trailing action link, such as "All 212 subjects". */
+  action?: { readonly label: string; readonly href: string } | undefined;
+  class?: string | undefined;
+}
+const { title, titleHref, subtitle, action, class: className } = Astro.props;
+---
+
+<div class:list={["section-header", className]}>
+  <h2>
+    {titleHref !== undefined ? (
+      <a class="title-link" href={titleHref}>
+        {title}
+      </a>
+    ) : (
+      title
+    )}
+  </h2>
+  {action !== undefined && (
+    <a class="action" href={action.href}>
+      <span>{action.label}</span>
+      <Icon name="chevron-right" size={16} />
+    </a>
+  )}
+  {subtitle !== undefined && <p class="subtitle">{subtitle}</p>}
+</div>
+
+<style>
+  .section-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+  }
+
+  .title-link {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--duration-fast);
+  }
+
+  .title-link:hover,
+  .title-link:active {
+    color: var(--color-accent);
+  }
+
+  .subtitle {
+    grid-column: 1 / -1;
+    margin: 0;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-self: end;
+    gap: 2px;
+    min-height: 44px;
+    font-size: var(--font-size-sm);
+    font-weight: 650;
+    color: var(--color-link-accent);
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .action:hover {
+    color: var(--color-link-hover);
+  }
+
+  .action:active {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 767px) {
+    .section-header {
+      gap: var(--space-1) var(--space-3);
+    }
+
+    h2 {
+      font-size: var(--font-size-lg);
+    }
+  }
+</style>

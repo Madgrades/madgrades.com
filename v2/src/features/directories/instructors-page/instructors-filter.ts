@@ -170,6 +170,18 @@ export function watchInstructorsFilter(
     if (clear !== null) {
       clear.hidden = input.value.trim() === "";
     }
+    const targetUrl = instructorsFilterUrl(window.location.href, input.value);
+    if (targetUrl === lastUrl) {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      activeController?.abort();
+      activeController = undefined;
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     schedule(input.value);
   };
 

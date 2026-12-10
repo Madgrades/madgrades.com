@@ -5,7 +5,7 @@ import { termPath } from "../../../domain/terms/term-slug.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import Icon from "../../../ui/icon/icon.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { PopularSubject } from "../load-home.ts";
 import { offeredNextTermMessages as m } from "./offered-next-term.messages.ts";
 
@@ -20,20 +20,14 @@ const visibleSubjects = subjects.slice(0, 6);
 
 {nextTerm !== undefined && termLabel !== undefined && visibleSubjects.length > 0 && (
   <section class="container offered-next-term">
-    <div class="head">
-      <h2>
-        <a class="term-heading-link" href={termPath(nextTerm)}>
-          {t(m.title, { term: termLabel })}
-        </a>
-      </h2>
-      <a
-        class="all"
-        href={`/search${queryString({ term: nextTerm.code })}`}
-      >
-        <span>{t(m.all, { term: termLabel })}</span>
-        <Icon name="chevron-right" size={16} />
-      </a>
-    </div>
+    <SectionHeader
+      title={t(m.title, { term: termLabel })}
+      titleHref={termPath(nextTerm)}
+      action={{
+        label: t(m.all, { term: termLabel }),
+        href: `/search${queryString({ term: nextTerm.code })}`,
+      }}
+    />
     <ul class="chips">
       {visibleSubjects.map((subject) => (
         <li>
@@ -57,45 +51,6 @@ const visibleSubjects = subjects.slice(0, 6);
   .offered-next-term {
     max-width: calc(var(--container-width) + 2 * var(--space-4));
     padding-top: var(--space-2);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    margin-bottom: var(--space-3);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-  }
-
-  .term-heading-link {
-    color: inherit;
-    text-decoration: none;
-    transition: color var(--duration-fast);
-  }
-
-  .term-heading-link:hover,
-  .term-heading-link:active {
-    color: var(--color-accent);
-  }
-
-  .all {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 44px;
-    font-size: var(--font-size-sm);
-    font-weight: 650;
-    color: var(--color-link-accent);
-  }
-
-  .all:hover {
-    color: var(--color-link-hover);
   }
 
   .chips {
@@ -151,16 +106,6 @@ const visibleSubjects = subjects.slice(0, 6);
   }
 
   @media (max-width: 767px) {
-    .head {
-      flex-wrap: nowrap;
-      align-items: center;
-    }
-
-    .all {
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-
     .chips {
       flex-wrap: nowrap;
       overflow-x: auto;

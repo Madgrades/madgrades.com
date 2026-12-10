@@ -536,4 +536,30 @@ describe("SearchBox", () => {
     expect(input).toHaveAttribute("aria-expanded", "false");
     expect(document.activeElement).toBe(input);
   });
+
+  it("keeps header dropdown open on mousedown inside results (such as dragging its scrollbar) and closes on outside pointerdown", async () => {
+    render(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl={compSciNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithms])}
+      />,
+    );
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    fireEvent.input(input, { target: { value: "algo" } });
+    await screen.findByRole("option", { name: /Introduction to Algorithms/ });
+
+    const listbox = screen.getByRole("listbox");
+    fireEvent.mouseDown(listbox);
+    fireEvent.blur(input, { relatedTarget: null });
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(listbox).toBeVisible();
+
+    fireEvent.mouseUp(listbox);
+    fireEvent.pointerDown(document.body);
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(listbox).not.toBeVisible();
+  });
 });

@@ -68,17 +68,15 @@ const links: readonly {
             0
           </span>
         </a>
-        {search !== undefined && (
-          <a
-            class="search-open"
-            href="/search"
-            aria-label={t(m.openSearch)}
-            aria-haspopup="dialog"
-            data-open-search
-          >
-            <Icon name="search" size={20} />
-          </a>
-        )}
+        <a
+          class="search-open"
+          href="/search"
+          aria-label={t(m.openSearch)}
+          aria-haspopup={search !== undefined ? "dialog" : undefined}
+          data-open-search={search !== undefined ? "" : undefined}
+        >
+          <Icon name="search" size={20} />
+        </a>
       </div>
     )}
     {search !== undefined && (
@@ -322,6 +320,7 @@ const links: readonly {
   .links {
     display: flex;
     align-items: center;
+    gap: var(--space-1);
     margin-left: auto;
   }
 
@@ -607,6 +606,7 @@ const links: readonly {
     .links {
       flex-direction: column;
       align-items: stretch;
+      gap: 0;
       margin-left: 0;
     }
 

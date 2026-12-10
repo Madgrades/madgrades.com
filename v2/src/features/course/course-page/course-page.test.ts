@@ -2,9 +2,17 @@ import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
-import type { Course, Subject } from "../../../domain/course/course.ts";
+import type {
+  Course,
+  CourseGrades,
+  Subject,
+} from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import {
+  noNonLetterGrades,
+  nonLetterFromCounts,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type {
   Timeframe,
@@ -107,6 +115,7 @@ async function render(
     timeframeSource?: TimeframeSource;
     hasNonDefaultCookie?: boolean;
     subjectBaseline?: SubjectView;
+    courseGrades?: CourseGrades;
   } = {},
   requestUrl?: string,
 ) {
@@ -711,5 +720,77 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?range=5y"',
     );
+  });
+});
+
+describe("CoursePage non-letter grades comparison scope", () => {
+  const cumulativeNonLetter = nonLetterFromCounts({
+    S: 300,
+    U: 20,
+    CR: 10,
+    N: 2,
+    P: 15,
+    I: 10,
+    NW: 10,
+    NR: 5,
+    Other: 0,
+  });
+  const termNonLetter = nonLetterFromCounts({
+    S: 10,
+    U: 0,
+    CR: 0,
+    N: 0,
+    P: 0,
+    I: 2,
+    NW: 0,
+    NR: 0,
+    Other: 0,
+  });
+
+  it("labels the active term series and includes Cumulative in the expanded breakdown during a term comparison", async () => {
+    const courseGrades: CourseGrades = {
+      total: { kind: "graded", counts },
+      totalNonLetter: cumulativeNonLetter,
+      offerings: [
+        {
+          termCode: fall.code,
+          grades: { kind: "graded", counts },
+          nonLetter: termNonLetter,
+          sections: [],
+        },
+      ],
+      instructors: new Map(),
+    };
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      { courseGrades },
+    );
+    expect(html).toContain("12 non-letter grades (Fall 2024)");
+    expect(html).toMatch(/class="scope-name[^"]*">Fall 2024<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
+  });
+
+  it("falls back to labeling Cumulative when the selected term has no non-letter grades", async () => {
+    const courseGrades: CourseGrades = {
+      total: { kind: "graded", counts },
+      totalNonLetter: cumulativeNonLetter,
+      offerings: [
+        {
+          termCode: fall.code,
+          grades: { kind: "graded", counts },
+          nonLetter: noNonLetterGrades,
+          sections: [],
+        },
+      ],
+      instructors: new Map(),
+    };
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      { courseGrades },
+    );
+    expect(html).toContain("372 non-letter grades (Cumulative)");
+    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
   });
 });

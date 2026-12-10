@@ -2,6 +2,7 @@
 import type { Offering } from "../../../domain/course/course-cues.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import {
   summarizeOfferings,
   type OfferingTermInput,
@@ -67,7 +68,8 @@ const seasons = [
       <h2>{t(m.title)}</h2>
       {summary.cadence !== undefined && (
         <span class="op-cadence">
-          {t(m.cadence, { cadence: selectKey[summary.cadence] })}
+          <Icon name="calendar" size={13} />
+          <span>{t(m.cadence, { cadence: selectKey[summary.cadence] })}</span>
         </span>
       )}
     </div>
@@ -133,9 +135,16 @@ const seasons = [
   }
 
   .op-cadence {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-muted);
+  }
+
+  .op-cadence :global(.icon) {
+    opacity: 0.72;
   }
 
   .op-rows {

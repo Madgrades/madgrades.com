@@ -163,7 +163,7 @@ describe("ComparePicker", () => {
       searchInstructors: vi.fn(),
       searchSubjects: vi.fn(),
     };
-    const { container, getByRole } = render(
+    const { container, getByRole, unmount } = render(
       <ComparePicker
         firstCourse={{ code: "gxsj", title: "Introduction to Algorithms" }}
         excludeCodes={["gxsj"]}
@@ -187,5 +187,6 @@ describe("ComparePicker", () => {
     fireEvent.input(input, { target: { value: "" } });
     expect(container.querySelector(".compare-picker-spinner")).toBeNull();
     expect(container.querySelector(".compare-picker-skel-row")).toBeNull();
+    unmount();
   });
 });

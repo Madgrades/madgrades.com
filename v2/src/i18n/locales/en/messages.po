@@ -104,11 +104,23 @@ msgstr "{count, plural, one {# matching instructor} other {# matching instructor
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr "{count, plural, one {# non-letter grade ({scope})} other {# non-letter grades ({scope})}}"
+
 #. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, one {# non-letter grade (no A to F grades)} other {# non-letter grades (no A to F grades)}}"
+
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
+msgstr "{count, plural, one {# non-letter grade for {scope} (no A to F grades)} other {# non-letter grades for {scope} (no A to F grades)}}"
 
 #. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
 #. js-lingui-explicit-id
@@ -1318,6 +1330,12 @@ msgstr "Creating an API account"
 msgid "nonLetterGrades.grade.CR"
 msgstr "Credit"
 
+#. Tooltip explanation of UW-Madison CR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.CR"
+msgstr "Credit: credit earned on a credit/no-credit basis, does not affect GPA."
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1878,6 +1896,12 @@ msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 msgid "nonLetterGrades.grade.I"
 msgstr "Incomplete"
 
+#. Tooltip explanation of UW-Madison I grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.I"
+msgstr "Incomplete: temporary mark pending remaining coursework to be finished later."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2290,6 +2314,12 @@ msgstr "No courses saved yet"
 msgid "nonLetterGrades.grade.N"
 msgstr "No Credit"
 
+#. Tooltip explanation of UW-Madison N grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.N"
+msgstr "No Credit: no credit earned on a credit/no-credit basis, does not affect GPA."
+
 #. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -2353,6 +2383,12 @@ msgstr "No matching courses."
 msgid "nonLetterGrades.grade.NR"
 msgstr "No Report"
 
+#. Tooltip explanation of UW-Madison NR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NR"
+msgstr "No Report: grade was not submitted when the Registrar report was published."
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2373,6 +2409,12 @@ msgstr "No subjects found."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.NW"
 msgstr "No Work"
+
+#. Tooltip explanation of UW-Madison NW grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NW"
+msgstr "No Work: enrolled in the course but submitted little or no work."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -2500,6 +2542,12 @@ msgstr "Other assistants"
 msgid "searchBox.otherMatches"
 msgstr "Other matches"
 
+#. Tooltip explanation of Other non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.Other"
+msgstr "Other non-letter marks reported by the UW-Madison Registrar that do not affect GPA."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
@@ -2597,6 +2645,12 @@ msgstr "Privacy Policy"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.P"
 msgstr "Progress"
+
+#. Tooltip explanation of UW-Madison P grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.P"
+msgstr "Progress: temporary mark for a multi-term thesis or research course still underway."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2741,6 +2795,12 @@ msgstr "Run Madgrades and answer your requests."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.S"
 msgstr "Satisfactory"
+
+#. Tooltip explanation of UW-Madison S grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.S"
+msgstr "Satisfactory: pass-fail credit earned, does not affect GPA."
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3547,6 +3607,12 @@ msgstr "Unknown Status"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.U"
 msgstr "Unsatisfactory"
+
+#. Tooltip explanation of UW-Madison U grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.U"
+msgstr "Unsatisfactory: pass-fail with no credit earned, does not affect GPA."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

@@ -979,7 +979,24 @@ function LiveCourseChart(props: {
       {(course.offering !== undefined || perYear > 0) && (
         <div className="search-box-live-cues">
           {course.offering !== undefined && (
-            <span>{offeringLabel(course.offering, labels)}</span>
+            <span className="search-box-live-cue">
+              <svg
+                className="search-box-live-cue-icon"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4M8 3v4M3 10h18" />
+              </svg>
+              <span>{offeringLabel(course.offering, labels)}</span>
+            </span>
           )}
           {course.offering !== undefined && perYear > 0 && (
             <span className="search-box-live-sep" aria-hidden="true">
@@ -987,7 +1004,29 @@ function LiveCourseChart(props: {
             </span>
           )}
           {perYear > 0 && (
-            <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+            <span className="search-box-live-cue">
+              <svg
+                className="search-box-live-cue-icon"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="8" r="3" fill="currentColor" />
+                <circle cx="5" cy="10" r="2" fill="currentColor" />
+                <circle cx="19" cy="10" r="2" fill="currentColor" />
+                <path
+                  d="M6 20a6 6 0 0 1 12 0zM1 19a4 4 0 0 1 5-4M23 19a4 4 0 0 0-5-4"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+            </span>
           )}
         </div>
       )}

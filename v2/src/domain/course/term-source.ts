@@ -88,3 +88,29 @@ export function inlinePdfHref(
   }
   return source.pdfUrl;
 }
+
+/**
+ * Ensures GitHub CSV blob URLs with line fragments include `plain=1` so GitHub
+ * opens the plain-text view where `#L<start>-L<end>` highlights and scrolls to
+ * the exact rows.
+ */
+export function plainCsvHref(url: string): string | undefined {
+  if (url === "") {
+    return undefined;
+  }
+  try {
+    const parsed = new URL(url);
+    if (
+      parsed.hostname === "github.com" &&
+      parsed.pathname.endsWith(".csv") &&
+      parsed.hash.startsWith("#L") &&
+      !parsed.searchParams.has("plain")
+    ) {
+      parsed.searchParams.set("plain", "1");
+      return parsed.toString();
+    }
+  } catch {
+    return url;
+  }
+  return url;
+}

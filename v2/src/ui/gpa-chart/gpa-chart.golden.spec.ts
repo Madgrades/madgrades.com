@@ -31,6 +31,18 @@ defineGolden({
   },
 });
 
+defineGolden({
+  name: "gpa-chart-table",
+  path: "/courses/gxsj/introduction-to-algorithms",
+  selector: "#gpa-by-term",
+  prepare: async (page) => {
+    await page
+      .locator("#gpa-by-term")
+      .getByRole("button", { name: "Table", exact: true })
+      .click();
+  },
+});
+
 test.describe("gpa-chart bar hover visibility", () => {
   for (const theme of ["light", "dark"] as const) {
     test(`keeps hovered bar visible with translucent overlay in ${theme} mode`, async ({

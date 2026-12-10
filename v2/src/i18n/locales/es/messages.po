@@ -93,6 +93,12 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}, {first} a {last}"
 msgid "subjectsDir.subtitle"
 msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
 
+#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termSourcesCount"
+msgstr "{count, plural, one {# fuente por semestre} other {# fuentes por semestre}}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTerms"
@@ -2139,11 +2145,23 @@ msgstr "Páginas"
 msgid "about.dataErrors"
 msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
 
+#. Compact PDF source link in an expanded term citation row without a page number.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowPdf"
+msgstr "PDF"
+
 #. Compact PDF source link in a term row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.sourcePdf"
 msgstr "PDF"
+
+#. Compact PDF source link in an expanded term citation row, such as 'PDF p. 290'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowPdfWithPages"
+msgstr "PDF {pages}"
 
 #. Compact PDF source link in a term row, such as 'PDF p. 110'.
 #. js-lingui-explicit-id
@@ -2274,11 +2292,35 @@ msgstr "Reemplazar {course}"
 msgid "compare.replace"
 msgstr "Cambiar curso"
 
+#. Compact per-term link opening a pre-filled email to report a data issue for that term.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowReport"
+msgstr "Reportar"
+
+#. Compact per-term link in the GPA table opening a pre-filled data issue email.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourceReport"
+msgstr "Reportar"
+
 #. Disclosure trigger paired with data source links to report inaccurate or missing grade data.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.reportIssue"
 msgstr "Reportar un problema de datos"
+
+#. Accessible label for a per-term Report link in the expanded source citations list.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowReportAria"
+msgstr "Reportar un problema de datos para {term}"
+
+#. Accessible label for a per-term Report link in the GPA by term table.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourceReportAria"
+msgstr "Reportar un problema de datos para {term}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -2463,6 +2505,12 @@ msgstr "Selecciona un curso para comparar con {course}."
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.hint"
 msgstr "Selecciona un semestre para ver sus calificaciones."
+
+#. Subtle label marking the currently filtered term inside the expanded GPA by term citation list.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.selectedTerm"
+msgstr "Seleccionado"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -3098,6 +3146,12 @@ msgstr "Cursos y distribuciones de calificaciones de UW-Madison para {term}."
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.descriptionUpcoming"
 msgstr "Cursos publicados de UW-Madison para {term}. Las calificaciones aparecerán después de los exámenes finales."
+
+#. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.registrar"
+msgstr "Registro de UW-Madison"
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

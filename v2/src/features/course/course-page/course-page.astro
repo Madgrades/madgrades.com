@@ -11,7 +11,11 @@ import type {
 } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
-import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import type {
+  DataIssueContext,
+  TermReportEntity,
+} from "../../../domain/course/data-issue-report.ts";
+import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import {
   findTermSource,
   termSourceMap,
@@ -225,14 +229,22 @@ for (const [key, value] of Object.entries(extraTimeframeParams)) {
   reportParams.set(key, value);
 }
 const reportQuery = reportParams.toString();
-const reportContext: DataIssueContext = {
-  entityKind: "course",
+const entityReportBase: TermReportEntity = {
   entityName: `${courseListings.main.label}: ${title}`,
   entityCode: course.code,
   pagePath: reportQuery === "" ? courseUrl : `${courseUrl}?${reportQuery}`,
+};
+const reportContext: DataIssueContext = {
+  entityKind: "course",
+  ...entityReportBase,
   instructorFilter: instructorName,
   termFilter: chosenTerm === undefined ? undefined : termName(chosenTerm),
   termSource: selectedTermSource,
+};
+const gpaReportContext: DataIssueContext = {
+  entityKind: "course",
+  ...entityReportBase,
+  instructorFilter: instructorName,
 };
 const clearInstructorHref = (() => {
   const params = new URLSearchParams();
@@ -328,6 +340,27 @@ const gpaDownloadName = buildDownloadStem([
   "gpa-by-term",
   spanSlug,
 ]);
+const gpaChartTerms = gpa.terms.map((term, index) => ({
+  termCode: term.code,
+  termLabel: termName(term),
+  gpa: gpaSeries[1]?.values[index] ?? gpaSeries[0]?.values[index],
+}));
+const gpaTermCitations = buildTermCitations({
+  terms: gpaChartTerms,
+  sources: termSourcesByCode,
+  selectedTermCode: view.selection.termCode,
+  report: entityReportBase,
+});
+const gradeTermCitations =
+  view.selection.termCode === undefined
+    ? buildTermCitations({
+        terms: gpaChartTerms.filter((entry) =>
+          isTermInBounds(entry.termCode, scoped.effectiveBounds),
+        ),
+        sources: termSourcesByCode,
+        report: entityReportBase,
+      })
+    : undefined;
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -488,6 +521,7 @@ const pickerLabels: ComparePickerLabels = {
               termLabel={
                 chosenTerm === undefined ? undefined : termName(chosenTerm)
               }
+              termCitations={gradeTermCitations}
               hasTermSources={
                 termSourcesByCode.size > 0 && gpa.terms.length > 0
               }
@@ -527,14 +561,12 @@ const pickerLabels: ComparePickerLabels = {
                 windowBounds={scoped.effectiveBounds}
                 series={gpaSeries}
                 sources={termSourcesByCode}
+                report={entityReportBase}
               />
               <SourceAttribution
                 slot="footer"
-                termSource={selectedTermSource}
-                termLabel={
-                  chosenTerm === undefined ? undefined : termName(chosenTerm)
-                }
-                report={reportContext}
+                termCitations={gpaTermCitations}
+                report={gpaReportContext}
               />
             </ChartCard>
           )}

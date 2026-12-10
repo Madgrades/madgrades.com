@@ -1,4 +1,9 @@
-import { formatPdfPages, type TermSource } from "./term-source.ts";
+import {
+  formatPdfPages,
+  inlinePdfHref,
+  plainCsvHref,
+  type TermSource,
+} from "./term-source.ts";
 
 export const REPORT_EMAIL = "hello@madgrades.com";
 export const EXTRACTOR_ISSUES_URL =
@@ -15,6 +20,21 @@ export interface DataIssueContext {
   readonly instructorFilter?: string | undefined;
   readonly termFilter?: string | undefined;
   readonly termSource?: TermSource | undefined;
+}
+
+/** Shared course identity used to pre-fill per-term data issue reports. */
+export interface TermReportEntity {
+  readonly entityName: string;
+  readonly entityCode: string;
+  /** Path and optional query string on madgrades.com, starting with "/". */
+  readonly pagePath: string;
+}
+
+/** Context for a compact per-term `mailto:` data issue report link. */
+export interface TermReportContext extends TermReportEntity {
+  readonly termLabel: string;
+  readonly gpa?: number | undefined;
+  readonly termSource: TermSource;
 }
 
 export interface DataIssueLinks {
@@ -92,4 +112,52 @@ export function buildDataIssueLinks(context: DataIssueContext): DataIssueLinks {
   const githubUrl = `${EXTRACTOR_ISSUES_URL}?${githubParams.toString()}`;
 
   return { mailtoUrl, githubUrl };
+}
+
+/**
+ * Builds a pre-filled `mailto:` link for reporting a data issue on one term row
+ * (in the expandable multi-term citations list or the GPA by term table).
+ */
+export function buildTermReportMailto(context: TermReportContext): string {
+  const subject = `Data issue: ${context.entityName} (${context.termLabel})`;
+  const lines: string[] = [
+    `Course: ${context.entityName} (${context.entityCode})`,
+    `Page: ${SITE_ORIGIN}${context.pagePath}`,
+    `Term: ${context.termLabel}`,
+  ];
+
+  if (context.gpa !== undefined && Number.isFinite(context.gpa)) {
+    lines.push(`GPA: ${context.gpa.toFixed(2)}`);
+  }
+
+  const source = context.termSource;
+  const pdfPath = inlinePdfHref(source);
+  if (pdfPath !== undefined) {
+    const pdfFullUrl = pdfPath.startsWith("/")
+      ? `${SITE_ORIGIN}${pdfPath}`
+      : pdfPath;
+    const pages = formatPdfPages(source);
+    lines.push(
+      pages === undefined
+        ? `PDF: ${pdfFullUrl}`
+        : `PDF (${pages}): ${pdfFullUrl}`,
+    );
+  }
+
+  const cleanCsv = plainCsvHref(source.cleanCsvUrl);
+  if (cleanCsv !== undefined) {
+    const cleanLines = formatLineRange(
+      source.cleanCsvLineStart,
+      source.cleanCsvLineEnd,
+    );
+    lines.push(
+      cleanLines === undefined
+        ? `CSV: ${cleanCsv}`
+        : `CSV (${cleanLines}): ${cleanCsv}`,
+    );
+  }
+
+  lines.push("", "What looks wrong:", "");
+  const body = lines.join("\n");
+  return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

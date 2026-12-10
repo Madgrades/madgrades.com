@@ -1,20 +1,24 @@
 ---
 // Quiet almanac-style data source attribution paired with an optional
 // zero-JS "Report a data issue" disclosure. Single-term mode links directly
-// to the Registrar PDF page and CSV rows; cumulative mode credits the
-// Registrar archive and optionally jumps to the per-term table below.
+// to the Registrar PDF page and CSV rows; multi-term mode credits the
+// Registrar with an expandable per-term citation list; cumulative fallback
+// links to the Registrar archive repositories.
 import {
   buildDataIssueLinks,
   type DataIssueContext,
 } from "../../domain/course/data-issue-report.ts";
+import type { TermCitation } from "../../domain/course/term-citations.ts";
 import {
   COURSE_DATA_URL,
   PDF_ARCHIVE_URL,
   formatPdfPages,
   inlinePdfHref,
+  plainCsvHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -22,6 +26,8 @@ interface Props {
   termSource?: TermSource | undefined;
   /** Localized display name of the selected term, such as "Spring 2026". */
   termLabel?: string | undefined;
+  /** Per-term citations backing a multi-term chart, rendered in a `<details>`. */
+  termCitations?: readonly TermCitation[] | undefined;
   /** Whether per-term provenance exists in the GPA by term table below. */
   hasTermSources?: boolean | undefined;
   /** In-page anchor to the GPA by term card, such as "#gpa-by-term". */
@@ -33,6 +39,7 @@ interface Props {
 const {
   termSource,
   termLabel,
+  termCitations,
   hasTermSources = false,
   termTableHref,
   report,
@@ -58,23 +65,28 @@ if (termSource !== undefined && termLabel !== undefined) {
       external: true,
     });
   }
-  if (termSource.cleanCsvUrl !== "") {
+  const cleanCsv = plainCsvHref(termSource.cleanCsvUrl);
+  if (cleanCsv !== undefined) {
     singleTermLinks.push({
       label: t(m.csv),
-      href: termSource.cleanCsvUrl,
+      href: cleanCsv,
       external: true,
     });
   }
-  if (termSource.rawCsvUrl !== "") {
+  const rawCsv = plainCsvHref(termSource.rawCsvUrl);
+  if (rawCsv !== undefined) {
     singleTermLinks.push({
       label: t(m.rawCsv),
-      href: termSource.rawCsvUrl,
+      href: rawCsv,
       external: true,
     });
   }
 }
 
 const isSingleTerm = singleTermLinks.length > 0;
+const citations =
+  !isSingleTerm && termCitations !== undefined ? termCitations : [];
+const isMultiTerm = citations.length > 0;
 
 const cumulativeLinks: SourceLink[] = [
   { label: t(m.pdfArchive), href: PDF_ARCHIVE_URL, external: true },
@@ -88,55 +100,137 @@ const reportLinks =
   report === undefined ? undefined : buildDataIssueLinks(report);
 ---
 
-<div class="source-attribution">
-  <p class="source-line">
-    {isSingleTerm ? (
-      <>
-        <span class="label">{t(m.label)}</span>
-        <span class="links">
-          {singleTermLinks.map((link, index) => (
-            <>
-              {index > 0 && (
-                <span class="sep" aria-hidden="true">
-                  ·
-                </span>
-              )}
+<div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
+  {isSingleTerm ? (
+    <p class="source-line">
+      <span class="label">{t(m.label)}</span>
+      <span class="links">
+        {singleTermLinks.map((link, index) => (
+          <>
+            {index > 0 && (
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </>
+        ))}
+      </span>
+    </p>
+  ) : isMultiTerm ? (
+    <details class="citations">
+      <summary class="citations-trigger">
+        <span class="credit">
+          {t(m.label)} {t(m.registrar)}
+        </span>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <span class="citations-count">
+          <span>{t(m.termSourcesCount, { count: citations.length })}</span>
+          <span class="citations-chevron" aria-hidden="true">
+            <Icon name="chevron-down" size={12} />
+          </span>
+        </span>
+      </summary>
+      <ul class="citations-list">
+        {citations.map((citation) => {
+          const hasPdf = citation.pdfHref !== undefined;
+          const hasCsv = citation.csvHref !== undefined;
+          const hasReport = citation.reportHref !== undefined;
+          return (
+            <li
+              class:list={[
+                "citation-row",
+                { highlighted: citation.highlighted },
+              ]}
+              aria-current={citation.highlighted ? "true" : undefined}
+            >
+              <span class="citation-term-wrap">
+                <span class="citation-term">{citation.termLabel}</span>
+                {citation.highlighted && (
+                  <span class="citation-selected">{t(m.selectedTerm)}</span>
+                )}
+              </span>
+              <span class="citation-links">
+                {hasPdf && (
+                  <a
+                    href={citation.pdfHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {citation.pdfPages === undefined
+                      ? t(m.rowPdf)
+                      : t(m.rowPdfWithPages, { pages: citation.pdfPages })}
+                  </a>
+                )}
+                {hasPdf && hasCsv && (
+                  <span class="sep" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                {hasCsv && (
+                  <a
+                    href={citation.csvHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {t(m.csv)}
+                  </a>
+                )}
+                {hasReport && (
+                  <>
+                    {(hasPdf || hasCsv) && (
+                      <span class="sep" aria-hidden="true">
+                        ·
+                      </span>
+                    )}
+                    <a
+                      href={citation.reportHref}
+                      aria-label={t(m.rowReportAria, {
+                        term: citation.termLabel,
+                      })}
+                    >
+                      {t(m.rowReport)}
+                    </a>
+                  </>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  ) : (
+    <p class="source-line">
+      <span class="credit">
+        {t(m.label)} {t(m.registrarReports)}
+      </span>
+      <span class="sep lead-sep" aria-hidden="true">
+        ·
+      </span>
+      <span class="links">
+        {cumulativeLinks.map((link, index) => (
+          <>
+            {index > 0 && (
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {link.external ? (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
                 {link.label}
               </a>
-            </>
-          ))}
-        </span>
-      </>
-    ) : (
-      <>
-        <span class="credit">
-          {t(m.label)} {t(m.registrarReports)}
-        </span>
-        <span class="sep lead-sep" aria-hidden="true">
-          ·
-        </span>
-        <span class="links">
-          {cumulativeLinks.map((link, index) => (
-            <>
-              {index > 0 && (
-                <span class="sep" aria-hidden="true">
-                  ·
-                </span>
-              )}
-              {link.external ? (
-                <a href={link.href} target="_blank" rel="noopener noreferrer">
-                  {link.label}
-                </a>
-              ) : (
-                <a href={link.href}>{link.label}</a>
-              )}
-            </>
-          ))}
-        </span>
-      </>
-    )}
-  </p>
+            ) : (
+              <a href={link.href}>{link.label}</a>
+            )}
+          </>
+        ))}
+      </span>
+    </p>
+  )}
   {reportLinks !== undefined && (
     <details class="report">
       <summary class="report-trigger">{t(m.reportIssue)}</summary>
@@ -169,6 +263,10 @@ const reportLinks =
     color: var(--color-text-muted);
   }
 
+  .source-attribution.has-citations {
+    align-items: flex-start;
+  }
+
   .source-line {
     display: flex;
     flex-wrap: wrap;
@@ -195,7 +293,8 @@ const reportLinks =
   }
 
   .source-line a,
-  .report-trigger {
+  .report-trigger,
+  .citation-links a {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
@@ -210,18 +309,138 @@ const reportLinks =
   }
 
   .source-line a:hover,
-  .report-trigger:hover {
+  .report-trigger:hover,
+  .citation-links a:hover {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
 
   .source-line a:active,
-  .report-trigger:active {
+  .report-trigger:active,
+  .citation-links a:active {
     opacity: 0.7;
+  }
+
+  .citations {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .citations-trigger {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) 0.4rem;
+    min-height: 24px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .citations-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .citations-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 2px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast);
+  }
+
+  .citations-trigger:hover .citations-count {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .citations-trigger:active {
+    opacity: 0.7;
+  }
+
+  .citations-chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    transition: transform var(--duration-fast);
+  }
+
+  .citations[open] > .citations-trigger .citations-chevron {
+    transform: rotate(180deg);
+  }
+
+  .citations-list {
+    max-height: 15rem;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-1) 0;
+    overflow-y: auto;
+    list-style: none;
+    font-variant-numeric: tabular-nums;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .citation-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    padding: 0.35rem var(--space-3);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .citation-row:last-child {
+    border-bottom: 0;
+  }
+
+  .citation-row.highlighted {
+    background: var(--color-accent-soft);
+  }
+
+  .citation-term-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .citation-term {
+    font-weight: 500;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .citation-row.highlighted .citation-term {
+    font-weight: 700;
+  }
+
+  .citation-selected {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-link-accent);
+  }
+
+  .citation-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
   }
 
   .report {
     position: relative;
+    flex-shrink: 0;
   }
 
   .report-trigger {
@@ -283,6 +502,10 @@ const reportLinks =
       gap: 0.2rem;
     }
 
+    .source-attribution.has-citations {
+      align-items: stretch;
+    }
+
     .source-line {
       flex-direction: column;
       gap: 0.15rem;
@@ -290,6 +513,20 @@ const reportLinks =
 
     .lead-sep {
       display: none;
+    }
+
+    .citations-trigger {
+      min-height: 32px;
+    }
+
+    .citations-list {
+      max-height: 14rem;
+      background: var(--color-tint);
+    }
+
+    .citation-row {
+      min-height: 40px;
+      padding: var(--space-2) var(--space-3);
     }
 
     .report-panel {

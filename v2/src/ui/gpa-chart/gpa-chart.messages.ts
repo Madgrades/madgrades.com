@@ -36,6 +36,18 @@ export const gpaChartMessages = {
     message: "CSV",
     comment: "Compact CSV source link in a term row.",
   },
+  sourceReport: /*i18n*/ {
+    id: "gpaChart.sourceReport",
+    message: "Report",
+    comment:
+      "Compact per-term link in the GPA table opening a pre-filled data issue email.",
+  },
+  sourceReportAria: /*i18n*/ {
+    id: "gpaChart.sourceReportAria",
+    message: "Report a data issue for {term}",
+    comment:
+      "Accessible label for a per-term Report link in the GPA by term table.",
+  },
   filterTerm: /*i18n*/ {
     id: "gpaChart.filterTerm",
     message: "Filter by {term}",

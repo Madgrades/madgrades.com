@@ -328,6 +328,17 @@ const pickerLabels: ComparePickerLabels = {
       filterResults
       dotsToggle
     >
+      <SaveImage
+        slot="action"
+        kind="gpa"
+        title={t(gpaChartMessages.cardTitle)}
+        terms={gpa.terms.map(termName)}
+        series={courses.map((c, i) => ({
+          name: c.legend,
+          tone: c.tone,
+          values: gpa.values[i] ?? [],
+        }))}
+      />
       <GpaChart
         terms={gpa.terms.map(termName)}
         termCodes={gpa.terms.map((term) => term.code)}

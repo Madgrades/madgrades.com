@@ -64,6 +64,11 @@ msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
 msgstr "{count, plural, one {# subject A to Z} other {# subjects A to Z}}"
 
@@ -424,6 +429,12 @@ msgstr "All {count} subjects"
 msgid "home.offeredNextTerm.all"
 msgstr "All {term} courses"
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr "All courses"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -598,11 +609,6 @@ msgid "leave.cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
-msgstr "Catalog (Subject)"
-
-#. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
 msgstr "Chart"
@@ -661,6 +667,11 @@ msgstr "Clear"
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
+msgstr "Clear"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
 msgstr "Clear"
 
 #. js-lingui-explicit-id
@@ -1010,6 +1021,11 @@ msgstr "Dots"
 msgid "chartCard.downloadCsv"
 msgstr "Download CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Download PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1095,6 +1111,11 @@ msgid "instructorsDir.searchPlaceholder"
 msgstr "Filter by instructor name"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchPlaceholder"
+msgstr "Filter by subject or code"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr "Filter chart by {name}"
@@ -1118,6 +1139,11 @@ msgstr "Filter student projects"
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr "Filter subjects"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchLabel"
 msgstr "Filter subjects"
 
 #. The button that opens a page's filters on a phone.
@@ -1529,6 +1555,11 @@ msgid "comparePicker.mostCommonGrade"
 msgstr "Most common: {grade}"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr "Most Graded"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "Name it Madgrades, paste the link and choose Add."
@@ -1542,6 +1573,12 @@ msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "New"
+
+#. Footer toggle label to turn New Year confetti animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonNewYear"
+msgstr "New Year confetti"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1844,6 +1881,12 @@ msgstr "Privacy Policy"
 msgid "privacy.contactText"
 msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
 
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
+msgstr "Quick filters"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1937,11 +1980,6 @@ msgid "shortlist.emptyBody"
 msgstr "Save courses from search results or any course page to compare them side by side."
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "Save image"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Save to my shortlist"
@@ -1965,6 +2003,11 @@ msgstr "Saving..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "Search"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchButton"
 msgstr "Search"
 
 #. js-lingui-explicit-id
@@ -2215,6 +2258,12 @@ msgstr "Skip to content"
 msgid "rateLimited.title"
 msgstr "Slow down"
 
+#. Footer toggle label to turn winter snowfall animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonWinter"
+msgstr "Snowfall"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
@@ -2277,6 +2326,12 @@ msgstr "Spring"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.springOnly"
 msgstr "Spring only"
+
+#. Footer toggle label to turn spring petals animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonSpring"
+msgstr "Spring petals"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts

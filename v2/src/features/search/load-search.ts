@@ -1,5 +1,8 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
-import type { SearchView } from "../../domain/listing/list-views.ts";
+import type {
+  CourseCardView,
+  SearchView,
+} from "../../domain/listing/list-views.ts";
 import { courseMatchesLevel } from "./catalog-groups.ts";
 import type { SearchQuery } from "./search-query.ts";
 
@@ -10,33 +13,58 @@ const coursesPerPage = 25;
 /** Upper bound on pages scanned when filtering client-side by course level. */
 const maxLevelScanPages = 8;
 
+function browseTier(course: CourseCardView): number {
+  const { grades, recentTerms } = course.cues;
+  if (grades.kind === "graded" && recentTerms.length > 0) {
+    return 0;
+  }
+  if (grades.kind === "graded") {
+    return 1;
+  }
+  return 2;
+}
+
 /**
- * Finds a page of courses for a search: the API's search when there are words,
- * or a catalog ordered by course number when there are none. When a level
- * facet is active, scans up to 8 pages in parallel and filters by the course
- * number's hundreds digit.
+ * Keeps active, graded courses ahead of historical-only and ungraded rows
+ * during queryless browsing while preserving the API's graded-volume order
+ * within each tier.
+ */
+function prioritizeActiveGraded(
+  courses: readonly CourseCardView[],
+): readonly CourseCardView[] {
+  return [...courses].sort((a, b) => browseTier(a) - browseTier(b));
+}
+
+/**
+ * Finds a page of courses for a search: relevance-ranked when there are words,
+ * or ordered by graded volume (active graded courses first) when browsing
+ * without a query. Explicit sort parameters always pass through unchanged.
+ * When a level facet is active, scans up to 8 pages in parallel and filters
+ * by the course number's hundreds digit.
  */
 export async function loadSearch(
   api: Pick<VisitorApi, "searchPage">,
   query: SearchQuery,
 ): Promise<SearchResults> {
-  const effectiveSort =
-    query.query === "" && query.sort === "relevance" ? "number" : query.sort;
+  const defaultBrowse = query.query === "" && query.sort === "relevance";
   const baseRequest = {
     query: query.query,
     subjects: query.subjects,
     instructors: query.instructors,
-    sort: effectiveSort,
+    sort: query.sort,
     compareWith: query.compareWith,
     termCode: query.termCode,
     offeringPattern: query.offering,
   };
 
   if (query.levels.length === 0) {
-    return api.searchPage({
+    const result = await api.searchPage({
       ...baseRequest,
       page: query.page,
     });
+    return defaultBrowse
+      ? { ...result, courses: prioritizeActiveGraded(result.courses) }
+      : result;
   }
 
   const levels = query.levels;
@@ -56,11 +84,12 @@ export async function loadSearch(
           ),
         )
       : [];
-  const matched = [first, ...rest]
+  const filtered = [first, ...rest]
     .flatMap((page) => page.courses)
     .filter((course) =>
       levels.some((level) => courseMatchesLevel(course, level)),
     );
+  const matched = defaultBrowse ? prioritizeActiveGraded(filtered) : filtered;
   const pages = Math.max(1, Math.ceil(matched.length / coursesPerPage));
   const start = (query.page - 1) * coursesPerPage;
   return {

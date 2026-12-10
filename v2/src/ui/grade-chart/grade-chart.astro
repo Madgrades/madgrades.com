@@ -492,8 +492,13 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .paired .bar.compare {
-    background: var(--color-chart-bar-compare);
-    opacity: 0.74;
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
+    );
+    opacity: 0.82;
   }
 
   .paired .bar.compare.top {
@@ -540,7 +545,12 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .swatch.compare {
-    background: var(--color-chart-bar-compare);
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
+    );
   }
 
   @media (max-width: 767px) {

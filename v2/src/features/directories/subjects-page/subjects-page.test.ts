@@ -54,10 +54,57 @@ describe("SubjectsPage", () => {
         },
       }),
     );
+    expect(html).toContain('action="/subjects"');
     expect(html).toContain('href="#letter-C"');
     expect(html).toContain('href="/subjects/266"');
     expect(html).toContain("Computer Sciences");
     expect(html).toContain("grade-spark");
     expect(html).not.toContain("GPA");
+  });
+
+  it("applies query server-side as no-JS fallback while keeping all rows in DOM", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(SubjectsPage, {
+        props: {
+          query: "comp",
+          directory: {
+            total: 2,
+            groups: [
+              {
+                letter: "C",
+                items: [
+                  {
+                    code: "266",
+                    abbreviation: "COMP SCI",
+                    name: "Computer Sciences",
+                    href: "/subjects/266",
+                    graded: 238780,
+                    grades: sampleGrades,
+                  },
+                ],
+              },
+              {
+                letter: "M",
+                items: [
+                  {
+                    code: "600",
+                    abbreviation: "MATH",
+                    name: "Mathematics",
+                    href: "/subjects/600",
+                    graded: 405078,
+                    grades: sampleGrades,
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      }),
+    );
+    expect(html).toContain("1 matching subject");
+    expect(html).toContain('value="comp"');
+    expect(html).toContain("Computer Sciences");
+    expect(html).toContain("Mathematics");
   });
 });

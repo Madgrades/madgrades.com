@@ -46,7 +46,45 @@ describe("ChartCard", () => {
       }),
     );
     expect(html).not.toContain("data-chart-view");
-    expect(html).not.toContain('class="actions"');
+    expect(html).not.toContain('class="toolbar"');
+  });
+
+  it("omits a redundant subtitle when the title already includes it", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: {
+          title: "Cumulative vs. BOYUAN ZOU (Spring 2025)",
+          subtitle: "Spring 2025",
+        },
+        slots: {
+          default: '<div class="visually-hidden"><table></table></div>',
+        },
+      }),
+    );
+    expect(html).toContain("Cumulative vs. BOYUAN ZOU (Spring 2025)");
+    expect(html).not.toContain('class="subtitle"');
+  });
+
+  it("renders the toolbar below the figure and footer slot below the toolbar", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: { title: "Cumulative" },
+        slots: {
+          default:
+            '<figure><div class="chart">Chart body</div><div class="visually-hidden"><table></table></div></figure>',
+          action: '<button type="button" data-save-chart>PNG</button>',
+          footer: '<div class="source-attribution">Source line</div>',
+        },
+      }),
+    );
+    const chartIdx = html.indexOf("Chart body");
+    const toolbarIdx = html.indexOf('role="group"');
+    const footerIdx = html.indexOf("Source line");
+    expect(chartIdx).toBeGreaterThan(-1);
+    expect(toolbarIdx).toBeGreaterThan(chartIdx);
+    expect(footerIdx).toBeGreaterThan(toolbarIdx);
   });
 
   it("translates the toggle labels in Chinese", async () => {

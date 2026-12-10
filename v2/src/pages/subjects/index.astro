@@ -12,6 +12,13 @@ const api = apiForRequest(
   Astro.clientAddress,
   Astro.locals.apiTiming,
 );
+const query = (
+  Astro.url.searchParams.get("q") ??
+  Astro.url.searchParams.get("query") ??
+  ""
+)
+  .trim()
+  .slice(0, 200);
 const [chrome, directory] = await Promise.all([
   loadChrome(api),
   loadSubjectsDirectory(api, htmlLang()),
@@ -24,5 +31,5 @@ const [chrome, directory] = await Promise.all([
   active="subjects"
   chrome={chrome}
 >
-  <SubjectsPage directory={directory} />
+  <SubjectsPage directory={directory} query={query} />
 </PageLayout>

@@ -11,8 +11,27 @@ export const subjectsPageMessages = {
   heading: /*i18n*/ { id: "subjectsDir.heading", message: "Subjects" },
   subtitle: /*i18n*/ {
     id: "subjectsDir.subtitle",
-    message: "{count, plural, one {# subject A to Z} other {# subjects A to Z}}",
+    message:
+      "{count, plural, one {# subject A to Z} other {# subjects A to Z}}",
   },
+  matchingCount: /*i18n*/ {
+    id: "subjectsDir.matchingCount",
+    message:
+      "{count, plural, one {# matching subject} other {# matching subjects}}",
+  },
+  searchLabel: /*i18n*/ {
+    id: "subjectsDir.searchLabel",
+    message: "Filter subjects",
+  },
+  searchPlaceholder: /*i18n*/ {
+    id: "subjectsDir.searchPlaceholder",
+    message: "Filter by subject or code",
+  },
+  searchButton: /*i18n*/ {
+    id: "subjectsDir.searchButton",
+    message: "Search",
+  },
+  clear: /*i18n*/ { id: "subjectsDir.clear", message: "Clear" },
   jumpNav: /*i18n*/ {
     id: "subjectsDir.jumpNav",
     message: "Jump to letter",

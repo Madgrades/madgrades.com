@@ -40,10 +40,31 @@ describe("GpaChart", () => {
       },
     });
     expect(one).not.toContain('class="legend"');
+    expect(one).not.toContain("-compare-stripe");
     expect(two).toMatch(/class="legend[^"]*"/);
     expect(two.indexOf('class="legend')).toBeLessThan(
       two.indexOf('class="x-ticks'),
     );
+    expect(two).toMatch(/<pattern[^>]+id="gpa-[^"]+-compare-stripe"/);
+    expect(two).toMatch(/--compare-pattern:url\(#gpa-[^)]+-compare-stripe\)/);
+  });
+
+  it("assigns unique SVG pattern IDs when multiple paired charts render", async () => {
+    const container = await AstroContainer.create();
+    const props = {
+      terms: ["Fall 2020", "Spring 2021"],
+      series: [
+        { name: "First course", tone: "primary" as const, values: [3, 3.1] },
+        { name: "Second course", tone: "compare" as const, values: [2.5, 2.6] },
+      ],
+    };
+    const first = await container.renderToString(GpaChart, { props });
+    const second = await container.renderToString(GpaChart, { props });
+    const firstId = /id="(gpa-[^"]+-compare-stripe)"/.exec(first)?.[1];
+    const secondId = /id="(gpa-[^"]+-compare-stripe)"/.exec(second)?.[1];
+    expect(firstId).toBeDefined();
+    expect(secondId).toBeDefined();
+    expect(firstId).not.toBe(secondId);
   });
 });
 

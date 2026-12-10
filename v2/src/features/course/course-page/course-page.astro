@@ -154,6 +154,14 @@ const gpaSeries: GpaSeries[] = [
         },
       ]),
 ];
+const gpaCardTitle =
+  instructorName === undefined
+    ? t(gpaChartMessages.cardTitle)
+    : t(m.gpaTitle, { instructor: instructorName });
+const gpaImageTitle = t(m.chartTitle, {
+  course: title,
+  selection: gpaCardTitle,
+});
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -251,7 +259,12 @@ const pickerLabels: ComparePickerLabels = {
             subtitle={comparing ? range : undefined}
             filterResults
           >
-            <SaveImage slot="action" title={chartTitle} series={series} />
+            <SaveImage
+              slot="action"
+              title={chartTitle}
+              subtitle={comparing ? range : undefined}
+              series={series}
+            />
             <GradeChart
               id="grade-chart"
               title={chartTitle}
@@ -259,6 +272,7 @@ const pickerLabels: ComparePickerLabels = {
               caption="hidden"
             />
             <SourceAttribution
+              slot="footer"
               termSource={selectedTermSource}
               termLabel={
                 chosenTerm === undefined ? undefined : termName(chosenTerm)
@@ -279,14 +293,18 @@ const pickerLabels: ComparePickerLabels = {
           {gpa.terms.length > 0 && (
             <ChartCard
               id="gpa-by-term"
-              title={
-                instructorName === undefined
-                  ? t(gpaChartMessages.cardTitle)
-                  : t(m.gpaTitle, { instructor: instructorName })
-              }
+              title={gpaCardTitle}
               filterResults
               dotsToggle
             >
+              <SaveImage
+                slot="action"
+                kind="gpa"
+                title={gpaImageTitle}
+                subtitle={range}
+                terms={gpa.terms.map(termName)}
+                series={gpaSeries}
+              />
               <GpaChart
                 terms={gpa.terms.map(termName)}
                 termCodes={gpa.terms.map((term) => term.code)}
@@ -294,6 +312,14 @@ const pickerLabels: ComparePickerLabels = {
                 selectedTermCode={view.selection.termCode}
                 series={gpaSeries}
                 sources={termSourcesByCode}
+              />
+              <SourceAttribution
+                slot="footer"
+                termSource={selectedTermSource}
+                termLabel={
+                  chosenTerm === undefined ? undefined : termName(chosenTerm)
+                }
+                report={reportContext}
               />
             </ChartCard>
           )}

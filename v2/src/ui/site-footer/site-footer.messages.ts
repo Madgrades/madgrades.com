@@ -47,4 +47,20 @@ export const siteFooterMessages = {
   down: /*i18n*/ { id: "footer.down", message: "API Down" },
   unstable: /*i18n*/ { id: "footer.unstable", message: "API Unstable" },
   unknown: /*i18n*/ { id: "footer.unknown", message: "Unknown Status" },
+  seasonWinter: /*i18n*/ {
+    id: "footer.seasonWinter",
+    message: "Snowfall",
+    comment: "Footer toggle label to turn winter snowfall animation on or off.",
+  },
+  seasonSpring: /*i18n*/ {
+    id: "footer.seasonSpring",
+    message: "Spring petals",
+    comment: "Footer toggle label to turn spring petals animation on or off.",
+  },
+  seasonNewYear: /*i18n*/ {
+    id: "footer.seasonNewYear",
+    message: "New Year confetti",
+    comment:
+      "Footer toggle label to turn New Year confetti animation on or off.",
+  },
 };

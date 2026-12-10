@@ -344,7 +344,10 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
                 <a
                   class:list={[
                     "quick-filter",
-                    { removable: filter.active && filter.removable },
+                    {
+                      "filter-pill-active": filter.active,
+                      removable: filter.active && filter.removable,
+                    },
                   ]}
                   href={filter.href}
                   aria-current={filter.active ? "true" : undefined}
@@ -502,10 +505,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     min-height: 36px;
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
-    font-weight: 600;
     white-space: nowrap;
-    color: var(--color-text);
-    background: var(--color-tint);
     border-radius: 999px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -516,7 +516,13 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
       transform var(--duration-fast);
   }
 
-  .quick-filter:hover {
+  .quick-filter:not(.filter-pill-active) {
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-tint);
+  }
+
+  .quick-filter:not(.filter-pill-active):hover {
     color: var(--color-heading);
     background: var(--color-surface-hover);
   }
@@ -524,12 +530,6 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
   .quick-filter:active {
     opacity: 0.75;
     transform: scale(0.98);
-  }
-
-  .quick-filter[aria-current="true"] {
-    font-weight: 700;
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
   }
 
   .quick-filter.removable {

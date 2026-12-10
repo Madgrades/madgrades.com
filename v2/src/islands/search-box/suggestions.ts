@@ -175,6 +175,15 @@ export function isPhoneViewport(): boolean {
   );
 }
 
+/** Whether the primary input is a coarse touch pointer (phones, tablets). */
+export function isCoarsePointer(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
 /** Whether the search form currently sits inside an open mobile dialog. */
 export function isInOpenDialog(form: HTMLFormElement | null): boolean {
   return form?.closest("dialog[open]") !== null && form !== null;

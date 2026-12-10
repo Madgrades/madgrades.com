@@ -1,0 +1,102 @@
+---
+// Compact Share icon button for entity headers (course, subject, instructor).
+// Opens the lazy-loaded ShareDrawer with a Madgrades-themed QR code and URL.
+// Hidden when JavaScript is off, since the drawer and clipboard require JS.
+import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { shareButtonMessages as m } from "./share-button.messages.ts";
+import ShareDrawer from "./share-drawer.astro";
+
+interface Props {
+  /** Entity title shown in the drawer header and accessible label. */
+  title: string;
+  /** Optional active timeframe to preserve when sharing cookie-scoped views. */
+  timeframe?: Timeframe | undefined;
+  /** Include the shared <dialog> drawer (true by default; set false if already mounted). */
+  includeDrawer?: boolean;
+}
+
+const { title, timeframe, includeDrawer = true } = Astro.props;
+const label = t(m.share);
+const ariaLabel = t(m.shareAria, { title });
+const shareRange =
+  timeframe?.kind === "preset" && timeframe.preset !== "all"
+    ? timeframe.preset
+    : undefined;
+const shareFrom =
+  timeframe?.kind === "custom" ? String(timeframe.fromCode) : undefined;
+const shareTo =
+  timeframe?.kind === "custom" ? String(timeframe.toCode) : undefined;
+---
+
+<button
+  type="button"
+  class="share-button"
+  data-share-trigger
+  data-share-title={title}
+  data-share-range={shareRange}
+  data-share-from={shareFrom}
+  data-share-to={shareTo}
+  aria-label={ariaLabel}
+  title={label}
+>
+  <Icon name="share" size={16} />
+</button>
+
+{includeDrawer && <ShareDrawer />}
+
+<style>
+  /* Matches ShortlistSave's compact pill height (36px desktop, 44px phone) so
+     adjacent header actions stay visually balanced with zero layout shift. */
+  .share-button {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: var(--color-tint);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .share-button:hover {
+    color: var(--color-text);
+    background: var(--color-button-hover);
+  }
+
+  .share-button:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  @media (max-width: 767px) {
+    .share-button {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+    }
+  }
+
+  @media (scripting: none) {
+    .share-button {
+      display: none;
+    }
+  }
+</style>

@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  shareDrawerEvent,
+  type ShareDrawerDetail,
+} from "../../domain/share/share-url.ts";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import {
   readShortlist,
@@ -25,8 +29,8 @@ const labels: ShortlistCompareLabels = {
   loading: "Loading saved courses...",
   loadError: "Could not load your saved courses.",
   retry: "Try again",
-  copyLink: "Copy link",
-  copied: "Copied",
+  share: "Share",
+  shareTitle: "My Shortlist",
   clearAll: "Clear all",
   saveAll: "Save all to my shortlist",
   savedAll: "All saved",
@@ -415,18 +419,18 @@ describe("ShortlistCompare", () => {
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
   });
 
-  it("honors ?view= over localStorage and includes the active view in Copy link", () => {
+  it("honors ?view= over localStorage and includes the active view in Share", () => {
     writeShortlistView("columns");
     window.history.replaceState(
       null,
       "",
       "/shortlist?courses=gxsj,gmup&view=cards",
     );
-    const writeText = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
+    const shared: ShareDrawerDetail[] = [];
+    const onShare = (event: Event) => {
+      shared.push((event as CustomEvent<ShareDrawerDetail>).detail);
+    };
+    window.addEventListener(shareDrawerEvent, onShare);
 
     render(
       <ShortlistCompare
@@ -443,24 +447,25 @@ describe("ShortlistCompare", () => {
     );
     expect(screen.getByText("~1,200 students a year")).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
-    expect(writeText).toHaveBeenCalledWith(
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    expect(shared.at(-1)?.url).toBe(
       `${window.location.origin}/shortlist?courses=gxsj,gmup&view=cards`,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
-    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
-    expect(writeText).toHaveBeenLastCalledWith(
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    expect(shared.at(-1)?.url).toBe(
       `${window.location.origin}/shortlist?courses=gxsj,gmup&view=columns`,
     );
+    window.removeEventListener(shareDrawerEvent, onShare);
   });
 
-  it("includes active timeframe in Copy link and renders fallback notices in Columns and Cards", () => {
-    const writeText = vi.fn(() => Promise.resolve());
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText },
-      configurable: true,
-    });
+  it("includes active timeframe in Share and renders fallback notices in Columns and Cards", () => {
+    const shared: ShareDrawerDetail[] = [];
+    const onShare = (event: Event) => {
+      shared.push((event as CustomEvent<ShareDrawerDetail>).detail);
+    };
+    window.addEventListener(shareDrawerEvent, onShare);
     const [firstCourse, secondCourse] = sampleCourses;
     if (firstCourse === undefined || secondCourse === undefined) {
       throw new Error("missing fixture");
@@ -488,13 +493,14 @@ describe("ShortlistCompare", () => {
       screen.getByText("Last taught Fall 2017 · showing all time"),
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
-    expect(writeText).toHaveBeenCalledWith(
+    fireEvent.click(screen.getByRole("button", { name: "Share" }));
+    expect(shared.at(-1)?.url).toBe(
       `${window.location.origin}/shortlist?courses=gxsj,gmup&view=columns&range=5y`,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(screen.getByText("All-time Avg GPA")).toBeTruthy();
     expect(screen.getByText("Last 5 yrs Avg GPA")).toBeTruthy();
+    window.removeEventListener(shareDrawerEvent, onShare);
   });
 });

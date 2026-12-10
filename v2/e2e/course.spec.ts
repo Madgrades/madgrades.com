@@ -373,4 +373,43 @@ test.describe("course", { tag: "@journey:course" }, () => {
       await expect(tableReport).toBeVisible();
     }
   });
+
+  test("Share drawer opens with Madgrades QR code, active filter URL, and Escape closes", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/courses/kxsx/general-physics?instructorId=0005703142&termCode=1224",
+    );
+    const shareBtn = page.locator("header.course-heading [data-share-trigger]");
+    await expect(shareBtn).toBeVisible();
+    await shareBtn.click();
+
+    const drawer = page.locator("[data-share-drawer]");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator("[data-share-qr] svg")).toBeVisible();
+    await expect(drawer.locator("[data-share-url-preview]")).toContainText(
+      "/courses/kxsx/general-physics?instructorId=0005703142&termCode=1224",
+    );
+    await expect(drawer.locator("[data-share-copy]")).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(shareBtn).toBeFocused();
+
+    // Subject and Instructor headers expose the same Share drawer.
+    await page.goto("/subjects/266/computer-sciences?range=5y");
+    await page.locator("[data-share-trigger]").click();
+    await expect(page.locator("[data-share-qr] svg")).toBeVisible();
+    await expect(page.locator("[data-share-url-preview]")).toContainText(
+      "/subjects/266/computer-sciences?range=5y",
+    );
+    await page.keyboard.press("Escape");
+
+    await page.goto("/instructors/kvme/jeff-henriques");
+    await page.locator("[data-share-trigger]").click();
+    await expect(page.locator("[data-share-qr] svg")).toBeVisible();
+    await expect(page.locator("[data-share-url-preview]")).toContainText(
+      "/instructors/kvme/jeff-henriques",
+    );
+  });
 });

@@ -971,6 +971,12 @@ msgstr "清除搜索"
 msgid "course.clearTimeframe"
 msgstr "清除时间范围"
 
+#. Accessible label for closing the Share drawer
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.close"
+msgstr "关闭"
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.close"
@@ -1103,9 +1109,10 @@ msgstr "Cookie"
 msgid "privacy.cookiesIntro"
 msgstr "Cookie 是网站存储在你浏览器中的小型文件。"
 
+#. Confirmation text shown on the Copy link button after copying
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.copied"
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copied"
 msgstr "已复制"
 
 #. Brief confirmation shown after copying the comparison link.
@@ -1130,9 +1137,10 @@ msgstr "复制"
 msgid "compare.copyLinkAria"
 msgstr "复制对比链接"
 
+#. Primary button inside the Share drawer that copies the URL
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.copyLink"
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyLink"
 msgstr "复制链接"
 
 #. Button that copies the shareable comparison URL.
@@ -2483,6 +2491,12 @@ msgstr "由其他 UW-Madison 学生创建的项目，与 Madgrades 无关。"
 msgid "about.methodologyExtract"
 msgstr "UW-Madison 教务处公开的成绩分布 PDF 会列出每个班级的总人数以及保留一位小数的各等级百分比。我们的开源提取工具会将这些 PDF 解析为 CSV，并根据班级总人数与百分比还原整数成绩人数，因此受源报告四舍五入影响，单项人数可能存在约 1 人的误差。因人数过少被教务处隐藏（标为 ***）的班级会被排除而不会记为零，因此总计仅反映已公布人数的班级。"
 
+#. Accessible label for the generated QR code SVG
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.qrAlt"
+msgstr "此链接的二维码"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
@@ -2839,15 +2853,45 @@ msgstr "在你的 AI 助手中设置"
 msgid "privacy.cookiesSettings"
 msgstr "偏好设置：如果你选择了语言，网站会通过 Cookie 记住该选择。你的浅色或深色主题选择仅保存在本地浏览器中，不会发送给我们。"
 
+#. Short verb label for the button that opens the Share drawer
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.button"
+msgstr "分享"
+
+#. Heading of the Share modal and bottom sheet
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.drawerTitle"
+msgstr "分享"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.shareSingle"
 msgstr "占比"
 
+#. Short verb label for opening the Share drawer with QR code and link
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.share"
+msgstr "分享"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.tableShare"
 msgstr "比例"
+
+#. Accessible label for the Share button on a course, subject, or instructor page
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.buttonAria"
+msgstr "分享 {title}"
+
+#. Optional mobile button that opens the system share sheet
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.shareVia"
+msgstr "通过以下方式分享..."
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

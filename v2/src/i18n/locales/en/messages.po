@@ -968,6 +968,12 @@ msgstr "Clear search"
 msgid "course.clearTimeframe"
 msgstr "Clear timeframe"
 
+#. Accessible label for closing the Share drawer
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.close"
+msgstr "Close"
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.close"
@@ -1100,9 +1106,10 @@ msgstr "Cookies"
 msgid "privacy.cookiesIntro"
 msgstr "Cookies are small files a website stores in your browser."
 
+#. Confirmation text shown on the Copy link button after copying
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.copied"
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copied"
 msgstr "Copied"
 
 #. Brief confirmation shown after copying the comparison link.
@@ -1127,9 +1134,10 @@ msgstr "Copy"
 msgid "compare.copyLinkAria"
 msgstr "Copy comparison link"
 
+#. Primary button inside the Share drawer that copies the URL
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.copyLink"
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyLink"
 msgstr "Copy link"
 
 #. Button that copies the shareable comparison URL.
@@ -2480,6 +2488,12 @@ msgstr "Projects created by other Badgers, unaffiliated with Madgrades."
 msgid "about.methodologyExtract"
 msgstr "Public UW-Madison Registrar grade distribution PDFs list section headcounts and grade percentages rounded to one decimal place. Our open-source extractor parses those PDFs into CSVs and reconstructs integer grade counts from the section total and percentages, so individual counts can differ by about one student due to source rounding. Sections too small for the Registrar to report (marked ***) are excluded rather than treated as zeros, so totals reflect only sections with published counts."
 
+#. Accessible label for the generated QR code SVG
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.qrAlt"
+msgstr "QR code for this link"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
@@ -2836,15 +2850,45 @@ msgstr "Set it up in your assistant"
 msgid "privacy.cookiesSettings"
 msgstr "Settings: if you choose a language, the website remembers it with a cookie. Your light or dark theme choice is stored in your browser and never sent to us."
 
+#. Short verb label for the button that opens the Share drawer
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.button"
+msgstr "Share"
+
+#. Heading of the Share modal and bottom sheet
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.drawerTitle"
+msgstr "Share"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.shareSingle"
+msgstr "Share"
+
+#. Short verb label for opening the Share drawer with QR code and link
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.share"
 msgstr "Share"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.tableShare"
 msgstr "Share"
+
+#. Accessible label for the Share button on a course, subject, or instructor page
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.buttonAria"
+msgstr "Share {title}"
+
+#. Optional mobile button that opens the system share sheet
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.shareVia"
+msgstr "Share via..."
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

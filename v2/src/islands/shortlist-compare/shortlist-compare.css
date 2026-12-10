@@ -649,17 +649,44 @@
 .shortlist-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-5) var(--space-4);
-  align-items: start;
+  column-gap: var(--space-4);
+  row-gap: var(--space-5);
 }
 
 .shortlist-grid .shortlist-col {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: var(--space-4);
+  align-items: start;
   min-width: 0;
   padding-top: var(--space-4);
   border-top: 2px solid var(--color-divider);
+}
+
+.shortlist-grid .shortlist-col-top {
+  grid-row: 1;
+}
+
+.shortlist-grid .shortlist-title {
+  grid-row: 2;
+}
+
+.shortlist-grid .shortlist-gpa-block {
+  grid-row: 3;
+}
+
+.shortlist-grid .shortlist-chart-wrap,
+.shortlist-grid .shortlist-no-grades {
+  grid-row: 4;
+}
+
+.shortlist-grid .shortlist-chart-wrap {
+  align-self: end;
+}
+
+.shortlist-grid .shortlist-facts {
+  grid-row: 5;
 }
 
 .shortlist-col-top {
@@ -720,12 +747,6 @@
 
 .shortlist-title:hover {
   color: var(--color-link-accent);
-}
-
-@media (min-width: 768px) {
-  .shortlist-title {
-    min-height: 2.4em;
-  }
 }
 
 .shortlist-gpa-block {
@@ -870,7 +891,6 @@
 
 .shortlist-bar.peak {
   background: var(--color-chart-hist-bar-peak);
-  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .shortlist-grade {
@@ -1016,7 +1036,7 @@
 
   .shortlist-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    row-gap: var(--space-6);
   }
 
   .shortlist-remove {

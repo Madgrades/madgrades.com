@@ -129,6 +129,44 @@ describe("SearchPage quick filters and FilterChips", () => {
     expect(html).toContain('aria-label="Remove filter Offered Fall 2026"');
   });
 
+  it("puts active pills first in canonical order, then inactive pills", async () => {
+    const html = await render(
+      makeQuery({ levels: [500, 200], termCode: latestTerm.code }),
+    );
+    const labels = [
+      ...html.matchAll(
+        /class="quick-filter[^"]*"[^>]*>\s*<span[^>]*>([^<]+)<\/span>/g,
+      ),
+    ].map((match) => match[1]);
+    expect(labels).toEqual([
+      "Offered Fall 2026",
+      "200s",
+      "500s",
+      "All courses",
+      "100s",
+      "300s",
+      "400s",
+    ]);
+  });
+
+  it("keeps the canonical order when nothing but All courses is on", async () => {
+    const html = await render(makeQuery());
+    const labels = [
+      ...html.matchAll(
+        /class="quick-filter[^"]*"[^>]*>\s*<span[^>]*>([^<]+)<\/span>/g,
+      ),
+    ].map((match) => match[1]);
+    expect(labels).toEqual([
+      "All courses",
+      "Offered Fall 2026",
+      "100s",
+      "200s",
+      "300s",
+      "400s",
+      "500s",
+    ]);
+  });
+
   it("does not show a close icon on All courses when active", async () => {
     const html = await render(makeQuery());
     expect(html).toMatch(

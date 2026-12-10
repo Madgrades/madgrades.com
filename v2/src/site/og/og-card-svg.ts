@@ -19,7 +19,6 @@ const colorMuted = "#645d52";
 const colorAccent = "#c5050c";
 const colorHistBar = "#c95f5e";
 const colorHistBarPeak = "#c5050c";
-const colorHistPeakEdge = "#6e0408";
 const colorHistLabelPeak = "#b00a10";
 const colorBorder = "#ddd7cb";
 const colorGrid = "#e6e1d6";
@@ -171,11 +170,6 @@ function renderBarChart(
     const elements = [
       `<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="6" fill="${fill}" />`,
     ];
-    if (isPeak) {
-      elements.push(
-        `<rect x="${x}" y="${y}" width="${barWidth}" height="4" rx="2" fill="${colorHistPeakEdge}" />`,
-      );
-    }
     elements.push(
       `<text x="${centerX}" y="${chartBottom + 32}" text-anchor="middle" font-family="${sansFont}" font-size="22" font-weight="${isPeak ? "800" : "500"}" fill="${isPeak ? colorHistLabelPeak : colorMuted}">${escapeXml(item.grade)}</text>`,
     );

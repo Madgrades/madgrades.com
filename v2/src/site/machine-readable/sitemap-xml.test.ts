@@ -24,6 +24,7 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/search",
       "https://staging.madgrades.com/subjects",
       "https://staging.madgrades.com/instructors",
+      "https://staging.madgrades.com/terms",
       "https://staging.madgrades.com/subjects/266",
       "https://staging.madgrades.com/subjects/A%26B",
     ]);

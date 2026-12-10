@@ -47,7 +47,7 @@ function levelsParam(params: URLSearchParams): readonly CourseLevel[] {
 }
 
 function parseTermCode(raw: string): number | undefined {
-  if (!/^\d{4}$/.test(raw)) {
+  if (!/^\d{3,4}$/.test(raw)) {
     return undefined;
   }
   const value = Number(raw);
@@ -55,7 +55,9 @@ function parseTermCode(raw: string): number | undefined {
 }
 
 function termCodeParam(params: URLSearchParams): number | undefined {
-  const explicit = parseTermCode(params.get("term") ?? "");
+  const explicit = parseTermCode(
+    params.get("term") ?? params.get("termCode") ?? "",
+  );
   if (explicit !== undefined) {
     return explicit;
   }

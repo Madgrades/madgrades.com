@@ -39,6 +39,11 @@ msgstr ""
 msgid "search.countFor"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.courseCount"
+msgstr ""
+
 #. How many courses are shown in the subject catalog.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -60,6 +65,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleRange"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -119,6 +134,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitleCompare"
+msgstr ""
+
+#. Decade jump link label, such as 2020s.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.decade"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -270,6 +291,11 @@ msgstr ""
 msgid "subject.chartTitle"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.pageTitle"
+msgstr ""
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -376,6 +402,11 @@ msgstr ""
 msgid "shortlist.addCourseAdded"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.termNav"
+msgstr ""
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -432,6 +463,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructorsIn"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allSemesters"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -561,6 +597,11 @@ msgid "search.sort.relevance"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.browseAll"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.description"
 msgstr ""
@@ -578,6 +619,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.description"
 msgstr ""
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
@@ -852,6 +898,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.courses"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.coursesOffered"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1200,8 +1261,23 @@ msgid "gradeSpark.label"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusGraded"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1330,6 +1406,11 @@ msgid "ai.free"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.jumpNav"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
 msgstr ""
@@ -1348,6 +1429,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.largestCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1497,6 +1583,11 @@ msgid "promo.new"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.nextLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr ""
@@ -1515,6 +1606,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.emptyCourses"
 msgstr ""
 
 #. Shown on a subject page when active level and term filters leave no courses.
@@ -1576,6 +1672,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1757,8 +1858,18 @@ msgid "course.instructorsHint"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.popularSubjects"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.previewChart"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.previousLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2004,6 +2115,16 @@ msgid "course.semesterAllPill"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.semesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.heading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr ""
@@ -2115,15 +2236,15 @@ msgstr ""
 msgid "search.corrected"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr ""
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2513,10 +2634,25 @@ msgstr ""
 msgid "gpaScale.scale"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionGraded"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionUpcoming"
+msgstr ""
+
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.registrarReports"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.pageTitle"
 msgstr ""
 
 #. js-lingui-explicit-id

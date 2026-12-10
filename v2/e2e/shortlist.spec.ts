@@ -307,4 +307,23 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       }
     }
   });
+
+  test("Share button on /shortlist opens QR drawer with courses and view params", async ({
+    page,
+  }) => {
+    await page.goto(
+      `/shortlist?courses=${algorithms},${linearAlgebra}&view=cards`,
+    );
+    await page.getByRole("button", { name: "Share" }).click();
+
+    const drawer = page.locator("[data-share-drawer]");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator("[data-share-qr] svg")).toBeVisible();
+    await expect(drawer.locator("[data-share-url-preview]")).toContainText(
+      `/shortlist?courses=${algorithms},${linearAlgebra}&view=cards`,
+    );
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+  });
 });

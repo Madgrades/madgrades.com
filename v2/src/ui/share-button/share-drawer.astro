@@ -1,0 +1,396 @@
+---
+// Shared native <dialog> for sharing the current view with a Madgrades-themed
+// QR code, visible URL preview, 1-click Copy link, and optional mobile share.
+// The QR encoder and controller load lazily on first click so initial JS stays
+// minimal and CLS stays 0.
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { shareButtonMessages as m } from "./share-button.messages.ts";
+
+const titleId = "share-drawer-title";
+---
+
+<dialog
+  class="share-drawer"
+  data-share-drawer
+  aria-labelledby={titleId}
+  aria-modal="true"
+>
+  <div class="drawer-head">
+    <div class="drawer-titles">
+      <h2 id={titleId}>{t(m.drawerTitle)}</h2>
+      <p class="drawer-subtitle" data-share-subtitle hidden></p>
+    </div>
+    <button
+      type="button"
+      class="drawer-close"
+      data-share-close
+      aria-label={t(m.close)}
+    >
+      <Icon name="close" size={20} />
+    </button>
+  </div>
+
+  <div class="drawer-body">
+    <div class="qr-card" data-share-qr data-qr-alt={t(m.qrAlt)}></div>
+
+    <div class="url-preview" data-share-url-preview tabindex="0"></div>
+
+    <div class="drawer-actions">
+      <button
+        type="button"
+        class="action-primary"
+        data-share-copy
+        data-copied="false"
+        data-text-copy={t(m.copyLink)}
+        data-text-copied={t(m.copied)}
+      >
+        <span class="icon-copy" aria-hidden="true">
+          <Icon name="copy" size={16} />
+        </span>
+        <span class="icon-check" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+        <span data-share-copy-label>{t(m.copyLink)}</span>
+      </button>
+      <button
+        type="button"
+        class="action-secondary"
+        data-share-native
+        hidden
+      >
+        <Icon name="share" size={16} />
+        <span>{t(m.shareVia)}</span>
+      </button>
+    </div>
+
+    <div
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      data-share-live
+    >
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import {
+    shareDrawerEvent,
+    type ShareDrawerDetail,
+  } from "../../domain/share/share-url.ts";
+  import type { Timeframe } from "../../domain/terms/timeframe.ts";
+
+  function parseTriggerTimeframe(button: HTMLButtonElement): Timeframe | undefined {
+    const preset = button.dataset.shareRange;
+    if (preset === "5y" || preset === "10y") {
+      return { kind: "preset", preset };
+    }
+    const from = Number(button.dataset.shareFrom);
+    const to = Number(button.dataset.shareTo);
+    if (Number.isInteger(from) && from > 0 && Number.isInteger(to) && to > 0) {
+      return { kind: "custom", fromCode: from, toCode: to };
+    }
+    return undefined;
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) {
+      return;
+    }
+    const trigger = target.closest<HTMLButtonElement>("[data-share-trigger]");
+    if (trigger === null) {
+      return;
+    }
+    event.preventDefault();
+    void import("./share-drawer-controller.ts").then(({ openShareDrawer }) => {
+      openShareDrawer({
+        url: trigger.dataset.shareUrl || undefined,
+        title: trigger.dataset.shareTitle || undefined,
+        timeframe: parseTriggerTimeframe(trigger),
+        trigger,
+      });
+    });
+  });
+
+  window.addEventListener(shareDrawerEvent, (event) => {
+    const detail = (event as CustomEvent<ShareDrawerDetail>).detail;
+    if (detail === undefined || typeof detail.url !== "string") {
+      return;
+    }
+    void import("./share-drawer-controller.ts").then(({ openShareDrawer }) => {
+      openShareDrawer({
+        url: detail.url,
+        title: detail.title,
+      });
+    });
+  });
+</script>
+
+<style>
+  :global(html.share-drawer-open),
+  :global(html.share-drawer-open body) {
+    overflow: hidden;
+  }
+
+  .share-drawer:not([open]) {
+    display: none;
+  }
+
+  .share-drawer[open] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    width: min(24rem, calc(100vw - 2rem));
+    max-width: 100%;
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+    overflow: hidden;
+    transition:
+      opacity var(--duration-fast) ease-out,
+      transform var(--duration-fast) ease-out;
+  }
+
+  .share-drawer::backdrop {
+    background: var(--color-backdrop);
+    transition: opacity var(--duration-fast) ease-out;
+  }
+
+  @starting-style {
+    .share-drawer[open] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    .share-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
+  }
+
+  .drawer-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-heading);
+  }
+
+  .drawer-subtitle {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .drawer-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -0.35rem -0.25rem 0 0;
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .drawer-close:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .drawer-close:active {
+    opacity: 0.7;
+  }
+
+  .drawer-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-5) var(--space-5);
+    overflow-y: auto;
+  }
+
+  .qr-card {
+    display: grid;
+    place-items: center;
+    width: 224px;
+    height: 224px;
+    padding: 12px;
+    background: var(--color-qr-bg);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+  }
+
+  .qr-card :global(svg) {
+    display: block;
+    width: 200px;
+    height: 200px;
+  }
+
+  .url-preview {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+    color: var(--color-text-muted);
+    background: var(--color-tint);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+    white-space: nowrap;
+    user-select: all;
+    box-sizing: border-box;
+  }
+
+  .drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    width: 100%;
+  }
+
+  .action-primary,
+  .action-secondary {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .action-primary {
+    color: var(--color-accent-text);
+    background: var(--color-accent);
+  }
+
+  .action-primary:hover {
+    opacity: 0.92;
+  }
+
+  .action-primary:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  .action-primary[data-copied="true"] {
+    background: var(--color-badge-ok);
+  }
+
+  .action-secondary {
+    color: var(--color-button-text);
+    background: var(--color-button-bg);
+  }
+
+  .action-secondary:hover {
+    background: var(--color-button-hover);
+  }
+
+  .action-secondary:active {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  .action-secondary[hidden] {
+    display: none;
+  }
+
+  .icon-copy,
+  .icon-check {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .icon-check,
+  .action-primary[data-copied="true"] .icon-copy {
+    display: none;
+  }
+
+  .action-primary[data-copied="true"] .icon-check {
+    display: inline-flex;
+  }
+
+  @media (max-width: 767px) {
+    .share-drawer[open] {
+      inset: auto 0 0;
+      margin: 0;
+      width: 100%;
+      max-height: 90dvh;
+      border-right: 0;
+      border-bottom: 0;
+      border-left: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @starting-style {
+      .share-drawer[open] {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+    }
+
+    .drawer-actions {
+      flex-direction: column;
+    }
+
+    .action-primary,
+    .action-secondary {
+      width: 100%;
+      min-height: 48px;
+    }
+  }
+</style>

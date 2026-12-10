@@ -32,6 +32,7 @@ export type IconName =
   | "bookmark-filled"
   | "tag"
   | "swap"
+  | "share"
   | "calendar"
   | "user"
   | "reset"

@@ -27,6 +27,7 @@ import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import NonLetterGrades from "../../../ui/non-letter-grades/non-letter-grades.astro";
+import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { timeframeShortLabel } from "../../../ui/timeframe-popover/timeframe-labels.ts";
@@ -109,10 +110,13 @@ const yearsLabel = (c: InstructorCourse) =>
 
 <div class="container instructor-page">
   <header class="heading">
-    <nav aria-label={t(m.breadcrumb)} class="eyebrow">
-      <a href="/instructors">{t(header.instructors)}</a>{" "}
-      <span class="eyebrow-sep" aria-hidden="true">/</span>
-    </nav>
+    <div class="top-row">
+      <nav aria-label={t(m.breadcrumb)} class="eyebrow">
+        <a href="/instructors">{t(header.instructors)}</a>{" "}
+        <span class="eyebrow-sep" aria-hidden="true">/</span>
+      </nav>
+      <ShareButton title={name} timeframe={scoped.effectiveTimeframe} />
+    </div>
     <h1>{name}</h1>
     <div class="facts">
       <span class="scope-trigger">
@@ -212,11 +216,21 @@ const yearsLabel = (c: InstructorCourse) =>
     gap: var(--space-2);
   }
 
+  .top-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
   .eyebrow {
     display: flex;
+    flex: 1;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--space-1);
+    min-width: 0;
     margin: 0;
     font-size: var(--font-size-xs);
     font-weight: 700;

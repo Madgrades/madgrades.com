@@ -24,13 +24,10 @@ export const shortlistCompareMessages = {
     id: "shortlist.retry",
     message: "Try again",
   },
-  copyLink: /*i18n*/ {
-    id: "shortlist.copyLink",
-    message: "Copy link",
-  },
-  copied: /*i18n*/ {
-    id: "shortlist.copied",
-    message: "Copied",
+  share: /*i18n*/ {
+    id: "shortlist.share",
+    comment: "Short verb label for opening the Share drawer with QR code and link",
+    message: "Share",
   },
   clearAll: /*i18n*/ {
     id: "shortlist.clearAll",

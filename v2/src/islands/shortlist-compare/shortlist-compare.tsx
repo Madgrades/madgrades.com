@@ -19,6 +19,10 @@ import {
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
+  shareDrawerEvent,
+  type ShareDrawerDetail,
+} from "../../domain/share/share-url.ts";
+import {
   parseShortlistViewSearch,
   shortlistLimit,
   shortlistSharePath,
@@ -37,7 +41,6 @@ import {
 } from "./shortlist-bookmark-button.tsx";
 import { ShortlistColumnsTable } from "./shortlist-columns.tsx";
 import {
-  copyText,
   fillCount,
   fillCourse,
   formatCompact,
@@ -56,8 +59,8 @@ export interface ShortlistCompareLabels
   readonly loading: string;
   readonly loadError: string;
   readonly retry: string;
-  readonly copyLink: string;
-  readonly copied: string;
+  readonly share: string;
+  readonly shareTitle: string;
   readonly clearAll: string;
   readonly saveAll: string;
   readonly savedAll: string;
@@ -140,14 +143,17 @@ function offeringLabel(
   }
 }
 
-function copyShareUrl(
+function openShortlistShare(
   codes: readonly string[],
   view: ShortlistView,
+  title: string,
   timeframe?: Timeframe,
-): Promise<boolean> {
-  return copyText(
-    `${window.location.origin}${shortlistSharePath(codes, view, timeframe)}`,
-  );
+): void {
+  const detail: ShareDrawerDetail = {
+    url: `${window.location.origin}${shortlistSharePath(codes, view, timeframe)}`,
+    title,
+  };
+  window.dispatchEvent(new CustomEvent(shareDrawerEvent, { detail }));
 }
 
 function SmallGradeChart({
@@ -270,7 +276,6 @@ export function ShortlistCompare({
       : { kind: "idle" },
   );
   const [retryToken, setRetryToken] = useState(0);
-  const [copied, setCopied] = useState(false);
   const [savedCodes, setSavedCodes] = useState<readonly string[]>([]);
   const [view, setView] = useState<ShortlistView>(
     initialView ?? shortlistViews.columns,
@@ -333,18 +338,10 @@ export function ShortlistCompare({
     };
   }, [codes, isSharedView, loadCourses, retryToken, timeframe]);
 
-  const handleCopy = () => {
+  const handleShare = () => {
     const activeCodes =
       state.kind === "ready" ? state.courses.map((c) => c.code) : codes;
-    void copyShareUrl(activeCodes, view, timeframe).then((ok) => {
-      if (!ok) {
-        return;
-      }
-      setCopied(true);
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
-    });
+    openShortlistShare(activeCodes, view, labels.shareTitle, timeframe);
   };
 
   const handleSaveShared = () => {
@@ -566,7 +563,7 @@ export function ShortlistCompare({
           <button
             type="button"
             className="button shortlist-btn"
-            onClick={handleCopy}
+            onClick={handleShare}
           >
             <svg
               className="shortlist-btn-icon"
@@ -580,16 +577,11 @@ export function ShortlistCompare({
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              {copied ? (
-                <path d="m5 12 5 5 9-10" />
-              ) : (
-                <>
-                  <rect x="9" y="9" width="12" height="12" rx="2" />
-                  <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
-                </>
-              )}
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
+              <path d="m16 6-4-4-4 4" />
+              <path d="M12 2v13" />
             </svg>
-            <span>{copied ? labels.copied : labels.copyLink}</span>
+            <span>{labels.share}</span>
           </button>
           {!isSharedView && (
             <button

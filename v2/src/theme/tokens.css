@@ -59,6 +59,11 @@
   --color-info-border: #c9dcd6;
   --color-info-text: #2a5d52;
   --color-focus: #c5050c;
+  /* QR codes stay high-contrast dark ink on white in both light and dark mode
+     so phone cameras scan reliably regardless of theme. */
+  --color-qr-bg: #ffffff;
+  --color-qr-ink: #1f1c17;
+  --color-qr-eye: #c5050c;
   --color-season-winter-1: rgba(120, 140, 162, 0.38);
   --color-season-winter-2: rgba(155, 172, 190, 0.28);
   --color-season-spring-1: rgba(212, 132, 146, 0.36);

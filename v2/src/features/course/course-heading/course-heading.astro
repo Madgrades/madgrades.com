@@ -16,6 +16,7 @@ import {
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import ShareButton from "../../../ui/share-button/share-button.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
@@ -107,9 +108,12 @@ function parts(listing: Listing): { subject: string; number: string } {
         </details>
       )}
     </div>
-    {saveCode !== undefined && (
-      <ShortlistSave code={saveCode} courseTitle={title} compact />
-    )}
+    <div class="heading-actions">
+      <ShareButton title={title} timeframe={timeframe} />
+      {saveCode !== undefined && (
+        <ShortlistSave code={saveCode} courseTitle={title} compact />
+      )}
+    </div>
   </div>
   <h1>{title}</h1>
   {grades.kind === "graded" && (
@@ -168,6 +172,13 @@ function parts(listing: Listing): { subject: string; number: string } {
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
+  }
+
+  .heading-actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   .listings {

@@ -20,6 +20,7 @@ import {
   timeframeGpaLabel,
   timeframeShortLabel,
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
@@ -44,8 +45,8 @@ const labels: ShortlistCompareLabels = {
   loading: t(cm.loading),
   loadError: t(cm.loadError),
   retry: t(cm.retry),
-  copyLink: t(cm.copyLink),
-  copied: t(cm.copied),
+  share: t(cm.share),
+  shareTitle: t(isSharedView ? m.sharedHeading : m.heading),
   clearAll: t(cm.clearAll),
   saveAll: t(cm.saveAll),
   savedAll: t(cm.savedAll),
@@ -124,6 +125,8 @@ const labels: ShortlistCompareLabels = {
     initialView={initialView}
     timeframe={timeframe}
   />
+
+  <ShareDrawer />
 </div>
 
 <style>

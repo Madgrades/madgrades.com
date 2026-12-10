@@ -4,6 +4,7 @@
 // term column shows a hover/focus tooltip with every series's GPA.
 import {
   formatPdfPages,
+  inlinePdfHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
@@ -318,7 +319,9 @@ const lastTerm = terms.at(-1) ?? "";
           const source = rowSources[index];
           const pages =
             source === undefined ? undefined : formatPdfPages(source);
-          const hasPdf = source !== undefined && source.pdfUrl !== "";
+          const pdfHref =
+            source === undefined ? undefined : inlinePdfHref(source);
+          const hasPdf = pdfHref !== undefined;
           const hasCsv = source !== undefined && source.cleanCsvUrl !== "";
           return (
             <tr>
@@ -339,7 +342,7 @@ const lastTerm = terms.at(-1) ?? "";
                 <td class="source-cell">
                   {hasPdf && (
                     <a
-                      href={source.pdfUrl}
+                      href={pdfHref}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

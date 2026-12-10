@@ -1,0 +1,65 @@
+const TERM_CODE_RE = /^\d{3,4}$/;
+const PDF_ARCHIVE_RAW_BASE =
+  "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades";
+
+const PASSTHROUGH_HEADERS = [
+  "accept-ranges",
+  "content-length",
+  "content-range",
+  "etag",
+] as const;
+
+/**
+ * Streams a UW-Madison registrar grade report PDF from madgrades-pdf-archive
+ * with `Content-Type: application/pdf` and `Content-Disposition: inline` so
+ * browsers open it inline at `#page=<N>` instead of forcing a file download.
+ */
+export async function handlePdfSourceRequest(
+  term: string | undefined,
+  request: Request,
+  fetchFn: typeof fetch = fetch,
+): Promise<Response> {
+  if (term === undefined || !TERM_CODE_RE.test(term)) {
+    return new Response("Not found", { status: 404 });
+  }
+
+  const upstreamHeaders = new Headers();
+  const range = request.headers.get("range");
+  if (range !== null) {
+    upstreamHeaders.set("range", range);
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await fetchFn(`${PDF_ARCHIVE_RAW_BASE}/${term}-grades.pdf`, {
+      headers: upstreamHeaders,
+    });
+  } catch {
+    return new Response("Upstream PDF unavailable", { status: 502 });
+  }
+
+  if (upstream.status === 404) {
+    return new Response("Not found", { status: 404 });
+  }
+  if (!upstream.ok && upstream.status !== 206) {
+    return new Response("Upstream PDF unavailable", { status: 502 });
+  }
+
+  const headers = new Headers({
+    "content-type": "application/pdf",
+    "content-disposition": `inline; filename="${term}-grades.pdf"`,
+    "cache-control": "public, max-age=86400",
+    "x-content-type-options": "nosniff",
+  });
+  for (const name of PASSTHROUGH_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value !== null) {
+      headers.set(name, value);
+    }
+  }
+
+  return new Response(upstream.body, {
+    status: upstream.status,
+    headers,
+  });
+}

@@ -97,6 +97,12 @@ msgstr "{count} 条成绩"
 msgid "searchBox.gradesCount"
 msgstr "{count} 份成绩"
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr "有 {count} 条建议"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -322,6 +328,12 @@ msgstr "约 {count}/年"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
+msgstr "有 1 条建议"
 
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
@@ -1827,6 +1839,12 @@ msgstr "移除对比"
 msgid "filterChips.remove"
 msgstr "移除筛选 {label}"
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr "已从收藏夹移除 {course}。"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1895,6 +1913,12 @@ msgstr "已收藏"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "已保存"
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
+msgstr "已将 {course} 保存到收藏夹。"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -2118,16 +2142,16 @@ msgstr "当前显示 {term}，清除学期筛选"
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是登录功能正常工作所必需的。"
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "自1996年起"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是登录功能正常工作所必需的。"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

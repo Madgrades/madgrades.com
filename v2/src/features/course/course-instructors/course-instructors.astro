@@ -108,9 +108,7 @@ function filterHref(instructor: InstructorSummary): string {
               <div class="ci-meta">
                 {years !== undefined && <span>{years}</span>}
                 {instructor.termCount !== undefined && (
-                  <span>
-                    {t(m.terms, { count: instructor.termCount })}
-                  </span>
+                  <span>{t(m.terms, { count: instructor.termCount })}</span>
                 )}
               </div>
             )}
@@ -289,6 +287,8 @@ function filterHref(instructor: InstructorSummary): string {
     position: relative;
     z-index: 2;
     display: -webkit-box;
+    min-height: 24px;
+    padding-top: 2px;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;

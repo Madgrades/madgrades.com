@@ -74,6 +74,8 @@ export interface SearchBoxLabels {
   readonly occasionally: string;
   readonly perYear: string;
   readonly previewChart: string;
+  readonly oneResult: string;
+  readonly resultsCount: string;
 }
 
 export interface SearchBoxProps {
@@ -331,9 +333,7 @@ export function SearchBox(props: SearchBoxProps) {
   const empty = hrefs.length === 0;
   const grouped = subjectOptions.length + instructorOptions.length > 0;
   const showQuickPicks =
-    inModalDialog &&
-    suggestions.kind === "closed" &&
-    query.trim() === "";
+    inModalDialog && suggestions.kind === "closed" && query.trim() === "";
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-option-${String(index)}`;
 
@@ -366,7 +366,13 @@ export function SearchBox(props: SearchBoxProps) {
         setPreviewId(courses[0].id);
       }
     } else if (event.key === "Escape") {
-      closeFocus();
+      clearTimeout(timerRef.current);
+      requestRef.current?.abort();
+      if (variant === "hero") {
+        setFocused(false);
+      }
+      setSuggestions({ kind: "closed" });
+      setActive(-1);
     } else if (event.key === "Enter") {
       if (active >= 0) {
         const href = hrefs[active];
@@ -613,10 +619,12 @@ export function SearchBox(props: SearchBoxProps) {
           </div>
         )}
         {suggestions.kind === "failed" && (
-          <p className="search-box-message">{labels.unavailable}</p>
+          <p className="search-box-message" role="status" aria-live="polite">
+            {labels.unavailable}
+          </p>
         )}
         {suggestions.kind === "ready" && empty && (
-          <div className="search-box-message">
+          <div className="search-box-message" role="status" aria-live="polite">
             <strong>{labels.noResults}</strong>
             <span>{labels.noResultsHint}</span>
           </div>
@@ -751,6 +759,18 @@ export function SearchBox(props: SearchBoxProps) {
             </div>
           )}
         </div>
+      </div>
+      <div
+        className="visually-hidden"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {suggestions.kind === "ready" && hrefs.length > 0
+          ? hrefs.length === 1
+            ? labels.oneResult
+            : fillCount(labels.resultsCount, String(hrefs.length))
+          : ""}
       </div>
     </form>
   );

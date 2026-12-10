@@ -98,6 +98,32 @@ a:hover {
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font-weight: 700;
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  color: var(--color-accent-text);
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
 /* Notched phones in landscape: content stays inside the safe area
    (viewport-fit=cover lets the header's colour run under the notch). */
 .container {
@@ -161,7 +187,11 @@ select {
 .field-input:focus {
   background: var(--color-surface);
   border-color: var(--color-focus);
-  outline: none;
+}
+
+.field-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 select.field-input {

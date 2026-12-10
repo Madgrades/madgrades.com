@@ -5,10 +5,7 @@
 // numbers the page is about, the GPA largest, with its letter-scale meaning.
 import type { Grades } from "../../../domain/grades/grades.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import type {
-  HeadingListings,
-  Listing,
-} from "../course-page/course-labels.ts";
+import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import {
   formatCompactCount,
   formatList,
@@ -120,10 +117,13 @@ function parts(listing: Listing): { subject: string; number: string } {
   }
 
   .listing {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .listing a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: inherit;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -225,7 +225,6 @@ function parts(listing: Listing): { subject: string; number: string } {
     .meta {
       font-size: var(--font-size-xs);
       color: var(--color-text-muted);
-      opacity: 0.85;
     }
   }
 </style>

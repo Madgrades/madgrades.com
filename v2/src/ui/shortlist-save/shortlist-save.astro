@@ -17,6 +17,8 @@ const savedText = t(m.saved);
 const saveAria = t(m.saveAria, { course: courseTitle });
 const removeAria = t(m.removeAria, { course: courseTitle });
 const fullHint = t(m.fullHint);
+const announcedSaved = t(m.announcedSaved, { course: courseTitle });
+const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
 ---
 
 <button
@@ -28,11 +30,17 @@ const fullHint = t(m.fullHint);
   data-label-save={saveAria}
   data-label-saved={removeAria}
   data-label-full={fullHint}
+  data-announce-saved={announcedSaved}
+  data-announce-removed={announcedRemoved}
   aria-pressed="false"
   aria-label={saveAria}
 >
-  <span class="icon-unsaved"><Icon name="bookmark" size={16} /></span>
-  <span class="icon-saved"><Icon name="bookmark-filled" size={16} /></span>
+  <span class="icon-unsaved">
+    <Icon name="bookmark" size={16} />
+  </span>
+  <span class="icon-saved">
+    <Icon name="bookmark-filled" size={16} />
+  </span>
   <span class="label">{saveText}</span>
 </button>
 
@@ -81,6 +89,28 @@ const fullHint = t(m.fullHint);
       });
   }
 
+  function announceStatus(message: string | undefined): void {
+    if (message === undefined || message === "") {
+      return;
+    }
+    let region = document.querySelector<HTMLElement>("[data-shortlist-live]");
+    if (region === null) {
+      region = document.createElement("div");
+      region.className = "visually-hidden";
+      region.setAttribute("role", "status");
+      region.setAttribute("aria-live", "polite");
+      region.setAttribute("aria-atomic", "true");
+      region.dataset.shortlistLive = "";
+      document.body.append(region);
+    }
+    region.textContent = "";
+    requestAnimationFrame(() => {
+      if (region !== null) {
+        region.textContent = message;
+      }
+    });
+  }
+
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) {
@@ -96,7 +126,16 @@ const fullHint = t(m.fullHint);
     }
     event.preventDefault();
     event.stopPropagation();
+    const wasSaved = readShortlist().includes(code);
     toggleStoredShortlist(code);
+    const nowSaved = readShortlist().includes(code);
+    if (wasSaved && !nowSaved) {
+      announceStatus(button.dataset.announceRemoved);
+    } else if (!wasSaved && nowSaved) {
+      announceStatus(button.dataset.announceSaved);
+    } else if (!nowSaved) {
+      announceStatus(button.dataset.labelFull);
+    }
   });
 
   syncButtons(readShortlist());
@@ -144,12 +183,12 @@ const fullHint = t(m.fullHint);
   }
 
   .shortlist-save[aria-pressed="true"] {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
     background: var(--color-accent-soft);
   }
 
   .shortlist-save[aria-pressed="true"]:hover {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
     background: var(--color-accent-soft);
     opacity: 0.9;
   }

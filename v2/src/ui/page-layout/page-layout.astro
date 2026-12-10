@@ -253,6 +253,9 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     </script>}
   </head>
   <body>
+    <a class="skip-link" href="#content">
+      {t(m.skip)}
+    </a>
     <SiteHeader
       active={active}
       search={headerSearch ? chrome.search : undefined}

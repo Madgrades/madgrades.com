@@ -17,36 +17,38 @@ const termLabel = nextTerm === undefined ? undefined : termName(nextTerm);
 const visibleSubjects = subjects.slice(0, 6);
 ---
 
-{nextTerm !== undefined && termLabel !== undefined && visibleSubjects.length > 0 && (
-  <section class="container offered-next-term">
-    <div class="head">
-      <h2>{t(m.title, { term: termLabel })}</h2>
-      <a
-        class="all"
-        href={`/search${queryString({ termCode: nextTerm.code })}`}
-      >
-        <span>{t(m.all, { term: termLabel })}</span>
-        <Icon name="chevron-right" size={16} />
-      </a>
-    </div>
-    <ul class="chips">
-      {visibleSubjects.map((subject) => (
-        <li>
-          <a
-            class="chip"
-            href={`/search${queryString({
-              subjects: [subject.code],
-              termCode: nextTerm.code,
-            })}`}
-          >
-            <span class="abbr course-code">{subject.abbreviation}</span>
-            <span class="name">{subject.name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
+{nextTerm !== undefined &&
+  termLabel !== undefined &&
+  visibleSubjects.length > 0 && (
+    <section class="container offered-next-term">
+      <div class="head">
+        <h2>{t(m.title, { term: termLabel })}</h2>
+        <a
+          class="all"
+          href={`/search${queryString({ termCode: nextTerm.code })}`}
+        >
+          <span>{t(m.all, { term: termLabel })}</span>
+          <Icon name="chevron-right" size={16} />
+        </a>
+      </div>
+      <ul class="chips">
+        {visibleSubjects.map((subject) => (
+          <li>
+            <a
+              class="chip"
+              href={`/search${queryString({
+                subjects: [subject.code],
+                termCode: nextTerm.code,
+              })}`}
+            >
+              <span class="abbr course-code">{subject.abbreviation}</span>
+              <span class="name">{subject.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
 <style>
   .offered-next-term {
@@ -123,7 +125,7 @@ const visibleSubjects = subjects.slice(0, 6);
 
   .abbr {
     flex-shrink: 0;
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .name {

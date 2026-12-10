@@ -94,6 +94,12 @@ msgstr ""
 msgid "searchBox.gradesCount"
 msgstr ""
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -318,6 +324,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
+msgstr ""
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
 msgstr ""
 
 #. 700-level and above graduate courses.
@@ -1824,6 +1836,12 @@ msgstr ""
 msgid "filterChips.remove"
 msgstr ""
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1891,6 +1909,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
+msgstr ""
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2115,15 +2139,15 @@ msgstr ""
 msgid "search.corrected"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr ""
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
 msgstr ""
 
 #. js-lingui-explicit-id

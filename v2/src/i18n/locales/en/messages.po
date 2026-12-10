@@ -94,6 +94,12 @@ msgstr "{count} grades"
 msgid "searchBox.gradesCount"
 msgstr "{count} grades"
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr "{count} suggestions available"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -319,6 +325,12 @@ msgstr "~{count}/yr"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
+msgstr "1 suggestion available"
 
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
@@ -1824,6 +1836,12 @@ msgstr "Remove comparison"
 msgid "filterChips.remove"
 msgstr "Remove filter {label}"
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr "Removed {course} from shortlist."
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1892,6 +1910,12 @@ msgstr "Saved"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "Saved"
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
+msgstr "Saved {course} to shortlist."
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -2115,16 +2139,16 @@ msgstr "Showing {term}, clear term filter"
 msgid "search.corrected"
 msgstr "Showing results for {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Since 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

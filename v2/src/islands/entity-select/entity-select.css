@@ -48,7 +48,6 @@
   color: var(--color-text);
   background: transparent;
   border: 0;
-  outline: none;
 }
 
 .entity-select-input::placeholder {
@@ -123,7 +122,8 @@
   cursor: pointer;
 }
 
-/* The box shows focus (its border), so the field inside it needs no outline of its own. */
 .entity-select-input:focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }

@@ -14,7 +14,10 @@ import { courseCardMessages as m } from "./course-card.messages.ts";
 
 interface DetailHighlight {
   readonly prefix: string;
-  readonly segments: readonly { readonly text: string; readonly match: boolean }[];
+  readonly segments: readonly {
+    readonly text: string;
+    readonly match: boolean;
+  }[];
   readonly suffix: string;
 }
 
@@ -138,7 +141,7 @@ const sparkGrades = cues?.grades ?? grades;
   }
 
   .course-card:hover .title {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .codes {

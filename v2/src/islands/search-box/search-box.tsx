@@ -921,16 +921,21 @@ function LiveCourseChart(props: {
           const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
+          const isTop = grade === topGrade;
           return (
             <div key={grade} className="search-box-live-col">
-              <span className="search-box-live-pct">{sharePct}%</span>
+              <span className={`search-box-live-pct${isTop ? " top" : ""}`}>
+                {sharePct}%
+              </span>
               <div className="search-box-live-track">
                 <div
-                  className={`search-box-live-bar${grade === topGrade ? " top" : ""}`}
+                  className={`search-box-live-bar${isTop ? " top" : ""}`}
                   style={{ height: `${String(barPct)}%` }}
                 />
               </div>
-              <span className="search-box-live-grade">{grade}</span>
+              <span className={`search-box-live-grade${isTop ? " top" : ""}`}>
+                {grade}
+              </span>
             </div>
           );
         })}

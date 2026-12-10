@@ -328,12 +328,11 @@
 }
 
 .search-box-spark rect {
-  fill: var(--color-accent);
-  opacity: 0.55;
+  fill: var(--color-chart-hist-bar);
 }
 
 .search-box-spark rect.top {
-  opacity: 1;
+  fill: var(--color-chart-hist-bar-peak);
 }
 
 .search-box-spark-base {
@@ -551,9 +550,14 @@
 
 .search-box-live-pct {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
+}
+
+.search-box-live-pct.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
 }
 
 .search-box-live-track {
@@ -568,20 +572,27 @@
 
 .search-box-live-bar {
   width: 100%;
-  background: var(--color-chart-bar);
-  opacity: 0.72;
+  background: var(--color-chart-hist-bar);
   border-radius: 2px 2px 0 0;
 }
 
 .search-box-live-bar.top {
-  background: var(--color-accent);
-  opacity: 1;
+  background: var(--color-chart-hist-bar-peak);
+  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .search-box-live-grade {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
+}
+
+.search-box-live-grade.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
 }
 
 .search-box-live-foot {

@@ -14,6 +14,10 @@ const colors: ChartColors = {
   grid: "#e6e1d6",
   primary: "#a39a8b",
   compare: "#c5050c",
+  histBar: "#c95f5e",
+  histBarPeak: "#c5050c",
+  histPeakEdge: "#6e0408",
+  histLabelPeak: "#b00a10",
   accent: "#c5050c",
   font: "sans-serif",
   serifFont: "serif",
@@ -28,6 +32,7 @@ interface StrokeCall {
 function mockContext() {
   const texts: string[] = [];
   const rects: number[][] = [];
+  const rectFills: string[] = [];
   const arcs: number[][] = [];
   const strokes: StrokeCall[] = [];
   const lineDashes: number[][] = [];
@@ -47,8 +52,15 @@ function mockContext() {
     lineWidth: 1,
     font: "",
     textAlign: "left" as CanvasTextAlign,
-    fillRect: vi.fn((x: number, y: number, w: number, h: number) => {
+    fillRect: vi.fn(function (
+      this: { fillStyle: string },
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+    ) {
       rects.push([x, y, w, h]);
+      rectFills.push(this.fillStyle);
     }),
     fillText: vi.fn((text: string) => {
       texts.push(text);
@@ -116,6 +128,7 @@ function mockContext() {
     ctx: ctx as unknown as CanvasRenderingContext2D,
     texts,
     rects,
+    rectFills,
     arcs,
     strokes,
     lineDashes,
@@ -126,7 +139,7 @@ function mockContext() {
 
 describe("drawChart", () => {
   it("draws a grade chart with title, subtitle, and madgrades.com credit", () => {
-    const { ctx, texts, rects, getClips } = mockContext();
+    const { ctx, texts, rects, rectFills, getClips } = mockContext();
     const chart: GradeChartImage = {
       kind: "grades",
       title: "Introduction to Algorithms: Cumulative",
@@ -150,6 +163,10 @@ describe("drawChart", () => {
     expect(texts).toContain("madgrades.com");
     expect(texts).toContain("45%");
     expect(rects.length).toBeGreaterThanOrEqual(4);
+    expect(rectFills).toContain(colors.histBar);
+    expect(rectFills).toContain(colors.histBarPeak);
+    expect(rectFills).toContain(colors.histPeakEdge);
+    expect(rectFills).not.toContain(colors.primary);
     expect(getClips()).toBe(0);
   });
 

@@ -17,7 +17,10 @@ const colorTint = "#eeeae1";
 const colorHeading = "#15130f";
 const colorMuted = "#645d52";
 const colorAccent = "#c5050c";
-const colorBar = "#a39a8b";
+const colorHistBar = "#c95f5e";
+const colorHistBarPeak = "#c5050c";
+const colorHistPeakEdge = "#6e0408";
+const colorHistLabelPeak = "#b00a10";
 const colorBorder = "#ddd7cb";
 const colorGrid = "#e6e1d6";
 
@@ -161,17 +164,29 @@ function renderBarChart(
     const rawHeight = Math.round((item.share / ceiling) * maxBarHeight);
     const barHeight = item.share > 0 ? Math.max(6, rawHeight) : 2;
     const y = chartBottom - barHeight;
-    const fill = isPeak ? colorAccent : colorBar;
+    const fill = isPeak ? colorHistBarPeak : colorHistBar;
     const pct = Math.round(item.share * 100);
     const centerX = x + Math.round(barWidth / 2);
 
     const elements = [
       `<rect x="${x}" y="${y}" width="${barWidth}" height="${barHeight}" rx="6" fill="${fill}" />`,
-      `<text x="${centerX}" y="${chartBottom + 32}" text-anchor="middle" font-family="${sansFont}" font-size="22" font-weight="700" fill="${isPeak ? colorHeading : colorMuted}">${escapeXml(item.grade)}</text>`,
     ];
+    if (isPeak) {
+      elements.push(
+        `<rect x="${x}" y="${y}" width="${barWidth}" height="4" rx="2" fill="${colorHistPeakEdge}" />`,
+      );
+    }
+    elements.push(
+      `<text x="${centerX}" y="${chartBottom + 32}" text-anchor="middle" font-family="${sansFont}" font-size="22" font-weight="${isPeak ? "800" : "500"}" fill="${isPeak ? colorHistLabelPeak : colorMuted}">${escapeXml(item.grade)}</text>`,
+    );
+    if (isPeak) {
+      elements.push(
+        `<line x1="${centerX - 14}" y1="${chartBottom + 38}" x2="${centerX + 14}" y2="${chartBottom + 38}" stroke="${colorHistLabelPeak}" stroke-width="2.5" stroke-linecap="round" />`,
+      );
+    }
     if (showPercentLabels) {
       elements.push(
-        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="${isPeak ? "700" : "600"}" fill="${isPeak ? colorAccent : colorMuted}">${pct}%</text>`,
+        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="${isPeak ? "800" : "500"}" fill="${isPeak ? colorHistLabelPeak : colorMuted}">${pct}%</text>`,
       );
     }
     return elements.join("\n");

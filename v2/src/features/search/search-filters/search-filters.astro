@@ -149,6 +149,11 @@ const {
   </div>
 </form>
 
+<script>
+  import { initSearchFilterDirtyStates } from "./dirty-state.ts";
+  initSearchFilterDirtyStates();
+</script>
+
 <style>
   .search-filters {
     display: flex;
@@ -300,6 +305,40 @@ const {
 
   .apply {
     width: 100%;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      border-color var(--duration-fast),
+      box-shadow var(--duration-fast);
+  }
+
+  @media (min-width: 768px) {
+    .actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      background: var(--color-tint);
+      border-top: 1px solid var(--color-divider);
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      box-shadow: 0 -4px 10px -6px rgb(0 0 0 / 0.1);
+      transition: box-shadow var(--duration-fast);
+    }
+
+    .search-filters[data-dirty="false"] .apply {
+      color: var(--color-text);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+
+    .search-filters[data-dirty="false"] .apply:hover {
+      background: var(--color-surface-hover);
+    }
+
+    .search-filters[data-dirty="true"] .actions {
+      box-shadow: 0 -6px 16px -6px rgb(0 0 0 / 0.14);
+    }
   }
 
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */

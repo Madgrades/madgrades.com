@@ -38,11 +38,11 @@ export const shortlistCompareMessages = {
   },
   saveAll: /*i18n*/ {
     id: "shortlist.saveAll",
-    message: "Save to my shortlist",
+    message: "Save all to my shortlist",
   },
   savedAll: /*i18n*/ {
     id: "shortlist.savedAll",
-    message: "Saved",
+    message: "All saved",
   },
   viewMine: /*i18n*/ {
     id: "shortlist.viewMine",
@@ -50,11 +50,41 @@ export const shortlistCompareMessages = {
   },
   sharedNotice: /*i18n*/ {
     id: "shortlist.sharedNotice",
-    message: "Shared shortlist",
+    message: "Viewing a shared list",
   },
   sharedEmpty: /*i18n*/ {
     id: "shortlist.sharedEmpty",
     message: "None of the courses in this link were found.",
+  },
+  saveCourse: /*i18n*/ {
+    id: "shortlist.saveCourse",
+    comment:
+      "Short verb label on a button that saves a shared course to the viewer's shortlist",
+    message: "Save",
+  },
+  savedCourse: /*i18n*/ {
+    id: "shortlist.savedCourse",
+    comment:
+      "Short label on a button when a shared course is already in the viewer's shortlist",
+    message: "Saved",
+  },
+  saveCourseAria: /*i18n*/ {
+    id: "shortlist.saveCourseAria",
+    comment:
+      "Accessible label to add a specific shared course to the viewer's shortlist",
+    message: "Save {course} to my shortlist",
+  },
+  unsaveCourseAria: /*i18n*/ {
+    id: "shortlist.unsaveCourseAria",
+    comment:
+      "Accessible label to remove a specific shared course from the viewer's shortlist",
+    message: "Remove {course} from my shortlist",
+  },
+  saveFullHint: /*i18n*/ {
+    id: "shortlist.saveFullHint",
+    comment:
+      "Tooltip shown when the viewer's shortlist already holds the maximum of 20 courses",
+    message: "Shortlist holds up to 20 courses",
   },
   remove: /*i18n*/ {
     id: "shortlist.remove",
@@ -66,7 +96,7 @@ export const shortlistCompareMessages = {
   },
   gpaLabel: /*i18n*/ {
     id: "shortlist.gpaLabel",
-    message: "Avg GPA",
+    message: "All-time Avg GPA",
   },
   gradesCompact: /*i18n*/ {
     id: "shortlist.gradesCompact",
@@ -75,14 +105,6 @@ export const shortlistCompareMessages = {
   noGrades: /*i18n*/ {
     id: "shortlist.noGrades",
     message: "No grades on record.",
-  },
-  offeringLabel: /*i18n*/ {
-    id: "shortlist.offeringLabel",
-    message: "Offered",
-  },
-  sizeLabel: /*i18n*/ {
-    id: "shortlist.sizeLabel",
-    message: "Class size",
   },
   perYear: /*i18n*/ {
     id: "shortlist.perYear",

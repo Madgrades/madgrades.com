@@ -28,7 +28,7 @@ const ogImagePath =
 ---
 
 <PageLayout
-  title={t(m.pageTitle)}
+  title={t(isSharedView ? m.sharedPageTitle : m.pageTitle)}
   description={t(m.description)}
   active="shortlist"
   chrome={chrome}

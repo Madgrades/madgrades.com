@@ -28,6 +28,9 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     ).toHaveText("2");
 
     await page.goto("/shortlist");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "My Shortlist",
+    );
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
     await expect(page.getByRole("button", { name: "Columns" })).toHaveAttribute(
       "aria-pressed",
@@ -44,7 +47,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       "aria-pressed",
       "true",
     );
-    await expect(page.locator(".shortlist-ticks")).toHaveCount(2);
+    await expect(page.locator(".shortlist-chart")).toHaveCount(2);
     await expect(page.getByText(/students a year/).first()).toBeVisible();
 
     await page.reload();
@@ -106,25 +109,69 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     expect(metrics.scrollLeft).toBeGreaterThan(0);
   });
 
-  test("shared ?courses= URL renders side by side in a fresh browser and can be saved", async ({
+  test("shared ?courses= URL shows Shared Shortlist, live bookmarks, and non-destructive remove", async ({
     page,
   }) => {
-    await page.goto(`/shortlist?courses=${algorithms},${linearAlgebra}`);
-    await expect(page.getByText("Shared shortlist")).toBeVisible();
-    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await page.goto(
+      `/shortlist?courses=${algorithms},${linearAlgebra},${physics104}`,
+    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Shared Shortlist",
+    );
+    await expect(page.getByText("Viewing a shared list")).toBeVisible();
+    await expect(page.locator(".shortlist-col")).toHaveCount(3);
+
+    // Toggle a single course's bookmark into personal localStorage.
+    const algoBookmark = page.getByRole("button", {
+      name: "Save Introduction to Algorithms to my shortlist",
+    });
+    await expect(algoBookmark).toHaveAttribute("aria-pressed", "false");
+    await algoBookmark.click();
     await expect(
-      page.getByRole("link", { name: "Introduction to Algorithms" }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("link", {
-        name: "Elementary Matrix and Linear Algebra",
+      page.getByRole("button", {
+        name: "Remove Introduction to Algorithms from my shortlist",
       }),
-    ).toBeVisible();
+    ).toHaveAttribute("aria-pressed", "true");
 
-    await page.getByRole("button", { name: "Save to my shortlist" }).click();
-    await expect(page.getByRole("button", { name: "Saved" })).toBeVisible();
+    // Removing a course from the shared view updates the URL without removing it from localStorage.
+    await page
+      .getByRole("button", {
+        name: "Remove General Physics from shortlist",
+      })
+      .click();
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await expect(page).toHaveURL(
+      new RegExp(`/shortlist\\?courses=${algorithms},${linearAlgebra}$`),
+    );
 
-    await page.goto("/shortlist");
+    // Save all adds the remaining shown courses and lights up every bookmark.
+    await page
+      .getByRole("button", { name: "Save all to my shortlist" })
+      .click();
+    await expect(
+      page.getByRole("button", { name: "All saved" }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", {
+        name: "Remove Elementary Matrix and Linear Algebra from my shortlist",
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // Removing algorithms from the shared view leaves it in personal shortlist.
+    await page
+      .getByRole("button", {
+        name: "Remove Introduction to Algorithms from shortlist",
+      })
+      .click();
+    await expect(page.locator(".shortlist-col")).toHaveCount(1);
+    await expect(page).toHaveURL(
+      new RegExp(`/shortlist\\?courses=${linearAlgebra}$`),
+    );
+
+    await page.getByRole("link", { name: "View my shortlist" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "My Shortlist",
+    );
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
   });
 

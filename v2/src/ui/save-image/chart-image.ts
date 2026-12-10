@@ -410,30 +410,6 @@ function drawGpaChart(
         : paired
           ? colors.primary
           : colors.accent;
-      context.save();
-      context.strokeStyle = color;
-      context.lineWidth = 1.75;
-      if (isCompare) {
-        context.setLineDash([5, 4]);
-      }
-      context.beginPath();
-      let started = false;
-      series.values.forEach((value, index) => {
-        if (value === null) {
-          started = false;
-          return;
-        }
-        const cx = left + (index + 0.5) * slotWidth;
-        const cy = yOf(value);
-        if (!started) {
-          context.moveTo(cx, cy);
-          started = true;
-        } else {
-          context.lineTo(cx, cy);
-        }
-      });
-      context.stroke();
-      context.restore();
 
       context.fillStyle = color;
       series.values.forEach((value, index) => {

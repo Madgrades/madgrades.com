@@ -7,6 +7,8 @@ import {
   subjectPath,
 } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import type { IconName } from "../../../ui/icon/icon-name.ts";
 import type { EntityMatches } from "../load-matches.ts";
 import { entityMatchesMessages as m } from "./entity-matches.messages.ts";
 
@@ -14,9 +16,18 @@ interface Props {
   matches: EntityMatches;
 }
 const { matches } = Astro.props;
-const groups = [
+const groups: readonly {
+  readonly label: string;
+  readonly icon: IconName;
+  readonly links: readonly {
+    readonly href: string;
+    readonly name: string;
+    readonly detail: string | undefined;
+  }[];
+}[] = [
   {
     label: t(m.subjects),
+    icon: "tag" as const,
     links: matches.subjects.map((s) => ({
       href: subjectPath(s),
       name: s.name,
@@ -25,6 +36,7 @@ const groups = [
   },
   {
     label: t(m.instructors),
+    icon: "user" as const,
     links: matches.instructors.map((i) => ({
       href: instructorPath(i),
       name: i.name,
@@ -43,7 +55,8 @@ const groups = [
           {group.links.map((link) => (
             <li>
               <a class="match" href={link.href}>
-                {link.name}
+                <Icon name={group.icon} size={14} />
+                <span>{link.name}</span>
                 {link.detail !== undefined && (
                   <span class="detail">{link.detail}</span>
                 )}
@@ -103,6 +116,11 @@ const groups = [
 
   .match:active {
     opacity: 0.7;
+  }
+
+  .match :global(.icon) {
+    color: var(--color-text-muted);
+    opacity: 0.85;
   }
 
   .detail {

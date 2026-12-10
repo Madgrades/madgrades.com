@@ -3,6 +3,7 @@
 // Nothing renders while there is no sponsor.
 import type { Sponsor } from "../../site/sponsorship.ts";
 import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
 import { sponsorMessages as m } from "./sponsor-banner.messages.ts";
 
 interface Props {
@@ -22,7 +23,7 @@ const tagline =
       </a>
     </span>
     <button type="button" class="dismiss" aria-label={t(m.dismiss)}>
-      ×
+      <Icon name="close" size={16} />
     </button>
   </div>
 )}
@@ -82,8 +83,10 @@ const tagline =
   }
 
   .dismiss {
-    padding: 0 var(--space-1);
-    font-size: 1.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1);
     line-height: 1;
     color: inherit;
     background: none;

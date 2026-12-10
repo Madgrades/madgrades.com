@@ -329,7 +329,8 @@ const pickerLabels: ComparePickerLabels = {
     ))}
     {activeFilters > 0 && (
       <a class="quick-pill" href={resetHref}>
-        {t(coursePageMessages.resetFilters)}
+        <Icon name="reset" size={14} />
+        <span>{t(coursePageMessages.resetFilters)}</span>
       </a>
     )}
   </div>

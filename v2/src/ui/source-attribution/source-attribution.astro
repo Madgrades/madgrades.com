@@ -113,7 +113,8 @@ const reportLinks =
               </span>
             )}
             <a href={link.href} target="_blank" rel="noopener noreferrer">
-              {link.label}
+              <span>{link.label}</span>
+              <Icon name="external" size={11} />
             </a>
           </>
         ))}
@@ -221,7 +222,8 @@ const reportLinks =
             )}
             {link.external ? (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
+                <span>{link.label}</span>
+                <Icon name="external" size={11} />
               </a>
             ) : (
               <a href={link.href}>{link.label}</a>
@@ -233,10 +235,14 @@ const reportLinks =
   )}
   {reportLinks !== undefined && (
     <details class="report">
-      <summary class="report-trigger">{t(m.reportIssue)}</summary>
+      <summary class="report-trigger">
+        <Icon name="flag" size={12} />
+        <span>{t(m.reportIssue)}</span>
+      </summary>
       <div class="report-panel">
         <a class="report-action" href={reportLinks.mailtoUrl}>
-          {t(m.reportEmail)}
+          <Icon name="message" size={13} />
+          <span>{t(m.reportEmail)}</span>
         </a>
         <a
           class="report-action"
@@ -244,7 +250,8 @@ const reportLinks =
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t(m.reportGithub)}
+          <Icon name="external" size={13} />
+          <span>{t(m.reportGithub)}</span>
         </a>
       </div>
     </details>
@@ -297,6 +304,7 @@ const reportLinks =
   .citation-links a {
     display: inline-flex;
     align-items: center;
+    gap: 0.25rem;
     min-height: 24px;
     color: var(--color-text-muted);
     text-decoration: underline;
@@ -472,6 +480,7 @@ const reportLinks =
   .report-action {
     display: flex;
     align-items: center;
+    gap: var(--space-2);
     min-height: 36px;
     padding: 0 var(--space-3);
     font-size: var(--font-size-xs);

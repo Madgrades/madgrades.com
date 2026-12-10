@@ -9,6 +9,7 @@ import {
   type Offering,
 } from "../../domain/course/course-cues.ts";
 import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
 import { courseCuesMessages as m } from "./course-cues.messages.ts";
 
 interface Props {
@@ -28,7 +29,12 @@ const perYear = roughly(cues.gradedPerYear);
 
 <ul class="course-cues" aria-label={t(m.cues)}>
   {offering !== undefined && (
-    <li>{t(m.offering, { offering: selectKey[offering] })}</li>
+    <li>
+      <span class="cue">
+        <Icon name="calendar" size={13} />
+        <span>{t(m.offering, { offering: selectKey[offering] })}</span>
+      </span>
+    </li>
   )}
   {cues.lastTerm !== undefined && (
     <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
@@ -38,7 +44,14 @@ const perYear = roughly(cues.gradedPerYear);
       </span>
     </li>
   )}
-  {perYear > 0 && <li>{t(m.perYear, { count: perYear })}</li>}
+  {perYear > 0 && (
+    <li>
+      <span class="cue">
+        <Icon name="users" size={13} />
+        <span>{t(m.perYear, { count: perYear })}</span>
+      </span>
+    </li>
+  )}
 </ul>
 
 <style>
@@ -57,10 +70,22 @@ const perYear = roughly(cues.gradedPerYear);
      the start of any wrapped line so there is never an orphan leading dot. */
   li {
     position: relative;
+    display: inline-flex;
+    align-items: center;
     font-size: var(--font-size-sm);
     line-height: 1.5;
     white-space: nowrap;
     color: var(--color-text-muted);
+  }
+
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cue :global(.icon) {
+    opacity: 0.72;
   }
 
   li::before {
@@ -69,5 +94,11 @@ const perYear = roughly(cues.gradedPerYear);
     left: -0.6875rem;
     color: var(--color-text-faint);
     pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    li {
+      font-size: var(--font-size-xs);
+    }
   }
 </style>

@@ -46,7 +46,8 @@ const {
     <h2>{t(m.title)}</h2>
     {clearHref !== undefined && (
       <a class="clear" href={clearHref}>
-        {t(m.clear)}
+        <Icon name="reset" size={13} />
+        <span>{t(m.clear)}</span>
       </a>
     )}
   </div>
@@ -166,6 +167,9 @@ const {
   }
 
   .clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     margin-left: auto;
     font-size: var(--font-size-sm);
     font-weight: 700;

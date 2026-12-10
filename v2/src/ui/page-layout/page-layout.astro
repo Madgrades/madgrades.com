@@ -45,6 +45,8 @@ interface Props {
    * course's `/courses/<code>`; the page's own path when unset.
    */
   canonicalPath?: string;
+  /** Path of the 1200x630 Open Graph preview PNG, such as `/og/courses/gxsj.png`. */
+  ogImagePath?: string;
 }
 const {
   title,
@@ -57,10 +59,13 @@ const {
   structuredData = [],
   markdownPath,
   canonicalPath,
+  ogImagePath,
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
 const canonical = canonicalUrl(canonicalPath ?? Astro.url.pathname);
+const ogImage =
+  ogImagePath === undefined ? undefined : canonicalUrl(ogImagePath);
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
@@ -90,6 +95,15 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content="Madgrades" />
+    {ogImage !== undefined && (
+      <>
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:image" content={ogImage} />
+      </>
+    )}
     {/* The browser bar matches the page: --color-bg in each theme. */}
     <meta
       name="theme-color"

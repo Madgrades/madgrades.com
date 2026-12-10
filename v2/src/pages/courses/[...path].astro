@@ -5,6 +5,7 @@ import CourseComparison from "../../features/course/course-comparison/course-com
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
 import CoursePage from "../../features/course/course-page/course-page.astro";
 import {
+  coursePageTitle,
   headingListings,
   subjectCodes,
 } from "../../features/course/course-page/course-labels.ts";
@@ -81,14 +82,15 @@ const listings = headingListings(
   data.view.latestSubjectCodes,
   data.subjects,
 );
-const codes = [listings.main, ...listings.also]
+const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
 const path = courseCanonicalPath(data.course);
+const pageTitle = coursePageTitle(data.course.title, listings);
 ---
 
 <PageLayout
-  title={data.course.title}
+  title={pageTitle}
   description={t(m.description, { codes })}
   active="courses"
   chrome={chrome}
@@ -101,6 +103,7 @@ const path = courseCanonicalPath(data.course);
     }),
   ]}
   canonicalPath={path}
+  ogImagePath={`/og/courses/${data.course.code}.png`}
 >
   {second?.kind === "ready" ? (
     <CourseComparison first={data} second={second} />

@@ -21,6 +21,10 @@ const chrome = await loadChrome(api);
 const sharedCourses = isSharedView
   ? await loadShortlistCourses(api, sharedCodes, chrome.updatedYear)
   : [];
+const ogImagePath =
+  sharedCodes.length > 0
+    ? `/og/shortlist.png?courses=${encodeURIComponent(sharedCodes.join(","))}`
+    : "/og/shortlist.png";
 ---
 
 <PageLayout
@@ -28,6 +32,7 @@ const sharedCourses = isSharedView
   description={t(m.description)}
   active="shortlist"
   chrome={chrome}
+  ogImagePath={ogImagePath}
   noindex
 >
   <ShortlistPage

@@ -327,22 +327,22 @@ const printDate = formatDate(chrome.now);
       bar={searchBar}
     />
     <SponsorBanner sponsor={sponsor} />
-    <header class="print-masthead" aria-hidden="true">
+    <div class="print-masthead" aria-hidden="true">
       <div class="container print-masthead-inner">
         <span class="print-brand">{t(m.siteName)}</span>
         <span class="print-sep" aria-hidden="true">·</span>
         <span class="print-tagline">{t(m.printMasthead)}</span>
       </div>
-    </header>
+    </div>
     <main id="content">
       <slot />
     </main>
-    <footer class="print-colophon" aria-hidden="true">
+    <div class="print-colophon" aria-hidden="true">
       <div class="container print-colophon-inner">
         <span class="print-url">{printUrl}</span>
         <span class="print-date">{t(m.printRetrieved, { date: printDate })}</span>
       </div>
-    </footer>
+    </div>
     <SiteFooter
       updatedTerm={chrome.updatedTerm}
       updatedTermHref={chrome.updatedTermHref}

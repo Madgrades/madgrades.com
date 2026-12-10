@@ -5,9 +5,11 @@ import {
   addStoredShortlist,
   clearStoredShortlist,
   readShortlist,
+  readShortlistView,
   removeStoredShortlist,
   subscribeShortlist,
   writeShortlist,
+  writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
 import {
   mostCommonGrade,
@@ -18,12 +20,15 @@ import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
   shortlistLimit,
   shortlistSharePath,
+  shortlistViews,
   type ShortlistCourse,
+  type ShortlistView,
 } from "../../domain/shortlist/shortlist.ts";
 import {
   ShortlistAddCourse,
   type ShortlistAddCourseLabels,
 } from "./shortlist-add-course.tsx";
+import { ShortlistColumnsTable } from "./shortlist-columns.tsx";
 import {
   copyText,
   fillCount,
@@ -73,6 +78,20 @@ export interface ShortlistCompareLabels extends ShortlistAddCourseLabels {
   readonly tableGrade: string;
   readonly tableShare: string;
   readonly tableCount: string;
+  readonly viewLabel: string;
+  readonly viewColumns: string;
+  readonly viewCards: string;
+  readonly gradesRowLabel: string;
+  readonly totalGradesLabel: string;
+  readonly studentsPerYearLabel: string;
+  /** Contains `{count}` placeholder. */
+  readonly perYearCompact: string;
+  readonly whenOfferedLabel: string;
+  readonly lastTaughtLabel: string;
+  readonly levelLabel: string;
+  /** Contains `{level}` placeholder. */
+  readonly levelBand: string;
+  readonly levelUnder100: string;
 }
 
 export interface ShortlistCompareProps {
@@ -245,6 +264,15 @@ export function ShortlistCompare({
   const [retryToken, setRetryToken] = useState(0);
   const [copied, setCopied] = useState(false);
   const [savedShared, setSavedShared] = useState(false);
+  const [view, setView] = useState<ShortlistView>(shortlistViews.columns);
+
+  useEffect(() => {
+    setView(readShortlistView());
+  }, []);
+
+  const handleViewChange = (next: ShortlistView) => {
+    setView(writeShortlistView(next));
+  };
 
   useEffect(() => {
     if (isSharedView) {
@@ -402,6 +430,32 @@ export function ShortlistCompare({
           )
         )}
         <div className="shortlist-actions">
+          <div
+            className="shortlist-view-toggle"
+            role="group"
+            aria-label={labels.viewLabel}
+          >
+            <button
+              type="button"
+              className="shortlist-view-btn"
+              aria-pressed={view === shortlistViews.columns}
+              onClick={() => {
+                handleViewChange(shortlistViews.columns);
+              }}
+            >
+              {labels.viewColumns}
+            </button>
+            <button
+              type="button"
+              className="shortlist-view-btn"
+              aria-pressed={view === shortlistViews.cards}
+              onClick={() => {
+                handleViewChange(shortlistViews.cards);
+              }}
+            >
+              {labels.viewCards}
+            </button>
+          </div>
           <button
             type="button"
             className="button shortlist-btn"
@@ -437,130 +491,144 @@ export function ShortlistCompare({
         </div>
       </div>
 
-      <div className="shortlist-grid">
-        {courses.map((course) => (
-          <article className="shortlist-col" key={course.code}>
-            <div className="shortlist-col-top">
-              <div className="shortlist-codes course-code">
-                {course.listings.map((listing) => (
-                  <span key={listing}>{listing}</span>
-                ))}
-              </div>
-              {!isSharedView && (
-                <button
-                  type="button"
-                  className="shortlist-remove"
-                  aria-label={fillCourse(labels.removeAria, course.title)}
-                  onClick={() => {
-                    removeStoredShortlist(course.code);
-                  }}
-                >
-                  {labels.remove}
-                </button>
-              )}
-            </div>
-
-            <a className="shortlist-title" href={course.href}>
-              {course.title}
-            </a>
-
-            {course.gpa !== undefined && (
-              <div>
-                <div className="shortlist-gpa-row">
-                  <span className="numeral shortlist-gpa-num">
-                    {formatGpa(locale, course.gpa)}
-                  </span>
-                  <span className="shortlist-gpa-place">
-                    {`${labels.gpaLabel} ${course.gpaPlace ?? ""}`.trim()}
-                  </span>
+      {view === shortlistViews.columns ? (
+        <ShortlistColumnsTable
+          courses={courses}
+          sharedMax={sharedMax}
+          ticks={ticks}
+          locale={locale}
+          labels={labels}
+          isSharedView={isSharedView}
+          onRemove={(code) => {
+            removeStoredShortlist(code);
+          }}
+        />
+      ) : (
+        <div className="shortlist-grid">
+          {courses.map((course) => (
+            <article className="shortlist-col" key={course.code}>
+              <div className="shortlist-col-top">
+                <div className="shortlist-codes course-code">
+                  {course.listings.map((listing) => (
+                    <span key={listing}>{listing}</span>
+                  ))}
                 </div>
-                <div className="shortlist-submeta">
-                  <span>
-                    {fillCount(
-                      labels.gradesCompact,
-                      formatCompact(locale, course.totalGraded),
-                    )}
-                  </span>
-                  {course.range !== undefined && <span>{course.range}</span>}
-                </div>
+                {!isSharedView && (
+                  <button
+                    type="button"
+                    className="shortlist-remove"
+                    aria-label={fillCourse(labels.removeAria, course.title)}
+                    onClick={() => {
+                      removeStoredShortlist(course.code);
+                    }}
+                  >
+                    {labels.remove}
+                  </button>
+                )}
               </div>
-            )}
 
-            <SmallGradeChart
-              course={course}
-              sharedMax={sharedMax}
-              ticks={ticks}
-              locale={locale}
-              labels={labels}
-            />
+              <a className="shortlist-title" href={course.href}>
+                {course.title}
+              </a>
 
-            <dl className="shortlist-facts">
-              {course.offering !== undefined && (
-                <div className="shortlist-fact">
-                  <dt>{labels.offeringLabel}</dt>
-                  <dd>
-                    <span className="shortlist-cadence">
-                      {offeringLabel(course.offering, labels)}
+              {course.gpa !== undefined && (
+                <div>
+                  <div className="shortlist-gpa-row">
+                    <span className="numeral shortlist-gpa-num">
+                      {formatGpa(locale, course.gpa)}
                     </span>
-                    {course.recentYears.length > 0 && (
-                      <div className="shortlist-years">
-                        {course.recentYears.map((row) => (
-                          <div className="shortlist-year-row" key={row.year}>
-                            <span className="shortlist-year-label">
-                              {row.year}
-                            </span>
-                            <div className="shortlist-year-terms">
-                              <span
-                                className={
-                                  row.spring
-                                    ? "shortlist-term-pill offered"
-                                    : "shortlist-term-pill"
-                                }
-                              >
-                                {labels.springShort}
-                              </span>
-                              <span
-                                className={
-                                  row.summer
-                                    ? "shortlist-term-pill offered"
-                                    : "shortlist-term-pill"
-                                }
-                              >
-                                {labels.summerShort}
-                              </span>
-                              <span
-                                className={
-                                  row.fall
-                                    ? "shortlist-term-pill offered"
-                                    : "shortlist-term-pill"
-                                }
-                              >
-                                {labels.fallShort}
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </dd>
+                    <span className="shortlist-gpa-place">
+                      {`${labels.gpaLabel} ${course.gpaPlace ?? ""}`.trim()}
+                    </span>
+                  </div>
+                  <div className="shortlist-submeta">
+                    <span>
+                      {fillCount(
+                        labels.gradesCompact,
+                        formatCompact(locale, course.totalGraded),
+                      )}
+                    </span>
+                    {course.range !== undefined && <span>{course.range}</span>}
+                  </div>
                 </div>
               )}
 
-              {course.gradedPerYear > 0 && (
-                <div className="shortlist-fact">
-                  <dt>{labels.sizeLabel}</dt>
-                  <dd>
-                    {fillCount(
-                      labels.perYear,
-                      formatNumber(locale, course.gradedPerYear),
-                    )}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </article>
-        ))}
-      </div>
+              <SmallGradeChart
+                course={course}
+                sharedMax={sharedMax}
+                ticks={ticks}
+                locale={locale}
+                labels={labels}
+              />
+
+              <dl className="shortlist-facts">
+                {course.offering !== undefined && (
+                  <div className="shortlist-fact">
+                    <dt>{labels.offeringLabel}</dt>
+                    <dd>
+                      <span className="shortlist-cadence">
+                        {offeringLabel(course.offering, labels)}
+                      </span>
+                      {course.recentYears.length > 0 && (
+                        <div className="shortlist-years">
+                          {course.recentYears.map((row) => (
+                            <div className="shortlist-year-row" key={row.year}>
+                              <span className="shortlist-year-label">
+                                {row.year}
+                              </span>
+                              <div className="shortlist-year-terms">
+                                <span
+                                  className={
+                                    row.spring
+                                      ? "shortlist-term-pill offered"
+                                      : "shortlist-term-pill"
+                                  }
+                                >
+                                  {labels.springShort}
+                                </span>
+                                <span
+                                  className={
+                                    row.summer
+                                      ? "shortlist-term-pill offered"
+                                      : "shortlist-term-pill"
+                                  }
+                                >
+                                  {labels.summerShort}
+                                </span>
+                                <span
+                                  className={
+                                    row.fall
+                                      ? "shortlist-term-pill offered"
+                                      : "shortlist-term-pill"
+                                  }
+                                >
+                                  {labels.fallShort}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </dd>
+                  </div>
+                )}
+
+                {course.gradedPerYear > 0 && (
+                  <div className="shortlist-fact">
+                    <dt>{labels.sizeLabel}</dt>
+                    <dd>
+                      {fillCount(
+                        labels.perYear,
+                        formatNumber(locale, course.gradedPerYear),
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -217,6 +217,12 @@ msgstr "{level, select, under100 {<100} l100 {100s} l200 {200s} l300 {300s} l400
 msgid "subject.levelHeading"
 msgstr "{level, select, under100 {Nivel menor a 100} l100 {Nivel 100, introductorio} l200 {Nivel 200} l300 {Nivel 300} l400 {Nivel 400} l500 {Nivel 500} other {Nivel 600 y superior}}"
 
+#. Course level band such as 200-level or 500-level
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelBand"
+msgstr "Nivel {level}"
+
 #. Course number band, such as 100s or 300s.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -346,6 +352,12 @@ msgstr "+{count} más"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYear"
 msgstr "~{count} estudiantes al año"
+
+#. Compact approximate students per year, e.g. ~1.6K/yr
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.perYearCompact"
+msgstr "~{count}/año"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -685,6 +697,12 @@ msgstr "Por semestre"
 msgid "leave.cancel"
 msgstr "Cancelar"
 
+#. Button label for the stacked card view
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewCards"
+msgstr "Tarjetas"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
@@ -806,6 +824,12 @@ msgstr "Cloudflare entrega nuestro sitio web y nuestra API y los protege contra 
 msgid "theme.groupLabel"
 msgstr "Tema de color"
 
+#. Button label for the side-by-side column comparison view
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewColumns"
+msgstr "Columnas"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.comparePill"
@@ -847,6 +871,12 @@ msgstr "Comparar con otro curso"
 #: src/ui/course-card/course-card.messages.ts
 msgid "courseCard.compare"
 msgstr "Comparar con este curso"
+
+#. Accessible label for the Columns | Cards view toggle
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewLabel"
+msgstr "Diseño de comparación"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -1373,6 +1403,12 @@ msgstr "Con calificaciones"
 msgid "termsIndex.gradedHeading"
 msgstr "Semestres con calificaciones"
 
+#. Row label for the compact grade distribution chart
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesRowLabel"
+msgstr "Calificaciones"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
@@ -1539,6 +1575,12 @@ msgstr "Idioma"
 msgid "termDetail.largestCourses"
 msgstr "Cursos más grandes"
 
+#. Row label for the most recent term the course was taught
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.lastTaughtLabel"
+msgstr "Última vez dictado"
+
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
@@ -1558,6 +1600,12 @@ msgstr "Salir del modo comparación"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
 msgstr "Saliendo de madgrades.com"
+
+#. Row label for the course number level band (e.g. 200-level)
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelLabel"
+msgstr "Nivel"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -2529,6 +2577,12 @@ msgstr "Estudiantes"
 msgid "gradeChart.axis"
 msgstr "Estudiantes (%)"
 
+#. Row label for approximate students per year
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.studentsPerYearLabel"
+msgstr "Estudiantes / año"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.subjects"
@@ -2755,6 +2809,12 @@ msgstr "Herramientas creadas por otros Badgers para planificar clases y buscar v
 msgid "explore.col.total"
 msgstr "Total de calificaciones"
 
+#. Row label for total A to F grades on record
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.totalGradesLabel"
+msgstr "Total de calificaciones"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.coverage"
@@ -2790,6 +2850,12 @@ msgstr "Intentar de nuevo"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
 msgstr "Escribe una materia, número o título para elegir un curso."
+
+#. Course level band for numbers below 100
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelUnder100"
+msgstr "Nivel menor a 100"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2930,6 +2996,12 @@ msgstr "Lo que preguntas mediante un asistente de IA no se almacena."
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
+msgstr "Cuándo se ofrece"
+
+#. Row label for offering cadence (e.g. Fall & Spring)
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.whenOfferedLabel"
 msgstr "Cuándo se ofrece"
 
 #. js-lingui-explicit-id

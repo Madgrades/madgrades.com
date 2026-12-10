@@ -7,6 +7,25 @@ export const shortlistLimit = 20;
 /** Versioned localStorage key for the browser-local shortlist. */
 export const shortlistStorageKey = "madgrades.shortlist.v1";
 
+/** Versioned localStorage key for the shortlist comparison layout mode. */
+export const shortlistViewStorageKey = "madgrades.shortlistView.v1";
+
+/** Layout mode for the /shortlist comparison view. */
+export const shortlistViews = {
+  columns: "columns",
+  cards: "cards",
+} as const;
+
+export type ShortlistView =
+  (typeof shortlistViews)[keyof typeof shortlistViews];
+
+/** Parses a stored shortlist layout mode, defaulting to "columns". */
+export function parseShortlistView(raw: string | null): ShortlistView {
+  return raw === shortlistViews.cards
+    ? shortlistViews.cards
+    : shortlistViews.columns;
+}
+
 /** One calendar year of a course's offerings, for the comparison grid. */
 export interface ShortlistYearOfferings {
   readonly year: number;
@@ -29,6 +48,8 @@ export interface ShortlistCourse {
   readonly offering: Offering | undefined;
   readonly recentYears: readonly ShortlistYearOfferings[];
   readonly gradedPerYear: number;
+  readonly lastTaught: string | undefined;
+  readonly level: number | undefined;
 }
 
 const courseCodePattern = /^[a-z0-9-]+$/i;

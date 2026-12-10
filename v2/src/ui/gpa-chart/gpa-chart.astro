@@ -1,7 +1,8 @@
 ---
-// Average GPA over time as discrete vertical bars on a full 0 to 4 scale,
-// rendered on the server so partial comparisons and gaps stay honest. Each
-// term column shows a hover/focus tooltip with every series's GPA.
+// Average GPA over time as discrete dots on a zoomed scale or vertical bars
+// on a full 0 to 4 scale, rendered on the server so partial comparisons and
+// gaps stay honest. Each term column shows a hover/focus tooltip with every
+// series's GPA.
 import {
   buildTermReportMailto,
   type TermReportEntity,
@@ -23,6 +24,7 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
+import Icon from "../icon/icon.astro";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
@@ -147,26 +149,7 @@ const drawn = series.map((s, seriesIndex) => {
       },
     ];
   });
-  // Connecting hairlines split at missing terms so gaps stay visible.
-  const hairlines: string[] = [];
-  let run: string[] = [];
-  s.values.forEach((value, index) => {
-    if (value === undefined) {
-      if (run.length >= 2) {
-        hairlines.push(`M${run.join("L")}`);
-      }
-      run = [];
-      return;
-    }
-    const cx = coordinate(slotCenterOf(index) * width);
-    const clamped = Math.max(dotsAxis.min, Math.min(dotsAxis.max, value));
-    const cy = coordinate(yDotsOf(clamped));
-    run.push(`${cx} ${cy}`);
-  });
-  if (run.length >= 2) {
-    hairlines.push(`M${run.join("L")}`);
-  }
-  return { ...s, bars, hairlinePath: hairlines.join(" ") };
+  return { ...s, bars };
 });
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
@@ -289,14 +272,6 @@ const lastTerm = terms.at(-1) ?? "";
           />
         )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
-        {drawn.map(
-          (s) =>
-            s.hairlinePath !== "" && (
-              <g class:list={["series", s.tone]}>
-                <path class="hairline" d={s.hairlinePath} />
-              </g>
-            ),
-        )}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`}>
@@ -451,38 +426,51 @@ const lastTerm = terms.at(-1) ?? "";
               })}
               {hasSources && (
                 <td class="source-cell">
-                  {hasPdf && (
-                    <a href={pdfHref} target="_blank" rel="noopener noreferrer">
-                      {pages === undefined
-                        ? t(m.sourcePdf)
-                        : t(m.sourcePdfWithPages, { pages })}
-                    </a>
-                  )}
-                  {hasPdf && hasCsv && (
-                    <span class="source-sep" aria-hidden="true">
-                      ·
-                    </span>
-                  )}
-                  {hasCsv && (
-                    <a href={csvHref} target="_blank" rel="noopener noreferrer">
-                      {t(m.sourceCsv)}
-                    </a>
-                  )}
-                  {reportHref !== undefined && (
-                    <>
-                      {(hasPdf || hasCsv) && (
-                        <span class="source-sep" aria-hidden="true">
-                          ·
-                        </span>
-                      )}
+                  <span class="source-cell-inner">
+                    {hasPdf && (
                       <a
+                        href={pdfHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {pages === undefined
+                          ? t(m.sourcePdf)
+                          : t(m.sourcePdfWithPages, { pages })}
+                      </a>
+                    )}
+                    {hasCsv &&
+                      (hasPdf ? (
+                        <span class="source-csv-wrap">
+                          (
+                          <a
+                            href={csvHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {t(m.sourceCsv)}
+                          </a>
+                          )
+                        </span>
+                      ) : (
+                        <a
+                          href={csvHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t(m.sourceCsv)}
+                        </a>
+                      ))}
+                    {reportHref !== undefined && (
+                      <a
+                        class="source-report-btn"
                         href={reportHref}
                         aria-label={t(m.sourceReportAria, { term: termLabel })}
+                        title={t(m.sourceReportTitle)}
                       >
-                        {t(m.sourceReport)}
+                        <Icon name="flag" size={13} />
                       </a>
-                    </>
-                  )}
+                    )}
+                  </span>
                 </td>
               )}
             </tr>
@@ -783,20 +771,17 @@ const lastTerm = terms.at(-1) ?? "";
     transform: translate(-50%, -50%) rotate(45deg);
   }
 
-  :global(.chart-card[data-view="dots"]) .column:hover .mark,
-  :global(.chart-card[data-view="dots"]) .column:focus-visible .mark,
-  :global(.chart-card[data-view="dots"]) .column[data-tip-open="true"] .mark,
-  :global(.chart-card[data-view="dots"]) .column.active .mark {
+  :global(.chart-card[data-view="dots"])
+    .column:is(:hover, :focus-visible, [data-tip-open="true"], .active)
+    .mark {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 1;
   }
 
-  :global(.chart-card[data-view="dots"]) .paired .column:hover .mark.compare,
   :global(.chart-card[data-view="dots"])
     .paired
-    .column:focus-visible
-    .mark.compare,
-  :global(.chart-card[data-view="dots"]) .paired .column.active .mark.compare {
+    .column:is(:hover, :focus-visible, .active)
+    .mark.compare {
     transform: translate(-50%, -50%) rotate(45deg) scale(1.35);
   }
 
@@ -811,14 +796,9 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 0.45;
   }
 
-  :global(.chart-card[data-view="dots"]) .has-selection .column:hover .mark,
   :global(.chart-card[data-view="dots"])
     .has-selection
-    .column:focus-visible
-    .mark,
-  :global(.chart-card[data-view="dots"])
-    .has-selection
-    .column[data-tip-open="true"]
+    .column:is(:hover, :focus-visible, [data-tip-open="true"])
     .mark {
     opacity: 1;
   }
@@ -906,18 +886,12 @@ const lastTerm = terms.at(-1) ?? "";
     display: block;
   }
 
-  .column:hover::before,
-  .column:focus-visible::before,
-  .column[data-tip-open="true"]::before,
-  .column:hover .mark,
-  .column:focus-visible .mark,
-  .column[data-tip-open="true"] .mark {
+  .column:is(:hover, :focus-visible, [data-tip-open="true"])::before,
+  .column:is(:hover, :focus-visible, [data-tip-open="true"]) .mark {
     opacity: 1;
   }
 
-  .column:hover .tip,
-  .column:focus-visible .tip,
-  .column[data-tip-open="true"] .tip {
+  .column:is(:hover, :focus-visible, [data-tip-open="true"]) .tip {
     display: flex;
   }
 
@@ -958,23 +932,6 @@ const lastTerm = terms.at(-1) ?? "";
     stroke: var(--color-chart-grid);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
-  }
-
-  .hairline {
-    fill: none;
-    stroke: var(--color-chart-bar-compare);
-    stroke-width: 1.5;
-    opacity: 0.45;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .paired .primary .hairline {
-    stroke: var(--color-chart-bar);
-  }
-
-  .paired .compare .hairline {
-    stroke: var(--color-chart-bar-compare);
-    stroke-dasharray: 5 4;
   }
 
   .pattern-base {
@@ -1048,6 +1005,14 @@ const lastTerm = terms.at(-1) ?? "";
     display: none;
   }
 
+  .source-cell-inner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    color: var(--color-text-muted);
+  }
+
   .source-cell a {
     color: var(--color-text-muted);
     text-decoration: underline;
@@ -1060,12 +1025,31 @@ const lastTerm = terms.at(-1) ?? "";
     text-decoration-color: currentColor;
   }
 
-  .source-sep {
-    margin: 0 0.3rem;
+  .source-cell .source-report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
     color: var(--color-text-faint);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .source-cell .source-report-btn:hover {
+    background: var(--color-tint);
   }
 
   @media (max-width: 767px) {
+    .source-cell {
+      white-space: normal;
+    }
+
+    .source-cell-inner {
+      flex-wrap: wrap;
+      gap: 0.15rem 0.25rem;
+    }
+
     .gpa-chart {
       grid-template-columns: 2rem 1fr;
       grid-template-rows: auto 132px 5.25rem;
@@ -1115,7 +1099,6 @@ const lastTerm = terms.at(-1) ?? "";
 
   @media (forced-colors: active) {
     .bar-gpa,
-    .hairline,
     .mark,
     .tip .swatch {
       forced-color-adjust: none;

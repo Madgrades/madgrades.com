@@ -416,17 +416,17 @@ msgstr "Cursos de {term}"
 msgid "termDetail.chartTitle"
 msgstr "Distribución de calificaciones de {term}"
 
-#. Link to the Registrar PDF for one term when no page number is recorded.
+#. Link to the Registrar Grade Report for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.termPdf"
-msgstr "PDF de {term}"
+msgstr "Informe de calificaciones de {term}"
 
-#. Link to the Registrar PDF for one term with page number, such as 'Spring 2026 PDF (p. 110)'.
+#. Link to the Registrar Grade Report for one term with page number, such as 'Spring 2026 Grade Report (p. 110)'.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.termPdfWithPages"
-msgstr "PDF de {term} ({pages})"
+msgstr "Informe de calificaciones de {term} ({pages})"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -1713,6 +1713,30 @@ msgstr "Distribución de calificaciones: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Distribución de calificaciones: más común {grade}"
 
+#. Compact Grade Report source link in an expanded term citation row without a page number.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowPdf"
+msgstr "Informe de calificaciones"
+
+#. Compact Grade Report source link in a term row without a page number.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdf"
+msgstr "Informe de calificaciones"
+
+#. Compact Grade Report source link in an expanded term citation row, such as 'Grade Report p. 290'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowPdfWithPages"
+msgstr "Informe de calificaciones {pages}"
+
+#. Compact Grade Report source link in a term row, such as 'Grade Report p. 110'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourcePdfWithPages"
+msgstr "Informe de calificaciones {pages}"
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
@@ -2458,30 +2482,6 @@ msgstr "Páginas"
 msgid "about.dataErrors"
 msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
 
-#. Compact PDF source link in an expanded term citation row without a page number.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.rowPdf"
-msgstr "PDF"
-
-#. Compact PDF source link in a term row without a page number.
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.sourcePdf"
-msgstr "PDF"
-
-#. Compact PDF source link in an expanded term citation row, such as 'PDF p. 290'.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.rowPdfWithPages"
-msgstr "PDF {pages}"
-
-#. Compact PDF source link in a term row, such as 'PDF p. 110'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.sourcePdfWithPages"
-msgstr "PDF {pages}"
-
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2633,31 +2633,25 @@ msgstr "Reemplazar {course}"
 msgid "compare.replace"
 msgstr "Cambiar curso"
 
-#. Compact per-term link opening a pre-filled email to report a data issue for that term.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.rowReport"
-msgstr "Reportar"
-
-#. Compact per-term link in the GPA table opening a pre-filled data issue email.
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.sourceReport"
-msgstr "Reportar"
-
 #. Disclosure trigger paired with data source links to report inaccurate or missing grade data.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.reportIssue"
 msgstr "Reportar un problema de datos"
 
-#. Accessible label for a per-term Report link in the expanded source citations list.
+#. Tooltip title for the per-term flag icon button in the GPA by term table.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.sourceReportTitle"
+msgstr "Reportar un problema de datos"
+
+#. Accessible label for a per-term flag icon button in the expanded source citations list.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowReportAria"
 msgstr "Reportar un problema de datos para {term}"
 
-#. Accessible label for a per-term Report link in the GPA by term table.
+#. Accessible label for a per-term flag icon button in the GPA by term table.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.sourceReportAria"

@@ -53,9 +53,11 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     await scope.locator('a[data-course-timeframe="5y"]').click();
     await expect(page).toHaveURL(/range=5y/);
     await expect(heading).toContainText("Last 5 yrs Avg GPA");
-    await expect(page.locator("#gpa-by-term .window-band").first()).toBeVisible();
     await expect(
-      page.locator("#gpa-by-term .bar-gpa.out-of-window").first(),
+      page.locator("#gpa-by-term .dots-layer .window-band"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#gpa-by-term .column.out-of-window .mark").first(),
     ).toBeVisible();
 
     // Open Custom range and apply a custom semester span.
@@ -72,7 +74,9 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/to=1244/);
     await expect(heading).toContainText("Custom Avg GPA");
     await expect(heading).toContainText("Fall 2020 to Spring 2024");
-    await expect(page.locator("#gpa-by-term .window-band").first()).toBeVisible();
+    await expect(
+      page.locator("#gpa-by-term .dots-layer .window-band"),
+    ).toBeVisible();
 
     // Switch back to All time.
     if (isMobile) {
@@ -159,7 +163,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       "Last 5 yrs Avg GPA",
     );
     await expect(
-      page.locator(".subject-page .gpa-trend .window-band").first(),
+      page.locator(".subject-page .gpa-trend .dots-layer .window-band"),
     ).toBeVisible();
 
     // Instructor page honors the 5y cookie and shows inline popover.

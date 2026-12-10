@@ -61,6 +61,21 @@ describe("SiteFooter links", () => {
     expect(html).toContain("Courses updated Fall 2025.");
     expect(html).toContain("Data may contain errors.");
     expect(html).toContain("github.com/Madgrades/madgrades.com/commit/");
+
+    for (const externalHref of [
+      "https://api.madgrades.com",
+      "https://keenant.com",
+      "https://stats.uptimerobot.com/pZaStpJFAt",
+    ]) {
+      expect(html).toMatch(
+        new RegExp(
+          `<a[^>]*href="${externalHref.replaceAll(".", "\\.")}"[^>]*target="_blank"[^>]*rel="noopener noreferrer"`,
+        ),
+      );
+    }
+    expect(html).toMatch(
+      /<a[^>]*href="https:\/\/github\.com\/Madgrades\/madgrades\.com\/commit\/[^"]*"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/,
+    );
   });
 
   it("heads its columns and includes the theme and timeframe switchers", async () => {

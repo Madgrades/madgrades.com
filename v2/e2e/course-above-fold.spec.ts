@@ -88,7 +88,10 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const semesters = picker(page, "Semesters");
     await expect(sheet).toBeHidden();
     await expect(
-      page.getByRole("button", { name: /^Semester:/ }),
+      page.getByRole("button", { name: "Semester" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Instructor" }),
     ).toBeVisible();
 
     // One Back closes the sheet and stays on the page.
@@ -128,7 +131,10 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const page = await context.newPage();
     await page.goto(algorithms);
     await expect(
-      page.getByRole("button", { name: /^Semester:/ }),
+      page.getByRole("button", { name: "Semester" }),
+    ).toBeHidden();
+    await expect(
+      page.getByRole("button", { name: "Instructor" }),
     ).toBeHidden();
     const semesters = page.getByRole("combobox", { name: "Semesters" });
     await expect(semesters).toBeVisible();

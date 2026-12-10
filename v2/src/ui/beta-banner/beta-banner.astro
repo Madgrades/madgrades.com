@@ -20,7 +20,13 @@ const { classicHref } = Astro.props;
       <span class="beta-text">{t(m.summary)}</span>
     </div>
     <div class="beta-actions">
-      <a class="beta-link" href={classicHref} data-beta-classic>
+      <a
+        class="beta-link"
+        href={classicHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-beta-classic
+      >
         <span>{t(m.classicSite)}</span>
         <Icon name="external" size={13} />
       </a>

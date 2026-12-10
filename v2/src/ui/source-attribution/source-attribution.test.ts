@@ -28,7 +28,7 @@ describe("SourceAttribution", () => {
       },
     });
     expect(html).toContain("Source:");
-    expect(html).toContain("Spring 2026 PDF (p. 110)");
+    expect(html).toContain("Spring 2026 Grade Report (p. 110)");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(">CSV</span>");
     expect(html).toContain(
@@ -50,7 +50,7 @@ describe("SourceAttribution", () => {
         termLabel: "Spring 2026",
       },
     });
-    expect(html).toContain("Spring 2026 PDF (pp. 110\u2013111)");
+    expect(html).toContain("Spring 2026 Grade Report (pp. 110\u2013111)");
   });
 
   it("renders cumulative archive attribution without a jump link when no term sources exist", async () => {
@@ -141,11 +141,14 @@ describe("SourceAttribution", () => {
     expect(html).toContain("UW-Madison Registrar");
     expect(html).toContain("2 term sources");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
-    expect(html).toContain("PDF p. 110");
+    expect(html).toContain("Grade Report p. 110");
+    expect(html).toContain(">CSV</a>)");
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1212.csv?plain=1#L120-L125",
     );
     expect(html).toContain('aria-label="Report a data issue for Fall 2020"');
+    expect(html).toContain('title="Report a data issue"');
+    expect(html).not.toContain(">Report</a>");
     expect(html).toContain('aria-current="true"');
     expect(html).toContain("Selected");
     expect(html.indexOf("Spring 2026")).toBeLessThan(html.indexOf("Fall 2020"));

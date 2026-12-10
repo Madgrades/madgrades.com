@@ -2,7 +2,10 @@
 // The site-wide timeframe preference switch in the footer: All time | Last 5 yrs | Last 10 yrs.
 // Plain links to /timeframe set the SSR cookie and redirect back cleanly with
 // zero JavaScript and zero CLS.
-import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
+import {
+  resolveTimeframe,
+  type TimeframePreset,
+} from "../../domain/terms/timeframe.ts";
 import { t } from "../../i18n/i18n.ts";
 import { timeframeSwitchHref } from "./timeframe-switch.ts";
 import { timeframeToggleMessages as m } from "./timeframe-toggle.messages.ts";
@@ -11,8 +14,17 @@ interface Props {
   /** Override the active preset (defaults to the request's SSR cookie). */
   current?: TimeframePreset | undefined;
 }
-const current: TimeframePreset =
-  Astro.props.current ?? Astro.locals.timeframePreset ?? "all";
+const resolved = resolveTimeframe(
+  Astro.url.searchParams,
+  Astro.locals.timeframePreset,
+);
+// When a custom range (?from=&to=) is active on the current URL, leave all 3
+// preset pills unselected so none contradicts the page being viewed.
+const current: TimeframePreset | undefined =
+  Astro.props.current ??
+  (resolved.timeframe.kind === "custom"
+    ? undefined
+    : (Astro.locals.timeframePreset ?? "all"));
 
 const choices: readonly { preset: TimeframePreset; label: string }[] = [
   { preset: "all", label: t(m.all) },
@@ -44,6 +56,11 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
     ),
   )}
 </div>
+
+<script>
+  import { initTimeframeScroll } from "./timeframe-scroll.ts";
+  initTimeframeScroll();
+</script>
 
 <style>
   .timeframe-picker {

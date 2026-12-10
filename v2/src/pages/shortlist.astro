@@ -4,6 +4,7 @@ import {
   parseShortlistCodesParam,
   parseShortlistViewParam,
 } from "../domain/shortlist/shortlist.ts";
+import { resolveTimeframe } from "../domain/terms/timeframe.ts";
 import { loadShortlistCourses } from "../features/shortlist/load-shortlist.ts";
 import ShortlistPage from "../features/shortlist/shortlist-page/shortlist-page.astro";
 import { shortlistPageMessages as m } from "../features/shortlist/shortlist-page/shortlist-page.messages.ts";
@@ -20,10 +21,18 @@ const coursesParam = Astro.url.searchParams.get("courses");
 const isSharedView = coursesParam !== null && coursesParam.trim() !== "";
 const sharedCodes = isSharedView ? parseShortlistCodesParam(coursesParam) : [];
 const initialView = parseShortlistViewParam(Astro.url.searchParams.get("view"));
+const resolvedTimeframe = resolveTimeframe(
+  Astro.url.searchParams,
+  Astro.locals.timeframePreset,
+);
 
 const chrome = await loadChrome(api);
 const sharedCourses = isSharedView
-  ? await loadShortlistCourses(api, sharedCodes, chrome.updatedYear)
+  ? await loadShortlistCourses(api, sharedCodes, {
+      currentYear: chrome.updatedYear,
+      timeframe: resolvedTimeframe.timeframe,
+      anchorTermCode: chrome.updatedTermCode,
+    })
   : [];
 const ogImagePath =
   sharedCodes.length > 0
@@ -43,5 +52,6 @@ const ogImagePath =
     isSharedView={isSharedView}
     sharedCourses={isSharedView ? sharedCourses : undefined}
     initialView={initialView}
+    timeframe={resolvedTimeframe.timeframe}
   />
 </PageLayout>

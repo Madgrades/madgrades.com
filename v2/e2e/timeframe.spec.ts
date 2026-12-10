@@ -3,6 +3,8 @@ import { openFilters } from "./option-select.ts";
 
 const algorithmsUrl = "/courses/gxsj/introduction-to-algorithms";
 const retiredCode = "yvcq";
+const instructorUrl = "/instructors/vzghw/marc-renault";
+const subjectUrl = "/subjects/266";
 
 interface LayoutShiftLike extends PerformanceEntry {
   readonly value: number;
@@ -132,5 +134,90 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     const response = await page.goto(`${algorithmsUrl}?range=5y`);
     expect(response?.status()).toBe(200);
     expect(await measureCls(page)).toBeLessThan(0.001);
+  });
+
+  test("inline header popover switches timeframe on course, subject, instructor, and shortlist pages", async ({
+    page,
+  }) => {
+    // Course page inline popover switches to Last 5 yrs.
+    await page.goto(algorithmsUrl);
+    const coursePopover = page.locator(
+      "header.course-heading details[data-timeframe-popover]",
+    );
+    await coursePopover.locator("summary").click();
+    await expect(coursePopover.locator(".popover-note")).toContainText(
+      "Applies across the site.",
+    );
+    await coursePopover.locator('a[data-timeframe-choice="5y"]').click();
+    await expect(page.locator("header.course-heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+
+    // Subject page honors the 5y cookie, labels GPA, highlights GPA chart, and has inline popover.
+    await page.goto(subjectUrl);
+    await expect(page.locator(".subject-page .heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+    await expect(
+      page.locator(".subject-page .gpa-trend .window-band").first(),
+    ).toBeVisible();
+
+    // Instructor page honors the 5y cookie and shows inline popover.
+    await page.goto(instructorUrl);
+    await expect(page.locator(".instructor-page .heading")).toContainText(
+      "Last 5 yrs",
+    );
+
+    // Shortlist honors the 5y cookie in Columns and Cards, shows fallback notice for retired course.
+    await page.goto(`/shortlist?courses=gxsj,${retiredCode}`);
+    await expect(page.locator(".shortlist-page .head")).toContainText(
+      "Last 5 yrs",
+    );
+    await expect(page.locator(".shortlist-table")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+    await expect(
+      page.locator(".shortlist-table .shortlist-fallback-notice"),
+    ).toContainText(/Last taught .* · showing all time/);
+
+    // Switch back to All time via the shortlist header popover.
+    const shortlistPopover = page.locator(
+      ".shortlist-page .head details[data-timeframe-popover]",
+    );
+    await shortlistPopover.locator("summary").click();
+    await shortlistPopover.locator('a[data-timeframe-choice="all"]').click();
+    await expect(page.locator(".shortlist-page .head")).toContainText(
+      "All time",
+    );
+    await expect(page.locator(".shortlist-table")).toContainText(
+      "All-time Avg GPA",
+    );
+  });
+
+  test("footer timeframe strips termCode/custom overrides, hides contradicting preset, and preserves scroll", async ({
+    page,
+  }) => {
+    // Custom range leaves all 3 footer presets unselected.
+    await page.goto(`${algorithmsUrl}?from=1212&to=1244`);
+    const footer = page.locator("footer.site-footer");
+    await expect(
+      footer.locator('[data-timeframe-choice][aria-current="true"]'),
+    ).toHaveCount(0);
+
+    // Visiting with ?termCode= and switching in footer strips termCode and preserves scroll.
+    await page.goto(`${algorithmsUrl}?termCode=1244`);
+    await page.evaluate(() => {
+      window.scrollTo(0, document.body.scrollHeight);
+    });
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    expect(scrollBefore).toBeGreaterThan(200);
+
+    await footer.locator('a[data-timeframe-choice="5y"]').click();
+    await expect(page).toHaveURL(algorithmsUrl);
+    await expect(page.locator("header.course-heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+    const scrollAfter = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
   });
 });

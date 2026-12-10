@@ -4,6 +4,10 @@ import {
   type LevelBucket,
 } from "../../domain/subject/subject-catalog.ts";
 import {
+  applyTimeframeParams,
+  type Timeframe,
+} from "../../domain/terms/timeframe.ts";
+import {
   orderByOf,
   rowsPerPage,
   sortFromUrl,
@@ -80,6 +84,7 @@ export function subjectFilterHref(
   filter: {
     readonly levels?: readonly LevelBucket[] | undefined;
     readonly termCode?: number | undefined;
+    readonly timeframe?: Timeframe | undefined;
   },
 ): string {
   const parts: string[] = [];
@@ -94,6 +99,14 @@ export function subjectFilterHref(
   }
   if (filter.termCode !== undefined) {
     parts.push(`term=${filter.termCode}`);
+  }
+  if (filter.timeframe !== undefined) {
+    const tfParams = new URLSearchParams();
+    applyTimeframeParams(tfParams, filter.timeframe);
+    const tfQuery = tfParams.toString();
+    if (tfQuery !== "") {
+      parts.push(tfQuery);
+    }
   }
   return parts.length === 0 ? baseUrl : `${baseUrl}?${parts.join("&")}`;
 }

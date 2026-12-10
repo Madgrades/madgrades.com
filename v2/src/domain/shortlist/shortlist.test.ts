@@ -87,6 +87,25 @@ describe("shortlist domain", () => {
     expect(shortlistSharePath(["gxsj", "gmup"], shortlistViews.columns)).toBe(
       "/shortlist?courses=gxsj,gmup&view=columns",
     );
+    expect(
+      shortlistSharePath(["gxsj", "gmup"], shortlistViews.columns, {
+        kind: "preset",
+        preset: "5y",
+      }),
+    ).toBe("/shortlist?courses=gxsj,gmup&view=columns&range=5y");
+    expect(
+      shortlistSharePath(["gxsj", "gmup"], shortlistViews.cards, {
+        kind: "preset",
+        preset: "all",
+      }),
+    ).toBe("/shortlist?courses=gxsj,gmup&view=cards");
+    expect(
+      shortlistSharePath(["gxsj", "gmup"], shortlistViews.columns, {
+        kind: "custom",
+        fromCode: 1212,
+        toCode: 1244,
+      }),
+    ).toBe("/shortlist?courses=gxsj,gmup&view=columns&from=1212&to=1244");
     expect(shortlistSharePath([], shortlistViews.cards)).toBe("/shortlist");
     expect(parseShortlistViewParam("cards")).toBe("cards");
     expect(parseShortlistViewParam("columns")).toBe("columns");

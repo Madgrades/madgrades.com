@@ -1,8 +1,18 @@
 import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import {
+  applyTimeframeParams,
+  type Timeframe,
+} from "../../domain/terms/timeframe.ts";
 
 /** The route that returns comparison data for a list of course codes. */
-export function shortlistCoursesPath(codes: readonly string[]): string {
+export function shortlistCoursesPath(
+  codes: readonly string[],
+  timeframe?: Timeframe,
+): string {
   const params = new URLSearchParams({ codes: codes.join(",") });
+  if (timeframe !== undefined) {
+    applyTimeframeParams(params, timeframe);
+  }
   return `/shortlist/courses?${params.toString()}`;
 }
 
@@ -10,11 +20,14 @@ export function shortlistCoursesPath(codes: readonly string[]): string {
 export async function fetchShortlistCourses(
   codes: readonly string[],
   signal: AbortSignal,
+  timeframe?: Timeframe,
 ): Promise<readonly ShortlistCourse[]> {
   if (codes.length === 0) {
     return [];
   }
-  const response = await fetch(shortlistCoursesPath(codes), { signal });
+  const response = await fetch(shortlistCoursesPath(codes, timeframe), {
+    signal,
+  });
   if (!response.ok) {
     throw new Error(
       `Shortlist request failed with status ${String(response.status)}`,

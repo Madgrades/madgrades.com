@@ -14,6 +14,12 @@ import {
   type LevelBucket,
 } from "../../../domain/subject/subject-catalog.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import {
+  defaultTimeframe,
+  isScopedTimeframe,
+  type Timeframe,
+  type TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import {
@@ -36,6 +42,12 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
+import {
+  timeframeGpaLabel,
+  timeframeShortLabel,
+} from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
+import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import {
   subjectFilterHref,
@@ -43,32 +55,71 @@ import {
   type SubjectQuery,
 } from "../subject-query.ts";
 import { subjectPageMessages as m } from "./subject-page.messages.ts";
+import { scopeSubjectToTimeframe } from "./subject-timeframe.ts";
 
 interface Props {
   view: SubjectView;
   query: SubjectQuery;
   subjects: ReadonlyMap<string, Subject>;
+  latestTermCode?: number | undefined;
+  timeframe?: Timeframe | undefined;
+  timeframeSource?: TimeframeSource | undefined;
 }
-const { view, query, subjects } = Astro.props;
+const {
+  view,
+  query,
+  subjects,
+  latestTermCode,
+  timeframe = defaultTimeframe,
+  timeframeSource = "default",
+} = Astro.props;
 const { subject } = view;
 const displayName =
   subject.name.trim() === "" ? subject.abbreviation : subject.name;
+const scoped = scopeSubjectToTimeframe(view, timeframe, latestTermCode);
+const effectiveTimeframe = scoped.effectiveTimeframe;
+const scopedActive = isScopedTimeframe(effectiveTimeframe);
+const urlTimeframe =
+  timeframeSource === "url" && scopedActive ? effectiveTimeframe : undefined;
 const range =
-  view.range === undefined
+  scoped.range === undefined
     ? undefined
-    : view.range.first.code === view.range.last.code
-      ? termName(view.range.first)
+    : scoped.range.first.code === scoped.range.last.code
+      ? termName(scoped.range.first)
       : t(m.range, {
-          first: termName(view.range.first),
-          last: termName(view.range.last),
+          first: termName(scoped.range.first),
+          last: termName(scoped.range.last),
         });
+const heroGpaLabel = timeframeGpaLabel(effectiveTimeframe);
+const baselineLabel = scopedActive
+  ? timeframeShortLabel(effectiveTimeframe)
+  : t(m.cumulative);
+const fallbackNotice =
+  scoped.fallback === undefined
+    ? undefined
+    : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
 const gpa = alignGpa([view.gpaSeries]);
-const chartTitle = t(m.chartTitle, { subject: displayName });
+const chartTitle = scopedActive
+  ? `${displayName}: ${baselineLabel}`
+  : t(m.chartTitle, { subject: displayName });
 const series: GradeSeries[] = [
-  { name: t(m.cumulative), tone: "primary", grades: view.grades },
+  { name: baselineLabel, tone: "primary", grades: scoped.grades },
 ];
-const gradeDownloadName = buildDownloadStem([displayName, "cumulative"]);
-const gpaDownloadName = buildDownloadStem([displayName, "gpa-by-term"]);
+const spanSlug =
+  effectiveTimeframe.kind === "custom"
+    ? `${String(effectiveTimeframe.fromCode)}-${String(effectiveTimeframe.toCode)}`
+    : effectiveTimeframe.preset === "all"
+      ? undefined
+      : effectiveTimeframe.preset;
+const gradeDownloadName = buildDownloadStem([
+  displayName,
+  spanSlug ?? "cumulative",
+]);
+const gpaDownloadName = buildDownloadStem([
+  displayName,
+  "gpa-by-term",
+  spanSlug,
+]);
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
@@ -115,12 +166,16 @@ const showOfferedChip =
   offeredCount > 0 &&
   (offeredCount < allRows.length || filteringByTerm);
 const baseUrl = subjectPath(subject);
+const clearFiltersHref = subjectFilterHref(baseUrl, {
+  timeframe: urlTimeframe,
+});
 const offeredToggleHref =
   latestTerm === undefined
-    ? baseUrl
+    ? clearFiltersHref
     : subjectFilterHref(baseUrl, {
         levels: selectedLevels,
         termCode: filteringByTerm ? undefined : latestTerm.code,
+        timeframe: urlTimeframe,
       });
 const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   "under-100": "under100",
@@ -142,24 +197,29 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     </nav>
     <h1>{displayName}</h1>
     <div class="facts">
-      {view.grades.kind === "graded" && (
-        <p class="gpa">
+      {scoped.grades.kind === "graded" && (
+        <div class="gpa">
           <span class="numeral big">
-            {formatShortGpa(gpaOf(view.grades.counts))}
+            {formatShortGpa(gpaOf(scoped.grades.counts))}
           </span>
           <span class="gpa-text">
-            <span class="label">{t(stat.gpa)}</span>
-            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
+            <span class="label">
+              <TimeframePopover
+                label={heroGpaLabel}
+                timeframe={effectiveTimeframe}
+              />
+            </span>
+            <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
           </span>
-        </p>
+        </div>
       )}
       <p class="meta">
-        {view.grades.kind === "graded" && (
+        {scoped.grades.kind === "graded" && (
           <span
-            title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+            title={t(stat.grades, { count: gradedTotal(scoped.grades.counts) })}
           >
             {t(stat.gradesCompact, {
-              count: formatCompactCount(gradedTotal(view.grades.counts)),
+              count: formatCompactCount(gradedTotal(scoped.grades.counts)),
             })}
           </span>
         )}
@@ -172,14 +232,19 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </a>
       </p>
     </div>
+    {fallbackNotice !== undefined && (
+      <p class="timeframe-notice" role="status">
+        {fallbackNotice}
+      </p>
+    )}
   </header>
 
-  {view.grades.kind === "none" ? (
+  {scoped.grades.kind === "none" ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <section class="overall-grades" id="overall-grades">
       <ChartCard
-        title={t(m.cumulative)}
+        title={baselineLabel}
         subtitle={range}
         downloadName={gradeDownloadName}
       >
@@ -244,6 +309,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     href={subjectFilterHref(baseUrl, {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
+                      timeframe: urlTimeframe,
                     })}
                     aria-current={active ? "true" : undefined}
                   >
@@ -252,7 +318,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 );
               })}
             {hasActiveFilter && (
-              <a class="clear-link" href={baseUrl}>
+              <a class="clear-link" href={clearFiltersHref}>
                 {t(m.clearFilters)}
               </a>
             )}
@@ -267,7 +333,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               ? t(m.noCoursesInTerm, { term: termName(latestTerm) })
               : t(m.noMatchingCourses)}
           </p>
-          <a class="button" href={baseUrl}>
+          <a class="button" href={clearFiltersHref}>
             {t(m.showAllCourses)}
           </a>
         </div>
@@ -345,10 +411,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     </section>
   )}
 
-  {view.grades.kind === "graded" && gpa.terms.length > 0 && (
+  {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (
     <section class="gpa-trend">
       <ChartCard
         title={t(gpaChartMessages.cardTitle)}
+        subtitle={scopedActive ? range : undefined}
         downloadName={gpaDownloadName}
         dotsToggle
       >
@@ -361,7 +428,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           terms={gpa.terms.map(termName)}
           series={[
             {
-              name: t(m.cumulative),
+              name: baselineLabel,
               tone: "primary",
               values: gpa.values[0] ?? [],
             },
@@ -369,9 +436,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         />
         <GpaChart
           terms={gpa.terms.map(termName)}
+          termCodes={gpa.terms.map((term) => term.code)}
+          windowBounds={scoped.effectiveBounds}
           series={[
             {
-              name: t(m.cumulative),
+              name: baselineLabel,
               tone: "primary",
               values: gpa.values[0] ?? [],
             },
@@ -491,6 +560,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     gap: var(--space-1) var(--space-4);
     margin: 0;
     font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .timeframe-notice {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 

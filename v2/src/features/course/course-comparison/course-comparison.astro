@@ -187,6 +187,11 @@ const pickerLabels: ComparePickerLabels = {
         class="action-btn copy-link"
         data-copy-compare-link
         data-copied-label={t(m.copied)}
+        data-share-range={
+          Astro.locals.timeframePreset !== "all"
+            ? Astro.locals.timeframePreset
+            : undefined
+        }
         aria-label={t(m.copyLinkAria)}
       >
         <Icon name="copy" size={16} />
@@ -430,7 +435,16 @@ const pickerLabels: ComparePickerLabels = {
       const originalLabel = textEl?.textContent ?? "";
       const copiedLabel = button.dataset.copiedLabel ?? "Copied";
       button.addEventListener("click", () => {
-        void navigator.clipboard?.writeText(window.location.href).then(
+        const shareUrl = new URL(window.location.href);
+        const shareRange = button.dataset.shareRange;
+        if (
+          shareRange !== undefined &&
+          !shareUrl.searchParams.has("range") &&
+          !shareUrl.searchParams.has("from")
+        ) {
+          shareUrl.searchParams.set("range", shareRange);
+        }
+        void navigator.clipboard?.writeText(shareUrl.toString()).then(
           () => {
             if (textEl !== null) {
               textEl.textContent = copiedLabel;

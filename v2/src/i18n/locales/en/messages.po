@@ -594,6 +594,12 @@ msgstr "All semesters ({name})"
 msgid "timeframe.all"
 msgstr "All time"
 
+#. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.allTimeGpa"
+msgstr "All-time Avg GPA"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -639,6 +645,12 @@ msgstr "API Down"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unstable"
 msgstr "API Unstable"
+
+#. Short one-line note inside the inline timeframe popover explaining the preference is site-wide.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.siteWideNote"
+msgstr "Applies across the site."
 
 #. Submit button for a custom semester range.
 #. js-lingui-explicit-id
@@ -1232,11 +1244,23 @@ msgstr "Cumulative vs. {selection}"
 msgid "comparePicker.current"
 msgstr "Current"
 
+#. Label beside an average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customGpa"
+msgstr "Custom Avg GPA"
+
 #. Label beside a course's average GPA when scoped to a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.customGpaStat"
 msgstr "Custom Avg GPA"
+
+#. Short label for a custom semester range in headers and chart titles.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customRangeLabel"
+msgstr "Custom range"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1773,6 +1797,12 @@ msgstr "Largest courses"
 msgid "timeframe.tenYears"
 msgstr "Last 10 yrs"
 
+#. Label beside an average GPA when scoped to the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last10YearsGpa"
+msgstr "Last 10 yrs Avg GPA"
+
 #. Label beside a course's average GPA when scoped to the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -1784,6 +1814,12 @@ msgstr "Last 10 yrs Avg GPA"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
 msgstr "Last 5 yrs"
+
+#. Label beside an average GPA when scoped to the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last5YearsGpa"
+msgstr "Last 5 yrs Avg GPA"
 
 #. Label beside a course's average GPA when scoped to the last 5 years.
 #. js-lingui-explicit-id
@@ -1801,6 +1837,12 @@ msgstr "Last taught"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "Last taught {term}"
+
+#. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.fallbackLastTaught"
+msgstr "Last taught {term} · showing all time"
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
 #. js-lingui-explicit-id

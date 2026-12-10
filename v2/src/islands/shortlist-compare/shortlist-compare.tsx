@@ -26,6 +26,7 @@ import {
   type ShortlistCourse,
   type ShortlistView,
 } from "../../domain/shortlist/shortlist.ts";
+import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import {
   ShortlistAddCourse,
   type ShortlistAddCourseLabels,
@@ -67,6 +68,7 @@ export interface ShortlistCompareLabels
   /** Contains `{course}` placeholder. */
   readonly removeAria: string;
   readonly gpaLabel: string;
+  readonly allTimeGpaLabel?: string | undefined;
   /** Contains `{count}` placeholder. */
   readonly gradesCompact: string;
   readonly noGrades: string;
@@ -105,9 +107,11 @@ export interface ShortlistCompareProps {
   readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
   readonly isSharedView?: boolean;
   readonly initialView?: ShortlistView | undefined;
+  readonly timeframe?: Timeframe | undefined;
   readonly loadCourses?: (
     codes: readonly string[],
     signal: AbortSignal,
+    timeframe?: Timeframe,
   ) => Promise<readonly ShortlistCourse[]>;
   readonly suggestClient?: BrowserApi | undefined;
 }
@@ -139,9 +143,10 @@ function offeringLabel(
 function copyShareUrl(
   codes: readonly string[],
   view: ShortlistView,
+  timeframe?: Timeframe,
 ): Promise<boolean> {
   return copyText(
-    `${window.location.origin}${shortlistSharePath(codes, view)}`,
+    `${window.location.origin}${shortlistSharePath(codes, view, timeframe)}`,
   );
 }
 
@@ -252,6 +257,7 @@ export function ShortlistCompare({
   sharedCourses,
   isSharedView = false,
   initialView,
+  timeframe,
   loadCourses = fetchShortlistCourses,
   suggestClient,
 }: ShortlistCompareProps) {
@@ -310,7 +316,7 @@ export function ShortlistCompare({
         ? current
         : { kind: "loading" },
     );
-    loadCourses(codes, controller.signal).then(
+    loadCourses(codes, controller.signal, timeframe).then(
       (courses) => {
         if (!controller.signal.aborted) {
           setState({ kind: "ready", courses });
@@ -325,12 +331,12 @@ export function ShortlistCompare({
     return () => {
       controller.abort();
     };
-  }, [codes, isSharedView, loadCourses, retryToken]);
+  }, [codes, isSharedView, loadCourses, retryToken, timeframe]);
 
   const handleCopy = () => {
     const activeCodes =
       state.kind === "ready" ? state.courses.map((c) => c.code) : codes;
-    void copyShareUrl(activeCodes, view).then((ok) => {
+    void copyShareUrl(activeCodes, view, timeframe).then((ok) => {
       if (!ok) {
         return;
       }
@@ -363,7 +369,11 @@ export function ShortlistCompare({
     const nextCodes = nextCourses.map((course) => course.code);
     setCodes(nextCodes);
     setState({ kind: "ready", courses: nextCourses });
-    window.history.replaceState(null, "", shortlistSharePath(nextCodes));
+    window.history.replaceState(
+      null,
+      "",
+      shortlistSharePath(nextCodes, undefined, timeframe),
+    );
   };
 
   if (state.kind === "idle" || state.kind === "loading") {
@@ -624,7 +634,9 @@ export function ShortlistCompare({
                     </span>
                     <span className="shortlist-gpa-text">
                       <span className="shortlist-gpa-label">
-                        {labels.gpaLabel}
+                        {course.timeframeFallback !== undefined
+                          ? (labels.allTimeGpaLabel ?? labels.gpaLabel)
+                          : labels.gpaLabel}
                       </span>
                       {course.gpaPlace !== undefined && (
                         <span className="shortlist-gpa-place">
@@ -642,6 +654,11 @@ export function ShortlistCompare({
                     </span>
                     {course.range !== undefined && <span>{course.range}</span>}
                   </div>
+                  {course.timeframeFallback !== undefined && (
+                    <p className="shortlist-fallback-notice" role="status">
+                      {course.timeframeFallback}
+                    </p>
+                  )}
                 </div>
               )}
 

@@ -1,5 +1,9 @@
 import type { Offering } from "../course/course-cues.ts";
 import type { Grades } from "../grades/grades.ts";
+import {
+  applyTimeframeParams,
+  type Timeframe,
+} from "../terms/timeframe.ts";
 
 /** Maximum number of courses kept in a shortlist. */
 export const shortlistLimit = 20;
@@ -62,6 +66,8 @@ export interface ShortlistCourse {
   readonly gpaPlace: string | undefined;
   readonly totalGraded: number;
   readonly range: string | undefined;
+  /** Quiet fallback notice when the course had no grades in the active timeframe. */
+  readonly timeframeFallback?: string | undefined;
   readonly offering: Offering | undefined;
   readonly recentYears: readonly ShortlistYearOfferings[];
   readonly gradedPerYear: number;
@@ -109,17 +115,29 @@ export function parseShortlistCodesParam(
   return normalizeShortlistCodes(value.split(","));
 }
 
-/** Builds a shareable `/shortlist?courses=...` path for the given codes and optional view. */
+/** Builds a shareable `/shortlist?courses=...` path for the given codes, optional view, and optional timeframe. */
 export function shortlistSharePath(
   codes: readonly string[],
   view?: ShortlistView,
+  timeframe?: Timeframe,
 ): string {
   const valid = normalizeShortlistCodes(codes);
   if (valid.length === 0) {
     return "/shortlist";
   }
-  const base = `/shortlist?courses=${valid.join(",")}`;
-  return view === undefined ? base : `${base}&view=${view}`;
+  const parts = [`courses=${valid.join(",")}`];
+  if (view !== undefined) {
+    parts.push(`view=${view}`);
+  }
+  if (timeframe !== undefined) {
+    const tfParams = new URLSearchParams();
+    applyTimeframeParams(tfParams, timeframe);
+    const tfQuery = tfParams.toString();
+    if (tfQuery !== "") {
+      parts.push(tfQuery);
+    }
+  }
+  return `/shortlist?${parts.join("&")}`;
 }
 
 /** Parses the stored JSON payload from localStorage, ignoring corrupt values. */

@@ -3,11 +3,23 @@
 // term-by-course teaching timeline grid, and the courses they taught as
 // shared course rows linking to the course page narrowed to them.
 import type { Subject } from "../../../domain/course/course.ts";
-import type { InstructorTimeline as TimelineData } from "../../../domain/instructor/instructor-timeline.ts";
+import {
+  buildInstructorTimeline,
+  type InstructorOffering,
+  type InstructorTimeline as TimelineData,
+} from "../../../domain/instructor/instructor-timeline.ts";
 import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import {
+  applyTimeframeParams,
+  defaultTimeframe,
+  isScopedTimeframe,
+  type Timeframe,
+  type TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -15,30 +27,73 @@ import { termName } from "../../../i18n/term-name.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
+import { timeframeShortLabel } from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
+import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
+import { scopeInstructorToTimeframe } from "./instructor-timeframe.ts";
 
 interface Props {
   view: InstructorView;
   subjects: ReadonlyMap<string, Subject>;
   timeline?: TimelineData | undefined;
+  offerings?: readonly InstructorOffering[] | undefined;
+  terms?: ReadonlyMap<number, Term> | undefined;
+  latestTermCode?: number | undefined;
+  timeframe?: Timeframe | undefined;
+  timeframeSource?: TimeframeSource | undefined;
 }
-const { view, subjects, timeline } = Astro.props;
+const {
+  view,
+  subjects,
+  timeline: rawTimeline,
+  offerings,
+  terms,
+  latestTermCode,
+  timeframe = defaultTimeframe,
+  timeframeSource = "default",
+} = Astro.props;
+const scoped = scopeInstructorToTimeframe(
+  view,
+  offerings,
+  terms,
+  timeframe,
+  latestTermCode,
+);
+const timeline =
+  offerings !== undefined && terms !== undefined
+    ? buildInstructorTimeline(scoped.courses, scoped.offerings, terms)
+    : rawTimeline;
 const coursesExpandId = "ip-courses-expand-all";
 const initialCoursesVisible = 10;
-const hasMoreCourses = view.courses.length > initialCoursesVisible;
+const hasMoreCourses = scoped.courses.length > initialCoursesVisible;
 const name =
   view.instructor.name === "" ? t(m.unknownName) : view.instructor.name;
 const range =
-  view.range === undefined
+  scoped.range === undefined
     ? undefined
-    : view.range.first.code === view.range.last.code
-      ? termName(view.range.first)
+    : scoped.range.first.code === scoped.range.last.code
+      ? termName(scoped.range.first)
       : t(m.range, {
-          first: termName(view.range.first),
-          last: termName(view.range.last),
+          first: termName(scoped.range.first),
+          last: termName(scoped.range.last),
         });
+const fallbackNotice =
+  scoped.fallback === undefined
+    ? undefined
+    : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
+const courseHrefFor = (c: InstructorCourse) => {
+  const params = new URLSearchParams({ instructorId: view.instructor.id });
+  if (
+    timeframeSource === "url" &&
+    isScopedTimeframe(scoped.effectiveTimeframe)
+  ) {
+    applyTimeframeParams(params, scoped.effectiveTimeframe);
+  }
+  return `${coursePath(c.course)}?${params.toString()}`;
+};
 const yearsLabel = (c: InstructorCourse) =>
   c.years.first === c.years.last
     ? String(c.years.first)
@@ -56,6 +111,12 @@ const yearsLabel = (c: InstructorCourse) =>
     </nav>
     <h1>{name}</h1>
     <div class="facts">
+      <span class="scope-trigger">
+        <TimeframePopover
+          label={timeframeShortLabel(scoped.effectiveTimeframe)}
+          timeframe={scoped.effectiveTimeframe}
+        />
+      </span>
       {range !== undefined && <span class="range">{range}</span>}
       <a
         class="search-link"
@@ -64,6 +125,11 @@ const yearsLabel = (c: InstructorCourse) =>
         {t(m.searchCourses)}
       </a>
     </div>
+    {fallbackNotice !== undefined && (
+      <p class="timeframe-notice" role="status">
+        {fallbackNotice}
+      </p>
+    )}
   </header>
 
   {timeline !== undefined && timeline.rows.length > 0 && (
@@ -83,7 +149,7 @@ const yearsLabel = (c: InstructorCourse) =>
     }}
   />
 
-  {view.courses.length === 0 ? (
+  {scoped.courses.length === 0 ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <section class="courses">
@@ -96,11 +162,11 @@ const yearsLabel = (c: InstructorCourse) =>
         />
       )}
       <div class="course-list">
-        {view.courses.map((c) => (
+        {scoped.courses.map((c) => (
           <CourseCard
             title={c.course.title}
             codes={subjectCodes(c.course, subjects)}
-            href={`${coursePath(c.course)}?instructorId=${view.instructor.id}`}
+            href={courseHrefFor(c)}
             detail={yearsLabel(c)}
             grades={c.grades}
           />
@@ -109,7 +175,7 @@ const yearsLabel = (c: InstructorCourse) =>
       {hasMoreCourses && (
         <label class="courses-more-toggle" for={coursesExpandId}>
           <span class="courses-more-label">
-            {t(m.showAllCourses, { count: view.courses.length })}
+            {t(m.showAllCourses, { count: scoped.courses.length })}
           </span>
           <span class="courses-less-label">{t(m.showFewer)}</span>
         </label>
@@ -184,7 +250,17 @@ const yearsLabel = (c: InstructorCourse) =>
     font-size: var(--font-size-sm);
   }
 
+  .scope-trigger {
+    color: var(--color-text);
+  }
+
   .range {
+    color: var(--color-text-muted);
+  }
+
+  .timeframe-notice {
+    margin: 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 

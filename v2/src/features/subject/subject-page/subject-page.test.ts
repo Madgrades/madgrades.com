@@ -1,6 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
 import type { SubjectQuery } from "../subject-query.ts";
 import SubjectPage from "./subject-page.astro";
 
@@ -85,7 +87,13 @@ const query: SubjectQuery = {
   levels: [],
 };
 
-async function render(props: { view: SubjectView; query?: SubjectQuery }) {
+async function render(props: {
+  view: SubjectView;
+  query?: SubjectQuery;
+  latestTermCode?: number;
+  timeframe?: Timeframe;
+  timeframeSource?: TimeframeSource;
+}) {
   const container = await AstroContainer.create();
   return container.renderToString(SubjectPage, {
     props: { query, ...props, subjects },
@@ -265,5 +273,40 @@ describe("SubjectPage", () => {
     expect(html).toContain("No grades have been reported for this subject.");
     expect(html).not.toContain("GPA by term");
     expect(html).not.toContain("Overall grades");
+  });
+
+  it("scopes GPA, span, and chart labels to Last 5 yrs with inline popover", async () => {
+    const html = await render({
+      view,
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+      timeframeSource: "url",
+    });
+    expect(html).toContain("data-timeframe-popover");
+    expect(html).toContain("Last 5 yrs Avg GPA");
+    expect(html).toContain("Computer Sciences: Last 5 yrs");
+    expect(html).toContain(
+      'href="/subjects/266/computer-sciences?levels=100&amp;range=5y"',
+    );
+  });
+
+  it("falls back to all time with a notice when the subject has no grades in the window", async () => {
+    const oldTerm: Term = {
+      code: 1182,
+      season: "fall",
+      year: 2017,
+      label: "Fall 2017",
+    };
+    const html = await render({
+      view: {
+        ...view,
+        range: { first: oldTerm, last: oldTerm },
+        gpaSeries: [{ kind: "graded", term: oldTerm, counts }],
+      },
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+    });
+    expect(html).toContain("All-time Avg GPA");
+    expect(html).toContain("Last taught Fall 2017 · showing all time");
   });
 });

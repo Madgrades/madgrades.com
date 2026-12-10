@@ -14,8 +14,7 @@ export const aboutMessages = {
   help: /*i18n*/ { id: "about.help", message: "Get involved" },
   helpText: /*i18n*/ {
     id: "about.helpText",
-    message:
-      "Found a bug or have an idea? Email hello@madgrades.com. We read everything.",
+    message: "Found a bug or have an idea? Email hello@madgrades.com.",
   },
   openSource: /*i18n*/ {
     id: "about.openSource",

@@ -392,6 +392,11 @@ msgstr ""
 msgid "termDetail.pageTitle"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.chartTitle"
+msgstr ""
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -556,6 +561,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/offered-next-term/offered-next-term.messages.ts
 msgid "home.offeredNextTerm.all"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allCoursesSeries"
 msgstr ""
 
 #. Quick filter pill that resets filters to show all courses.
@@ -827,6 +837,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
 msgstr ""
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
@@ -1198,6 +1213,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1633,6 +1658,11 @@ msgstr ""
 msgid "shortlist.tableGrade"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.gradesHeading"
+msgstr ""
+
 #. Header of the card holding the paired grade distribution chart.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -1653,11 +1683,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.gradedHeading"
 msgstr ""
 
 #. Row label for the compact grade distribution chart
@@ -3406,6 +3431,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.descriptionUpcoming"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionDirectoryOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.summerNote"
 msgstr ""
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.

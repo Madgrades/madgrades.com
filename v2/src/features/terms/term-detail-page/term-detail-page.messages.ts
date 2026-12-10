@@ -13,6 +13,11 @@ export const termDetailPageMessages = {
     message:
       "UW-Madison courses listed for {term}. Grades will appear after finals.",
   },
+  descriptionDirectoryOnly: /*i18n*/ {
+    id: "termDetail.descriptionDirectoryOnly",
+    message:
+      "UW-Madison courses listed for {term}. UW-Madison does not publish summer grade reports.",
+  },
   allSemesters: /*i18n*/ {
     id: "termDetail.allSemesters",
     message: "All semesters",
@@ -24,6 +29,26 @@ export const termDetailPageMessages = {
   statusUpcoming: /*i18n*/ {
     id: "termDetail.statusUpcoming",
     message: "Courses listed, grades pending",
+  },
+  statusDirectoryOnly: /*i18n*/ {
+    id: "termDetail.statusDirectoryOnly",
+    message: "Courses only",
+  },
+  summerNote: /*i18n*/ {
+    id: "termDetail.summerNote",
+    message: "UW-Madison does not publish summer grade reports.",
+  },
+  gradesHeading: /*i18n*/ {
+    id: "termDetail.gradesHeading",
+    message: "Grade distribution",
+  },
+  chartTitle: /*i18n*/ {
+    id: "termDetail.chartTitle",
+    message: "{term} grade distribution",
+  },
+  allCoursesSeries: /*i18n*/ {
+    id: "termDetail.allCoursesSeries",
+    message: "All courses",
   },
   courseCount: /*i18n*/ {
     id: "termDetail.courseCount",

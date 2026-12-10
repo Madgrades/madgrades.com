@@ -29,7 +29,9 @@ const label = termName(view.term);
 const description =
   view.status === "graded"
     ? t(m.descriptionGraded, { term: label })
-    : t(m.descriptionUpcoming, { term: label });
+    : view.status === "directory-only"
+      ? t(m.descriptionDirectoryOnly, { term: label })
+      : t(m.descriptionUpcoming, { term: label });
 ---
 
 <PageLayout

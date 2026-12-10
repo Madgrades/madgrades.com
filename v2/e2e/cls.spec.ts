@@ -50,6 +50,7 @@ const pages = [
   "/subjects/266?levels=200&term=1272",
   "/subjects",
   "/instructors",
+  "/shortlist?courses=gxsj,gmup,kxsx",
   "/about",
   "/ai",
   "/privacy",

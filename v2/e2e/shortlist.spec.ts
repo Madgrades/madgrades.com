@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const algorithms = "gxsj";
 const linearAlgebra = "gmup";
+const physics104 = "kxsx";
+const specialTopics = "135eab6d-cc64-336a-ab6f-91922945f14e";
 
 test.describe("shortlist", { tag: "@journey:course" }, () => {
   test("save from search and course page, compare side by side, and remove", async ({
@@ -14,7 +16,9 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await expect(firstSave).toHaveAttribute("aria-pressed", "true");
 
     await page.goto(`/courses/${algorithms}`);
-    const headerSave = page.locator("header.course-heading [data-shortlist-save]");
+    const headerSave = page.locator(
+      "header.course-heading [data-shortlist-save]",
+    );
     await expect(headerSave).toBeVisible();
     await headerSave.click();
     await expect(headerSave).toHaveAttribute("aria-pressed", "true");
@@ -25,11 +29,34 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await page.goto("/shortlist");
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
-    await expect(page.locator(".shortlist-ticks")).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await expect(
       page.getByRole("link", { name: "Introduction to Algorithms" }),
     ).toBeVisible();
+    await expect(page.getByText(/\/yr/).first()).toBeVisible();
+    await expect(page.getByText("500-level").first()).toBeVisible();
+
+    await page.getByRole("button", { name: "Cards" }).click();
+    await expect(page.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.locator(".shortlist-ticks")).toHaveCount(2);
     await expect(page.getByText(/students a year/).first()).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.getByRole("button", { name: "Columns" }).click();
+    await expect(page.getByRole("button", { name: "Columns" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
 
     await page
       .getByRole("button", {
@@ -40,6 +67,43 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await page.getByRole("button", { name: "Clear all" }).click();
     await expect(page.getByText("No courses saved yet")).toBeVisible();
+  });
+
+  test("Columns mode fits 2 columns side by side on phone and scrolls horizontally with 4 courses", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone layout check");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(
+      `/shortlist?courses=${algorithms},${linearAlgebra},${physics104},${specialTopics}`,
+    );
+
+    const cols = page.locator(".shortlist-col");
+    await expect(cols).toHaveCount(4);
+
+    const firstBox = await cols.nth(0).boundingBox();
+    const secondBox = await cols.nth(1).boundingBox();
+    expect(firstBox).not.toBeNull();
+    expect(secondBox).not.toBeNull();
+    if (firstBox !== null && secondBox !== null) {
+      expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThan(2);
+      expect(secondBox.x).toBeGreaterThan(firstBox.x);
+      expect(secondBox.x + secondBox.width).toBeLessThanOrEqual(390);
+    }
+
+    const scrollWrap = page.locator(".shortlist-table-scroll");
+    const metrics = await scrollWrap.evaluate((el) => {
+      el.scrollLeft = 200;
+      return {
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth,
+        scrollLeft: el.scrollLeft,
+        docScrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+    expect(metrics.docScrollWidth).toBeLessThanOrEqual(390);
+    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+    expect(metrics.scrollLeft).toBeGreaterThan(0);
   });
 
   test("shared ?courses= URL renders side by side in a fresh browser and can be saved", async ({
@@ -71,9 +135,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     const page = await context.newPage();
 
     await page.goto("/shortlist");
-    await expect(
-      page.getByText(/Shortlist needs JavaScript/),
-    ).toBeVisible();
+    await expect(page.getByText(/Shortlist needs JavaScript/)).toBeVisible();
 
     await page.goto(`/shortlist?courses=${algorithms},${linearAlgebra}`);
     await expect(page.locator(".shortlist-col")).toHaveCount(2);

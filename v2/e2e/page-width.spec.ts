@@ -24,6 +24,7 @@ const pages = [
   "/instructors?letter=Z",
   "/search",
   "/search?query=calculus",
+  "/shortlist?courses=gxsj,gmup,kxsx",
   "/about",
   "/ai",
 ];

@@ -3,7 +3,7 @@ import type {
   VisitorApi,
 } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
-import { roughly } from "../../domain/course/course-cues.ts";
+import { levelOf, roughly } from "../../domain/course/course-cues.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
 import {
@@ -77,6 +77,17 @@ function toShortlistCourse(
             first: termName(view.range.first),
             last: termName(view.range.last),
           });
+  const lastTerm =
+    view.range?.last ??
+    allTerms.reduce<(typeof allTerms)[number] | undefined>(
+      (best, term) =>
+        best === undefined || term.code > best.code ? term : best,
+      undefined,
+    );
+  const lastTaught = lastTerm === undefined ? undefined : termName(lastTerm);
+  const level =
+    levelOf(course.number) ??
+    (listings[0] !== undefined ? levelOf(listings[0]) : undefined);
   return {
     code: course.code,
     title:
@@ -91,6 +102,8 @@ function toShortlistCourse(
     offering: summary.cadence,
     recentYears: summary.years.slice(0, 3),
     gradedPerYear: gradedPerYearOf(entry),
+    lastTaught,
+    level,
   };
 }
 

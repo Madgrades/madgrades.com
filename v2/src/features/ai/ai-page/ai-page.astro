@@ -20,6 +20,8 @@ import { aiPageMessages as m } from "./ai-page.messages.ts";
 const examples = [m.example1, m.example2, m.example3, m.example4, m.example5];
 const claudeSteps = [m.claude2, m.claude3, m.claude4, m.claude5];
 const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
+const geminiSteps = [m.gemini2, m.gemini3];
+const grokSteps = [m.grok2, m.grok3];
 ---
 
 <div class="container ai-page">
@@ -82,6 +84,33 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
             />
           </li>
           {chatgptSteps.map((step) => (
+            <li>{t(step)}</li>
+          ))}
+        </ol>
+      </ContentCard>
+      <ContentCard title={t(m.gemini)} level="h3">
+        <ol class="steps">
+          <li>
+            <RichText
+              message={t(m.gemini1)}
+              links={[{ href: "https://gemini.google.com", external: true }]}
+            />
+          </li>
+          {geminiSteps.map((step) => (
+            <li>{t(step)}</li>
+          ))}
+        </ol>
+        <p class="cli-note">{t(m.geminiCli)}</p>
+      </ContentCard>
+      <ContentCard title={t(m.grok)} level="h3">
+        <ol class="steps">
+          <li>
+            <RichText
+              message={t(m.grok1)}
+              links={[{ href: "https://grok.com/connectors", external: true }]}
+            />
+          </li>
+          {grokSteps.map((step) => (
             <li>{t(step)}</li>
           ))}
         </ol>
@@ -265,8 +294,23 @@ const chatgptSteps = [m.chatgpt2, m.chatgpt3, m.chatgpt4];
 
   .setup {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    grid-template-columns: 1fr;
     gap: var(--space-4);
+  }
+
+  @media (min-width: 700px) {
+    .setup {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .cli-note {
+    margin: var(--space-3) 0 0;
+    padding-top: var(--space-3);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-divider);
   }
 
   .steps {

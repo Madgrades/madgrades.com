@@ -370,6 +370,11 @@ msgid "about.ads"
 msgstr "广告"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAds"
+msgstr "广告：包括 Google 在内的第三方供应商会使用 Cookie，根据你此前对本网站及其他网站的访问记录投放广告。Google 的广告 Cookie 使其及合作伙伴能够基于这些访问记录展示广告。你可以在 <0>Google 广告设置</0> 中退出个性化广告，也可以在 <1>aboutads.info</1> 退出其他供应商的 Cookie。在有法律要求的地区，使用广告 Cookie 前会先征求你的同意。"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.badgerbase"
 msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
@@ -427,6 +432,11 @@ msgid "courseFilters.allSemestersFor"
 msgstr "所有学期（{name}）"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsTitle"
+msgstr "网站分析与广告"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.othersText"
 msgstr "任何支持远程 MCP 服务器的应用都可以使用同一个链接。"
@@ -440,6 +450,11 @@ msgstr "不限学期"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
 msgstr "API"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAccounts"
+msgstr "API 账号信息会一直保留，直到你要求删除账号；删除后备份将在 7 天内清除。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -464,7 +479,7 @@ msgstr "应用筛选"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
-msgstr "向 Claude、ChatGPT 或其他 AI 助手询问 UW-Madison 成绩，它会在 Madgrades 上查找。免费，无需账号。"
+msgstr "向 Claude、ChatGPT、Google Gemini、Grok 或其他 AI 助手询问 UW Madison 成绩，它会自动在 Madgrades 查询。免费，无需账号。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -579,9 +594,24 @@ msgid "ai.chatgpt"
 msgstr "ChatGPT"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenTitle"
+msgstr "儿童隐私与政策变更"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr "点击“+ 自定义”，粘贴上方链接，选择无需身份验证并保存。网页端添加后也会同步到 Gemini 手机应用。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr "选择 Add custom connector（添加自定义连接器）。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok2"
+msgstr "选择“新建连接器”，然后选择“自定义”。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -639,6 +669,11 @@ msgid "header.closeSearch"
 msgstr "关闭搜索"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingCloudflare"
+msgstr "Cloudflare 负责分发我们的网站和 API，并提供安全防护。"
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.groupLabel"
 msgstr "颜色主题"
@@ -687,7 +722,12 @@ msgstr "对比模式"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.intro"
-msgstr "把 Madgrades 连接到 Claude、ChatGPT 或其他 AI 助手。然后问它 UW-Madison 成绩，它会在 Madgrades 上查找。"
+msgstr "将 Madgrades 连接到 Claude、ChatGPT、Google Gemini、Grok 或其他 AI 助手。之后只需询问 UW Madison 的课程成绩，它就会自动在 Madgrades 上查询。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactTitle"
+msgstr "联系方式"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -698,6 +738,16 @@ msgstr "继续"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.contributors"
 msgstr "贡献者"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesTitle"
+msgstr "Cookie"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesIntro"
+msgstr "Cookie 是网站存储在你浏览器中的小型文件。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -800,6 +850,11 @@ msgstr "课程数据更新至{term}。"
 msgid "ai.chatgpt3"
 msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 No authentication（无需验证）。"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountTitle"
+msgstr "创建 API 账号"
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -859,6 +914,21 @@ msgstr "数据与准确性"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.dataErrors"
 msgstr "数据可能有误。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteKey"
+msgstr "随时在账号页面删除 API 密钥。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteAccount"
+msgstr "发送邮件即可申请删除账号，或查看、更正我们保存的关于你的信息。我们会删除你的资料以及全部 API 密钥。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsRegions"
+msgstr "根据你所在的地区，你可能享有更多权利，例如反对我们使用你的信息或向当地数据保护机构投诉。如果你位于欧盟或英国：我们处理你的信息是为了提供你请求的服务、运行和保护 Madgrades（我们的合法利益），以及在获得你同意的情况下使用广告 Cookie。Madgrades 在美国运行，因此你的信息将在美国处理。"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -1000,14 +1070,49 @@ msgid "project.enrollalert"
 msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGithub"
+msgstr "GitHub 负责处理 API 登录。"
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "返回首页"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini2"
+msgstr "进入“设置”，然后选择“已关联的服务”。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
 msgstr "进入 Settings（设置），然后选择 Connectors（连接器）。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsText"
+msgstr "Google Analytics 会收集访客使用 madgrades.com 的相关信息，例如访问的页面、页面加载时间以及大致的设备和地区信息。Google AdSense 会收集信息以在搜索页展示并衡量广告效果。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAnalytics"
+msgstr "Google Analytics 数据按照我们在 Google Analytics 中的数据保留设置进行保存。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAnalytics"
+msgstr "Google Analytics 使用 Cookie 统计访问量并区分新老访客。你可以通过 Google 的<0>浏览器停用插件</0>选择退出。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini"
+msgstr "Google Gemini"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGoogle"
+msgstr "Google 提供 Google Analytics 和 Google AdSense 服务。你可以在 <0>Google 隐私页面</0> 了解 Google 如何使用合作伙伴网站的信息。"
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -1061,6 +1166,11 @@ msgid "home.fallbackRange"
 msgstr "1996年以来的成绩报告"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok"
+msgstr "Grok"
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "帮助校园社区查找和发布转租房源。"
@@ -1081,6 +1191,31 @@ msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingTitle"
+msgstr "我们如何共享信息"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.useTitle"
+msgstr "我们如何使用信息"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use5"
+msgstr "识别你的 API 账号，并在必要时就 API 重要变更与你联系。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.changesText"
+msgstr "如果我们更新本政策，会在此页面发布新版本并更新顶部的日期。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary3"
+msgstr "如果你创建了 API 账号，我们会保存你的 GitHub 个人资料基本信息。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt4"
 msgstr "在对话中，从工具菜单里选择 Madgrades。然后尽管提问。"
@@ -1089,6 +1224,11 @@ msgstr "在对话中，从工具菜单里选择 Madgrades。然后尽管提问�
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
 msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectTitle"
+msgstr "我们收集的信息"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1162,6 +1302,11 @@ msgid "subjectsDir.jumpNav"
 msgstr "跳转到字母"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use2"
+msgstr "保障服务安全与可用，包括限制过高频次的使用。"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.language"
 msgstr "语言"
@@ -1176,6 +1321,11 @@ msgstr "语言"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "最近开课：{term}"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
+msgstr "最后更新：2026年12月10日"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -1196,6 +1346,11 @@ msgstr "课程级别"
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.light"
 msgstr "浅色"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsText"
+msgstr "与大多数网站一样，我们的服务器在每次请求时会自动接收技术信息，例如你的 IP 地址以及请求的页面或查询内容。我们使用这些信息维持服务运行，并防止单个访客造成服务过载。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1254,6 +1409,11 @@ msgid "about.aboutText"
 msgstr "Madgrades 是由 UW-Madison 学生和校友共同构建的小型开源项目。它把注册处发布的 PDF 成绩报告整理得一目了然，涵盖自 1996 年以来每个学期几乎所有课程。"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenText"
+msgstr "Madgrades 面向大学生群体，并非为 13 岁以下儿童设计，我们也不会有意收集其信息。如果你认为有儿童向我们提供了信息，请发邮件告知，我们将及时删除。"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataNotOfficial"
 msgstr "Madgrades 与 UW-Madison 没有关联，也未获其认可，这些数据并非大学官方数据。"
@@ -1292,6 +1452,11 @@ msgstr "统计方法"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok3"
+msgstr "命名为 Madgrades，粘贴上方链接，选择无需身份验证并保存。"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -1442,6 +1607,11 @@ msgstr "{term}开设课程"
 msgid "about.methodologyCadence"
 msgstr "开设规律（秋春季、仅秋季、仅春季、夏季或不定期）基于近期有成绩的学期。每年约选课人数（~人/年）为近年活跃学年的平均有成绩人数。"
 
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok1"
+msgstr "在浏览器中打开 <0>grok.com/connectors</0>。"
+
 #. Action link opening a pre-filled GitHub issue report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1464,9 +1634,19 @@ msgid "ai.claude1"
 msgstr "在网页版 <0>claude.ai</0> 或桌面应用中打开 Claude。"
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini1"
+msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录）。"
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
 msgstr "打开外部网站"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsOptOut"
+msgstr "通过上方“Cookie”部分的链接退出分析统计和个性化广告。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1477,6 +1657,11 @@ msgstr "其他助手"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.otherMatches"
 msgstr "其他匹配"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingHost"
+msgstr "我们的基础设施托管服务商负责托管服务器。如法律要求，我们也可能依法披露信息。"
 
 #. Section heading and jump link for the subject's overall grade charts.
 #. js-lingui-explicit-id
@@ -1537,6 +1722,26 @@ msgstr "预览成绩分布"
 msgid "pagination.previous"
 msgstr "上一页"
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.privacy"
+msgstr "隐私政策"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.title"
+msgstr "隐私政策"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.heading"
+msgstr "隐私政策"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactText"
+msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1592,9 +1797,19 @@ msgid "course.resetFilters"
 msgstr "重置"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionTitle"
+msgstr "信息保留与安全"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.revision"
 msgstr "版本 {revision}"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use1"
+msgstr "运行 Madgrades 并响应你的请求。"
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -1745,6 +1960,11 @@ msgid "courseFilters.semesters"
 msgstr "学期"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionLogs"
+msgstr "服务器日志会短暂保留用于故障排查和安全审计，随后轮换删除。"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
 msgstr "服务器和域名都要花钱，搜索页上的一个广告用来支付这些费用。我们不出售其他广告位，但如果你为同学做了有用的工具，我们很乐意加上链接。"
@@ -1753,6 +1973,11 @@ msgstr "服务器和域名都要花钱，搜索页上的一个广告用来支付
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.setup"
 msgstr "在你的 AI 助手中设置"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSettings"
+msgstr "偏好设置：如果你选择了语言，网站会通过 Cookie 记住该选择。你的浅色或深色主题选择仅保存在本地浏览器中，不会发送给我们。"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1811,6 +2036,11 @@ msgid "subject.showAllCourses"
 msgstr "显示全部课程"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use4"
+msgstr "在搜索页展示广告，帮助支付服务器托管费用。"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
 msgstr "当前显示"
@@ -1824,6 +2054,11 @@ msgstr "正在显示 {name}，清除图表筛选"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是登录功能正常工作所必需的。"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2027,6 +2262,11 @@ msgid "instructorTimeline.heading"
 msgstr "授课时间线"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionRateLimit"
+msgstr "用于限制高频访问的技术信息会在几分钟内丢弃。"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
 msgstr "学期"
@@ -2052,6 +2292,11 @@ msgid "home.subjects.subtitle"
 msgstr "成绩记录最多的院系。"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary1"
+msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处发布的统计报告，不包含任何学生个人信息。"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyScale"
 msgstr "平均 GPA 旁的字母提示表示其所在位置：~B 表示距离 B（3.0）在 0.1 以内，B 至 AB 表示介于 3.0 与 3.5 之间。"
@@ -2059,7 +2304,7 @@ msgstr "平均 GPA 旁的字母提示表示其所在位置：~B 表示距离 B�
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.developersText"
-msgstr "这个链接是一个 MCP 服务器。Claude Code、Cursor 和 VS Code 的设置方法及其工具，请见 <0>MCP 文档</0>。要开发你自己的应用，请使用 <1>Madgrades API</1> 和免费令牌。"
+msgstr "此链接是一个 MCP 服务器。Claude Code、Gemini CLI、Cursor、VS Code 以及开发者 API 的配置方法见 <0>MCP 文档</0>。如需开发自己的应用，可使用免费令牌接入 <1>Madgrades API</1>。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2067,9 +2312,19 @@ msgid "ai.link"
 msgstr "Madgrades 链接"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summaryTitle"
+msgstr "简要说明"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr "有成绩记录的学生总数。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary4"
+msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSense 在搜索页展示广告，两者均会使用 Cookie。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2085,6 +2340,11 @@ msgstr "此链接将前往："
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "此页面不存在或已移动。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.scope"
+msgstr "本政策适用于 madgrades.com、api.madgrades.com 以及面向 Claude、ChatGPT、Google Gemini 和 Grok 等 AI 助手的 Madgrades 连接器。Madgrades 是由 Keenan Thompson 运营的免费开源项目（下文简称“我们”）。志愿者有时会贡献代码，但他们无法访问访客或账号持有者的信息。Madgrades 与威斯康星大学麦迪逊分校（UW-Madison）无任何隶属或背书关系。"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2128,6 +2388,11 @@ msgid "shortlist.retry"
 msgstr "重试"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use3"
+msgstr "了解大家常用的功能，以持续改进网站。"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "状态未知"
@@ -2141,6 +2406,16 @@ msgstr "在 AI 助手中使用 Madgrades"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
 msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.geminiCli"
+msgstr "使用 Gemini CLI？在 ~/.gemini/settings.json 中将该链接添加为 httpUrl。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiTitle"
+msgstr "通过 AI 助手使用 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -2194,6 +2469,26 @@ msgid "project.uwcoursemap"
 msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课程，查看详细课程信息和教授评分，一站搞定。"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary5"
+msgstr "我们不会出售你的个人信息。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingIntro"
+msgstr "我们不会出售你的个人信息。我们仅与协助运行 Madgrades 的服务商共享必要信息，且仅用于该目的："
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.securityText"
+msgstr "我们全程使用加密连接（HTTPS），绝不以明文形式存储 API 密钥，并将服务器和数据库访问权限仅限于 Madgrades 的维护者。虽然没有任何存储或传输方式能保证绝对安全，但我们会尽力保护所持有的信息。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsTitle"
+msgstr "网站、API 和 AI 连接器请求"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
 msgstr "PSYCH 最热门的基础课程有哪些，成绩分布是怎样的？"
@@ -2202,6 +2497,21 @@ msgstr "PSYCH 最热门的基础课程有哪些，成绩分布是怎样的？"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example4"
 msgstr "有哪些涵盖机器学习的课程，它们的成绩分布如何？"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.description"
+msgstr "说明 Madgrades 在网站、API 和 AI 助手连接器中收集哪些信息、如何使用以及你拥有的选择。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.intro"
+msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，我们收集哪些信息、如何使用这些信息以及你拥有的选择。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAi"
+msgstr "你通过 AI 助手发起的查询内容不会被存储。"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
@@ -2214,9 +2524,29 @@ msgid "searchFilters.whenOffered"
 msgstr "开设时间"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiText"
+msgstr "当你向使用 Madgrades 的 AI 助手提问时，助手只会向我们发送查询所需的内容，例如课程名称或教师姓名。我们仅使用这些内容来返回查询结果，不会保存，也永远不会看到你对话的其余部分。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesBrowser"
+msgstr "你也可以在浏览器设置中阻止或删除 Cookie。即使禁用分析与广告 Cookie，Madgrades 仍可正常使用。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountText"
+msgstr "你只能通过 GitHub 登录 API。登录后，我们会接收并保存你的 GitHub 用户名、姓名（如资料中填写）、电子邮箱和 GitHub 账号编号。对于你创建的每个 API 密钥，我们会记录其名称、创建时间与最后使用时间，但绝不会保存密钥明文副本。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary2"
+msgstr "使用网站或 AI 连接器无需注册账号。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2237,3 +2567,8 @@ msgstr "你已离线，无法加载所选内容。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.dataText"
 msgstr "你的助手读取的数据和本网站相同：注册办公室公开的<0>成绩报告</0>。AI 助手仍可能出错，所以在依赖这些数字之前，请在 Madgrades 上核对。<1>关于数据的更多信息</1>。"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsTitle"
+msgstr "你的选择与权利"

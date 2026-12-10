@@ -47,6 +47,8 @@ const pages = [
   "/courses/gxsj",
   "/subjects/266",
   "/about",
+  "/ai",
+  "/privacy",
 ] as const;
 
 test.describe("layout stability (CLS)", { tag: "@journey:page-width" }, () => {

@@ -42,6 +42,7 @@ describe("SiteFooter links", () => {
       "/subjects",
       "/instructors",
       "/about",
+      "/privacy",
       "/ai",
       "https://api.madgrades.com",
       "/about#data",

@@ -424,6 +424,12 @@ msgstr "{season, select, fall {Fall {year}} spring {Spring {year}} summer {Summe
 msgid "instructorTimeline.shortSeason"
 msgstr "{season, select, fall {Fall} spring {Spr} summer {Sum} other {}}"
 
+#. Toggle chip on a subject page next to Offered <term> to filter to courses regularly offered in the following semester.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.usuallySeasonFilter"
+msgstr "{season, select, spring {Usually Spring} other {Usually Fall}}"
+
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -2823,6 +2829,12 @@ msgstr "Report a data issue for {term}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.sourceReportAria"
 msgstr "Report a data issue for {term}"
+
+#. Quiet link beside the language picker letting visitors report a bad or awkward translation.
+#. js-lingui-explicit-id
+#: src/ui/language-switcher/language-switcher.messages.ts
+msgid "language.reportTranslation"
+msgstr "Report translation"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts

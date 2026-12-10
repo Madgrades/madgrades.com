@@ -1,5 +1,9 @@
+import { offeringOf } from "../course/course-cues.ts";
 import type { Term } from "../terms/term.ts";
 import type { SubjectCourseRow } from "./subject-view.ts";
+
+/** Regular academic season used for next-semester cadence filtering. */
+export type RegularSeason = "fall" | "spring";
 
 /** Level buckets for grouping a subject's courses like the UW bulletin. */
 export type LevelBucket =
@@ -128,6 +132,30 @@ export function filterOfferedInTerm(
       row.cues?.lastTerm?.code === termCode ||
       (row.cues?.recentTerms.some((term) => term.code === termCode) ?? false),
   );
+}
+
+/**
+ * The next regular semester after `term`: Fall -> Spring, Spring/Summer -> Fall.
+ */
+export function nextRegularSeason(
+  term: Term | undefined,
+): RegularSeason | undefined {
+  if (term === undefined) {
+    return undefined;
+  }
+  return term.season === "fall" ? "spring" : "fall";
+}
+
+/** Courses that regularly run in `season` (that season alone or Fall & Spring). */
+export function filterUsuallySeason(
+  rows: readonly SubjectCourseRow[],
+  season: RegularSeason,
+): readonly SubjectCourseRow[] {
+  return rows.filter((row) => {
+    const offering =
+      row.cues === undefined ? undefined : offeringOf(row.cues.recentTerms);
+    return offering === "every-term" || offering === season;
+  });
 }
 
 /** Distinct level buckets present in `rows`, in bulletin order. */

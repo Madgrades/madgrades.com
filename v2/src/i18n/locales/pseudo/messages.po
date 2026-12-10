@@ -424,6 +424,12 @@ msgstr ""
 msgid "instructorTimeline.shortSeason"
 msgstr ""
 
+#. Toggle chip on a subject page next to Offered <term> to filter to courses regularly offered in the following semester.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.usuallySeasonFilter"
+msgstr ""
+
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -2822,6 +2828,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.sourceReportAria"
+msgstr ""
+
+#. Quiet link beside the language picker letting visitors report a bad or awkward translation.
+#. js-lingui-explicit-id
+#: src/ui/language-switcher/language-switcher.messages.ts
+msgid "language.reportTranslation"
 msgstr ""
 
 #. js-lingui-explicit-id

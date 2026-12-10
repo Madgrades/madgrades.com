@@ -61,7 +61,7 @@ const specimenFrames = orderedSpecimens.map((s) => {
     name: s.name,
     meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
     bars: sShares.map((x) => ({
-      h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 100))}%`,
+      h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 80))}%`,
       pct: formatWholePercent(x.share),
       peak: x.share === sPeak,
     })),
@@ -112,7 +112,7 @@ const headlineWords = t(m.headline).split(" ");
               <span class="pct">{formatWholePercent(s.share)}</span>
               <span
                 class="bar"
-                style={`--h: ${String(Math.max(2, (s.share / peak) * 100))}%`}
+                style={`height: ${String(Math.max(2, (s.share / peak) * 80))}%`}
               />
               <span class="grade">{s.grade}</span>
             </div>
@@ -192,18 +192,22 @@ const headlineWords = t(m.headline).split(" ");
       if (paused || document.hidden) return;
       index = (index + 1) % frames.length;
       const f = frames[index];
-      el.href = f.href;
-      if (nameEl) nameEl.textContent = f.name;
-      if (metaEl) metaEl.textContent = f.meta;
-      cols.forEach((col, i) => {
-        const b = f.bars[i];
-        if (!b) return;
-        col.classList.toggle("peak", Boolean(b.peak));
-        const pct = col.querySelector(".pct");
-        const bar = col.querySelector(".bar");
-        if (pct) pct.textContent = b.pct;
-        if (bar instanceof HTMLElement) bar.style.setProperty("--h", b.h);
-      });
+      el.classList.add("is-swapping");
+      window.setTimeout(() => {
+        el.href = f.href;
+        if (nameEl) nameEl.textContent = f.name;
+        if (metaEl) metaEl.textContent = f.meta;
+        cols.forEach((col, i) => {
+          const b = f.bars[i];
+          if (!b) return;
+          col.classList.toggle("peak", Boolean(b.peak));
+          const pct = col.querySelector(".pct");
+          const bar = col.querySelector(".bar");
+          if (pct) pct.textContent = b.pct;
+          if (bar instanceof HTMLElement) bar.style.height = b.h;
+        });
+        el.classList.remove("is-swapping");
+      }, 180);
     }, 4500);
   })();
 </script>
@@ -301,34 +305,12 @@ const headlineWords = t(m.headline).split(" ");
 
   .bar {
     width: 100%;
-    height: calc(var(--h) * 0.8);
     background: var(--color-chart-hist-bar);
     border-radius: 6px 6px 2px 2px;
-    transform-origin: bottom;
-    animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     transition:
-      height 450ms ease,
-      background-color 300ms ease,
+      height 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 350ms ease,
       box-shadow 300ms ease;
-  }
-
-  .col:nth-child(2) .bar {
-    animation-delay: 40ms;
-  }
-  .col:nth-child(3) .bar {
-    animation-delay: 80ms;
-  }
-  .col:nth-child(4) .bar {
-    animation-delay: 120ms;
-  }
-  .col:nth-child(5) .bar {
-    animation-delay: 160ms;
-  }
-  .col:nth-child(6) .bar {
-    animation-delay: 200ms;
-  }
-  .col:nth-child(7) .bar {
-    animation-delay: 240ms;
   }
 
   .peak .bar {
@@ -339,6 +321,7 @@ const headlineWords = t(m.headline).split(" ");
     font-size: var(--font-size-xs);
     font-weight: 500;
     color: var(--color-text-muted);
+    transition: opacity 200ms ease;
   }
 
   .peak .pct {
@@ -368,6 +351,12 @@ const headlineWords = t(m.headline).split(" ");
     gap: var(--space-3);
     margin: 0;
     padding-top: var(--space-2);
+    transition: opacity 200ms ease;
+  }
+
+  .specimen.is-swapping .caption,
+  .specimen.is-swapping .pct {
+    opacity: 0.35;
   }
 
   .caption-name {
@@ -398,14 +387,13 @@ const headlineWords = t(m.headline).split(" ");
 
   @media (prefers-reduced-motion: reduce) {
     .bar,
+    .pct,
+    .caption {
+      transition: none;
+    }
+
     .scroll-cue-icon {
       animation: none;
-    }
-  }
-
-  @keyframes rise {
-    from {
-      transform: scaleY(0);
     }
   }
 

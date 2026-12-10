@@ -14,6 +14,10 @@ interface Props {
 }
 const { place } = Astro.props;
 const current = htmlLang();
+const pagePath = `${Astro.url.pathname}${Astro.url.search}`;
+const reportSubject = `Translation issue (${current})`;
+const reportBody = `Language: ${current}\nPage: https://madgrades.com${pagePath}\n\nWhat looks wrong:\n`;
+const reportHref = `mailto:hello@madgrades.com?subject=${encodeURIComponent(reportSubject)}&body=${encodeURIComponent(reportBody)}`;
 ---
 
 {place === "footer" ? (
@@ -41,6 +45,10 @@ const current = htmlLang();
         </a>
       ),
     )}
+    <a class="choice report-link" href={reportHref}>
+      <Icon name="flag" size={12} />
+      <span>{t(m.reportTranslation)}</span>
+    </a>
   </div>
 ) : (
   <nav class:list={["language-switcher", place]} aria-label={t(m.label)}>
@@ -63,6 +71,10 @@ const current = htmlLang();
         </a>
       ),
     )}
+    <a class="choice report-link" href={reportHref}>
+      <Icon name="flag" size={12} />
+      <span>{t(m.reportTranslation)}</span>
+    </a>
   </nav>
 )}
 
@@ -101,6 +113,15 @@ const current = htmlLang();
 
   .current {
     font-weight: 700;
+  }
+
+  .report-link {
+    gap: 5px;
+    font-size: var(--font-size-xs);
+  }
+
+  .footer .report-link {
+    flex-basis: 100%;
   }
 
   /* Rows in the phone menu, matching the header's links. */

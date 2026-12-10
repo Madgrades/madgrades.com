@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 const algorithms = "gxsj";
 const linearAlgebra = "gmup";
 const physics104 = "kxsx";
+const machiavelli = "qtum";
+const comics = "bqbb";
 const specialTopics = "135eab6d-cc64-336a-ab6f-91922945f14e";
 
 test.describe("shortlist", { tag: "@journey:course" }, () => {
@@ -260,6 +262,49 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(after.width - before.width)).toBeLessThanOrEqual(0.5);
       expect(after.x + after.width).toBeLessThanOrEqual(360);
+    }
+  });
+
+  test("Cards mode aligns codes, titles, GPA, histograms, and offering facts across a row", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "multi-column row check");
+    await page.goto(
+      `/shortlist?courses=${machiavelli},${comics},${physics104}&view=cards`,
+    );
+
+    const cards = page.locator(".shortlist-grid .shortlist-col");
+    await expect(cards).toHaveCount(3);
+
+    const selectors = [
+      ".shortlist-col-top",
+      ".shortlist-title",
+      ".shortlist-gpa-block",
+      ".shortlist-chart",
+      ".shortlist-facts",
+    ] as const;
+
+    for (const selector of selectors) {
+      const [first, second, third] = await Promise.all([
+        cards.nth(0).locator(selector).boundingBox(),
+        cards.nth(1).locator(selector).boundingBox(),
+        cards.nth(2).locator(selector).boundingBox(),
+      ]);
+      expect(first).not.toBeNull();
+      expect(second).not.toBeNull();
+      expect(third).not.toBeNull();
+      if (first !== null && second !== null && third !== null) {
+        expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+        expect(Math.abs(first.y - third.y)).toBeLessThan(1);
+        if (selector === ".shortlist-chart") {
+          expect(
+            Math.abs(first.y + first.height - (second.y + second.height)),
+          ).toBeLessThan(1);
+          expect(
+            Math.abs(first.y + first.height - (third.y + third.height)),
+          ).toBeLessThan(1);
+        }
+      }
     }
   });
 });

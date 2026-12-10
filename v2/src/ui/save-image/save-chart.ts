@@ -22,7 +22,6 @@ export async function saveChart(button: HTMLButtonElement): Promise<void> {
     compare: read("--color-chart-bar-compare"),
     histBar: read("--color-chart-hist-bar") || read("--color-chart-bar"),
     histBarPeak: read("--color-chart-hist-bar-peak") || read("--color-accent"),
-    histPeakEdge: read("--color-chart-hist-peak-edge") || read("--color-text"),
     histLabelPeak:
       read("--color-chart-hist-label-peak") ||
       read("--color-chart-bar-compare"),

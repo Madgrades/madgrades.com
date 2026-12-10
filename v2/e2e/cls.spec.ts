@@ -53,6 +53,7 @@ const pages = [
   "/instructors",
   "/instructors/kvme/jeff-henriques",
   "/shortlist?courses=gxsj,gmup,kxsx",
+  "/shortlist?courses=qtum,bqbb,kxsx&view=cards",
   "/terms",
   "/terms/spring-2026",
   "/terms/fall-2026",

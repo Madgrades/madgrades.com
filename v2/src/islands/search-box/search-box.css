@@ -578,7 +578,6 @@
 
 .search-box-live-bar.top {
   background: var(--color-chart-hist-bar-peak);
-  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .search-box-live-grade {

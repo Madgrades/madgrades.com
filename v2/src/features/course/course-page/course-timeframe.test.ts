@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { CourseGrades } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import { gpaOf, gradesFromCounts, type GradeCounts } from "../../../domain/grades/grades.ts";
+import { nonLetterFromCounts } from "../../../domain/grades/non-letter-grades.ts";
 import { scopeCourseToTimeframe } from "./course-timeframe.ts";
 
 const fall2010 = { code: 1112, season: "fall", year: 2010, label: "Fall 2010" } as const;
@@ -194,5 +195,67 @@ describe("scopeCourseToTimeframe", () => {
     if (scoped.cumulative.kind === "graded") {
       expect(gpaOf(scoped.cumulative.counts)).toBeCloseTo(2.85, 2);
     }
+  });
+
+  it("scopes non-letter grades by active timeframe window", () => {
+    const nlOld = nonLetterFromCounts({
+      S: 10,
+      U: 1,
+      CR: 0,
+      N: 0,
+      P: 0,
+      I: 2,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const nlNew = nonLetterFromCounts({
+      S: 5,
+      U: 0,
+      CR: 0,
+      N: 0,
+      P: 3,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const gradesWithNonLetter: CourseGrades = {
+      ...courseGrades,
+      totalNonLetter: nonLetterFromCounts({
+        S: 15,
+        U: 1,
+        CR: 0,
+        N: 0,
+        P: 3,
+        I: 2,
+        NW: 0,
+        NR: 0,
+        Other: 0,
+      }),
+      offerings: courseGrades.offerings.map((o) => ({
+        ...o,
+        nonLetter: o.termCode === fall2010.code ? nlOld : nlNew,
+      })),
+    };
+    const scoped = scopeCourseToTimeframe(
+      makeView(),
+      gradesWithNonLetter,
+      { kind: "preset", preset: "5y" },
+      spring2026.code,
+    );
+    const expectedTwoRecent = nonLetterFromCounts({
+      S: 10,
+      U: 0,
+      CR: 0,
+      N: 0,
+      P: 6,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    expect(scoped.nonLetter).toEqual(expectedTwoRecent);
+    expect(scoped.cumulativeNonLetter).toEqual(expectedTwoRecent);
   });
 });

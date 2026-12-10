@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import {
+  noNonLetterGrades,
+  nonLetterFromCounts,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import { scopeSubjectToTimeframe } from "./subject-timeframe.ts";
@@ -91,5 +95,52 @@ describe("scopeSubjectToTimeframe", () => {
     });
     expect(scoped.grades).toEqual({ kind: "graded", counts: countsB });
     expect(scoped.range).toEqual({ first: termOld, last: termOld });
+  });
+
+  it("sums all-time course non-letter grades and omits them when scoped to a window", () => {
+    const nl = nonLetterFromCounts({
+      S: 20,
+      U: 2,
+      CR: 0,
+      N: 0,
+      P: 5,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const withRows: SubjectView = {
+      ...view,
+      courseRows: [
+        {
+          course: {
+            id: "c1",
+            code: "gxsj",
+            number: "577",
+            subjectCodes: ["266"],
+            title: "Algorithms",
+            graded: 100,
+            averageGraded: 50,
+            gpa: 3.5,
+          },
+          codes: ["COMP SCI 577"],
+          cues: undefined,
+          nonLetter: nl,
+        },
+      ],
+    };
+    const allTime = scopeSubjectToTimeframe(
+      withRows,
+      { kind: "preset", preset: "all" },
+      termNew.code,
+    );
+    expect(allTime.nonLetter).toEqual(nl);
+
+    const fiveYears = scopeSubjectToTimeframe(
+      withRows,
+      { kind: "preset", preset: "5y" },
+      termNew.code,
+    );
+    expect(fiveYears.nonLetter).toEqual(noNonLetterGrades);
   });
 });

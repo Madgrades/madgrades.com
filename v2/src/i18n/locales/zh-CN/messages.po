@@ -36,6 +36,12 @@ msgstr "{baseline} 对比 {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
 
+#. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.codeLabel"
+msgstr "{code}（{name}）"
+
 #. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -100,6 +106,18 @@ msgstr "{count, plural, other {# 位匹配的教师}}"
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
+
+#. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummary"
+msgstr "{count, plural, other {# 个非字母成绩（无 A 至 F 成绩）}}"
+
+#. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summary"
+msgstr "{count, plural, other {# 个非字母成绩}}"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1261,6 +1279,12 @@ msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 N
 msgid "privacy.collectAccountTitle"
 msgstr "创建 API 账号"
 
+#. UW-Madison CR grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.CR"
+msgstr "获学分"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1785,6 +1809,12 @@ msgstr "在对话中，从工具菜单里选择 Madgrades。然后尽管提问�
 msgid "ai.claude5"
 msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问。"
 
+#. UW-Madison I grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.I"
+msgstr "未完成"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2179,6 +2209,12 @@ msgstr "没有匹配的课程。请减少关键词或筛选条件。"
 msgid "shortlist.emptyTitle"
 msgstr "尚未保存课程"
 
+#. UW-Madison N grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.N"
+msgstr "无学分"
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
@@ -2230,6 +2266,12 @@ msgstr "未找到匹配的课程。"
 msgid "shortlist.addCourseNoResults"
 msgstr "未找到匹配的课程。"
 
+#. UW-Madison NR grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.NR"
+msgstr "未报告"
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2244,6 +2286,12 @@ msgstr "未找到学期。"
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.empty"
 msgstr "没有找到学科。"
+
+#. UW-Madison NW grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.NW"
+msgstr "未交作业"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -2354,6 +2402,12 @@ msgstr "打开外部网站"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsOptOut"
 msgstr "通过上方“Cookie”部分的链接退出分析统计和个性化广告。"
+
+#. Other non-letter grades not broken out in registrar reports.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.Other"
+msgstr "其他"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2480,6 +2534,12 @@ msgstr "隐私政策"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.heading"
 msgstr "隐私政策"
+
+#. UW-Madison P grade meaning (ongoing thesis or research).
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.P"
+msgstr "进行中"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2618,6 +2678,12 @@ msgstr "版本 {revision}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use1"
 msgstr "运行 Madgrades 并响应你的请求。"
+
+#. UW-Madison S grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.S"
+msgstr "通过"
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3418,6 +3484,12 @@ msgstr "了解大家常用的功能，以持续改进网站。"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "状态未知"
+
+#. UW-Madison U grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.U"
+msgstr "未通过"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

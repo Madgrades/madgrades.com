@@ -5,13 +5,23 @@ import {
   TermSourceSchema,
 } from "../../gen/madgrades/v2/course_page_pb.ts";
 import {
+  CourseGradesSchema,
+  CourseOfferingGradeTotalSchema,
+  GradeDistributionSchema,
+  InstructorGradesSchema,
+  SectionGradesSchema,
+} from "../../gen/madgrades/v2/grades_pb.ts";
+import {
   SearchPageCourseSchema,
   SearchPageInstructorSchema,
   SuggestResponseSchema,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
 import {
+  courseGradesFromWire,
   coursePageCourseFromWire,
+  instructorOfferingsFromWire,
+  nonLetterFromWire,
   subjectFromWire,
   suggestFromWire,
   termSourcesFromWire,
@@ -141,5 +151,72 @@ describe("subjectFromWire", () => {
       }),
     );
     expect(nameless.name).toBe("Subject 999");
+  });
+});
+
+describe("nonLetterFromWire", () => {
+  it("extracts non-letter counts from GradeDistribution and preserves them on course and instructor grades", () => {
+    const dist = create(GradeDistributionSchema, {
+      aCount: 10,
+      sCount: 25,
+      uCount: 2,
+      pCount: 14,
+      iCount: 3,
+      nwCount: 1,
+      nrCount: 4,
+      otherCount: 1,
+    });
+    expect(nonLetterFromWire(undefined)).toEqual({ kind: "none" });
+    expect(nonLetterFromWire(dist)).toEqual({
+      kind: "some",
+      counts: {
+        S: 25,
+        U: 2,
+        CR: 0,
+        N: 0,
+        P: 14,
+        I: 3,
+        NW: 1,
+        NR: 4,
+        Other: 1,
+      },
+    });
+
+    const courseGrades = courseGradesFromWire(
+      create(CourseGradesSchema, {
+        distribution: dist,
+        courseOfferings: [
+          create(CourseOfferingGradeTotalSchema, {
+            term: "terms/1252",
+            distribution: dist,
+            sections: [
+              create(SectionGradesSchema, {
+                section: "001",
+                instructors: ["instructors/001"],
+                distribution: dist,
+              }),
+            ],
+          }),
+        ],
+      }),
+    );
+    expect(courseGrades.totalNonLetter?.kind).toBe("some");
+    expect(courseGrades.offerings[0]?.nonLetter?.kind).toBe("some");
+    expect(courseGrades.offerings[0]?.sections[0]?.nonLetter?.kind).toBe(
+      "some",
+    );
+
+    const instructorOfferings = instructorOfferingsFromWire(
+      create(InstructorGradesSchema, {
+        courseOfferings: [
+          create(CourseOfferingGradeTotalSchema, {
+            courseOffering: "courses/c1/offerings/o1",
+            term: "terms/1252",
+            distribution: dist,
+          }),
+        ],
+      }),
+    );
+    expect(instructorOfferings[0]?.nonLetter?.kind).toBe("some");
   });
 });

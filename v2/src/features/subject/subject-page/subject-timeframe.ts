@@ -1,4 +1,9 @@
 import { sumGrades, type Grades } from "../../../domain/grades/grades.ts";
+import {
+  noNonLetterGrades,
+  sumNonLetterGrades,
+  type NonLetterGrades,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import {
@@ -20,6 +25,7 @@ export interface ScopedSubjectData {
   readonly effectiveTimeframe: Timeframe;
   readonly effectiveBounds: TermBounds | undefined;
   readonly grades: Grades;
+  readonly nonLetter: NonLetterGrades;
   readonly range: TermSpan | undefined;
   readonly fallback: SubjectTimeframeFallback | undefined;
 }
@@ -34,6 +40,9 @@ export function scopeSubjectToTimeframe(
   requested: Timeframe,
   anchorTermCode: number | undefined,
 ): ScopedSubjectData {
+  const allTimeNonLetter = sumNonLetterGrades(
+    view.courseRows.map((row) => row.nonLetter),
+  );
   const effectiveAnchor = anchorTermCode ?? view.range?.last.code;
   const requestedBounds = timeframeBounds(requested, effectiveAnchor);
 
@@ -42,6 +51,7 @@ export function scopeSubjectToTimeframe(
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       grades: view.grades,
+      nonLetter: allTimeNonLetter,
       range: view.range,
       fallback: undefined,
     };
@@ -76,6 +86,7 @@ export function scopeSubjectToTimeframe(
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       grades: view.grades,
+      nonLetter: allTimeNonLetter,
       range: view.range,
       fallback:
         view.range === undefined
@@ -92,6 +103,9 @@ export function scopeSubjectToTimeframe(
     effectiveTimeframe: requested,
     effectiveBounds: requestedBounds,
     grades: scopedGrades,
+    // Subject per-term gpaSeries only carries A to F counts; omit non-letter
+    // counts when scoped so all-time totals are never shown under a window.
+    nonLetter: noNonLetterGrades,
     range: scopedRange,
     fallback: undefined,
   };

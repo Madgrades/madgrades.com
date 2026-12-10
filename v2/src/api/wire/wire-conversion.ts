@@ -71,6 +71,11 @@ import {
   noGrades,
   type Grades,
 } from "../../domain/grades/grades.ts";
+import {
+  noNonLetterGrades,
+  nonLetterFromCounts,
+  type NonLetterGrades,
+} from "../../domain/grades/non-letter-grades.ts";
 import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
 
 /** The ID in a resource name, such as `266` in `subjects/266`. */
@@ -96,6 +101,25 @@ export function gradesFromWire(
     C: distribution.cCount,
     D: distribution.dCount,
     F: distribution.fCount,
+  });
+}
+
+export function nonLetterFromWire(
+  distribution: GradeDistribution | undefined,
+): NonLetterGrades {
+  if (distribution === undefined) {
+    return noNonLetterGrades;
+  }
+  return nonLetterFromCounts({
+    S: distribution.sCount,
+    U: distribution.uCount,
+    CR: distribution.crCount,
+    N: distribution.nCount,
+    P: distribution.pCount,
+    I: distribution.iCount,
+    NW: distribution.nwCount,
+    NR: distribution.nrCount,
+    Other: distribution.otherCount,
   });
 }
 
@@ -166,15 +190,18 @@ export function courseGradesFromWire(grades: WireCourseGrades): CourseGrades {
     offerings.push({
       termCode,
       grades: gradesFromWire(offering.distribution),
+      nonLetter: nonLetterFromWire(offering.distribution),
       sections: offering.sections.map((section) => ({
         section: section.section,
         instructorIds: section.instructors.map(idOf),
         grades: gradesFromWire(section.distribution),
+        nonLetter: nonLetterFromWire(section.distribution),
       })),
     });
   }
   return {
     total: gradesFromWire(grades.distribution),
+    totalNonLetter: nonLetterFromWire(grades.distribution),
     offerings,
     instructors: new Map(
       grades.instructors.map((i) => [
@@ -516,6 +543,7 @@ export function subjectPageFromWire(
                   course: courseFromWire(row.course),
                   codes: row.codes,
                   cues: courseCuesFromWire(row),
+                  nonLetter: nonLetterFromWire(row.grades),
                 },
               ],
         )
@@ -547,6 +575,7 @@ export function instructorOfferingsFromWire(
       termCode,
       sectionCount: Math.max(1, offering.sections.length),
       grades: gradesFromWire(offering.distribution),
+      nonLetter: nonLetterFromWire(offering.distribution),
     });
   }
   return offerings;

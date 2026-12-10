@@ -1,4 +1,8 @@
 import { sumGrades, type Grades } from "../../../domain/grades/grades.ts";
+import {
+  sumNonLetterGrades,
+  type NonLetterGrades,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { InstructorOffering } from "../../../domain/instructor/instructor-timeline.ts";
 import type {
   InstructorCourse,
@@ -24,6 +28,7 @@ export interface ScopedInstructorData {
   readonly effectiveTimeframe: Timeframe;
   readonly effectiveBounds: TermBounds | undefined;
   readonly grades: Grades;
+  readonly nonLetter: NonLetterGrades;
   readonly range: TermSpan | undefined;
   readonly courses: readonly InstructorCourse[];
   readonly offerings: readonly InstructorOffering[];
@@ -57,6 +62,9 @@ export function scopeInstructorToTimeframe(
   anchorTermCode: number | undefined,
 ): ScopedInstructorData {
   const allOfferings = offerings ?? [];
+  const allTimeNonLetter = sumNonLetterGrades(
+    allOfferings.map((o) => o.nonLetter),
+  );
   const effectiveAnchor = anchorTermCode ?? view.range?.last.code;
   const requestedBounds = timeframeBounds(requested, effectiveAnchor);
 
@@ -65,6 +73,7 @@ export function scopeInstructorToTimeframe(
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       grades: view.grades,
+      nonLetter: allTimeNonLetter,
       range: view.range,
       courses: view.courses,
       offerings: allOfferings,
@@ -106,6 +115,7 @@ export function scopeInstructorToTimeframe(
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       grades: view.grades,
+      nonLetter: allTimeNonLetter,
       range: view.range,
       courses: view.courses,
       offerings: allOfferings,
@@ -157,6 +167,7 @@ export function scopeInstructorToTimeframe(
     effectiveTimeframe: requested,
     effectiveBounds: requestedBounds,
     grades: scopedGrades,
+    nonLetter: sumNonLetterGrades(scopedOfferings.map((o) => o.nonLetter)),
     range: scopedRange,
     courses: scopedCourses,
     offerings: scopedOfferings,

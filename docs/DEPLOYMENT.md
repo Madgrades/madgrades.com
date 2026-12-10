@@ -79,7 +79,9 @@ remains reserved for internal staging deploys.
    `mailto:hello@madgrades.com`, and emits `<meta name="robots" content="noindex" />`.
    `madgrades.com` and `staging.madgrades.com` render no beta chrome. On v1,
    `BetaPreviewSeam` invites visitors to preview the equivalent path on
-   `https://beta.madgrades.com` and can be dismissed via `localStorage`.
+   `https://beta.madgrades.com` and can be dismissed via `localStorage`. It
+   is off until `BETA_INVITE_ENABLED` in `v1/src/config/betaInvite.js` is set
+   to `true`; merging that one-line change to `main` redeploys v1.
 
 ## Resources
 

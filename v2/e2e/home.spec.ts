@@ -86,7 +86,7 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(firstChip).toBeVisible();
     await expect(firstChip).toHaveAttribute(
       "href",
-      /\/search\?subjects=\d+&termCode=\d+/,
+      /\/search\?subjects=\d+&term=\d+/,
     );
     await expect(section).not.toContainText(/\b[0-4]\.\d\d\b/);
   });

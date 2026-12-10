@@ -20,7 +20,17 @@ export const searchPageMessages = {
       "{count, plural, one {# course for “{query}”} other {# courses for “{query}”}}",
   },
   relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },
-  catalog: /*i18n*/ { id: "search.sort.catalog", message: "Catalog (Subject)" },
+  popular: /*i18n*/ { id: "search.sort.popular", message: "Most Graded" },
+  quickFilters: /*i18n*/ {
+    id: "search.quickFilters",
+    comment: "Accessible label for the one-tap quick filter strip.",
+    message: "Quick filters",
+  },
+  allCourses: /*i18n*/ {
+    id: "search.quickFilter.all",
+    comment: "Quick filter pill that resets filters to show all courses.",
+    message: "All courses",
+  },
   number: /*i18n*/ {
     id: "search.sort.number",
     message: "Number (Lowest First)",

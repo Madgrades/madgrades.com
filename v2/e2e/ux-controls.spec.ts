@@ -17,6 +17,25 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     ).toHaveAttribute("aria-pressed", "true");
     await expect(gradeCard.locator("#grade-chart .chart")).toBeVisible();
 
+    const gradePngBtn = gradeCard.getByRole("button", { name: "Download PNG" });
+    await expect(gradePngBtn).toBeVisible();
+    const [gradePng] = await Promise.all([
+      page.waitForEvent("download"),
+      gradePngBtn.click(),
+    ]);
+    expect(gradePng.suggestedFilename()).toMatch(/\.png$/);
+
+    const gpaPngBtn = gpaCard.getByRole("button", { name: "Download PNG" });
+    await expect(gpaPngBtn).toBeVisible();
+    await expect(gpaCard.locator(".source-attribution")).toBeVisible();
+    await gpaCard.getByRole("button", { name: "Dots", exact: true }).click();
+    await expect(gpaPngBtn).toBeVisible();
+    const [gpaPng] = await Promise.all([
+      page.waitForEvent("download"),
+      gpaPngBtn.click(),
+    ]);
+    expect(gpaPng.suggestedFilename()).toMatch(/\.png$/);
+
     await gradeCard.getByRole("button", { name: "Table", exact: true }).click();
     await expect(
       gradeCard.getByRole("button", { name: "Table", exact: true }),

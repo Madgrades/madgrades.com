@@ -42,7 +42,9 @@ const letterPrefixLimit = 25;
 export function instructorsQueryFromUrl(
   params: URLSearchParams,
 ): InstructorsDirectoryQuery {
-  const query = (params.get("query") ?? "").trim().slice(0, 200);
+  const query = (params.get("query") ?? params.get("q") ?? "")
+    .trim()
+    .slice(0, 200);
   return {
     query,
     letter: query === "" ? letterParam(params) : undefined,
@@ -120,14 +122,16 @@ export async function loadInstructorsDirectory(
     const pages = Math.max(1, Math.ceil(sorted.length / searchPageSize));
     const start = (query.page - 1) * searchPageSize;
     return {
-      entries: sorted.slice(start, start + searchPageSize).map((instructor) => ({
-        id: instructor.id,
-        code: instructor.code,
-        name: instructor.name,
-        href: instructorPath(instructor),
-        graded: instructor.graded,
-        grades: undefined,
-      })),
+      entries: sorted
+        .slice(start, start + searchPageSize)
+        .map((instructor) => ({
+          id: instructor.id,
+          code: instructor.code,
+          name: instructor.name,
+          href: instructorPath(instructor),
+          graded: instructor.graded,
+          grades: undefined,
+        })),
       pages,
       subjects: [],
     };

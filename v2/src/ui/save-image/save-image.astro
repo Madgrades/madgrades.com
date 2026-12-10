@@ -1,7 +1,8 @@
 ---
-// Today's "Save image" export, as a small download icon button: a PNG of
-// the grade chart. The drawing code loads only when the button is clicked,
-// so the page ships almost no JavaScript for it.
+// Download a chart as a 2x PNG matching the active light or dark theme.
+// The canvas drawing code loads only on click, so pages ship minimal JS.
+import type { GpaSeries } from "../gpa-chart/gpa-series.ts";
+import { gpaChartMessages } from "../gpa-chart/gpa-chart.messages.ts";
 import type { GradeSeries } from "../grade-chart/grade-series.ts";
 import { gpaOf, sharesOf } from "../../domain/grades/grades.ts";
 import {
@@ -15,36 +16,68 @@ import { gradeChartMessages } from "../grade-chart/grade-chart.messages.ts";
 import type { ChartImage } from "./chart-image.ts";
 import { saveImageMessages as m } from "./save-image.messages.ts";
 
-interface Props {
-  title: string;
-  series: readonly GradeSeries[];
-}
-const { title, series } = Astro.props;
-const chart: ChartImage = {
-  title,
-  series: series.flatMap((s) =>
-    s.grades.kind === "graded"
-      ? [
-          {
-            legend: t(gradeChartMessages.legend, {
-              name: s.name,
-              gpa: formatShortGpa(gpaOf(s.grades.counts)),
-            }),
-            tone: s.tone,
-            bars: sharesOf(s.grades.counts).map((b) => ({
-              grade: b.grade,
-              share: b.share,
-              percent: formatPercent(b.share),
-              count: formatCount(b.count),
-            })),
-          },
-        ]
-      : [],
-  ),
-};
+type Props =
+  | {
+      kind?: "grades";
+      title: string;
+      subtitle?: string | undefined;
+      series: readonly GradeSeries[];
+    }
+  | {
+      kind: "gpa";
+      title: string;
+      subtitle?: string | undefined;
+      terms: readonly string[];
+      series: readonly GpaSeries[];
+    };
+
+const props = Astro.props;
+const chart: ChartImage =
+  props.kind === "gpa"
+    ? {
+        kind: "gpa",
+        title: props.title,
+        subtitle: props.subtitle,
+        axisLabel: t(gpaChartMessages.axis),
+        terms: props.terms,
+        series: props.series.map((s) => ({
+          legend: s.name,
+          tone: s.tone,
+          values: s.values.map((v) => v ?? null),
+        })),
+      }
+    : {
+        kind: "grades",
+        title: props.title,
+        subtitle: props.subtitle,
+        series: props.series.flatMap((s) =>
+          s.grades.kind === "graded"
+            ? [
+                {
+                  legend: t(gradeChartMessages.legend, {
+                    name: s.name,
+                    gpa: formatShortGpa(gpaOf(s.grades.counts)),
+                  }),
+                  tone: s.tone,
+                  bars: sharesOf(s.grades.counts).map((b) => ({
+                    grade: b.grade,
+                    share: b.share,
+                    percent: formatPercent(b.share),
+                    count: formatCount(b.count),
+                  })),
+                },
+              ]
+            : [],
+        ),
+      };
+
+const hasData =
+  chart.kind === "gpa"
+    ? chart.terms.length > 0 && chart.series.length > 0
+    : chart.series.length > 0;
 ---
 
-{chart.series.length > 0 && (
+{hasData && (
   <button
     type="button"
     class="save-image"
@@ -80,7 +113,7 @@ const chart: ChartImage = {
 </script>
 
 <style>
-  /* A small icon button, so it never takes a row of its own. */
+  /* Matches ChartCard's CSV download button so view switches never shift. */
   .save-image {
     display: inline-flex;
     flex-shrink: 0;
@@ -92,9 +125,14 @@ const chart: ChartImage = {
     color: var(--color-text-muted);
     background: transparent;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: opacity var(--duration-fast);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      background var(--duration-fast),
+      opacity var(--duration-fast);
   }
 
   .save-image:hover {
@@ -103,7 +141,7 @@ const chart: ChartImage = {
   }
 
   .save-image:active {
-    opacity: 0.6;
+    opacity: 0.7;
   }
 
   .save-image[aria-busy="true"] {

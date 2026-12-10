@@ -2335,6 +2335,18 @@ msgstr "System"
 msgid "chartCard.table"
 msgstr "Table"
 
+#. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainClear"
+msgstr "Tap again to clear"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainFilter"
+msgstr "Tap again to filter"
+
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

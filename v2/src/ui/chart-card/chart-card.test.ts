@@ -130,4 +130,20 @@ describe("ChartCard", () => {
     expect(zh).toContain("散点");
     expect(zh).toContain("表格");
   });
+
+  it("uses downloadName for the CSV button filename when provided", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: {
+          title: "Cumulative",
+          downloadName: "MATH 222 cumulative",
+        },
+        slots: {
+          default: '<div class="visually-hidden"><table></table></div>',
+        },
+      }),
+    );
+    expect(html).toContain('data-csv-filename="math-222-cumulative"');
+  });
 });

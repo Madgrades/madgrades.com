@@ -16,6 +16,7 @@ import {
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -69,6 +70,12 @@ const series: GradeSeries[] = courses.map((c) => ({
   grades: c.data.view.grades,
 }));
 const gradeTitle = t(m.gradeTitle, { first: one.legend, second: two.legend });
+const comparisonPrefix = `${one.listings.main.label} vs ${two.listings.main.label}`;
+const gradeDownloadName = buildDownloadStem([
+  comparisonPrefix,
+  "grade-distribution",
+]);
+const gpaDownloadName = buildDownloadStem([comparisonPrefix, "gpa-by-term"]);
 const gpa = alignGpa(courses.map((c) => c.data.view.gpaSeries));
 
 const firstSelection = first.view.selection;
@@ -239,8 +246,17 @@ const columns = [
     )}
   </div>
 
-  <ChartCard title={t(m.gradeCardTitle)} filterResults>
-    <SaveImage slot="action" title={gradeTitle} series={series} />
+  <ChartCard
+    title={t(m.gradeCardTitle)}
+    downloadName={gradeDownloadName}
+    filterResults
+  >
+    <SaveImage
+      slot="action"
+      title={gradeTitle}
+      downloadName={gradeDownloadName}
+      series={series}
+    />
     <GradeChart
       id="grade-chart"
       title={gradeTitle}
@@ -250,11 +266,17 @@ const columns = [
   </ChartCard>
 
   {gpa.terms.length > 0 && (
-    <ChartCard title={t(gpaChartMessages.cardTitle)} filterResults dotsToggle>
+    <ChartCard
+      title={t(gpaChartMessages.cardTitle)}
+      downloadName={gpaDownloadName}
+      filterResults
+      dotsToggle
+    >
       <SaveImage
         slot="action"
         kind="gpa"
         title={t(gpaChartMessages.cardTitle)}
+        downloadName={gpaDownloadName}
         terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({
           name: c.legend,

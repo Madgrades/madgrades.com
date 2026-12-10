@@ -3,10 +3,23 @@
 // courses-listed status, popular subjects in that term, largest courses offered
 // (with identity chips and mini grade histograms, never GPA numbers), and
 // previous/next semester navigation.
+import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import {
+  formatCompactCount,
+  formatShortGpa,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
+import SaveImage from "../../../ui/save-image/save-image.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
 
@@ -17,6 +30,18 @@ const { view } = Astro.props;
 const label = termName(view.term);
 const coursesHeading =
   view.status === "graded" ? t(m.largestCourses) : t(m.coursesOffered);
+const statusLabel =
+  view.status === "graded"
+    ? t(m.statusGraded)
+    : view.status === "directory-only"
+      ? t(m.statusDirectoryOnly)
+      : t(m.statusUpcoming);
+const chartTitle = t(m.chartTitle, { term: label });
+const gradeDownloadName = buildDownloadStem([view.slug, "grades"]);
+const gradeSeries: GradeSeries[] =
+  view.grades.kind === "graded"
+    ? [{ name: t(m.allCoursesSeries), tone: "primary", grades: view.grades }]
+    : [];
 ---
 
 <div class="container term-detail">
@@ -31,9 +56,34 @@ const coursesHeading =
     <div class="title-row">
       <h1>{label}</h1>
       <span class:list={["status-pill", view.status]}>
-        {view.status === "graded" ? t(m.statusGraded) : t(m.statusUpcoming)}
+        {statusLabel}
       </span>
     </div>
+    {view.grades.kind === "graded" && (
+      <div class="facts">
+        <p class="gpa">
+          <span class="numeral big">
+            {formatShortGpa(gpaOf(view.grades.counts))}
+          </span>
+          <span class="gpa-text">
+            <span class="gpa-label">{t(stat.gpa)}</span>
+            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
+          </span>
+        </p>
+        <p class="grades-count">
+          <span
+            title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+          >
+            {t(stat.gradesCompact, {
+              count: formatCompactCount(gradedTotal(view.grades.counts)),
+            })}
+          </span>
+        </p>
+      </div>
+    )}
+    {view.status === "directory-only" && (
+      <p class="summer-note">{t(m.summerNote)}</p>
+    )}
     <div class="meta-row">
       {view.totalCourses > 0 && (
         <p class="count">{t(m.courseCount, { count: view.totalCourses })}</p>
@@ -44,6 +94,41 @@ const coursesHeading =
       </a>
     </div>
   </header>
+
+  {view.grades.kind === "graded" && (
+    <section class="section grades-section" aria-labelledby="term-grades">
+      <ChartCard
+        id="term-grades"
+        title={t(m.gradesHeading)}
+        downloadName={gradeDownloadName}
+      >
+        <SaveImage
+          slot="action"
+          title={chartTitle}
+          downloadName={gradeDownloadName}
+          series={gradeSeries}
+        />
+        <GradeChart
+          id="term-grade-chart"
+          title={chartTitle}
+          series={gradeSeries}
+          caption="hidden"
+        />
+        <SourceAttribution
+          slot="footer"
+          termSource={view.termSource}
+          termLabel={label}
+          report={{
+            entityKind: "term",
+            entityName: label,
+            entityCode: String(view.term.code),
+            pagePath: `/terms/${view.slug}`,
+            termSource: view.termSource,
+          }}
+        />
+      </ChartCard>
+    </section>
+  )}
 
   {view.popularSubjects.length > 0 && (
     <section class="section" aria-labelledby="term-subjects">
@@ -178,6 +263,65 @@ const coursesHeading =
   .status-pill.upcoming {
     color: var(--color-accent);
     background: var(--color-accent-soft);
+  }
+
+  .status-pill.directory-only {
+    color: var(--color-text-muted);
+    background: var(--color-tint);
+  }
+
+  .facts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-3) 0 var(--space-2);
+  }
+
+  .gpa {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .big {
+    font-size: 3rem;
+    line-height: 0.85;
+    color: var(--color-heading);
+  }
+
+  .gpa-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .gpa-label {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .grades-count {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .summer-note {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .grades-section {
+    max-width: 44rem;
+    margin-inline: auto;
   }
 
   .meta-row {
@@ -370,6 +514,10 @@ const coursesHeading =
 
     .head {
       margin-bottom: var(--space-5);
+    }
+
+    .big {
+      font-size: 2.5rem;
     }
 
     .section {

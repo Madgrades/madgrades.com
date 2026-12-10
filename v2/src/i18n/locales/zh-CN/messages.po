@@ -383,6 +383,11 @@ msgstr "{subject}：累计"
 msgid "termDetail.pageTitle"
 msgstr "{term}课程"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.chartTitle"
+msgstr "{term}成绩分布"
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -548,6 +553,11 @@ msgstr "全部 {count} 个学科"
 #: src/features/home/offered-next-term/offered-next-term.messages.ts
 msgid "home.offeredNextTerm.all"
 msgstr "查看{term}全部课程"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allCoursesSeries"
+msgstr "全部课程"
 
 #. Quick filter pill that resets filters to show all courses.
 #. js-lingui-explicit-id
@@ -813,6 +823,11 @@ msgstr "按字母浏览教师"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.description"
 msgstr "浏览 1996 年秋季至今的所有 UW-Madison 学期，查看开设课程与成绩分布概览。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr "按学年浏览"
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
 #. js-lingui-explicit-id
@@ -1166,6 +1181,16 @@ msgstr "已列出课程，成绩待发布"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "开设课程"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "仅课程目录"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "仅课程目录"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1600,6 +1625,11 @@ msgstr "成绩"
 msgid "shortlist.tableGrade"
 msgstr "等级"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.gradesHeading"
+msgstr "成绩分布"
+
 #. Header of the card holding the paired grade distribution chart.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -1621,11 +1651,6 @@ msgstr "成绩分布：最常见的成绩为 {grade}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "已有成绩"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.gradedHeading"
-msgstr "已发布成绩的学期"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -3356,6 +3381,16 @@ msgstr "UW-Madison {term}的开设课程与成绩分布。"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.descriptionUpcoming"
 msgstr "UW-Madison {term}已列出的课程。成绩将在期末后发布。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionDirectoryOnly"
+msgstr "UW-Madison {term}已列出的课程。UW-Madison 不发布夏季学期成绩报告。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.summerNote"
+msgstr "UW-Madison 不发布夏季学期成绩报告。"
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

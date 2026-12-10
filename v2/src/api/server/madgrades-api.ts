@@ -653,6 +653,7 @@ export class VisitorApi {
         request.offeringPattern === undefined
           ? OfferingPattern.UNSPECIFIED
           : offeringPatterns[request.offeringPattern],
+      levels: request.levels === undefined ? [] : [...request.levels],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages

@@ -450,6 +450,7 @@ describe("MadgradesApi page methods", () => {
       sort: "number_desc" as const,
       page: 1,
       compareWith: "c9",
+      levels: [200, 700],
     };
 
     const corrected = await api.searchPage(request);
@@ -460,6 +461,7 @@ describe("MadgradesApi page methods", () => {
       instructors: ["instructors/0006043085"],
       sort: SearchPageSort.NUMBER_DESCENDING,
       compareCourse: "courses/c9",
+      levels: [200, 700],
     });
     expect(corrected).toEqual({
       courses: [

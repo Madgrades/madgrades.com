@@ -298,7 +298,8 @@ const choices = [
     background: var(--color-button-hover);
   }
 
-  .contrast-toggle[aria-pressed="true"] {
+  .contrast-toggle[aria-pressed="true"],
+  :global([data-contrast="more"]) .contrast-toggle {
     color: var(--color-accent-text);
     background: var(--color-accent);
     border-color: var(--color-accent);

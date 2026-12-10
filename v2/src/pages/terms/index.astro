@@ -1,0 +1,26 @@
+---
+import { apiForRequest } from "../../api/server/site-api.ts";
+import { loadTermsIndex } from "../../features/terms/load-terms-index.ts";
+import TermsIndexPage from "../../features/terms/terms-index-page/terms-index-page.astro";
+import { termsIndexPageMessages as m } from "../../features/terms/terms-index-page/terms-index-page.messages.ts";
+import { t } from "../../i18n/i18n.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+const chrome = await loadChrome(api);
+const index = await loadTermsIndex(api, chrome.updatedTermCode);
+---
+
+<PageLayout
+  title={t(m.pageTitle)}
+  description={t(m.description)}
+  active={undefined}
+  chrome={chrome}
+>
+  <TermsIndexPage index={index} />
+</PageLayout>

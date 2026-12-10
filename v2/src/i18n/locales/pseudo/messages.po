@@ -39,6 +39,11 @@ msgstr ""
 msgid "search.countFor"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.courseCount"
+msgstr ""
+
 #. How many courses are shown in the subject catalog.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -65,6 +70,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleRange"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -124,6 +139,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitleCompare"
+msgstr ""
+
+#. Decade jump link label, such as 2020s.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.decade"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -275,6 +296,11 @@ msgstr ""
 msgid "subject.chartTitle"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.pageTitle"
+msgstr ""
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -381,6 +407,11 @@ msgstr ""
 msgid "shortlist.addCourseAdded"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.termNav"
+msgstr ""
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -438,6 +469,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructorsIn"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allSemesters"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -584,6 +620,17 @@ msgstr ""
 msgid "betaBanner.region"
 msgstr ""
 
+#. Fallback link to full search page with comparison mode active.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.browseAll"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.browseAll"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.description"
@@ -602,6 +649,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.description"
 msgstr ""
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
@@ -702,6 +754,11 @@ msgid "searchBox.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.close"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr ""
@@ -750,6 +807,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
+msgstr ""
+
+#. Dialog title when picking a second course to compare against.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingAdd"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -802,6 +865,12 @@ msgstr ""
 msgid "shortlist.copied"
 msgstr ""
 
+#. Brief confirmation shown after copying the comparison link.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copied"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
@@ -812,9 +881,21 @@ msgstr ""
 msgid "ai.copy"
 msgstr ""
 
+#. Accessible label for the copy comparison link button.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLinkAria"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copyLink"
+msgstr ""
+
+#. Button that copies the shareable comparison URL.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLink"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -871,6 +952,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entity.course"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.coursesOffered"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -935,6 +1031,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleCompare"
+msgstr ""
+
+#. Badge on a course already selected in the active comparison.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.current"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1229,8 +1331,23 @@ msgid "gradeSpark.label"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusGraded"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1354,6 +1471,11 @@ msgid "ai.free"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.jumpNav"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
 msgstr ""
@@ -1372,6 +1494,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.largestCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1505,6 +1632,12 @@ msgstr ""
 msgid "about.methodology"
 msgstr ""
 
+#. Accessible label on the mini grade distribution preview bars.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.mostCommonGrade"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
@@ -1532,6 +1665,11 @@ msgid "footer.seasonNewYear"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.nextLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr ""
@@ -1550,6 +1688,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.emptyCourses"
 msgstr ""
 
 #. Shown on a subject page when active level and term filters leave no courses.
@@ -1604,6 +1747,11 @@ msgid "instructorsDir.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.addCourseNoResults"
 msgstr ""
@@ -1611,6 +1759,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1717,6 +1870,12 @@ msgstr ""
 msgid "ai.gemini1"
 msgstr ""
 
+#. Link that opens both compared courses in the Shortlist view.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.openShortlist"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
@@ -1792,6 +1951,11 @@ msgid "course.instructorsHint"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.popularSubjects"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.previewChart"
 msgstr ""
@@ -1800,6 +1964,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.summary"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.previousLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1874,6 +2043,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
 msgid "filterChips.remove"
+msgstr ""
+
+#. Dialog title when replacing one of the two compared courses.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingReplace"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1986,6 +2161,16 @@ msgid "searchBox.label"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchPlaceholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchLabel"
 msgstr ""
@@ -1993,6 +2178,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.unavailable"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2048,6 +2238,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.semesters"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2355,6 +2555,12 @@ msgstr ""
 msgid "course.offeringSummer"
 msgstr ""
 
+#. Action button that swaps the left and right compared courses.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.swap"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
@@ -2514,6 +2720,11 @@ msgid "shortlist.retry"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.hint"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use3"
 msgstr ""
@@ -2573,10 +2784,25 @@ msgstr ""
 msgid "gpaScale.scale"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionGraded"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionUpcoming"
+msgstr ""
+
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.registrarReports"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.pageTitle"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -157,6 +157,13 @@ const { name, size = 16, label } = Astro.props;
       <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none" />
     </>
   )}
+  {name === "swap" && (
+    <>
+      <path d="m7 16-4-4 4-4" />
+      <path d="M3 12h18" />
+      <path d="m17 8 4 4-4 4" />
+    </>
+  )}
 </svg>
 
 <style>

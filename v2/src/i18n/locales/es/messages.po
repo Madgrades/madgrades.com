@@ -626,6 +626,12 @@ msgstr "Beta"
 msgid "betaBanner.region"
 msgstr "Vista previa beta"
 
+#. Fallback link to full search page with comparison mode active.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.browseAll"
+msgstr "Explorar todos los cursos"
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.browseAll"
@@ -754,6 +760,11 @@ msgid "searchBox.clear"
 msgstr "Limpiar búsqueda"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.close"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "Cerrar"
@@ -803,6 +814,12 @@ msgstr "Compara mi horario planeado de otoño: COMP SCI 300, MATH 222 y STAT 302
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
 msgstr "Compara cursos de UW-Madison lado a lado."
+
+#. Dialog title when picking a second course to compare against.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingAdd"
+msgstr "Comparar con {course}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -854,6 +871,12 @@ msgstr "Las cookies son pequeños archivos que un sitio web guarda en tu navegad
 msgid "shortlist.copied"
 msgstr "Copiado"
 
+#. Brief confirmation shown after copying the comparison link.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copied"
+msgstr "Copiado"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
@@ -864,9 +887,21 @@ msgstr "Copiado"
 msgid "ai.copy"
 msgstr "Copiar"
 
+#. Accessible label for the copy comparison link button.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLinkAria"
+msgstr "Copiar enlace de comparación"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copyLink"
+msgstr "Copiar enlace"
+
+#. Button that copies the shareable comparison URL.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLink"
 msgstr "Copiar enlace"
 
 #. js-lingui-explicit-id
@@ -1008,6 +1043,12 @@ msgstr "Acumulado"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleCompare"
 msgstr "Acumulado vs. {selection}"
+
+#. Badge on a course already selected in the active comparison.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.current"
+msgstr "Actual"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1612,6 +1653,12 @@ msgstr "Metodología"
 msgid "about.methodology"
 msgstr "Metodología"
 
+#. Accessible label on the mini grade distribution preview bars.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.mostCommonGrade"
+msgstr "Más común: {grade}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
@@ -1719,6 +1766,11 @@ msgstr "Sin calificaciones registradas."
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "Ningún profesor coincide."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.noResults"
+msgstr "No se encontraron cursos coincidentes."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1838,6 +1890,12 @@ msgstr "Abre Claude en la web en <0>claude.ai</0> o en la aplicación de escrito
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
 msgstr "Abre Gemini en la web en <0>gemini.google.com</0> con la actividad activada."
+
+#. Link that opens both compared courses in the Shortlist view.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.openShortlist"
+msgstr "Abrir en lista corta"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -2003,6 +2061,12 @@ msgstr "Quitar comparación"
 msgid "filterChips.remove"
 msgstr "Quitar filtro {label}"
 
+#. Dialog title when replacing one of the two compared courses.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingReplace"
+msgstr "Reemplazar {course}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -2113,6 +2177,16 @@ msgid "searchBox.label"
 msgstr "Buscar cursos"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchPlaceholder"
+msgstr "Buscar cursos (p. ej. MATH 340, Algorithms)"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchLabel"
+msgstr "Buscar un curso para comparar"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchLabel"
 msgstr "Buscar profesores"
@@ -2121,6 +2195,11 @@ msgstr "Buscar profesores"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "Buscar profesores..."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.unavailable"
+msgstr "La búsqueda no está disponible en este momento."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2497,6 +2576,12 @@ msgstr "Verano"
 msgid "course.offeringSummer"
 msgstr "Verano"
 
+#. Action button that swaps the left and right compared courses.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.swap"
+msgstr "Intercambiar cursos"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
@@ -2659,6 +2744,11 @@ msgstr "Prueba un número de curso, materia o título."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.retry"
 msgstr "Intentar de nuevo"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.hint"
+msgstr "Escribe una materia, número o título para elegir un curso."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

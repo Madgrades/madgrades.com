@@ -628,6 +628,12 @@ msgstr "公测"
 msgid "betaBanner.region"
 msgstr "公测预览"
 
+#. Fallback link to full search page with comparison mode active.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.browseAll"
+msgstr "浏览所有课程"
+
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.browseAll"
@@ -756,6 +762,11 @@ msgid "searchBox.clear"
 msgstr "清除搜索"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.close"
+msgstr "关闭"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "关闭"
@@ -805,6 +816,12 @@ msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
 msgstr "并排对比 UW-Madison 课程。"
+
+#. Dialog title when picking a second course to compare against.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingAdd"
+msgstr "与 {course} 对比"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -856,6 +873,12 @@ msgstr "Cookie 是网站存储在你浏览器中的小型文件。"
 msgid "shortlist.copied"
 msgstr "已复制"
 
+#. Brief confirmation shown after copying the comparison link.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copied"
+msgstr "已复制"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
@@ -866,9 +889,21 @@ msgstr "已复制"
 msgid "ai.copy"
 msgstr "复制"
 
+#. Accessible label for the copy comparison link button.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLinkAria"
+msgstr "复制对比链接"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copyLink"
+msgstr "复制链接"
+
+#. Button that copies the shareable comparison URL.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLink"
 msgstr "复制链接"
 
 #. js-lingui-explicit-id
@@ -1010,6 +1045,12 @@ msgstr "累计"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleCompare"
 msgstr "累计 vs. {selection}"
+
+#. Badge on a course already selected in the active comparison.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.current"
+msgstr "当前"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1614,6 +1655,12 @@ msgstr "统计方法"
 msgid "about.methodology"
 msgstr "统计方法"
 
+#. Accessible label on the mini grade distribution preview bars.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.mostCommonGrade"
+msgstr "最常见成绩：{grade}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
@@ -1721,6 +1768,11 @@ msgstr "暂无成绩记录。"
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.noResults"
+msgstr "未找到匹配的课程。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1840,6 +1892,12 @@ msgstr "在网页版 <0>claude.ai</0> 或桌面应用中打开 Claude。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
 msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录）。"
+
+#. Link that opens both compared courses in the Shortlist view.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.openShortlist"
+msgstr "在候选清单中打开"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -2005,6 +2063,12 @@ msgstr "移除对比"
 msgid "filterChips.remove"
 msgstr "移除筛选 {label}"
 
+#. Dialog title when replacing one of the two compared courses.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingReplace"
+msgstr "替换 {course}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -2115,6 +2179,16 @@ msgid "searchBox.label"
 msgstr "搜索课程"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchPlaceholder"
+msgstr "搜索课程（如 MATH 340、Algorithms）"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchLabel"
+msgstr "搜索要对比的课程"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchLabel"
 msgstr "搜索教师"
@@ -2123,6 +2197,11 @@ msgstr "搜索教师"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "搜索教师..."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.unavailable"
+msgstr "搜索暂时不可用。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2499,6 +2578,12 @@ msgstr "夏季开设"
 msgid "course.offeringSummer"
 msgstr "夏季"
 
+#. Action button that swaps the left and right compared courses.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.swap"
+msgstr "交换课程"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
@@ -2661,6 +2746,11 @@ msgstr "试试课号、学科或课程名称。"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.retry"
 msgstr "重试"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.hint"
+msgstr "输入学科、课号或课程名称以选择课程。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

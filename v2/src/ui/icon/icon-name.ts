@@ -29,4 +29,5 @@ export type IconName =
   | "close"
   | "bookmark"
   | "bookmark-filled"
-  | "tag";
+  | "tag"
+  | "swap";

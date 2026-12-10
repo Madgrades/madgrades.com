@@ -46,6 +46,7 @@ const pages = [
   "/search",
   "/search?query=calculus",
   "/courses/gxsj",
+  "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
   "/subjects/266",
   "/subjects/266?levels=200&term=1272",
   "/subjects",

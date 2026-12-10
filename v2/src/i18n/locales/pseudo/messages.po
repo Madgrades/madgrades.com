@@ -550,6 +550,12 @@ msgstr ""
 msgid "searchBox.closeSearch"
 msgstr ""
 
+#. Link returning to the equivalent page on madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -558,6 +564,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
+msgstr ""
+
+#. Short pill badge shown on beta.madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.badge"
+msgstr ""
+
+#. Accessible landmark label for the public beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.region"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1761,6 +1779,12 @@ msgstr ""
 msgid "searchBox.previewChart"
 msgstr ""
 
+#. Short status line in the beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.summary"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
@@ -2008,6 +2032,12 @@ msgstr ""
 msgid "courseFilters.semesters"
 msgstr ""
 
+#. Mailto link for reporting beta feedback
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedback"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionLogs"
@@ -2115,15 +2145,15 @@ msgstr ""
 msgid "search.corrected"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr ""
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -551,6 +551,12 @@ msgstr "GPA prom."
 msgid "searchBox.closeSearch"
 msgstr "Atrás"
 
+#. Link returning to the equivalent page on madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
+msgstr "Volver al Madgrades clásico"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -560,6 +566,18 @@ msgstr "Barras"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Mejor coincidencia"
+
+#. Short pill badge shown on beta.madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.badge"
+msgstr "Beta"
+
+#. Accessible landmark label for the public beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.region"
+msgstr "Vista previa beta"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -1762,6 +1780,12 @@ msgstr "Elige un profesor para comparar"
 msgid "searchBox.previewChart"
 msgstr "Vista previa de distribución de calificaciones"
 
+#. Short status line in the beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.summary"
+msgstr "Probando el nuevo Madgrades"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
@@ -2009,6 +2033,12 @@ msgstr "Semestre: Todos"
 msgid "courseFilters.semesters"
 msgstr "Semestres"
 
+#. Mailto link for reporting beta feedback
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedback"
+msgstr "Enviar comentarios"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionLogs"
@@ -2116,16 +2146,16 @@ msgstr "Mostrando {term}, quitar filtro de semestre"
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Desde 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

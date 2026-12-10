@@ -1527,6 +1527,12 @@ msgstr ""
 msgid "promo.new"
 msgstr ""
 
+#. Footer toggle label to turn New Year confetti animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonNewYear"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
@@ -2173,6 +2179,12 @@ msgstr ""
 msgid "rateLimited.title"
 msgstr ""
 
+#. Footer toggle label to turn winter snowfall animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonWinter"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
@@ -2234,6 +2246,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.springOnly"
+msgstr ""
+
+#. Footer toggle label to turn spring petals animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonSpring"
 msgstr ""
 
 #. js-lingui-explicit-id

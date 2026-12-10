@@ -51,13 +51,14 @@ export function selectionFromUrl(
 }
 
 /** Optional baseline overlay requested on a single-course page. */
-export type CourseBaseline = "subject";
+export type CourseBaseline = "subject" | "5y";
 
-/** Reads `?baseline=subject` from a course URL; any other value is ignored. */
+/** Reads `?baseline=subject` or `?baseline=5y` from a course URL; any other value is ignored. */
 export function baselineFromUrl(
   params: URLSearchParams,
 ): CourseBaseline | undefined {
-  return params.get("baseline") === "subject" ? "subject" : undefined;
+  const raw = params.get("baseline");
+  return raw === "subject" || raw === "5y" ? raw : undefined;
 }
 
 const leadingUuid =

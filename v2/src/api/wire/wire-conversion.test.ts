@@ -11,6 +11,7 @@ import {
   InstructorGradesSchema,
   SectionGradesSchema,
 } from "../../gen/madgrades/v2/grades_pb.ts";
+import { InstructorSchema } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
   SearchPageCourseSchema,
   SearchPageInstructorSchema,
@@ -20,6 +21,7 @@ import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
 import {
   courseGradesFromWire,
   coursePageCourseFromWire,
+  instructorFromWire,
   instructorOfferingsFromWire,
   nonLetterFromWire,
   subjectFromWire,
@@ -218,5 +220,52 @@ describe("nonLetterFromWire", () => {
       }),
     );
     expect(instructorOfferings[0]?.nonLetter?.kind).toBe("some");
+  });
+});
+
+describe("instructorFromWire", () => {
+  it("decodes cumulative grades when present and leaves grades undefined when absent", () => {
+    const withGrades = instructorFromWire(
+      create(InstructorSchema, {
+        name: "instructors/0006043085",
+        code: "vzghw",
+        displayName: "MARC RENAULT",
+        graded: 50,
+        gradeReports: 2,
+        gpa: 3.2,
+        grades: create(GradeDistributionSchema, {
+          aCount: 20,
+          abCount: 10,
+          bCount: 10,
+          bcCount: 5,
+          cCount: 3,
+          dCount: 1,
+          fCount: 1,
+        }),
+      }),
+    );
+    expect(withGrades.grades).toEqual({
+      kind: "graded",
+      counts: {
+        A: 20,
+        AB: 10,
+        B: 10,
+        BC: 5,
+        C: 3,
+        D: 1,
+        F: 1,
+      },
+    });
+
+    const withoutGrades = instructorFromWire(
+      create(InstructorSchema, {
+        name: "instructors/0006043086",
+        code: "abcde",
+        displayName: "LEGACY API",
+        graded: 10,
+        gradeReports: 1,
+      }),
+    );
+    expect(withoutGrades.grades).toBeUndefined();
   });
 });

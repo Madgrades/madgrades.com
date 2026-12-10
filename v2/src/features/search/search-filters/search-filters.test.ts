@@ -42,6 +42,9 @@ describe("SearchFilters", () => {
     expect(html).toContain('type="checkbox" name="level" value="200" checked');
     expect(html).toContain('type="checkbox" name="level" value="300" checked');
     expect(html).toContain('type="radio" name="offering" value="fall" checked');
+    expect(html).toContain(
+      "Based on the last 3 academic years of course schedules.",
+    );
     expect(html).toContain('type="submit"');
     expect(html).toContain("Apply filters");
     expect(html).not.toContain("<noscript>");

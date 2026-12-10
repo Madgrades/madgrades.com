@@ -168,7 +168,7 @@ export const coursePageMessages = {
   },
   compareToSubject: /*i18n*/ {
     id: "course.compareToSubject",
-    message: "Compare to {subject}",
+    message: "vs. {subject}",
     comment:
       "Quiet chart toolbar toggle to overlay the parent subject's grade distribution.",
   },
@@ -177,6 +177,24 @@ export const coursePageMessages = {
     message: "Hide {subject} average",
     comment:
       "Accessible label for the active subject baseline toggle link when clicking it turns the overlay off.",
+  },
+  compareToLast5Years: /*i18n*/ {
+    id: "course.compareToLast5Years",
+    message: "vs. Last 5 yrs",
+    comment:
+      "Quiet chart toolbar toggle to overlay the course's last 5 years against all time.",
+  },
+  hideLast5Years: /*i18n*/ {
+    id: "course.hideLast5Years",
+    message: "Hide last 5 years overlay",
+    comment:
+      "Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.",
+  },
+  allTime: /*i18n*/ {
+    id: "course.allTime",
+    message: "All time",
+    comment:
+      "Baseline series label for the course's all-time distribution when comparing against the last 5 years.",
   },
   subjectAverage: /*i18n*/ {
     id: "course.subjectAverage",

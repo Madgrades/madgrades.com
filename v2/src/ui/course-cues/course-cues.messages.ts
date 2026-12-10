@@ -3,7 +3,13 @@ export const courseCuesMessages = {
     id: "courseCues.offering",
     comment: "How often a course has run in the last 3 years.",
     message:
-      "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
+      "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}",
+  },
+  notOfferedRecently: /*i18n*/ {
+    id: "courseCues.notOfferedRecently",
+    comment:
+      "Shown in a course row when the course has not been offered in the last 3 academic years.",
+    message: "Not offered recently · last {term}",
   },
   lastTaught: /*i18n*/ {
     id: "courseCues.lastTaught",

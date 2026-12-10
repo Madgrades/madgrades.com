@@ -157,7 +157,20 @@ const letterItems: DirectoryLetterItem[] = [
     padding-bottom: var(--space-8);
   }
 
-  .instructors-skel {
+  .chips-row {
+    margin-bottom: var(--space-4);
+  }
+
+  .index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .index.instructors-skel {
     display: none;
   }
 
@@ -165,7 +178,7 @@ const letterItems: DirectoryLetterItem[] = [
     display: none;
   }
 
-  .results[data-loading="true"] > .instructors-skel {
+  .results[data-loading="true"] > .index.instructors-skel {
     display: grid;
   }
 
@@ -186,19 +199,6 @@ const letterItems: DirectoryLetterItem[] = [
     width: 56px;
     height: 22px;
     flex-shrink: 0;
-  }
-
-  .chips-row {
-    margin-bottom: var(--space-4);
-  }
-
-  .index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
-    margin: 0 0 var(--space-5);
-    padding: 0;
-    list-style: none;
   }
 
   .empty {

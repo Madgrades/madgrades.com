@@ -34,7 +34,7 @@ msgstr "{baseline} 对比 {selection}"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringCadence"
-msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
+msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
@@ -390,7 +390,7 @@ msgstr "{name} 的主页"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.offering"
-msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {不定期}}"
+msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -661,6 +661,12 @@ msgstr "全部学期"
 msgid "subject.allTime"
 msgstr "全部时期"
 
+#. Baseline series label for the course's all-time distribution when comparing against the last 5 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.allTime"
+msgstr "全部时期"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -812,6 +818,18 @@ msgstr "返回旧版 Madgrades"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
 msgstr "柱状"
+
+#. Help tooltip beside the When offered filter explaining the window used to classify cadence labels.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.whenOfferedHelp"
+msgstr "基于最近 3 个学年的课程安排。"
+
+#. Help tooltip explaining how the course offering cadence label is computed.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadenceHelp"
+msgstr "基于最近 3 个学年的课程安排。"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1082,24 +1100,6 @@ msgstr "课程对比"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和 STAT 302。"
-
-#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.compareToSubject"
-msgstr "对比 {subject}"
-
-#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.compareToAllTime"
-msgstr "对比全部时期"
-
-#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.compareToLast5Years"
-msgstr "对比近 5 年"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -1842,6 +1842,12 @@ msgstr "隐藏全部时期对比"
 msgid "subject.hideLast5Years"
 msgstr "隐藏近 5 年对比"
 
+#. Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.hideLast5Years"
+msgstr "隐藏近 5 年叠加"
+
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2428,6 +2434,18 @@ msgstr "无"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
+
+#. Shown in a course row when the course has not been offered in the last 3 academic years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.notOfferedRecently"
+msgstr "近期未开设 · 最近 {term}"
+
+#. Cadence label when a course has no offerings in the last 3 academic years.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringNotRecent"
+msgstr "近期未开设 · 最近 {term}"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -3730,6 +3748,30 @@ msgstr "正在查看共享清单"
 #: src/features/home/student-projects/projects.ts
 msgid "project.uwcoursemap"
 msgstr "用交互式图表查看课程的先修要求。浏览 10,000 多门课程，查看详细课程信息和教授评分，一站搞定。"
+
+#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToSubject"
+msgstr "vs. {subject}"
+
+#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToAllTime"
+msgstr "vs. 全部时期"
+
+#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToLast5Years"
+msgstr "vs. 近 5 年"
+
+#. Quiet chart toolbar toggle to overlay the course's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToLast5Years"
+msgstr "vs. 近 5 年"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

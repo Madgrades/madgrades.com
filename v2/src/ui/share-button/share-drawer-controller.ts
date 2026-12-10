@@ -1,16 +1,33 @@
+import {
+  formatCitations,
+  type CitationTarget,
+} from "../../domain/share/citation.ts";
 import { renderMadgradesQrSvg } from "../../domain/share/qr-code.ts";
 import { buildShareUrl } from "../../domain/share/share-url.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import drawerCss from "./share-drawer.css?inline";
+
+function ensureDrawerStyles(): void {
+  if (document.querySelector("style[data-share-drawer-styles]") !== null) {
+    return;
+  }
+  const style = document.createElement("style");
+  style.dataset.shareDrawerStyles = "";
+  style.textContent = drawerCss;
+  document.head.append(style);
+}
 
 export interface OpenShareOptions {
   readonly url?: string | undefined;
   readonly title?: string | undefined;
   readonly timeframe?: Timeframe | undefined;
+  readonly citation?: CitationTarget | undefined;
   readonly trigger?: HTMLElement | null | undefined;
 }
 
 let activeTrigger: HTMLElement | null = null;
 let copyResetTimer: number | undefined;
+const citeResetTimers = new Map<string, number>();
 let wiredDialog: HTMLDialogElement | null = null;
 
 function isCoarsePointer(): boolean {
@@ -50,6 +67,38 @@ function setCopiedState(dialog: HTMLDialogElement, copied: boolean): void {
   }
 }
 
+function setCiteCopiedState(
+  dialog: HTMLDialogElement,
+  format: "apa" | "bibtex",
+  copied: boolean,
+): void {
+  const button = dialog.querySelector<HTMLButtonElement>(
+    `[data-cite-copy="${format}"]`,
+  );
+  const labelEl = button?.querySelector<HTMLElement>("[data-cite-copy-label]");
+  const liveEl = dialog.querySelector<HTMLElement>("[data-share-live]");
+  if (button === null || labelEl === null || labelEl === undefined) {
+    return;
+  }
+  const text = copied
+    ? (button.dataset.textCopied ?? "Copied")
+    : (button.dataset.textCopy ?? "Copy");
+  button.dataset.copied = copied ? "true" : "false";
+  labelEl.textContent = text;
+  if (liveEl !== null) {
+    liveEl.textContent = copied ? text : "";
+  }
+}
+
+function resetCiteCopiedStates(dialog: HTMLDialogElement): void {
+  for (const timer of citeResetTimers.values()) {
+    window.clearTimeout(timer);
+  }
+  citeResetTimers.clear();
+  setCiteCopiedState(dialog, "apa", false);
+  setCiteCopiedState(dialog, "bibtex", false);
+}
+
 function wireDialogOnce(dialog: HTMLDialogElement): void {
   if (wiredDialog === dialog) {
     return;
@@ -74,6 +123,7 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
       copyResetTimer = undefined;
     }
     setCopiedState(dialog, false);
+    resetCiteCopiedStates(dialog);
     if (activeTrigger?.isConnected) {
       activeTrigger.focus();
     }
@@ -113,6 +163,38 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
       // User dismissed the system share sheet; keep the drawer open.
     });
   });
+
+  for (const format of ["apa", "bibtex"] as const) {
+    const button = dialog.querySelector<HTMLButtonElement>(
+      `[data-cite-copy="${format}"]`,
+    );
+    button?.addEventListener("click", () => {
+      const citationText =
+        format === "apa"
+          ? (dialog.dataset.citeApa ?? "")
+          : (dialog.dataset.citeBibtex ?? "");
+      if (citationText === "") {
+        return;
+      }
+      void copyToClipboard(citationText).then((ok) => {
+        if (!ok) {
+          return;
+        }
+        setCiteCopiedState(dialog, format, true);
+        const existing = citeResetTimers.get(format);
+        if (existing !== undefined) {
+          window.clearTimeout(existing);
+        }
+        citeResetTimers.set(
+          format,
+          window.setTimeout(() => {
+            setCiteCopiedState(dialog, format, false);
+            citeResetTimers.delete(format);
+          }, 2000),
+        );
+      });
+    });
+  }
 }
 
 /**
@@ -124,6 +206,7 @@ export function openShareDrawer(options: OpenShareOptions): void {
   if (dialog === null) {
     return;
   }
+  ensureDrawerStyles();
   wireDialogOnce(dialog);
 
   const shareUrl = buildShareUrl(
@@ -169,7 +252,37 @@ export function openShareDrawer(options: OpenShareOptions): void {
       !isCoarsePointer() || typeof navigator.share !== "function";
   }
 
+  const citeSection =
+    dialog.querySelector<HTMLDetailsElement>("[data-share-cite]");
+  if (citeSection !== null) {
+    if (options.citation !== undefined) {
+      const formatted = formatCitations({
+        target: options.citation,
+        url: shareUrl,
+        accessedAt: new Date(),
+      });
+      dialog.dataset.citeApa = formatted.apa;
+      dialog.dataset.citeBibtex = formatted.bibtex;
+      const apaEl = dialog.querySelector<HTMLElement>("[data-cite-apa]");
+      const bibtexEl = dialog.querySelector<HTMLElement>("[data-cite-bibtex]");
+      if (apaEl !== null) {
+        apaEl.textContent = formatted.apa;
+      }
+      if (bibtexEl !== null) {
+        bibtexEl.textContent = formatted.bibtex;
+      }
+      citeSection.hidden = false;
+      citeSection.open = false;
+    } else {
+      delete dialog.dataset.citeApa;
+      delete dialog.dataset.citeBibtex;
+      citeSection.hidden = true;
+      citeSection.open = false;
+    }
+  }
+
   setCopiedState(dialog, false);
+  resetCiteCopiedStates(dialog);
   document.documentElement.classList.add("share-drawer-open");
   if (!dialog.open) {
     dialog.showModal();

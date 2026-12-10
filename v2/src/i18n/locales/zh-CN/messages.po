@@ -675,6 +675,12 @@ msgstr "任何支持远程 MCP 服务器的应用都可以使用同一个链接�
 msgid "search.offering.any"
 msgstr "不限学期"
 
+#. Heading for the APA citation format block
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeApa"
+msgstr "APA"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
@@ -806,6 +812,12 @@ msgstr "公测"
 msgid "betaBanner.region"
 msgstr "公测预览"
 
+#. Heading for the BibTeX citation format block
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeBibtex"
+msgstr "BibTeX"
+
 #. Accessible label for the breadcrumb trail above a subject heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -916,6 +928,12 @@ msgstr "选择 Add custom connector（添加自定义连接器）。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "选择“新建连接器”，然后选择“自定义”。"
+
+#. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeThisPage"
+msgstr "引用此页面"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1148,6 +1166,18 @@ msgstr "已复制"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
 msgstr "复制"
+
+#. Button label to copy the APA citation to the clipboard
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyApa"
+msgstr "复制 APA"
+
+#. Button label to copy the BibTeX citation to the clipboard
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyBibtex"
+msgstr "复制 BibTeX"
 
 #. Accessible label for the copy comparison link button.
 #. js-lingui-explicit-id
@@ -2675,6 +2705,12 @@ msgstr "重置"
 msgid "privacy.retentionTitle"
 msgstr "信息保留与安全"
 
+#. Retrieval date shown in the print-only page footer
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.printRetrieved"
+msgstr "检索日期：{date}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.revision"
@@ -3567,6 +3603,12 @@ msgstr "UW-Madison {term}已列出的课程。UW-Madison 不发布夏季学期�
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.summerNote"
 msgstr "UW-Madison 不发布夏季学期成绩报告。"
+
+#. Editorial subtitle shown beside Madgrades in the print-only page header
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.printMasthead"
+msgstr "UW-Madison 成绩分布"
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

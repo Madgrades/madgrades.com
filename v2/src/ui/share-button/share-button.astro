@@ -2,6 +2,7 @@
 // Compact Share icon button for entity headers (course, subject, instructor).
 // Opens the lazy-loaded ShareDrawer with a Madgrades-themed QR code and URL.
 // Hidden when JavaScript is off, since the drawer and clipboard require JS.
+import type { CitationTarget } from "../../domain/share/citation.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
@@ -13,11 +14,13 @@ interface Props {
   title: string;
   /** Optional active timeframe to preserve when sharing cookie-scoped views. */
   timeframe?: Timeframe | undefined;
+  /** Optional citation metadata for the "Cite this page" disclosure in ShareDrawer. */
+  citation?: CitationTarget | undefined;
   /** Include the shared <dialog> drawer (true by default; set false if already mounted). */
   includeDrawer?: boolean;
 }
 
-const { title, timeframe, includeDrawer = true } = Astro.props;
+const { title, timeframe, citation, includeDrawer = true } = Astro.props;
 const label = t(m.share);
 const ariaLabel = t(m.shareAria, { title });
 const shareRange =
@@ -28,6 +31,21 @@ const shareFrom =
   timeframe?.kind === "custom" ? String(timeframe.fromCode) : undefined;
 const shareTo =
   timeframe?.kind === "custom" ? String(timeframe.toCode) : undefined;
+const citeKind = citation?.kind;
+const citeTitle =
+  citation === undefined
+    ? undefined
+    : citation.kind === "course"
+      ? citation.title
+      : citation.kind === "semester"
+        ? citation.term
+        : citation.name;
+const citeLabel =
+  citation?.kind === "course"
+    ? citation.listing
+    : citation?.kind === "subject"
+      ? citation.abbreviation
+      : undefined;
 ---
 
 <button
@@ -38,6 +56,9 @@ const shareTo =
   data-share-range={shareRange}
   data-share-from={shareFrom}
   data-share-to={shareTo}
+  data-cite-kind={citeKind}
+  data-cite-title={citeTitle}
+  data-cite-label={citeLabel}
   aria-label={ariaLabel}
   title={label}
 >

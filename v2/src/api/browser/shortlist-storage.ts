@@ -2,10 +2,13 @@ import {
   addToShortlist,
   normalizeShortlistCodes,
   parseShortlist,
+  parseShortlistView,
   removeFromShortlist,
   serializeShortlist,
   shortlistStorageKey,
+  shortlistViewStorageKey,
   toggleShortlist,
+  type ShortlistView,
 } from "../../domain/shortlist/shortlist.ts";
 
 const changeEvent = "madgrades:shortlist";
@@ -55,6 +58,29 @@ export function removeStoredShortlist(code: string): readonly string[] {
 /** Clears all saved courses from localStorage. */
 export function clearStoredShortlist(): readonly string[] {
   return writeShortlist([]);
+}
+
+/** Reads the visitor's preferred shortlist comparison layout from localStorage. */
+export function readShortlistView(): ShortlistView {
+  try {
+    return parseShortlistView(localStorage.getItem(shortlistViewStorageKey));
+  } catch {
+    return "columns";
+  }
+}
+
+/** Persists the visitor's preferred shortlist comparison layout in localStorage. */
+export function writeShortlistView(view: ShortlistView): ShortlistView {
+  try {
+    if (view === "columns") {
+      localStorage.removeItem(shortlistViewStorageKey);
+    } else {
+      localStorage.setItem(shortlistViewStorageKey, view);
+    }
+  } catch {
+    // Private windows may refuse storage; the in-memory selection still updates.
+  }
+  return view;
 }
 
 /**

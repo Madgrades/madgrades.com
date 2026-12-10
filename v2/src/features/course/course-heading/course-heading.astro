@@ -77,7 +77,7 @@ function parts(listing: Listing): { subject: string; number: string } {
       <p class="gpa">
         <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
         <span class="gpa-text">
-          <span class="label">{t(stat.gpa)}</span>
+          <span class="label">{t(m.allTimeGpa)}</span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />
         </span>
       </p>
@@ -121,10 +121,13 @@ function parts(listing: Listing): { subject: string; number: string } {
   }
 
   .listing {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .listing a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: inherit;
     text-decoration: underline;
     text-decoration-color: transparent;
@@ -230,7 +233,6 @@ function parts(listing: Listing): { subject: string; number: string } {
     .meta {
       font-size: var(--font-size-xs);
       color: var(--color-text-muted);
-      opacity: 0.85;
     }
   }
 </style>

@@ -43,6 +43,10 @@ export function fillCourse(template: string, course: string): string {
   return template.replace("{course}", course);
 }
 
+export function fillLevel(template: string, level: number): string {
+  return template.replace("{level}", String(level));
+}
+
 export function copyText(text: string): Promise<boolean> {
   const clipboard = navigator.clipboard as Clipboard | undefined;
   if (clipboard === undefined || typeof clipboard.writeText !== "function") {

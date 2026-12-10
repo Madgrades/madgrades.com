@@ -32,7 +32,13 @@ const titleId = `${id}-title`;
       <FilterSheetButton sheet={id} active={active} />
     </div>
   )}
-  <dialog class="sheet" id={id} data-filter-sheet aria-labelledby={titleId}>
+  <dialog
+    class="sheet"
+    id={id}
+    data-filter-sheet
+    aria-labelledby={titleId}
+    aria-modal="true"
+  >
     <div class="sheet-head">
       <h2 id={titleId}>{t(m.open)}</h2>
       <button type="button" class="close" data-closes-sheet>

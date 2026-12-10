@@ -57,4 +57,14 @@ export const searchBoxMessages = {
     id: "searchBox.previewChart",
     message: "Preview grade distribution",
   },
+  oneResult: /*i18n*/ {
+    id: "searchBox.oneResult",
+    comment: "Screen reader announcement when one search suggestion loads",
+    message: "1 suggestion available",
+  },
+  resultsCount: /*i18n*/ {
+    id: "searchBox.resultsCount",
+    comment: "Screen reader announcement when multiple search suggestions load",
+    message: "{count} suggestions available",
+  },
 };

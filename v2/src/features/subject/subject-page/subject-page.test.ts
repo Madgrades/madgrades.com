@@ -128,7 +128,7 @@ describe("SubjectPage", () => {
       view,
       query: { ...query, termCode: spring.code },
     });
-    expect(filtered).toContain('aria-pressed="true"');
+    expect(filtered).toContain('aria-current="true"');
     expect(filtered).toContain('href="/subjects/266"');
     expect(filtered).toContain("1 course");
     expect(filtered).toContain("Clear");
@@ -156,7 +156,9 @@ describe("SubjectPage", () => {
     // Toggling 100s adds it alongside 500s; toggling term preserves levels=500.
     expect(oneLevel).toContain('href="/subjects/266?levels=100,500"');
     expect(oneLevel).toContain('href="/subjects/266?levels=500&amp;term=1254"');
-    expect(oneLevel).toMatch(/class="clear-link\b[^"]*" href="\/subjects\/266"/);
+    expect(oneLevel).toMatch(
+      /class="clear-link\b[^"]*" href="\/subjects\/266"/,
+    );
 
     const combined = await render({
       view,
@@ -166,7 +168,9 @@ describe("SubjectPage", () => {
     // Toggling term off keeps levels=500; toggling 500s off keeps term=1254.
     expect(combined).toContain('href="/subjects/266?levels=500"');
     expect(combined).toContain('href="/subjects/266?term=1254"');
-    expect(combined).toContain('href="/subjects/266?levels=100,500&amp;term=1254"');
+    expect(combined).toContain(
+      'href="/subjects/266?levels=100,500&amp;term=1254"',
+    );
   });
 
   it("shows an empty state when active level and term filters match no courses", async () => {

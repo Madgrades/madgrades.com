@@ -91,9 +91,13 @@
 }
 
 .search-box-input:focus {
-  outline: none;
   background: var(--color-surface);
   border-color: var(--color-accent);
+}
+
+.search-box-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* In the header it is one header control: a fixed height, text centred by
@@ -177,9 +181,13 @@
 }
 
 .search-box-hero .search-box-input:focus {
-  outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 4px var(--color-accent-soft);
+}
+
+.search-box-hero .search-box-input:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .search-box-hero .search-box-submit {
@@ -494,7 +502,7 @@
 .search-box-live-code {
   font-size: var(--font-size-xs);
   font-weight: 800;
-  color: var(--color-accent);
+  color: var(--color-link-accent);
 }
 
 .search-box-live-title {

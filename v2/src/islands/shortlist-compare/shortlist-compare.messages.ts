@@ -155,4 +155,64 @@ export const shortlistCompareMessages = {
     id: "shortlist.addCourseUnavailable",
     message: "Search is unavailable.",
   },
+  viewLabel: /*i18n*/ {
+    id: "shortlist.viewLabel",
+    comment: "Accessible label for the Columns | Cards view toggle",
+    message: "Comparison layout",
+  },
+  viewColumns: /*i18n*/ {
+    id: "shortlist.viewColumns",
+    comment: "Button label for the side-by-side column comparison view",
+    message: "Columns",
+  },
+  viewCards: /*i18n*/ {
+    id: "shortlist.viewCards",
+    comment: "Button label for the stacked card view",
+    message: "Cards",
+  },
+  gradesRowLabel: /*i18n*/ {
+    id: "shortlist.gradesRowLabel",
+    comment: "Row label for the compact grade distribution chart",
+    message: "Grades",
+  },
+  totalGradesLabel: /*i18n*/ {
+    id: "shortlist.totalGradesLabel",
+    comment: "Row label for total A to F grades on record",
+    message: "Total grades",
+  },
+  studentsPerYearLabel: /*i18n*/ {
+    id: "shortlist.studentsPerYearLabel",
+    comment: "Row label for approximate students per year",
+    message: "Students / yr",
+  },
+  perYearCompact: /*i18n*/ {
+    id: "shortlist.perYearCompact",
+    comment: "Compact approximate students per year, e.g. ~1.6K/yr",
+    message: "~{count}/yr",
+  },
+  whenOfferedLabel: /*i18n*/ {
+    id: "shortlist.whenOfferedLabel",
+    comment: "Row label for offering cadence (e.g. Fall & Spring)",
+    message: "When offered",
+  },
+  lastTaughtLabel: /*i18n*/ {
+    id: "shortlist.lastTaughtLabel",
+    comment: "Row label for the most recent term the course was taught",
+    message: "Last taught",
+  },
+  levelLabel: /*i18n*/ {
+    id: "shortlist.levelLabel",
+    comment: "Row label for the course number level band (e.g. 200-level)",
+    message: "Level",
+  },
+  levelBand: /*i18n*/ {
+    id: "shortlist.levelBand",
+    comment: "Course level band such as 200-level or 500-level",
+    message: "{level}-level",
+  },
+  levelUnder100: /*i18n*/ {
+    id: "shortlist.levelUnder100",
+    comment: "Course level band for numbers below 100",
+    message: "Under 100-level",
+  },
 };

@@ -399,6 +399,11 @@ msgstr "{subject}: Acumulado"
 msgid "termDetail.pageTitle"
 msgstr "Cursos de {term}"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.chartTitle"
+msgstr "Distribución de calificaciones de {term}"
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -564,6 +569,11 @@ msgstr "Las {count} materias"
 #: src/features/home/offered-next-term/offered-next-term.messages.ts
 msgid "home.offeredNextTerm.all"
 msgstr "Todos los cursos de {term}"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allCoursesSeries"
+msgstr "Todos los cursos"
 
 #. Quick filter pill that resets filters to show all courses.
 #. js-lingui-explicit-id
@@ -829,6 +839,11 @@ msgstr "Explorar profesores por letra"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.description"
 msgstr "Explora los semestres de UW-Madison desde otoño de 1996 hasta hoy, con cursos ofrecidos y resúmenes de calificaciones."
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr "Por año académico"
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
 #. js-lingui-explicit-id
@@ -1182,6 +1197,16 @@ msgstr "Cursos publicados, calificaciones pendientes"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "Cursos ofrecidos"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "Solo cursos"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "Solo cursos"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1622,6 +1647,11 @@ msgstr "Calificación"
 msgid "shortlist.tableGrade"
 msgstr "Calificación"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.gradesHeading"
+msgstr "Distribución de calificaciones"
+
 #. Header of the card holding the paired grade distribution chart.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -1643,11 +1673,6 @@ msgstr "Distribución de calificaciones: más común {grade}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "Con calificaciones"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.gradedHeading"
-msgstr "Semestres con calificaciones"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -3426,6 +3451,16 @@ msgstr "Cursos y distribuciones de calificaciones de UW-Madison para {term}."
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.descriptionUpcoming"
 msgstr "Cursos publicados de UW-Madison para {term}. Las calificaciones aparecerán después de los exámenes finales."
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionDirectoryOnly"
+msgstr "Cursos publicados de UW-Madison para {term}. UW-Madison no publica informes de calificaciones de verano."
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.summerNote"
+msgstr "UW-Madison no publica informes de calificaciones de verano."
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

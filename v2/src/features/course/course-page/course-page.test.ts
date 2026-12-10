@@ -106,6 +106,7 @@ async function render(
     timeframe?: Timeframe;
     timeframeSource?: TimeframeSource;
     hasNonDefaultCookie?: boolean;
+    baseline?: "subject" | "5y";
     subjectBaseline?: SubjectView;
   } = {},
   requestUrl?: string,
@@ -635,12 +636,12 @@ describe("CoursePage subject baseline comparison", () => {
     courseRows: [],
   };
 
-  it("shows a quiet opt-in Compare to COMP SCI toggle when unfiltered, and hides it when an instructor or term is selected", async () => {
+  it("shows a quiet opt-in vs. COMP SCI toggle when unfiltered, and hides it when an instructor or term is selected", async () => {
     const defaultHtml = await render({
       instructorId: undefined,
       termCode: undefined,
     });
-    expect(defaultHtml).toContain("Compare to COMP SCI");
+    expect(defaultHtml).toContain("vs. COMP SCI");
     expect(defaultHtml).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?baseline=subject"',
     );
@@ -650,8 +651,45 @@ describe("CoursePage subject baseline comparison", () => {
       instructorId: "001",
       termCode: undefined,
     });
-    expect(filteredHtml).not.toContain("Compare to COMP SCI");
+    expect(filteredHtml).not.toContain("vs. COMP SCI");
     expect(filteredHtml).not.toContain("baseline=subject");
+  });
+
+  it("offers vs. Last 5 yrs on All time when older history exists and overlays paired series when active", async () => {
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const inactive = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      { latestTermCode: spring2026.code },
+    );
+    expect(inactive).toContain("vs. Last 5 yrs");
+    expect(inactive).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?baseline=5y"',
+    );
+    expect(inactive).not.toContain("All time vs. Last 5 yrs");
+
+    const active = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      { latestTermCode: spring2026.code, baseline: "5y" },
+    );
+    expect(active).toContain("All time vs. Last 5 yrs");
+    expect(active).toContain("All time · ");
+    expect(active).toContain("Last 5 yrs · ");
+    expect(active).toContain('aria-label="Hide last 5 years overlay"');
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {

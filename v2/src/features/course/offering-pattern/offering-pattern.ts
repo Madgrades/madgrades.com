@@ -17,6 +17,7 @@ export interface YearOfferings {
 export interface OfferingSummary {
   readonly years: readonly YearOfferings[];
   readonly cadence: Offering | undefined;
+  readonly lastTerm: Pick<Term, "season" | "year"> | undefined;
 }
 
 export type OfferingTermInput = Pick<Term, "season" | "year"> & {
@@ -37,6 +38,7 @@ export function summarizeOfferings(
     return {
       years: [],
       cadence: undefined,
+      lastTerm: undefined,
     };
   }
   const byYear = new Map<
@@ -101,8 +103,21 @@ export function summarizeOfferings(
       });
     }
   }
+  const newest = sortedYears[0];
+  const lastTerm: Pick<Term, "season" | "year"> | undefined =
+    newest === undefined
+      ? undefined
+      : {
+          year: newest[0],
+          season: newest[1].fall
+            ? "fall"
+            : newest[1].summer
+              ? "summer"
+              : "spring",
+        };
   return {
     years,
     cadence: offeringOf(recent),
+    lastTerm,
   };
 }

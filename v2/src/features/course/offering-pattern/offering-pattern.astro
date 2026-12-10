@@ -2,6 +2,7 @@
 import type { Offering } from "../../../domain/course/course-cues.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import {
   summarizeOfferings,
   type OfferingTermInput,
@@ -64,11 +65,20 @@ const seasons = [
 {summary.years.length > 0 && (
   <section class="offering-pattern">
     <div class="op-head">
-      <h2>{t(m.title)}</h2>
-      {summary.cadence !== undefined && (
+      <div class="op-title">
+        <h2>{t(m.title)}</h2>
+        <HelpTip text={t(m.cadenceHelp)} />
+      </div>
+      {summary.cadence !== undefined ? (
         <span class="op-cadence">
           {t(m.cadence, { cadence: selectKey[summary.cadence] })}
         </span>
+      ) : (
+        summary.lastTerm !== undefined && (
+          <span class="op-cadence">
+            {t(m.notOfferedRecently, { term: termName(summary.lastTerm) })}
+          </span>
+        )
       )}
     </div>
     <div class="op-rows">
@@ -119,10 +129,17 @@ const seasons = [
   }
 
   .op-head {
+    position: relative;
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+  }
+
+  .op-title {
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
+    gap: 0.35rem;
   }
 
   h2 {

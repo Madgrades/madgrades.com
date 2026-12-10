@@ -311,7 +311,7 @@ describe("SubjectPage", () => {
     expect(html).not.toContain('data-timeframe-disabled="10y"');
   });
 
-  it("offers Compare to last 5 yrs on All time when older history exists and overlays paired series when active", async () => {
+  it("offers vs. Last 5 yrs on All time when older history exists and overlays paired series when active", async () => {
     const oldTerm: Term = {
       code: 1072,
       season: "fall",
@@ -337,7 +337,7 @@ describe("SubjectPage", () => {
       view: historicView,
       latestTermCode: 1264,
     });
-    expect(inactive).toContain("Compare to last 5 yrs");
+    expect(inactive).toContain("vs. Last 5 yrs");
     expect(inactive).toContain(
       'href="/subjects/266/computer-sciences?baseline=5y"',
     );
@@ -356,9 +356,9 @@ describe("SubjectPage", () => {
     expect(active).toContain('href="/subjects/266/computer-sciences"');
   });
 
-  it("offers Compare to all time when viewing a scoped timeframe and hides the toggle when history fits inside 5 years", async () => {
+  it("offers vs. All time when viewing a scoped timeframe and hides the toggle when history fits inside 5 years", async () => {
     const shortHistory = await render({ view, latestTermCode: 1264 });
-    expect(shortHistory).not.toContain("Compare to last 5 yrs");
+    expect(shortHistory).not.toContain("vs. Last 5 yrs");
 
     const oldTerm: Term = {
       code: 1072,
@@ -382,7 +382,7 @@ describe("SubjectPage", () => {
       timeframe: { kind: "preset", preset: "5y" },
       timeframeSource: "url",
     });
-    expect(scopedActive).toContain("Compare to all time");
+    expect(scopedActive).toContain("vs. All time");
     expect(scopedActive).toContain("All time vs. Last 5 yrs");
     expect(scopedActive).toContain('class="baseline-toggle active');
   });

@@ -82,7 +82,10 @@ const shortRevision = revision.slice(0, 7);
             <a href="/about">{t(m.about)}</a>
           </li>
           <li>
-            <a href="https://api.madgrades.com">{t(m.api)}</a>
+            <a class="external-link" href="https://api.madgrades.com">
+              <span>{t(m.api)}</span>
+              <Icon name="external" size={12} />
+            </a>
           </li>
           <li>
             <a href="/ai">{t(m.ai)}</a>
@@ -286,6 +289,14 @@ const shortRevision = revision.slice(0, 7);
     display: inline-flex;
     align-items: center;
     min-height: 2rem;
+  }
+
+  .external-link {
+    gap: 0.3rem;
+  }
+
+  .external-link :global(.icon) {
+    opacity: 0.72;
   }
 
   p {

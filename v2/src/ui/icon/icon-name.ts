@@ -32,4 +32,8 @@ export type IconName =
   | "bookmark-filled"
   | "tag"
   | "swap"
-  | "share";
+  | "share"
+  | "calendar"
+  | "user"
+  | "reset"
+  | "flag";

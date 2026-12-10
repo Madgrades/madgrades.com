@@ -30,11 +30,11 @@ describe("SourceAttribution", () => {
     expect(html).toContain("Source:");
     expect(html).toContain("Spring 2026 PDF (p. 110)");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
-    expect(html).toContain(">CSV</a>");
+    expect(html).toContain(">CSV</span>");
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
     );
-    expect(html).toContain(">Raw CSV</a>");
+    expect(html).toContain(">Raw CSV</span>");
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv?plain=1#L812",
     );

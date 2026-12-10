@@ -411,6 +411,20 @@ export function ShortlistCompare({
             : "shortlist-empty shortlist-local-mount"
         }
       >
+        <svg
+          className="shortlist-empty-icon"
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" />
+        </svg>
         <h2>{isSharedView ? labels.sharedEmpty : labels.emptyTitle}</h2>
         <p>{labels.emptyBody}</p>
         {canAddMore && (
@@ -465,6 +479,24 @@ export function ShortlistCompare({
               onClick={handleSaveShared}
               disabled={allSaved}
             >
+              <svg
+                className="shortlist-btn-icon"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                {allSaved ? (
+                  <path d="m5 12 5 5 9-10" />
+                ) : (
+                  <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" />
+                )}
+              </svg>
               <span className="shortlist-label-box">
                 <span className="shortlist-label">
                   {allSaved ? labels.savedAll : labels.saveAll}
@@ -559,7 +591,21 @@ export function ShortlistCompare({
                 clearStoredShortlist();
               }}
             >
-              {labels.clearAll}
+              <svg
+                className="shortlist-btn-icon"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+              <span>{labels.clearAll}</span>
             </button>
           )}
         </div>
@@ -609,7 +655,19 @@ export function ShortlistCompare({
                       handleRemove(course.code);
                     }}
                   >
-                    <span aria-hidden="true">{"\u00d7"}</span>
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
                   </button>
                 </div>
               </div>

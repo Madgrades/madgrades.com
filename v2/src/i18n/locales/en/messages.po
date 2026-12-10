@@ -1613,11 +1613,6 @@ msgid "about.openSource"
 msgstr "Madgrades is <0>open source</0>. Pull requests are welcome: there are always features to add and bugs to fix."
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.aboutText"
-msgstr "Madgrades is a small, open source project built by UW-Madison students and alumni. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996."
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr "Madgrades is made for university students. It is not intended for children under 13, and we do not knowingly collect their information. If you believe a child has given us information, email us and we will delete it."
@@ -1631,6 +1626,11 @@ msgstr "Madgrades is not affiliated with or endorsed by UW Madison, and this is 
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades is unaffiliated with UW Madison."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades makes UW-Madison's public grade reports searchable by course, subject, and instructor. It is free, open source, and maintained by UW-Madison students and alumni."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

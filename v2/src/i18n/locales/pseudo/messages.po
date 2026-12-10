@@ -172,7 +172,7 @@ msgstr ""
 msgid "explore.valueLabel"
 msgstr ""
 
-#. Short jump link label for a course level group.
+#. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelJump"
@@ -595,6 +595,12 @@ msgstr ""
 msgid "ai.claude"
 msgstr ""
 
+#. Link to clear active course filters on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.clearFilters"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
@@ -945,6 +951,12 @@ msgstr ""
 msgid "course.instructorsFilterLabel"
 msgstr ""
 
+#. Accessible label for the course filter controls on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterCourses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterInstructors"
@@ -1147,12 +1159,6 @@ msgstr ""
 msgid "ai.free"
 msgstr ""
 
-#. Accessible label for the level jump links on a subject page.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.levelNav"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
@@ -1314,6 +1320,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
+msgstr ""
+
+#. Shown on a subject page when active level and term filters leave no courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noMatchingCourses"
 msgstr ""
 
 #. js-lingui-explicit-id

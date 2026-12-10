@@ -2,8 +2,11 @@ import type { Term } from "../terms/term.ts";
 import { noGrades } from "../grades/grades.ts";
 import type { SubjectCourseRow } from "./subject-view.ts";
 import {
+  availableLevels,
+  filterByLevels,
   filterOfferedInTerm,
   groupCoursesByLevel,
+  isLevelBucket,
   latestOfferedTerm,
   levelBucketOf,
 } from "./subject-catalog.ts";
@@ -104,5 +107,41 @@ describe("latestOfferedTerm and filterOfferedInTerm", () => {
     expect(
       filterOfferedInTerm(rows, spring26.code).map((r) => r.course.number),
     ).toEqual(["300"]);
+  });
+});
+
+describe("isLevelBucket, availableLevels and filterByLevels", () => {
+  it("validates level bucket names", () => {
+    expect(isLevelBucket("under-100")).toBe(true);
+    expect(isLevelBucket("200")).toBe(true);
+    expect(isLevelBucket("600+")).toBe(true);
+    expect(isLevelBucket("700")).toBe(false);
+    expect(isLevelBucket("")).toBe(false);
+  });
+
+  it("lists distinct levels in bulletin order", () => {
+    const rows = [
+      row("577", "Algorithms"),
+      row("200", "Programming I"),
+      row("540", "Artificial Intelligence"),
+      row("799", "Research"),
+    ];
+    expect(availableLevels(rows)).toEqual(["200", "500", "600+"]);
+  });
+
+  it("filters rows to any selected level and returns all rows when empty", () => {
+    const rows = [
+      row("200", "Programming I"),
+      row("300", "Programming II"),
+      row("577", "Algorithms"),
+      row("799", "Research"),
+    ];
+    expect(filterByLevels(rows, [])).toEqual(rows);
+    expect(
+      filterByLevels(rows, ["200", "500"]).map((r) => r.course.number),
+    ).toEqual(["200", "577"]);
+    expect(
+      filterByLevels(rows, ["600+"]).map((r) => r.course.number),
+    ).toEqual(["799"]);
   });
 });

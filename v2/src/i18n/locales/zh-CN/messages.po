@@ -175,7 +175,7 @@ msgstr "{instructor}：累计"
 msgid "explore.valueLabel"
 msgstr "{label}："
 
-#. Short jump link label for a course level group.
+#. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelJump"
@@ -598,6 +598,12 @@ msgstr "人数过少、未公布成绩的班级不计入。"
 msgid "ai.claude"
 msgstr "Claude"
 
+#. Link to clear active course filters on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.clearFilters"
+msgstr "清除"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
@@ -948,6 +954,12 @@ msgstr "按教师姓名筛选"
 msgid "course.instructorsFilterLabel"
 msgstr "按 {name} 筛选图表"
 
+#. Accessible label for the course filter controls on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterCourses"
+msgstr "筛选课程"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterInstructors"
@@ -1150,12 +1162,6 @@ msgstr "教师"
 msgid "ai.free"
 msgstr "免费，无需账号。设置只需一分钟。"
 
-#. Accessible label for the level jump links on a subject page.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.levelNav"
-msgstr "跳转到课程级别"
-
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
@@ -1318,6 +1324,12 @@ msgstr "未找到课程"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
 msgstr "该学科在 {term} 未开设课程。"
+
+#. Shown on a subject page when active level and term filters leave no courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noMatchingCourses"
+msgstr "没有符合这些筛选条件的课程。"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

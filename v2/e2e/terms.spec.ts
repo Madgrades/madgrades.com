@@ -45,7 +45,9 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
       /^\/courses\/[a-z]+\?termCode=1264$/,
     );
     await expect(courseCard.locator(".grade-spark")).toBeVisible();
-    await expect(page.locator(".term-detail")).not.toContainText(/\b[0-4]\.\d\d\b/);
+    await expect(page.locator(".term-detail .course-list")).not.toContainText(
+      /\b[0-4]\.\d\d\b/,
+    );
 
     // Popular subjects link into search filtered by subject + term.
     const subjectChip = page.locator(".term-detail .subject-chips .chip").first();
@@ -64,6 +66,26 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     await expect(page.locator(".status-pill.upcoming")).toContainText(
       "Courses listed, grades pending",
     );
+    await expect(page.locator(".term-detail .chart-card")).toHaveCount(0);
+  });
+
+  test("/terms/summer-2020 renders directory-only status without Grades pending or an empty chart", async ({
+    page,
+  }) => {
+    await page.goto("/terms/summer-2020");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Summer 2020" }),
+    ).toBeVisible();
+    await expect(page.locator(".status-pill.directory-only")).toHaveText(
+      "Courses only",
+    );
+    await expect(page.locator(".term-detail")).toContainText(
+      "UW-Madison does not publish summer grade reports.",
+    );
+    await expect(page.locator(".term-detail")).not.toContainText(
+      "Grades pending",
+    );
+    await expect(page.locator(".term-detail .chart-card")).toHaveCount(0);
   });
 
   test("numeric term codes redirect to canonical slugs and unknown slugs return 404", async ({

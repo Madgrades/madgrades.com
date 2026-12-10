@@ -1,17 +1,21 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Subject } from "../../domain/course/course.ts";
-import { gradesFromCounts } from "../../domain/grades/grades.ts";
+import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
 import type { CourseCardView, SearchView } from "../../domain/listing/list-views.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { loadTermPage } from "./load-term-page.ts";
 
+const summer2020: Term = { code: 1206, season: "summer", year: 2020, label: "Summer 2020" };
 const fall2025: Term = { code: 1262, season: "fall", year: 2025, label: "Fall 2025" };
 const spring2026: Term = { code: 1264, season: "spring", year: 2026, label: "Spring 2026" };
+const summer2026: Term = { code: 1266, season: "summer", year: 2026, label: "Summer 2026" };
 const fall2026: Term = { code: 1272, season: "fall", year: 2026, label: "Fall 2026" };
 
 const termsMap = new Map<number, Term>([
+  [summer2020.code, summer2020],
   [fall2025.code, fall2025],
   [spring2026.code, spring2026],
+  [summer2026.code, summer2026],
   [fall2026.code, fall2026],
 ]);
 
@@ -91,19 +95,22 @@ const api = {
   terms: () => Promise.resolve(termsMap),
   subjects: () => Promise.resolve(subjectsMap),
   searchPage: () => Promise.resolve(emptySearch),
+  termGrades: () => Promise.resolve(sampleGrades),
 };
 
 describe("loadTermPage", () => {
-  it("loads a graded term with largest courses first, popular subjects, and adjacent terms", async () => {
+  it("loads a graded term with campus-wide grades, source provenance, largest courses, popular subjects, and adjacent terms", async () => {
     const result = await loadTermPage(api, "spring-2026", 1264);
     expect(result.kind).toBe("ok");
     if (result.kind !== "ok") return;
 
     expect(result.view.status).toBe("graded");
+    expect(result.view.grades).toEqual(sampleGrades);
+    expect(result.view.termSource?.termCode).toBe(1264);
     expect(result.view.totalCourses).toBe(42);
     expect(result.view.searchAllHref).toBe("/search?term=1264");
     expect(result.view.previous?.href).toBe("/terms/fall-2025");
-    expect(result.view.next?.href).toBe("/terms/fall-2026");
+    expect(result.view.next?.href).toBe("/terms/summer-2026");
 
     expect(result.view.courses.map((c) => c.code)).toEqual(["gmup", "gxsj"]);
     expect(result.view.courses[0]?.href).toBe("/courses/gmup?termCode=1264");
@@ -117,13 +124,34 @@ describe("loadTermPage", () => {
     );
   });
 
-  it("marks terms newer than newestGradedCode as upcoming", async () => {
-    const result = await loadTermPage(api, "fall-2026", 1264);
+  it("marks fall/spring terms newer than newestGradedCode as upcoming and skips termGrades", async () => {
+    const termGrades = vi.fn(() => Promise.resolve(sampleGrades));
+    const result = await loadTermPage(
+      { ...api, termGrades },
+      "fall-2026",
+      1264,
+    );
     expect(result.kind).toBe("ok");
     if (result.kind !== "ok") return;
     expect(result.view.status).toBe("upcoming");
+    expect(result.view.grades).toEqual(noGrades);
+    expect(result.view.termSource).toBeUndefined();
+    expect(termGrades).not.toHaveBeenCalled();
     expect(result.view.next).toBeUndefined();
-    expect(result.view.previous?.href).toBe("/terms/spring-2026");
+    expect(result.view.previous?.href).toBe("/terms/summer-2026");
+  });
+
+  it("marks past and future summer terms as directory-only and skips termGrades", async () => {
+    const termGrades = vi.fn(() => Promise.resolve(sampleGrades));
+    for (const slug of ["summer-2020", "summer-2026"]) {
+      const result = await loadTermPage({ ...api, termGrades }, slug, 1264);
+      expect(result.kind).toBe("ok");
+      if (result.kind !== "ok") return;
+      expect(result.view.status).toBe("directory-only");
+      expect(result.view.grades).toEqual(noGrades);
+      expect(result.view.termSource).toBeUndefined();
+    }
+    expect(termGrades).not.toHaveBeenCalled();
   });
 
   it("redirects numeric codes and uppercase slugs to canonical paths", async () => {

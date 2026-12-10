@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const mcpUrl = "https://api.madgrades.com/mcp";
 
 // A student finds the AI assistant page from the footer (the header has no
-// AI link) and copies the link to paste into Claude or ChatGPT.
+// AI link) and copies the link to paste into an AI assistant.
 test.describe("ai assistants", { tag: "@journey:ai" }, () => {
   test("the footer links the page, and Copy puts the link on the clipboard", async ({
     page,
@@ -16,7 +16,7 @@ test.describe("ai assistants", { tag: "@journey:ai" }, () => {
     await expect(page.locator("header a[href='/ai']")).toHaveCount(0);
     await page
       .locator("footer")
-      .getByRole("link", { name: /ChatGPT or Claude/ })
+      .getByRole("link", { name: /AI assistants/ })
       .click();
     await expect(page).toHaveURL(/\/ai$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

@@ -40,7 +40,7 @@ export const siteFooterMessages = {
   },
   ai: /*i18n*/ {
     id: "footer.ai",
-    message: "Use Madgrades in ChatGPT or Claude",
+    message: "Use with AI assistants",
   },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },

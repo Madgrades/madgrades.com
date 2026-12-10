@@ -58,6 +58,7 @@ describe("SiteFooter links", () => {
     ]) {
       expect(html).toContain(`href="${href}"`);
     }
+    expect(html).toContain("Use with AI assistants");
     expect(html).toContain("Courses updated Fall 2025.");
     expect(html).toContain("Data may contain errors.");
     expect(html).toContain("github.com/Madgrades/madgrades.com/commit/");

@@ -64,13 +64,11 @@ export function buildInstructorSummaries(
     const termSet = termsByInstructor.get(instructor.id);
     const termCount =
       termSet !== undefined && termSet.size > 0 ? termSet.size : undefined;
-    const termGrades =
-      termCode === undefined
-        ? noGrades
-        : sumGrades(termGradesByInstructor.get(instructor.id) ?? []);
+    // When a term is selected, use only that term's sections; never fall back
+    // to all-time grades if the instructor had no A to F grades in that term.
     const grades =
-      termGrades.kind === "graded"
-        ? termGrades
+      termCode !== undefined
+        ? sumGrades(termGradesByInstructor.get(instructor.id) ?? [])
         : (courseGrades.instructors.get(instructor.id) ?? noGrades);
 
     return {

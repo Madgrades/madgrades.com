@@ -523,16 +523,14 @@
 .search-box-live-cues {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
-.search-box-live-chip {
-  padding: 0.1rem 0.45rem;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-chip-text);
-  background: var(--color-chip-bg);
-  border-radius: 999px;
+.search-box-live-sep {
+  color: var(--color-text-faint);
 }
 
 .search-box-live-bars {

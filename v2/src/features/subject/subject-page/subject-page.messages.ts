@@ -42,6 +42,11 @@ export const subjectPageMessages = {
     message: "Filter courses",
     comment: "Accessible label for the course filter controls on a subject page.",
   },
+  filterLabel: /*i18n*/ {
+    id: "subject.filterLabel",
+    message: "Filter",
+    comment: "Short visible label before the course filter toggle chips on a subject page.",
+  },
   clearFilters: /*i18n*/ {
     id: "subject.clearFilters",
     message: "Clear",

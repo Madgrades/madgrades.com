@@ -292,3 +292,36 @@ p a:hover,
 .ai-page li a:hover {
   text-decoration-color: currentColor;
 }
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-tint: #f3f1ec;
+    --color-text: #1f1c17;
+    --color-text-muted: #4f4940;
+    --color-text-faint: #5e584e;
+    --color-heading: #15130f;
+    --color-link: #1f1c17;
+    --color-border: #d4cec2;
+    --color-divider: rgba(31, 28, 23, 0.14);
+  }
+
+  .site-header,
+  .site-footer,
+  .beta-banner,
+  .ad-slot,
+  .quick-pills,
+  .filters,
+  .skip-link {
+    display: none !important;
+  }
+
+  body {
+    min-height: auto;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+}

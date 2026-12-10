@@ -900,18 +900,21 @@ function LiveCourseChart(props: {
           />
         </svg>
       </div>
-      <div className="search-box-live-cues">
-        {course.offering !== undefined && (
-          <span className="search-box-live-chip">
-            {offeringLabel(course.offering, labels)}
-          </span>
-        )}
-        {perYear > 0 && (
-          <span className="search-box-live-chip">
-            {fillCount(labels.perYear, perYear.toLocaleString())}
-          </span>
-        )}
-      </div>
+      {(course.offering !== undefined || perYear > 0) && (
+        <div className="search-box-live-cues">
+          {course.offering !== undefined && (
+            <span>{offeringLabel(course.offering, labels)}</span>
+          )}
+          {course.offering !== undefined && perYear > 0 && (
+            <span className="search-box-live-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          {perYear > 0 && (
+            <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+          )}
+        </div>
+      )}
       <div className="search-box-live-bars" aria-hidden="true">
         {gpaGrades.map((grade) => {
           const count = counts[grade];

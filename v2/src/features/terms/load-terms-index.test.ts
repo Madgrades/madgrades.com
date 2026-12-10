@@ -31,12 +31,12 @@ describe("loadTermsIndex", () => {
       "1996-1997",
     ]);
     expect(index.years[0]?.terms.map((entry) => entry.slug)).toEqual([
-      "spring-2026",
       "fall-2025",
+      "spring-2026",
     ]);
     expect(index.years[1]?.terms.map((entry) => entry.slug)).toEqual([
-      "spring-1997",
       "fall-1996",
+      "spring-1997",
     ]);
     expect(index.decades).toEqual([2020, 1990]);
   });

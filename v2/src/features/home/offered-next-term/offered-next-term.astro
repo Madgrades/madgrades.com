@@ -23,7 +23,7 @@ const visibleSubjects = subjects.slice(0, 6);
       <h2>{t(m.title, { term: termLabel })}</h2>
       <a
         class="all"
-        href={`/search${queryString({ termCode: nextTerm.code })}`}
+        href={`/search${queryString({ term: nextTerm.code })}`}
       >
         <span>{t(m.all, { term: termLabel })}</span>
         <Icon name="chevron-right" size={16} />
@@ -36,7 +36,7 @@ const visibleSubjects = subjects.slice(0, 6);
             class="chip"
             href={`/search${queryString({
               subjects: [subject.code],
-              termCode: nextTerm.code,
+              term: nextTerm.code,
             })}`}
           >
             <span class="abbr course-code">{subject.abbreviation}</span>

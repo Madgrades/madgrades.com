@@ -387,7 +387,7 @@ const columns = gpaGrades.map((grade, index) => {
 
   .col-label strong {
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 500;
     color: var(--color-text);
   }
 
@@ -398,12 +398,14 @@ const columns = gpaGrades.map((grade, index) => {
   }
 
   .col-label.top strong {
-    color: var(--color-chart-bar-compare);
+    font-weight: 800;
+    color: var(--color-chart-hist-label-peak);
   }
 
   .col-label.top small {
-    color: var(--color-chart-bar-compare);
-    opacity: 0.85;
+    font-weight: 600;
+    color: var(--color-chart-hist-label-peak);
+    opacity: 0.9;
   }
 
   .col-pair-labels {
@@ -468,27 +470,29 @@ const columns = gpaGrades.map((grade, index) => {
   .bar {
     flex: 1;
     min-width: 0;
-    background: var(--color-chart-bar);
-    opacity: 0.65;
+    background: var(--color-chart-hist-bar);
     border-radius: 4px 4px 0 0;
   }
 
   .paired .bar {
     width: 100%;
+    box-shadow: none;
   }
 
   .bar.top {
-    background: var(--color-accent);
-    opacity: 1;
+    background: var(--color-chart-hist-bar-peak);
+    box-shadow: inset 0 2.5px 0 var(--color-chart-hist-peak-edge);
   }
 
   .paired .bar.primary {
     background: var(--color-chart-bar);
     opacity: 0.74;
+    box-shadow: none;
   }
 
   .paired .bar.primary.top {
     opacity: 1;
+    box-shadow: none;
   }
 
   .paired .bar.compare {
@@ -499,10 +503,12 @@ const columns = gpaGrades.map((grade, index) => {
       color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
     );
     opacity: 0.82;
+    box-shadow: none;
   }
 
   .paired .bar.compare.top {
     opacity: 1;
+    box-shadow: none;
   }
 
   .grade {
@@ -510,12 +516,20 @@ const columns = gpaGrades.map((grade, index) => {
     align-items: center;
     height: var(--grade-space);
     font-size: var(--font-size-xs);
-    font-weight: 700;
+    font-weight: 500;
     color: var(--color-text);
   }
 
+  .paired .grade {
+    font-weight: 700;
+  }
+
   .grade.top {
-    color: var(--color-chart-bar-compare);
+    font-weight: 800;
+    color: var(--color-chart-hist-label-peak);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .legend {

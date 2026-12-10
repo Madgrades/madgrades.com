@@ -280,6 +280,29 @@ select.field-input {
   }
 }
 
+/* Shared shimmering skeleton block for search pickers while results load. */
+.picker-skel {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--color-chip-bg) 25%,
+    var(--color-surface-hover) 50%,
+    var(--color-chip-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: picker-shimmer 1.3s ease-in-out infinite;
+}
+
+@keyframes picker-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

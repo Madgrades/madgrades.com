@@ -117,9 +117,7 @@ export function ShortlistAddCourse({
       setActive((current) => (current + 1 >= courses.length ? 0 : current + 1));
     } else if (event.key === "ArrowUp" && courses.length > 0) {
       event.preventDefault();
-      setActive((current) =>
-        current <= 0 ? courses.length - 1 : current - 1,
-      );
+      setActive((current) => (current <= 0 ? courses.length - 1 : current - 1));
     } else if (event.key === "Escape") {
       setState({ kind: "closed" });
       setActive(-1);
@@ -194,7 +192,7 @@ export function ShortlistAddCourse({
           onKeyDown={onKeyDown}
         />
         {state.kind === "loading" && (
-          <span className="shortlist-add-spinner" aria-hidden="true" />
+          <span className="spinner shortlist-add-spinner" aria-hidden="true" />
         )}
       </div>
       {open && (
@@ -203,7 +201,33 @@ export function ShortlistAddCourse({
           className="shortlist-add-list"
           role="listbox"
           aria-label={labels.addCourseLabel}
+          aria-busy={state.kind === "loading"}
         >
+          {state.kind === "loading" && (
+            <div className="shortlist-add-skel" aria-hidden="true">
+              {[
+                { title: "72%", code: "34%" },
+                { title: "58%", code: "40%" },
+                { title: "66%", code: "30%" },
+              ].map((row, index) => (
+                <div
+                  key={index}
+                  className="shortlist-add-option shortlist-add-skel-row"
+                >
+                  <span className="shortlist-add-option-main">
+                    <span
+                      className="picker-skel shortlist-add-skel-title"
+                      style={{ width: row.title }}
+                    />
+                    <span
+                      className="picker-skel shortlist-add-skel-code"
+                      style={{ width: row.code }}
+                    />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
           {state.kind === "failed" && (
             <p className="shortlist-add-message">
               {labels.addCourseUnavailable}

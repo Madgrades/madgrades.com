@@ -471,14 +471,44 @@ export function ComparePicker({
             onKeyDown={onKeyDown}
           />
           {state.kind === "loading" && (
-            <span className="compare-picker-spinner" aria-hidden="true" />
+            <span
+              className="spinner compare-picker-spinner"
+              aria-hidden="true"
+            />
           )}
         </div>
       </div>
 
-      <div className="compare-picker-body">
+      <div className="compare-picker-body" aria-busy={state.kind === "loading"}>
         {state.kind === "idle" && (
           <p className="compare-picker-message">{labels.hint}</p>
+        )}
+        {state.kind === "loading" && (
+          <div className="compare-picker-skel" aria-hidden="true">
+            {[
+              { code: "32%", title: "72%" },
+              { code: "28%", title: "60%" },
+              { code: "36%", title: "68%" },
+              { code: "30%", title: "54%" },
+            ].map((row, index) => (
+              <div
+                key={index}
+                className="compare-picker-option compare-picker-skel-row"
+              >
+                <span className="compare-picker-option-main">
+                  <span
+                    className="picker-skel compare-picker-skel-code"
+                    style={{ width: row.code }}
+                  />
+                  <span
+                    className="picker-skel compare-picker-skel-title"
+                    style={{ width: row.title }}
+                  />
+                </span>
+                <span className="picker-skel compare-picker-skel-spark" />
+              </div>
+            ))}
+          </div>
         )}
         {state.kind === "failed" && (
           <p className="compare-picker-message">{labels.unavailable}</p>

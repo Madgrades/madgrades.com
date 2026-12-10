@@ -634,6 +634,12 @@ msgstr ""
 msgid "timeframe.all"
 msgstr ""
 
+#. Timeframe label on the search preview card for all-time grades
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframeAll"
+msgstr ""
+
 #. Baseline series label for the subject's all-time distribution when comparing against a recent timeframe.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -1974,6 +1980,12 @@ msgstr ""
 msgid "timeframe.tenYears"
 msgstr ""
 
+#. Timeframe label on the search preview card for last 10 years
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframe10y"
+msgstr ""
+
 #. Label beside an average GPA when scoped to the last 10 years of grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -1990,6 +2002,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
+msgstr ""
+
+#. Timeframe label on the search preview card for last 5 years
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframe5y"
 msgstr ""
 
 #. Label beside an average GPA when scoped to the last 5 years of grades.

@@ -67,4 +67,19 @@ export const searchBoxMessages = {
     comment: "Screen reader announcement when multiple search suggestions load",
     message: "{count} suggestions available",
   },
+  timeframeAll: /*i18n*/ {
+    id: "searchBox.timeframeAll",
+    comment: "Timeframe label on the search preview card for all-time grades",
+    message: "All time",
+  },
+  timeframe5y: /*i18n*/ {
+    id: "searchBox.timeframe5y",
+    comment: "Timeframe label on the search preview card for last 5 years",
+    message: "Last 5 yrs",
+  },
+  timeframe10y: /*i18n*/ {
+    id: "searchBox.timeframe10y",
+    comment: "Timeframe label on the search preview card for last 10 years",
+    message: "Last 10 yrs",
+  },
 };

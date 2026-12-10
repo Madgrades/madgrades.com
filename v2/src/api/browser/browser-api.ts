@@ -4,6 +4,7 @@ import type {
   Subject,
   SuggestResult,
 } from "../../domain/course/course.ts";
+import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 
 /** The searches islands run as people type. */
 export interface BrowserApi {
@@ -11,6 +12,7 @@ export interface BrowserApi {
     query: string,
     signal: AbortSignal,
     limit?: number,
+    range?: TimeframePreset,
   ): Promise<SuggestResult>;
   searchCourses(
     query: string,
@@ -33,10 +35,17 @@ export type SuggestionKind = "courses" | "instructors" | "subjects";
 export const suggestionCount = 8;
 
 /** The combined suggestion route on this site's own origin. */
-export function suggestPath(query: string, limit?: number): string {
+export function suggestPath(
+  query: string,
+  limit?: number,
+  range?: TimeframePreset,
+): string {
   const params = new URLSearchParams({ query });
   if (limit !== undefined) {
     params.set("limit", String(limit));
+  }
+  if (range !== undefined && range !== "all") {
+    params.set("range", range);
   }
   return `/suggest?${params.toString()}`;
 }
@@ -62,8 +71,8 @@ export function createBrowserApi(): BrowserApi {
     return (await response.json()) as T;
   }
   return {
-    suggest: (query, signal, limit) =>
-      getJson(suggestPath(query, limit), signal),
+    suggest: (query, signal, limit, range) =>
+      getJson(suggestPath(query, limit, range), signal),
     searchCourses: (query, signal) =>
       getJson(suggestionPath("courses", query), signal),
     searchInstructors: (query, signal) =>

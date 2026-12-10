@@ -1,5 +1,6 @@
 import type { Grades } from "../grades/grades.ts";
 import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
+import type { TimeframePreset } from "../terms/timeframe.ts";
 import type { Offering } from "./course-cues.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
@@ -30,6 +31,7 @@ export interface CourseSuggestion {
   readonly title: string;
   readonly codes?: readonly string[];
   readonly grades?: Grades;
+  readonly gradesTimeframe?: TimeframePreset | undefined;
   readonly lastTermLabel?: string | undefined;
   readonly offering?: Offering | undefined;
   readonly gradedPerYear?: number | undefined;

@@ -113,18 +113,8 @@
 
 .shortlist-add-spinner {
   flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-  animation: shortlist-spin 0.6s linear infinite;
-}
-
-@keyframes shortlist-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  font-size: 14px;
+  color: var(--color-text-muted);
 }
 
 .shortlist-add-list {
@@ -208,6 +198,24 @@
 .shortlist-add-option-code {
   font-size: var(--font-size-xs);
   color: var(--color-link-accent);
+}
+
+.shortlist-add-skel-row {
+  cursor: default;
+  pointer-events: none;
+}
+
+.shortlist-add-skel-row .shortlist-add-option-main {
+  width: 100%;
+  gap: 0.35rem;
+}
+
+.shortlist-add-skel-title {
+  height: 0.9rem;
+}
+
+.shortlist-add-skel-code {
+  height: 0.72rem;
 }
 
 .shortlist-add-badge {

@@ -155,4 +155,37 @@ describe("ComparePicker", () => {
       expect(getByText("Search is unavailable right now.")).toBeTruthy();
     });
   });
+
+  it("shows spinner and skeleton rows immediately on keystroke and clears when emptied", () => {
+    const pendingClient: BrowserApi = {
+      suggest: vi.fn(() => new Promise<never>(() => undefined)),
+      searchCourses: vi.fn(),
+      searchInstructors: vi.fn(),
+      searchSubjects: vi.fn(),
+    };
+    const { container, getByRole } = render(
+      <ComparePicker
+        firstCourse={{ code: "gxsj", title: "Introduction to Algorithms" }}
+        excludeCodes={["gxsj"]}
+        defaultHeading="Compare with COMP SCI 577"
+        defaultFallbackHref="/search?compareWith=gxsj"
+        labels={labels}
+        initialOpen
+        client={pendingClient}
+      />,
+    );
+
+    const input = getByRole("combobox");
+    fireEvent.input(input, { target: { value: "cs" } });
+
+    expect(container.querySelector(".compare-picker-spinner")).not.toBeNull();
+    expect(container.querySelectorAll(".compare-picker-skel-row").length).toBe(
+      4,
+    );
+    expect(container.querySelector(".picker-skel")).not.toBeNull();
+
+    fireEvent.input(input, { target: { value: "" } });
+    expect(container.querySelector(".compare-picker-spinner")).toBeNull();
+    expect(container.querySelector(".compare-picker-skel-row")).toBeNull();
+  });
 });

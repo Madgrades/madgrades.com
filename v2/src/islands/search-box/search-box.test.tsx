@@ -616,4 +616,48 @@ describe("SearchBox", () => {
     expect(input).toHaveAttribute("aria-expanded", "false");
     expect(listbox).not.toBeVisible();
   });
+
+  it("labels the preview timeframe and passes active timeframe to suggest", async () => {
+    const suggest = vi.fn(() =>
+      Promise.resolve({
+        courses: [
+          {
+            ...algorithmsWithGrades,
+            gradesTimeframe: "5y" as const,
+          },
+        ],
+        subjects: [],
+        instructors: [],
+      }),
+    );
+    const client = {
+      suggest,
+      searchCourses: vi.fn(() => Promise.resolve([])),
+      searchInstructors: vi.fn(() => Promise.resolve([])),
+      searchSubjects: vi.fn(() => Promise.resolve([])),
+    };
+    render(
+      <SearchBox
+        variant="hero"
+        timeframe="5y"
+        subjectNamesUrl={compSciNames}
+        labels={searchBoxLabels}
+        client={client}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "cs 577" },
+    });
+    const preview = await screen.findByRole("option", {
+      name: "Introduction to Algorithms",
+    });
+    expect(suggest).toHaveBeenCalledWith(
+      "cs 577",
+      expect.any(AbortSignal),
+      undefined,
+      "5y",
+    );
+    expect(preview).toHaveTextContent("Last 5 yrs");
+    expect(preview).toHaveTextContent("100 grades");
+  });
 });

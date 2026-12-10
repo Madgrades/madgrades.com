@@ -29,6 +29,9 @@ export const searchBoxLabels: SearchBoxLabels = {
   previewChart: "Preview grade distribution",
   oneResult: "1 suggestion available",
   resultsCount: "{count} suggestions available",
+  timeframeAll: "All time",
+  timeframe5y: "Last 5 yrs",
+  timeframe10y: "Last 10 yrs",
 };
 
 export const algorithms: Course = {

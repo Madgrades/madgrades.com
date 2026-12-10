@@ -94,6 +94,7 @@ const links: readonly {
             <SearchBox
               client:idle
               variant="header"
+              timeframe={Astro.locals.timeframePreset}
               {...search}
               {...(bar === undefined
                 ? {}

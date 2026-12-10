@@ -667,6 +667,12 @@ msgstr "所有学期（{name}）"
 msgid "timeframe.all"
 msgstr "全部学期"
 
+#. Timeframe label on the search preview card for all-time grades
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframeAll"
+msgstr "全部学期"
+
 #. Baseline series label for the subject's all-time distribution when comparing against a recent timeframe.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -2037,6 +2043,12 @@ msgstr "人数最多的课程"
 msgid "timeframe.tenYears"
 msgstr "近 10 年"
 
+#. Timeframe label on the search preview card for last 10 years
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframe10y"
+msgstr "近 10 年"
+
 #. Label beside an average GPA when scoped to the last 10 years of grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -2053,6 +2065,12 @@ msgstr "近 10 年平均 GPA"
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
+msgstr "近 5 年"
+
+#. Timeframe label on the search preview card for last 5 years
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.timeframe5y"
 msgstr "近 5 年"
 
 #. Label beside an average GPA when scoped to the last 5 years of grades.

@@ -53,6 +53,9 @@ export function searchBoxLabels(): SearchBoxLabels {
     previewChart: t(m.previewChart),
     oneResult: t(m.oneResult),
     resultsCount: t(m.resultsCount, { count: "{count}" }),
+    timeframeAll: t(m.timeframeAll),
+    timeframe5y: t(m.timeframe5y),
+    timeframe10y: t(m.timeframe10y),
   };
 }
 
@@ -60,7 +63,9 @@ export function searchBoxLabels(): SearchBoxLabels {
  * The most graded courses, which run every fall and spring, so their grades
  * show the newest term with grades without reading every course.
  */
-async function newestGradedTermOf(api: VisitorApi): Promise<Term | undefined> {
+export async function newestGradedTermOf(
+  api: Pick<VisitorApi, "terms" | "listCourses" | "courseGrades">,
+): Promise<Term | undefined> {
   const [terms, top] = await Promise.all([
     api.terms(),
     api.listCourses({

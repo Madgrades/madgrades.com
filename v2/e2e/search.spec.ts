@@ -457,4 +457,57 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await page.locator("main h1").click();
     await expect(listbox).toBeHidden();
   });
+
+  test("SearchBox live preview labels and scopes grades to mg_range timeframe", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    const box = page.getByRole("combobox");
+    await box.fill("algorithms");
+    const live = page.locator(".search-box-live");
+    await expect(live).toBeVisible();
+    await expect(live).toContainText("All time");
+    const allTimeText = await live.innerText();
+
+    await context.addCookies([
+      {
+        name: "mg_range",
+        value: "5y",
+        url: page.url(),
+      },
+    ]);
+    await page.reload();
+    await page.getByRole("combobox").fill("algorithms");
+    await expect(live).toBeVisible();
+    await expect(live).toContainText("Last 5 yrs");
+    const fiveYearText = await live.innerText();
+    expect(fiveYearText).not.toBe(allTimeText);
+  });
+
+  test("shortlist picker shows spinner and skeleton rows immediately on keystroke", async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/suggest*", async (route) => {
+      await gate;
+      await route.continue();
+    });
+
+    await page.goto("/shortlist");
+    const input = page.getByRole("combobox", { name: "Add a course" });
+    await input.fill("algorithms");
+
+    await expect(page.locator(".shortlist-add-spinner")).toBeVisible();
+    await expect(page.locator(".shortlist-add-skel-row")).toHaveCount(3);
+
+    release();
+    await expect(
+      page.getByRole("option", { name: /Introduction to Algorithms/ }),
+    ).toBeVisible();
+    await expect(page.locator(".shortlist-add-skel-row")).toHaveCount(0);
+  });
 });

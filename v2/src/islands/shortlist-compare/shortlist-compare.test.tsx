@@ -503,4 +503,32 @@ describe("ShortlistCompare", () => {
     expect(screen.getByText("Last 5 yrs Avg GPA")).toBeTruthy();
     window.removeEventListener(shareDrawerEvent, onShare);
   });
+
+  it("shows spinner and skeleton rows immediately on keystroke and clears when emptied", () => {
+    const suggestClient = {
+      suggest: vi.fn(() => new Promise<never>(() => undefined)),
+      searchCourses: vi.fn(),
+      searchInstructors: vi.fn(),
+      searchSubjects: vi.fn(),
+    };
+    const { container } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        suggestClient={suggestClient}
+      />,
+    );
+    const input = screen.getByRole("combobox", { name: "Add a course" });
+    fireEvent.input(input, { target: { value: "cs" } });
+
+    expect(container.querySelector(".shortlist-add-spinner")).not.toBeNull();
+    expect(container.querySelectorAll(".shortlist-add-skel-row").length).toBe(
+      3,
+    );
+    expect(container.querySelector(".picker-skel")).not.toBeNull();
+
+    fireEvent.input(input, { target: { value: "" } });
+    expect(container.querySelector(".shortlist-add-spinner")).toBeNull();
+    expect(container.querySelector(".shortlist-add-skel-row")).toBeNull();
+  });
 });

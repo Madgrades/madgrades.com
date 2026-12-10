@@ -3,6 +3,7 @@ import {
   formatPdfPages,
   inlinePdfHref,
   plainCsvHref,
+  termReportSource,
   termSourceMap,
   type TermSource,
 } from "./term-source.ts";
@@ -83,6 +84,7 @@ describe("termSourceMap and findTermSource", () => {
 describe("inlinePdfHref and plainCsvHref", () => {
   it("routes PDF links through the same-origin /sources/pdf endpoint", () => {
     expect(inlinePdfHref(spring2026)).toBe("/sources/pdf/1264.pdf#page=110");
+    expect(inlinePdfHref(termReportSource(1264))).toBe("/sources/pdf/1264.pdf");
     expect(inlinePdfHref({ ...spring2026, pdfUrl: "" })).toBeUndefined();
   });
 

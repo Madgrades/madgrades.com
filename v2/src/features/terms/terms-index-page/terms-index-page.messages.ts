@@ -38,9 +38,13 @@ export const termsIndexPageMessages = {
     id: "termsIndex.upcomingStatus",
     message: "Grades pending",
   },
+  directoryOnlyStatus: /*i18n*/ {
+    id: "termsIndex.directoryOnlyStatus",
+    message: "Courses only",
+  },
   gradedHeading: /*i18n*/ {
     id: "termsIndex.gradedHeading",
-    message: "Graded semesters",
+    message: "By academic year",
   },
   empty: /*i18n*/ {
     id: "termsIndex.empty",

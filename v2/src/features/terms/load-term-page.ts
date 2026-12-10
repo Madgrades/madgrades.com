@@ -1,12 +1,20 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
-import { gradedTotal } from "../../domain/grades/grades.ts";
+import {
+  termReportSource,
+  type TermSource,
+} from "../../domain/course/term-source.ts";
+import {
+  gradedTotal,
+  noGrades,
+  type Grades,
+} from "../../domain/grades/grades.ts";
 import type { CourseCardView } from "../../domain/listing/list-views.ts";
 import { byCode, type Term } from "../../domain/terms/term.ts";
 import { findTermByParam, termPath, termSlug } from "../../domain/terms/term-slug.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { queryString } from "../../domain/url/url-params.ts";
-import type { TermStatus } from "./load-terms-index.ts";
+import { classifyTermStatus, type TermStatus } from "./load-terms-index.ts";
 
 /** A course row on a `/terms/<slug>` page (no GPA number). */
 export interface TermCourseRow {
@@ -37,6 +45,8 @@ export interface TermDetailView {
   readonly term: Term;
   readonly slug: string;
   readonly status: TermStatus;
+  readonly grades: Grades;
+  readonly termSource: TermSource | undefined;
   readonly totalCourses: number;
   readonly courses: readonly TermCourseRow[];
   readonly popularSubjects: readonly TermSubjectChip[];
@@ -99,7 +109,7 @@ function derivePopularSubjects(
 
 /** Loads a single semester's almanac page, or resolves redirects / 404s. */
 export async function loadTermPage(
-  api: Pick<VisitorApi, "terms" | "subjects" | "searchPage">,
+  api: Pick<VisitorApi, "terms" | "subjects" | "searchPage" | "termGrades">,
   slugParam: string,
   newestGradedCode: number | undefined,
 ): Promise<TermPageResult> {
@@ -113,6 +123,7 @@ export async function loadTermPage(
   }
 
   const { term } = match;
+  const status = classifyTermStatus(term, newestGradedCode);
   const chronological = [...termsMap.values()].sort(byCode);
   const index = chronological.findIndex((candidate) => candidate.code === term.code);
   const prevTerm = index > 0 ? chronological[index - 1] : undefined;
@@ -121,7 +132,7 @@ export async function loadTermPage(
       ? chronological[index + 1]
       : undefined;
 
-  const [search, subjectsMap] = await Promise.all([
+  const [search, subjectsMap, grades] = await Promise.all([
     api.searchPage({
       query: "",
       subjects: [],
@@ -133,6 +144,7 @@ export async function loadTermPage(
       offeringPattern: undefined,
     }),
     api.subjects(),
+    status === "graded" ? api.termGrades(term.code) : Promise.resolve(noGrades),
   ]);
 
   const totalGraded = (course: CourseCardView): number =>
@@ -156,17 +168,15 @@ export async function loadTermPage(
       cues: course.cues,
     }));
 
-  const status: TermStatus =
-    newestGradedCode !== undefined && term.code <= newestGradedCode
-      ? "graded"
-      : "upcoming";
-
   return {
     kind: "ok",
     view: {
       term,
       slug: termSlug(term),
       status,
+      grades,
+      termSource:
+        grades.kind === "graded" ? termReportSource(term.code) : undefined,
       totalCourses: search.total,
       courses,
       popularSubjects: derivePopularSubjects(

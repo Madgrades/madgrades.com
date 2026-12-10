@@ -68,9 +68,10 @@ export function findTermSource(
 }
 
 /**
- * Returns the same-origin inline PDF viewer path (`/sources/pdf/<term>.pdf#page=<N>`)
- * so browsers open the registrar PDF inline at the exact page rather than
- * downloading an `application/octet-stream` blob from raw.githubusercontent.com.
+ * Returns the same-origin inline PDF viewer path (`/sources/pdf/<term>.pdf` or
+ * `/sources/pdf/<term>.pdf#page=<N>`) so browsers open the registrar PDF inline
+ * rather than downloading an `application/octet-stream` blob from
+ * raw.githubusercontent.com.
  */
 export function inlinePdfHref(
   source: Pick<TermSource, "termCode" | "pdfPageStart" | "pdfUrl">,
@@ -78,15 +79,32 @@ export function inlinePdfHref(
   if (source.pdfUrl === "") {
     return undefined;
   }
-  if (
-    Number.isInteger(source.termCode) &&
-    source.termCode > 0 &&
-    Number.isInteger(source.pdfPageStart) &&
-    source.pdfPageStart > 0
-  ) {
-    return `/sources/pdf/${String(source.termCode)}.pdf#page=${String(source.pdfPageStart)}`;
+  if (Number.isInteger(source.termCode) && source.termCode > 0) {
+    if (Number.isInteger(source.pdfPageStart) && source.pdfPageStart > 0) {
+      return `/sources/pdf/${String(source.termCode)}.pdf#page=${String(source.pdfPageStart)}`;
+    }
+    return `/sources/pdf/${String(source.termCode)}.pdf`;
   }
   return source.pdfUrl;
+}
+
+/**
+ * Builds whole-term Registrar source provenance (full PDF report and cleaned
+ * CSV file) for a graded semester page.
+ */
+export function termReportSource(termCode: number): TermSource {
+  return {
+    termCode,
+    pdfPageStart: 0,
+    pdfPageEnd: 0,
+    cleanCsvLineStart: 0,
+    cleanCsvLineEnd: 0,
+    rawCsvLineStart: 0,
+    rawCsvLineEnd: 0,
+    pdfUrl: `https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/${String(termCode)}-grades.pdf`,
+    cleanCsvUrl: `https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/${String(termCode)}.csv`,
+    rawCsvUrl: "",
+  };
 }
 
 /**

@@ -11,3 +11,9 @@ defineGolden({
   path: "/terms/fall-2026",
   selector: ".term-detail",
 });
+
+defineGolden({
+  name: "term-detail-summer",
+  path: "/terms/summer-2020",
+  selector: ".term-detail",
+});

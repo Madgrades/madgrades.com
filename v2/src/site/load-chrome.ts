@@ -17,6 +17,7 @@ export interface Chrome {
     readonly labels: SearchBoxLabels;
   };
   readonly updatedTerm: string | undefined;
+  readonly updatedYear?: number | undefined;
   readonly uptime: Uptime;
   /** The server clock, read once per request, for the footer's year. */
   readonly now: Date;
@@ -84,6 +85,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
       labels: searchBoxLabels(),
     },
     updatedTerm: updated === undefined ? undefined : termName(updated),
+    updatedYear: updated?.year,
     uptime,
     now,
   };

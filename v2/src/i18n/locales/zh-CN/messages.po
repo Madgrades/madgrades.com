@@ -539,6 +539,11 @@ msgid "searchBox.closeSearch"
 msgstr "返回"
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.bars"
+msgstr "柱状"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
@@ -944,6 +949,11 @@ msgstr "关闭"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.dots"
+msgstr "散点"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
 
@@ -1014,6 +1024,17 @@ msgstr "秋季和春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "仅秋季"
+
+#. Accessible label for clicking a term bar or dot on a course page.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.filterTerm"
+msgstr "按 {term} 筛选"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFilterTerm"
+msgstr "按 {term} 筛选"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -2055,6 +2076,17 @@ msgstr "当前显示"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowingLabel"
 msgstr "正在显示 {name}，清除图表筛选"
+
+#. Accessible label for clicking the currently selected term to clear it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.clearTerm"
+msgstr "当前显示 {term}，清除学期筛选"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringClearTerm"
+msgstr "当前显示 {term}，清除学期筛选"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

@@ -46,4 +46,96 @@ describe("summarizeOfferings", () => {
     expect(html).not.toContain("Fall and Spring terms");
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
+
+  it("omits cadence when a dormant course has 0 offerings in the last 3 catalog years", async () => {
+    // Matches dormant courses like cglj (offered 2021-2023, not in 2024-2026).
+    const dormantTerms = [
+      { code: 1222, season: "fall" as const, year: 2021 },
+      { code: 1232, season: "fall" as const, year: 2022 },
+      { code: 1234, season: "spring" as const, year: 2023 },
+    ];
+    const summary = summarizeOfferings(dormantTerms, 2026);
+    expect(summary.cadence).toBeUndefined();
+    expect(summary.years).toHaveLength(3);
+
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: {
+        terms: dormantTerms,
+        currentYear: 2026,
+      },
+    });
+    expect(html).not.toContain('class="op-cadence"');
+  });
+
+  it("classifies mixed recent offerings as occasionally and pure seasons accurately", () => {
+    expect(
+      summarizeOfferings(
+        [
+          { season: "fall", year: 2024 },
+          { season: "fall", year: 2025 },
+          { season: "spring", year: 2026 },
+        ],
+        2026,
+      ).cadence,
+    ).toBe("occasionally");
+
+    expect(
+      summarizeOfferings(
+        [
+          { season: "fall", year: 2024 },
+          { season: "fall", year: 2025 },
+        ],
+        2026,
+      ).cadence,
+    ).toBe("fall");
+
+    expect(
+      summarizeOfferings(
+        [
+          { season: "spring", year: 2025 },
+          { season: "spring", year: 2026 },
+        ],
+        2026,
+      ).cadence,
+    ).toBe("spring");
+
+    expect(
+      summarizeOfferings(
+        [
+          { season: "summer", year: 2024 },
+          { season: "summer", year: 2025 },
+        ],
+        2026,
+      ).cadence,
+    ).toBe("summer");
+  });
+
+  it("links offered cells to ?termCode while leaving unoffered cells as text", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: {
+        terms: [
+          { code: 1254, season: "spring", year: 2025 },
+          { code: 1262, season: "fall", year: 2025 },
+        ],
+        currentYear: 2026,
+        courseUrl: "/courses/gxsj/introduction-to-algorithms",
+        selectedTermCode: 1262,
+        instructorId: "0006043085",
+      },
+    });
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?instructorId=0006043085&amp;termCode=1254"',
+    );
+    expect(html).toContain('aria-label="Filter by Spring 2025"');
+    // Active term clears termCode while preserving instructorId.
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?instructorId=0006043085"',
+    );
+    expect(html).toContain('aria-label="Showing Fall 2025, clear term filter"');
+    expect(html).toContain('aria-current="true"');
+    // Summer 2025 was not offered and remains a non-interactive span.
+    expect(html).toMatch(/<span class="op-term[ "][^>]*>\s*Summer\s*<\/span>/);
+  });
 });

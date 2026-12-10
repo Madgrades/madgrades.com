@@ -250,7 +250,7 @@ const columns = [
   </ChartCard>
 
   {gpa.terms.length > 0 && (
-    <ChartCard title={t(gpaChartMessages.cardTitle)} filterResults>
+    <ChartCard title={t(gpaChartMessages.cardTitle)} filterResults dotsToggle>
       <GpaChart
         terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({
@@ -482,7 +482,6 @@ const columns = [
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-
   }
 
   .filter-card-head {

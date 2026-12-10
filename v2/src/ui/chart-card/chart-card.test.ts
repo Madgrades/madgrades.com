@@ -62,4 +62,34 @@ describe("ChartCard", () => {
     expect(html).toContain("图表");
     expect(html).toContain("表格");
   });
+
+  it("renders Bars | Dots | Table when dotsToggle is enabled", async () => {
+    const container = await AstroContainer.create();
+    const en = await withLocale("en", () =>
+      container.renderToString(ChartCard, {
+        props: { title: "GPA by term", dotsToggle: true },
+        slots: {
+          default: '<div class="visually-hidden"><table></table></div>',
+        },
+      }),
+    );
+    expect(en).toContain('data-chart-view="chart"');
+    expect(en).toContain('data-chart-view="dots"');
+    expect(en).toContain('data-chart-view="table"');
+    expect(en).toContain("Bars");
+    expect(en).toContain("Dots");
+    expect(en).toContain("Table");
+
+    const zh = await withLocale("zh-CN", () =>
+      container.renderToString(ChartCard, {
+        props: { title: "各学期 GPA", dotsToggle: true },
+        slots: {
+          default: '<div class="visually-hidden"><table></table></div>',
+        },
+      }),
+    );
+    expect(zh).toContain("柱状");
+    expect(zh).toContain("散点");
+    expect(zh).toContain("表格");
+  });
 });

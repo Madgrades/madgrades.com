@@ -15,17 +15,22 @@ import {
 } from "../chart-geometry/chart-geometry.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
-import { gpaAxis } from "./gpa-scale.ts";
+import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
 
 interface Props {
   terms: readonly string[];
   series: readonly GpaSeries[];
   /** UW term codes parallel to `terms`, used to look up per-term sources. */
   termCodes?: readonly number[] | undefined;
+  /** Optional per-term filter URLs parallel to `terms`; makes bars/dots clickable. */
+  termHrefs?: readonly (string | undefined)[] | undefined;
+  /** Currently selected UW term code, highlighted in bars and dots views. */
+  selectedTermCode?: number | undefined;
   /** Optional per-term provenance map; adds a Source column in Table view. */
   sources?: ReadonlyMap<number, TermSource> | undefined;
 }
-const { terms, series, termCodes, sources } = Astro.props;
+const { terms, series, termCodes, termHrefs, selectedTermCode, sources } =
+  Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
   return code === undefined ? undefined : sources?.get(code);
@@ -39,8 +44,14 @@ const width = 1000;
 const height = 250;
 const paired = series.length > 1;
 const axis = gpaAxis();
+const dotsAxis = zoomedGpaAxis(series.flatMap((s) => s.values));
+const dotsHasDecimals = dotsAxis.ticks.some((tick) => !Number.isInteger(tick));
+const formatDotTick = (tick: number) =>
+  dotsHasDecimals ? tick.toFixed(1) : String(tick);
 const yOf = (value: number) =>
   height - ((value - axis.min) / (axis.max - axis.min)) * height;
+const yDotsOf = (value: number) =>
+  height - ((value - dotsAxis.min) / (dotsAxis.max - dotsAxis.min)) * height;
 // Every term label fits on a desktop up to about 40 terms; phones show about 8.
 const desktopEvery = Math.max(1, Math.ceil(terms.length / 40));
 const phoneEvery = Math.max(1, Math.ceil(terms.length / 8));
@@ -50,6 +61,11 @@ const slotStep = 1 / termCount;
 const slotWidthPx = width / termCount;
 const stepWidth = percent(slotStep);
 const slotCenterOf = (index: number) => (index + 0.5) * slotStep;
+const selectedIndex =
+  selectedTermCode === undefined || termCodes === undefined
+    ? -1
+    : termCodes.indexOf(selectedTermCode);
+const hasSelection = selectedIndex !== -1;
 
 const drawn = series.map((s, seriesIndex) => {
   const pad = slotWidthPx * (paired ? 0.14 : 0.17);
@@ -77,20 +93,51 @@ const drawn = series.map((s, seriesIndex) => {
         y: coordinate(y),
         width: coordinate(barW),
         height: coordinate(barH),
+        active: index === selectedIndex,
       },
     ];
   });
-  return { ...s, bars };
+  // Connecting hairlines split at missing terms so gaps stay visible.
+  const hairlines: string[] = [];
+  let run: string[] = [];
+  s.values.forEach((value, index) => {
+    if (value === undefined) {
+      if (run.length >= 2) {
+        hairlines.push(`M${run.join("L")}`);
+      }
+      run = [];
+      return;
+    }
+    const cx = coordinate(slotCenterOf(index) * width);
+    const clamped = Math.max(dotsAxis.min, Math.min(dotsAxis.max, value));
+    const cy = coordinate(yDotsOf(clamped));
+    run.push(`${cx} ${cy}`);
+  });
+  if (run.length >= 2) {
+    hairlines.push(`M${run.join("L")}`);
+  }
+  return { ...s, bars, hairlinePath: hairlines.join(" ") };
 });
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const columns = terms.map((term, index) => {
   const center = slotCenterOf(index);
+  const active = index === selectedIndex;
+  const href = termHrefs?.[index];
   return {
     term,
     id: `${idPrefix}-${String(index)}`,
     style: `left:${percent(index * slotStep)}`,
     side: center > 0.5 ? "end" : "start",
+    active,
+    href,
+    tabIndex: hasSelection ? (active ? 0 : -1) : index === 0 ? 0 : -1,
+    actionLabel:
+      href === undefined
+        ? undefined
+        : active
+          ? t(m.clearTerm, { term })
+          : t(m.filterTerm, { term }),
     values: series.map((s) => ({
       name: paired ? s.name : t(m.axis),
       tone: s.tone,
@@ -102,7 +149,7 @@ const firstTerm = terms[0] ?? "";
 const lastTerm = terms.at(-1) ?? "";
 ---
 
-<figure class:list={["gpa-chart", { paired }]}>
+<figure class:list={["gpa-chart", { paired, "has-selection": hasSelection }]}>
   {paired && (
     <ul class="legend" aria-hidden="true">
       {series.map((s) => (
@@ -116,9 +163,16 @@ const lastTerm = terms.at(-1) ?? "";
   <div class="axis-title" aria-hidden="true">
     {t(m.axis)}
   </div>
-  <div class="y-ticks" aria-hidden="true">
+  <div class="y-ticks bars-ticks" aria-hidden="true">
     {axis.ticks.map((tick) => (
       <span style={`top:${percent(yOf(tick) / height)}`}>{tick}</span>
+    ))}
+  </div>
+  <div class="y-ticks dots-ticks" aria-hidden="true">
+    {dotsAxis.ticks.map((tick) => (
+      <span style={`top:${percent(yDotsOf(tick) / height)}`}>
+        {formatDotTick(tick)}
+      </span>
     ))}
   </div>
   <div class="plot">
@@ -128,55 +182,109 @@ const lastTerm = terms.at(-1) ?? "";
       role="img"
       aria-label={t(m.summary, { first: firstTerm, last: lastTerm })}
     >
-      <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
-      {drawn.map((s) => (
-        <g class:list={["series", s.tone]}>
-          {s.bars.map((bar) => (
-            <rect
-              class="bar-gpa"
-              x={bar.x}
-              y={bar.y}
-              width={bar.width}
-              height={bar.height}
-            />
-          ))}
-        </g>
-      ))}
+      <g class="bars-layer">
+        <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
+        {drawn.map((s) => (
+          <g class:list={["series", s.tone]}>
+            {s.bars.map((bar) => (
+              <rect
+                class:list={["bar-gpa", { active: bar.active }]}
+                x={bar.x}
+                y={bar.y}
+                width={bar.width}
+                height={bar.height}
+              />
+            ))}
+          </g>
+        ))}
+      </g>
+      <g class="dots-layer">
+        <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
+        {drawn.map(
+          (s) =>
+            s.hairlinePath !== "" && (
+              <g class:list={["series", s.tone]}>
+                <path class="hairline" d={s.hairlinePath} />
+              </g>
+            ),
+        )}
+      </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`}>
-      {columns.map((column, index) => (
-        <div
-          class:list={["column", column.side]}
-          style={column.style}
-          role="img"
-          tabindex={index === 0 ? 0 : -1}
-          aria-labelledby={column.id}
-        >
-          {column.values.map(
-            (v) =>
-              v.value !== undefined && (
-                <span
-                  class:list={["mark", v.tone]}
-                  style={`top:${percent(yOf(v.value) / height)}`}
-                />
-              ),
-          )}
-          <div class="tip" id={column.id}>
-            <strong>{column.term}</strong>
-            {column.values.map((v) => (
-              <span class="tip-row">
-                <span class:list={["swatch", v.tone]} />
-                {v.value === undefined
-                  ? t(m.tipNoGrades, { name: v.name })
-                  : t(m.tipValue, {
-                      name: v.name,
-                      gpa: formatShortGpa(v.value),
-                    })}
-              </span>
-            ))}
+      {columns.map((column) =>
+        column.href !== undefined ? (
+          <a
+            class:list={[
+              "column",
+              column.side,
+              "clickable",
+              { active: column.active },
+            ]}
+            href={column.href}
+            style={column.style}
+            tabindex={column.tabIndex}
+            aria-label={column.actionLabel}
+            aria-describedby={column.id}
+            aria-current={column.active ? "true" : undefined}
+          >
+            {column.values.map(
+              (v) =>
+                v.value !== undefined && (
+                  <span
+                    class:list={["mark", v.tone]}
+                    style={`--y-bars:${percent(yOf(v.value) / height)};--y-dots:${percent(yDotsOf(Math.max(dotsAxis.min, Math.min(dotsAxis.max, v.value))) / height)}`}
+                  />
+                ),
+            )}
+            <div class="tip" id={column.id}>
+              <strong>{column.term}</strong>
+              {column.values.map((v) => (
+                <span class="tip-row">
+                  <span class:list={["swatch", v.tone]} />
+                  {v.value === undefined
+                    ? t(m.tipNoGrades, { name: v.name })
+                    : t(m.tipValue, {
+                        name: v.name,
+                        gpa: formatShortGpa(v.value),
+                      })}
+                </span>
+              ))}
+            </div>
+          </a>
+        ) : (
+          <div
+            class:list={["column", column.side, { active: column.active }]}
+            style={column.style}
+            role="img"
+            tabindex={column.tabIndex}
+            aria-labelledby={column.id}
+          >
+            {column.values.map(
+              (v) =>
+                v.value !== undefined && (
+                  <span
+                    class:list={["mark", v.tone]}
+                    style={`--y-bars:${percent(yOf(v.value) / height)};--y-dots:${percent(yDotsOf(Math.max(dotsAxis.min, Math.min(dotsAxis.max, v.value))) / height)}`}
+                  />
+                ),
+            )}
+            <div class="tip" id={column.id}>
+              <strong>{column.term}</strong>
+              {column.values.map((v) => (
+                <span class="tip-row">
+                  <span class:list={["swatch", v.tone]} />
+                  {v.value === undefined
+                    ? t(m.tipNoGrades, { name: v.name })
+                    : t(m.tipValue, {
+                        name: v.name,
+                        gpa: formatShortGpa(v.value),
+                      })}
+                </span>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ),
+      )}
     </div>
   </div>
   <div class="x-ticks" aria-hidden="true">
@@ -196,7 +304,9 @@ const lastTerm = terms.at(-1) ?? "";
     <table>
       <thead>
         <tr>
-          <th scope="col" aria-sort="descending">{t(m.term)}</th>
+          <th scope="col" aria-sort="descending">
+            {t(m.term)}
+          </th>
           {series.map((s) => (
             <th scope="col">{s.name}</th>
           ))}
@@ -345,6 +455,25 @@ const lastTerm = terms.at(-1) ?? "";
     position: relative;
     grid-row: 2;
     grid-column: 2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dots-ticks,
+  .dots-layer {
+    display: none;
+  }
+
+  :global(.chart-card[data-view="dots"]) .bars-ticks,
+  :global(.chart-card[data-view="dots"]) .bars-layer {
+    display: none;
+  }
+
+  :global(.chart-card[data-view="dots"]) .dots-ticks {
+    display: block;
+  }
+
+  :global(.chart-card[data-view="dots"]) .dots-layer {
+    display: inline;
   }
 
   .y-ticks span {
@@ -374,6 +503,31 @@ const lastTerm = terms.at(-1) ?? "";
     outline: none;
   }
 
+  .column.clickable {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .column.clickable:hover {
+    background: var(--color-surface-hover);
+  }
+
+  .column.clickable:active {
+    opacity: 0.8;
+  }
+
+  .column.clickable:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
+  }
+
   .column::before {
     content: "";
     position: absolute;
@@ -384,8 +538,14 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 0;
   }
 
+  .column.active::before {
+    border-left: 1.5px solid var(--color-accent);
+    opacity: 0.7;
+  }
+
   .mark {
     position: absolute;
+    top: var(--y-bars);
     left: var(--at);
     width: 0.7rem;
     height: 0.7rem;
@@ -394,6 +554,7 @@ const lastTerm = terms.at(-1) ?? "";
     background: var(--color-surface);
     transform: translate(-50%, -50%);
     opacity: 0;
+    transition: transform var(--duration-fast);
   }
 
   .paired .mark.primary {
@@ -404,10 +565,53 @@ const lastTerm = terms.at(-1) ?? "";
     border-color: var(--color-chart-bar-compare);
   }
 
+  :global(.chart-card[data-view="dots"]) .mark {
+    top: var(--y-dots);
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--color-surface);
+    background: var(--color-chart-bar-compare);
+    opacity: 1;
+  }
+
+  :global(.chart-card[data-view="dots"]) .paired .mark.primary {
+    background: var(--color-chart-bar);
+  }
+
+  :global(.chart-card[data-view="dots"]) .paired .mark.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  :global(.chart-card[data-view="dots"]) .column:hover .mark,
+  :global(.chart-card[data-view="dots"]) .column:focus-visible .mark,
+  :global(.chart-card[data-view="dots"]) .column.active .mark {
+    transform: translate(-50%, -50%) scale(1.35);
+    opacity: 1;
+  }
+
+  :global(.chart-card[data-view="dots"]) .column.active .mark {
+    box-shadow: 0 0 0 2px var(--color-accent);
+  }
+
+  :global(.chart-card[data-view="dots"])
+    .has-selection
+    .column:not(.active)
+    .mark {
+    opacity: 0.45;
+  }
+
+  :global(.chart-card[data-view="dots"]) .has-selection .column:hover .mark,
+  :global(.chart-card[data-view="dots"])
+    .has-selection
+    .column:focus-visible
+    .mark {
+    opacity: 1;
+  }
+
   .tip {
     position: absolute;
     top: 0;
-    z-index: 1;
+    z-index: 2;
     display: none;
     flex-direction: column;
     gap: var(--space-1);
@@ -463,9 +667,24 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   /* The pointer wins over a column left focused by the keyboard. */
-  .columns:hover .column:not(:hover)::before,
+  .columns:hover .column:not(:hover):not(.active)::before,
   .columns:hover .column:not(:hover) .mark {
     opacity: 0;
+  }
+
+  :global(.chart-card[data-view="dots"])
+    .columns:hover
+    .column:not(:hover)
+    .mark {
+    opacity: 1;
+  }
+
+  :global(.chart-card[data-view="dots"])
+    .has-selection
+    .columns:hover
+    .column:not(:hover):not(.active)
+    .mark {
+    opacity: 0.45;
   }
 
   .columns:hover .column:not(:hover) .tip {
@@ -485,6 +704,22 @@ const lastTerm = terms.at(-1) ?? "";
     vector-effect: non-scaling-stroke;
   }
 
+  .hairline {
+    fill: none;
+    stroke: var(--color-chart-bar-compare);
+    stroke-width: 1.5;
+    opacity: 0.45;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .paired .primary .hairline {
+    stroke: var(--color-chart-bar);
+  }
+
+  .paired .compare .hairline {
+    stroke: var(--color-chart-bar-compare);
+  }
+
   .bar-gpa {
     fill: var(--color-chart-bar-compare);
     opacity: 0.88;
@@ -499,6 +734,14 @@ const lastTerm = terms.at(-1) ?? "";
   .paired .compare .bar-gpa {
     fill: var(--color-chart-bar-compare);
     opacity: 0.92;
+  }
+
+  .has-selection .bar-gpa:not(.active) {
+    opacity: 0.35;
+  }
+
+  .has-selection .bar-gpa.active {
+    opacity: 1;
   }
 
   .x-ticks {
@@ -557,6 +800,16 @@ const lastTerm = terms.at(-1) ?? "";
 
     .y-ticks {
       grid-column: 1;
+    }
+
+    .dots-ticks span {
+      right: var(--space-2);
+    }
+
+    :global(.chart-card[data-view="dots"]) .mark {
+      width: 0.48rem;
+      height: 0.48rem;
+      border-width: 1.5px;
     }
 
     .plot,

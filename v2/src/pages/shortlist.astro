@@ -17,10 +17,10 @@ const coursesParam = Astro.url.searchParams.get("courses");
 const isSharedView = coursesParam !== null && coursesParam.trim() !== "";
 const sharedCodes = isSharedView ? parseShortlistCodesParam(coursesParam) : [];
 
-const [chrome, sharedCourses] = await Promise.all([
-  loadChrome(api),
-  isSharedView ? loadShortlistCourses(api, sharedCodes) : Promise.resolve([]),
-]);
+const chrome = await loadChrome(api);
+const sharedCourses = isSharedView
+  ? await loadShortlistCourses(api, sharedCodes, chrome.updatedYear)
+  : [];
 ---
 
 <PageLayout

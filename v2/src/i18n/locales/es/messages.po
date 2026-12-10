@@ -1114,6 +1114,12 @@ msgstr "Cursos"
 msgid "searchBox.courses"
 msgstr "Cursos"
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "Cursos"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -2219,12 +2225,6 @@ msgstr "Otras coincidencias"
 msgid "privacy.sharingHost"
 msgstr "Nuestro proveedor de alojamiento aloja nuestros servidores. También podemos divulgar información si la ley lo exige."
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr "Calificaciones generales"
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -2729,6 +2729,12 @@ msgstr "La lista necesita JavaScript para leer tus cursos guardados en este nave
 msgid "courseFilters.show"
 msgstr "Mostrar"
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr "Mostrar los {count} cursos"
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2755,6 +2761,12 @@ msgstr "Mostrar todos los cursos"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "Mostrar un anuncio en la página de búsqueda, lo que ayuda a pagar el alojamiento."
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
+msgstr "Mostrar menos"
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.
 #. js-lingui-explicit-id

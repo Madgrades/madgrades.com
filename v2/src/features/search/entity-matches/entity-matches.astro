@@ -18,7 +18,7 @@ const groups = [
   {
     label: t(m.subjects),
     links: matches.subjects.map((s) => ({
-      href: subjectPath(s.code),
+      href: subjectPath(s),
       name: s.name,
       detail: s.abbreviation,
     })),

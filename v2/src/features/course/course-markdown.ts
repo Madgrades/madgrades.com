@@ -1,7 +1,10 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import type { CourseView } from "../../domain/course/course-view.ts";
-import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  subjectPath,
+} from "../../domain/url/entity-path.ts";
 import { formatGpa } from "../../i18n/format.ts";
 import { withLocale } from "../../i18n/i18n.ts";
 import {
@@ -33,7 +36,7 @@ export function courseMarkdown(
     const label = codes[i] ?? code;
     return subject === undefined
       ? label
-      : `${label} (${markdownLink(subject.name, `/subjects/${encodeURIComponent(code)}`)})`;
+      : `${label} (${markdownLink(subject.name, subjectPath(subject))})`;
   });
   const instructors = view.instructorOptions.slice(0, instructorLimit);
   const more = view.instructorOptions.length - instructors.length;

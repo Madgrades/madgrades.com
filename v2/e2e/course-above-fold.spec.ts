@@ -36,14 +36,15 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
 });
 
 test.describe("subject above the fold", { tag: "@journey:course" }, () => {
-  test("the name, level navigation and first course fit a phone's first screen", async ({
+  test("the name, GPA and whole grade chart fit a phone's first screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/subjects/266");
+    await page.goto("/subjects/266/computer-sciences");
     for (const locator of [
       page.getByRole("heading", { level: 1 }),
-      page.locator(".course-card").first(),
+      page.locator(".subject-page .gpa"),
+      page.locator("#grade-chart"),
     ]) {
       const box = await locator.boundingBox();
       expect(box).not.toBeNull();

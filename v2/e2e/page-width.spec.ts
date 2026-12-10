@@ -18,7 +18,7 @@ const pages = [
   "/instructors/0005703142",
   // Jeff Henriques, 39 terms in the teaching timeline grid.
   "/instructors/kvme/jeff-henriques",
-  "/subjects/266",
+  "/subjects/266/computer-sciences",
   "/subjects",
   "/instructors",
   "/instructors?letter=Z",

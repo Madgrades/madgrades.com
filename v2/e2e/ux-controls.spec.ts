@@ -133,7 +133,7 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       "comp-sci-577-marc-renault-gpa-by-term.png",
     );
 
-    await page.goto("/subjects/266");
+    await page.goto("/subjects/266/computer-sciences");
     const subjectCards = page.locator(".chart-card");
     await subjectCards
       .first()

@@ -30,21 +30,51 @@ const course = { number: "252", subjectCodes: ["266", "320", "600"] };
 describe("headingListings", () => {
   it("puts the latest term's main listing first, then up to two others", () => {
     expect(headingListings(course, ["320", "266"], subjects)).toEqual({
-      main: { label: "E C E 252", subject: "320" },
-      also: [{ label: "COMP SCI 252", subject: "266" }],
+      main: {
+        label: "E C E 252",
+        subject: "320",
+        subjectHref: "/subjects/320/e-c-e",
+      },
+      also: [
+        {
+          label: "COMP SCI 252",
+          subject: "266",
+          subjectHref: "/subjects/266/comp-sci",
+        },
+      ],
       more: [],
     });
     expect(
       headingListings(course, ["600", "266", "320", "610", "700"], subjects),
     ).toEqual({
-      main: { label: "MATH 252", subject: "600" },
+      main: {
+        label: "MATH 252",
+        subject: "600",
+        subjectHref: "/subjects/600/math",
+      },
       also: [
-        { label: "COMP SCI 252", subject: "266" },
-        { label: "E C E 252", subject: "320" },
+        {
+          label: "COMP SCI 252",
+          subject: "266",
+          subjectHref: "/subjects/266/comp-sci",
+        },
+        {
+          label: "E C E 252",
+          subject: "320",
+          subjectHref: "/subjects/320/e-c-e",
+        },
       ],
       more: [
-        { label: "STAT 252", subject: "610" },
-        { label: "L I S 252", subject: "700" },
+        {
+          label: "STAT 252",
+          subject: "610",
+          subjectHref: "/subjects/610/stat",
+        },
+        {
+          label: "L I S 252",
+          subject: "700",
+          subjectHref: "/subjects/700/l-i-s",
+        },
       ],
     });
   });
@@ -53,6 +83,7 @@ describe("headingListings", () => {
     expect(headingListings(course, [], subjects).main).toEqual({
       label: "COMP SCI 252",
       subject: "266",
+      subjectHref: "/subjects/266/comp-sci",
     });
   });
 });

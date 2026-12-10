@@ -321,7 +321,7 @@ export function SearchBox(props: SearchBoxProps) {
   );
   // One list for the arrow keys: subjects, instructors, live preview card (when shown), then other matches.
   const hrefs = [
-    ...subjectOptions.map((subject) => subjectPath(subject.code)),
+    ...subjectOptions.map((subject) => subjectPath(subject)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
@@ -735,7 +735,7 @@ export function SearchBox(props: SearchBoxProps) {
                     role="option"
                     aria-selected={at === active}
                     className="search-box-option"
-                    href={subjectPath(subject.code)}
+                    href={subjectPath(subject)}
                   >
                     <span className="search-box-title">{subject.name}</span>
                     <span className="search-box-code">

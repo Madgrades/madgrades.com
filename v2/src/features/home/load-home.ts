@@ -51,14 +51,17 @@ export async function loadHome(
 
   const popularSubjects = subjectExplore.rows
     .slice(0, popularSubjectLimit)
-    .map((row) => ({
-      code: row.id,
-      abbreviation: subjectsMap.get(row.id)?.abbreviation ?? row.id,
-      name: row.name,
-      href: subjectPath(row.id),
-      graded: row.graded,
-      grades: row.grades ?? noGrades,
-    }));
+    .map((row) => {
+      const abbreviation = subjectsMap.get(row.id)?.abbreviation ?? row.id;
+      return {
+        code: row.id,
+        abbreviation,
+        name: row.name,
+        href: subjectPath({ code: row.id, name: row.name, abbreviation }),
+        graded: row.graded,
+        grades: row.grades ?? noGrades,
+      };
+    });
 
   return {
     popularSubjects,

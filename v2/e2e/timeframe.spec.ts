@@ -159,7 +159,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       "Last 5 yrs Avg GPA",
     );
     await expect(
-      page.locator(".subject-page .overall-grades .window-band").first(),
+      page.locator(".subject-page .gpa-trend .window-band").first(),
     ).toBeVisible();
 
     // Instructor page honors the 5y cookie and shows inline popover.

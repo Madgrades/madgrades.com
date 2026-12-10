@@ -5,7 +5,7 @@ const pages = [
   "/search?query=calculus",
   "/courses/gxsj",
   "/courses/gxsj?compareWith=gmup",
-  "/subjects/266",
+  "/subjects/266/computer-sciences",
   "/instructors/vzghw",
   "/explore/course",
   "/about",
@@ -227,7 +227,7 @@ test.describe("WCAG 2.2 AA accessibility", { tag: "@journey:a11y" }, () => {
         selectors: [".search-link"],
       },
       {
-        path: "/subjects/266",
+        path: "/subjects/266/computer-sciences",
         selectors: [".search-link"],
       },
     ];

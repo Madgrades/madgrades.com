@@ -74,7 +74,9 @@ function parts(listing: Listing): { subject: string; number: string } {
             {listing.subject === undefined ? (
               <span>{subject}</span>
             ) : (
-              <a href={subjectPath(listing.subject)}>{subject}</a>
+              <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
+  {subject}
+</a>
             )}{" "}
             <span class="number">{number}</span>
           </span>
@@ -93,7 +95,9 @@ function parts(listing: Listing): { subject: string; number: string } {
                   {listing.subject === undefined ? (
                     <span>{subject}</span>
                   ) : (
-                    <a href={subjectPath(listing.subject)}>{subject}</a>
+                    <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
+  {subject}
+</a>
                   )}{" "}
                   <span class="number">{number}</span>
                 </span>

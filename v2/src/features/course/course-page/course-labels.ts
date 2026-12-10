@@ -1,6 +1,7 @@
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
+import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -24,6 +25,8 @@ export interface Listing {
    * undefined for a course listed under no subject.
    */
   readonly subject: string | undefined;
+  /** The subject's canonical page path, when listed under a subject. */
+  readonly subjectHref?: string | undefined;
 }
 
 /** The listings a course page's heading shows. */
@@ -58,6 +61,7 @@ export function headingListings(
   const listings = codes.map((subject, i) => ({
     label: labels[i] ?? course.number,
     subject,
+    subjectHref: subjectPath(subjects.get(subject) ?? { code: subject }),
   }));
   return {
     main: listings[0] ?? { label: course.number, subject: undefined },

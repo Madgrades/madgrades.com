@@ -24,7 +24,7 @@ export function subjectMarkdown(
   subjects: ReadonlyMap<string, Subject>,
 ): string {
   const { subject, courses } = view;
-  const path = subjectPath(subject.code);
+  const path = subjectPath(subject);
   return markdownDocument([
     [
       pageIntro(`${subject.name} (${subject.abbreviation})`, path),
@@ -74,7 +74,7 @@ export async function loadSubjectMarkdown(
   }
   return {
     kind: "ready",
-    path: subjectPath(view.subject.code),
+    path: subjectPath(view.subject),
     markdown: withLocale("en", () => subjectMarkdown(view, subjects)),
   };
 }

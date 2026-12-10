@@ -46,6 +46,7 @@ function gradedPerYearOf(entry: CoursePageCourse): number {
 function toShortlistCourse(
   entry: CoursePageCourse,
   subjects: ReadonlyMap<string, Subject>,
+  currentYear?: number,
 ): ShortlistCourse {
   const { course, view } = entry;
   const listingsObj = headingListings(
@@ -60,7 +61,7 @@ function toShortlistCourse(
       : view.gpaSeries.length > 0
         ? view.gpaSeries.map((p) => p.term)
         : view.termOptions;
-  const summary = summarizeOfferings(allTerms);
+  const summary = summarizeOfferings(allTerms, currentYear);
   const gpa =
     view.cumulative.kind === "graded"
       ? gpaOf(view.cumulative.counts)
@@ -93,10 +94,11 @@ function toShortlistCourse(
   };
 }
 
-/** Loads up to 4 courses in parallel for the /shortlist comparison view. */
+/** Loads up to 20 courses in parallel for the /shortlist comparison view. */
 export async function loadShortlistCourses(
   api: Pick<VisitorApi, "coursePage" | "subjects">,
   rawCodes: readonly string[],
+  currentYear?: number,
 ): Promise<readonly ShortlistCourse[]> {
   const codes = normalizeShortlistCodes(rawCodes);
   if (codes.length === 0) {
@@ -121,7 +123,7 @@ export async function loadShortlistCourses(
       continue;
     }
     seen.add(page.course.course.code);
-    courses.push(toShortlistCourse(page.course, subjects));
+    courses.push(toShortlistCourse(page.course, subjects, currentYear));
   }
   return courses;
 }

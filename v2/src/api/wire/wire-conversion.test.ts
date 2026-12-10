@@ -2,7 +2,14 @@ import { create } from "@bufbuild/protobuf";
 import { CourseSchema } from "../../gen/madgrades/v2/course_pb.ts";
 import { CoursePageCourseSchema } from "../../gen/madgrades/v2/course_page_pb.ts";
 import {
+  SearchPageCourseSchema,
+  SearchPageInstructorSchema,
+  SuggestResponseSchema,
+} from "../../gen/madgrades/v2/search_page_pb.ts";
+import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
+import {
   coursePageCourseFromWire,
+  suggestFromWire,
   termSourcesFromWire,
   type WireTermSource,
 } from "./wire-conversion.ts";
@@ -65,5 +72,48 @@ describe("coursePageCourseFromWire termSources", () => {
       sampleWireSource,
     ]);
     expect(fromFallback?.view.termSources).toEqual([sampleWireSource]);
+  });
+});
+
+describe("suggestFromWire", () => {
+  it("converts courses, subjects, and instructors from SuggestResponse", () => {
+    const response = create(SuggestResponseSchema, {
+      courses: [
+        create(SearchPageCourseSchema, {
+          course: "courses/641b1ff9-9047-3bfe-ada1-1cb95eb9c07a",
+          code: "gxsj",
+          title: "Introduction to Algorithms",
+          codes: ["COMP SCI 577"],
+          recentGradedPerYear: 1100,
+        }),
+      ],
+      subjects: [
+        create(SubjectSchema, {
+          name: "subjects/266",
+          displayName: "Computer Sciences",
+          abbreviation: "COMP SCI",
+        }),
+      ],
+      instructors: [
+        create(SearchPageInstructorSchema, {
+          instructor: "instructors/0006043085",
+          code: "vzghw",
+          displayName: "MARC RENAULT",
+        }),
+      ],
+    });
+
+    const result = suggestFromWire(response);
+    expect(result.courses).toHaveLength(1);
+    expect(result.courses[0]?.code).toBe("gxsj");
+    expect(result.courses[0]?.number).toBe("577");
+    expect(result.courses[0]?.codes).toEqual(["COMP SCI 577"]);
+    expect(result.subjects).toHaveLength(1);
+    expect(result.subjects[0]?.code).toBe("266");
+    expect(result.subjects[0]?.abbreviation).toBe("COMP SCI");
+    expect(result.instructors).toHaveLength(1);
+    expect(result.instructors[0]?.id).toBe("0006043085");
+    expect(result.instructors[0]?.code).toBe("vzghw");
+    expect(result.instructors[0]?.name).toBe("MARC RENAULT");
   });
 });

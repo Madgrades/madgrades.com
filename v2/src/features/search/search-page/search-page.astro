@@ -19,6 +19,11 @@ import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astr
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import { groupCatalogCourses } from "../catalog-groups.ts";
+import {
+  splitAroundSentinel,
+  splitHighlight,
+  type HighlightSegment,
+} from "../highlight-match.ts";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
@@ -47,7 +52,7 @@ const urlFor = (changes: Partial<SearchQuery>) => {
     query: next.query,
     subjects: next.subjects,
     instructors: next.instructors,
-    level: next.level,
+    level: next.levels.map(String),
     term: next.termCode,
     offering: next.offering,
     ...sortParams(next.sort),
@@ -66,18 +71,11 @@ const sorts: readonly { sort: SearchSort; label: string }[] = [
 ];
 const levelLabel = (level: CourseLevel) =>
   level === 700 ? t(m.levelGrad) : t(m.levelBand, { level: String(level) });
-const levels = [
-  {
-    label: t(m.allLevels),
-    href: urlFor({ level: undefined, page: 1 }),
-    selected: query.level === undefined,
-  },
-  ...courseLevels.map((level) => ({
-    label: levelLabel(level),
-    href: urlFor({ level, page: 1 }),
-    selected: query.level === level,
-  })),
-];
+const levels = courseLevels.map((level) => ({
+  label: levelLabel(level),
+  value: String(level),
+  selected: query.levels.includes(level),
+}));
 const offeringLabels: Readonly<Record<OfferingFilter, string>> = {
   "every-term": t(m.offeringEveryTerm),
   fall: t(m.offeringFall),
@@ -87,7 +85,7 @@ const offeringLabels: Readonly<Record<OfferingFilter, string>> = {
 const offerings = [
   {
     label: t(m.anyTime),
-    href: urlFor({ termCode: undefined, offering: undefined, page: 1 }),
+    value: "",
     selected: query.termCode === undefined && query.offering === undefined,
   },
   ...(latestTerm === undefined
@@ -95,11 +93,7 @@ const offerings = [
     : [
         {
           label: t(m.offeredTerm, { term: termName(latestTerm) }),
-          href: urlFor({
-            termCode: latestTerm.code,
-            offering: undefined,
-            page: 1,
-          }),
+          value: `term:${String(latestTerm.code)}`,
           selected: query.termCode === latestTerm.code,
         },
       ]),
@@ -107,7 +101,7 @@ const offerings = [
     ["every-term", "fall", "spring", "summer"] as readonly OfferingFilter[]
   ).map((pattern) => ({
     label: offeringLabels[pattern],
-    href: urlFor({ termCode: undefined, offering: pattern, page: 1 }),
+    value: pattern,
     selected: query.offering === pattern,
   })),
 ];
@@ -138,14 +132,13 @@ const chips = [
       page: 1,
     }),
   })),
-  ...(query.level === undefined
-    ? []
-    : [
-        {
-          label: levelLabel(query.level),
-          removeHref: urlFor({ level: undefined, page: 1 }),
-        },
-      ]),
+  ...query.levels.map((level) => ({
+    label: levelLabel(level),
+    removeHref: urlFor({
+      levels: query.levels.filter((l) => l !== level),
+      page: 1,
+    }),
+  })),
   ...(termChipLabel === undefined
     ? []
     : [
@@ -164,15 +157,8 @@ const chips = [
       ]),
 ];
 const activeCount = chips.length + (query.sort === "relevance" ? 0 : 1);
-const kept: Record<string, string> = {
-  ...sortParams(query.sort),
-  ...(query.compareWith === undefined
-    ? {}
-    : { compareWith: query.compareWith }),
-  ...(query.level === undefined ? {} : { level: String(query.level) }),
-  ...(query.termCode === undefined ? {} : { term: String(query.termCode) }),
-  ...(query.offering === undefined ? {} : { offering: query.offering }),
-};
+const kept: Record<string, string> =
+  query.compareWith === undefined ? {} : { compareWith: query.compareWith };
 // Prefer matchingInstructors from ShowSearchPage (PR #244) when populated,
 // falling back to loadMatches for older API builds.
 const resolvedMatches: Matches = {
@@ -197,21 +183,37 @@ const compareHrefFor = (code: string) =>
   query.compareWith === undefined
     ? undefined
     : `/courses/${query.compareWith}${queryString({ compareWith: code })}`;
-const detailFor = (course: CourseCardView): string | undefined => {
+const nameSentinel = "\u0000";
+const highlightQuery = results.correctedQuery ?? query.query;
+
+interface MatchedDetail {
+  readonly prefix: string;
+  readonly segments: readonly HighlightSegment[];
+  readonly suffix: string;
+}
+
+const detailFor = (course: CourseCardView): MatchedDetail | undefined => {
   const matched = course.matchedInstructor;
   if (matched === undefined) {
     return undefined;
   }
-  return matched.firstYear === matched.lastYear
-    ? t(m.taughtByYear, {
-        name: matched.name,
-        year: String(matched.firstYear),
-      })
-    : t(m.taughtByRange, {
-        name: matched.name,
-        firstYear: String(matched.firstYear),
-        lastYear: String(matched.lastYear),
-      });
+  const template =
+    matched.firstYear === matched.lastYear
+      ? t(m.taughtByYear, {
+          name: nameSentinel,
+          year: String(matched.firstYear),
+        })
+      : t(m.taughtByRange, {
+          name: nameSentinel,
+          firstYear: String(matched.firstYear),
+          lastYear: String(matched.lastYear),
+        });
+  const [prefix, suffix] = splitAroundSentinel(template, nameSentinel);
+  return {
+    prefix,
+    segments: splitHighlight(matched.name, highlightQuery),
+    suffix,
+  };
 };
 const catalogGroups = catalogMode
   ? groupCatalogCourses(results.courses, htmlLang())
@@ -234,7 +236,7 @@ let renderedCardIndex = 0;
           query={query.query}
           sorts={sorts.map((s) => ({
             label: s.label,
-            href: urlFor({ sort: s.sort, page: 1 }),
+            value: s.sort,
             selected: s.sort === query.sort,
           }))}
           levels={levels}
@@ -251,7 +253,7 @@ let renderedCardIndex = 0;
               : urlFor({
                   subjects: [],
                   instructors: [],
-                  level: undefined,
+                  levels: [],
                   termCode: undefined,
                   offering: undefined,
                   sort: "relevance",
@@ -295,7 +297,7 @@ let renderedCardIndex = 0;
                         codes={course.codes}
                         href={coursePath(course)}
                         compareHref={compareHrefFor(course.code)}
-                        detail={detailFor(course)}
+                        detailHighlight={detailFor(course)}
                         cues={course.cues}
                         saveCode={course.code}
                       />
@@ -312,7 +314,7 @@ let renderedCardIndex = 0;
                   codes={course.codes}
                   href={coursePath(course)}
                   compareHref={compareHrefFor(course.code)}
-                  detail={detailFor(course)}
+                  detailHighlight={detailFor(course)}
                   cues={course.cues}
                   saveCode={course.code}
                 />
@@ -330,24 +332,37 @@ let renderedCardIndex = 0;
 </div>
 
 <script is:inline>
-  // The filters keep the words in the header's search bar, edited or not.
+  // Keep the header search bar words and normalize sort/offering params into
+  // canonical v1 URL parameters when the filters form is submitted.
   (() => {
     const form = document.querySelector("form.search-filters");
     const bar = document.querySelector('.site-header input[name="query"]');
-    form?.addEventListener("submit", () => {
+    form?.addEventListener("formdata", (event) => {
+      const data = event.formData;
       const words = bar?.value.trim() ?? "";
-      let input = form.querySelector('input[name="query"]');
       if (words === "") {
-        input?.remove();
-        return;
+        data.delete("query");
+      } else {
+        data.set("query", words);
       }
-      if (!input) {
-        input = document.createElement("input");
-        input.type = "hidden";
-        input.name = "query";
-        form.prepend(input);
+      const sort = data.get("sort");
+      if (sort === "relevance" || sort === "") {
+        data.delete("sort");
+        data.delete("order");
+      } else if (sort === "number") {
+        data.set("sort", "number");
+        data.delete("order");
+      } else if (sort === "number_desc") {
+        data.set("sort", "number");
+        data.set("order", "desc");
       }
-      input.value = words;
+      const offering = data.get("offering");
+      if (offering === "") {
+        data.delete("offering");
+      } else if (typeof offering === "string" && offering.startsWith("term:")) {
+        data.delete("offering");
+        data.set("term", offering.slice(5));
+      }
     });
   })();
 </script>

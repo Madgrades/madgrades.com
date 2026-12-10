@@ -33,6 +33,8 @@ body {
 
 main {
   flex: 1 0 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Names are set in the serif, tight and a touch heavy, like a reference

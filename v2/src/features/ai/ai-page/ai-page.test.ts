@@ -36,12 +36,18 @@ describe("AiPage", () => {
     expect(examples).toBeGreaterThan(setup);
   });
 
-  it("walks through Claude and ChatGPT", async () => {
+  it("walks through Claude, ChatGPT, Google Gemini, and Grok without Groq", async () => {
     const html = await render("en");
     expect(html).toContain("Choose Add custom connector.");
     expect(html).toContain("Under Advanced, turn on Developer mode.");
     expect(html).toContain('href="https://claude.ai"');
     expect(html).toContain('href="https://chatgpt.com"');
+    expect(html).toContain('href="https://gemini.google.com"');
+    expect(html).toContain("Connected Services");
+    expect(html).toContain("Gemini CLI");
+    expect(html).toContain('href="https://grok.com/connectors"');
+    expect(html).toContain("Choose New Connector, then Custom.");
+    expect(html).not.toContain("Groq");
   });
 
   it("links the developer docs and says where the data comes from", async () => {

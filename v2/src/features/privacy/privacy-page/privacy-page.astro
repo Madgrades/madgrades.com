@@ -1,0 +1,193 @@
+---
+// The Madgrades privacy policy, covering madgrades.com, api.madgrades.com, and
+// the MCP connector for AI assistants. Server-rendered with zero JavaScript.
+import { t } from "../../../i18n/i18n.ts";
+import ContentCard from "../../../ui/content-page/content-card.astro";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { privacyMessages as m } from "./privacy-page.messages.ts";
+
+const summaryItems = [
+  m.summary1,
+  m.summary2,
+  m.summary3,
+  m.summary4,
+  m.summary5,
+];
+const useItems = [m.use1, m.use2, m.use3, m.use4, m.use5];
+const retentionItems = [
+  m.retentionRateLimit,
+  m.retentionLogs,
+  m.retentionAi,
+  m.retentionAccounts,
+  m.retentionAnalytics,
+];
+const rightsItems = [m.rightsDeleteKey, m.rightsDeleteAccount, m.rightsOptOut];
+const contactEmail = "mailto:hello@madgrades.com";
+---
+
+<div class="container privacy-page">
+  <ContentHero title={t(m.heading)} subtitle={t(m.intro)}>
+    <p class="updated">{t(m.updated)}</p>
+  </ContentHero>
+
+  <div class="sections">
+    <ContentCard title={t(m.summaryTitle)} level="h2" id="summary">
+      <p>{t(m.scope)}</p>
+      <ul class="list summary-list">
+        {summaryItems.map((item) => (
+          <li>{t(item)}</li>
+        ))}
+      </ul>
+    </ContentCard>
+
+    <ContentCard title={t(m.collectTitle)} level="h2" id="collect">
+      <h3>{t(m.collectRequestsTitle)}</h3>
+      <p>{t(m.collectRequestsText)}</p>
+
+      <h3>{t(m.collectAiTitle)}</h3>
+      <p>{t(m.collectAiText)}</p>
+
+      <h3>{t(m.collectAccountTitle)}</h3>
+      <p>{t(m.collectAccountText)}</p>
+
+      <h3>{t(m.collectAnalyticsTitle)}</h3>
+      <p>{t(m.collectAnalyticsText)}</p>
+    </ContentCard>
+
+    <ContentCard title={t(m.useTitle)} level="h2" id="use">
+      <ul class="list">
+        {useItems.map((item) => (
+          <li>{t(item)}</li>
+        ))}
+      </ul>
+    </ContentCard>
+
+    <ContentCard title={t(m.cookiesTitle)} level="h2" id="cookies">
+      <p>{t(m.cookiesIntro)}</p>
+      <ul class="list">
+        <li>{t(m.cookiesSettings)}</li>
+        <li>{t(m.cookiesSignin)}</li>
+        <li>
+          <RichText
+            message={t(m.cookiesAnalytics)}
+            links={[
+              {
+                href: "https://tools.google.com/dlpage/gaoptout",
+                external: true,
+              },
+            ]}
+          />
+        </li>
+        <li>
+          <RichText
+            message={t(m.cookiesAds)}
+            links={[
+              { href: "https://adssettings.google.com", external: true },
+              { href: "https://www.aboutads.info", external: true },
+            ]}
+          />
+        </li>
+      </ul>
+      <p>{t(m.cookiesBrowser)}</p>
+    </ContentCard>
+
+    <ContentCard title={t(m.sharingTitle)} level="h2" id="sharing">
+      <p>{t(m.sharingIntro)}</p>
+      <ul class="list">
+        <li>{t(m.sharingCloudflare)}</li>
+        <li>
+          <RichText
+            message={t(m.sharingGoogle)}
+            links={[
+              {
+                href: "https://policies.google.com/technologies/partner-sites",
+                external: true,
+              },
+            ]}
+          />
+        </li>
+        <li>{t(m.sharingGithub)}</li>
+        <li>{t(m.sharingHost)}</li>
+      </ul>
+    </ContentCard>
+
+    <ContentCard title={t(m.retentionTitle)} level="h2" id="retention">
+      <ul class="list">
+        {retentionItems.map((item) => (
+          <li>{t(item)}</li>
+        ))}
+      </ul>
+      <p>{t(m.securityText)}</p>
+    </ContentCard>
+
+    <ContentCard title={t(m.rightsTitle)} level="h2" id="rights">
+      <ul class="list">
+        {rightsItems.map((item) => (
+          <li>{t(item)}</li>
+        ))}
+      </ul>
+      <p>{t(m.rightsRegions)}</p>
+    </ContentCard>
+
+    <ContentCard title={t(m.childrenTitle)} level="h2" id="changes">
+      <p>{t(m.childrenText)}</p>
+      <p>{t(m.changesText)}</p>
+    </ContentCard>
+
+    <ContentCard title={t(m.contactTitle)} level="h2" id="contact">
+      <p>
+        <RichText message={t(m.contactText)} links={[{ href: contactEmail }]} />
+      </p>
+    </ContentCard>
+  </div>
+</div>
+
+<style>
+  .privacy-page {
+    max-width: calc(800px + 2 * var(--space-4));
+    padding-bottom: var(--space-8);
+    line-height: 1.65;
+    color: var(--color-text-muted);
+  }
+
+  .updated {
+    margin: var(--space-3) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-faint);
+  }
+
+  .sections {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .sections h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--font-size-md);
+    color: var(--color-heading);
+  }
+
+  .sections h3:first-of-type {
+    margin-top: 0;
+  }
+
+  .list {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-5);
+  }
+
+  .list:last-child {
+    margin-bottom: 0;
+  }
+
+  .list li + li {
+    margin-top: var(--space-2);
+  }
+
+  .summary-list {
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+    background: var(--color-table-head);
+    border-radius: var(--radius-lg);
+  }
+</style>

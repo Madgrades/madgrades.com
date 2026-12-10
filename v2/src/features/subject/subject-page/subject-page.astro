@@ -1,12 +1,14 @@
 ---
 // The subject page as a catalog: heading with key numbers, courses grouped by
-// level (100s through 600+) using the shared course row, an optional filter
-// chip for the latest offered term, and the subject's overall grade charts
-// below the list.
+// level (100s through 600+) using the shared course row, combinable filter
+// chips for level and the latest offered term, and the subject's overall grade
+// charts below the list.
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
+  availableLevels,
+  filterByLevels,
   filterOfferedInTerm,
   groupCoursesByLevel,
   latestOfferedTerm,
@@ -33,7 +35,11 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
-import type { SubjectQuery } from "../subject-query.ts";
+import {
+  subjectFilterHref,
+  toggleLevel,
+  type SubjectQuery,
+} from "../subject-query.ts";
 import { subjectPageMessages as m } from "./subject-page.messages.ts";
 
 interface Props {
@@ -62,9 +68,19 @@ const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
 const filteringByTerm =
   query.termCode !== undefined && query.termCode === latestTerm?.code;
-const visibleRows = filteringByTerm
+const levelOptions = availableLevels(allRows);
+const showLevelFilters = levelOptions.length > 1;
+const availableLevelSet = new Set(levelOptions);
+const selectedLevels = showLevelFilters
+  ? query.levels.filter((level) => availableLevelSet.has(level))
+  : [];
+const selectedLevelSet = new Set(selectedLevels);
+const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
+const hasActiveFilter = filteringByTerm || selectedLevels.length > 0;
+const termRows = filteringByTerm
   ? filterOfferedInTerm(allRows, latestTerm.code)
   : allRows;
+const visibleRows = filterByLevels(termRows, selectedLevels);
 const groups = groupCoursesByLevel(visibleRows);
 const offeredCount =
   latestTerm === undefined
@@ -75,9 +91,10 @@ const baseUrl = subjectPath(subject.code);
 const offeredToggleHref =
   latestTerm === undefined
     ? baseUrl
-    : filteringByTerm
-      ? baseUrl
-      : `${baseUrl}${queryString({ term: latestTerm.code })}`;
+    : subjectFilterHref(baseUrl, {
+        levels: selectedLevels,
+        termCode: filteringByTerm ? undefined : latestTerm.code,
+      });
 const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   "under-100": "under100",
   "100": "l100",
@@ -129,38 +146,58 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   {allRows.length > 0 && (
     <section class="catalog">
       <div class="catalog-bar">
-        <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
-        <div class="controls">
-          {showOfferedChip && (
-            <a
-              class:list={["chip", "filter-chip", { active: filteringByTerm }]}
-              href={offeredToggleHref}
-              aria-pressed={filteringByTerm ? "true" : "false"}
-            >
-              {t(m.offeredFilter, { term: termName(latestTerm) })}
+        <div class="catalog-summary">
+          <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
+          {view.grades.kind === "graded" && (
+            <a class="jump-link" href="#overall-grades">
+              {t(m.overallGrades)}
+              <span aria-hidden="true">↓</span>
             </a>
           )}
-          {(groups.length > 1 || view.grades.kind === "graded") && (
-            <nav class="level-nav" aria-label={t(m.levelNav)}>
-              {groups.length > 1 &&
-                groups.map((group) => (
-                  <a class="chip jump-chip" href={`#level-${group.bucket}`}>
-                    {t(m.levelJump, { level: levelSelectKey[group.bucket] })}
-                  </a>
-                ))}
-              {view.grades.kind === "graded" && (
-                <a class="chip jump-chip" href="#overall-grades">
-                  {t(m.overallGrades)}
-                </a>
-              )}
-            </nav>
-          )}
         </div>
+        {(showOfferedChip || showLevelFilters) && (
+          <div class="controls" role="group" aria-label={t(m.filterCourses)}>
+            {showOfferedChip && (
+              <a
+                class:list={["chip", "filter-chip", { active: filteringByTerm }]}
+                href={offeredToggleHref}
+                aria-pressed={filteringByTerm ? "true" : "false"}
+              >
+                {t(m.offeredFilter, { term: termName(latestTerm) })}
+              </a>
+            )}
+            {showLevelFilters &&
+              levelOptions.map((bucket) => {
+                const active = selectedLevelSet.has(bucket);
+                return (
+                  <a
+                    class:list={["chip", "filter-chip", { active }]}
+                    href={subjectFilterHref(baseUrl, {
+                      levels: toggleLevel(selectedLevels, bucket),
+                      termCode: activeTermCode,
+                    })}
+                    aria-pressed={active ? "true" : "false"}
+                  >
+                    {t(m.levelJump, { level: levelSelectKey[bucket] })}
+                  </a>
+                );
+              })}
+            {hasActiveFilter && (
+              <a class="clear-link" href={baseUrl}>
+                {t(m.clearFilters)}
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
-      {groups.length === 0 && latestTerm !== undefined ? (
+      {groups.length === 0 ? (
         <div class="empty-term">
-          <p>{t(m.noCoursesInTerm, { term: termName(latestTerm) })}</p>
+          <p>
+            {selectedLevels.length === 0 && latestTerm !== undefined
+              ? t(m.noCoursesInTerm, { term: termName(latestTerm) })
+              : t(m.noMatchingCourses)}
+          </p>
           <a class="button" href={baseUrl}>
             {t(m.showAllCourses)}
           </a>
@@ -222,7 +259,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           />
         </ChartCard>
         {gpa.terms.length > 0 && (
-          <ChartCard title={t(gpaChartMessages.cardTitle)}>
+          <ChartCard title={t(gpaChartMessages.cardTitle)} dotsToggle>
             <GpaChart
               terms={gpa.terms.map(termName)}
               series={[
@@ -348,6 +385,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     border-bottom: 1px solid var(--color-divider);
   }
 
+  .catalog-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
   .count {
     margin: 0;
     font-size: var(--font-size-sm);
@@ -355,16 +398,45 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text-muted);
   }
 
+  .jump-link,
+  .clear-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 40px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .clear-link {
+    padding: 0 var(--space-2);
+  }
+
+  .jump-link:hover,
+  .clear-link:hover {
+    color: var(--color-heading);
+    text-decoration-color: currentColor;
+  }
+
+  .jump-link:active,
+  .clear-link:active {
+    transform: scale(0.98);
+  }
+
   .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
-  }
-
-  .level-nav {
-    display: flex;
-    flex-wrap: wrap;
     gap: var(--space-2);
   }
 
@@ -502,6 +574,28 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
     .facts {
       gap: var(--space-3) var(--space-5);
+    }
+
+    .catalog-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+    }
+
+    .catalog-summary {
+      justify-content: space-between;
+    }
+
+    .controls {
+      gap: 0.375rem;
+    }
+
+    .chip {
+      padding: 0 0.7rem;
+    }
+
+    .clear-link {
+      padding: 0 var(--space-1);
     }
 
     .level-group,

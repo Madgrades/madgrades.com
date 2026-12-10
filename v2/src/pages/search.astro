@@ -35,9 +35,7 @@ const searchBar = {
   keep: [
     ...query.subjects.map((code) => ["subjects", code] as const),
     ...query.instructors.map((id) => ["instructors", id] as const),
-    ...(query.level === undefined
-      ? []
-      : ([["level", String(query.level)]] as const)),
+    ...query.levels.map((level) => ["level", String(level)] as const),
     ...(query.termCode === undefined
       ? []
       : ([["term", String(query.termCode)]] as const)),
@@ -52,7 +50,7 @@ const searchBar = {
     query.query === "" &&
     query.subjects.length === 0 &&
     query.instructors.length === 0 &&
-    query.level === undefined &&
+    query.levels.length === 0 &&
     query.termCode === undefined &&
     query.offering === undefined,
   compareWith: query.compareWith,

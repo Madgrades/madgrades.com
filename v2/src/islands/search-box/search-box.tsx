@@ -229,64 +229,43 @@ export function SearchBox(props: SearchBoxProps) {
       requestRef.current = controller;
       clientRef.current ??= createBrowserApi();
       const client = clientRef.current;
-      // Subjects and instructors are extras: while comparing, only a
-      // course can be picked, and a failed lookup just leaves its group out.
-      const extra = <T,>(
-        find: (q: string, s: AbortSignal) => Promise<readonly T[]>,
-      ): Promise<readonly T[]> =>
-        props.compareWith === undefined
-          ? find(trimmed, controller.signal).catch(() => [])
-          : Promise.resolve([]);
 
-      const coursesPromise = client.searchCourses(trimmed, controller.signal);
-      const subjectsPromise = extra((q, signal) =>
-        client.searchSubjects(q, signal),
-      );
-      const instructorsPromise = extra((q, signal) =>
-        client.searchInstructors(q, signal),
-      );
+      const suggestPromise = client.suggest(trimmed, controller.signal);
       const namesPromise = loadSubjectNames(props.subjectNamesUrl);
 
-      // Render course suggestions + live chart immediately as soon as courses
-      // return, without blocking on slower subject/instructor lookups.
-      void coursesPromise.then(
-        (courses) => {
+      void suggestPromise.then(
+        (result) => {
           if (controller.signal.aborted) {
             return;
           }
-          setPreviewId(courses[0]?.id);
+          // While comparing, only a course can be picked.
+          const nextSubjects =
+            props.compareWith === undefined
+              ? result.subjects.slice(0, entitySuggestionCount)
+              : [];
+          const nextInstructors =
+            props.compareWith === undefined
+              ? result.instructors.slice(0, entitySuggestionCount)
+              : [];
+          setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
+          setCachedSuggestions(trimmed, props.compareWith, {
+            courses: result.courses,
+            subjects: nextSubjects,
+            instructors: nextInstructors,
+          });
           setSuggestions({
             kind: "ready",
             query: trimmed,
-            courses,
-            subjects: [],
-            instructors: [],
+            courses: result.courses,
+            subjects: nextSubjects,
+            instructors: nextInstructors,
           });
           setActive(-1);
-          void Promise.all([
-            subjectsPromise,
-            instructorsPromise,
-            namesPromise,
-          ]).then(([foundSubjects, instructors, names]) => {
-            if (controller.signal.aborted) {
-              return;
+          void namesPromise.then((names) => {
+            if (!controller.signal.aborted) {
+              setSubjects(names);
             }
-            const nextSubjects = foundSubjects.slice(0, entitySuggestionCount);
-            const nextInstructors = instructors.slice(0, entitySuggestionCount);
-            setSubjects(names);
-            setCachedSuggestions(trimmed, props.compareWith, {
-              courses,
-              subjects: nextSubjects,
-              instructors: nextInstructors,
-            });
-            setSuggestions({
-              kind: "ready",
-              query: trimmed,
-              courses,
-              subjects: nextSubjects,
-              instructors: nextInstructors,
-            });
           });
         },
         () => {

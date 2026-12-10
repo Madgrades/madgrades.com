@@ -7,6 +7,14 @@ export const chartCardMessages = {
     id: "chartCard.chart",
     message: "Chart",
   },
+  bars: /*i18n*/ {
+    id: "chartCard.bars",
+    message: "Bars",
+  },
+  dots: /*i18n*/ {
+    id: "chartCard.dots",
+    message: "Dots",
+  },
   table: /*i18n*/ {
     id: "chartCard.table",
     message: "Table",

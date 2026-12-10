@@ -172,7 +172,7 @@ msgstr "{instructor}: Cumulative"
 msgid "explore.valueLabel"
 msgstr "{label}:"
 
-#. Short jump link label for a course level group.
+#. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelJump"
@@ -287,6 +287,12 @@ msgstr "{term} PDF ({pages})"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr "{years} years · {firstYear} to {lastYear}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -355,6 +361,21 @@ msgstr "About this course"
 msgid "filterChips.active"
 msgstr "Active filters"
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseLabel"
+msgstr "Add a course"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCoursePlaceholder"
+msgstr "Add a course (e.g. COMP SCI 300)"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseAdded"
+msgstr "Added"
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -367,14 +388,14 @@ msgid "about.ads"
 msgstr "Advertisements"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAds"
+msgstr "Advertising: third-party vendors, including Google, use cookies to serve ads based on your previous visits to this and other websites. Google's advertising cookies let it and its partners show you ads based on those visits. You can opt out of personalized advertising in <0>Google Ads Settings</0>, and out of other vendors' cookies at <1>aboutads.info</1>. In regions that require it, you will be asked for your consent before advertising cookies are used."
+
+#. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.badgerbase"
 msgstr "Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ratings into a single connected dataset for advanced querying."
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.level.all"
-msgstr "All"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -424,6 +445,11 @@ msgid "courseFilters.allSemestersFor"
 msgstr "All semesters ({name})"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsTitle"
+msgstr "Analytics and ads on the website"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.othersText"
 msgstr "Any app that supports remote MCP servers can use the same link."
@@ -437,6 +463,11 @@ msgstr "Any time"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
 msgstr "API"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAccounts"
+msgstr "API account details are kept until you ask us to delete your account. Backups are deleted within 7 days after that."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -461,7 +492,7 @@ msgstr "Apply filters"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
-msgstr "Ask Claude, ChatGPT or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed."
+msgstr "Ask Claude, ChatGPT, Google Gemini, Grok, or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -520,6 +551,11 @@ msgid "searchBox.closeSearch"
 msgstr "Back"
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.bars"
+msgstr "Bars"
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
@@ -576,9 +612,24 @@ msgid "ai.chatgpt"
 msgstr "ChatGPT"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenTitle"
+msgstr "Children and policy changes"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr "Choose + Custom, paste the link with no authentication, and save. It also works in the Gemini mobile app."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr "Choose Add custom connector."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok2"
+msgstr "Choose New Connector, then Custom."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -594,6 +645,12 @@ msgstr "Classes too small to report are left out."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
 msgstr "Claude"
+
+#. Link to clear active course filters on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.clearFilters"
+msgstr "Clear"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -636,6 +693,11 @@ msgid "header.closeSearch"
 msgstr "Close search"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingCloudflare"
+msgstr "Cloudflare delivers our website and API and protects them from attacks."
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.groupLabel"
 msgstr "Color theme"
@@ -652,19 +714,19 @@ msgid "compare.title"
 msgstr "Compare courses"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "Compare courses side by side."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302."
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "Compare up to 4 courses side by side."
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
-msgstr "Compare up to 4 UW-Madison courses side by side."
+msgstr "Compare UW-Madison courses side by side."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -684,7 +746,12 @@ msgstr "Comparison Mode"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.intro"
-msgstr "Connect Madgrades to Claude, ChatGPT or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades."
+msgstr "Connect Madgrades to Claude, ChatGPT, Google Gemini, Grok, or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactTitle"
+msgstr "Contact"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -695,6 +762,16 @@ msgstr "Continue"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.contributors"
 msgstr "Contributors"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesTitle"
+msgstr "Cookies"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesIntro"
+msgstr "Cookies are small files a website stores in your browser."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -797,6 +874,11 @@ msgstr "Courses updated {term}."
 msgid "ai.chatgpt3"
 msgstr "Create a connector. Name it Madgrades, paste the link and pick No authentication."
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountTitle"
+msgstr "Creating an API account"
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -858,9 +940,29 @@ msgid "footer.dataErrors"
 msgstr "Data may contain errors."
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteKey"
+msgstr "Delete an API key at any time from your account page."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteAccount"
+msgstr "Delete your account or ask to see or correct the information we hold about you by emailing us. We will delete your details and all your API keys."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsRegions"
+msgstr "Depending on where you live, you may have additional rights, such as objecting to how we use your information or complaining to your local data protection authority. If you are in the European Union or United Kingdom: we use your information to provide the service you ask for, to run and protect Madgrades (our legitimate interest), and, for advertising cookies, with your consent. Madgrades is run in the United States, so your information is processed there."
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.dismiss"
 msgstr "Dismiss"
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.dots"
+msgstr "Dots"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -935,6 +1037,17 @@ msgstr "Fall & Spring"
 msgid "shortlist.fallOnly"
 msgstr "Fall only"
 
+#. Accessible label for clicking a term bar or dot on a course page.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.filterTerm"
+msgstr "Filter by {term}"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFilterTerm"
+msgstr "Filter by {term}"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchPlaceholder"
@@ -944,6 +1057,12 @@ msgstr "Filter by instructor name"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr "Filter chart by {name}"
+
+#. Accessible label for the course filter controls on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterCourses"
+msgstr "Filter courses"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -997,14 +1116,49 @@ msgid "project.enrollalert"
 msgstr "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class."
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGithub"
+msgstr "GitHub handles signing in to the API."
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "Go home"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini2"
+msgstr "Go to Settings, then Connected Services."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
 msgstr "Go to Settings, then Connectors."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsText"
+msgstr "Google Analytics collects information about how visitors use madgrades.com, such as which pages are viewed, how long pages take to load, and general device and location information. Google AdSense collects information to show and measure the ad on the search page."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAnalytics"
+msgstr "Google Analytics data is kept according to our Google Analytics data retention settings."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAnalytics"
+msgstr "Google Analytics uses cookies to count visits and tell new visitors from returning ones. You can opt out with Google's <0>browser add-on</0>."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini"
+msgstr "Google Gemini"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGoogle"
+msgstr "Google provides Google Analytics and Google AdSense. You can read how Google uses information from partner sites at <0>Google's privacy page</0>."
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
@@ -1045,17 +1199,15 @@ msgstr "Grade distribution: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Grade distribution: most common grade {grade}"
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr "Grade reports from {first} to {last}"
+msgid "home.headline"
+msgstr "Grades for every UW-Madison class"
 
-#. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr "Grade reports since 1996"
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok"
+msgstr "Grok"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -1078,6 +1230,31 @@ msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingTitle"
+msgstr "How we share information"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.useTitle"
+msgstr "How we use information"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use5"
+msgstr "Identify your API account and, if needed, contact you about important changes to the API."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.changesText"
+msgstr "If we change this policy, we will post the new version here and update the date at the top."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary3"
+msgstr "If you create an API account, we keep basic details from your GitHub profile."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt4"
 msgstr "In a chat, pick Madgrades from the tools menu. Then ask away."
@@ -1086,6 +1263,11 @@ msgstr "In a chat, pick Madgrades from the tools menu. Then ask away."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
 msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectTitle"
+msgstr "Information we collect"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1147,16 +1329,15 @@ msgstr "Instructors"
 msgid "ai.free"
 msgstr "It's free and needs no account. Setup takes a minute."
 
-#. Accessible label for the level jump links on a subject page.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.levelNav"
-msgstr "Jump to course level"
-
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
 msgstr "Jump to letter"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use2"
+msgstr "Keep the service secure and available, including limiting very heavy use."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1173,6 +1354,11 @@ msgstr "Language"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "Last taught {term}"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
+msgstr "Last updated: December 10, 2026"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -1193,6 +1379,11 @@ msgstr "Level"
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.light"
 msgstr "Light"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsText"
+msgstr "Like most websites, our servers automatically receive technical information with each request, such as your IP address and the page or lookup you asked for. We use it to keep the service running and to stop any one visitor from overloading it."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1251,6 +1442,11 @@ msgid "about.aboutText"
 msgstr "Madgrades is a small, open source project built by UW-Madison students and alumni. It makes sense of the registrar's PDF grade reports, which cover almost every course each semester since 1996."
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenText"
+msgstr "Madgrades is made for university students. It is not intended for children under 13, and we do not knowingly collect their information. If you believe a child has given us information, email us and we will delete it."
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataNotOfficial"
 msgstr "Madgrades is not affiliated with or endorsed by UW Madison, and this is not official university data."
@@ -1291,6 +1487,11 @@ msgid "ai.claude4"
 msgstr "Name it Madgrades, paste the link and choose Add."
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok3"
+msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "New"
@@ -1315,6 +1516,12 @@ msgstr "No courses found"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
 msgstr "No courses in this subject were offered in {term}."
+
+#. Shown on a subject page when active level and term filters leave no courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noMatchingCourses"
+msgstr "No courses match these filters."
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1360,6 +1567,11 @@ msgstr "No grades on record."
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "No instructors match."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseNoResults"
+msgstr "No matching courses."
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
@@ -1439,6 +1651,11 @@ msgstr "Offered in {term}"
 msgid "about.methodologyCadence"
 msgstr "Offering cadence (Fall & Spring, Fall only, Spring only, Summer, or Occasionally) comes from recent graded terms. Approximate students per year (~students/yr) averages recent graded enrollment across active years."
 
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok1"
+msgstr "Open <0>grok.com/connectors</0> in your browser."
+
 #. Action link opening a pre-filled GitHub issue report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1461,9 +1678,19 @@ msgid "ai.claude1"
 msgstr "Open Claude on the web at <0>claude.ai</0> or in the desktop app."
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini1"
+msgstr "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned on."
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
 msgstr "Opens an external site"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsOptOut"
+msgstr "Opt out of analytics and personalized ads using the links under Cookies above."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1474,6 +1701,11 @@ msgstr "Other assistants"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.otherMatches"
 msgstr "Other matches"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingHost"
+msgstr "Our infrastructure hosting provider hosts our servers. We may also disclose information if the law requires it."
 
 #. Section heading and jump link for the subject's overall grade charts.
 #. js-lingui-explicit-id
@@ -1534,6 +1766,26 @@ msgstr "Preview grade distribution"
 msgid "pagination.previous"
 msgstr "Previous page"
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.privacy"
+msgstr "Privacy"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.title"
+msgstr "Privacy Policy"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.heading"
+msgstr "Privacy Policy"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactText"
+msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1589,9 +1841,19 @@ msgid "course.resetFilters"
 msgstr "Reset"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionTitle"
+msgstr "Retention and security"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.revision"
 msgstr "rev {revision}"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use1"
+msgstr "Run Madgrades and answer your requests."
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -1606,6 +1868,11 @@ msgid "shortlistSave.saveAria"
 msgstr "Save {course} to shortlist"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr "Save courses from search results or any course page to compare them side by side."
+
+#. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "Save image"
@@ -1614,11 +1881,6 @@ msgstr "Save image"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Save to my shortlist"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.emptyBody"
-msgstr "Save up to 4 courses from search results or any course page to compare them side by side."
 
 #. Short label on a button when a course is already in the shortlist
 #. js-lingui-explicit-id
@@ -1647,11 +1909,6 @@ msgid "instructorsDir.searchButton"
 msgstr "Search"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr "Search a course, subject or instructor. Every chart comes from the registrar's own grade reports."
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr "Search and browse UW Madison instructors A to Z and view their course grade histories."
@@ -1660,6 +1917,11 @@ msgstr "Search and browse UW Madison instructors A to Z and view their course gr
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "Search by course, subject, or instructor."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -1680,6 +1942,11 @@ msgstr "Search instructors"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "Search instructors..."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseUnavailable"
+msgstr "Search is unavailable."
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -1742,6 +2009,11 @@ msgid "courseFilters.semesters"
 msgstr "Semesters"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionLogs"
+msgstr "Server logs are kept briefly for troubleshooting and security, then rotated and deleted."
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
 msgstr "Servers and the domain cost money. One ad on the search page pays for them. We don't sell other ad spots, but if you've built something for students, we're glad to link to it."
@@ -1750,6 +2022,11 @@ msgstr "Servers and the domain cost money. One ad on the search page pays for th
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.setup"
 msgstr "Set it up in your assistant"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSettings"
+msgstr "Settings: if you choose a language, the website remembers it with a cookie. Your light or dark theme choice is stored in your browser and never sent to us."
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1781,11 +2058,11 @@ msgstr "Shortlist"
 msgid "shortlistPage.heading"
 msgstr "Shortlist"
 
-#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
-msgstr "Shortlist holds up to 4 courses"
+msgstr "Shortlist holds up to 20 courses"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -1808,6 +2085,11 @@ msgid "subject.showAllCourses"
 msgstr "Show all courses"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use4"
+msgstr "Show an ad on the search page, which helps pay for hosting."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
 msgstr "Showing"
@@ -1817,10 +2099,32 @@ msgstr "Showing"
 msgid "course.instructorsShowingLabel"
 msgstr "Showing {name}, clear chart filter"
 
+#. Accessible label for clicking the currently selected term to clear it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.clearTerm"
+msgstr "Showing {term}, clear term filter"
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringClearTerm"
+msgstr "Showing {term}, clear term filter"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
 msgstr "Showing results for {query}"
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr "Since 1996"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2024,6 +2328,11 @@ msgid "instructorTimeline.heading"
 msgstr "Teaching timeline"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionRateLimit"
+msgstr "Technical information used to limit heavy use is discarded within minutes."
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
 msgstr "Term"
@@ -2049,6 +2358,11 @@ msgid "home.subjects.subtitle"
 msgstr "The departments with the most grades on record."
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary1"
+msgstr "The grade data on Madgrades is public. It comes from the university registrar's published reports and contains nothing about individual students."
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyScale"
 msgstr "The letter hint beside an Avg GPA shows where it sits on that scale: ~B means within 0.1 of B (3.0), while B to AB means between 3.0 and 3.5."
@@ -2056,7 +2370,7 @@ msgstr "The letter hint beside an Avg GPA shows where it sits on that scale: ~B 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.developersText"
-msgstr "The link is an MCP server. Setup for Claude Code, Cursor and VS Code, and its tools, are in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token."
+msgstr "The link is an MCP server. Setup for Claude Code, Gemini CLI, Cursor, VS Code, and developer APIs is in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2064,9 +2378,19 @@ msgid "ai.link"
 msgstr "The Madgrades link"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summaryTitle"
+msgstr "The short version"
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
 msgstr "The total number of students with grades reported."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary4"
+msgstr "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search page. Both use cookies."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2082,6 +2406,11 @@ msgstr "This link goes to:"
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
 msgstr "This page doesn't exist or has moved."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.scope"
+msgstr "This policy covers madgrades.com, api.madgrades.com, and the Madgrades connector for AI assistants such as Claude, ChatGPT, Google Gemini, and Grok. Madgrades is a free, open-source project run by Keenan Thompson (\"we\" and \"us\" below). Volunteers sometimes contribute code, but they cannot see visitors' or account holders' information. Madgrades is not affiliated with or endorsed by the University of Wisconsin-Madison."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2125,6 +2454,11 @@ msgid "shortlist.retry"
 msgstr "Try again"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use3"
+msgstr "Understand which features people use, so we can improve the site."
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "Unknown Status"
@@ -2138,6 +2472,16 @@ msgstr "Use Madgrades in AI assistants"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
 msgstr "Use Madgrades in ChatGPT or Claude"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.geminiCli"
+msgstr "Using Gemini CLI? Add the link as httpUrl in ~/.gemini/settings.json."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiTitle"
+msgstr "Using Madgrades through an AI assistant"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -2169,11 +2513,6 @@ msgstr "UW Madison Subjects"
 msgid "gpaScale.scale"
 msgstr "UW Madison's grade points: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0."
 
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
-msgstr "UW-Madison grades, course by course"
-
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2191,6 +2530,26 @@ msgid "project.uwcoursemap"
 msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000+ courses, view detailed course info, and check professor ratings all in one place."
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary5"
+msgstr "We do not sell your personal information."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingIntro"
+msgstr "We do not sell your personal information. We share it only with the providers that help us run Madgrades, and only for that purpose:"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.securityText"
+msgstr "We use encrypted connections (HTTPS) for everything, never store API keys in readable form, and keep server and database access limited to the person who runs Madgrades. No method of storing or sending information is completely secure, but we work to protect what we hold."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsTitle"
+msgstr "Website, API, and AI connector requests"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
 msgstr "What are the largest introductory PSYCH courses, and how are grades spread?"
@@ -2199,6 +2558,21 @@ msgstr "What are the largest introductory PSYCH courses, and how are grades spre
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example4"
 msgstr "What courses cover machine learning, and how are they graded?"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.description"
+msgstr "What information Madgrades collects across the website, API, and AI assistant connector, how it is used, and the choices you have."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.intro"
+msgstr "What information Madgrades collects when you use the website, API, or AI assistant connector, how we use it, and the choices you have."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAi"
+msgstr "What you ask through an AI assistant is not stored."
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
@@ -2211,9 +2585,29 @@ msgid "searchFilters.whenOffered"
 msgstr "When offered"
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiText"
+msgstr "When you ask an AI assistant a question that uses Madgrades, the assistant sends us only what it needs to look up, such as a course name or an instructor's name. We use it only to answer that lookup. We do not save it, and we never see the rest of your conversation."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "Where the data comes from"
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesBrowser"
+msgstr "You can also block or delete cookies in your browser settings. Madgrades still works without analytics and advertising cookies."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountText"
+msgstr "You can only sign in to the API with GitHub. When you do, we receive and keep your GitHub username, your name (if your profile has one), your email address, and your GitHub account number. For each API key you create, we keep its name and when it was created and last used. We never keep a copy of the key itself."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary2"
+msgstr "You do not need an account to use the website or the AI connector."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2234,3 +2628,8 @@ msgstr "You're offline. Couldn't load that selection."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.dataText"
 msgstr "Your assistant reads the same data as this site: the registrar's public <0>grade reports</0>. Assistants can still get things wrong, so check the numbers on Madgrades before you count on them. <1>More about the data</1>."
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsTitle"
+msgstr "Your choices and rights"

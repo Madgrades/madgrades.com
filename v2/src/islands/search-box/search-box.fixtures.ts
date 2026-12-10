@@ -63,6 +63,7 @@ export function fakeApi(
   const answer = <T>(value: T) =>
     fail ? Promise.reject(new Error("offline")) : Promise.resolve(value);
   return {
+    suggest: () => answer({ courses, subjects: [], instructors: [] }),
     searchCourses: () => answer(courses),
     searchInstructors: () => answer([]),
     searchSubjects: () => answer([]),

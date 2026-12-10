@@ -1,15 +1,25 @@
-import { subjectPageRequest, subjectQueryFromUrl } from "./subject-query.ts";
+import {
+  subjectFilterHref,
+  subjectPageRequest,
+  subjectQueryFromUrl,
+  toggleLevel,
+} from "./subject-query.ts";
 
 describe("subjectQueryFromUrl", () => {
   it("reads the explore table's page, sort and order", () => {
     expect(
       subjectQueryFromUrl(new URLSearchParams("page=3&sort=gpa&order=asc")),
-    ).toEqual({ page: 3, sort: "gpa", order: "asc" });
+    ).toEqual({ page: 3, sort: "gpa", order: "asc", levels: [] });
   });
 
   it("sorts by A to F grades given, most first, by default", () => {
     const query = subjectQueryFromUrl(new URLSearchParams());
-    expect(query).toEqual({ page: 1, sort: "gpa_total", order: "desc" });
+    expect(query).toEqual({
+      page: 1,
+      sort: "gpa_total",
+      order: "desc",
+      levels: [],
+    });
     expect(subjectPageRequest(query)).toEqual({
       orderBy: "graded desc",
       offset: 0,
@@ -19,7 +29,60 @@ describe("subjectQueryFromUrl", () => {
 
   it("asks for the page's rows by average class size", () => {
     expect(
-      subjectPageRequest({ page: 2, sort: "count_avg", order: "asc" }),
+      subjectPageRequest({
+        page: 2,
+        sort: "count_avg",
+        order: "asc",
+        levels: [],
+      }),
     ).toEqual({ orderBy: "average_graded", offset: 15, pageSize: 15 });
+  });
+
+  it("parses combinable levels and term params in bulletin order", () => {
+    expect(
+      subjectQueryFromUrl(new URLSearchParams("levels=500,200,600&term=1272")),
+    ).toEqual({
+      page: 1,
+      sort: "gpa_total",
+      order: "desc",
+      termCode: 1272,
+      levels: ["200", "500", "600+"],
+    });
+  });
+
+  it("accepts 600+, repeated levels params, and ignores invalid values", () => {
+    expect(
+      subjectQueryFromUrl(
+        new URLSearchParams("levels=600+&levels=under-100,999,200,200"),
+      ).levels,
+    ).toEqual(["under-100", "200", "600+"]);
+    expect(
+      subjectQueryFromUrl(new URLSearchParams("levels=600%2B")).levels,
+    ).toEqual(["600+"]);
+  });
+});
+
+describe("toggleLevel and subjectFilterHref", () => {
+  it("toggles individual levels on and off in bulletin order", () => {
+    expect(toggleLevel([], "500")).toEqual(["500"]);
+    expect(toggleLevel(["500"], "200")).toEqual(["200", "500"]);
+    expect(toggleLevel(["200", "500"], "200")).toEqual(["500"]);
+    expect(toggleLevel(["500"], "500")).toEqual([]);
+  });
+
+  it("builds clean combinable filter URLs", () => {
+    expect(subjectFilterHref("/subjects/266", {})).toBe("/subjects/266");
+    expect(subjectFilterHref("/subjects/266", { termCode: 1272 })).toBe(
+      "/subjects/266?term=1272",
+    );
+    expect(
+      subjectFilterHref("/subjects/266", { levels: ["500", "200"] }),
+    ).toBe("/subjects/266?levels=200,500");
+    expect(
+      subjectFilterHref("/subjects/266", {
+        levels: ["200", "600+"],
+        termCode: 1272,
+      }),
+    ).toBe("/subjects/266?levels=200,600&term=1272");
   });
 });

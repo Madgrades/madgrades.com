@@ -12,12 +12,19 @@ import ShortlistSave from "../shortlist-save/shortlist-save.astro";
 import SubjectChip from "../subject-chip/subject-chip.astro";
 import { courseCardMessages as m } from "./course-card.messages.ts";
 
+interface DetailHighlight {
+  readonly prefix: string;
+  readonly segments: readonly { readonly text: string; readonly match: boolean }[];
+  readonly suffix: string;
+}
+
 interface Props {
   title: string;
   codes: readonly string[];
   href: string;
   compareHref?: string | undefined;
   detail?: string | undefined;
+  detailHighlight?: DetailHighlight | undefined;
   /** What helps confirm it's the right course, on search results. */
   cues?: Cues | undefined;
   /** Grade distribution for the mini sparkline when cues are not provided. */
@@ -25,8 +32,17 @@ interface Props {
   /** Course code for the shortlist Save control, when shown on this row. */
   saveCode?: string | undefined;
 }
-const { title, codes, href, compareHref, detail, cues, grades, saveCode } =
-  Astro.props;
+const {
+  title,
+  codes,
+  href,
+  compareHref,
+  detail,
+  detailHighlight,
+  cues,
+  grades,
+  saveCode,
+} = Astro.props;
 const sparkGrades = cues?.grades ?? grades;
 ---
 
@@ -41,7 +57,17 @@ const sparkGrades = cues?.grades ?? grades;
       ))}
     </span>
     {cues !== undefined && <CourseCues cues={cues} />}
-    {detail !== undefined && <span class="detail">{detail}</span>}
+    {detailHighlight !== undefined ? (
+      <span class="detail">
+        {detailHighlight.prefix}
+        {detailHighlight.segments.map((segment) =>
+          segment.match ? <mark>{segment.text}</mark> : segment.text,
+        )}
+        {detailHighlight.suffix}
+      </span>
+    ) : (
+      detail !== undefined && <span class="detail">{detail}</span>
+    )}
     {compareHref !== undefined && (
       <a class="button button-primary compare" href={compareHref}>
         {t(m.compare)}
@@ -92,12 +118,14 @@ const sparkGrades = cues?.grades ?? grades;
   }
 
   .title {
+    max-width: 100%;
     font-family: var(--font-serif);
     font-size: 1.35rem;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
     color: var(--color-heading);
+    overflow-wrap: anywhere;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
   }
@@ -122,6 +150,14 @@ const sparkGrades = cues?.grades ?? grades;
   .detail {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+  }
+
+  .detail mark {
+    padding: 0.05em 0.25em;
+    font-weight: 600;
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+    border-radius: 3px;
   }
 
   .compare {

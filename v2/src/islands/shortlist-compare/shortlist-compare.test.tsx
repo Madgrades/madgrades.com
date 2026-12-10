@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import { writeShortlist } from "../../api/browser/shortlist-storage.ts";
-import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import type { CourseSuggestion } from "../../domain/course/course.ts";
+import {
+  shortlistLimit,
+  type ShortlistCourse,
+} from "../../domain/shortlist/shortlist.ts";
 import {
   ShortlistCompare,
   type ShortlistCompareLabels,
@@ -11,7 +16,7 @@ import {
 const labels: ShortlistCompareLabels = {
   emptyTitle: "No courses saved yet",
   emptyBody:
-    "Save up to 4 courses from search results or any course page to compare them side by side.",
+    "Save courses from search results or any course page to compare them side by side.",
   browseCourses: "Browse courses",
   loading: "Loading saved courses...",
   loadError: "Could not load your saved courses.",
@@ -43,7 +48,44 @@ const labels: ShortlistCompareLabels = {
   tableGrade: "Grade",
   tableShare: "Share",
   tableCount: "Count",
+  addCourseLabel: "Add a course",
+  addCoursePlaceholder: "Add a course (e.g. COMP SCI 300)",
+  addCourseAdded: "Added",
+  addCourseNoResults: "No matching courses.",
+  addCourseUnavailable: "Search is unavailable.",
 };
+
+const sampleSuggestions: readonly CourseSuggestion[] = [
+  {
+    id: "course-gxsj",
+    code: "gxsj",
+    number: "577",
+    subjectCodes: ["266"],
+    codes: ["COMP SCI 577"],
+    title: "Introduction to Algorithms",
+  },
+  {
+    id: "course-gmup",
+    code: "gmup",
+    number: "340",
+    subjectCodes: ["600"],
+    codes: ["MATH 340"],
+    title: "Elementary Matrix and Linear Algebra",
+  },
+];
+
+function fakeSuggestClient(
+  courses: readonly CourseSuggestion[] = sampleSuggestions,
+): BrowserApi {
+  return {
+    suggest: vi.fn(() =>
+      Promise.resolve({ courses, subjects: [], instructors: [] }),
+    ),
+    searchCourses: vi.fn(() => Promise.resolve(courses)),
+    searchInstructors: vi.fn(() => Promise.resolve([])),
+    searchSubjects: vi.fn(() => Promise.resolve([])),
+  };
+}
 
 const sampleCourses: readonly ShortlistCourse[] = [
   {
@@ -156,5 +198,69 @@ describe("ShortlistCompare", () => {
       screen.getByRole("button", { name: "Save to my shortlist" }),
     );
     expect(screen.getByRole("button", { name: "Saved" })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
+  });
+
+  it("lets visitors add courses inline and hides the picker at the limit", async () => {
+    const suggestClient = fakeSuggestClient();
+    const templateCourse = sampleCourses[0];
+    if (templateCourse === undefined) {
+      throw new Error("Expected sampleCourses to have at least one course");
+    }
+    const loadCourses = vi.fn((codes: readonly string[]) =>
+      Promise.resolve(
+        codes.map(
+          (code, i) =>
+            sampleCourses.find((c) => c.code === code) ?? {
+              ...templateCourse,
+              code,
+              title: `Course ${String(i + 1)}`,
+              listings: [`SUBJ ${String(100 + i)}`],
+            },
+        ),
+      ),
+    );
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        loadCourses={loadCourses}
+        suggestClient={suggestClient}
+      />,
+    );
+
+    const input = screen.getByRole("combobox", { name: "Add a course" });
+    fireEvent.input(input, { target: { value: "algo" } });
+
+    const algoOption = await screen.findByRole("option", {
+      name: /Introduction to Algorithms/,
+    });
+    fireEvent.click(algoOption);
+
+    expect(
+      await screen.findByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeTruthy();
+
+    // Searching again marks the already-added course as Added.
+    const toolbarInput = screen.getByRole("combobox", { name: "Add a course" });
+    fireEvent.input(toolbarInput, { target: { value: "math" } });
+    const addedOption = await screen.findByRole("option", {
+      name: /Introduction to Algorithms/,
+    });
+    expect(addedOption).toHaveAttribute("aria-disabled", "true");
+    expect(addedOption).toHaveTextContent("Added");
+
+    // Filling the shortlist to the limit (20) hides the inline picker.
+    const fullCodes = Array.from(
+      { length: shortlistLimit },
+      (_, i) => `c${String(i + 1)}`,
+    );
+    writeShortlist(fullCodes);
+    expect(
+      await screen.findByRole("link", {
+        name: `Course ${String(shortlistLimit)}`,
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
   });
 });

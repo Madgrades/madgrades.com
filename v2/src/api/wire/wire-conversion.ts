@@ -2,7 +2,10 @@
  * The one conversion from the API's wire messages to the site's models.
  * Everything above the API layer uses the models, never the wire types.
  */
-import type { CourseCues } from "../../domain/course/course-cues.ts";
+import {
+  offeringOf,
+  type CourseCues,
+} from "../../domain/course/course-cues.ts";
 import type { Course as WireCourse } from "../../gen/madgrades/v2/course_pb.ts";
 import type {
   CoursePageCourse as WireCoursePageCourse,
@@ -25,6 +28,7 @@ import type {
   SearchPageCourse,
   SearchPageInstructor,
   ShowSearchPageResponse,
+  SuggestResponse,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
@@ -36,9 +40,11 @@ import {
 import type {
   Course,
   CourseGrades,
+  CourseSuggestion,
   Instructor,
   OfferingGrades,
   Subject,
+  SuggestResult,
 } from "../../domain/course/course.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
 import type { TermSource } from "../../domain/course/term-source.ts";
@@ -409,6 +415,43 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
     matchingInstructors: page.matchingInstructors.map(
       matchingInstructorFromWire,
     ),
+  };
+}
+
+function courseSuggestionFromWire(course: SearchPageCourse): CourseSuggestion {
+  const card = courseCardFromWire(course);
+  return {
+    id: card.id,
+    code: card.code,
+    number: /(\d+)\s*$/.exec(card.codes[0] ?? "")?.[1] ?? "",
+    subjectCodes: [],
+    codes: card.codes,
+    title: card.title,
+    grades: card.cues.grades,
+    lastTermLabel: card.cues.lastTerm?.label,
+    offering: offeringOf(card.cues.recentTerms),
+    gradedPerYear: card.cues.gradedPerYear,
+  };
+}
+
+function suggestInstructorFromWire(
+  instructor: SearchPageInstructor,
+): Instructor {
+  return {
+    id: idOf(instructor.instructor),
+    code: instructor.code,
+    name: instructor.displayName,
+    graded: 0,
+    averageGraded: 0,
+    gpa: undefined,
+  };
+}
+
+export function suggestFromWire(response: SuggestResponse): SuggestResult {
+  return {
+    courses: response.courses.map(courseSuggestionFromWire),
+    subjects: response.subjects.map(subjectFromWire),
+    instructors: response.instructors.map(suggestInstructorFromWire),
   };
 }
 

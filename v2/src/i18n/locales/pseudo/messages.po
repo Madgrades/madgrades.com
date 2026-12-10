@@ -172,7 +172,7 @@ msgstr ""
 msgid "explore.valueLabel"
 msgstr ""
 
-#. Short jump link label for a course level group.
+#. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelJump"
@@ -287,6 +287,12 @@ msgstr ""
 msgid "site.titleSuffix"
 msgstr ""
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -355,6 +361,21 @@ msgstr ""
 msgid "filterChips.active"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCoursePlaceholder"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseAdded"
+msgstr ""
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -367,13 +388,13 @@ msgid "about.ads"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/projects.ts
-msgid "project.badgerbase"
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAds"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.level.all"
+#: src/features/home/student-projects/projects.ts
+msgid "project.badgerbase"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -424,6 +445,11 @@ msgid "courseFilters.allSemestersFor"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.othersText"
 msgstr ""
@@ -436,6 +462,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAccounts"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -520,6 +551,11 @@ msgid "searchBox.closeSearch"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.bars"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr ""
@@ -576,8 +612,23 @@ msgid "ai.chatgpt"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -593,6 +644,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
+msgstr ""
+
+#. Link to clear active course filters on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.clearFilters"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -636,6 +693,11 @@ msgid "header.closeSearch"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingCloudflare"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.groupLabel"
 msgstr ""
@@ -652,13 +714,13 @@ msgid "compare.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example1"
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -687,6 +749,11 @@ msgid "ai.intro"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.continue"
 msgstr ""
@@ -694,6 +761,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.contributors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesIntro"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -797,6 +874,11 @@ msgstr ""
 msgid "ai.chatgpt3"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountTitle"
+msgstr ""
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -858,8 +940,28 @@ msgid "footer.dataErrors"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteKey"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsDeleteAccount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsRegions"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.dismiss"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.dots"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -935,6 +1037,17 @@ msgstr ""
 msgid "shortlist.fallOnly"
 msgstr ""
 
+#. Accessible label for clicking a term bar or dot on a course page.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.filterTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringFilterTerm"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchPlaceholder"
@@ -943,6 +1056,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
+msgstr ""
+
+#. Accessible label for the course filter controls on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -997,13 +1116,48 @@ msgid "project.enrollalert"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGithub"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini2"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude2"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAnalyticsText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAnalytics"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesAnalytics"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingGoogle"
 msgstr ""
 
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
@@ -1045,16 +1199,14 @@ msgstr ""
 msgid "gradeSpark.label"
 msgstr ""
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
+msgid "home.headline"
 msgstr ""
 
-#. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1078,6 +1230,31 @@ msgid "ai.example2"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.useTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use5"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.changesText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary3"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt4"
 msgstr ""
@@ -1085,6 +1262,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1147,15 +1329,14 @@ msgstr ""
 msgid "ai.free"
 msgstr ""
 
-#. Accessible label for the level jump links on a subject page.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.levelNav"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1172,6 +1353,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.updated"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1192,6 +1378,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.light"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsText"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1251,6 +1442,11 @@ msgid "about.aboutText"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.childrenText"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataNotOfficial"
 msgstr ""
@@ -1291,6 +1487,11 @@ msgid "ai.claude4"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok3"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr ""
@@ -1314,6 +1515,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
+msgstr ""
+
+#. Shown on a subject page when active level and term filters leave no courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noMatchingCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1359,6 +1566,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseNoResults"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1439,6 +1651,11 @@ msgstr ""
 msgid "about.methodologyCadence"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.grok1"
+msgstr ""
+
 #. Action link opening a pre-filled GitHub issue report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1461,8 +1678,18 @@ msgid "ai.claude1"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini1"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsOptOut"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1473,6 +1700,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.otherMatches"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingHost"
 msgstr ""
 
 #. Section heading and jump link for the subject's overall grade charts.
@@ -1534,6 +1766,26 @@ msgstr ""
 msgid "pagination.previous"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.privacy"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.heading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.contactText"
+msgstr ""
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1589,8 +1841,18 @@ msgid "course.resetFilters"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.revision"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use1"
 msgstr ""
 
 #. Short verb label on a button that saves a course to the shortlist
@@ -1606,6 +1868,11 @@ msgid "shortlistSave.saveAria"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr ""
@@ -1613,11 +1880,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.emptyBody"
 msgstr ""
 
 #. Short label on a button when a course is already in the shortlist
@@ -1647,11 +1909,6 @@ msgid "instructorsDir.searchButton"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr ""
@@ -1659,6 +1916,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1679,6 +1941,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseUnavailable"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1742,6 +2009,11 @@ msgid "courseFilters.semesters"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionLogs"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.adsText"
 msgstr ""
@@ -1749,6 +2021,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.setup"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSettings"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1781,7 +2058,7 @@ msgstr ""
 msgid "shortlistPage.heading"
 msgstr ""
 
-#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
@@ -1808,6 +2085,11 @@ msgid "subject.showAllCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use4"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
 msgstr ""
@@ -1817,9 +2099,31 @@ msgstr ""
 msgid "course.instructorsShowingLabel"
 msgstr ""
 
+#. Accessible label for clicking the currently selected term to clear it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.clearTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringClearTerm"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
+msgstr ""
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2024,6 +2328,11 @@ msgid "instructorTimeline.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionRateLimit"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
 msgstr ""
@@ -2049,6 +2358,11 @@ msgid "home.subjects.subtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary1"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyScale"
 msgstr ""
@@ -2064,8 +2378,18 @@ msgid "ai.link"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summaryTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.help.total"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary4"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2081,6 +2405,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.text"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.scope"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2125,6 +2454,11 @@ msgid "shortlist.retry"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.use3"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr ""
@@ -2137,6 +2471,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.geminiCli"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2169,11 +2513,6 @@ msgstr ""
 msgid "gpaScale.scale"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
-msgstr ""
-
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2191,6 +2530,26 @@ msgid "project.uwcoursemap"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary5"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.sharingIntro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.securityText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectRequestsTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
 msgstr ""
@@ -2198,6 +2557,21 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example4"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.intro"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAi"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2211,8 +2585,28 @@ msgid "searchFilters.whenOffered"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAiText"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesBrowser"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.collectAccountText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.summary2"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2233,4 +2627,9 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.dataText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.rightsTitle"
 msgstr ""

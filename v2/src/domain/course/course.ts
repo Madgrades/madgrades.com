@@ -18,7 +18,7 @@ export interface Course {
   readonly gpa: number | undefined;
 }
 
-/** A course suggestion returned by `/suggest/courses`. */
+/** A course suggestion returned by `/suggest` or `/suggest/courses`. */
 export interface CourseSuggestion {
   readonly id: string;
   readonly code: string;
@@ -30,6 +30,13 @@ export interface CourseSuggestion {
   readonly lastTermLabel?: string | undefined;
   readonly offering?: Offering | undefined;
   readonly gradedPerYear?: number | undefined;
+}
+
+/** Combined autocomplete suggestions returned by `/suggest` in one call. */
+export interface SuggestResult {
+  readonly courses: readonly CourseSuggestion[];
+  readonly subjects: readonly Subject[];
+  readonly instructors: readonly Instructor[];
 }
 
 /** A subject, such as COMP SCI. */

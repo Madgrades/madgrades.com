@@ -87,4 +87,40 @@ test.describe("explore redirects and directories", { tag: "@journey:explore" }, 
     await page.locator(".directory-row", { hasText: "MARC RENAULT" }).click();
     await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
   });
+
+  test("/instructors?letter=Z filters strictly by leading Z and scrolls active letter into view on phone", async ({
+    page,
+  }, info) => {
+    await page.goto("/instructors?letter=Z");
+    const rows = page.locator(".directory-row .name");
+    await expect(rows.first()).toBeVisible();
+    const names = await rows.allTextContents();
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      expect(name.trim().toUpperCase().startsWith("Z"), name).toBe(true);
+    }
+
+    if (info.project.name === "phone") {
+      const strip = page.locator(".instructors-directory .letters");
+      const active = strip.locator('[aria-current="page"]');
+      await expect(active).toHaveText("Z");
+      const metrics = await strip.evaluate((bar) => {
+        const current = bar.querySelector('[aria-current="page"]');
+        const barRect = bar.getBoundingClientRect();
+        const activeRect = current?.getBoundingClientRect();
+        return {
+          scrollLeft: bar.scrollLeft,
+          barLeft: barRect.left,
+          barRight: barRect.right,
+          activeLeft: activeRect?.left ?? -1,
+          activeRight: activeRect?.right ?? -1,
+          windowScrollY: window.scrollY,
+        };
+      });
+      expect(metrics.scrollLeft).toBeGreaterThan(0);
+      expect(metrics.activeLeft).toBeGreaterThanOrEqual(metrics.barLeft - 1);
+      expect(metrics.activeRight).toBeLessThanOrEqual(metrics.barRight + 1);
+      expect(metrics.windowScrollY).toBe(0);
+    }
+  });
 });

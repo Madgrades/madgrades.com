@@ -4,6 +4,7 @@ import type { Subject } from "../../domain/course/course.ts";
 const fixedPaths = [
   "/",
   "/about",
+  "/privacy",
   "/ai",
   "/search",
   "/subjects",

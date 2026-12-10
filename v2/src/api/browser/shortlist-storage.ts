@@ -1,4 +1,5 @@
 import {
+  addToShortlist,
   normalizeShortlistCodes,
   parseShortlist,
   removeFromShortlist,
@@ -34,6 +35,11 @@ export function writeShortlist(codes: readonly string[]): readonly string[] {
     new CustomEvent<readonly string[]>(changeEvent, { detail: normalized }),
   );
   return normalized;
+}
+
+/** Adds one course to localStorage if not present and under the limit. */
+export function addStoredShortlist(code: string): readonly string[] {
+  return writeShortlist(addToShortlist(readShortlist(), code));
 }
 
 /** Toggles one course in localStorage and returns the updated shortlist. */

@@ -5,7 +5,7 @@ export const shortlistPageMessages = {
   },
   description: /*i18n*/ {
     id: "shortlistPage.description",
-    message: "Compare up to 4 UW-Madison courses side by side.",
+    message: "Compare UW-Madison courses side by side.",
   },
   heading: /*i18n*/ {
     id: "shortlistPage.heading",
@@ -13,7 +13,7 @@ export const shortlistPageMessages = {
   },
   subline: /*i18n*/ {
     id: "shortlistPage.subline",
-    message: "Compare up to 4 courses side by side.",
+    message: "Compare courses side by side.",
   },
   needsJs: /*i18n*/ {
     id: "shortlistPage.needsJs",

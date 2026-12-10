@@ -1,4 +1,9 @@
 import {
+  isLevelBucket,
+  levelBuckets,
+  type LevelBucket,
+} from "../../domain/subject/subject-catalog.ts";
+import {
   orderByOf,
   rowsPerPage,
   sortFromUrl,
@@ -6,12 +11,13 @@ import {
   type SortOrder,
 } from "../explore/explore-query.ts";
 
-/** A subject page's request: optional term filter, plus paging/sort for markdown. */
+/** A subject page's request: optional level/term filters, plus paging/sort for markdown. */
 export interface SubjectQuery {
   readonly page: number;
   readonly sort: ExploreSort;
   readonly order: SortOrder;
   readonly termCode?: number | undefined;
+  readonly levels: readonly LevelBucket[];
 }
 
 function parseTermCode(raw: string | null): number | undefined {
@@ -21,11 +27,75 @@ function parseTermCode(raw: string | null): number | undefined {
   return Number(raw);
 }
 
+function parseLevelToken(raw: string): LevelBucket | undefined {
+  const trimmed = raw.trim();
+  if (trimmed === "600") {
+    return "600+";
+  }
+  return isLevelBucket(trimmed) ? trimmed : undefined;
+}
+
+function parseLevels(params: URLSearchParams): readonly LevelBucket[] {
+  const present = new Set<LevelBucket>();
+  for (const raw of params.getAll("levels")) {
+    for (const token of raw.split(",")) {
+      const bucket = parseLevelToken(token);
+      if (bucket !== undefined) {
+        present.add(bucket);
+      }
+    }
+  }
+  return levelBuckets.filter((bucket) => present.has(bucket));
+}
+
+function levelParamToken(bucket: LevelBucket): string {
+  return bucket === "600+" ? "600" : bucket;
+}
+
 /** Parses a subject page URL's parameters. */
 export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
   const termCode = parseTermCode(params.get("term"));
-  const base = sortFromUrl(params);
+  const levels = parseLevels(params);
+  const base = { ...sortFromUrl(params), levels };
   return termCode === undefined ? base : { ...base, termCode };
+}
+
+/** Toggles `target` in `selected` and returns levels in bulletin order. */
+export function toggleLevel(
+  selected: readonly LevelBucket[],
+  target: LevelBucket,
+): readonly LevelBucket[] {
+  const next = new Set(selected);
+  if (next.has(target)) {
+    next.delete(target);
+  } else {
+    next.add(target);
+  }
+  return levelBuckets.filter((bucket) => next.has(bucket));
+}
+
+/** Builds a subject page URL for the given level and term filter combination. */
+export function subjectFilterHref(
+  baseUrl: string,
+  filter: {
+    readonly levels?: readonly LevelBucket[] | undefined;
+    readonly termCode?: number | undefined;
+  },
+): string {
+  const parts: string[] = [];
+  if (filter.levels !== undefined && filter.levels.length > 0) {
+    const selected = new Set(filter.levels);
+    const ordered = levelBuckets
+      .filter((bucket) => selected.has(bucket))
+      .map(levelParamToken);
+    if (ordered.length > 0) {
+      parts.push(`levels=${ordered.join(",")}`);
+    }
+  }
+  if (filter.termCode !== undefined) {
+    parts.push(`term=${filter.termCode}`);
+  }
+  return parts.length === 0 ? baseUrl : `${baseUrl}?${parts.join("&")}`;
 }
 
 /** The subject page method's paging and order for `query`. */

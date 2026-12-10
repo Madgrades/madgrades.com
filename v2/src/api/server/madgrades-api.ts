@@ -32,6 +32,7 @@ import type {
   CourseGrades,
   Instructor,
   Subject,
+  SuggestResult,
 } from "../../domain/course/course.ts";
 import type {
   CourseSelection,
@@ -56,6 +57,7 @@ import {
   instructorFromWire,
   instructorOfferingsFromWire,
   searchViewFromWire,
+  suggestFromWire,
   instructorPageFromWire,
   subjectPageFromWire,
   subjectFromWire,
@@ -616,6 +618,18 @@ export class VisitorApi {
       this.#api.clients.explorePages
         .showExplorePage(wire, o)
         .then(exploreViewFromWire),
+    );
+  }
+
+  /**
+   * Combined autocomplete suggestions across courses, subjects, and
+   * instructors in a single parallel RPC.
+   */
+  suggest(query: string, limit = 8): Promise<SuggestResult> {
+    return this.#cached(`suggest:${String(limit)}:${query}`, (o) =>
+      this.#api.clients.searchPages
+        .suggest({ query, limit }, o)
+        .then(suggestFromWire),
     );
   }
 

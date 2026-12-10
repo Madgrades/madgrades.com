@@ -78,7 +78,12 @@ const view: SubjectView = {
     },
   ],
 };
-const query: SubjectQuery = { page: 1, sort: "gpa_total", order: "desc" };
+const query: SubjectQuery = {
+  page: 1,
+  sort: "gpa_total",
+  order: "desc",
+  levels: [],
+};
 
 async function render(props: { view: SubjectView; query?: SubjectQuery }) {
   const container = await AstroContainer.create();
@@ -125,8 +130,53 @@ describe("SubjectPage", () => {
     });
     expect(filtered).toContain('aria-pressed="true"');
     expect(filtered).toContain('href="/subjects/266"');
+    expect(filtered).toContain("1 course");
+    expect(filtered).toContain("Clear");
     expect(filtered).toContain("Introduction to Algorithms");
     expect(filtered).not.toContain("Programming Fundamentals");
+  });
+
+  it("supports combinable level and term filter pills with a quiet Overall grades jump link", async () => {
+    const unfiltered = await render({ view });
+    expect(unfiltered).toContain("2 courses");
+    expect(unfiltered).toContain('href="/subjects/266?levels=100"');
+    expect(unfiltered).toContain('href="/subjects/266?levels=500"');
+    expect(unfiltered).toMatch(
+      /class="jump-link\b[^"]*" href="#overall-grades"/,
+    );
+    expect(unfiltered).not.toMatch(/class="clear-link\b/);
+
+    const oneLevel = await render({
+      view,
+      query: { ...query, levels: ["500"] },
+    });
+    expect(oneLevel).toContain("1 course");
+    expect(oneLevel).toContain("Introduction to Algorithms");
+    expect(oneLevel).not.toContain("Programming Fundamentals");
+    // Toggling 100s adds it alongside 500s; toggling term preserves levels=500.
+    expect(oneLevel).toContain('href="/subjects/266?levels=100,500"');
+    expect(oneLevel).toContain('href="/subjects/266?levels=500&amp;term=1254"');
+    expect(oneLevel).toMatch(/class="clear-link\b[^"]*" href="\/subjects\/266"/);
+
+    const combined = await render({
+      view,
+      query: { ...query, levels: ["500"], termCode: spring.code },
+    });
+    expect(combined).toContain("1 course");
+    // Toggling term off keeps levels=500; toggling 500s off keeps term=1254.
+    expect(combined).toContain('href="/subjects/266?levels=500"');
+    expect(combined).toContain('href="/subjects/266?term=1254"');
+    expect(combined).toContain('href="/subjects/266?levels=100,500&amp;term=1254"');
+  });
+
+  it("shows an empty state when active level and term filters match no courses", async () => {
+    const empty = await render({
+      view,
+      query: { ...query, levels: ["100"], termCode: spring.code },
+    });
+    expect(empty).toContain("0 courses");
+    expect(empty).toContain("No courses match these filters.");
+    expect(empty).toContain("Show all courses");
   });
 
   it("falls back cleanly when course rows have no cues", async () => {

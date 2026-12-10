@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import { fetchShortlistCourses } from "../../api/browser/shortlist-api.ts";
 import {
+  addStoredShortlist,
   clearStoredShortlist,
   readShortlist,
   removeStoredShortlist,
@@ -14,9 +16,14 @@ import {
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
+  shortlistLimit,
   shortlistSharePath,
   type ShortlistCourse,
 } from "../../domain/shortlist/shortlist.ts";
+import {
+  ShortlistAddCourse,
+  type ShortlistAddCourseLabels,
+} from "./shortlist-add-course.tsx";
 import {
   copyText,
   fillCount,
@@ -29,7 +36,7 @@ import {
 } from "./shortlist-format.ts";
 import "./shortlist-compare.css";
 
-export interface ShortlistCompareLabels {
+export interface ShortlistCompareLabels extends ShortlistAddCourseLabels {
   readonly emptyTitle: string;
   readonly emptyBody: string;
   readonly browseCourses: string;
@@ -77,6 +84,7 @@ export interface ShortlistCompareProps {
     codes: readonly string[],
     signal: AbortSignal,
   ) => Promise<readonly ShortlistCourse[]>;
+  readonly suggestClient?: BrowserApi | undefined;
 }
 
 type LoadState =
@@ -217,13 +225,14 @@ function SmallGradeChart({
   );
 }
 
-/** Side-by-side comparison for up to 4 courses, from localStorage or a shared URL. */
+/** Side-by-side comparison for saved courses, from localStorage or a shared URL. */
 export function ShortlistCompare({
   labels,
   locale,
   sharedCourses,
   isSharedView = false,
   loadCourses = fetchShortlistCourses,
+  suggestClient,
 }: ShortlistCompareProps) {
   const [codes, setCodes] = useState<readonly string[]>(() =>
     isSharedView ? (sharedCourses ?? []).map((c) => c.code) : [],
@@ -256,7 +265,11 @@ export function ShortlistCompare({
       return;
     }
     const controller = new AbortController();
-    setState({ kind: "loading" });
+    setState((current) =>
+      current.kind === "ready" && current.courses.length > 0
+        ? current
+        : { kind: "loading" },
+    );
     loadCourses(codes, controller.signal).then(
       (courses) => {
         if (!controller.signal.aborted) {
@@ -321,6 +334,8 @@ export function ShortlistCompare({
 
   const { courses } = state;
 
+  const canAddMore = !isSharedView && codes.length < shortlistLimit;
+
   if (courses.length === 0) {
     return (
       <div
@@ -332,6 +347,16 @@ export function ShortlistCompare({
       >
         <h2>{isSharedView ? labels.sharedEmpty : labels.emptyTitle}</h2>
         <p>{labels.emptyBody}</p>
+        {canAddMore && (
+          <ShortlistAddCourse
+            existingCodes={codes}
+            onAdd={(code) => {
+              addStoredShortlist(code);
+            }}
+            labels={labels}
+            client={suggestClient}
+          />
+        )}
         <div className="shortlist-actions">
           <a className="button button-primary shortlist-btn" href="/search">
             {labels.browseCourses}
@@ -360,10 +385,21 @@ export function ShortlistCompare({
   return (
     <div className={isSharedView ? undefined : "shortlist-local-mount"}>
       <div className="shortlist-toolbar">
-        {isSharedView && (
+        {isSharedView ? (
           <div className="shortlist-meta">
             <span>{labels.sharedNotice}</span>
           </div>
+        ) : (
+          canAddMore && (
+            <ShortlistAddCourse
+              existingCodes={codes}
+              onAdd={(code) => {
+                addStoredShortlist(code);
+              }}
+              labels={labels}
+              client={suggestClient}
+            />
+          )
         )}
         <div className="shortlist-actions">
           <button

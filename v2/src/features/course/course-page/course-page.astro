@@ -42,8 +42,9 @@ interface Props {
   subjects: ReadonlyMap<string, Subject>;
   view: CourseView;
   courseGrades?: CourseGrades | undefined;
+  currentYear?: number | undefined;
 }
-const { course, subjects, view, courseGrades } = Astro.props;
+const { course, subjects, view, courseGrades, currentYear } = Astro.props;
 const activeFilters =
   (view.selection.instructorId === undefined ? 0 : 1) +
   (view.selection.termCode === undefined ? 0 : 1);
@@ -148,6 +149,17 @@ const gpaSeries: GpaSeries[] = [
         },
       ]),
 ];
+const gpaTermHrefs = gpa.terms.map((term) => {
+  const params = new URLSearchParams();
+  if (view.selection.instructorId !== undefined) {
+    params.set("instructorId", view.selection.instructorId);
+  }
+  if (view.selection.termCode !== term.code) {
+    params.set("termCode", String(term.code));
+  }
+  const query = params.toString();
+  return query === "" ? courseUrl : `${courseUrl}?${query}`;
+});
 ---
 
 <div class="container course-page">
@@ -245,10 +257,13 @@ const gpaSeries: GpaSeries[] = [
                   : t(m.gpaTitle, { instructor: instructorName })
               }
               filterResults
+              dotsToggle
             >
               <GpaChart
                 terms={gpa.terms.map(termName)}
                 termCodes={gpa.terms.map((term) => term.code)}
+                termHrefs={gpaTermHrefs}
+                selectedTermCode={view.selection.termCode}
                 series={gpaSeries}
                 sources={termSourcesByCode}
               />
@@ -298,7 +313,13 @@ const gpaSeries: GpaSeries[] = [
               {t(m.compare)}
             </a>
           </div>
-          <OfferingPattern terms={allCourseTerms} />
+          <OfferingPattern
+            terms={allCourseTerms}
+            currentYear={currentYear}
+            courseUrl={courseUrl}
+            selectedTermCode={view.selection.termCode}
+            instructorId={view.selection.instructorId}
+          />
         </aside>
       </div>
     </>
@@ -310,6 +331,7 @@ const gpaSeries: GpaSeries[] = [
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    min-width: 0;
     padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
@@ -500,6 +522,8 @@ const gpaSeries: GpaSeries[] = [
       display: flex;
       flex-direction: column;
       gap: var(--space-6);
+      min-width: 0;
+      max-width: 100%;
     }
   }
 

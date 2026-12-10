@@ -241,21 +241,27 @@ describe("SearchBox", () => {
 
   it("keeps the dropdown open with skeleton blocks while changing queries", async () => {
     let resolveSecond:
-      ((courses: readonly (typeof algorithmsWithGrades)[]) => void) | undefined;
+      ((result: {
+        readonly courses: readonly (typeof algorithmsWithGrades)[];
+        readonly subjects: readonly [];
+        readonly instructors: readonly [];
+      }) => void) | undefined;
     let calls = 0;
     const api = fakeApi([algorithmsWithGrades]);
     const controlledApi = {
       ...api,
-      searchCourses: (q: string, signal: AbortSignal) => {
+      suggest: (q: string, signal: AbortSignal) => {
         calls += 1;
         if (calls === 1) {
-          return api.searchCourses(q, signal);
+          return api.suggest(q, signal);
         }
-        return new Promise<readonly (typeof algorithmsWithGrades)[]>(
-          (resolve) => {
-            resolveSecond = resolve;
-          },
-        );
+        return new Promise<{
+          readonly courses: readonly (typeof algorithmsWithGrades)[];
+          readonly subjects: readonly [];
+          readonly instructors: readonly [];
+        }>((resolve) => {
+          resolveSecond = resolve;
+        });
       },
     };
     const { container } = render(
@@ -284,7 +290,11 @@ describe("SearchBox", () => {
     await vi.waitFor(() => {
       expect(resolveSecond).toBeDefined();
     });
-    resolveSecond?.([algorithmsWithGrades]);
+    resolveSecond?.({
+      courses: [algorithmsWithGrades],
+      subjects: [],
+      instructors: [],
+    });
     expect(
       await screen.findByRole("option", { name: "Introduction to Algorithms" }),
     ).toBeInTheDocument();
@@ -465,5 +475,41 @@ describe("SearchBox", () => {
       );
     });
     vi.unstubAllGlobals();
+  });
+
+  it("uses the single suggest call instead of three separate searches", async () => {
+    const suggest = vi.fn(() =>
+      Promise.resolve({
+        courses: [algorithmsWithGrades],
+        subjects: [],
+        instructors: [],
+      }),
+    );
+    const searchCourses = vi.fn(() => Promise.resolve([]));
+    const searchSubjects = vi.fn(() => Promise.resolve([]));
+    const searchInstructors = vi.fn(() => Promise.resolve([]));
+
+    render(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={{
+          suggest,
+          searchCourses,
+          searchSubjects,
+          searchInstructors,
+        }}
+      />,
+    );
+    fireEvent.input(screen.getByRole("combobox"), {
+      target: { value: "algorithms" },
+    });
+    await screen.findByRole("option", { name: "Introduction to Algorithms" });
+
+    expect(suggest).toHaveBeenCalledTimes(1);
+    expect(searchCourses).not.toHaveBeenCalled();
+    expect(searchSubjects).not.toHaveBeenCalled();
+    expect(searchInstructors).not.toHaveBeenCalled();
   });
 });

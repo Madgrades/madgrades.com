@@ -29,7 +29,6 @@ export const searchPageMessages = {
     id: "search.sort.numberDesc",
     message: "Number (Highest First)",
   },
-  allLevels: /*i18n*/ { id: "search.level.all", message: "All" },
   levelBand: /*i18n*/ {
     id: "search.level.band",
     comment: "Course number band, such as 100s or 300s.",
@@ -69,7 +68,8 @@ export const searchPageMessages = {
   },
   taughtByYear: /*i18n*/ {
     id: "search.matchedInstructor.year",
-    comment: "Detail line on a course card when the instructor taught one year.",
+    comment:
+      "Detail line on a course card when the instructor taught one year.",
     message: "Taught by {name} ({year})",
   },
   corrected: /*i18n*/ {

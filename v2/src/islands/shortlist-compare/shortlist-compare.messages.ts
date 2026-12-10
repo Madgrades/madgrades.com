@@ -6,7 +6,7 @@ export const shortlistCompareMessages = {
   emptyBody: /*i18n*/ {
     id: "shortlist.emptyBody",
     message:
-      "Save up to 4 courses from search results or any course page to compare them side by side.",
+      "Save courses from search results or any course page to compare them side by side.",
   },
   browseCourses: /*i18n*/ {
     id: "shortlist.browseCourses",
@@ -134,5 +134,25 @@ export const shortlistCompareMessages = {
   tableCount: /*i18n*/ {
     id: "shortlist.tableCount",
     message: "Count",
+  },
+  addCourseLabel: /*i18n*/ {
+    id: "shortlist.addCourseLabel",
+    message: "Add a course",
+  },
+  addCoursePlaceholder: /*i18n*/ {
+    id: "shortlist.addCoursePlaceholder",
+    message: "Add a course (e.g. COMP SCI 300)",
+  },
+  addCourseAdded: /*i18n*/ {
+    id: "shortlist.addCourseAdded",
+    message: "Added",
+  },
+  addCourseNoResults: /*i18n*/ {
+    id: "shortlist.addCourseNoResults",
+    message: "No matching courses.",
+  },
+  addCourseUnavailable: /*i18n*/ {
+    id: "shortlist.addCourseUnavailable",
+    message: "Search is unavailable.",
   },
 };

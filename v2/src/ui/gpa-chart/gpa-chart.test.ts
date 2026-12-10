@@ -126,4 +126,52 @@ describe("GpaChart tooltips", () => {
     });
     expect(html).not.toMatch(/<th scope="col"[^>]*>Source<\/th>/);
   });
+
+  it("renders zoomed dots-layer ticks and hairlines alongside bars", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2023", "Spring 2024", "Fall 2024", "Spring 2025"],
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            values: [2.85, 3.05, undefined, 3.25],
+          },
+        ],
+      },
+    });
+    expect(html).toContain("dots-ticks");
+    expect(html).toContain(">2.5<");
+    expect(html).toContain(">3.0<");
+    expect(html).toContain(">3.5<");
+    expect(html).toMatch(/class="hairline[ "]/);
+    expect(html).toContain("--y-dots:");
+  });
+
+  it("renders clickable term links and highlights the selected semester", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2024", "Spring 2025"],
+        termCodes: [1252, 1254],
+        termHrefs: [
+          "/courses/gxsj/introduction-to-algorithms?termCode=1252",
+          "/courses/gxsj/introduction-to-algorithms",
+        ],
+        selectedTermCode: 1254,
+        series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
+      },
+    });
+    expect(html).toContain("has-selection");
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?termCode=1252"',
+    );
+    expect(html).toContain('aria-label="Filter by Fall 2024"');
+    expect(html).toContain(
+      'aria-label="Showing Spring 2025, clear term filter"',
+    );
+    expect(html).toContain('aria-current="true"');
+    expect(html).toContain("bar-gpa active");
+  });
 });

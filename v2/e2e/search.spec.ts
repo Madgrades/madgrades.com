@@ -56,7 +56,9 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await page.getByRole("link", { name: "Page 2", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
     await showFilters(page, info.project.name === "phone");
-    await page.getByRole("link", { name: "Number (Highest First)" }).click();
+    await page.getByText("Number (Highest First)", { exact: true }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page).toHaveURL(/sort=number/);
     await expect(page).toHaveURL(/order=desc/);
   });
@@ -90,7 +92,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page.locator(".course-card").first()).toBeVisible();
   });
 
-  test("picking a subject applies it at once, with the words", async ({
+  test("picking a subject and applying keeps the words", async ({
     page,
   }, info) => {
     test.skip(info.project.name === "phone", "the phone journey covers it");
@@ -100,6 +102,8 @@ test.describe("search", { tag: "@journey:search" }, () => {
       .and(page.locator("input"));
     await filter(subjects, "Mathematics");
     await page.getByRole("option", { name: "Mathematics" }).first().click();
+    await expect(page).not.toHaveURL(/subjects=600/);
+    await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page).toHaveURL(/subjects=600/);
     await expect(page).toHaveURL(/query=introduction/);
     await expect(
@@ -125,8 +129,11 @@ test.describe("search", { tag: "@journey:search" }, () => {
       .getByRole("combobox", { name: "Subjects" })
       .and(page.locator("input"));
     await filter(subjects, "Mathematics");
-    // Picking applies it.
+    // Picking stays in the sheet until Apply filters is tapped.
     await sheet.getByRole("option", { name: "Mathematics" }).first().click();
+    await expect(sheet).toBeVisible();
+    await expect(page).not.toHaveURL(/subjects=600/);
+    await sheet.getByRole("button", { name: "Apply filters" }).click();
 
     await expect(page).toHaveURL(/subjects=600/);
     await expect(page).toHaveURL(/query=introduction/);
@@ -303,22 +310,63 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page.locator(".cards")).not.toContainText(/\b[0-4]\.\d\d\b/);
   });
 
-  test("level and when offered facets update the URL and show chips", async ({
+  test("multiple levels and when offered apply together in one submit", async ({
     page,
   }, info) => {
     await page.goto("/search?subjects=600");
     await showFilters(page, info.project.name === "phone");
-    await page.getByRole("link", { name: "300s", exact: true }).click();
+    await page.getByText("200s", { exact: true }).click();
+    await page.getByText("300s", { exact: true }).click();
+    await page.getByText("Usually fall", { exact: true }).click();
+    // Selecting filters does not reload until Apply filters is pressed.
+    await expect(page).not.toHaveURL(/level=/);
+    await expect(page).not.toHaveURL(/offering=/);
+
+    await page.getByRole("button", { name: "Apply filters" }).click();
+    await expect(page).toHaveURL(/level=200/);
     await expect(page).toHaveURL(/level=300/);
+    await expect(page).toHaveURL(/offering=fall/);
+    await expect(
+      page.getByRole("link", { name: "Remove filter 200s" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Remove filter 300s" }),
     ).toBeVisible();
-
-    await showFilters(page, info.project.name === "phone");
-    await page.getByRole("link", { name: "Usually fall", exact: true }).click();
-    await expect(page).toHaveURL(/offering=fall/);
     await expect(
       page.getByRole("link", { name: "Remove filter Usually fall" }),
     ).toBeVisible();
+
+    await page.getByRole("link", { name: "Remove filter 200s" }).click();
+    await expect(page).not.toHaveURL(/level=200/);
+    await expect(page).toHaveURL(/level=300/);
+    await expect(page).toHaveURL(/offering=fall/);
+  });
+
+  test("typing in SearchBox uses one /suggest request instead of three", async ({
+    page,
+  }) => {
+    const suggestRequests: string[] = [];
+    page.on("request", (req) => {
+      const path = new URL(req.url()).pathname;
+      if (path === "/suggest" || path.startsWith("/suggest/")) {
+        suggestRequests.push(path);
+      }
+    });
+
+    await page.goto("/");
+    const box = page.getByRole("combobox");
+    await box.fill("renault");
+    await expect(page.getByRole("option").first()).toBeVisible();
+
+    expect(suggestRequests).toEqual(["/suggest"]);
+  });
+
+  test("highlights the matched instructor name with <mark> on course rows", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=renault");
+    const mark = page.locator(".course-card .detail mark").first();
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveText(/renault/i);
   });
 });

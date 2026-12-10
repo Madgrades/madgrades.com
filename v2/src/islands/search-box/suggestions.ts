@@ -134,9 +134,40 @@ function normalizeMatchText(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+function candidateCodesOf(
+  course: CourseSuggestion,
+  abbreviations: Readonly<Record<string, string>>,
+): readonly string[] {
+  return course.codes !== undefined && course.codes.length > 0
+    ? course.codes
+    : course.subjectCodes.map((s) => `${abbreviations[s] ?? s} ${course.number}`);
+}
+
+/**
+ * Multi-word subject initials plus course number, e.g. "COMP SCI 302" -> "cs302"
+ * and "CNSR SCI 657" -> "cs657". Returns undefined for single-word subjects so
+ * one-letter prefixes like "m340" never auto-jump.
+ */
+function initialsCodeOf(code: string): string | undefined {
+  const words = normalizeMatchText(code).split(/\s+/).filter(Boolean);
+  if (words.length < 3) {
+    return undefined;
+  }
+  const number = words[words.length - 1];
+  if (number === undefined || !/^\d/.test(number)) {
+    return undefined;
+  }
+  const initials = words
+    .slice(0, -1)
+    .map((word) => word[0] ?? "")
+    .join("");
+  return initials.length >= 2 ? `${initials}${number}` : undefined;
+}
+
 /**
  * Whether the top course is an unambiguous, high-confidence match for `query`
- * (sole course hit with no entity groups, exact course code, or exact title).
+ * (sole course hit with no entity groups, exact course code, exact title, or
+ * unambiguous multi-word subject initials + number such as "cs302" or "cs657").
  */
 export function isHighConfidenceMatch(
   query: string,
@@ -164,13 +195,25 @@ export function isHighConfidenceMatch(
     return true;
   }
   const qNoSpace = q.replace(/\s+/g, "");
-  const candidateCodes =
-    top.codes !== undefined && top.codes.length > 0
-      ? top.codes
-      : top.subjectCodes.map((s) => `${abbreviations[s] ?? s} ${top.number}`);
-  return candidateCodes.some(
-    (code) => normalizeMatchText(code).replace(/\s+/g, "") === qNoSpace,
-  );
+  const topCodes = candidateCodesOf(top, abbreviations);
+  if (
+    topCodes.some(
+      (code) => normalizeMatchText(code).replace(/\s+/g, "") === qNoSpace,
+    )
+  ) {
+    return true;
+  }
+  if (topCodes.some((code) => initialsCodeOf(code) === qNoSpace)) {
+    const ambiguous = courses
+      .slice(1)
+      .some((other) =>
+        candidateCodesOf(other, abbreviations).some(
+          (code) => initialsCodeOf(code) === qNoSpace,
+        ),
+      );
+    return !ambiguous;
+  }
+  return false;
 }
 
 /** Whether the browser viewport is currently at phone width. */

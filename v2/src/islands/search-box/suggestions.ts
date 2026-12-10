@@ -42,6 +42,11 @@ export function courseCode(
   return subjects.map((s) => `${s} ${course.number}`).join(", ");
 }
 
+/** One quick suggestion chip shown under the home hero search box. */
+export type TryChip =
+  | { readonly kind: "query"; readonly label: string }
+  | { readonly kind: "link"; readonly label: string; readonly href: string };
+
 /** Quick course suggestions shown when tapping the mobile hero search box. */
 export const quickPickQueries = [
   "COMP SCI 300",

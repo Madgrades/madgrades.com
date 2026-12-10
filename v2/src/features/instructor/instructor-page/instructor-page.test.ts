@@ -1,7 +1,12 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Subject } from "../../../domain/course/course.ts";
-import type { InstructorTimeline } from "../../../domain/instructor/instructor-timeline.ts";
+import type {
+  InstructorOffering,
+  InstructorTimeline,
+} from "../../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
 import InstructorPage from "./instructor-page.astro";
 
 const counts = { A: 3, AB: 0, B: 1, BC: 0, C: 0, D: 0, F: 0 };
@@ -76,6 +81,11 @@ const view: InstructorView = {
 async function render(props: {
   view: InstructorView;
   timeline?: InstructorTimeline;
+  offerings?: readonly InstructorOffering[];
+  terms?: ReadonlyMap<number, Term>;
+  latestTermCode?: number;
+  timeframe?: Timeframe;
+  timeframeSource?: TimeframeSource;
 }) {
   const container = await AstroContainer.create();
   return container.renderToString(InstructorPage, {
@@ -188,5 +198,40 @@ describe("InstructorPage", () => {
     expect(html).toContain("Show all 11 courses");
     expect(html).toContain("Show fewer");
     expect(html).toContain("Course 11");
+  });
+
+  it("renders the inline timeframe popover and scopes to Last 5 yrs", async () => {
+    const html = await render({
+      view,
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+      timeframeSource: "url",
+    });
+    expect(html).toContain("data-timeframe-popover");
+    expect(html).toContain("Last 5 yrs");
+    expect(html).toContain("Applies across the site.");
+    expect(html).toContain(
+      'href="/courses/aaaa/introduction-to-algorithms?instructorId=7&amp;range=5y"',
+    );
+  });
+
+  it("falls back to all time with a notice when the instructor has no grades in the window", async () => {
+    const oldTerm: Term = {
+      code: 1182,
+      season: "fall",
+      year: 2017,
+      label: "Fall 2017",
+    };
+    const html = await render({
+      view: {
+        ...view,
+        range: { first: oldTerm, last: oldTerm },
+        gpaSeries: [{ kind: "graded", term: oldTerm, counts }],
+      },
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+    });
+    expect(html).toContain("All time");
+    expect(html).toContain("Last taught Fall 2017 · showing all time");
   });
 });

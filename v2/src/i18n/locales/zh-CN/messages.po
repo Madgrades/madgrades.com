@@ -76,6 +76,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, other {以 {letter} 开头的 # 位教师}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, other {共 # 位教师}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, other {# 位匹配的教师}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
@@ -93,7 +108,7 @@ msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, other {共 # 个学科（A 至 Z）}}"
+msgstr "{count, plural, other {共 # 个学科}}"
 
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
@@ -592,6 +607,12 @@ msgstr "所有学期（{name}）"
 msgid "timeframe.all"
 msgstr "全部学期"
 
+#. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.allTimeGpa"
+msgstr "历史平均 GPA"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -638,6 +659,12 @@ msgstr "API 宕机"
 msgid "footer.unstable"
 msgstr "API 不稳定"
 
+#. Short one-line note inside the inline timeframe popover explaining the preference is site-wide.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.siteWideNote"
+msgstr "适用于全站。"
+
 #. Submit button for a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -670,6 +697,11 @@ msgid "ai.heading"
 msgstr "向你的 AI 助手询问成绩"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "核查与报错"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "平均 GPA"
@@ -693,7 +725,7 @@ msgstr "平均 GPA"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。不含非 GPA 成绩（S/U、CR/N、退课、未完成）及人数过少而未公布的班级。"
+msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。非 GPA 成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。累计总计涵盖所有可用学期，因此跨数十年比较课程时，按近年筛选更有参考价值。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1119,6 +1151,12 @@ msgstr "课程"
 msgid "searchBox.courses"
 msgstr "课程"
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "课程"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -1179,6 +1217,16 @@ msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 N
 msgid "privacy.collectAccountTitle"
 msgstr "创建 API 账号"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "跨院系课程与教师匹配"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "跨院系合开班级会在所有相关院系下合并为同一课程开课记录，从而按院系、课程、教师和学期汇总成绩而不重复计算班级。教师信息来自 UW-Madison 院系教学报告与课程表：合授班级会同时计入每位列名教师，而助教主讲或未署名的班级可能不会归属到特定教师。"
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1224,11 +1272,23 @@ msgstr "累计 vs. {selection}"
 msgid "comparePicker.current"
 msgstr "当前"
 
+#. Label beside an average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customGpa"
+msgstr "自定义范围平均 GPA"
+
 #. Label beside a course's average GPA when scoped to a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.customGpaStat"
 msgstr "自定义范围平均 GPA"
+
+#. Short label for a custom semester range in headers and chart titles.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customRangeLabel"
+msgstr "自定义范围"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1303,6 +1363,11 @@ msgstr "下载 CSV"
 msgid "saveImage.save"
 msgstr "下载 PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "每门课程的每个学期均可端到端溯源：从教务处 PDF 页码到提取出的 CSV 行范围，再进入数据库并呈现到每张图表与表格。图表与分学期表格均直接提供归档 PDF 页码、源 CSV 行以及预填的数据问题反馈链接。"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1313,6 +1378,11 @@ msgstr "发邮件至 hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "发邮件至 hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "端到端数据溯源"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1334,6 +1404,11 @@ msgstr "探索 UW-Madison 课程"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "按 GPA 和成绩数量探索 UW-Madison 课程、教师和学科。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "提取的数据会定期对照原始教务处 PDF 进行准确性核查。如果发现数字、课程或教师信息有误，请点击任意图表或表格中的“报告数据问题”链接、<0>在 GitHub 上提交 issue</0> 或<1>发送邮件至 hello@madgrades.com</1>，以便我们核查并在数据管线中修复。"
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1534,6 +1609,11 @@ msgstr "GPA {gpa}，{years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "各学期 GPA"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA、非 GPA 成绩与时间范围"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1745,6 +1825,12 @@ msgstr "人数最多的课程"
 msgid "timeframe.tenYears"
 msgstr "近 10 年"
 
+#. Label beside an average GPA when scoped to the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last10YearsGpa"
+msgstr "近 10 年平均 GPA"
+
 #. Label beside a course's average GPA when scoped to the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -1756,6 +1842,12 @@ msgstr "近 10 年平均 GPA"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
 msgstr "近 5 年"
+
+#. Label beside an average GPA when scoped to the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last5YearsGpa"
+msgstr "近 5 年平均 GPA"
 
 #. Label beside a course's average GPA when scoped to the last 5 years.
 #. js-lingui-explicit-id
@@ -1773,6 +1865,12 @@ msgstr "最近开设"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "最近开课：{term}"
+
+#. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.fallbackLastTaught"
+msgstr "最后开课于 {term} · 显示全部学期"
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
 #. js-lingui-explicit-id
@@ -1911,6 +2009,12 @@ msgstr "统计方法"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
 msgstr "统计方法"
+
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "下方更多内容"
 
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
@@ -2204,16 +2308,20 @@ msgstr "其他匹配"
 msgid "privacy.sharingHost"
 msgstr "我们的基础设施托管服务商负责托管服务器。如法律要求，我们也可能依法披露信息。"
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr "总体成绩"
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "第 {page} 页"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "第 {page} 页"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "第 {page} 页，共 {pages} 页"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -2259,6 +2367,11 @@ msgstr "PDF {pages}"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.pdfArchive"
 msgstr "PDF 存档"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "PDF 提取与人数还原"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -2310,6 +2423,11 @@ msgstr "隐私政策"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "由其他 UW-Madison 学生创建的项目，与 Madgrades 无关。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "UW-Madison 教务处公开的成绩分布 PDF 会列出每个班级的总人数以及保留一位小数的各等级百分比。我们的开源提取工具会将这些 PDF 解析为 CSV，并根据班级总人数与百分比还原整数成绩人数，因此受源报告四舍五入影响，单项人数可能存在约 1 人的误差。因人数过少被教务处隐藏（标为 ***）的班级会被排除而不会记为零，因此总计仅反映已公布人数的班级。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2714,6 +2832,12 @@ msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的
 msgid "courseFilters.show"
 msgstr "显示"
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr "显示全部 {count} 门课程"
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2740,6 +2864,12 @@ msgstr "显示全部课程"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "在搜索页展示广告，帮助支付服务器托管费用。"
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
+msgstr "收起"
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.
 #. js-lingui-explicit-id

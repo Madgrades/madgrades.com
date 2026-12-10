@@ -1,6 +1,8 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
 import type { SubjectQuery } from "../subject-query.ts";
 import SubjectPage from "./subject-page.astro";
 
@@ -85,7 +87,13 @@ const query: SubjectQuery = {
   levels: [],
 };
 
-async function render(props: { view: SubjectView; query?: SubjectQuery }) {
+async function render(props: {
+  view: SubjectView;
+  query?: SubjectQuery;
+  latestTermCode?: number;
+  timeframe?: Timeframe;
+  timeframeSource?: TimeframeSource;
+}) {
   const container = await AstroContainer.create();
   return container.renderToString(SubjectPage, {
     props: { query, ...props, subjects },
@@ -111,19 +119,25 @@ describe("SubjectPage", () => {
     expect(html).toMatch(/class="grade-spark\b/);
     expect(html).not.toContain("3.12");
     expect(html).not.toContain("3.25");
-    // Overall charts follow the catalog.
-    expect(html).toContain("Overall grades");
+    // Overall grade distribution sits above the courses list; GPA by term follows.
     expect(html).toContain("Computer Sciences: Cumulative");
+    expect(html).toContain("Courses");
     expect(html).toContain("GPA by term");
-    expect(html.indexOf("100-level, intro")).toBeLessThan(
-      html.indexOf('id="overall-grades"'),
+    expect(html.indexOf('id="overall-grades"')).toBeLessThan(
+      html.indexOf("100-level, intro"),
     );
+    expect(html.indexOf("100-level, intro")).toBeLessThan(
+      html.indexOf("GPA by term"),
+    );
+    expect(html).not.toContain("sp-courses-expand-all");
   });
 
   it("filters courses to the latest offered term when the chip is active", async () => {
     const unfiltered = await render({ view });
     expect(unfiltered).toContain("Offered Spring 2025");
-    expect(unfiltered).toContain('href="/subjects/266?term=1254"');
+    expect(unfiltered).toContain(
+      'href="/subjects/266/computer-sciences?term=1254"',
+    );
     expect(unfiltered).toContain("Programming Fundamentals");
 
     const filtered = await render({
@@ -131,20 +145,21 @@ describe("SubjectPage", () => {
       query: { ...query, termCode: spring.code },
     });
     expect(filtered).toContain('aria-current="true"');
-    expect(filtered).toContain('href="/subjects/266"');
+    expect(filtered).toContain('href="/subjects/266/computer-sciences"');
     expect(filtered).toContain("1 course");
     expect(filtered).toContain("Clear");
     expect(filtered).toContain("Introduction to Algorithms");
     expect(filtered).not.toContain("Programming Fundamentals");
   });
 
-  it("supports combinable level and term filter pills with a quiet Overall grades jump link", async () => {
+  it("supports combinable level and term filter pills above the course list", async () => {
     const unfiltered = await render({ view });
     expect(unfiltered).toContain("2 courses");
-    expect(unfiltered).toContain('href="/subjects/266?levels=100"');
-    expect(unfiltered).toContain('href="/subjects/266?levels=500"');
-    expect(unfiltered).toMatch(
-      /class="jump-link\b[^"]*" href="#overall-grades"/,
+    expect(unfiltered).toContain(
+      'href="/subjects/266/computer-sciences?levels=100"',
+    );
+    expect(unfiltered).toContain(
+      'href="/subjects/266/computer-sciences?levels=500"',
     );
     expect(unfiltered).not.toMatch(/class="clear-link\b/);
 
@@ -156,10 +171,14 @@ describe("SubjectPage", () => {
     expect(oneLevel).toContain("Introduction to Algorithms");
     expect(oneLevel).not.toContain("Programming Fundamentals");
     // Toggling 100s adds it alongside 500s; toggling term preserves levels=500.
-    expect(oneLevel).toContain('href="/subjects/266?levels=100,500"');
-    expect(oneLevel).toContain('href="/subjects/266?levels=500&amp;term=1254"');
+    expect(oneLevel).toContain(
+      'href="/subjects/266/computer-sciences?levels=100,500"',
+    );
+    expect(oneLevel).toContain(
+      'href="/subjects/266/computer-sciences?levels=500&amp;term=1254"',
+    );
     expect(oneLevel).toMatch(
-      /class="clear-link\b[^"]*" href="\/subjects\/266"/,
+      /class="clear-link\b[^"]*" href="\/subjects\/266\/computer-sciences"/,
     );
 
     const combined = await render({
@@ -168,11 +187,54 @@ describe("SubjectPage", () => {
     });
     expect(combined).toContain("1 course");
     // Toggling term off keeps levels=500; toggling 500s off keeps term=1254.
-    expect(combined).toContain('href="/subjects/266?levels=500"');
-    expect(combined).toContain('href="/subjects/266?term=1254"');
     expect(combined).toContain(
-      'href="/subjects/266?levels=100,500&amp;term=1254"',
+      'href="/subjects/266/computer-sciences?levels=500"',
     );
+    expect(combined).toContain(
+      'href="/subjects/266/computer-sciences?term=1254"',
+    );
+    expect(combined).toContain(
+      'href="/subjects/266/computer-sciences?levels=100,500&amp;term=1254"',
+    );
+  });
+
+  it("collapses long course lists behind a Show all N courses disclosure", async () => {
+    const makeRow = (index: number, number: string) => ({
+      course: {
+        ...algoCourse,
+        id: `c${String(index)}`,
+        code: `code${String(index)}`,
+        number,
+        title: `Course ${number}`,
+      },
+      codes: [`COMP SCI ${number}`],
+      cues: {
+        grades: { kind: "graded" as const, counts },
+        lastTerm: spring,
+        recentTerms: [spring],
+        gradedPerYear: 100,
+      },
+    });
+    // 10 in 100-level, 10 in 200-level (splits at 18), 2 in 300-level (all overflow).
+    const manyRows = [
+      ...Array.from({ length: 10 }, (_, i) =>
+        makeRow(i, String(101 + i)),
+      ),
+      ...Array.from({ length: 10 }, (_, i) =>
+        makeRow(10 + i, String(201 + i)),
+      ),
+      ...Array.from({ length: 2 }, (_, i) =>
+        makeRow(20 + i, String(301 + i)),
+      ),
+    ];
+    const html = await render({
+      view: { ...view, courseRows: manyRows },
+    });
+    expect(html).toContain('id="sp-courses-expand-all"');
+    expect(html).toContain("Show all 22 courses");
+    expect(html).toContain("Show fewer");
+    expect(html).toMatch(/class="course-list course-overflow\b/);
+    expect(html).toMatch(/class="level-group level-group-overflow\b/);
   });
 
   it("shows an empty state when active level and term filters match no courses", async () => {
@@ -211,5 +273,40 @@ describe("SubjectPage", () => {
     expect(html).toContain("No grades have been reported for this subject.");
     expect(html).not.toContain("GPA by term");
     expect(html).not.toContain("Overall grades");
+  });
+
+  it("scopes GPA, span, and chart labels to Last 5 yrs with inline popover", async () => {
+    const html = await render({
+      view,
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+      timeframeSource: "url",
+    });
+    expect(html).toContain("data-timeframe-popover");
+    expect(html).toContain("Last 5 yrs Avg GPA");
+    expect(html).toContain("Computer Sciences: Last 5 yrs");
+    expect(html).toContain(
+      'href="/subjects/266/computer-sciences?levels=100&amp;range=5y"',
+    );
+  });
+
+  it("falls back to all time with a notice when the subject has no grades in the window", async () => {
+    const oldTerm: Term = {
+      code: 1182,
+      season: "fall",
+      year: 2017,
+      label: "Fall 2017",
+    };
+    const html = await render({
+      view: {
+        ...view,
+        range: { first: oldTerm, last: oldTerm },
+        gpaSeries: [{ kind: "graded", term: oldTerm, counts }],
+      },
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+    });
+    expect(html).toContain("All-time Avg GPA");
+    expect(html).toContain("Last taught Fall 2017 · showing all time");
   });
 });

@@ -218,6 +218,31 @@ describe("SearchBox", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders server-selected Try chips including direct semester links", async () => {
+    render(
+      <SearchBox
+        variant="hero"
+        subjectNamesUrl={noSubjectNames}
+        labels={searchBoxLabels}
+        client={fakeApi([algorithmsWithGrades])}
+        tryChips={[
+          { kind: "query", label: "COMP SCI 300" },
+          { kind: "query", label: "Mathematics" },
+          { kind: "link", label: "Fall 2026", href: "/terms/fall-2026" },
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Fall 2026" })).toHaveAttribute(
+      "href",
+      "/terms/fall-2026",
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Mathematics" }));
+    expect(screen.getByRole("combobox")).toHaveValue("Mathematics");
+    expect(
+      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+    ).toBeInTheDocument();
+  });
+
   it("does not open an empty dropdown on hero focus and closes focus mode on Back", () => {
     const { container } = render(
       <SearchBox

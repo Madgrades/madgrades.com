@@ -44,6 +44,7 @@ import {
   quickPickQueries,
   setCachedSuggestions,
   type Suggestions,
+  type TryChip,
 } from "./suggestions.ts";
 import "./search-box.css";
 
@@ -91,6 +92,8 @@ export interface SearchBoxProps {
   readonly autoFocus?: boolean;
   /** Where the rotating examples typed into the hero's placeholder are. */
   readonly examplesUrl?: string;
+  /** Server-chosen chips shown under the hero search box. */
+  readonly tryChips?: readonly TryChip[];
   /** Kept on the results page while picking a course to compare with. */
   readonly compareWith?: string;
   /** Other fields a new search keeps, such as the search page's filters. */
@@ -162,6 +165,14 @@ export function SearchBox(props: SearchBoxProps) {
       // Mobile browsers do not open the keyboard on autofocus; clearing
       // pre-focus guarantees the first tap triggers a clean focus + keyboard.
       inputRef.current?.blur();
+    } else if (
+      variant === "header" &&
+      isInOpenDialog(formRef.current) &&
+      document.activeElement === inputRef.current
+    ) {
+      // If the visitor tapped the mobile search icon before hydration finished,
+      // sync focused state without stealing focus from the active input.
+      setFocused(true);
     }
     return () => {
       clearTimeout(timerRef.current);
@@ -321,7 +332,7 @@ export function SearchBox(props: SearchBoxProps) {
   );
   // One list for the arrow keys: subjects, instructors, live preview card (when shown), then other matches.
   const hrefs = [
-    ...subjectOptions.map((subject) => subjectPath(subject.code)),
+    ...subjectOptions.map((subject) => subjectPath(subject)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
@@ -568,18 +579,33 @@ export function SearchBox(props: SearchBoxProps) {
       {variant === "hero" && !open && (
         <div className="search-box-try">
           <span className="search-box-try-label">{labels.tryLabel}:</span>
-          {quickPickQueries.map((sample) => (
-            <a
-              key={sample}
-              className="search-box-try-chip"
-              href={`/search?query=${encodeURIComponent(sample)}`}
-              onClick={(event) => {
-                pickSample(event, sample);
-              }}
-            >
-              {sample}
-            </a>
-          ))}
+          {(
+            props.tryChips ??
+            quickPickQueries.map(
+              (label): TryChip => ({ kind: "query", label }),
+            )
+          ).map((chip) =>
+            chip.kind === "link" ? (
+              <a
+                key={`link:${chip.href}`}
+                className="search-box-try-chip"
+                href={chip.href}
+              >
+                {chip.label}
+              </a>
+            ) : (
+              <a
+                key={`query:${chip.label}`}
+                className="search-box-try-chip"
+                href={`/search?query=${encodeURIComponent(chip.label)}`}
+                onClick={(event) => {
+                  pickSample(event, chip.label);
+                }}
+              >
+                {chip.label}
+              </a>
+            ),
+          )}
         </div>
       )}
       {props.compareWith !== undefined && (
@@ -735,7 +761,7 @@ export function SearchBox(props: SearchBoxProps) {
                     role="option"
                     aria-selected={at === active}
                     className="search-box-option"
-                    href={subjectPath(subject.code)}
+                    href={subjectPath(subject)}
                   >
                     <span className="search-box-title">{subject.name}</span>
                     <span className="search-box-code">

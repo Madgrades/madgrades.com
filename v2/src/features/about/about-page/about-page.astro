@@ -118,9 +118,33 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
       icon="chart"
       id="methodology"
     >
+      <h3 class="method-heading">{t(m.methodologyExtractHeading)}</h3>
+      <p>{t(m.methodologyExtract)}</p>
+
+      <h3 class="method-heading">{t(m.methodologyMatchingHeading)}</h3>
+      <p>{t(m.methodologyMatching)}</p>
+
+      <h3 class="method-heading">{t(m.methodologyGpaHeading)}</h3>
       <p>{t(m.methodologyGpa)}</p>
       <p>{t(m.methodologyScale)}</p>
       <p>{t(m.methodologyCadence)}</p>
+
+      <h3 class="method-heading">{t(m.methodologyProvenanceHeading)}</h3>
+      <p>{t(m.methodologyProvenance)}</p>
+
+      <h3 class="method-heading">{t(m.methodologyAuditsHeading)}</h3>
+      <p>
+        <RichText
+          message={t(m.methodologyAudits)}
+          links={[
+            {
+              href: "https://github.com/Madgrades/madgrades.com/issues",
+              external: true,
+            },
+            { href: feedbackUrl },
+          ]}
+        />
+      </p>
     </ContentCard>
 
     <ContentCard title={t(m.ads)} level="h2" icon="tag">
@@ -163,6 +187,18 @@ const cautions = [m.dataNotOfficial, m.dataErrors, m.dataAsIs];
   .cards {
     display: grid;
     gap: var(--space-4);
+  }
+
+  .method-heading {
+    margin: var(--space-4) 0 var(--space-1);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+
+  .method-heading:first-of-type {
+    margin-top: 0;
   }
 
   .contributors-list {

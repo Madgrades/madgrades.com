@@ -4,6 +4,9 @@ import {
   coursePath,
   instructorPath,
   isCode,
+  subjectCodePath,
+  subjectLabel,
+  subjectPath,
   urlLabel,
 } from "./entity-path.ts";
 
@@ -50,6 +53,37 @@ describe("paths", () => {
     expect(instructorPath({ code: "vzghw", name: "MARC RENAULT" })).toBe(
       "/instructors/vzghw/marc-renault",
     );
+  });
+
+  it("builds canonical subject slugs from name, falling back to abbreviation", () => {
+    expect(
+      subjectPath({
+        code: "232",
+        name: "Accounting and Information Systems",
+        abbreviation: "ACCT I S",
+      }),
+    ).toBe("/subjects/232/accounting-and-information-systems");
+    expect(
+      subjectPath({
+        code: "124",
+        name: "",
+        abbreviation: "AG LIB",
+      }),
+    ).toBe("/subjects/124/ag-lib");
+    expect(
+      subjectPath({
+        code: "124",
+        name: "   ",
+        abbreviation: "AG LIB",
+      }),
+    ).toBe("/subjects/124/ag-lib");
+    expect(subjectPath({ code: "999", name: "", abbreviation: "" })).toBe(
+      "/subjects/999",
+    );
+    expect(subjectCodePath("266")).toBe("/subjects/266");
+    expect(
+      subjectLabel({ name: "Español & Portugués", abbreviation: "SPANISH" }),
+    ).toBe("espanol-and-portugues");
   });
 });
 

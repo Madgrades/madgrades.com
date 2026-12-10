@@ -1,8 +1,7 @@
 ---
-// The subject page as a catalog: heading with key numbers, courses grouped by
-// level (100s through 600+) using the shared course row, combinable filter
-// chips for level and the latest offered term, and the subject's overall grade
-// charts below the list.
+// The subject page: heading with key numbers, overall grade distribution chart
+// right under the header, filterable and collapsible course catalog grouped by
+// level (100s through 600+), and GPA over time below.
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
@@ -15,6 +14,12 @@ import {
   type LevelBucket,
 } from "../../../domain/subject/subject-catalog.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
+import {
+  defaultTimeframe,
+  isScopedTimeframe,
+  type Timeframe,
+  type TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import {
@@ -37,6 +42,12 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
+import {
+  timeframeGpaLabel,
+  timeframeShortLabel,
+} from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
+import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import {
   subjectFilterHref,
@@ -44,30 +55,71 @@ import {
   type SubjectQuery,
 } from "../subject-query.ts";
 import { subjectPageMessages as m } from "./subject-page.messages.ts";
+import { scopeSubjectToTimeframe } from "./subject-timeframe.ts";
 
 interface Props {
   view: SubjectView;
   query: SubjectQuery;
   subjects: ReadonlyMap<string, Subject>;
+  latestTermCode?: number | undefined;
+  timeframe?: Timeframe | undefined;
+  timeframeSource?: TimeframeSource | undefined;
 }
-const { view, query, subjects } = Astro.props;
+const {
+  view,
+  query,
+  subjects,
+  latestTermCode,
+  timeframe = defaultTimeframe,
+  timeframeSource = "default",
+} = Astro.props;
 const { subject } = view;
+const displayName =
+  subject.name.trim() === "" ? subject.abbreviation : subject.name;
+const scoped = scopeSubjectToTimeframe(view, timeframe, latestTermCode);
+const effectiveTimeframe = scoped.effectiveTimeframe;
+const scopedActive = isScopedTimeframe(effectiveTimeframe);
+const urlTimeframe =
+  timeframeSource === "url" && scopedActive ? effectiveTimeframe : undefined;
 const range =
-  view.range === undefined
+  scoped.range === undefined
     ? undefined
-    : view.range.first.code === view.range.last.code
-      ? termName(view.range.first)
+    : scoped.range.first.code === scoped.range.last.code
+      ? termName(scoped.range.first)
       : t(m.range, {
-          first: termName(view.range.first),
-          last: termName(view.range.last),
+          first: termName(scoped.range.first),
+          last: termName(scoped.range.last),
         });
+const heroGpaLabel = timeframeGpaLabel(effectiveTimeframe);
+const baselineLabel = scopedActive
+  ? timeframeShortLabel(effectiveTimeframe)
+  : t(m.cumulative);
+const fallbackNotice =
+  scoped.fallback === undefined
+    ? undefined
+    : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
 const gpa = alignGpa([view.gpaSeries]);
-const chartTitle = t(m.chartTitle, { subject: subject.name });
+const chartTitle = scopedActive
+  ? `${displayName}: ${baselineLabel}`
+  : t(m.chartTitle, { subject: displayName });
 const series: GradeSeries[] = [
-  { name: t(m.cumulative), tone: "primary", grades: view.grades },
+  { name: baselineLabel, tone: "primary", grades: scoped.grades },
 ];
-const gradeDownloadName = buildDownloadStem([subject.name, "cumulative"]);
-const gpaDownloadName = buildDownloadStem([subject.name, "gpa-by-term"]);
+const spanSlug =
+  effectiveTimeframe.kind === "custom"
+    ? `${String(effectiveTimeframe.fromCode)}-${String(effectiveTimeframe.toCode)}`
+    : effectiveTimeframe.preset === "all"
+      ? undefined
+      : effectiveTimeframe.preset;
+const gradeDownloadName = buildDownloadStem([
+  displayName,
+  spanSlug ?? "cumulative",
+]);
+const gpaDownloadName = buildDownloadStem([
+  displayName,
+  "gpa-by-term",
+  spanSlug,
+]);
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
@@ -87,6 +139,22 @@ const termRows = filteringByTerm
   : allRows;
 const visibleRows = filterByLevels(termRows, selectedLevels);
 const groups = groupCoursesByLevel(visibleRows);
+const coursesExpandId = "sp-courses-expand-all";
+const initialCoursesVisible = 18;
+const hasMoreCourses = visibleRows.length > initialCoursesVisible;
+let remainingVisible = initialCoursesVisible;
+const partitionedGroups = groups.map((group) => {
+  const visibleCourses = group.courses.slice(0, remainingVisible);
+  const overflowCourses = group.courses.slice(remainingVisible);
+  remainingVisible = Math.max(0, remainingVisible - visibleCourses.length);
+  return {
+    bucket: group.bucket,
+    total: group.courses.length,
+    visibleCourses,
+    overflowCourses,
+    isOverflow: visibleCourses.length === 0,
+  };
+});
 const offeredCount =
   latestTerm === undefined
     ? 0
@@ -97,13 +165,17 @@ const showOfferedChip =
   latestTerm !== undefined &&
   offeredCount > 0 &&
   (offeredCount < allRows.length || filteringByTerm);
-const baseUrl = subjectPath(subject.code);
+const baseUrl = subjectPath(subject);
+const clearFiltersHref = subjectFilterHref(baseUrl, {
+  timeframe: urlTimeframe,
+});
 const offeredToggleHref =
   latestTerm === undefined
-    ? baseUrl
+    ? clearFiltersHref
     : subjectFilterHref(baseUrl, {
         levels: selectedLevels,
         termCode: filteringByTerm ? undefined : latestTerm.code,
+        timeframe: urlTimeframe,
       });
 const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   "under-100": "under100",
@@ -123,26 +195,31 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       <span class="eyebrow-sep" aria-hidden="true">/</span>{" "}
       <span class="abbr course-code">{subject.abbreviation}</span>
     </nav>
-    <h1>{subject.name}</h1>
+    <h1>{displayName}</h1>
     <div class="facts">
-      {view.grades.kind === "graded" && (
-        <p class="gpa">
+      {scoped.grades.kind === "graded" && (
+        <div class="gpa">
           <span class="numeral big">
-            {formatShortGpa(gpaOf(view.grades.counts))}
+            {formatShortGpa(gpaOf(scoped.grades.counts))}
           </span>
           <span class="gpa-text">
-            <span class="label">{t(stat.gpa)}</span>
-            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
+            <span class="label">
+              <TimeframePopover
+                label={heroGpaLabel}
+                timeframe={effectiveTimeframe}
+              />
+            </span>
+            <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
           </span>
-        </p>
+        </div>
       )}
       <p class="meta">
-        {view.grades.kind === "graded" && (
+        {scoped.grades.kind === "graded" && (
           <span
-            title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
+            title={t(stat.grades, { count: gradedTotal(scoped.grades.counts) })}
           >
             {t(stat.gradesCompact, {
-              count: formatCompactCount(gradedTotal(view.grades.counts)),
+              count: formatCompactCount(gradedTotal(scoped.grades.counts)),
             })}
           </span>
         )}
@@ -155,19 +232,54 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </a>
       </p>
     </div>
+    {fallbackNotice !== undefined && (
+      <p class="timeframe-notice" role="status">
+        {fallbackNotice}
+      </p>
+    )}
   </header>
+
+  {scoped.grades.kind === "none" ? (
+    <p class="no-grades">{t(m.noGrades)}</p>
+  ) : (
+    <section class="overall-grades" id="overall-grades">
+      <ChartCard
+        title={baselineLabel}
+        subtitle={range}
+        downloadName={gradeDownloadName}
+      >
+        <SaveImage
+          slot="action"
+          title={chartTitle}
+          subtitle={range}
+          downloadName={gradeDownloadName}
+          series={series}
+        />
+        <GradeChart
+          id="grade-chart"
+          title={chartTitle}
+          series={series}
+          caption="hidden"
+        />
+        <SourceAttribution
+          slot="footer"
+          report={{
+            entityKind: "subject",
+            entityName: `${subject.abbreviation}: ${displayName}`,
+            entityCode: subject.code,
+            pagePath: baseUrl,
+          }}
+        />
+      </ChartCard>
+    </section>
+  )}
 
   {allRows.length > 0 && (
     <section class="catalog">
       <div class="catalog-bar">
         <div class="catalog-summary">
+          <h2>{t(m.courses)}</h2>
           <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
-          {view.grades.kind === "graded" && (
-            <a class="jump-link" href="#overall-grades">
-              {t(m.overallGrades)}
-              <span aria-hidden="true">↓</span>
-            </a>
-          )}
         </div>
         {(showOfferedChip || showLevelFilters) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
@@ -197,6 +309,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     href={subjectFilterHref(baseUrl, {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
+                      timeframe: urlTimeframe,
                     })}
                     aria-current={active ? "true" : undefined}
                   >
@@ -205,7 +318,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 );
               })}
             {hasActiveFilter && (
-              <a class="clear-link" href={baseUrl}>
+              <a class="clear-link" href={clearFiltersHref}>
                 {t(m.clearFilters)}
               </a>
             )}
@@ -220,111 +333,120 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               ? t(m.noCoursesInTerm, { term: termName(latestTerm) })
               : t(m.noMatchingCourses)}
           </p>
-          <a class="button" href={baseUrl}>
+          <a class="button" href={clearFiltersHref}>
             {t(m.showAllCourses)}
           </a>
         </div>
       ) : (
-        <div class="levels">
-          {groups.map((group) => (
-            <section class="level-group" id={`level-${group.bucket}`}>
-              <div class="level-head">
-                <h2>
-                  {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
-                </h2>
-                <span class="level-count">
-                  {formatCount(group.courses.length)}
-                </span>
-              </div>
-              <div class="course-list">
-                {group.courses.map((row) => (
-                  <CourseCard
-                    title={row.course.title}
-                    codes={
-                      row.codes.length > 0
-                        ? row.codes
-                        : subjectCodes(row.course, subjects)
-                    }
-                    href={coursePath(row.course)}
-                    cues={row.cues}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        <>
+          {hasMoreCourses && (
+            <input
+              id={coursesExpandId}
+              type="checkbox"
+              class="visually-hidden courses-expand"
+            />
+          )}
+          <div class="levels">
+            {partitionedGroups.map((group) => (
+              <section
+                class:list={[
+                  "level-group",
+                  { "level-group-overflow": group.isOverflow },
+                ]}
+                id={`level-${group.bucket}`}
+              >
+                <div class="level-head">
+                  <h3>
+                    {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
+                  </h3>
+                  <span class="level-count">
+                    {formatCount(group.total)}
+                  </span>
+                </div>
+                {group.visibleCourses.length > 0 && (
+                  <div class="course-list">
+                    {group.visibleCourses.map((row) => (
+                      <CourseCard
+                        title={row.course.title}
+                        codes={
+                          row.codes.length > 0
+                            ? row.codes
+                            : subjectCodes(row.course, subjects)
+                        }
+                        href={coursePath(row.course)}
+                        cues={row.cues}
+                      />
+                    ))}
+                  </div>
+                )}
+                {group.overflowCourses.length > 0 && (
+                  <div class="course-list course-overflow">
+                    {group.overflowCourses.map((row) => (
+                      <CourseCard
+                        title={row.course.title}
+                        codes={
+                          row.codes.length > 0
+                            ? row.codes
+                            : subjectCodes(row.course, subjects)
+                        }
+                        href={coursePath(row.course)}
+                        cues={row.cues}
+                      />
+                    ))}
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
+          {hasMoreCourses && (
+            <label class="courses-more-toggle" for={coursesExpandId}>
+              <span class="courses-more-label">
+                {t(m.showAllCount, { count: visibleRows.length })}
+              </span>
+              <span class="courses-less-label">{t(m.showFewer)}</span>
+            </label>
+          )}
+        </>
       )}
     </section>
   )}
 
-  {view.grades.kind === "none" ? (
-    <p class="no-grades">{t(m.noGrades)}</p>
-  ) : (
-    <section class="overall-grades" id="overall-grades">
-      <h2 class="overall-heading">{t(m.overallGrades)}</h2>
-      <div class="charts">
-        <ChartCard
-          title={t(m.cumulative)}
+  {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (
+    <section class="gpa-trend">
+      <ChartCard
+        title={t(gpaChartMessages.cardTitle)}
+        subtitle={scopedActive ? range : undefined}
+        downloadName={gpaDownloadName}
+        dotsToggle
+      >
+        <SaveImage
+          slot="action"
+          kind="gpa"
+          title={`${displayName}: ${t(gpaChartMessages.cardTitle)}`}
           subtitle={range}
-          downloadName={gradeDownloadName}
-        >
-          <SaveImage
-            slot="action"
-            title={chartTitle}
-            subtitle={range}
-            downloadName={gradeDownloadName}
-            series={series}
-          />
-          <GradeChart
-            id="grade-chart"
-            title={chartTitle}
-            series={series}
-            caption="hidden"
-          />
-          <SourceAttribution
-            slot="footer"
-            report={{
-              entityKind: "subject",
-              entityName: `${subject.abbreviation}: ${subject.name}`,
-              entityCode: subject.code,
-              pagePath: baseUrl,
-            }}
-          />
-        </ChartCard>
-        {gpa.terms.length > 0 && (
-          <ChartCard
-            title={t(gpaChartMessages.cardTitle)}
-            downloadName={gpaDownloadName}
-            dotsToggle
-          >
-            <SaveImage
-              slot="action"
-              kind="gpa"
-              title={`${subject.name}: ${t(gpaChartMessages.cardTitle)}`}
-              subtitle={range}
-              downloadName={gpaDownloadName}
-              terms={gpa.terms.map(termName)}
-              series={[
-                {
-                  name: t(m.cumulative),
-                  tone: "primary",
-                  values: gpa.values[0] ?? [],
-                },
-              ]}
-            />
-            <GpaChart
-              terms={gpa.terms.map(termName)}
-              series={[
-                {
-                  name: t(m.cumulative),
-                  tone: "primary",
-                  values: gpa.values[0] ?? [],
-                },
-              ]}
-            />
-          </ChartCard>
-        )}
-      </div>
+          downloadName={gpaDownloadName}
+          terms={gpa.terms.map(termName)}
+          series={[
+            {
+              name: baselineLabel,
+              tone: "primary",
+              values: gpa.values[0] ?? [],
+            },
+          ]}
+        />
+        <GpaChart
+          terms={gpa.terms.map(termName)}
+          termCodes={gpa.terms.map((term) => term.code)}
+          windowBounds={scoped.effectiveBounds}
+          series={[
+            {
+              name: baselineLabel,
+              tone: "primary",
+              values: gpa.values[0] ?? [],
+            },
+          ]}
+        />
+      </ChartCard>
     </section>
   )}
 </div>
@@ -441,6 +563,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text-muted);
   }
 
+  .timeframe-notice {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
   .search-link {
     display: inline-flex;
     align-items: center;
@@ -456,10 +584,18 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     text-decoration-color: currentColor;
   }
 
+  .overall-grades {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: calc(var(--header-height) + var(--space-4));
+  }
+
   .catalog {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
   }
 
   .catalog-bar {
@@ -474,8 +610,16 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
   .catalog-summary {
     display: flex;
-    align-items: center;
-    gap: var(--space-4);
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .catalog-summary h2 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-heading);
   }
 
   .count {
@@ -485,12 +629,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text-muted);
   }
 
-  .jump-link,
   .clear-link {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
     min-height: 40px;
+    padding: 0 var(--space-2);
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-muted);
@@ -505,17 +649,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       transform var(--duration-fast);
   }
 
-  .clear-link {
-    padding: 0 var(--space-2);
-  }
-
-  .jump-link:hover,
   .clear-link:hover {
     color: var(--color-heading);
     text-decoration-color: currentColor;
   }
 
-  .jump-link:active,
   .clear-link:active {
     transform: scale(0.98);
   }
@@ -595,9 +733,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     gap: var(--space-3);
   }
 
-  .level-head h2 {
+  .level-head h3 {
     margin: 0;
-    font-size: var(--font-size-xl);
+    font-size: var(--font-size-lg);
     font-weight: 600;
     letter-spacing: -0.02em;
     color: var(--color-heading);
@@ -614,6 +752,51 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-direction: column;
   }
 
+  .courses-expand:not(:checked) ~ .levels .level-group-overflow,
+  .courses-expand:not(:checked) ~ .levels .course-overflow {
+    display: none;
+  }
+
+  .courses-expand:not(:checked) ~ .courses-more-toggle .courses-less-label {
+    display: none;
+  }
+
+  .courses-expand:checked ~ .courses-more-toggle .courses-more-label {
+    display: none;
+  }
+
+  .courses-expand:focus-visible ~ .courses-more-toggle {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .courses-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .courses-more-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .courses-more-toggle:active {
+    opacity: 0.75;
+  }
+
   .empty-term {
     display: flex;
     flex-direction: column;
@@ -627,27 +810,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     margin: 0;
   }
 
-  .overall-grades {
+  .gpa-trend {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-divider);
-    scroll-margin-top: calc(var(--header-height) + var(--space-4));
-  }
-
-  .overall-heading {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
-  }
-
-  .charts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-7);
   }
 
   .no-grades {
@@ -673,6 +840,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       gap: var(--space-3) var(--space-5);
     }
 
+    .catalog {
+      padding-top: var(--space-5);
+    }
+
     .catalog-bar {
       flex-direction: column;
       align-items: stretch;
@@ -681,6 +852,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
     .catalog-summary {
       justify-content: space-between;
+    }
+
+    .catalog-summary h2 {
+      font-size: var(--font-size-lg);
     }
 
     .controls {
@@ -700,9 +875,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       scroll-margin-top: calc(var(--header-height-phone) + var(--space-3));
     }
 
-    .level-head h2,
-    .overall-heading {
-      font-size: var(--font-size-lg);
+    .courses-more-toggle {
+      align-self: stretch;
+    }
+
+    .gpa-trend {
+      padding-top: var(--space-5);
     }
   }
 </style>

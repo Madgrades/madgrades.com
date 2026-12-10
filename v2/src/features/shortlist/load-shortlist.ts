@@ -10,12 +10,18 @@ import {
   normalizeShortlistCodes,
   type ShortlistCourse,
 } from "../../domain/shortlist/shortlist.ts";
+import {
+  defaultTimeframe,
+  type Timeframe,
+} from "../../domain/terms/timeframe.ts";
 import { coursePath } from "../../domain/url/entity-path.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
 import { gpaScaleMessages } from "../../ui/gpa-scale/gpa-scale.messages.ts";
+import { timeframePopoverMessages as pm } from "../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { headingListings } from "../course/course-page/course-labels.ts";
 import { coursePageMessages } from "../course/course-page/course-page.messages.ts";
+import { scopeCourseToTimeframe } from "../course/course-page/course-timeframe.ts";
 import { summarizeOfferings } from "../course/offering-pattern/offering-pattern.ts";
 
 function formatGpaPlace(gpa: number): string {
@@ -43,12 +49,24 @@ function gradedPerYearOf(entry: CoursePageCourse): number {
   return roughly(Math.round(total / 3));
 }
 
+export interface ShortlistLoadOptions {
+  readonly currentYear?: number | undefined;
+  readonly timeframe?: Timeframe | undefined;
+  readonly anchorTermCode?: number | undefined;
+}
+
 function toShortlistCourse(
   entry: CoursePageCourse,
   subjects: ReadonlyMap<string, Subject>,
-  currentYear?: number,
+  options: ShortlistLoadOptions,
 ): ShortlistCourse {
   const { course, view } = entry;
+  const scoped = scopeCourseToTimeframe(
+    view,
+    undefined,
+    options.timeframe ?? defaultTimeframe,
+    options.anchorTermCode,
+  );
   const listingsObj = headingListings(
     course,
     view.latestSubjectCodes,
@@ -61,22 +79,29 @@ function toShortlistCourse(
       : view.gpaSeries.length > 0
         ? view.gpaSeries.map((p) => p.term)
         : view.termOptions;
-  const summary = summarizeOfferings(allTerms, currentYear);
+  const summary = summarizeOfferings(allTerms, options.currentYear);
   const gpa =
-    view.cumulative.kind === "graded"
-      ? gpaOf(view.cumulative.counts)
+    scoped.cumulative.kind === "graded"
+      ? gpaOf(scoped.cumulative.counts)
       : undefined;
   const totalGraded =
-    view.cumulative.kind === "graded" ? gradedTotal(view.cumulative.counts) : 0;
+    scoped.cumulative.kind === "graded"
+      ? gradedTotal(scoped.cumulative.counts)
+      : 0;
+  const rangeSpan = scoped.cumulativeRange;
   const range =
-    view.range === undefined
+    rangeSpan === undefined
       ? undefined
-      : view.range.first.code === view.range.last.code
-        ? termName(view.range.first)
+      : rangeSpan.first.code === rangeSpan.last.code
+        ? termName(rangeSpan.first)
         : t(coursePageMessages.range, {
-            first: termName(view.range.first),
-            last: termName(view.range.last),
+            first: termName(rangeSpan.first),
+            last: termName(rangeSpan.last),
           });
+  const timeframeFallback =
+    scoped.fallback?.kind === "retired-course"
+      ? t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) })
+      : undefined;
   const lastTerm =
     view.range?.last ??
     allTerms.reduce<(typeof allTerms)[number] | undefined>(
@@ -94,11 +119,12 @@ function toShortlistCourse(
       course.title === "" ? t(coursePageMessages.unknownName) : course.title,
     href: coursePath(course),
     listings,
-    grades: view.cumulative,
+    grades: scoped.cumulative,
     gpa,
     gpaPlace: gpa === undefined ? undefined : formatGpaPlace(gpa),
     totalGraded,
     range,
+    ...(timeframeFallback === undefined ? {} : { timeframeFallback }),
     offering: summary.cadence,
     recentYears: summary.years.slice(0, 3),
     gradedPerYear: gradedPerYearOf(entry),
@@ -111,8 +137,12 @@ function toShortlistCourse(
 export async function loadShortlistCourses(
   api: Pick<VisitorApi, "coursePage" | "subjects">,
   rawCodes: readonly string[],
-  currentYear?: number,
+  optionsOrYear?: number | ShortlistLoadOptions,
 ): Promise<readonly ShortlistCourse[]> {
+  const options: ShortlistLoadOptions =
+    typeof optionsOrYear === "number"
+      ? { currentYear: optionsOrYear }
+      : (optionsOrYear ?? {});
   const codes = normalizeShortlistCodes(rawCodes);
   if (codes.length === 0) {
     return [];
@@ -136,7 +166,7 @@ export async function loadShortlistCourses(
       continue;
     }
     seen.add(page.course.course.code);
-    courses.push(toShortlistCourse(page.course, subjects, currentYear));
+    courses.push(toShortlistCourse(page.course, subjects, options));
   }
   return courses;
 }

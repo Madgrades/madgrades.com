@@ -524,6 +524,17 @@
   color: var(--color-text-muted);
 }
 
+.shortlist-gpa-span {
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+.shortlist-fallback-notice {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
 .shortlist-compact-chart {
   --plot-height: 82px;
   --label-space: 1.2rem;

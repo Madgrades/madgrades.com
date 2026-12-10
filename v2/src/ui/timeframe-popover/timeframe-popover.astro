@@ -1,0 +1,252 @@
+---
+// Inline timeframe trigger and compact popover for Course, Instructor, Subject,
+// and Shortlist headers. Uses native <details> so it works without JavaScript
+// and causes zero layout shift; a small script closes open popovers on outside
+// click or Escape.
+import {
+  defaultTimeframe,
+  type Timeframe,
+  type TimeframePreset,
+} from "../../domain/terms/timeframe.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { timeframeSwitchHref } from "../timeframe-toggle/timeframe-switch.ts";
+import { timeframeToggleMessages as tm } from "../timeframe-toggle/timeframe-toggle.messages.ts";
+import { timeframePopoverMessages as m } from "./timeframe-popover.messages.ts";
+
+interface Props {
+  /** Visible trigger text, such as "All-time Avg GPA" or "Last 5 yrs". */
+  label: string;
+  /** Effective timeframe currently shown on the page. */
+  timeframe?: Timeframe | undefined;
+  /** Horizontal alignment of the popover panel relative to the trigger. */
+  align?: "left" | "right";
+}
+const {
+  label,
+  timeframe = defaultTimeframe,
+  align = "left",
+} = Astro.props;
+
+const activePreset: TimeframePreset | undefined =
+  timeframe.kind === "preset" ? timeframe.preset : undefined;
+
+const choices: readonly { preset: TimeframePreset; label: string }[] = [
+  { preset: "all", label: t(tm.all) },
+  { preset: "5y", label: t(tm.fiveYears) },
+  { preset: "10y", label: t(tm.tenYears) },
+];
+---
+
+<details class:list={["timeframe-popover", align]} data-timeframe-popover>
+  <summary class="timeframe-trigger">
+    <span class="trigger-label">{label}</span>
+    <span class="trigger-chevron" aria-hidden="true">
+      <Icon name="chevron-down" size={13} />
+    </span>
+  </summary>
+  <div class="popover-panel" role="group" aria-label={t(tm.groupLabel)}>
+    <div class="popover-options">
+      {choices.map((choice) => {
+        const isCurrent = activePreset === choice.preset;
+        return (
+          <a
+            class:list={["popover-option", { current: isCurrent }]}
+            href={timeframeSwitchHref(choice.preset, Astro.url)}
+            data-timeframe-choice={choice.preset}
+            aria-current={isCurrent ? "true" : undefined}
+            rel="nofollow"
+            data-astro-prefetch="false"
+          >
+            <span>{choice.label}</span>
+            {isCurrent && (
+              <span class="option-check" aria-hidden="true">
+                <Icon name="check" size={14} />
+              </span>
+            )}
+          </a>
+        );
+      })}
+    </div>
+    <p class="popover-note">{t(m.siteWideNote)}</p>
+  </div>
+</details>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const inside =
+      target instanceof Element
+        ? target.closest<HTMLDetailsElement>("details[data-timeframe-popover]")
+        : null;
+    document
+      .querySelectorAll<HTMLDetailsElement>(
+        "details[data-timeframe-popover][open]",
+      )
+      .forEach((openPopover) => {
+        if (openPopover !== inside) {
+          openPopover.open = false;
+        }
+      });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    document
+      .querySelectorAll<HTMLDetailsElement>(
+        "details[data-timeframe-popover][open]",
+      )
+      .forEach((openPopover) => {
+        openPopover.open = false;
+        openPopover.querySelector<HTMLElement>("summary")?.focus();
+      });
+  });
+</script>
+
+<style>
+  .timeframe-popover {
+    position: relative;
+    display: inline-block;
+  }
+
+  .timeframe-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .timeframe-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .trigger-label {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: var(--color-text-faint);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--duration-fast);
+  }
+
+  .timeframe-trigger:hover .trigger-label {
+    text-decoration-color: currentColor;
+  }
+
+  .timeframe-trigger:active {
+    opacity: 0.72;
+  }
+
+  .timeframe-trigger:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .trigger-chevron {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text-muted);
+    transition: transform var(--duration-fast);
+  }
+
+  .timeframe-popover[open] .trigger-chevron {
+    transform: rotate(180deg);
+  }
+
+  .popover-panel {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    z-index: 35;
+    min-width: 11.5rem;
+    padding: var(--space-1);
+    font-family: var(--font-sans);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .timeframe-popover.left .popover-panel {
+    left: 0;
+  }
+
+  .timeframe-popover.right .popover-panel {
+    right: 0;
+  }
+
+  .popover-options {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .popover-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 36px;
+    padding: 0.4rem 0.65rem;
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: calc(var(--radius-md) - 2px);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .popover-option:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .popover-option:active {
+    opacity: 0.72;
+  }
+
+  .popover-option.current {
+    font-weight: 700;
+    background: var(--color-tint);
+  }
+
+  .option-check {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-accent);
+  }
+
+  .popover-note {
+    margin: var(--space-1) 0 0;
+    padding: var(--space-1) 0.65rem 0.25rem;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  @media (max-width: 767px) {
+    .popover-option {
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+    }
+  }
+</style>

@@ -63,7 +63,7 @@ describe("courseMarkdown", () => {
     );
     expect(markdown).toContain("- Page: https://madgrades.com/courses/aaaa\n");
     expect(markdown).toContain(
-      "- Listed as: COMP SCI 577 ([Computer Sciences](https://madgrades.com/subjects/266)); MATH 577 ([Mathematics](https://madgrades.com/subjects/600))",
+      "- Listed as: COMP SCI 577 ([Computer Sciences](https://madgrades.com/subjects/266/computer-sciences)); MATH 577 ([Mathematics](https://madgrades.com/subjects/600/mathematics))",
     );
     expect(markdown).toContain("not affiliated with or endorsed by UW-Madison");
   });

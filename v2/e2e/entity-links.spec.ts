@@ -17,7 +17,7 @@ test.describe(
     }) => {
       await page.goto(computerEngineering);
       await page.getByRole("link", { name: "E C E", exact: true }).click();
-      await expect(page).toHaveURL(/\/subjects\/\d+$/);
+      await expect(page).toHaveURL(/\/subjects\/\d+\/[a-z0-9-]+$/);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     });
 
@@ -72,39 +72,73 @@ test.describe(
       await page.goto("/explore/subject");
       await expect(page).toHaveURL(/\/subjects$/);
       const subject = page.locator("a.directory-row").first();
-      await expect(subject).toHaveAttribute("href", /^\/subjects\/\w+$/);
+      await expect(subject).toHaveAttribute(
+        "href",
+        /^\/subjects\/\w+\/[a-z0-9-]+$/,
+      );
     });
 
-    test("a subject page groups courses by level and links to course pages", async ({
+    test("bare subject codes and stale slugs 301-redirect to canonical, preserving query strings", async ({
+      request,
+    }) => {
+      const bare = await request.get("/subjects/266", { maxRedirects: 0 });
+      expect(bare.status()).toBe(301);
+      expect(bare.headers().location).toBe("/subjects/266/computer-sciences");
+
+      const withQuery = await request.get(
+        "/subjects/266?levels=200&term=1272",
+        { maxRedirects: 0 },
+      );
+      expect(withQuery.status()).toBe(301);
+      expect(withQuery.headers().location).toBe(
+        "/subjects/266/computer-sciences?levels=200&term=1272",
+      );
+
+      const stale = await request.get("/subjects/266/old-name?levels=500", {
+        maxRedirects: 0,
+      });
+      expect(stale.status()).toBe(301);
+      expect(stale.headers().location).toBe(
+        "/subjects/266/computer-sciences?levels=500",
+      );
+    });
+
+    test("a subject page shows grade distribution above courses and links to course pages", async ({
       page,
     }) => {
-      await page.goto("/subjects/266");
+      await page.goto("/subjects/266/computer-sciences");
       await expect(
         page.getByRole("heading", { level: 1, name: "Computer Sciences" }),
       ).toBeVisible();
+      await expect(page.locator("#overall-grades")).toBeVisible();
       await expect(page.locator(".level-group").first()).toBeVisible();
       await expect(page.locator(".course-card").first()).toBeVisible();
-      await expect(page.locator("#overall-grades")).toBeVisible();
+      const chartBox = await page.locator("#grade-chart").boundingBox();
+      const firstCourseBox = await page
+        .locator(".course-card")
+        .first()
+        .boundingBox();
+      expect(chartBox).not.toBeNull();
+      expect(firstCourseBox).not.toBeNull();
+      expect(chartBox?.y ?? Infinity).toBeLessThan(firstCourseBox?.y ?? 0);
     });
 
     test("subject page level pills combine with each other and the offered term filter", async ({
       page,
     }) => {
-      await page.goto("/subjects/266");
+      await page.goto("/subjects/266/computer-sciences");
       const controls = page.getByRole("group", { name: "Filter courses" });
       const count = page.locator(".catalog-summary .count");
       await expect(count).toHaveText("6 courses");
-
-      // Overall grades is a quiet jump link, separate from the filter chips.
-      const overallLink = page.locator(".catalog-summary a.jump-link");
-      await expect(overallLink).toHaveAttribute("href", "#overall-grades");
       await expect(controls.getByRole("link", { name: "Clear" })).toHaveCount(
         0,
       );
 
       // Toggle 200s on.
       await controls.getByRole("link", { name: "200s", exact: true }).click();
-      await expect(page).toHaveURL("/subjects/266?levels=200");
+      await expect(page).toHaveURL(
+        "/subjects/266/computer-sciences?levels=200",
+      );
       await expect(count).toHaveText("2 courses");
       await expect(
         controls.getByRole("link", { name: "200s", exact: true }),
@@ -113,7 +147,9 @@ test.describe(
 
       // Combine with Offered Fall 2026 without losing 200s.
       await controls.getByRole("link", { name: /Offered Fall 2026/ }).click();
-      await expect(page).toHaveURL("/subjects/266?levels=200&term=1272");
+      await expect(page).toHaveURL(
+        "/subjects/266/computer-sciences?levels=200&term=1272",
+      );
       await expect(count).toHaveText("1 course");
       await expect(
         controls.getByRole("link", { name: "200s", exact: true }),
@@ -124,18 +160,22 @@ test.describe(
 
       // Combine 500s alongside 200s and term.
       await controls.getByRole("link", { name: "500s", exact: true }).click();
-      await expect(page).toHaveURL("/subjects/266?levels=200,500&term=1272");
+      await expect(page).toHaveURL(
+        "/subjects/266/computer-sciences?levels=200,500&term=1272",
+      );
       await expect(count).toHaveText("4 courses");
       await expect(page.locator(".level-group")).toHaveCount(2);
 
       // Toggle 200s off while keeping 500s and term.
       await controls.getByRole("link", { name: "200s", exact: true }).click();
-      await expect(page).toHaveURL("/subjects/266?levels=500&term=1272");
+      await expect(page).toHaveURL(
+        "/subjects/266/computer-sciences?levels=500&term=1272",
+      );
       await expect(count).toHaveText("3 courses");
 
       // Clear resets both level and term filters.
       await controls.getByRole("link", { name: "Clear", exact: true }).click();
-      await expect(page).toHaveURL("/subjects/266");
+      await expect(page).toHaveURL("/subjects/266/computer-sciences");
       await expect(count).toHaveText("6 courses");
     });
 

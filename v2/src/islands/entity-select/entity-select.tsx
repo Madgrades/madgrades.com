@@ -161,6 +161,21 @@ export function EntitySelect(props: EntitySelectProps) {
     options.kind === "failed" ||
     (options.kind === "loading" && list.length > 0);
 
+  // Inside a phone filter sheet, keep the active picker and its inline list
+  // scrolled into view above the on-screen keyboard.
+  useEffect(() => {
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    const dialog = formRef.current?.closest("dialog");
+    if (
+      open &&
+      dialog instanceof HTMLDialogElement &&
+      dialog.open &&
+      dialog.dataset.filterSheet !== undefined
+    ) {
+      formRef.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, list.length]);
+
   // Opened by focus (the keyboard) or a click anywhere in the box, which
   // the label passes to the input.
   function showHint() {

@@ -65,8 +65,9 @@ export function watchInstructorsFilter(
     return () => undefined;
   }
 
-  const clear = form.querySelector<HTMLAnchorElement>(
-    "[data-instructors-clear]",
+  const clear = form.querySelector<HTMLElement>("[data-instructors-clear]");
+  const subtitleEl = root.querySelector<HTMLElement>(
+    "[data-instructors-subtitle]",
   );
   const letterLinks = [
     ...root.querySelectorAll<HTMLAnchorElement>(".letters .letter-link"),
@@ -146,6 +147,12 @@ export function watchInstructorsFilter(
       document.importNode(node, true),
     );
     results.replaceChildren(...imported);
+    const nextSubtitle = parsed.querySelector<HTMLElement>(
+      "[data-instructors-subtitle]",
+    );
+    if (subtitleEl !== null && nextSubtitle !== null) {
+      subtitleEl.textContent = nextSubtitle.textContent;
+    }
     lastUrl = targetUrl;
     updateLetterState(trimmed);
     if (clear !== null) {

@@ -12,19 +12,27 @@ import {
 import { sharesOf } from "../../../domain/grades/grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import type { PopularSubject } from "../load-home.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
+import { selectTryChips } from "./try-chips.ts";
 
 interface Props {
   search: Chrome["search"];
   firstTerm?: Term | undefined;
   updatedTerm?: string | undefined;
+  nextTerm?: Term | undefined;
   specimen?: PopularSubject | undefined;
   specimens?: readonly PopularSubject[] | undefined;
 }
-const { search, firstTerm, updatedTerm, specimen, specimens } = Astro.props;
+const { search, firstTerm, updatedTerm, nextTerm, specimen, specimens } =
+  Astro.props;
+const tryChips = selectTryChips({
+  nextTerm,
+  deterministic: process.env.E2E_HERMETIC === "true",
+});
 
 const lastYearMatch = /\b(\d{4})\b/.exec(updatedTerm ?? "");
 const lastYear =
@@ -83,6 +91,7 @@ const headlineWords = t(m.headline).split(" ");
           autoFocus
           {...search}
           examplesUrl={searchExamplesFile.url}
+          tryChips={tryChips}
         />
       </div>
     </div>
@@ -119,10 +128,46 @@ const headlineWords = t(m.headline).split(" ");
       </a>
     )}
   </div>
+  <a class="scroll-cue" href="#home-more" aria-label={t(m.moreBelow)}>
+    <span class="scroll-cue-icon" aria-hidden="true">
+      <Icon name="chevron-down" size={22} />
+    </span>
+  </a>
 </section>
 
 <script is:inline>
   (() => {
+    const hero = document.querySelector(".home-hero");
+    const cue = hero?.querySelector(".scroll-cue");
+    if (hero instanceof HTMLElement && cue instanceof HTMLAnchorElement) {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
+      const syncCue = () => {
+        const hidden = window.scrollY > 24;
+        cue.classList.toggle("is-hidden", hidden);
+        if (hidden) {
+          cue.setAttribute("aria-hidden", "true");
+          cue.tabIndex = -1;
+        } else {
+          cue.removeAttribute("aria-hidden");
+          cue.removeAttribute("tabindex");
+        }
+      };
+      syncCue();
+      window.addEventListener("scroll", syncCue, { passive: true });
+      cue.addEventListener("click", (event) => {
+        const next =
+          document.getElementById("home-more") ?? hero.nextElementSibling;
+        if (!(next instanceof HTMLElement)) return;
+        event.preventDefault();
+        next.scrollIntoView({
+          behavior: reducedMotion.matches ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = document.querySelector(".home-hero .specimen[data-specimens]");
     if (!(el instanceof HTMLAnchorElement)) return;
@@ -326,8 +371,13 @@ const headlineWords = t(m.headline).split(" ");
     color: var(--color-link-accent);
   }
 
+  .scroll-cue {
+    display: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .bar {
+    .bar,
+    .scroll-cue-icon {
       animation: none;
     }
   }
@@ -335,6 +385,16 @@ const headlineWords = t(m.headline).split(" ");
   @keyframes rise {
     from {
       transform: scaleY(0);
+    }
+  }
+
+  @keyframes scroll-cue-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(4px);
     }
   }
 
@@ -351,11 +411,49 @@ const headlineWords = t(m.headline).split(" ");
 
   @media (max-width: 767px) {
     .home-hero {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: center;
       min-height: calc(100svh - var(--header-height-phone));
       padding-block: var(--space-5) var(--space-8);
+    }
+
+    .scroll-cue {
+      position: absolute;
+      right: 0;
+      bottom: var(--space-3);
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      margin-inline: auto;
+      color: var(--color-text-faint);
+      border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        opacity var(--duration-fast),
+        color var(--duration-fast);
+    }
+
+    .scroll-cue:hover {
+      color: var(--color-text-muted);
+    }
+
+    .scroll-cue:active {
+      opacity: 0.7;
+    }
+
+    .scroll-cue.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scroll-cue-icon {
+      display: inline-flex;
+      animation: scroll-cue-bob 2.4s ease-in-out infinite;
     }
 
     .title {

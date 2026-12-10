@@ -74,6 +74,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, one {# profesor que empieza por {letter}} other {# profesores que empiezan por {letter}}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, one {# profesor} other {# profesores}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, one {# profesor coincidente} other {# profesores coincidentes}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# materia coincidente} other {# materias coincidentes}}"
@@ -91,7 +106,7 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}, {first} a {last}"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
+msgstr "{count, plural, one {# materia} other {# materias}}"
 
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
@@ -590,6 +605,12 @@ msgstr "Todos los semestres ({name})"
 msgid "timeframe.all"
 msgstr "Todo el historial"
 
+#. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.allTimeGpa"
+msgstr "GPA prom. histórico"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -636,6 +657,12 @@ msgstr "API caída"
 msgid "footer.unstable"
 msgstr "API inestable"
 
+#. Short one-line note inside the inline timeframe popover explaining the preference is site-wide.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.siteWideNote"
+msgstr "Se aplica en todo el sitio."
+
 #. Submit button for a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -668,6 +695,11 @@ msgid "ai.heading"
 msgstr "Pregunta a tu asistente de IA sobre calificaciones"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "Auditorías y reporte de errores"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "GPA promedio"
@@ -691,7 +723,7 @@ msgstr "GPA prom."
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Se excluyen las notas sin GPA (S/U, CR/N, bajas, incompletos) y las secciones demasiado pequeñas para ser reportadas."
+msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Las notas sin GPA (S/U, CR/N, P, bajas, incompletos, NW, NR y calificaciones SD/UD de COVID de primavera de 2020) se excluyen del GPA. Los totales acumulados abarcan todos los trimestres disponibles, por lo que filtrar por años recientes ayuda al comparar cursos cuya calificación cambió con las décadas."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1117,6 +1149,12 @@ msgstr "Cursos"
 msgid "searchBox.courses"
 msgstr "Cursos"
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "Cursos"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -1177,6 +1215,16 @@ msgstr "Crea un conector. Llámalo Madgrades, pega el enlace y elige Sin autenti
 msgid "privacy.collectAccountTitle"
 msgstr "Creación de una cuenta de la API"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "Cursos compartidos e instructores"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "Las secciones con listado cruzado se agrupan en una sola oferta entre todas sus materias para que las calificaciones se agreguen por materias, cursos, instructores y semestres sin contar secciones dos veces. Los instructores se vinculan desde los informes de instrucción departamentales y horarios de UW-Madison: las secciones codirigidas acreditan a cada instructor listado, mientras que las secciones a cargo de asistentes o sin atribución pueden no aparecer bajo un instructor específico."
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1222,11 +1270,23 @@ msgstr "Acumulado vs. {selection}"
 msgid "comparePicker.current"
 msgstr "Actual"
 
+#. Label beside an average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customGpa"
+msgstr "GPA promedio personalizado"
+
 #. Label beside a course's average GPA when scoped to a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.customGpaStat"
 msgstr "GPA promedio personalizado"
+
+#. Short label for a custom semester range in headers and chart titles.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customRangeLabel"
+msgstr "Rango personalizado"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1301,6 +1361,11 @@ msgstr "Descargar CSV"
 msgid "saveImage.save"
 msgstr "Descargar PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "Cada semestre de un curso se rastrea desde su número de página en el PDF del Registro, pasando por el rango de líneas del CSV extraído, hasta la base de datos y cada gráfico y tabla. Los gráficos y tablas por semestre enlazan directamente a la página del PDF archivado, a las filas del CSV fuente y a un reporte de error precargado."
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1311,6 +1376,11 @@ msgstr "Enviar correo a hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Escribir a hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "Trazabilidad de origen"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1332,6 +1402,11 @@ msgstr "Explorar cursos de UW-Madison"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "Explora cursos, profesores y materias de UW-Madison por GPA y calificaciones otorgadas."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "Los registros extraídos pasan por auditorías periódicas de precisión frente a los PDF originales del Registro. Si un número, curso o instructor parece incorrecto, usa el enlace Reportar un error de datos en cualquier gráfico o tabla, <0>abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1> para que podamos investigarlo y corregirlo."
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1532,6 +1607,11 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA por semestre"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA, notas sin GPA y rangos"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1743,6 +1823,12 @@ msgstr "Cursos más grandes"
 msgid "timeframe.tenYears"
 msgstr "Últimos 10 años"
 
+#. Label beside an average GPA when scoped to the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last10YearsGpa"
+msgstr "GPA promedio últimos 10 años"
+
 #. Label beside a course's average GPA when scoped to the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -1754,6 +1840,12 @@ msgstr "GPA promedio últimos 10 años"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
 msgstr "Últimos 5 años"
+
+#. Label beside an average GPA when scoped to the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last5YearsGpa"
+msgstr "GPA promedio últimos 5 años"
 
 #. Label beside a course's average GPA when scoped to the last 5 years.
 #. js-lingui-explicit-id
@@ -1771,6 +1863,12 @@ msgstr "Última vez dictado"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "Última vez {term}"
+
+#. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.fallbackLastTaught"
+msgstr "Última vez impartido en {term} · mostrando todo el historial"
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
 #. js-lingui-explicit-id
@@ -1909,6 +2007,12 @@ msgstr "Metodología"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
 msgstr "Metodología"
+
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "Más abajo"
 
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
@@ -2202,16 +2306,20 @@ msgstr "Otras coincidencias"
 msgid "privacy.sharingHost"
 msgstr "Nuestro proveedor de alojamiento aloja nuestros servidores. También podemos divulgar información si la ley lo exige."
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr "Calificaciones generales"
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "Página {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "Página {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "Página {page} de {pages}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -2257,6 +2365,11 @@ msgstr "PDF {pages}"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.pdfArchive"
 msgstr "Archivo PDF"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "Extracción de PDF y conteos"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -2308,6 +2421,11 @@ msgstr "Política de privacidad"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Proyectos creados por otros Badgers, no afiliados con Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "Los PDF públicos de distribución de calificaciones del Registro de UW-Madison muestran el total de estudiantes por sección y los porcentajes redondeados a un decimal. Nuestro extractor de código abierto convierte esos PDF en CSV y reconstruye conteos enteros a partir del total y los porcentajes, por lo que cada conteo puede variar en alrededor de un estudiante por el redondeo de origen. Las secciones demasiado pequeñas para ser reportadas (marcadas ***) se excluyen en lugar de tratarse como ceros, así que los totales reflejan solo secciones con conteos publicados."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2712,6 +2830,12 @@ msgstr "La lista necesita JavaScript para leer tus cursos guardados en este nave
 msgid "courseFilters.show"
 msgstr "Mostrar"
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr "Mostrar los {count} cursos"
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2738,6 +2862,12 @@ msgstr "Mostrar todos los cursos"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "Mostrar un anuncio en la página de búsqueda, lo que ayuda a pagar el alojamiento."
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
+msgstr "Mostrar menos"
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.
 #. js-lingui-explicit-id

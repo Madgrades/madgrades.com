@@ -56,6 +56,7 @@ describe("loadSearch", () => {
         compareWith: "c9",
         termCode: undefined,
         offeringPattern: undefined,
+        levels: [],
       },
     ]);
     expect(results).toBe(view);
@@ -157,45 +158,36 @@ describe("loadSearch", () => {
     ]);
   });
 
-  it("filters by single and multiple course levels across pages", async () => {
-    const firstCourse = view.courses[0];
-    if (firstCourse === undefined) {
-      throw new Error("expected sample course");
-    }
-    const samplePage = {
-      ...view,
-      courses: [
-        firstCourse,
-        {
-          ...firstCourse,
-          id: "c2",
-          code: "efgh",
-          title: "Programming II",
-          codes: ["COMP SCI 300"],
-        },
-        {
-          ...firstCourse,
-          id: "c3",
-          code: "ijkl",
-          title: "Algorithms",
-          codes: ["COMP SCI 577"],
-        },
-      ],
-      total: 3,
-      pages: 1,
+  it("forwards single and multiple course levels in one API call", async () => {
+    const requests: SearchRequest[] = [];
+    const api = {
+      searchPage: (request: SearchRequest) => {
+        requests.push(request);
+        return Promise.resolve(view);
+      },
     };
-    const single = await loadSearch(
-      { searchPage: () => Promise.resolve(samplePage) },
-      searchQueryFromUrl(new URLSearchParams("level=500")),
-    );
-    expect(single.total).toBe(1);
-    expect(single.courses.map((c) => c.code)).toEqual(["ijkl"]);
 
-    const multi = await loadSearch(
-      { searchPage: () => Promise.resolve(samplePage) },
-      searchQueryFromUrl(new URLSearchParams("level=100&level=500")),
+    await loadSearch(
+      api,
+      searchQueryFromUrl(new URLSearchParams("level=500&page=3")),
     );
-    expect(multi.total).toBe(2);
-    expect(multi.courses.map((c) => c.code)).toEqual(["abcd", "ijkl"]);
+    await loadSearch(
+      api,
+      searchQueryFromUrl(
+        new URLSearchParams("query=comp+sci&level=100&level=700"),
+      ),
+    );
+
+    expect(requests).toHaveLength(2);
+    expect(requests[0]).toMatchObject({
+      query: "",
+      page: 3,
+      levels: [500],
+    });
+    expect(requests[1]).toMatchObject({
+      query: "comp sci",
+      page: 1,
+      levels: [100, 700],
+    });
   });
 });

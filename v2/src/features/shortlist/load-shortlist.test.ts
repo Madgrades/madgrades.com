@@ -135,4 +135,83 @@ describe("loadShortlistCourses", () => {
     expect(await loadShortlistCourses(api, [])).toEqual([]);
     expect(api.subjects).not.toHaveBeenCalled();
   });
+
+  it("scopes grades and span to the active timeframe and falls back with a notice for retired courses", async () => {
+    const retiredPage: CoursePage = {
+      course: {
+        ...samplePage.course,
+        course: { ...samplePage.course.course, id: "c2", code: "yvcq" },
+        view: {
+          ...samplePage.course.view,
+          range: {
+            first: {
+              code: 1182,
+              season: "fall",
+              year: 2017,
+              label: "Fall 2017",
+            },
+            last: {
+              code: 1182,
+              season: "fall",
+              year: 2017,
+              label: "Fall 2017",
+            },
+          },
+          gpaSeries: [
+            {
+              kind: "graded",
+              term: {
+                code: 1182,
+                season: "fall",
+                year: 2017,
+                label: "Fall 2017",
+              },
+              counts: { A: 10, AB: 0, B: 0, BC: 0, C: 0, D: 0, F: 0 },
+            },
+          ],
+          cumulative: {
+            kind: "graded",
+            counts: { A: 10, AB: 0, B: 0, BC: 0, C: 0, D: 0, F: 0 },
+          },
+        },
+      },
+      compared: undefined,
+    };
+    const api = {
+      subjects: vi.fn().mockResolvedValue(
+        new Map([
+          [
+            "266",
+            {
+              code: "266",
+              name: "Computer Sciences",
+              abbreviation: "COMP SCI",
+            },
+          ],
+        ]),
+      ),
+      coursePage: vi.fn((code: string) =>
+        Promise.resolve(
+          code === "gxsj"
+            ? samplePage
+            : code === "yvcq"
+              ? retiredPage
+              : undefined,
+        ),
+      ),
+    };
+
+    const courses = await loadShortlistCourses(api, ["gxsj", "yvcq"], {
+      currentYear: 2026,
+      timeframe: { kind: "preset", preset: "5y" },
+      anchorTermCode: 1264,
+    });
+    expect(courses).toHaveLength(2);
+    expect(courses[0]?.range).toBe("Fall 2023 to Spring 2026");
+    expect(courses[0]?.timeframeFallback).toBeUndefined();
+    expect(courses[1]?.range).toBe("Fall 2017");
+    expect(courses[1]?.timeframeFallback).toBe(
+      "Last taught Fall 2017 · showing all time",
+    );
+  });
 });

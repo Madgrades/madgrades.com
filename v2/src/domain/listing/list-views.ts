@@ -124,4 +124,6 @@ export interface SearchRequest {
   readonly termCode?: number | undefined;
   /** Only courses with this offering pattern, or undefined for any. */
   readonly offeringPattern?: OfferingFilter | undefined;
+  /** Course level bands to include (`100`..`600`, `700` for 700+), or empty for any. */
+  readonly levels?: readonly number[] | undefined;
 }

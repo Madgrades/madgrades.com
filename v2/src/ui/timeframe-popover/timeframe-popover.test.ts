@@ -1,0 +1,38 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
+import TimeframePopover from "./timeframe-popover.astro";
+
+describe("TimeframePopover", () => {
+  it("renders a zero-JS details trigger and preset links with site-wide note", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(TimeframePopover, {
+      request: new Request("https://madgrades.com/courses/gxsj?range=5y"),
+      props: {
+        label: "Last 5 yrs Avg GPA",
+        timeframe: { kind: "preset", preset: "5y" },
+      },
+    });
+    expect(html).toContain("<details");
+    expect(html).toContain("Last 5 yrs Avg GPA");
+    expect(html).toContain('href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('data-timeframe-choice="5y" aria-current="true"');
+    expect(html).toContain("Applies across the site.");
+  });
+
+  it("leaves all presets unselected when a custom range is active", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(TimeframePopover, {
+      request: new Request(
+        "https://madgrades.com/courses/gxsj?from=1212&to=1244",
+      ),
+      props: {
+        label: "Custom Avg GPA",
+        timeframe: { kind: "custom", fromCode: 1212, toCode: 1244 },
+      },
+    });
+    expect(html).toContain("Custom Avg GPA");
+    expect(html).not.toContain('aria-current="true"');
+  });
+});

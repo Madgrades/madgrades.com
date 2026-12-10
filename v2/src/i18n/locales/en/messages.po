@@ -73,6 +73,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, one {# instructor starting with {letter}} other {# instructors starting with {letter}}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, one {# instructor} other {# instructors}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, one {# matching instructor} other {# matching instructors}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
@@ -90,7 +105,7 @@ msgstr "{count, plural, one {# semester} other {# semesters}}, {first} to {last}
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, one {# subject A to Z} other {# subjects A to Z}}"
+msgstr "{count, plural, one {# subject} other {# subjects}}"
 
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
@@ -589,6 +604,12 @@ msgstr "All semesters ({name})"
 msgid "timeframe.all"
 msgstr "All time"
 
+#. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.allTimeGpa"
+msgstr "All-time Avg GPA"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -635,6 +656,12 @@ msgstr "API Down"
 msgid "footer.unstable"
 msgstr "API Unstable"
 
+#. Short one-line note inside the inline timeframe popover explaining the preference is site-wide.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.siteWideNote"
+msgstr "Applies across the site."
+
 #. Submit button for a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -667,6 +694,11 @@ msgid "ai.heading"
 msgstr "Ask your AI assistant about grades"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "Audits and reporting errors"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "Average GPA"
@@ -690,7 +722,7 @@ msgstr "Avg GPA"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "Avg GPA is the student-weighted mean of A to F grades on UW Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, drops, incompletes) and sections too small for the registrar to report are excluded."
+msgstr "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) are excluded from GPA. Cumulative totals cover every available term, so filtering to recent years helps when comparing courses whose grading changed over decades."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1116,6 +1148,12 @@ msgstr "Courses"
 msgid "searchBox.courses"
 msgstr "Courses"
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr "Courses"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -1176,6 +1214,16 @@ msgstr "Create a connector. Name it Madgrades, paste the link and pick No authen
 msgid "privacy.collectAccountTitle"
 msgstr "Creating an API account"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "Cross-listed courses and instructors"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "Cross-listed sections are grouped into a single offering across all of their subjects so grades aggregate across subjects, courses, instructors, and terms without double-counting sections. Instructors are matched from UW-Madison's Departmental Instructional Reports and course schedules: co-taught sections credit each listed instructor, while TA-led or unattributed sections may not appear under a specific instructor."
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1221,11 +1269,23 @@ msgstr "Cumulative vs. {selection}"
 msgid "comparePicker.current"
 msgstr "Current"
 
+#. Label beside an average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customGpa"
+msgstr "Custom Avg GPA"
+
 #. Label beside a course's average GPA when scoped to a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.customGpaStat"
 msgstr "Custom Avg GPA"
+
+#. Short label for a custom semester range in headers and chart titles.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customRangeLabel"
+msgstr "Custom range"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1300,6 +1360,11 @@ msgstr "Download CSV"
 msgid "saveImage.save"
 msgstr "Download PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "Each course term is traced from its Registrar PDF page number through its extracted CSV line range into the database and onto every chart and table. Charts and term tables link directly to the archived PDF page, the source CSV rows, and a pre-filled issue report."
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1310,6 +1375,11 @@ msgstr "Email hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Email hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "End-to-end provenance"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1331,6 +1401,11 @@ msgstr "Explore UW Madison Courses"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "Extracted records go through periodic accuracy audits against the source Registrar PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can investigate and fix it."
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1531,6 +1606,11 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA by term"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA, non-GPA marks, and ranges"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1742,6 +1822,12 @@ msgstr "Largest courses"
 msgid "timeframe.tenYears"
 msgstr "Last 10 yrs"
 
+#. Label beside an average GPA when scoped to the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last10YearsGpa"
+msgstr "Last 10 yrs Avg GPA"
+
 #. Label beside a course's average GPA when scoped to the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -1753,6 +1839,12 @@ msgstr "Last 10 yrs Avg GPA"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
 msgstr "Last 5 yrs"
+
+#. Label beside an average GPA when scoped to the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last5YearsGpa"
+msgstr "Last 5 yrs Avg GPA"
 
 #. Label beside a course's average GPA when scoped to the last 5 years.
 #. js-lingui-explicit-id
@@ -1770,6 +1862,12 @@ msgstr "Last taught"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "Last taught {term}"
+
+#. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.fallbackLastTaught"
+msgstr "Last taught {term} · showing all time"
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
 #. js-lingui-explicit-id
@@ -1908,6 +2006,12 @@ msgstr "Methodology"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
 msgstr "Methodology"
+
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "More below"
 
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
@@ -2201,16 +2305,20 @@ msgstr "Other matches"
 msgid "privacy.sharingHost"
 msgstr "Our infrastructure hosting provider hosts our servers. We may also disclose information if the law requires it."
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr "Overall grades"
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "Page {page} of {pages}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -2256,6 +2364,11 @@ msgstr "PDF {pages}"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.pdfArchive"
 msgstr "PDF archive"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "PDF extraction and counts"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -2307,6 +2420,11 @@ msgstr "Privacy Policy"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Projects created by other Badgers, unaffiliated with Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "Public UW-Madison Registrar grade distribution PDFs list section headcounts and grade percentages rounded to one decimal place. Our open-source extractor parses those PDFs into CSVs and reconstructs integer grade counts from the section total and percentages, so individual counts can differ by about one student due to source rounding. Sections too small for the Registrar to report (marked ***) are excluded rather than treated as zeros, so totals reflect only sections with published counts."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2711,6 +2829,12 @@ msgstr "Shortlist needs JavaScript to read your saved courses from this browser.
 msgid "courseFilters.show"
 msgstr "Show"
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr "Show all {count} courses"
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2737,6 +2861,12 @@ msgstr "Show all courses"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "Show an ad on the search page, which helps pay for hosting."
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
+msgstr "Show fewer"
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.
 #. js-lingui-explicit-id

@@ -229,6 +229,14 @@ export function ShortlistColumnsTable({
                         {course.gpaPlace}
                       </span>
                     )}
+                    {course.range !== undefined && (
+                      <span className="shortlist-gpa-span">{course.range}</span>
+                    )}
+                    {course.timeframeFallback !== undefined && (
+                      <span className="shortlist-fallback-notice" role="status">
+                        {course.timeframeFallback}
+                      </span>
+                    )}
                   </div>
                 ) : (
                   <span className="shortlist-muted">{labels.noGrades}</span>

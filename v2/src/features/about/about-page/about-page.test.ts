@@ -62,8 +62,24 @@ describe("AboutPage", () => {
     expect(html).toContain("@samyak-here");
   });
 
-  it("has no em-dashes", async () => {
-    expect(await render("en")).not.toContain("—");
+  it("explains extraction, matching, GPA, provenance, and audits in methodology", async () => {
+    const html = await render("en");
+    expect(html).toMatch(/<section[^>]*id="methodology"/);
+    expect(html).toContain("PDF extraction and counts");
+    expect(html).toContain("Cross-listed courses and instructors");
+    expect(html).toContain("GPA, non-GPA marks, and ranges");
+    expect(html).toContain("End-to-end provenance");
+    expect(html).toContain("Audits and reporting errors");
+    expect(html).toContain("SD/UD");
+    expect(html).toContain("PDF page number");
+    expect(html).toContain("CSV line range");
+    expect(html).toContain("periodic accuracy audits");
+  });
+
+  it("has no em-dashes in any locale", async () => {
+    for (const locale of ["en", "es", "zh-CN"] as const) {
+      expect(await render(locale)).not.toContain("—");
+    }
   });
 
   it("is translated for Chinese visitors", async () => {
@@ -71,11 +87,15 @@ describe("AboutPage", () => {
     expect(html).toContain("关于 Madgrades");
     expect(html).toContain("贡献者");
     expect(html).toContain("数据与准确性");
+    expect(html).toContain("端到端数据溯源");
+    expect(html).toContain("核查与报错");
   });
 
   it("is translated for Spanish visitors", async () => {
     const html = await render("es");
     expect(html).toContain("Colaboradores");
     expect(html).toContain("Escribir a hello@madgrades.com");
+    expect(html).toContain("Trazabilidad de origen");
+    expect(html).toContain("Auditorías y reporte de errores");
   });
 });

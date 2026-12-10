@@ -73,6 +73,21 @@ msgid "course.gradesStat"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr ""
@@ -589,6 +604,12 @@ msgstr ""
 msgid "timeframe.all"
 msgstr ""
 
+#. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.allTimeGpa"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -635,6 +656,12 @@ msgstr ""
 msgid "footer.unstable"
 msgstr ""
 
+#. Short one-line note inside the inline timeframe popover explaining the preference is site-wide.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.siteWideNote"
+msgstr ""
+
 #. Submit button for a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -664,6 +691,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1116,6 +1148,12 @@ msgstr ""
 msgid "searchBox.courses"
 msgstr ""
 
+#. Section heading for the course list on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.courses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.courses"
@@ -1176,6 +1214,16 @@ msgstr ""
 msgid "privacy.collectAccountTitle"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr ""
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1221,10 +1269,22 @@ msgstr ""
 msgid "comparePicker.current"
 msgstr ""
 
+#. Label beside an average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customGpa"
+msgstr ""
+
 #. Label beside a course's average GPA when scoped to a custom semester range.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.customGpaStat"
+msgstr ""
+
+#. Short label for a custom semester range in headers and chart titles.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.customRangeLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1300,6 +1360,11 @@ msgstr ""
 msgid "saveImage.save"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr ""
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1309,6 +1374,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1330,6 +1400,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
 msgstr ""
 
 #. Short label for Fall in the compact offering grid
@@ -1530,6 +1605,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1742,6 +1822,12 @@ msgstr ""
 msgid "timeframe.tenYears"
 msgstr ""
 
+#. Label beside an average GPA when scoped to the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last10YearsGpa"
+msgstr ""
+
 #. Label beside a course's average GPA when scoped to the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
@@ -1752,6 +1838,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.fiveYears"
+msgstr ""
+
+#. Label beside an average GPA when scoped to the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.last5YearsGpa"
 msgstr ""
 
 #. Label beside a course's average GPA when scoped to the last 5 years.
@@ -1769,6 +1861,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
+msgstr ""
+
+#. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.fallbackLastTaught"
 msgstr ""
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
@@ -1907,6 +2005,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
+msgstr ""
+
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
 msgstr ""
 
 #. Accessible label on the mini grade distribution preview bars.
@@ -2201,15 +2305,19 @@ msgstr ""
 msgid "privacy.sharingHost"
 msgstr ""
 
-#. Section heading and jump link for the subject's overall grade charts.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.overallGrades"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2255,6 +2363,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.pdfArchive"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2306,6 +2419,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2711,6 +2829,12 @@ msgstr ""
 msgid "courseFilters.show"
 msgstr ""
 
+#. Button below a collapsed course list on a subject page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showAllCount"
+msgstr ""
+
 #. Button below a long teaching timeline to expand all course rows.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -2736,6 +2860,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
+msgstr ""
+
+#. Button below an expanded course list on a subject page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.showFewer"
 msgstr ""
 
 #. Button below an expanded teaching timeline to collapse back to the initial rows.

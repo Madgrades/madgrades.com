@@ -1,4 +1,5 @@
 import type { Subject } from "../../domain/course/course.ts";
+import { subjectPath } from "../../domain/url/entity-path.ts";
 
 /** Pages that exist whatever the data. */
 const fixedPaths = [
@@ -31,7 +32,7 @@ export function sitemapXml(
 ): string {
   const subjectPaths = [...subjects.values()]
     .filter((s) => s.graded > 0)
-    .map((s) => `/subjects/${encodeURIComponent(s.code)}`)
+    .map((s) => subjectPath(s))
     .sort();
   const urls = [...fixedPaths, ...subjectPaths].map(
     (path) =>

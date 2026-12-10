@@ -18,6 +18,9 @@ interface Props {
   subjects: ReadonlyMap<string, Subject>;
 }
 const { timeline, instructorId, subjects } = Astro.props;
+const expandId = "it-expand-all";
+const initialVisible = 8;
+const hasMore = timeline.rows.length > initialVisible;
 ---
 
 {timeline.rows.length > 0 && timeline.terms.length > 0 && (
@@ -26,6 +29,9 @@ const { timeline, instructorId, subjects } = Astro.props;
       <h2>{t(m.heading)}</h2>
       <p class="hint">{t(m.hint)}</p>
     </div>
+    {hasMore && (
+      <input id={expandId} type="checkbox" class="visually-hidden it-expand" />
+    )}
     <div
       class="timeline-scroll"
       role="region"
@@ -114,6 +120,14 @@ const { timeline, instructorId, subjects } = Astro.props;
         </tbody>
       </table>
     </div>
+    {hasMore && (
+      <label class="it-more-toggle" for={expandId}>
+        <span class="it-more-label">
+          {t(m.showAllCourses, { count: timeline.rows.length })}
+        </span>
+        <span class="it-less-label">{t(m.showFewer)}</span>
+      </label>
+    )}
   </section>
 )}
 
@@ -298,6 +312,50 @@ const { timeline, instructorId, subjects } = Astro.props;
     background: var(--color-divider);
   }
 
+  .it-expand:not(:checked) ~ .timeline-scroll tbody tr:nth-child(n + 9) {
+    display: none;
+  }
+
+  .it-expand:not(:checked) ~ .it-more-toggle .it-less-label {
+    display: none;
+  }
+
+  .it-expand:checked ~ .it-more-toggle .it-more-label {
+    display: none;
+  }
+
+  .it-expand:focus-visible ~ .it-more-toggle {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .it-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .it-more-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .it-more-toggle:active {
+    opacity: 0.75;
+  }
+
   @media (max-width: 767px) {
     h2 {
       font-size: var(--font-size-lg);
@@ -311,6 +369,10 @@ const { timeline, instructorId, subjects } = Astro.props;
 
     .term-col {
       min-width: 48px;
+    }
+
+    .it-more-toggle {
+      align-self: stretch;
     }
   }
 </style>

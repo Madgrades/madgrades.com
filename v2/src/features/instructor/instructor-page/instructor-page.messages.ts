@@ -46,4 +46,16 @@ export const instructorPageMessages = {
     id: "instructor.unknownName",
     message: "(Unknown name)",
   },
+  showAllCourses: /*i18n*/ {
+    id: "instructor.showAllCourses",
+    message: "Show all {count} courses",
+    comment:
+      "Button below a long Courses taught list on an instructor page to expand all courses.",
+  },
+  showFewer: /*i18n*/ {
+    id: "instructor.showFewer",
+    message: "Show fewer",
+    comment:
+      "Button below an expanded Courses taught list on an instructor page to collapse back to the initial courses.",
+  },
 };

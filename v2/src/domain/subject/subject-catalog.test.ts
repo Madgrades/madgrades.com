@@ -167,8 +167,7 @@ describe("nextRegularSeason and filterUsuallySeason", () => {
     const f24: Term = { code: 1252, season: "fall", year: 2024, label: "Fall 2024" };
     const s25: Term = { code: 1254, season: "spring", year: 2025, label: "Spring 2025" };
     const make = (num: string, recentTerms: readonly Term[]): SubjectCourseRow => ({
-      course: { code: num, number: num, title: `Course ${num}`, subjects: ["266"] },
-      codes: [`COMP SCI ${num}`],
+      ...row(num, `Course ${num}`),
       cues: {
         grades: { kind: "none" },
         lastTerm: recentTerms[0],

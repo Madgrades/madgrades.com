@@ -15,13 +15,21 @@ import {
   type SortOrder,
 } from "../explore/explore-query.ts";
 
-/** A subject page's request: optional level/term filters, plus paging/sort for markdown. */
+/** Optional baseline overlay on a subject page's grade chart. */
+export type SubjectBaseline = "5y" | "all";
+
+/** A subject page's request: optional level/term filters, baseline overlay, plus paging/sort for markdown. */
 export interface SubjectQuery {
   readonly page: number;
   readonly sort: ExploreSort;
   readonly order: SortOrder;
   readonly termCode?: number | undefined;
   readonly levels: readonly LevelBucket[];
+  readonly baseline?: SubjectBaseline | undefined;
+}
+
+function parseBaseline(raw: string | null): SubjectBaseline | undefined {
+  return raw === "5y" || raw === "all" ? raw : undefined;
 }
 
 function parseTermCode(raw: string | null): number | undefined {
@@ -60,8 +68,13 @@ function levelParamToken(bucket: LevelBucket): string {
 export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
   const termCode = parseTermCode(params.get("term"));
   const levels = parseLevels(params);
-  const base = { ...sortFromUrl(params), levels };
-  return termCode === undefined ? base : { ...base, termCode };
+  const baseline = parseBaseline(params.get("baseline"));
+  return {
+    ...sortFromUrl(params),
+    levels,
+    ...(termCode === undefined ? {} : { termCode }),
+    ...(baseline === undefined ? {} : { baseline }),
+  };
 }
 
 /** Toggles `target` in `selected` and returns levels in bulletin order. */
@@ -85,6 +98,7 @@ export function subjectFilterHref(
     readonly levels?: readonly LevelBucket[] | undefined;
     readonly termCode?: number | undefined;
     readonly timeframe?: Timeframe | undefined;
+    readonly baseline?: SubjectBaseline | undefined;
   },
 ): string {
   const parts: string[] = [];
@@ -107,6 +121,9 @@ export function subjectFilterHref(
     if (tfQuery !== "") {
       parts.push(tfQuery);
     }
+  }
+  if (filter.baseline !== undefined) {
+    parts.push(`baseline=${filter.baseline}`);
   }
   return parts.length === 0 ? baseUrl : `${baseUrl}?${parts.join("&")}`;
 }

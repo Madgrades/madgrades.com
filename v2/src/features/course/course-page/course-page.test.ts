@@ -13,11 +13,17 @@ const fall1996 = {
   year: 1996,
   label: "Fall 1996",
 } as const;
-const fall2024 = {
+const fall = {
   code: 1252,
   season: "fall",
   year: 2024,
   label: "Fall 2024",
+} as const;
+const spring = {
+  code: 1254,
+  season: "spring",
+  year: 2025,
+  label: "Spring 2025",
 } as const;
 const spring2026 = {
   code: 1264,
@@ -46,70 +52,84 @@ const course: Course = {
   number: "577",
   subjectCodes: ["266"],
   title: "Introduction to Algorithms",
-  graded: 48700,
-  averageGraded: 800,
-  gpa: 3.2,
+  graded: 10,
+  averageGraded: 10,
+  gpa: 3.5,
 };
 
-const cumulativeCounts: GradeCounts = {
-  A: 400,
-  AB: 200,
-  B: 200,
-  BC: 100,
-  C: 100,
-  D: 0,
-  F: 0,
-};
+const counts: GradeCounts = { A: 4, AB: 2, B: 2, BC: 1, C: 1, D: 0, F: 0 };
 
-const filteredCounts: GradeCounts = {
-  A: 10,
-  AB: 20,
-  B: 40,
-  BC: 20,
-  C: 10,
-  D: 0,
-  F: 0,
-};
+function makeView(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+): CourseView {
+  return {
+    instructorOptions: [
+      {
+        id: "001",
+        name: "Marc Renault",
+        gpa: 3.5,
+        years: { first: 2020, last: 2025 },
+      },
+    ],
+    termOptions: [
+      { ...fall, gpa: 3.5 },
+      { ...spring, gpa: 3.4 },
+    ],
+    selection,
+    latestSubjectCodes: ["266"],
+    cumulative: { kind: "graded", counts },
+    grades: { kind: "graded", counts },
+    range: { first: fall, last: spring },
+    gpaSeries: [
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring, counts },
+    ],
+    cumulativeGpaSeries: [
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring, counts },
+    ],
+    ...overrides,
+  };
+}
 
-async function render(view: CourseView) {
+async function render(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+) {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(CoursePage, {
-    props: { course, subjects, view },
+    props: { course, subjects, view: makeView(selection, overrides) },
   });
 }
 
-describe("CoursePage", () => {
+describe("CoursePage heading", () => {
   it("keeps the all-time span and label in CourseHeading when filtered to ?termCode=1252", async () => {
-    const series = [
-      { kind: "graded", term: fall1996, counts: cumulativeCounts },
-      { kind: "graded", term: fall2024, counts: filteredCounts },
-      { kind: "graded", term: spring2026, counts: cumulativeCounts },
-    ] as const;
-    const view: CourseView = {
-      instructorOptions: [
-        {
-          id: "001",
-          name: "Marc Renault",
-          gpa: 3.5,
-          years: { first: 2020, last: 2025 },
-        },
-      ],
-      termOptions: [
-        { ...spring2026, gpa: 3.4 },
-        { ...fall2024, gpa: 3.0 },
-        { ...fall1996, gpa: 3.4 },
-      ],
-      selection: { instructorId: undefined, termCode: 1252 },
-      latestSubjectCodes: ["266"],
-      cumulative: { kind: "graded", counts: cumulativeCounts },
-      grades: { kind: "graded", counts: filteredCounts },
-      range: { first: fall2024, last: fall2024 },
-      gpaSeries: series,
-      cumulativeGpaSeries: series,
+    const filteredCounts: GradeCounts = {
+      A: 10,
+      AB: 20,
+      B: 40,
+      BC: 20,
+      C: 10,
+      D: 0,
+      F: 0,
     };
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts: filteredCounts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
 
-    const html = await render(view);
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {
+        grades: { kind: "graded", counts: filteredCounts },
+        range: { first: fall, last: fall },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+    );
     const headingMatch =
       /<header[^>]*class="[^"]*course-heading[^"]*"[\s\S]*?<\/header>/.exec(
         html,
@@ -120,5 +140,43 @@ describe("CoursePage", () => {
     expect(heading).toContain("Fall 1996 to Spring 2026");
     expect(heading).not.toContain(">Fall 2024<");
     expect(html).toContain("Cumulative vs. Fall 2024");
+  });
+});
+
+describe("CoursePage Reset link", () => {
+  it("omits Reset when no filters are active", async () => {
+    const html = await render({ instructorId: undefined, termCode: undefined });
+    expect(html).not.toContain("reset-pill");
+    expect(html).not.toContain("reset-filters");
+  });
+
+  it.each([
+    ["semester only", { instructorId: undefined, termCode: 1252 }],
+    ["instructor only", { instructorId: "001", termCode: undefined }],
+    ["semester and instructor", { instructorId: "001", termCode: 1252 }],
+  ] as const)(
+    "renders Reset links back to the base course URL when %s is active",
+    async (_label, selection) => {
+      const html = await render(selection);
+      expect(html).toMatch(
+        /class="quick-pill reset-pill[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+      );
+      expect(html).toMatch(
+        /class="reset-filters[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+      );
+      expect(html).toContain(">Reset</a>");
+    },
+  );
+
+  it("gives the active semester pill its own clear link preserving instructorId", async () => {
+    const termOnly = await render({ instructorId: undefined, termCode: 1252 });
+    expect(termOnly).toMatch(
+      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms" aria-label="Clear Fall 2024"/,
+    );
+
+    const both = await render({ instructorId: "001", termCode: 1252 });
+    expect(both).toMatch(
+      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Clear Fall 2024"/,
+    );
   });
 });

@@ -267,6 +267,9 @@ const lastTerm = terms.at(-1) ?? "";
                       })}
                 </span>
               ))}
+              <span class="tip-hint">
+                {column.active ? t(m.tapAgainClear) : t(m.tapAgainFilter)}
+              </span>
             </div>
           </a>
         ) : (
@@ -389,7 +392,22 @@ const lastTerm = terms.at(-1) ?? "";
 </figure>
 
 <script>
+  const isCoarsePointer = () =>
+    window.matchMedia("(hover: none), (pointer: coarse)").matches;
+
+  function clearPinnedTips(except?: Element | null): void {
+    for (const open of document.querySelectorAll<HTMLElement>(
+      '.gpa-chart .column[data-tip-open="true"]',
+    )) {
+      if (open !== except) {
+        delete open.dataset.tipOpen;
+      }
+    }
+  }
+
   // Arrow keys move between term columns; only one is in the tab order.
+  // On touch / coarse pointers, first tap pins the tooltip so the user can
+  // read the term's GPA, and a second tap on the same column filters.
   for (const group of document.querySelectorAll(".gpa-chart .columns")) {
     group.addEventListener("keydown", (event) => {
       if (!(event instanceof KeyboardEvent)) {
@@ -413,7 +431,49 @@ const lastTerm = terms.at(-1) ?? "";
       }
       next.focus();
     });
+
+    group.addEventListener("click", (event) => {
+      if (!isCoarsePointer()) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) {
+        return;
+      }
+      const column = target.closest<HTMLElement>(".column");
+      if (column === null || !group.contains(column)) {
+        return;
+      }
+      if (column.dataset.tipOpen === "true") {
+        if (!column.classList.contains("clickable")) {
+          delete column.dataset.tipOpen;
+        }
+        return;
+      }
+      if (column.classList.contains("clickable")) {
+        event.preventDefault();
+      }
+      clearPinnedTips(column);
+      column.dataset.tipOpen = "true";
+    });
   }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest(".gpa-chart .column") !== null
+    ) {
+      return;
+    }
+    clearPinnedTips();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      clearPinnedTips();
+    }
+  });
 </script>
 
 <style>
@@ -550,7 +610,8 @@ const lastTerm = terms.at(-1) ?? "";
       opacity var(--duration-fast);
   }
 
-  .column.clickable:hover {
+  .column.clickable:hover,
+  .column.clickable[data-tip-open="true"] {
     background: var(--color-surface-hover);
   }
 
@@ -622,6 +683,7 @@ const lastTerm = terms.at(-1) ?? "";
 
   :global(.chart-card[data-view="dots"]) .column:hover .mark,
   :global(.chart-card[data-view="dots"]) .column:focus-visible .mark,
+  :global(.chart-card[data-view="dots"]) .column[data-tip-open="true"] .mark,
   :global(.chart-card[data-view="dots"]) .column.active .mark {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 1;
@@ -651,6 +713,10 @@ const lastTerm = terms.at(-1) ?? "";
   :global(.chart-card[data-view="dots"])
     .has-selection
     .column:focus-visible
+    .mark,
+  :global(.chart-card[data-view="dots"])
+    .has-selection
+    .column[data-tip-open="true"]
     .mark {
     opacity: 1;
   }
@@ -727,21 +793,36 @@ const lastTerm = terms.at(-1) ?? "";
     transform: rotate(45deg);
   }
 
+  .tip-hint {
+    display: none;
+    margin-top: 2px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .column[data-tip-open="true"] .tip-hint {
+    display: block;
+  }
+
   .column:hover::before,
   .column:focus-visible::before,
+  .column[data-tip-open="true"]::before,
   .column:hover .mark,
-  .column:focus-visible .mark {
+  .column:focus-visible .mark,
+  .column[data-tip-open="true"] .mark {
     opacity: 1;
   }
 
   .column:hover .tip,
-  .column:focus-visible .tip {
+  .column:focus-visible .tip,
+  .column[data-tip-open="true"] .tip {
     display: flex;
   }
 
   /* The pointer wins over a column left focused by the keyboard. */
-  .columns:hover .column:not(:hover):not(.active)::before,
-  .columns:hover .column:not(:hover) .mark {
+  .columns:hover
+    .column:not(:hover):not(.active):not([data-tip-open="true"])::before,
+  .columns:hover .column:not(:hover):not([data-tip-open="true"]) .mark {
     opacity: 0;
   }
 
@@ -755,12 +836,12 @@ const lastTerm = terms.at(-1) ?? "";
   :global(.chart-card[data-view="dots"])
     .has-selection
     .columns:hover
-    .column:not(:hover):not(.active)
+    .column:not(:hover):not(.active):not([data-tip-open="true"])
     .mark {
     opacity: 0.45;
   }
 
-  .columns:hover .column:not(:hover) .tip {
+  .columns:hover .column:not(:hover):not([data-tip-open="true"]) .tip {
     display: none;
   }
 

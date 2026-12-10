@@ -755,6 +755,11 @@ msgid "course.clearInstructor"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr ""
@@ -1614,11 +1619,6 @@ msgid "about.openSource"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.aboutText"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr ""
@@ -1631,6 +1631,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2605,6 +2610,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
+msgstr ""
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainClear"
+msgstr ""
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainFilter"
 msgstr ""
 
 #. Detail line on a course card that matched via an instructor.

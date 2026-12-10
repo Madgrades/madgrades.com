@@ -23,7 +23,7 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       page.waitForEvent("download"),
       gradePngBtn.click(),
     ]);
-    expect(gradePng.suggestedFilename()).toMatch(/\.png$/);
+    expect(gradePng.suggestedFilename()).toBe("comp-sci-577-cumulative.png");
 
     const gpaPngBtn = gpaCard.getByRole("button", { name: "Download PNG" });
     await expect(gpaPngBtn).toBeVisible();
@@ -34,7 +34,7 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       page.waitForEvent("download"),
       gpaPngBtn.click(),
     ]);
-    expect(gpaPng.suggestedFilename()).toMatch(/\.png$/);
+    expect(gpaPng.suggestedFilename()).toBe("comp-sci-577-gpa-by-term.png");
 
     await gradeCard.getByRole("button", { name: "Table", exact: true }).click();
     await expect(
@@ -58,7 +58,9 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       page.waitForEvent("download"),
       gradeCsvBtn.click(),
     ]);
-    expect(gradeDownload.suggestedFilename()).toMatch(/\.csv$/);
+    expect(gradeDownload.suggestedFilename()).toBe(
+      "comp-sci-577-cumulative.csv",
+    );
 
     await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
     await expect(gpaCard.locator(".gpa-chart .plot")).toBeHidden();
@@ -97,10 +99,135 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       page.waitForEvent("download"),
       gpaCsvBtn.click(),
     ]);
-    expect(gpaDownload.suggestedFilename()).toMatch(/\.csv$/);
+    expect(gpaDownload.suggestedFilename()).toBe(
+      "comp-sci-577-gpa-by-term.csv",
+    );
 
     await gradeCard.getByRole("button", { name: "Chart", exact: true }).click();
     await expect(gradeCard.locator("#grade-chart .chart")).toBeVisible();
+  });
+
+  test("uses descriptive entity filenames on filtered course, subject, and comparison pages", async ({
+    page,
+  }) => {
+    await page.goto(`${algorithmsUrl}?instructorId=0006043085&termCode=1252`);
+    const filteredCards = page.locator(".chart-card");
+    const [filteredGradePng] = await Promise.all([
+      page.waitForEvent("download"),
+      filteredCards
+        .first()
+        .getByRole("button", { name: "Download PNG" })
+        .click(),
+    ]);
+    expect(filteredGradePng.suggestedFilename()).toBe(
+      "comp-sci-577-marc-renault-fall-2024.png",
+    );
+    const [filteredGpaPng] = await Promise.all([
+      page.waitForEvent("download"),
+      filteredCards
+        .nth(1)
+        .getByRole("button", { name: "Download PNG" })
+        .click(),
+    ]);
+    expect(filteredGpaPng.suggestedFilename()).toBe(
+      "comp-sci-577-marc-renault-gpa-by-term.png",
+    );
+
+    await page.goto("/subjects/266");
+    const subjectCards = page.locator(".chart-card");
+    await subjectCards
+      .first()
+      .getByRole("button", { name: "Table", exact: true })
+      .click();
+    const [subjectCsv] = await Promise.all([
+      page.waitForEvent("download"),
+      subjectCards
+        .first()
+        .getByRole("button", { name: "Download CSV" })
+        .click(),
+    ]);
+    expect(subjectCsv.suggestedFilename()).toBe(
+      "computer-sciences-cumulative.csv",
+    );
+    const [subjectGpaPng] = await Promise.all([
+      page.waitForEvent("download"),
+      subjectCards.nth(1).getByRole("button", { name: "Download PNG" }).click(),
+    ]);
+    expect(subjectGpaPng.suggestedFilename()).toBe(
+      "computer-sciences-gpa-by-term.png",
+    );
+
+    await page.goto(`${algorithmsUrl}?compareWith=gmup`);
+    const compareCards = page.locator(".chart-card");
+    const [compareGradePng] = await Promise.all([
+      page.waitForEvent("download"),
+      compareCards
+        .first()
+        .getByRole("button", { name: "Download PNG" })
+        .click(),
+    ]);
+    expect(compareGradePng.suggestedFilename()).toBe(
+      "comp-sci-577-vs-math-340-grade-distribution.png",
+    );
+    const [compareGpaPng] = await Promise.all([
+      page.waitForEvent("download"),
+      compareCards.nth(1).getByRole("button", { name: "Download PNG" }).click(),
+    ]);
+    expect(compareGpaPng.suggestedFilename()).toBe(
+      "comp-sci-577-vs-math-340-gpa-by-term.png",
+    );
+  });
+});
+
+test.describe("gpa chart touch two-tap", { tag: "@journey:course" }, () => {
+  test("first tap pins tooltip on touch devices, tapping outside dismisses, and second tap filters", async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "phone",
+      "Touch coarse-pointer two-tap applies to phone project",
+    );
+    await page.goto(algorithmsUrl);
+    const isCoarse = await page.evaluate(
+      () => window.matchMedia("(hover: none), (pointer: coarse)").matches,
+    );
+    expect(isCoarse).toBe(true);
+
+    const bar = page.locator(".gpa-chart a.column.clickable").last();
+    const targetHref = await bar.getAttribute("href");
+    expect(targetHref).toMatch(/termCode=/);
+
+    // First tap pins the tooltip instead of navigating.
+    await bar.tap();
+    await expect(page).toHaveURL(algorithmsUrl);
+    await expect(bar).toHaveAttribute("data-tip-open", "true");
+    await expect(bar.locator(".tip")).toBeVisible();
+    await expect(bar.locator(".tip-hint")).toBeVisible();
+    await expect(bar.locator(".tip-hint")).toHaveText("Tap again to filter");
+
+    // Tapping outside dismisses the pinned tooltip.
+    await page.getByRole("heading", { level: 1 }).tap();
+    await expect(bar).not.toHaveAttribute("data-tip-open", "true");
+    await expect(bar.locator(".tip")).toBeHidden();
+
+    // Re-tap pins again, and a second tap on the same bar navigates.
+    await bar.tap();
+    await expect(bar).toHaveAttribute("data-tip-open", "true");
+    await bar.tap();
+    await expect(page).toHaveURL(/termCode=/);
+  });
+
+  test("single click filters immediately on desktop pointers", async ({
+    page,
+  }, testInfo) => {
+    test.skip(
+      testInfo.project.name !== "desktop",
+      "Desktop fine-pointer single-click applies to desktop project",
+    );
+    await page.goto(algorithmsUrl);
+    const bar = page.locator(".gpa-chart a.column.clickable").last();
+    await bar.click();
+    await expect(page).toHaveURL(/termCode=/);
   });
 });
 

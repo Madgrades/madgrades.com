@@ -8,6 +8,12 @@ defineGolden({
 });
 
 defineGolden({
+  name: "shortlist-page-cards",
+  path: "/shortlist?courses=qtum,bqbb,kxsx&view=cards",
+  selector: ".shortlist-page",
+});
+
+defineGolden({
   name: "shortlist-page-picker",
   path: "/shortlist",
   selector: ".shortlist-page",

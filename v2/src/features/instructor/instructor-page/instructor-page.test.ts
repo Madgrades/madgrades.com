@@ -87,6 +87,8 @@ describe("InstructorPage", () => {
   it("shows the instructor's terms and courses taught without GPA charts", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
+    expect(html).toContain('aria-label="Breadcrumb"');
+    expect(html).toMatch(/href="\/instructors"[^>]*>Instructors<\/a>/);
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
     expect(html).not.toContain("MARC RENAULT: Cumulative");

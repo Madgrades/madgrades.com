@@ -651,6 +651,24 @@ msgstr "Beta"
 msgid "betaBanner.region"
 msgstr "Vista previa beta"
 
+#. Accessible label for the breadcrumb trail above a subject heading.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.breadcrumb"
+msgstr "Ruta de navegación"
+
+#. Accessible label for the breadcrumb trail above an instructor heading.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.breadcrumb"
+msgstr "Ruta de navegación"
+
+#. Heading of the footer's column of links to courses, subjects, instructors and semesters.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.browse"
+msgstr "Explorar"
+
 #. Fallback link to full search page with comparison mode active.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -841,11 +859,6 @@ msgstr "Comparar"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.title"
 msgstr "Comparar cursos"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "Compara cursos lado a lado."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2179,6 +2192,11 @@ msgid "shortlistSave.saveAria"
 msgstr "Guardar {course} en la lista"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "Guarda las clases que estás considerando y compáralas en un solo lugar."
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyBody"
 msgstr "Guarda cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
@@ -2329,6 +2347,11 @@ msgstr "Selecciona un semestre para ver sus calificaciones."
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "Semestre: Todos"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.semesters"
+msgstr "Semestres"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2883,10 +2906,11 @@ msgstr "Estado desconocido"
 msgid "ai.title"
 msgstr "Usar Madgrades en asistentes de IA"
 
+#. Footer link to the page showing how to use Madgrades with AI assistants.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
-msgstr "Usar Madgrades en ChatGPT o Claude"
+msgstr "Usar con IA"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

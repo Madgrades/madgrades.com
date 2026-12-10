@@ -14,6 +14,7 @@ import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
@@ -49,6 +50,10 @@ const yearsLabel = (c: InstructorCourse) =>
 
 <div class="container instructor-page">
   <header class="heading">
+    <nav aria-label={t(m.breadcrumb)} class="eyebrow">
+      <a href="/instructors">{t(header.instructors)}</a>{" "}
+      <span class="eyebrow-sep" aria-hidden="true">/</span>
+    </nav>
     <h1>{name}</h1>
     <div class="facts">
       {range !== undefined && <span class="range">{range}</span>}
@@ -127,6 +132,38 @@ const yearsLabel = (c: InstructorCourse) =>
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+  }
+
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .eyebrow a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast);
+  }
+
+  .eyebrow a:hover {
+    color: var(--color-link-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .eyebrow-sep {
+    color: var(--color-text-faint);
   }
 
   h1 {

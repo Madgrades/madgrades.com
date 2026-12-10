@@ -13,7 +13,7 @@ export const shortlistPageMessages = {
   },
   subline: /*i18n*/ {
     id: "shortlistPage.subline",
-    message: "Compare courses side by side.",
+    message: "Save classes you're considering and compare them in one place.",
   },
   needsJs: /*i18n*/ {
     id: "shortlistPage.needsJs",

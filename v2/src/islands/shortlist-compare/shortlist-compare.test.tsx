@@ -2,7 +2,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
-import { writeShortlist } from "../../api/browser/shortlist-storage.ts";
+import {
+  writeShortlist,
+  writeShortlistView,
+} from "../../api/browser/shortlist-storage.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import {
   shortlistLimit,
@@ -143,6 +146,7 @@ const sampleCourses: readonly ShortlistCourse[] = [
 describe("ShortlistCompare", () => {
   beforeEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, "", "/shortlist");
   });
 
   afterEach(() => {
@@ -335,5 +339,45 @@ describe("ShortlistCompare", () => {
       }),
     ).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
+  });
+
+  it("honors ?view= over localStorage and includes the active view in Copy link", () => {
+    writeShortlistView("columns");
+    window.history.replaceState(
+      null,
+      "",
+      "/shortlist?courses=gxsj,gmup&view=cards",
+    );
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={sampleCourses}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/shortlist?courses=gxsj,gmup&view=cards`,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenLastCalledWith(
+      `${window.location.origin}/shortlist?courses=gxsj,gmup&view=columns`,
+    );
   });
 });

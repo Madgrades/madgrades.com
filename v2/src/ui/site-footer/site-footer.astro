@@ -57,8 +57,8 @@ const shortRevision = revision.slice(0, 7);
 <footer class="site-footer">
   <div class="container">
     <div class="columns">
-      <nav class="column" aria-labelledby="footer-product">
-        <h2 id="footer-product">{t(m.product)}</h2>
+      <nav class="column nav-column" aria-labelledby="footer-browse">
+        <h2 id="footer-browse">{t(m.browse)}</h2>
         <ul>
           <li>
             <a href="/search">{t(m.courses)}</a>
@@ -72,21 +72,26 @@ const shortRevision = revision.slice(0, 7);
           <li>
             <a href="/terms">{t(m.semesters)}</a>
           </li>
+        </ul>
+      </nav>
+      <nav class="column nav-column" aria-labelledby="footer-product">
+        <h2 id="footer-product">{t(m.product)}</h2>
+        <ul>
           <li>
             <a href="/about">{t(m.about)}</a>
           </li>
           <li>
-            <a href="/privacy">{t(m.privacy)}</a>
+            <a href="https://api.madgrades.com">{t(m.api)}</a>
           </li>
           <li>
             <a href="/ai">{t(m.ai)}</a>
           </li>
           <li>
-            <a href="https://api.madgrades.com">{t(m.api)}</a>
+            <a href="/privacy">{t(m.privacy)}</a>
           </li>
         </ul>
       </nav>
-      <section class="column" aria-labelledby="footer-data">
+      <section class="column info-column" aria-labelledby="footer-data">
         <h2 id="footer-data">{t(m.data)}</h2>
         <p>{t(m.unaffiliated)}</p>
         <p>
@@ -104,7 +109,7 @@ const shortRevision = revision.slice(0, 7);
           </p>
         )}
       </section>
-      <section class="column" aria-labelledby="footer-language">
+      <section class="column info-column" aria-labelledby="footer-language">
         <h2 id="footer-language">{t(m.language)}</h2>
         <LanguageSwitcher place="footer" />
         <h2 class="theme-heading">{t(m.theme)}</h2>
@@ -186,7 +191,8 @@ const shortRevision = revision.slice(0, 7);
 
   .columns {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns:
+      minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.35fr) minmax(0, 1.15fr);
     gap: var(--space-6);
   }
 
@@ -317,8 +323,12 @@ const shortRevision = revision.slice(0, 7);
      as groups and the language links sit on rows like the menu's. */
   @media (max-width: 768px) {
     .columns {
-      grid-template-columns: 1fr;
-      gap: var(--space-5);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--space-4);
+    }
+
+    .info-column {
+      grid-column: 1 / -1;
     }
 
     .column a,

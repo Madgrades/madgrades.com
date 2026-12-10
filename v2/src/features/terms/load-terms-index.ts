@@ -7,8 +7,25 @@ import {
   termSlug,
 } from "../../domain/terms/term-slug.ts";
 
-/** Whether grades have been released for a term or only its course schedule. */
-export type TermStatus = "graded" | "upcoming";
+/**
+ * Whether grades have been released for a term, are pending after finals,
+ * or will never be published (UW-Madison does not publish summer grade reports).
+ */
+export type TermStatus = "graded" | "upcoming" | "directory-only";
+
+/** Classifies a term's grade status from its season and the newest graded term code. */
+export function classifyTermStatus(
+  term: Term,
+  newestGradedCode: number | undefined,
+): TermStatus {
+  if (term.season === "summer") {
+    return "directory-only";
+  }
+  if (newestGradedCode !== undefined && term.code <= newestGradedCode) {
+    return "graded";
+  }
+  return "upcoming";
+}
 
 /** One term entry on the `/terms` almanac index. */
 export interface TermIndexEntry {
@@ -50,20 +67,21 @@ export async function loadTermsIndex(
   let gradedCount = 0;
 
   for (const term of ordered) {
-    const status: TermStatus =
-      newestGradedCode !== undefined && term.code <= newestGradedCode
-        ? "graded"
-        : "upcoming";
+    const status = classifyTermStatus(term, newestGradedCode);
     const entry: TermIndexEntry = {
       term,
       slug: termSlug(term),
       href: termPath(term),
       status,
     };
-    if (status === "upcoming") {
+    const isUpcomingWindow =
+      newestGradedCode === undefined || term.code > newestGradedCode;
+    if (isUpcomingWindow) {
       upcoming.push(entry);
     } else {
-      gradedCount += 1;
+      if (status === "graded") {
+        gradedCount += 1;
+      }
       const startYear = academicYearStart(term);
       const bucket = byYear.get(startYear);
       if (bucket === undefined) {

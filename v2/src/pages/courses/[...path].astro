@@ -13,6 +13,7 @@ import {
 } from "../../features/course/course-page/course-labels.ts";
 import { coursePageMessages as m } from "../../features/course/course-page/course-page.messages.ts";
 import {
+  baselineFromUrl,
   listingUrl,
   loadCourse,
   movedCourseUrl,
@@ -53,6 +54,8 @@ if (prefersMarkdown(Astro.request.headers.get("accept"))) {
 }
 const params = Astro.url.searchParams;
 const compareWith = courseRefParam(params.get("compareWith"));
+const selection = selectionFromUrl(params);
+const baseline = baselineFromUrl(params);
 // One call loads the course and the one it's compared with; a compared
 // course that doesn't exist leaves the first on its own.
 const [chrome, { first: data, second }] = await Promise.all([
@@ -60,7 +63,7 @@ const [chrome, { first: data, second }] = await Promise.all([
   loadCourse(
     api,
     id,
-    selectionFromUrl(params),
+    selection,
     compareWith === undefined || compareWith === id
       ? undefined
       : { id: compareWith, selection: selectionFromUrl(params, "course2") },
@@ -84,6 +87,21 @@ const listings = headingListings(
   data.view.latestSubjectCodes,
   data.subjects,
 );
+const baselineSubjectCode =
+  baseline === "subject" &&
+  second?.kind !== "ready" &&
+  selection.instructorId === undefined &&
+  selection.termCode === undefined
+    ? listings.main.subject
+    : undefined;
+const subjectBaseline =
+  baselineSubjectCode === undefined
+    ? undefined
+    : await api.subjectPage(baselineSubjectCode, {
+        orderBy: "",
+        offset: 0,
+        pageSize: 1,
+      });
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -128,6 +146,7 @@ const classicCourse = {
       subjects={data.subjects}
       view={data.view}
       courseGrades={data.courseGrades}
+      subjectBaseline={subjectBaseline}
       currentYear={chrome.updatedYear}
       latestTermCode={chrome.updatedTermCode}
       timeframe={resolvedTimeframe.timeframe}

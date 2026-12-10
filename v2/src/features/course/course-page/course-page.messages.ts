@@ -166,5 +166,23 @@ export const coursePageMessages = {
     id: "course.resetFilters",
     message: "Reset",
   },
+  compareToSubject: /*i18n*/ {
+    id: "course.compareToSubject",
+    message: "Compare to {subject}",
+    comment:
+      "Quiet chart toolbar toggle to overlay the parent subject's grade distribution.",
+  },
+  hideSubjectBaseline: /*i18n*/ {
+    id: "course.hideSubjectBaseline",
+    message: "Hide {subject} average",
+    comment:
+      "Accessible label for the active subject baseline toggle link when clicking it turns the overlay off.",
+  },
+  subjectAverage: /*i18n*/ {
+    id: "course.subjectAverage",
+    message: "{subject} average",
+    comment:
+      "Legend and chart title label for the parent subject baseline distribution.",
+  },
   unknownName: /*i18n*/ { id: "course.unknownName", message: "(Unknown name)" },
 };

@@ -2,7 +2,8 @@ export const subjectPageMessages = {
   breadcrumb: /*i18n*/ {
     id: "subject.breadcrumb",
     message: "Breadcrumb",
-    comment: "Accessible label for the breadcrumb trail above a subject heading.",
+    comment:
+      "Accessible label for the breadcrumb trail above a subject heading.",
   },
   searchCourses: /*i18n*/ {
     id: "subject.searchCourses",
@@ -14,6 +15,42 @@ export const subjectPageMessages = {
       "{name}: UW Madison grade distribution, average GPA over time and every course in the subject.",
   },
   cumulative: /*i18n*/ { id: "subject.cumulative", message: "Cumulative" },
+  allTime: /*i18n*/ {
+    id: "subject.allTime",
+    message: "All time",
+    comment:
+      "Baseline series label for the subject's all-time distribution when comparing against a recent timeframe.",
+  },
+  cardTitleCompare: /*i18n*/ {
+    id: "subject.cardTitleCompare",
+    message: "{baseline} vs. {selection}",
+    comment:
+      "Grade chart card header on a subject page when comparing all-time grades against a recent timeframe.",
+  },
+  compareToLast5Years: /*i18n*/ {
+    id: "subject.compareToLast5Years",
+    message: "Compare to last 5 yrs",
+    comment:
+      "Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.",
+  },
+  hideLast5Years: /*i18n*/ {
+    id: "subject.hideLast5Years",
+    message: "Hide last 5 years comparison",
+    comment:
+      "Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.",
+  },
+  compareToAllTime: /*i18n*/ {
+    id: "subject.compareToAllTime",
+    message: "Compare to all time",
+    comment:
+      "Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.",
+  },
+  hideAllTime: /*i18n*/ {
+    id: "subject.hideAllTime",
+    message: "Hide all-time comparison",
+    comment:
+      "Accessible label for the active all-time toggle link when clicking it turns the overlay off.",
+  },
   chartTitle: /*i18n*/ {
     id: "subject.chartTitle",
     message: "{subject}: Cumulative",
@@ -50,12 +87,14 @@ export const subjectPageMessages = {
   filterCourses: /*i18n*/ {
     id: "subject.filterCourses",
     message: "Filter courses",
-    comment: "Accessible label for the course filter controls on a subject page.",
+    comment:
+      "Accessible label for the course filter controls on a subject page.",
   },
   filterLabel: /*i18n*/ {
     id: "subject.filterLabel",
     message: "Filter",
-    comment: "Short visible label before the course filter toggle chips on a subject page.",
+    comment:
+      "Short visible label before the course filter toggle chips on a subject page.",
   },
   clearFilters: /*i18n*/ {
     id: "subject.clearFilters",

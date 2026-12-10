@@ -303,3 +303,54 @@ test.describe("search sparkline preview", { tag: "@journey:search" }, () => {
     await expect(sparkBtn).toHaveAttribute("aria-pressed", "false");
   });
 });
+
+test.describe("baseline comparisons", { tag: "@journey:course" }, () => {
+  test("toggles parent subject baseline on a course page and works without JavaScript", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(algorithmsUrl);
+
+    const toggle = page.getByRole("link", { name: "Compare to COMP SCI" });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+
+    await expect(page).toHaveURL(/baseline=subject/);
+    await expect(page.locator(".chart-card h2").first()).toHaveText(
+      "COMP SCI 577 vs. COMP SCI average",
+    );
+    await expect(page.locator("#grade-chart .legend li")).toHaveCount(2);
+
+    const hide = page.getByRole("link", { name: "Hide COMP SCI average" });
+    await expect(hide).toHaveAttribute("aria-current", "true");
+    await hide.click();
+
+    await expect(page).toHaveURL(algorithmsUrl);
+    await expect(page.locator("#grade-chart .legend")).toHaveCount(0);
+    await context.close();
+  });
+
+  test("toggles last-5-years baseline on a subject page", async ({ page }) => {
+    await page.goto("/subjects/266/computer-sciences");
+
+    const toggle = page.getByRole("link", { name: "Compare to last 5 yrs" });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+
+    await expect(page).toHaveURL(/baseline=5y/);
+    await expect(page.locator(".chart-card h2").first()).toHaveText(
+      "All time vs. Last 5 yrs",
+    );
+    await expect(page.locator("#grade-chart .legend li")).toHaveCount(2);
+
+    const hide = page.getByRole("link", {
+      name: "Hide last 5 years comparison",
+    });
+    await expect(hide).toHaveAttribute("aria-current", "true");
+    await hide.click();
+
+    await expect(page).toHaveURL("/subjects/266/computer-sciences");
+    await expect(page.locator("#grade-chart .legend")).toHaveCount(0);
+  });
+});

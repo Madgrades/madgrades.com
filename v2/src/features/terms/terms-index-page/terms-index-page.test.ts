@@ -17,6 +17,12 @@ describe("TermsIndexPage", () => {
                 href: "/terms/fall-2026",
                 status: "upcoming",
               },
+              {
+                term: { code: 1266, season: "summer", year: 2026, label: "Summer 2026" },
+                slug: "summer-2026",
+                href: "/terms/summer-2026",
+                status: "directory-only",
+              },
             ],
             years: [
               {
@@ -87,6 +93,8 @@ describe("TermsIndexPage", () => {
     expect(html).toContain('href="#decade-1990"');
     expect(html).toContain('href="/terms/fall-2026"');
     expect(html).toContain("Grades pending");
+    expect(html).toContain('href="/terms/summer-2026"');
+    expect(html).toContain("Courses only");
     expect(html).toContain("2025-2026");
     expect(html).toContain('href="/terms/spring-2026"');
     expect(html).not.toContain("GPA");

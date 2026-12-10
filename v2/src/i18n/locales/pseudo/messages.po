@@ -17,6 +17,12 @@ msgstr ""
 msgid "course.unknownName"
 msgstr ""
 
+#. Grade chart card header on a subject page when comparing all-time grades against a recent timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cardTitleCompare"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleBaselineCompare"
@@ -370,6 +376,12 @@ msgstr ""
 msgid "instructorTimeline.shortSeason"
 msgstr ""
 
+#. Legend and chart title label for the parent subject baseline distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.subjectAverage"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
@@ -378,6 +390,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.pageTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.chartTitle"
 msgstr ""
 
 #. Link to the Registrar PDF for one term when no page number is recorded.
@@ -546,6 +563,11 @@ msgstr ""
 msgid "home.offeredNextTerm.all"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allCoursesSeries"
+msgstr ""
+
 #. Quick filter pill that resets filters to show all courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -592,6 +614,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.all"
+msgstr ""
+
+#. Baseline series label for the subject's all-time distribution when comparing against a recent timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allTime"
 msgstr ""
 
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
@@ -811,6 +839,11 @@ msgstr ""
 msgid "termsIndex.description"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr ""
+
 #. In-page link jumping to the GPA by term section when per-term sources exist.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -985,6 +1018,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
+msgstr ""
+
+#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToSubject"
+msgstr ""
+
+#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToAllTime"
+msgstr ""
+
+#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToLast5Years"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1162,6 +1213,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1597,6 +1658,11 @@ msgstr ""
 msgid "shortlist.tableGrade"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.gradesHeading"
+msgstr ""
+
 #. Header of the card holding the paired grade distribution chart.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -1617,11 +1683,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.gradedHeading"
 msgstr ""
 
 #. Row label for the compact grade distribution chart
@@ -1648,6 +1709,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
+msgstr ""
+
+#. Accessible label for the active subject baseline toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.hideSubjectBaseline"
+msgstr ""
+
+#. Accessible label for the active all-time toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.hideAllTime"
+msgstr ""
+
+#. Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.hideLast5Years"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3352,6 +3431,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.descriptionUpcoming"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionDirectoryOnly"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.summerNote"
 msgstr ""
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.

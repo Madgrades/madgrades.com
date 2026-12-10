@@ -45,6 +45,7 @@ import type {
   SearchRequest,
   SearchView,
 } from "../../domain/listing/list-views.ts";
+import { noGrades, type Grades } from "../../domain/grades/grades.ts";
 import type { InstructorOffering } from "../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
@@ -54,6 +55,7 @@ import {
   courseGradesFromWire,
   coursePageCourseFromWire,
   exploreViewFromWire,
+  gradesFromWire,
   instructorFromWire,
   instructorOfferingsFromWire,
   searchViewFromWire,
@@ -543,6 +545,27 @@ export class VisitorApi {
         return terms;
       },
       "metadata",
+    );
+  }
+
+  /**
+   * Campus-wide A-F grade distribution for one term, or `noGrades` when the
+   * term has no grade reports (or the API does not serve `GetTermGrades` yet).
+   */
+  termGrades(termCode: number): Promise<Grades> {
+    return this.#cached(`term-grades:${String(termCode)}`, (o) =>
+      this.#api.clients.terms
+        .getTermGrades({ name: `terms/${String(termCode)}/grades` }, o)
+        .then((r) => gradesFromWire(r.distribution))
+        .catch((error: unknown) => {
+          if (
+            error instanceof ConnectError &&
+            (error.code === Code.NotFound || error.code === Code.Unimplemented)
+          ) {
+            return noGrades;
+          }
+          throw error;
+        }),
     );
   }
 

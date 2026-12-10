@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { SITE_ORIGIN } from "astro:env/server";
 import { ApiTiming, serverTiming } from "./api/server/api-timing.ts";
 import {
   parseTimeframePreset,
@@ -7,7 +8,9 @@ import {
 import { withLocale, type RenderLocale } from "./i18n/i18n.ts";
 import { localeCookie, negotiateLocale } from "./i18n/locale.ts";
 import { cacheControlFor } from "./site/cache-control.ts";
+import { isHttpsOrigin } from "./site/cookie.ts";
 import { lookCookie, lookFor } from "./site/look.ts";
+import { securityHeadersFor } from "./site/security-headers.ts";
 
 /**
  * Astro always answers its 500 page with 500, so the error page marks the
@@ -56,6 +59,8 @@ export const onRequest = defineMiddleware((context, next) => {
       context.cookies.set(lookCookie, context.locals.look, {
         path: "/",
         sameSite: "lax",
+        httpOnly: true,
+        secure: isHttpsOrigin(SITE_ORIGIN),
       });
     }
   }
@@ -86,6 +91,9 @@ export const onRequest = defineMiddleware((context, next) => {
       // `Accept: text/markdown` gets course, instructor and subject pages
       // as markdown.
       response.headers.set("vary", "Accept, Accept-Language, Cookie");
+    }
+    for (const [name, value] of securityHeadersFor(contentType)) {
+      response.headers.set(name, value);
     }
     response.headers.set(
       "server-timing",

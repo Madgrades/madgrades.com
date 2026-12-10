@@ -23,6 +23,7 @@ describe("GET /lang", () => {
     expect(cookie).toContain("Max-Age=31536000");
     expect(cookie).toContain("Path=/");
     expect(cookie).toContain("SameSite=Lax");
+    expect(cookie).toContain("HttpOnly");
   });
 
   it("sets nothing for a language it doesn't have, and stays on the site", async () => {

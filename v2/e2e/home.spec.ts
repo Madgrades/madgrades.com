@@ -176,6 +176,8 @@ test.describe("home", { tag: "@journey:home" }, () => {
     test.skip(info.project.name !== "phone", "phone widths only");
     await page.goto("/");
     const input = page.getByRole("combobox");
+    await expect(input).not.toHaveAttribute("autofocus", "");
+    await expect(input).not.toBeFocused();
     await input.click();
     await expect(page.locator(".search-box-hero.is-focused")).toBeVisible();
     const tryRow = page.locator(".search-box-hero.is-focused .search-box-try");

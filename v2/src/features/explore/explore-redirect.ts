@@ -1,8 +1,8 @@
 import {
   instructorsParam,
-  listParam,
   pageParam,
   queryString,
+  subjectsParam,
 } from "../../domain/url/url-params.ts";
 import { entityFromPath } from "./explore-query.ts";
 
@@ -21,7 +21,7 @@ export function exploreRedirectPath(
     return undefined;
   }
   const page = pageParam(params);
-  const subjects = listParam(params, "subjects");
+  const subjects = subjectsParam(params, "subjects");
   switch (entity) {
     case "course": {
       const instructors = instructorsParam(params, "instructors");

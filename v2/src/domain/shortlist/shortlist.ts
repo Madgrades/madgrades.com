@@ -112,7 +112,7 @@ export function parseShortlistCodesParam(
   if (value === null || value === undefined || value.trim() === "") {
     return [];
   }
-  return normalizeShortlistCodes(value.split(","));
+  return normalizeShortlistCodes(value.slice(0, 2_000).split(","));
 }
 
 /** Builds a shareable `/shortlist?courses=...` path for the given codes, optional view, and optional timeframe. */

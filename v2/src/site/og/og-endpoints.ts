@@ -5,6 +5,7 @@ import type { Course, Subject } from "../../domain/course/course.ts";
 import { noGrades, sumGrades } from "../../domain/grades/grades.ts";
 import { parseShortlistCodesParam } from "../../domain/shortlist/shortlist.ts";
 import { isCode } from "../../domain/url/entity-path.ts";
+import { subjectCode } from "../../domain/url/url-params.ts";
 import { renderGradeOgSvg, renderShortlistOgSvg } from "./og-card-svg.ts";
 import { ogNotFoundResponse, ogPngResponse } from "./og-renderer.ts";
 
@@ -12,8 +13,6 @@ const emptySelection = {
   instructorId: undefined,
   termCode: undefined,
 } as const;
-
-const validSubjectCode = /^[A-Za-z0-9_-]{1,20}$/;
 
 function formatCourseEyebrow(
   course: Pick<Course, "subjectCodes" | "number">,
@@ -63,10 +62,11 @@ export async function subjectOgResponse(
   api: VisitorApi,
   rawCode: string,
 ): Promise<Response> {
-  if (!validSubjectCode.test(rawCode)) {
+  const code = subjectCode(rawCode);
+  if (code === undefined) {
     return ogNotFoundResponse();
   }
-  const view = await api.subjectPage(rawCode, {
+  const view = await api.subjectPage(code, {
     orderBy: "",
     offset: 0,
     pageSize: 1,

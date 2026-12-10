@@ -6,6 +6,7 @@ import {
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { offeringOf } from "../../domain/course/course-cues.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
+import { noStoreCacheControl } from "../../site/cache-control.ts";
 
 const kinds: readonly SuggestionKind[] = ["courses", "instructors", "subjects"];
 
@@ -49,7 +50,10 @@ export const GET: APIRoute = async ({
   const kind = kinds.find((k) => k === params.kind);
   const query = (url.searchParams.get("query") ?? "").trim().slice(0, 100);
   if (kind === undefined) {
-    return new Response(null, { status: 404 });
+    return new Response(null, {
+      status: 404,
+      headers: { "cache-control": noStoreCacheControl },
+    });
   }
   const api = apiForRequest(request, clientAddress, locals.apiTiming);
   const found =

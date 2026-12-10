@@ -104,10 +104,22 @@ msgstr ""
 msgid "subjectsDir.matchingCount"
 msgstr ""
 
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr ""
+
 #. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummary"
+msgstr ""
+
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
 msgstr ""
 
 #. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
@@ -1282,6 +1294,12 @@ msgstr ""
 msgid "nonLetterGrades.grade.CR"
 msgstr ""
 
+#. Tooltip explanation of UW-Madison CR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.CR"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1818,6 +1836,12 @@ msgstr ""
 msgid "nonLetterGrades.grade.I"
 msgstr ""
 
+#. Tooltip explanation of UW-Madison I grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.I"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2218,6 +2242,12 @@ msgstr ""
 msgid "nonLetterGrades.grade.N"
 msgstr ""
 
+#. Tooltip explanation of UW-Madison N grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.N"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
@@ -2275,6 +2305,12 @@ msgstr ""
 msgid "nonLetterGrades.grade.NR"
 msgstr ""
 
+#. Tooltip explanation of UW-Madison NR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NR"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2294,6 +2330,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.NW"
+msgstr ""
+
+#. Tooltip explanation of UW-Madison NW grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NW"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2422,6 +2464,12 @@ msgstr ""
 msgid "searchBox.otherMatches"
 msgstr ""
 
+#. Tooltip explanation of Other non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.Other"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
@@ -2542,6 +2590,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.P"
+msgstr ""
+
+#. Tooltip explanation of UW-Madison P grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.P"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2686,6 +2740,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.S"
+msgstr ""
+
+#. Tooltip explanation of UW-Madison S grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.S"
 msgstr ""
 
 #. Short verb label on a button that saves a course to the shortlist
@@ -3492,6 +3552,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.U"
+msgstr ""
+
+#. Tooltip explanation of UW-Madison U grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.U"
 msgstr ""
 
 #. js-lingui-explicit-id

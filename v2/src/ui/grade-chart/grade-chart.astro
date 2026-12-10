@@ -102,13 +102,34 @@ function nonLetterTableLabel(grade: NonLetterGrade): string {
     : t(nlm.codeLabel, { code: grade, name: meaning });
 }
 
-// Active series for the quiet disclosure below an A-F chart: when comparing a
-// selected instructor/term against the course baseline, show the selection's
-// non-letter counts.
-const disclosureSeries = paired ? graded[1] : graded[0];
+// Active series for the quiet disclosure below an A-F chart: when comparing
+// two series, prefer the active selection (graded[1]) and fall back to the
+// baseline (graded[0]) when only the baseline has non-letter grades.
+const disclosureSeries = paired
+  ? graded[1]?.nonLetter?.kind === "some"
+    ? graded[1]
+    : graded[0]?.nonLetter?.kind === "some"
+      ? graded[0]
+      : undefined
+  : graded[0];
 const disclosureNonLetter = disclosureSeries?.nonLetter;
 const disclosureAfTotal =
   disclosureSeries === undefined ? 0 : gradedTotal(disclosureSeries.counts);
+const disclosureComparisonSeries =
+  paired &&
+  disclosureSeries === graded[1] &&
+  graded[0]?.nonLetter?.kind === "some"
+    ? graded[0]
+    : undefined;
+const disclosureComparison =
+  disclosureComparisonSeries?.nonLetter?.kind === "some"
+    ? {
+        label: disclosureComparisonSeries.name,
+        tone: disclosureComparisonSeries.tone,
+        nonLetter: disclosureComparisonSeries.nonLetter,
+        afTotal: gradedTotal(disclosureComparisonSeries.counts),
+      }
+    : undefined;
 
 // Non-letter rows to include in the mixed A-F + non-letter table view.
 const tableNonLetterGrades = nonLetterGrades.filter((grade) =>
@@ -142,6 +163,7 @@ const nonLetterOnlyEntries =
         nonLetter={nonLetterOnlySeries.nonLetter}
         afTotal={0}
         mode="expanded"
+        scopeLabel={series.length > 1 ? nonLetterOnlySeries.name : undefined}
       />
       <div class="visually-hidden">
         <table>
@@ -293,6 +315,9 @@ const nonLetterOnlyEntries =
           nonLetter={disclosureNonLetter}
           afTotal={disclosureAfTotal}
           mode="disclosure"
+          scopeLabel={paired ? disclosureSeries?.name : undefined}
+          scopeTone={paired ? disclosureSeries?.tone : undefined}
+          comparison={disclosureComparison}
         />
       )}
       <div class="visually-hidden">
@@ -420,7 +445,6 @@ const nonLetterOnlyEntries =
     position: relative;
     grid-column: 2;
     grid-row: 2;
-    font-variant-numeric: tabular-nums;
   }
 
   .y-ticks span {
@@ -491,7 +515,6 @@ const nonLetterOnlyEntries =
     align-items: center;
     padding-bottom: 0.25rem;
     line-height: 1.12;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -542,7 +565,6 @@ const nonLetterOnlyEntries =
     align-items: center;
     padding-bottom: 0.25rem;
     line-height: 1.12;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -729,7 +751,6 @@ const nonLetterOnlyEntries =
       padding-bottom: 0.2rem;
       line-height: 1.12;
       font-size: 0.62rem;
-      font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
 

@@ -24,10 +24,11 @@ describe("NonLetterGrades", () => {
     const html = await container.renderToString(NonLetterGrades, {
       props: { nonLetter: noNonLetterGrades },
     });
-    expect(html.trim()).toBe("");
+    expect(html).not.toContain("<details");
+    expect(html).not.toContain("non-letter-expanded");
   });
 
-  it("renders a collapsed disclosure with only non-zero codes and meanings", async () => {
+  it("renders a collapsed disclosure with only non-zero codes, meanings, and Registrar definitions", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NonLetterGrades, {
       props: { nonLetter: sample, afTotal: 1000, mode: "disclosure" },
@@ -40,8 +41,51 @@ describe("NonLetterGrades", () => {
     expect(html).toContain("Incomplete");
     expect(html).toContain("No Work");
     expect(html).toContain("Other");
+    expect(html).toContain('role="tooltip"');
+    expect(html).toContain(
+      "No Work: enrolled in the course but submitted little or no work.",
+    );
+    expect(html).toContain(
+      "Progress: temporary mark for a multi-term thesis or research course still underway.",
+    );
     expect(html).not.toContain("No Credit");
     expect(html).not.toContain("No Report");
+  });
+
+  it("labels the active series and comparison series during paired comparisons", async () => {
+    const container = await AstroContainer.create();
+    const selected = nonLetterFromCounts({
+      S: 10,
+      U: 0,
+      CR: 2,
+      N: 0,
+      P: 0,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const html = await container.renderToString(NonLetterGrades, {
+      props: {
+        nonLetter: selected,
+        afTotal: 200,
+        mode: "disclosure",
+        scopeLabel: "Fall 2025",
+        scopeTone: "compare",
+        comparison: {
+          label: "Cumulative",
+          tone: "primary",
+          nonLetter: sample,
+          afTotal: 1000,
+        },
+      },
+    });
+    expect(html).toContain("12 non-letter grades (Fall 2025)");
+    expect(html).toMatch(/class="scope-name[^"]*">Fall 2025<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
+    expect(html).toContain(
+      "Credit: credit earned on a credit/no-credit basis, does not affect GPA.",
+    );
   });
 
   it("renders expanded horizontal bars for non-letter-only distributions", async () => {
@@ -52,6 +96,22 @@ describe("NonLetterGrades", () => {
     expect(html).toContain("non-letter-expanded");
     expect(html).toContain("154 non-letter grades (no A to F grades)");
     expect(html).toContain("50.0%");
+    expect(html).toContain('role="tooltip"');
     expect(html).not.toContain("<details");
+  });
+
+  it("labels the active series in expanded mode when scoped", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(NonLetterGrades, {
+      props: {
+        nonLetter: sample,
+        afTotal: 0,
+        mode: "expanded",
+        scopeLabel: "Fall 2025",
+      },
+    });
+    expect(html).toContain(
+      "154 non-letter grades for Fall 2025 (no A to F grades)",
+    );
   });
 });

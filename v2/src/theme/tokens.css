@@ -110,7 +110,7 @@
   --shadow-subtle: none;
   --color-backdrop: rgba(20, 18, 15, 0.45);
   --color-header-outline: var(--color-divider);
-  --shadow-raised-hover: 0 12px 32px rgba(31, 28, 23, 0.14);
+  --shadow-raised-hover: var(--shadow-raised);
   --container-width: 1160px;
   /* The header and everything in it, in pixels. Every link, button and the
      search box in it is one control height, centred by flex. */
@@ -156,7 +156,6 @@
   --color-season-newyear-1: rgba(240, 202, 108, 0.46);
   --color-season-newyear-2: rgba(248, 224, 158, 0.32);
   --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
-  --shadow-raised-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
 /*

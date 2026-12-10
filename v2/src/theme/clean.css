@@ -6,43 +6,32 @@
  * look is picked (development, `?theme=clean`).
  */
 :root[data-look="clean"] {
-  --color-bg: #ffffff;
-  --color-surface: #ffffff;
+  --color-bg: #fff;
+  --color-surface: #fff;
+  --color-tint: #f4f4f5;
   --color-surface-hover: #f4f4f5;
-  --color-header-bg: #ffffff;
-  --color-header-text: #1f1f1f;
-  --color-header-text-muted: #555555;
-  --color-header-input-bg: #ffffff;
-  --color-header-input-text: #1f1f1f;
-  --color-header-outline: #d4d4d8;
+  --color-header-input-bg: #fff;
   --color-text: #1f1f1f;
-  --color-text-muted: #555555;
+  --color-text-muted: #555;
   --color-text-faint: #8a8a8f;
   --color-heading: #1f1f1f;
+  --color-accent: #b00020;
   --color-link: #b00020;
   --color-link-hover: #8a0019;
   --color-link-accent: #b00020;
-  --color-accent: #b00020;
-  --color-accent-text: #ffffff;
   --color-accent-soft: #fbe9ec;
   --color-border: #d4d4d8;
   --color-divider: #d4d4d8;
-  --color-chip-bg: #f4f4f5;
   --color-chip-text: #3f3f46;
-  --color-button-bg: #f4f4f5;
-  --color-button-text: #1f1f1f;
   --color-button-hover: #e4e4e7;
-  --color-table-head: transparent;
   --color-table-head-sorted: transparent;
   --color-chart-bar: #3f3f46;
   --color-chart-bar-compare: #b00020;
   --color-chart-hist-bar: #c96672;
   --color-chart-hist-bar-peak: #b00020;
   --color-chart-hist-label-peak: #b00020;
-  --color-chart-line: #b00020;
   --color-chart-area: #b000200d;
   --color-chart-grid: #e4e4e7;
-  --color-chart-axis: #555555;
   --color-focus: #b00020;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,98 +39,71 @@
   --radius-md: 6px;
   --radius-lg: 6px;
   --shadow-raised: none;
-  --shadow-raised-hover: none;
-  --shadow-subtle: none;
   --container-width: 56rem;
   --header-height: 63px;
 }
 
 :root[data-look="clean"][data-theme="dark"] {
   --color-bg: #18181b;
-  --color-surface: #18181b;
+  --color-tint: #27272a;
   --color-surface-hover: #3f3f46;
-  --color-header-bg: #18181b;
-  --color-header-text: #ededed;
-  --color-header-text-muted: #a1a1aa;
-  --color-header-input-bg: #18181b;
-  --color-header-input-text: #ededed;
-  --color-header-outline: #3f3f46;
   --color-text: #ededed;
   --color-text-muted: #a1a1aa;
   --color-text-faint: #71717a;
-  --color-heading: #ededed;
-  --color-link: #f87171;
-  --color-link-hover: #fca5a5;
-  --color-link-accent: #f87171;
   --color-accent: #f87171;
+  --color-link-hover: #fca5a5;
   --color-accent-text: #18181b;
   --color-accent-soft: #3b1f22;
   --color-border: #3f3f46;
-  --color-divider: #3f3f46;
-  --color-chip-bg: #27272a;
   --color-chip-text: #d4d4d8;
-  --color-button-bg: #27272a;
-  --color-button-text: #ededed;
   --color-button-hover: #3f3f46;
   --color-chart-bar: #a1a1aa;
-  --color-chart-bar-compare: #f87171;
   --color-chart-hist-bar: #a8545b;
-  --color-chart-hist-bar-peak: #f87171;
-  --color-chart-hist-label-peak: #f87171;
-  --color-chart-line: #f87171;
   --color-chart-area: #f871710f;
   --color-chart-grid: #3f3f46;
-  --color-chart-axis: #a1a1aa;
-  --color-focus: #f87171;
 }
 
 /* The header is part of the page, divided by a rule, not a dark bar. */
-:root[data-look="clean"] .site-header {
+[data-look="clean"] .site-header {
   border-bottom: 1px solid var(--color-border);
 }
 
 /* Headings are lighter and tighter, as the account pages. */
-:root[data-look="clean"] h1 {
+[data-look="clean"] h1 {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 /* Buttons are flat, with a border instead of a fill change. */
-:root[data-look="clean"] .button {
+[data-look="clean"] .button {
   border: 1px solid var(--color-border);
   font-weight: 600;
 }
 
-:root[data-look="clean"] .button-primary {
+[data-look="clean"] .button-primary {
   border-color: var(--color-accent);
 }
 
 /* Tables are plain: a rule under each row, muted small heads. */
-:root[data-look="clean"] th {
+[data-look="clean"] th {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
-/* The home cards keep to the same column as everything else. */
-:root[data-look="clean"] .feature-cards {
-  max-width: var(--container-width);
-  margin-inline: auto;
-}
-
 /* Explore's table: no box and no column rules, a rule under each row. */
-:root[data-look="clean"] .explore-table table {
+[data-look="clean"] .explore-table table {
   border: 0;
   border-radius: 0;
 }
 
-:root[data-look="clean"] .explore-table th,
-:root[data-look="clean"] .explore-table td {
+[data-look="clean"] .explore-table th,
+[data-look="clean"] .explore-table td {
   border-left: 0;
   padding-inline: 0 var(--space-4);
 }
 
 /* The header's search box sits on the page, so it gets a border. */
-:root[data-look="clean"] .site-header .search-box-input {
+[data-look="clean"] .site-header .search-box-input {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
 }

@@ -22,7 +22,7 @@ export const shortlistSaveMessages = {
   fullHint: /*i18n*/ {
     id: "shortlistSave.fullHint",
     comment:
-      "Tooltip shown when the shortlist already holds the maximum of 4 courses",
-    message: "Shortlist holds up to 4 courses",
+      "Tooltip shown when the shortlist already holds the maximum of 20 courses",
+    message: "Shortlist holds up to 20 courses",
   },
 };

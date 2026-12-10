@@ -717,19 +717,19 @@ msgid "compare.title"
 msgstr "课程对比"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "并排比较课程。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和 STAT 302。"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "最多并排比较 4 门课程。"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
-msgstr "并排对比最多 4 门 UW-Madison 课程。"
+msgstr "并排对比 UW-Madison 课程。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1871,6 +1871,11 @@ msgid "shortlistSave.saveAria"
 msgstr "将 {course} 加入备选清单"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
+
+#. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "保存图片"
@@ -1879,11 +1884,6 @@ msgstr "保存图片"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "保存到我的备选清单"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.emptyBody"
-msgstr "可在搜索结果或课程页面收藏最多 4 门课程，在这里并排对比。"
 
 #. Short label on a button when a course is already in the shortlist
 #. js-lingui-explicit-id
@@ -2061,11 +2061,11 @@ msgstr "备选清单"
 msgid "shortlistPage.heading"
 msgstr "备选清单"
 
-#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
-msgstr "备选清单最多可保存 4 门课程"
+msgstr "备选清单最多可保存 20 门课程"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

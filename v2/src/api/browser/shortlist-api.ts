@@ -6,7 +6,7 @@ export function shortlistCoursesPath(codes: readonly string[]): string {
   return `/shortlist/courses?${params.toString()}`;
 }
 
-/** Fetches comparison data for up to 4 saved course codes from this site. */
+/** Fetches comparison data for up to 20 saved course codes from this site. */
 export async function fetchShortlistCourses(
   codes: readonly string[],
   signal: AbortSignal,

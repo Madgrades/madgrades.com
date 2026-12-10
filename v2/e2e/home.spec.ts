@@ -13,8 +13,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
         page.getByRole("combobox"),
-        page.getByRole("link", { name: "COMP SCI 300" }),
-        page.getByRole("link", { name: "CHEM 103" }),
+        page.getByRole("link", { name: "COMP SCI 300", exact: true }),
+        page.getByRole("link", { name: "Mathematics", exact: true }),
+        page.getByRole("link", { name: "Fall 2026", exact: true }),
       ]) {
         const box = await locator.boundingBox();
         expect(box).not.toBeNull();
@@ -26,7 +27,30 @@ test.describe("home", { tag: "@journey:home" }, () => {
         );
       }
 
+      // All 3 Try chips sit on one row without wrapping or clipping.
+      const tryChips = page.locator(".search-box-try-chip");
+      await expect(tryChips).toHaveCount(3);
+      const chipBoxes = await Promise.all([
+        tryChips.nth(0).boundingBox(),
+        tryChips.nth(1).boundingBox(),
+        tryChips.nth(2).boundingBox(),
+      ]);
+      for (const chipBox of chipBoxes) {
+        expect(chipBox).not.toBeNull();
+        expect(Math.abs((chipBox?.y ?? 0) - (chipBoxes[0]?.y ?? 0))).toBeLessThan(
+          4,
+        );
+      }
+
       if (width < 768) {
+        const cue = page.getByRole("link", { name: "More below" });
+        await expect(cue).toBeVisible();
+        const cueBox = await cue.boundingBox();
+        expect(cueBox).not.toBeNull();
+        expect((cueBox?.y ?? 0) + (cueBox?.height ?? Infinity)).toBeLessThanOrEqual(
+          height,
+        );
+
         const offeredBox = await page
           .locator(".offered-next-term")
           .boundingBox();
@@ -38,6 +62,8 @@ test.describe("home", { tag: "@journey:home" }, () => {
           .boundingBox();
         expect(subjectsBox).not.toBeNull();
         expect(subjectsBox?.y ?? 0).toBeGreaterThanOrEqual(height - 1);
+      } else {
+        await expect(page.locator(".scroll-cue")).toBeHidden();
       }
 
       const overflow = await page.evaluate(
@@ -65,10 +91,32 @@ test.describe("home", { tag: "@journey:home" }, () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "PSYCH 202", exact: true }).click();
+    await page.getByRole("link", { name: "Mathematics", exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("combobox")).toHaveValue("PSYCH 202");
+    await expect(page.getByRole("combobox")).toHaveValue("Mathematics");
     await expect(page.locator(".search-box-results")).toBeVisible();
+  });
+
+  test("tapping the semester Try chip opens that term page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const chip = page.locator(".search-box-try-chip", { hasText: "Fall 2026" });
+    await expect(chip).toHaveAttribute("href", "/terms/fall-2026");
+  });
+
+  test("mobile scroll cue scrolls to the next section and fades out", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const cue = page.getByRole("link", { name: "More below" });
+    await expect(cue).toBeVisible();
+    await cue.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(
+      200,
+    );
+    await expect(page.locator(".scroll-cue")).toHaveClass(/is-hidden/);
   });
 
   test("hero search dropdown stays anchored to the input and inside a 1024px viewport", async ({

@@ -44,6 +44,7 @@ import {
   quickPickQueries,
   setCachedSuggestions,
   type Suggestions,
+  type TryChip,
 } from "./suggestions.ts";
 import "./search-box.css";
 
@@ -91,6 +92,8 @@ export interface SearchBoxProps {
   readonly autoFocus?: boolean;
   /** Where the rotating examples typed into the hero's placeholder are. */
   readonly examplesUrl?: string;
+  /** Server-chosen chips shown under the hero search box. */
+  readonly tryChips?: readonly TryChip[];
   /** Kept on the results page while picking a course to compare with. */
   readonly compareWith?: string;
   /** Other fields a new search keeps, such as the search page's filters. */
@@ -568,18 +571,33 @@ export function SearchBox(props: SearchBoxProps) {
       {variant === "hero" && !open && (
         <div className="search-box-try">
           <span className="search-box-try-label">{labels.tryLabel}:</span>
-          {quickPickQueries.map((sample) => (
-            <a
-              key={sample}
-              className="search-box-try-chip"
-              href={`/search?query=${encodeURIComponent(sample)}`}
-              onClick={(event) => {
-                pickSample(event, sample);
-              }}
-            >
-              {sample}
-            </a>
-          ))}
+          {(
+            props.tryChips ??
+            quickPickQueries.map(
+              (label): TryChip => ({ kind: "query", label }),
+            )
+          ).map((chip) =>
+            chip.kind === "link" ? (
+              <a
+                key={`link:${chip.href}`}
+                className="search-box-try-chip"
+                href={chip.href}
+              >
+                {chip.label}
+              </a>
+            ) : (
+              <a
+                key={`query:${chip.label}`}
+                className="search-box-try-chip"
+                href={`/search?query=${encodeURIComponent(chip.label)}`}
+                onClick={(event) => {
+                  pickSample(event, chip.label);
+                }}
+              >
+                {chip.label}
+              </a>
+            ),
+          )}
         </div>
       )}
       {props.compareWith !== undefined && (

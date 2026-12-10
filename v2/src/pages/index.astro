@@ -16,6 +16,8 @@ const api = apiForRequest(
   Astro.locals.apiTiming,
 );
 const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
+const hasOfferedNextTerm =
+  home.nextTerm !== undefined && home.popularSubjects.length > 0;
 ---
 
 <PageLayout
@@ -29,14 +31,17 @@ const [chrome, home] = await Promise.all([loadChrome(api), loadHome(api)]);
     search={chrome.search}
     firstTerm={home.firstTerm}
     updatedTerm={chrome.updatedTerm}
+    nextTerm={home.nextTerm}
     specimen={home.popularSubjects[0]}
     specimens={home.popularSubjects}
   />
   <OfferedNextTerm
+    id={hasOfferedNextTerm ? "home-more" : undefined}
     nextTerm={home.nextTerm}
     subjects={home.popularSubjects}
   />
   <PopularSubjects
+    id={hasOfferedNextTerm ? undefined : "home-more"}
     subjects={home.popularSubjects}
     totalSubjects={home.totalSubjects}
   />

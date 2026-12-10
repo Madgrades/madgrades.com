@@ -4,6 +4,9 @@
 // level (100s through 600+), and GPA over time below.
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
+import { buildTermCitations } from "../../../domain/course/term-citations.ts";
+import { termReportSource } from "../../../domain/course/term-source.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
   availableLevels,
@@ -44,6 +47,8 @@ import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
+import { courseHeadingMessages } from "../../course/course-heading/course-heading.messages.ts";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
@@ -261,6 +266,35 @@ const showOfferedChip =
   offeredCount > 0 &&
   (offeredCount < allRows.length || filteringByTerm);
 const baseUrl = subjectPath(subject);
+const entityReportBase: TermReportEntity = {
+  entityName: `${subject.abbreviation}: ${displayName}`,
+  entityCode: subject.code,
+  pagePath: baseUrl,
+};
+const termSourcesByCode = new Map(
+  view.gpaSeries
+    .filter((point) => point.kind === "graded")
+    .map((point) => [point.term.code, termReportSource(point.term.code)]),
+);
+const gpaChartTerms = gpa.terms.map((term, index) => ({
+  termCode: term.code,
+  termLabel: termName(term),
+  gpa: gpa.values[0]?.[index],
+}));
+const gpaTermCitations = buildTermCitations({
+  terms: gpaChartTerms,
+  sources: termSourcesByCode,
+  report: entityReportBase,
+});
+const sourcesCitations = buildTermCitations({
+  terms: gpaChartTerms.filter((entry) =>
+    isTermInBounds(entry.termCode, scoped.effectiveBounds),
+  ),
+  sources: termSourcesByCode,
+  report: entityReportBase,
+});
+const hasSourcesDisclosure =
+  scoped.grades.kind === "graded" || sourcesCitations.length > 0;
 const clearFiltersHref = subjectFilterHref(baseUrl, {
   timeframeParams: extraTimeframeParams,
   baseline: activeBaselineParam,
@@ -330,6 +364,17 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 timeframe={effectiveTimeframe}
                 availability={scoped.availability}
               />
+              {hasSourcesDisclosure && (
+                <sup class="gpa-sup">
+                  <a
+                    class="gpa-footnote"
+                    href="#sources"
+                    aria-label={t(courseHeadingMessages.sourcesFootnoteAria)}
+                  >
+                    †
+                  </a>
+                </sup>
+              )}
             </span>
             <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
           </span>
@@ -396,14 +441,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         />
         <SourceAttribution
           slot="footer"
+          termCitations={sourcesCitations}
+          hasTermSources={termSourcesByCode.size > 0 && gpa.terms.length > 0}
+          termTableHref={gpa.terms.length > 0 ? "#gpa-by-term" : undefined}
           semesterCount={scopedSemesterCount}
           spanRange={range}
           methodologyHref="/about#methodology"
           report={{
             entityKind: "subject",
-            entityName: `${subject.abbreviation}: ${displayName}`,
-            entityCode: subject.code,
-            pagePath: baseUrl,
+            ...entityReportBase,
           }}
         />
       </ChartCard>
@@ -552,6 +598,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (
     <section class="gpa-trend">
       <ChartCard
+        id="gpa-by-term"
         title={t(gpaChartMessages.cardTitle)}
         subtitle={scopedActive ? range : undefined}
         downloadName={gpaDownloadName}
@@ -576,6 +623,8 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           terms={gpa.terms.map(termName)}
           termCodes={gpa.terms.map((term) => term.code)}
           windowBounds={scoped.effectiveBounds}
+          sources={termSourcesByCode}
+          report={entityReportBase}
           series={[
             {
               name: baselineLabel,
@@ -584,8 +633,26 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
             },
           ]}
         />
+        <SourceAttribution
+          slot="footer"
+          termCitations={gpaTermCitations}
+          report={{
+            entityKind: "subject",
+            ...entityReportBase,
+          }}
+        />
       </ChartCard>
     </section>
+  )}
+  {hasSourcesDisclosure && (
+    <SourcesCalculation
+      id="sources"
+      grades={scoped.grades}
+      nonLetter={scoped.nonLetter}
+      scopeLabel={baselineLabel}
+      range={range}
+      citations={sourcesCitations}
+    />
   )}
 </div>
 
@@ -690,7 +757,31 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   }
 
   .label {
+    display: inline-flex;
+    align-items: baseline;
     font-weight: 700;
+  }
+
+  .gpa-sup {
+    line-height: 0;
+  }
+
+  .gpa-footnote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin: -6px -4px -6px -2px;
+    font-size: 0.75em;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border-radius: 999px;
+  }
+
+  .gpa-footnote:hover {
+    color: var(--color-link-accent);
   }
 
   .gpa-text :global(.gpa-scale) {

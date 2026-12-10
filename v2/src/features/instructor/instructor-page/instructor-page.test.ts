@@ -94,14 +94,23 @@ async function render(props: {
 }
 
 describe("InstructorPage", () => {
-  it("shows the instructor's terms and courses taught without GPA charts", async () => {
+  it("shows the instructor's terms, courses taught, bottom grade distribution, and sources", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
     expect(html).toContain('aria-label="Breadcrumb"');
     expect(html).toMatch(/href="\/instructors"[^>]*>Instructors<\/a>/);
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
-    expect(html).not.toContain("MARC RENAULT: Cumulative");
+    expect(html).toContain("MARC RENAULT: Cumulative");
+    expect(html).toContain('id="overall-grades"');
+    expect(html).toContain('id="sources"');
+    expect(html).toContain("<math");
+    expect(html.indexOf("Courses taught")).toBeLessThan(
+      html.indexOf('id="overall-grades"'),
+    );
+    expect(html.indexOf('id="overall-grades"')).toBeLessThan(
+      html.indexOf('id="sources"'),
+    );
     expect(html).not.toContain("GPA by term");
     expect(html).not.toContain("GPA 3.750");
     expect(html).not.toContain("No A to F grades");

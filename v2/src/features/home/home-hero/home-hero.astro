@@ -5,7 +5,6 @@
 // the first thing a visitor sees is the data itself, not an illustration.
 import { SearchBox } from "../../../islands/search-box/search-box.tsx";
 import { t } from "../../../i18n/i18n.ts";
-import { termName } from "../../../i18n/term-name.ts";
 import {
   formatCompactCount,
   formatWholePercent,
@@ -27,9 +26,18 @@ interface Props {
 }
 const { search, firstTerm, updatedTerm, specimen, specimens } = Astro.props;
 
+const lastYearMatch = /\b(\d{4})\b/.exec(updatedTerm ?? "");
+const lastYear =
+  lastYearMatch?.[1] !== undefined ? Number(lastYearMatch[1]) : undefined;
 const kicker =
-  firstTerm !== undefined && updatedTerm !== undefined
-    ? t(m.range, { first: termName(firstTerm), last: updatedTerm })
+  firstTerm !== undefined &&
+  lastYear !== undefined &&
+  lastYear > firstTerm.year
+    ? t(m.range, {
+        years: String(lastYear - firstTerm.year),
+        firstYear: String(firstTerm.year),
+        lastYear: String(lastYear),
+      })
     : t(m.fallbackRange);
 const initialSpecimen = specimen ?? specimens?.[0];
 const shares =

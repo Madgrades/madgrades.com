@@ -10,23 +10,22 @@ export const homeHeroMessages = {
   },
   range: /*i18n*/ {
     id: "home.range",
-    message: "Grade reports from {first} to {last}",
+    message: "{years} years · {firstYear} to {lastYear}",
     comment:
-      "Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.",
+      "Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.",
   },
   fallbackRange: /*i18n*/ {
     id: "home.fallbackRange",
-    message: "Grade reports since 1996",
+    message: "Since 1996",
     comment:
       "Eyebrow above the home headline when the exact date range is unavailable.",
   },
   headline: /*i18n*/ {
     id: "home.headline",
-    message: "UW-Madison grades, course by course",
+    message: "Grades for every UW-Madison class",
   },
   subline: /*i18n*/ {
     id: "home.subline",
-    message:
-      "Search a course, subject or instructor. Every chart comes from the registrar's own grade reports.",
+    message: "Search by course, subject, or instructor.",
   },
 };

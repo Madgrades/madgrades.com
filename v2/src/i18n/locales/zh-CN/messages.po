@@ -290,6 +290,12 @@ msgstr "{term} PDF（{pages}）"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr "{years}年 · {firstYear}至{lastYear}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -1048,17 +1054,10 @@ msgstr "成绩分布：{first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "成绩分布：最常见的成绩为 {grade}"
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr "{first}至{last}的成绩报告"
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr "1996年以来的成绩报告"
+msgid "home.headline"
+msgstr "UW-Madison 每门课程的成绩分布"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -1650,11 +1649,6 @@ msgid "instructorsDir.searchButton"
 msgstr "搜索"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr "搜索课程、学科或教师。所有图表都来自注册处自己的成绩报告。"
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr "按姓名搜索或按 A 至 Z 浏览 UW-Madison 教师及其课程成绩记录。"
@@ -1663,6 +1657,11 @@ msgstr "按姓名搜索或按 A 至 Z 浏览 UW-Madison 教师及其课程成绩
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "搜索并可视化 UW-Madison 课程成绩分布。"
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "按课程、学科或教师搜索。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -1824,6 +1823,12 @@ msgstr "正在显示 {name}，清除图表筛选"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr "自1996年起"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2171,11 +2176,6 @@ msgstr "UW-Madison 学科目录"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.scale"
 msgstr "UW-Madison 绩点：A 4.0，AB 3.5，B 3.0，BC 2.5，C 2.0，D 1.0，F 0。"
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
-msgstr "UW-Madison 成绩，一门一门看"
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

@@ -6,6 +6,9 @@ import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
+import DirectoryChrome, {
+  type DirectoryLetterItem,
+} from "../directory-chrome/directory-chrome.astro";
 import { alphabet, type Letter } from "../letter-index.ts";
 import type {
   InstructorsDirectory,
@@ -35,88 +38,65 @@ const chips = directory.subjects.map((subject) => ({
     page: 1,
   }),
 }));
+
+let subtitleText: string;
+if (query.letter !== undefined) {
+  subtitleText = t(m.letterCount, {
+    count: directory.total ?? directory.entries.length,
+    letter: query.letter,
+  });
+} else if (query.query !== "") {
+  subtitleText =
+    directory.total !== undefined
+      ? t(m.matchingCount, { count: directory.total })
+      : t(m.pageOnly, { page: query.page });
+} else if (directory.pages > 1) {
+  subtitleText = t(m.pageOfPages, {
+    page: query.page,
+    pages: directory.pages,
+  });
+} else {
+  subtitleText = t(m.totalCount, { count: directory.entries.length });
+}
+
+const letterItems: DirectoryLetterItem[] = [
+  {
+    label: t(m.all),
+    href: urlFor({ query: "", letter: undefined, page: 1 }),
+    isAll: true,
+    current: query.query === "" && query.letter === undefined,
+  },
+  ...alphabet.map((letter: Letter) => ({
+    label: letter,
+    href: urlFor({ query: "", letter, subjects: [], page: 1 }),
+    current: query.letter === letter,
+  })),
+];
 ---
 
 <div class="container instructors-directory">
-  <header class="head">
-    <h1>{t(m.heading)}</h1>
-    <form
-      class="search-form"
-      action="/instructors"
-      method="get"
-      role="search"
-      data-instructors-filter
-    >
-      <label class="visually-hidden" for="instructor-search">
-        {t(m.searchLabel)}
-      </label>
-      <input
-        id="instructor-search"
-        class="search-input"
-        type="search"
-        name="query"
-        value={query.query}
-        placeholder={t(m.searchPlaceholder)}
-        autocomplete="off"
-      />
-      <button class="button button-primary" type="submit">
-        {t(m.searchButton)}
-      </button>
-      <a
-        class="clear"
-        href="/instructors"
-        data-instructors-clear
-        hidden={query.query === "" && query.letter === undefined}
-      >
-        {t(m.clear)}
-      </a>
-    </form>
-  </header>
-
-  <nav class="letters" aria-label={t(m.letterNav)}>
-    <a
-      class="letter-link"
-      href={urlFor({ query: "", letter: undefined, page: 1 })}
-      data-letter-all
-      aria-current={
-        query.query === "" && query.letter === undefined ? "page" : undefined
-      }
-    >
-      {t(m.all)}
-    </a>
-    {alphabet.map((letter: Letter) => (
-      <a
-        class="letter-link"
-        href={urlFor({ query: "", letter, subjects: [], page: 1 })}
-        aria-current={query.letter === letter ? "page" : undefined}
-      >
-        {letter}
-      </a>
-    ))}
-  </nav>
-  <script is:inline>
-    (() => {
-      const bar = document.querySelector(".instructors-directory .letters");
-      const active = bar?.querySelector('[aria-current="page"]');
-      if (!(bar instanceof HTMLElement) || !(active instanceof HTMLElement)) {
-        return;
-      }
-      if (bar.scrollWidth <= bar.clientWidth) {
-        return;
-      }
-      const barRect = bar.getBoundingClientRect();
-      const activeRect = active.getBoundingClientRect();
-      const target =
-        activeRect.left -
-        barRect.left +
-        bar.scrollLeft -
-        (bar.clientWidth - activeRect.width) / 2;
-      bar.scrollLeft = Math.max(
-        0,
-        Math.min(target, bar.scrollWidth - bar.clientWidth),
-      );
-    })();
-  </script>
+  <DirectoryChrome
+    heading={t(m.heading)}
+    subtitle={{
+      text: subtitleText,
+      dataAttr: "instructors",
+    }}
+    search={{
+      action: "/instructors",
+      inputId: "instructor-search",
+      inputName: "query",
+      value: query.query,
+      label: t(m.searchLabel),
+      placeholder: t(m.searchPlaceholder),
+      submitLabel: t(m.searchButton),
+      clearHref: "/instructors",
+      clearLabel: t(m.clear),
+      showClear: query.query !== "" || query.letter !== undefined,
+      filterKey: "instructors",
+    }}
+    letters={letterItems}
+    lettersLabel={t(m.letterNav)}
+  />
 
   <div class="results" data-instructors-results>
     {chips.length > 0 && (
@@ -161,101 +141,12 @@ const chips = directory.subjects.map((subject) => ({
     padding-bottom: var(--space-8);
   }
 
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-    margin-bottom: var(--space-4);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: var(--font-size-2xl);
-  }
-
-  .search-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    flex: 1;
-    max-width: 440px;
-  }
-
-  .search-input {
-    flex: 1;
-    min-width: 180px;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .search-input:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 1px;
-  }
-
-  .clear {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-  }
-
-  .clear[hidden] {
-    display: none;
-  }
-
   .results {
     transition: opacity var(--duration-fast);
   }
 
   .results[aria-busy="true"] {
     opacity: 0.6;
-  }
-
-  .letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-bottom: var(--space-5);
-  }
-
-  .letter-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--duration-fast);
-  }
-
-  .letter-link:hover,
-  .letter-link:active {
-    color: var(--color-link-accent);
-    background: var(--color-surface-hover);
-  }
-
-  .letter-link[aria-current="page"] {
-    color: var(--color-heading);
-    background: var(--color-accent-soft);
   }
 
   .chips-row {
@@ -278,36 +169,6 @@ const chips = directory.subjects.map((subject) => ({
   @media (max-width: 767px) {
     .instructors-directory {
       padding-top: var(--space-4);
-    }
-
-    h1 {
-      font-size: var(--font-size-xl);
-    }
-
-    .search-form {
-      max-width: none;
-      width: 100%;
-    }
-
-    .search-input {
-      min-width: 0;
-    }
-
-    .letters {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-bottom: var(--space-4);
-    }
-
-    .letters::-webkit-scrollbar {
-      display: none;
-    }
-
-    .letter-link {
-      flex-shrink: 0;
-      min-width: 40px;
-      min-height: 40px;
     }
 
     .index {

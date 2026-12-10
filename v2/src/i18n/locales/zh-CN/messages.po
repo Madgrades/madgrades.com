@@ -71,6 +71,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, other {以 {letter} 开头的 # 位教师}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, other {# 位教师}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, other {# 位匹配的教师}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
@@ -2005,6 +2020,16 @@ msgstr "总体成绩"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "第 {page} 页"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "第 {page} 页"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "第 {page} 页，共 {pages} 页"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

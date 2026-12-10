@@ -3,6 +3,9 @@
 // grade histogram and no GPA number.
 import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+import DirectoryChrome, {
+  type DirectoryLetterItem,
+} from "../directory-chrome/directory-chrome.astro";
 import type { SubjectsDirectory } from "../load-subjects-directory.ts";
 import {
   formatFilteredCount,
@@ -46,74 +49,40 @@ const initialSubtitle = formatFilteredCount(
   query,
   countTemplates,
 );
+const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
+  label: group.letter,
+  href: `#letter-${group.letter}`,
+  letterKey: group.letter,
+  hidden: !group.visible,
+}));
 ---
 
 <div class="container subjects-directory">
-  <header class="head">
-    <div class="head-title">
-      <h1>{t(m.heading)}</h1>
-      <p
-        class="subtitle"
-        data-subjects-count
-        data-count-all={countTemplates.all}
-        data-count-one={countTemplates.one}
-        data-count-other={countTemplates.other}
-      >
-        {initialSubtitle}
-      </p>
-    </div>
-    <form
-      class="search-form"
-      action="/subjects"
-      method="get"
-      role="search"
-      data-subjects-filter
-    >
-      <label class="visually-hidden" for="subject-search">
-        {t(m.searchLabel)}
-      </label>
-      <input
-        id="subject-search"
-        class="search-input"
-        type="search"
-        name="q"
-        value={query}
-        placeholder={t(m.searchPlaceholder)}
-        autocomplete="off"
-      />
-      <button class="button button-primary" type="submit">
-        {t(m.searchButton)}
-      </button>
-      <a
-        class="clear"
-        href="/subjects"
-        data-subjects-clear
-        hidden={query === ""}
-      >
-        {t(m.clear)}
-      </a>
-    </form>
-  </header>
-
-  {groups.length > 0 && (
-    <nav
-      class="letters"
-      aria-label={t(m.jumpNav)}
-      data-subjects-letters
-      hidden={visibleCount === 0}
-    >
-      {groups.map((group) => (
-        <a
-          class="letter-link"
-          href={`#letter-${group.letter}`}
-          data-letter-link={group.letter}
-          hidden={!group.visible}
-        >
-          {group.letter}
-        </a>
-      ))}
-    </nav>
-  )}
+  <DirectoryChrome
+    heading={t(m.heading)}
+    subtitle={{
+      text: initialSubtitle,
+      dataAttr: "subjects",
+      countTemplates,
+    }}
+    search={{
+      action: "/subjects",
+      inputId: "subject-search",
+      inputName: "q",
+      value: query,
+      label: t(m.searchLabel),
+      placeholder: t(m.searchPlaceholder),
+      submitLabel: t(m.searchButton),
+      clearHref: "/subjects",
+      clearLabel: t(m.clear),
+      showClear: query !== "",
+      filterKey: "subjects",
+    }}
+    letters={letterItems}
+    lettersLabel={t(m.jumpNav)}
+    lettersHidden={visibleCount === 0}
+    lettersDataAttr="subjects"
+  />
 
   <p class="empty" data-subjects-empty hidden={visibleCount > 0}>
     {t(m.empty)}
@@ -164,95 +133,6 @@ const initialSubtitle = formatFilteredCount(
     padding-bottom: var(--space-8);
   }
 
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-5);
-    margin-bottom: var(--space-4);
-  }
-
-  .head-title {
-    min-width: 0;
-  }
-
-  h1 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--font-size-2xl);
-  }
-
-  .subtitle {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
-
-  .search-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
-    flex: 1;
-    max-width: 440px;
-  }
-
-  .search-input {
-    flex: 1;
-    min-width: 180px;
-    min-height: 44px;
-    padding: 0 var(--space-3);
-    font-family: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .search-input:focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 1px;
-  }
-
-  .clear {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-  }
-
-  .letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-bottom: var(--space-6);
-  }
-
-  .letter-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--duration-fast);
-  }
-
-  .letter-link:hover,
-  .letter-link:active {
-    color: var(--color-link-accent);
-    background: var(--color-surface-hover);
-  }
-
   .groups {
     display: flex;
     flex-direction: column;
@@ -285,9 +165,6 @@ const initialSubtitle = formatFilteredCount(
     color: var(--color-text-muted);
   }
 
-  .clear[hidden],
-  .letters[hidden],
-  .letter-link[hidden],
   .group[hidden],
   .empty[hidden],
   .index li[hidden] {
@@ -297,36 +174,6 @@ const initialSubtitle = formatFilteredCount(
   @media (max-width: 767px) {
     .subjects-directory {
       padding-top: var(--space-4);
-    }
-
-    h1 {
-      font-size: var(--font-size-xl);
-    }
-
-    .search-form {
-      max-width: none;
-      width: 100%;
-    }
-
-    .search-input {
-      min-width: 0;
-    }
-
-    .letters {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-bottom: var(--space-4);
-    }
-
-    .letters::-webkit-scrollbar {
-      display: none;
-    }
-
-    .letter-link {
-      flex-shrink: 0;
-      min-width: 40px;
-      min-height: 40px;
     }
 
     .index {

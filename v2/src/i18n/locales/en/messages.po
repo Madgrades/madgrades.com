@@ -68,6 +68,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, one {# instructor starting with {letter}} other {# instructors starting with {letter}}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, one {# instructor} other {# instructors}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, one {# matching instructor} other {# matching instructors}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
@@ -2002,6 +2017,16 @@ msgstr "Overall grades"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "Page {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "Page {page} of {pages}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

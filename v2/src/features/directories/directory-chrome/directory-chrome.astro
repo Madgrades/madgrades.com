@@ -1,0 +1,320 @@
+---
+// Shared header, search bar, and A to Z letter navigation for directory pages
+// (/subjects and /instructors). Keeps heading rhythm, tonal search controls,
+// and 44px touch targets cohesive while preserving each directory's underlying
+// anchor-jump or server-paginated behavior.
+
+export interface DirectoryLetterItem {
+  readonly label: string;
+  readonly href: string;
+  readonly current?: boolean | undefined;
+  readonly hidden?: boolean | undefined;
+  readonly letterKey?: string | undefined;
+  readonly isAll?: boolean | undefined;
+}
+
+export interface DirectorySubtitle {
+  readonly text: string;
+  readonly dataAttr: "subjects" | "instructors";
+  readonly countTemplates?:
+    | {
+        readonly all: string;
+        readonly one: string;
+        readonly other: string;
+      }
+    | undefined;
+}
+
+export interface DirectorySearch {
+  readonly action: string;
+  readonly inputId: string;
+  readonly inputName: string;
+  readonly value: string;
+  readonly label: string;
+  readonly placeholder: string;
+  readonly submitLabel: string;
+  readonly clearHref: string;
+  readonly clearLabel: string;
+  readonly showClear: boolean;
+  readonly filterKey: "subjects" | "instructors";
+}
+
+interface Props {
+  heading: string;
+  subtitle?: DirectorySubtitle | undefined;
+  search: DirectorySearch;
+  letters: readonly DirectoryLetterItem[];
+  lettersLabel: string;
+  lettersHidden?: boolean | undefined;
+  lettersDataAttr?: "subjects" | undefined;
+}
+
+const {
+  heading,
+  subtitle,
+  search,
+  letters,
+  lettersLabel,
+  lettersHidden = false,
+  lettersDataAttr,
+} = Astro.props;
+
+const hasCurrentLetter = letters.some((item) => item.current === true);
+---
+
+<div class="directory-chrome">
+  <header class="head">
+    <div class="head-title">
+      <h1>{heading}</h1>
+      {subtitle !== undefined && (
+        <p
+          class="subtitle"
+          data-subjects-count={
+            subtitle.dataAttr === "subjects" ? "" : undefined
+          }
+          data-instructors-subtitle={
+            subtitle.dataAttr === "instructors" ? "" : undefined
+          }
+          data-count-all={subtitle.countTemplates?.all}
+          data-count-one={subtitle.countTemplates?.one}
+          data-count-other={subtitle.countTemplates?.other}
+        >
+          {subtitle.text}
+        </p>
+      )}
+    </div>
+    <form
+      class="search-form"
+      action={search.action}
+      method="get"
+      role="search"
+      data-subjects-filter={search.filterKey === "subjects" ? "" : undefined}
+      data-instructors-filter={
+        search.filterKey === "instructors" ? "" : undefined
+      }
+    >
+      <label class="visually-hidden" for={search.inputId}>
+        {search.label}
+      </label>
+      <input
+        id={search.inputId}
+        class="field-input search-input"
+        type="search"
+        name={search.inputName}
+        value={search.value}
+        placeholder={search.placeholder}
+        autocomplete="off"
+      />
+      <button class="button button-primary" type="submit">
+        {search.submitLabel}
+      </button>
+      <a
+        class="clear"
+        href={search.clearHref}
+        data-subjects-clear={search.filterKey === "subjects" ? "" : undefined}
+        data-instructors-clear={
+          search.filterKey === "instructors" ? "" : undefined
+        }
+        hidden={!search.showClear}
+      >
+        {search.clearLabel}
+      </a>
+    </form>
+  </header>
+
+  {letters.length > 0 && (
+    <nav
+      class="letters"
+      aria-label={lettersLabel}
+      data-subjects-letters={lettersDataAttr === "subjects" ? "" : undefined}
+      hidden={lettersHidden}
+    >
+      {letters.map((item) => (
+        <a
+          class="letter-link"
+          href={item.href}
+          aria-current={item.current ? "page" : undefined}
+          data-letter-link={item.letterKey}
+          data-letter-all={item.isAll ? "" : undefined}
+          hidden={item.hidden}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  )}
+</div>
+
+{hasCurrentLetter && <script is:inline>
+  (() => {
+    const bar = document.querySelector(".directory-chrome .letters");
+    const active = bar?.querySelector('[aria-current="page"]');
+    if (!(bar instanceof HTMLElement) || !(active instanceof HTMLElement)) {
+      return;
+    }
+    if (bar.scrollWidth <= bar.clientWidth) {
+      return;
+    }
+    const barRect = bar.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const target =
+      activeRect.left -
+      barRect.left +
+      bar.scrollLeft -
+      (bar.clientWidth - activeRect.width) / 2;
+    bar.scrollLeft = Math.max(
+      0,
+      Math.min(target, bar.scrollWidth - bar.clientWidth),
+    );
+  })();
+</script>}
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    margin-bottom: var(--space-4);
+  }
+
+  .head-title {
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-2xl);
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1 1 280px;
+    max-width: 440px;
+  }
+
+  .search-input {
+    width: auto;
+    flex: 1;
+    min-width: 160px;
+    font-size: var(--font-size-sm);
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    border-radius: 999px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .clear:hover {
+    color: var(--color-link-accent);
+    background: var(--color-tint);
+  }
+
+  .clear:active {
+    opacity: 0.8;
+  }
+
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-bottom: var(--space-5);
+  }
+
+  .letter-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: var(--radius-sm);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .letter-link:hover {
+    color: var(--color-link-accent);
+    background: var(--color-surface-hover);
+  }
+
+  .letter-link:active {
+    color: var(--color-link-accent);
+    background: var(--color-surface-hover);
+    opacity: 0.8;
+  }
+
+  .letter-link[aria-current="page"] {
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+  }
+
+  .clear[hidden],
+  .letters[hidden],
+  .letter-link[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    h1 {
+      font-size: var(--font-size-xl);
+    }
+
+    .search-form {
+      flex-basis: 100%;
+      max-width: none;
+      width: 100%;
+    }
+
+    .search-input {
+      min-width: 0;
+    }
+
+    .letters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .letters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .letter-link {
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>

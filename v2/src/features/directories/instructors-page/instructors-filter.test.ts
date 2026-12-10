@@ -37,6 +37,7 @@ describe("watchInstructorsFilter", () => {
     window.history.replaceState(null, "", "/instructors");
     document.body.innerHTML = `
       <div class="instructors-directory">
+        <p data-instructors-subtitle>Page 1 of 75</p>
         <form data-instructors-filter action="/instructors" method="get">
           <input id="instructor-search" name="query" value="" />
           <button type="submit">Search</button>
@@ -116,11 +117,14 @@ describe("watchInstructorsFilter", () => {
 
     // Active second response resolves.
     resolvers[1]?.(
-      `<div data-instructors-results><ol class="index"><li>MARC RENAULT</li></ol></div>`,
+      `<p data-instructors-subtitle>1 matching instructor</p><div data-instructors-results><ol class="index"><li>MARC RENAULT</li></ol></div>`,
     );
     await Promise.resolve();
 
     expect(results.textContent).toContain("MARC RENAULT");
+    expect(
+      requireEl("[data-instructors-subtitle]", HTMLElement).textContent,
+    ).toBe("1 matching instructor");
     expect(results.getAttribute("aria-busy")).toBeNull();
     expect(document.activeElement).toBe(input);
     expect(window.location.search).toBe("?query=renault");

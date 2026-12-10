@@ -1,6 +1,18 @@
 import type { ActiveSeason } from "../../domain/season/season.ts";
 import {
+  readSnapshot,
+  restoreHeaderFlakes,
+  restoreHeroFlakes,
+  snapshotSnow,
+  writeSnapshot,
+  type RimInfo,
+  type SavedFalling,
+  type SnowSnapshot,
+} from "./snow-persist.ts";
+import {
   rimFromRect,
+  seedHeroMounds,
+  spawnRimSpillFlake,
   stirFlakesNearPointer,
   trySettleFlake,
   type SettledFlake,
@@ -25,7 +37,7 @@ interface Particle {
   transient: boolean;
 }
 
-const MAX_TRANSIENT_FLAKES = 48;
+const MAX_TRANSIENT_FLAKES = 72;
 
 const seasonTokens: Record<ActiveSeason, readonly [string, string]> = {
   winter: ["--color-season-winter-1", "--color-season-winter-2"],
@@ -144,6 +156,27 @@ function particleFromStirred(stirred: StirredFlake): Particle {
   };
 }
 
+function particleFromSaved(
+  saved: SavedFalling,
+  width: number,
+  height: number,
+): Particle {
+  return {
+    x: saved.fx * width,
+    y: saved.fy * height,
+    vx: 6 + Math.random() * 10,
+    vy: 18 + Math.random() * 20,
+    impulseX: 0,
+    impulseY: 0,
+    size: saved.size,
+    phase: Math.random() * Math.PI * 2,
+    spin: 0.4 + Math.random() * 0.5,
+    angle: Math.random() * Math.PI * 2,
+    tone: saved.tone,
+    transient: false,
+  };
+}
+
 function drawParticle(
   ctx: CanvasRenderingContext2D,
   season: ActiveSeason,
@@ -198,6 +231,27 @@ function drawSettledFlakes(
   for (const rim of rims) {
     rimById.set(rim.id, rim);
   }
+
+  // First pass: soft wispy outer halos for particulate hero snow mounds.
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  for (const flake of settled) {
+    const rim = rimById.get(flake.rimId);
+    if (!rim?.isHero) {
+      continue;
+    }
+    const x = rim.left + flake.offsetX;
+    if (x > rim.right) {
+      continue;
+    }
+    const y = rim.top - flake.offsetY;
+    ctx.fillStyle = colors[flake.tone];
+    ctx.beginPath();
+    ctx.ellipse(x, y, flake.size * 1.85, flake.size * 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Second pass: powdery cores for hero mounds and subtle flakes for header rims.
   for (const flake of settled) {
     const rim = rimById.get(flake.rimId);
     if (rim === undefined) {
@@ -208,11 +262,25 @@ function drawSettledFlakes(
       continue;
     }
     const y = rim.top - flake.offsetY;
+    ctx.globalAlpha = rim.isHero ? 0.68 : 1;
     ctx.fillStyle = colors[flake.tone];
     ctx.beginPath();
-    ctx.ellipse(x, y, flake.size * 1.15, flake.size * 0.8, 0, 0, Math.PI * 2);
+    if (rim.isHero) {
+      ctx.ellipse(
+        x,
+        y,
+        flake.size * 1.05,
+        flake.size * 0.78,
+        0,
+        0,
+        Math.PI * 2,
+      );
+    } else {
+      ctx.ellipse(x, y, flake.size * 1.15, flake.size * 0.8, 0, 0, Math.PI * 2);
+    }
     ctx.fill();
   }
+  ctx.restore();
 }
 
 function readSearchBoxRims(
@@ -225,7 +293,8 @@ function readSearchBoxRims(
   for (const box of boxes) {
     const target = box.querySelector<HTMLElement>(".search-box-input") ?? box;
     const rect = target.getBoundingClientRect();
-    const rim = rimFromRect(id, rect, viewportWidth, viewportHeight);
+    const isHero = box.closest(".home-hero") !== null;
+    const rim = rimFromRect(id, rect, viewportWidth, viewportHeight, isHero);
     if (rim !== null) {
       rims.push(rim);
     }
@@ -268,6 +337,13 @@ export function initSeasonalAmbiance(): void {
   let particles: Particle[] = [];
   let rims: SnowRim[] = [];
   let settled: SettledFlake[] = [];
+  let savedSnapshot: SnowSnapshot | null =
+    season === "winter" ? readSnapshot() : null;
+  let restoredFalling = false;
+  const rimInfo = new Map<number, RimInfo>();
+  const seededHeroSpans = new Map<number, number>();
+  const restoredHeaderRims = new Set<number>();
+  let spillTimer = 0.45;
   let frameId: number | null = null;
   let lastTime = 0;
   let elapsed = 0;
@@ -279,6 +355,32 @@ export function initSeasonalAmbiance(): void {
       return;
     }
     rims = readSearchBoxRims(width, height);
+    for (const rim of rims) {
+      const span = rim.right - rim.left;
+      rimInfo.set(rim.id, { role: rim.isHero ? "hero" : "header", span });
+      if (rim.isHero) {
+        const prevSpan = seededHeroSpans.get(rim.id);
+        if (prevSpan === undefined) {
+          const savedHero = savedSnapshot?.hero ?? null;
+          settled.push(
+            ...(savedHero !== null
+              ? restoreHeroFlakes(savedHero, rim)
+              : seedHeroMounds(rim)),
+          );
+          seededHeroSpans.set(rim.id, span);
+        } else if (Math.abs(span - prevSpan) > 20) {
+          settled = settled.filter((flake) => flake.rimId !== rim.id);
+          settled.push(...seedHeroMounds(rim));
+          seededHeroSpans.set(rim.id, span);
+        }
+      } else if (!restoredHeaderRims.has(rim.id)) {
+        restoredHeaderRims.add(rim.id);
+        const savedHeader = savedSnapshot?.header ?? null;
+        if (savedHeader !== null && savedHeader.length > 0) {
+          settled.push(...restoreHeaderFlakes(savedHeader, rim));
+        }
+      }
+    }
   }
 
   function resize(): void {
@@ -294,9 +396,25 @@ export function initSeasonalAmbiance(): void {
     const targetCount = width < 768 ? 16 : 28;
     const base = particles.filter((p) => !p.transient);
     if (base.length === 0) {
-      particles = Array.from({ length: targetCount }, () =>
-        spawnParticle(season, width, height, true),
-      );
+      if (
+        season === "winter" &&
+        !restoredFalling &&
+        savedSnapshot !== null &&
+        savedSnapshot.falling.length > 0
+      ) {
+        restoredFalling = true;
+        const restored = savedSnapshot.falling
+          .slice(0, targetCount)
+          .map((saved) => particleFromSaved(saved, width, height));
+        while (restored.length < targetCount) {
+          restored.push(spawnParticle(season, width, height, true));
+        }
+        particles = restored;
+      } else {
+        particles = Array.from({ length: targetCount }, () =>
+          spawnParticle(season, width, height, true),
+        );
+      }
     } else if (base.length > targetCount) {
       particles = base.slice(0, targetCount);
     } else {
@@ -314,6 +432,10 @@ export function initSeasonalAmbiance(): void {
       frameId = null;
     }
     settled = [];
+    savedSnapshot = null;
+    rimInfo.clear();
+    seededHeroSpans.clear();
+    restoredHeaderRims.clear();
     particles = particles.filter((p) => !p.transient);
     ctx?.clearRect(0, 0, width, height);
     canvas?.setAttribute("data-seasonal-active", "false");
@@ -330,7 +452,29 @@ export function initSeasonalAmbiance(): void {
 
     ctx.clearRect(0, 0, width, height);
     if (season === "winter") {
+      refreshRims();
       drawSettledFlakes(ctx, rims, settled, colors);
+
+      // Occasionally shed wispy loose snow off the rounded shoulders of hero mounds.
+      spillTimer -= dt;
+      if (spillTimer <= 0 && rims.length > 0 && settled.length > 0) {
+        spillTimer = 0.35 + Math.random() * 0.55;
+        let transientCount = particles.reduce(
+          (count, p) => count + (p.transient ? 1 : 0),
+          0,
+        );
+        for (const rim of rims) {
+          if (!rim.isHero || transientCount >= MAX_TRANSIENT_FLAKES) {
+            continue;
+          }
+          const hasHeroSnow = settled.some((flake) => flake.rimId === rim.id);
+          if (!hasHeroSnow) {
+            continue;
+          }
+          particles.push(particleFromStirred(spawnRimSpillFlake(rim)));
+          transientCount++;
+        }
+      }
     }
 
     const drag = Math.exp(-2.2 * dt);
@@ -422,16 +566,6 @@ export function initSeasonalAmbiance(): void {
 
   if (season === "winter") {
     window.addEventListener(
-      "scroll",
-      () => {
-        if (!optedOut && !reducedMotion.matches) {
-          refreshRims();
-        }
-      },
-      { passive: true },
-    );
-
-    window.addEventListener(
       "pointermove",
       (event) => {
         if (optedOut || reducedMotion.matches || settled.length === 0) {
@@ -470,6 +604,22 @@ export function initSeasonalAmbiance(): void {
       },
       { passive: true },
     );
+
+    window.addEventListener("pagehide", () => {
+      if (optedOut || reducedMotion.matches || width === 0 || height === 0) {
+        return;
+      }
+      const falling = particles.filter((p) => !p.transient);
+      const snapshot = snapshotSnow(
+        rimInfo,
+        settled,
+        falling,
+        { width, height },
+        savedSnapshot,
+      );
+      savedSnapshot = snapshot;
+      writeSnapshot(snapshot);
+    });
   }
 
   document.addEventListener("visibilitychange", () => {

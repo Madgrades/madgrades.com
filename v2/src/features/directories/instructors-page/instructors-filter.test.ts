@@ -88,6 +88,9 @@ describe("watchInstructorsFilter", () => {
     input.focus();
     input.value = "re";
     input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(results.getAttribute("aria-busy")).toBe("true");
+    expect(results.getAttribute("data-loading")).toBe("true");
+    expect(form.getAttribute("data-loading")).toBe("true");
     vi.advanceTimersByTime(100);
     expect(loadHtml).not.toHaveBeenCalled();
 
@@ -199,10 +202,9 @@ describe("watchInstructorsFilter", () => {
     expect(results.getAttribute("data-loading")).toBe("true");
     expect(form.getAttribute("data-loading")).toBe("true");
 
-    // Reverting back to the initial query aborts the pending fetch and clears loading.
+    // Reverting back to the initial query aborts the pending fetch and clears loading immediately.
     input.value = "";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    vi.advanceTimersByTime(200);
     expect(signal?.aborted).toBe(true);
     expect(results.getAttribute("aria-busy")).toBeNull();
     expect(results.getAttribute("data-loading")).toBeNull();

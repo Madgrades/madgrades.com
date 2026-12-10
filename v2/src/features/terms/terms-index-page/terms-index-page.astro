@@ -1,0 +1,359 @@
+---
+// Warm almanac directory of all UW-Madison semesters grouped by academic year,
+// newest first, distinguishing upcoming schedule-only terms from graded terms.
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import type { TermsIndex } from "../load-terms-index.ts";
+import { termsIndexPageMessages as m } from "./terms-index-page.messages.ts";
+
+interface Props {
+  index: TermsIndex;
+}
+const { index } = Astro.props;
+
+const newestTerm = index.upcoming[0]?.term ?? index.newestGraded;
+const subtitle =
+  index.firstTerm !== undefined && newestTerm !== undefined
+    ? t(m.subtitleRange, {
+        count: index.total,
+        first: termName(index.firstTerm),
+        last: termName(newestTerm),
+      })
+    : t(m.subtitleCount, { count: index.total });
+
+const seenDecades = new Set<number>();
+const yearAnchorIds = index.years.map((group) => {
+  if (seenDecades.has(group.decade)) {
+    return undefined;
+  }
+  seenDecades.add(group.decade);
+  return `decade-${String(group.decade)}`;
+});
+---
+
+<div class="container terms-index">
+  <header class="head">
+    <h1>{t(m.heading)}</h1>
+    <p class="subtitle">{subtitle}</p>
+  </header>
+
+  {index.decades.length > 1 && (
+    <nav class="decades" aria-label={t(m.jumpNav)}>
+      {index.decades.map((decade) => (
+        <a class="decade-link" href={`#decade-${String(decade)}`}>
+          {t(m.decade, { decade: String(decade) })}
+        </a>
+      ))}
+    </nav>
+  )}
+
+  {index.total === 0 ? (
+    <p class="empty">{t(m.empty)}</p>
+  ) : (
+    <div class="sections">
+      {index.upcoming.length > 0 && (
+        <section class="section" aria-labelledby="terms-upcoming">
+          <h2 id="terms-upcoming" class="section-title">
+            {t(m.upcomingHeading)}
+          </h2>
+          <ul class="upcoming-list">
+            {index.upcoming.map((entry) => (
+              <li>
+                <a class="upcoming-row" href={entry.href}>
+                  <span class="term-label">{termName(entry.term)}</span>
+                  <span class="row-right">
+                    <span class="status-pill upcoming">
+                      {t(m.upcomingStatus)}
+                    </span>
+                    <Icon name="chevron-right" size={16} />
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {index.years.length > 0 && (
+        <section class="section" aria-labelledby="terms-graded">
+          <h2 id="terms-graded" class="section-title">
+            {t(m.gradedHeading)}
+          </h2>
+          <ol class="year-list">
+            {index.years.map((group, i) => (
+              <li class="year-row" id={yearAnchorIds[i]}>
+                <h3 class="year-label">{group.label}</h3>
+                <ul class="term-pills">
+                  {group.terms.map((entry) => (
+                    <li>
+                      <a class="term-pill" href={entry.href}>
+                        <span class="term-pill-name">
+                          {termName(entry.term)}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  )}
+</div>
+
+<style>
+  .terms-index {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .head {
+    margin-bottom: var(--space-4);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-2xl);
+  }
+
+  .subtitle {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .decades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .decade-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: var(--radius-sm);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast);
+  }
+
+  .decade-link:hover,
+  .decade-link:active {
+    color: var(--color-accent);
+    background: var(--color-surface-hover);
+  }
+
+  .sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+  }
+
+  .section-title {
+    margin: 0 0 var(--space-3);
+    padding-bottom: var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    color: var(--color-heading);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .upcoming-list,
+  .year-list,
+  .term-pills {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .upcoming-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .upcoming-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 56px;
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: var(--radius-md);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .upcoming-row:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .upcoming-row:active {
+    opacity: 0.85;
+  }
+
+  .term-label {
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .upcoming-row:hover .term-label {
+    color: var(--color-accent);
+  }
+
+  .row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    border-radius: 999px;
+  }
+
+  .status-pill.upcoming {
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .year-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-divider);
+    scroll-margin-top: var(--space-5);
+  }
+
+  .year-row:last-child {
+    border-bottom: 0;
+  }
+
+  .year-label {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .term-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .term-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: var(--radius-md);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .term-pill:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .term-pill:active {
+    opacity: 0.85;
+  }
+
+  .term-pill-name {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-heading);
+    white-space: nowrap;
+  }
+
+  .term-pill:hover .term-pill-name {
+    color: var(--color-accent);
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .terms-index {
+      padding-top: var(--space-4);
+    }
+
+    h1 {
+      font-size: var(--font-size-xl);
+    }
+
+    .decades {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: var(--space-5);
+    }
+
+    .decades::-webkit-scrollbar {
+      display: none;
+    }
+
+    .decade-link {
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+
+    .year-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+      padding: var(--space-3) 0;
+    }
+
+    .term-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .term-pill {
+      justify-content: center;
+      padding: 0 var(--space-3);
+    }
+  }
+</style>

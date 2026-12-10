@@ -1,0 +1,43 @@
+---
+// Subtle, fixed-viewport seasonal ambiance layer (winter snow, spring petals,
+// New Year sparkles). Renders nothing outside seasonal windows, never affects
+// layout (CLS = 0), and stays strictly off under prefers-reduced-motion.
+import type { Season } from "../../domain/season/season.ts";
+
+interface Props {
+  season: Season;
+}
+const { season } = Astro.props;
+---
+
+{season !== "none" && (
+  <canvas
+    class="seasonal-canvas"
+    data-seasonal-canvas
+    data-season={season}
+    data-seasonal-active="false"
+    aria-hidden="true"
+  />
+)}
+
+<script>
+  import { initSeasonalAmbiance } from "./seasonal-ambiance.ts";
+  initSeasonalAmbiance();
+</script>
+
+<style>
+  .seasonal-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seasonal-canvas {
+      display: none;
+    }
+  }
+</style>

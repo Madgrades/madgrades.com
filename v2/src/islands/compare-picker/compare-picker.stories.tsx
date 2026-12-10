@@ -1,0 +1,33 @@
+import type { Meta, StoryObj } from "@storybook/preact-vite";
+import { ComparePicker, type ComparePickerLabels } from "./compare-picker.tsx";
+
+const labels: ComparePickerLabels = {
+  searchLabel: "Search for a course to compare",
+  searchPlaceholder: "Search courses (e.g. MATH 340, Algorithms)",
+  close: "Close",
+  hint: "Type a subject, number, or title to pick a course.",
+  noResults: "No matching courses found.",
+  unavailable: "Search is unavailable right now.",
+  current: "Current",
+  browseAll: "Browse all courses",
+  mostCommonGrade: "Most common: {grade}",
+};
+
+const meta: Meta<typeof ComparePicker> = {
+  title: "Islands/ComparePicker",
+  component: ComparePicker,
+};
+
+export default meta;
+type Story = StoryObj<typeof ComparePicker>;
+
+export const Open: Story = {
+  args: {
+    firstCourse: { code: "gxsj", title: "Introduction to Algorithms" },
+    excludeCodes: ["gxsj"],
+    defaultHeading: "Compare with COMP SCI 577",
+    defaultFallbackHref: "/search?compareWith=gxsj",
+    labels,
+    initialOpen: true,
+  },
+};

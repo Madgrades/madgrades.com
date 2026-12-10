@@ -46,6 +46,9 @@ describe("GradeChart", () => {
     expect(html).toMatch(/<ul class="legend\b/);
     expect(html).toContain("Cumulative · 3.");
     expect(html).toContain("Fall 2024 · 3.");
+    expect(html).toContain("grade-chart paired");
+    expect(html).toContain("bar compare");
+    expect(html).toContain("swatch compare");
   });
 
   it("says there are no grades instead of drawing zeros", async () => {

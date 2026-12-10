@@ -1,10 +1,10 @@
 ---
-// Two courses side by side: summary cards with swatch, listings, selection,
-// GPA on the letter scale, and grade count; paired grade distribution and
-// GPA over time in ChartCards; then per-course filters (in a 2-column row
-// below on desktop, or a shared bottom sheet from quick-pills on phones).
-// The second course's choices live in `course2InstructorId` and
-// `course2TermCode`.
+// Two courses side by side: header with quick actions (swap, open in shortlist,
+// copy link, remove), color-coded summary cards with instant course replacement
+// picker, paired grade distribution and GPA over time in ChartCards, then
+// per-course filters (2-column tonal row on desktop, shared bottom sheet from
+// quick-pills on phones). The second course's choices live in
+// `course2InstructorId` and `course2TermCode`.
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
@@ -15,6 +15,12 @@ import {
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import {
+  ComparePicker,
+  type ComparePickerLabels,
+} from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
+import { buildSwapCompareUrl } from "../../../islands/compare-picker/compare-url.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
@@ -53,10 +59,21 @@ const courses = [first, second].map((data, index) => {
     data.view.latestSubjectCodes,
     data.subjects,
   );
+  const range =
+    data.view.range === undefined
+      ? undefined
+      : data.view.range.first.code === data.view.range.last.code
+        ? termName(data.view.range.first)
+        : t(coursePageMessages.range, {
+            first: termName(data.view.range.first),
+            last: termName(data.view.range.last),
+          });
   return {
     data,
     title,
+    href: coursePath(data.course),
     selection,
+    range,
     listings,
     legend: t(m.legend, { course: title, selection }),
     tone: index === 0 ? ("primary" as const) : ("compare" as const),
@@ -94,6 +111,14 @@ const firstParams = new URLSearchParams(
 ).toString();
 const removeHref = `${coursePath(first.course)}${firstParams === "" ? "" : `?${firstParams}`}`;
 const resetHref = `${coursePath(first.course)}?compareWith=${encodeURIComponent(second.course.code)}`;
+const swapHref = buildSwapCompareUrl(
+  { code: first.course.code, title: one.title },
+  { code: second.course.code, title: two.title },
+  firstSelection,
+  secondSelection,
+);
+const shortlistHref = `/shortlist?courses=${encodeURIComponent(`${first.course.code},${second.course.code}`)}`;
+
 const activeFilters =
   (firstSelection.instructorId === undefined ? 0 : 1) +
   (firstSelection.termCode === undefined ? 0 : 1) +
@@ -103,6 +128,8 @@ const activeFilters =
 const columns = [
   {
     course: one,
+    mode: "replace-first" as const,
+    pickerHeading: t(pm.headingReplace, { course: one.listings.main.label }),
     prefix: "",
     hasFilter:
       firstSelection.instructorId !== undefined ||
@@ -116,6 +143,8 @@ const columns = [
   },
   {
     course: two,
+    mode: "replace-second" as const,
+    pickerHeading: t(pm.headingReplace, { course: two.listings.main.label }),
     prefix: "course2",
     hasFilter:
       secondSelection.instructorId !== undefined ||
@@ -128,15 +157,47 @@ const columns = [
     replaceHref: `/search?compareWith=${first.course.code}&replacing=2`,
   },
 ];
+
+const pickerLabels: ComparePickerLabels = {
+  searchLabel: t(pm.searchLabel),
+  searchPlaceholder: t(pm.searchPlaceholder),
+  close: t(pm.close),
+  hint: t(pm.hint),
+  noResults: t(pm.noResults),
+  unavailable: t(pm.unavailable),
+  current: t(pm.current),
+  browseAll: t(pm.browseAll),
+  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
+};
 ---
 
 <div class="container course-comparison">
   <div class="compare-head">
     <h1>{t(m.title)}</h1>
-    <a class="remove-link" href={removeHref}>
-      <Icon name="close" size={16} />
-      {t(m.remove)}
-    </a>
+    <div class="compare-actions">
+      <a class="action-btn" href={swapHref}>
+        <Icon name="swap" size={16} />
+        <span>{t(m.swap)}</span>
+      </a>
+      <a class="action-btn" href={shortlistHref}>
+        <Icon name="bookmark" size={16} />
+        <span>{t(m.openShortlist)}</span>
+      </a>
+      <button
+        type="button"
+        class="action-btn copy-link"
+        data-copy-compare-link
+        data-copied-label={t(m.copied)}
+        aria-label={t(m.copyLinkAria)}
+      >
+        <Icon name="copy" size={16} />
+        <span data-copy-text>{t(m.copyLink)}</span>
+      </button>
+      <a class="remove-link" href={removeHref}>
+        <Icon name="close" size={16} />
+        <span>{t(m.remove)}</span>
+      </a>
+    </div>
   </div>
 
   <div class="summary-grid">
@@ -172,12 +233,20 @@ const columns = [
               </span>
             )}
           </div>
-          <a class="button replace" href={column.replaceHref}>
+          <a
+            class="button replace"
+            href={column.replaceHref}
+            data-compare-picker
+            data-compare-mode={column.mode}
+            data-compare-heading={column.pickerHeading}
+          >
             {t(m.replace)}
           </a>
         </div>
         <div class="card-body">
-          <h2 class="course-title">{column.course.title}</h2>
+          <h2 class="course-title">
+            <a href={column.course.href}>{column.course.title}</a>
+          </h2>
           <p class="selection">{column.course.selection}</p>
         </div>
         <div class="facts">
@@ -208,6 +277,9 @@ const columns = [
                   })}
                 </span>
               </p>
+              {column.course.range !== undefined && (
+                <p class="meta range">{column.course.range}</p>
+              )}
             </>
           ) : (
             <p class="meta">{t(gpaChartMessages.noGrades)}</p>
@@ -267,6 +339,7 @@ const columns = [
 
   {gpa.terms.length > 0 && (
     <ChartCard
+      id="gpa-by-term"
       title={t(gpaChartMessages.cardTitle)}
       downloadName={gpaDownloadName}
       filterResults
@@ -286,6 +359,7 @@ const columns = [
       />
       <GpaChart
         terms={gpa.terms.map(termName)}
+        termCodes={gpa.terms.map((term) => term.code)}
         series={courses.map((c, i) => ({
           name: c.legend,
           tone: c.tone,
@@ -320,15 +394,58 @@ const columns = [
       </div>
     </FilterSheet>
   </section>
+
+  <ComparePicker
+    client:idle
+    firstCourse={{ code: first.course.code, title: one.title }}
+    secondCode={second.course.code}
+    firstSelection={firstSelection}
+    secondSelection={secondSelection}
+    excludeCodes={[first.course.code, second.course.code]}
+    defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
+    defaultFallbackHref={
+      columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
+    }
+    labels={pickerLabels}
+  />
 </div>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-copy-compare-link]")
+    .forEach((button) => {
+      let timer: number | undefined;
+      const textEl = button.querySelector<HTMLElement>("[data-copy-text]");
+      const originalLabel = textEl?.textContent ?? "";
+      const copiedLabel = button.dataset.copiedLabel ?? "Copied";
+      button.addEventListener("click", () => {
+        void navigator.clipboard?.writeText(window.location.href).then(
+          () => {
+            if (textEl !== null) {
+              textEl.textContent = copiedLabel;
+            }
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              if (textEl !== null) {
+                textEl.textContent = originalLabel;
+              }
+            }, 2000);
+          },
+          () => {
+            // Clipboard access may be blocked in restricted contexts.
+          },
+        );
+      });
+    });
+</script>
 
 <style>
   .course-comparison {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-5);
     padding-top: var(--space-5);
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-7);
   }
 
   .compare-head {
@@ -336,7 +453,7 @@ const columns = [
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-3) var(--space-4);
   }
 
   .compare-head h1 {
@@ -345,31 +462,55 @@ const columns = [
     line-height: 1.2;
   }
 
+  .compare-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .action-btn,
   .remove-link {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    min-height: 44px;
+    min-height: 40px;
     padding: 0 var(--space-3);
+    font-family: inherit;
     font-size: var(--font-size-sm);
     font-weight: 600;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 1px solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-tint);
+    border: 0;
     border-radius: var(--radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),
       background var(--duration-fast),
       opacity var(--duration-fast);
   }
 
+  .action-btn:hover,
   .remove-link:hover {
-    color: var(--color-text);
     background: var(--color-surface-hover);
   }
 
+  .action-btn:active,
   .remove-link:active {
-    opacity: 0.7;
+    opacity: 0.72;
+  }
+
+  .remove-link {
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px solid var(--color-border);
+  }
+
+  .remove-link:hover {
+    color: var(--color-text);
   }
 
   .summary-grid {
@@ -383,7 +524,11 @@ const columns = [
     flex-direction: column;
     gap: var(--space-3);
     padding-top: var(--space-4);
-    border-top: 2px solid var(--color-divider);
+    border-top: 3px solid var(--color-chart-bar);
+  }
+
+  .summary-card.compare {
+    border-top-color: var(--color-chart-bar-compare);
   }
 
   .listing {
@@ -452,9 +597,23 @@ const columns = [
     line-height: 1.25;
   }
 
+  .course-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .course-title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .selection {
     margin: 0;
     font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .range {
     color: var(--color-text-muted);
   }
 
@@ -515,6 +674,9 @@ const columns = [
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-tint);
+    border-radius: var(--radius-lg);
   }
 
   .filter-card-head {
@@ -536,18 +698,44 @@ const columns = [
       padding-top: var(--space-3);
     }
 
+    .compare-head {
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
     .compare-head h1 {
       font-size: var(--font-size-lg);
     }
 
+    .compare-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      gap: var(--space-2);
+    }
+
+    .action-btn,
+    .remove-link {
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 var(--space-2);
+      font-size: var(--font-size-xs);
+    }
+
     .summary-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2);
+      gap: var(--space-3);
     }
 
     .summary-card {
       gap: var(--space-2);
       padding: var(--space-3);
+      background: var(--color-tint);
+      border-radius: var(--radius-md);
+    }
+
+    .summary-card .replace {
+      background: var(--color-surface);
     }
 
     .course-title {
@@ -574,16 +762,16 @@ const columns = [
       flex-shrink: 0;
       align-items: center;
       gap: var(--space-1);
-      min-height: 40px;
+      min-height: 44px;
       padding: 0 var(--space-3);
       font-family: inherit;
       font-size: var(--font-size-xs);
       font-weight: 700;
       color: var(--color-text);
       white-space: nowrap;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
+      background: var(--color-tint);
+      border: 0;
+      border-radius: 999px;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
       transition:
@@ -599,7 +787,6 @@ const columns = [
     .quick-pill.active {
       color: var(--color-accent-text);
       background: var(--color-accent);
-      border-color: var(--color-accent);
     }
 
     .pill-swatch {
@@ -640,7 +827,8 @@ const columns = [
   }
 
   @media (scripting: none) {
-    .quick-pills {
+    .quick-pills,
+    .copy-link {
       display: none;
     }
   }

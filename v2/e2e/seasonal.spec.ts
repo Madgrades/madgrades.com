@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+
+interface LayoutShiftLike extends PerformanceEntry {
+  readonly value: number;
+  readonly hadRecentInput: boolean;
+}
+
+const installClsObserver = () => {
+  const store = window as unknown as {
+    __clsTotal: number;
+    __clsUnfiltered: number;
+  };
+  store.__clsTotal = 0;
+  store.__clsUnfiltered = 0;
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      const shift = entry as LayoutShiftLike;
+      store.__clsUnfiltered += shift.value;
+      if (!shift.hadRecentInput) {
+        store.__clsTotal += shift.value;
+      }
+    }
+  }).observe({ type: "layout-shift", buffered: true });
+};
+
+async function measureCls(
+  page: Page,
+): Promise<{ cls: number; unfiltered: number }> {
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  return page.evaluate(() => {
+    const store = window as unknown as {
+      __clsTotal?: number;
+      __clsUnfiltered?: number;
+    };
+    return {
+      cls: store.__clsTotal ?? 0,
+      unfiltered: store.__clsUnfiltered ?? 0,
+    };
+  });
+}
+
+test.describe("seasonal ambiance modes", () => {
+  const cases = [
+    { season: "winter", label: "Snowfall" },
+    { season: "spring", label: "Spring petals" },
+    { season: "new-year", label: "New Year confetti" },
+  ] as const;
+
+  for (const { season, label } of cases) {
+    test(`?season=${season} activates canvas and footer toggle with CLS = 0`, async ({
+      page,
+    }) => {
+      await page.addInitScript(installClsObserver);
+      const response = await page.goto(`/?season=${season}`);
+      expect(response?.status()).toBe(200);
+
+      const canvas = page.locator("[data-seasonal-canvas]");
+      await expect(canvas).toHaveAttribute("data-season", season);
+      await expect(canvas).toHaveAttribute("aria-hidden", "true");
+      await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+      await expect(canvas).toHaveCSS("pointer-events", "none");
+
+      const toggle = page.locator("[data-seasonal-toggle]");
+      await expect(toggle).toBeVisible();
+      await expect(toggle).toHaveText(label);
+      await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+      const { cls, unfiltered } = await measureCls(page);
+      expect(cls).toBeLessThan(0.001);
+      expect(unfiltered).toBeLessThan(0.001);
+    });
+  }
+
+  test("?season=off suppresses both canvas and footer toggle", async ({
+    page,
+  }) => {
+    const response = await page.goto("/?season=off");
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("[data-seasonal-canvas]")).toHaveCount(0);
+    await expect(page.locator("[data-seasonal-toggle]")).toHaveCount(0);
+  });
+
+  test("footer opt-out toggle persists in localStorage with CLS = 0", async ({
+    page,
+  }) => {
+    await page.goto("/?season=winter");
+    const canvas = page.locator("[data-seasonal-canvas]");
+    const toggle = page.locator("[data-seasonal-toggle]");
+
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "false");
+    expect(
+      await page.evaluate(() => localStorage.getItem("madgrades-season-off")),
+    ).toBe("1");
+
+    // Reloading keeps the effect off without causing layout shift.
+    await page.addInitScript(installClsObserver);
+    await page.reload();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "false");
+
+    const { cls, unfiltered } = await measureCls(page);
+    expect(cls).toBeLessThan(0.001);
+    expect(unfiltered).toBeLessThan(0.001);
+
+    // Clicking again re-enables the effect.
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+    expect(
+      await page.evaluate(() => localStorage.getItem("madgrades-season-off")),
+    ).toBeNull();
+  });
+
+  test.describe("prefers-reduced-motion: reduce", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("suppresses seasonal animation and hides toggle", async ({ page }) => {
+      await page.goto("/?season=winter");
+      const canvas = page.locator("[data-seasonal-canvas]");
+      await expect(canvas).toBeHidden();
+      await expect(canvas).toHaveAttribute("data-seasonal-active", "false");
+      await expect(page.locator("[data-seasonal-toggle]")).toBeHidden();
+    });
+  });
+});

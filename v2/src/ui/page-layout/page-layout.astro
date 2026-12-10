@@ -8,6 +8,7 @@ import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
 import { ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
+import { resolveSeason } from "../../domain/season/season.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import {
@@ -15,7 +16,14 @@ import {
   webSiteData,
   type StructuredData,
 } from "../../site/machine-readable/structured-data.ts";
+import {
+  betaHostname,
+  classicSiteUrl,
+  isBetaPreview,
+} from "../../site/beta-preview.ts";
 import { sponsor } from "../../site/sponsorship.ts";
+import BetaBanner from "../beta-banner/beta-banner.astro";
+import SeasonalAmbiance from "../seasonal-ambiance/seasonal-ambiance.astro";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
 import SiteHeader from "../site-header/site-header.astro";
@@ -69,7 +77,12 @@ const ogImage =
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
+const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
+const showBetaBanner = isBetaPreview(Astro.url, import.meta.env.DEV);
+const classicHref = showBetaBanner ? classicSiteUrl(Astro.url) : undefined;
+const effectiveNoindex =
+  noindex || Astro.url.hostname.toLowerCase() === betaHostname;
 ---
 
 <!doctype html>
@@ -90,7 +103,7 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {effectiveNoindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -253,6 +266,8 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     </script>}
   </head>
   <body>
+    <SeasonalAmbiance season={season} />
+    {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
     <SiteHeader
       active={active}
       search={headerSearch ? chrome.search : undefined}
@@ -264,8 +279,10 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     </main>
     <SiteFooter
       updatedTerm={chrome.updatedTerm}
+      updatedTermHref={chrome.updatedTermHref}
       uptime={chrome.uptime}
       now={chrome.now}
+      season={season}
     />
     <script>
       import { loadOnPress } from "../../site/load-on-press.ts";

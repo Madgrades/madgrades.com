@@ -1801,6 +1801,12 @@ msgstr "No courses saved yet"
 msgid "gpaChart.noGrades"
 msgstr "No grades"
 
+#. Short muted label in the sparkline column of a course row when the course has no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/course-card/course-card.messages.ts
+msgid "courseCard.noGrades"
+msgstr "No grades"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.empty"

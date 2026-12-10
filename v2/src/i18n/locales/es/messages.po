@@ -288,6 +288,12 @@ msgstr "PDF de {term} ({pages})"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr "{years} años · {firstYear} a {lastYear}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -1053,17 +1059,10 @@ msgstr "Distribución de calificaciones: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Distribución de calificaciones: más común {grade}"
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr "Informes de calificaciones de {first} a {last}"
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr "Informes de calificaciones desde 1996"
+msgid "home.headline"
+msgstr "Calificaciones de cada clase en UW-Madison"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -1655,11 +1654,6 @@ msgid "instructorsDir.searchButton"
 msgstr "Buscar"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr "Busca un curso, materia o profesor. Cada gráfica proviene de los informes oficiales de la oficina de registro."
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr "Busca y explora profesores de UW-Madison de la A a la Z y consulta su historial de calificaciones."
@@ -1668,6 +1662,11 @@ msgstr "Busca y explora profesores de UW-Madison de la A a la Z y consulta su hi
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "Busca y visualiza distribuciones de calificaciones de cursos de la Universidad de Wisconsin-Madison (UW-Madison)."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "Busca por curso, materia o profesor."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -1829,6 +1828,12 @@ msgstr "Mostrando {name}, quitar filtro de gráfica"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr "Desde 1996"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2176,11 +2181,6 @@ msgstr "Materias de UW-Madison"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.scale"
 msgstr "Puntos de calificación de UW-Madison: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
-msgstr "Calificaciones de UW-Madison, curso por curso"
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

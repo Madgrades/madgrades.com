@@ -287,6 +287,12 @@ msgstr "{term} PDF ({pages})"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr "{years} years · {firstYear} to {lastYear}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -1052,17 +1058,10 @@ msgstr "Grade distribution: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Grade distribution: most common grade {grade}"
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr "Grade reports from {first} to {last}"
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
-msgstr "Grade reports since 1996"
+msgid "home.headline"
+msgstr "Grades for every UW-Madison class"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -1654,11 +1653,6 @@ msgid "instructorsDir.searchButton"
 msgstr "Search"
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr "Search a course, subject or instructor. Every chart comes from the registrar's own grade reports."
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr "Search and browse UW Madison instructors A to Z and view their course grade histories."
@@ -1667,6 +1661,11 @@ msgstr "Search and browse UW Madison instructors A to Z and view their course gr
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
 msgstr "Search and visualize University of Wisconsin Madison (UW Madison) course grade distributions."
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
+msgstr "Search by course, subject, or instructor."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -1828,6 +1827,12 @@ msgstr "Showing {name}, clear chart filter"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
 msgstr "Showing results for {query}"
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
+msgstr "Since 1996"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2175,11 +2180,6 @@ msgstr "UW Madison Subjects"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.scale"
 msgstr "UW Madison's grade points: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0."
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
-msgstr "UW-Madison grades, course by course"
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

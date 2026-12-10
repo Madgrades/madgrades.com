@@ -287,6 +287,12 @@ msgstr ""
 msgid "site.titleSuffix"
 msgstr ""
 
+#. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.range"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -1052,16 +1058,9 @@ msgstr ""
 msgid "gradeSpark.label"
 msgstr ""
 
-#. Eyebrow above the home headline naming the date span, such as 'Fall 1996 to Spring 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.range"
-msgstr ""
-
-#. Eyebrow above the home headline when the exact date range is unavailable.
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.fallbackRange"
+msgid "home.headline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1654,11 +1653,6 @@ msgid "instructorsDir.searchButton"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.subline"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
 msgstr ""
@@ -1666,6 +1660,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1827,6 +1826,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.corrected"
+msgstr ""
+
+#. Eyebrow above the home headline when the exact date range is unavailable.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.fallbackRange"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2174,11 +2179,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.scale"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/home-hero/home-hero.messages.ts
-msgid "home.headline"
 msgstr ""
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.

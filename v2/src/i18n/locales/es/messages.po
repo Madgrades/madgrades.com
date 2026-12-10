@@ -1497,6 +1497,12 @@ msgstr "Nómbralo Madgrades, pega el enlace, elige Sin autenticación y guarda."
 msgid "promo.new"
 msgstr "Nuevo"
 
+#. Footer toggle label to turn New Year confetti animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonNewYear"
+msgstr "Confeti de Año Nuevo"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
@@ -2116,16 +2122,16 @@ msgstr "Mostrando {term}, quitar filtro de semestre"
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Desde 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2136,6 +2142,12 @@ msgstr "Saltar al contenido"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "Más despacio"
+
+#. Footer toggle label to turn winter snowfall animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonWinter"
+msgstr "Nieve"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2199,6 +2211,12 @@ msgstr "Primavera"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.springOnly"
 msgstr "Solo primavera"
+
+#. Footer toggle label to turn spring petals animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonSpring"
+msgstr "Pétalos de primavera"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts

@@ -1,9 +1,14 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
+import type { Season } from "../../domain/season/season.ts";
 import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
 import SiteFooter from "./site-footer.astro";
 
-async function render(locale: RenderLocale, now: Date): Promise<string> {
+async function render(
+  locale: RenderLocale,
+  now: Date,
+  season: Season = "none",
+): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
     container.renderToString(SiteFooter, {
@@ -11,6 +16,7 @@ async function render(locale: RenderLocale, now: Date): Promise<string> {
         updatedTerm: "Fall 2025",
         uptime: { kind: "up", percent: 99.9 },
         now,
+        season,
       },
     }),
   );
@@ -64,5 +70,19 @@ describe("SiteFooter links", () => {
     expect(html).toContain('data-theme-choice="system"');
     expect(html).toContain('data-theme-choice="light"');
     expect(html).toContain('data-theme-choice="dark"');
+    expect(html).not.toContain("data-seasonal-toggle");
+  });
+
+  it("renders a seasonal opt-out toggle only when a season is active", async () => {
+    const now = new Date("2031-03-01T12:00:00Z");
+    const winter = await render("en", now, "winter");
+    expect(winter).toContain("data-seasonal-toggle");
+    expect(winter).toContain("Snowfall");
+
+    const spring = await render("en", now, "spring");
+    expect(spring).toContain("Spring petals");
+
+    const newYear = await render("en", now, "new-year");
+    expect(newYear).toContain("New Year confetti");
   });
 });

@@ -40,7 +40,13 @@ const chips = directory.subjects.map((subject) => ({
 <div class="container instructors-directory">
   <header class="head">
     <h1>{t(m.heading)}</h1>
-    <form class="search-form" action="/instructors" method="get" role="search">
+    <form
+      class="search-form"
+      action="/instructors"
+      method="get"
+      role="search"
+      data-instructors-filter
+    >
       <label class="visually-hidden" for="instructor-search">
         {t(m.searchLabel)}
       </label>
@@ -51,15 +57,19 @@ const chips = directory.subjects.map((subject) => ({
         name="query"
         value={query.query}
         placeholder={t(m.searchPlaceholder)}
+        autocomplete="off"
       />
       <button class="button button-primary" type="submit">
         {t(m.searchButton)}
       </button>
-      {(query.query !== "" || query.letter !== undefined) && (
-        <a class="clear" href="/instructors">
-          {t(m.clear)}
-        </a>
-      )}
+      <a
+        class="clear"
+        href="/instructors"
+        data-instructors-clear
+        hidden={query.query === "" && query.letter === undefined}
+      >
+        {t(m.clear)}
+      </a>
     </form>
   </header>
 
@@ -67,6 +77,7 @@ const chips = directory.subjects.map((subject) => ({
     <a
       class="letter-link"
       href={urlFor({ query: "", letter: undefined, page: 1 })}
+      data-letter-all
       aria-current={
         query.query === "" && query.letter === undefined ? "page" : undefined
       }
@@ -107,35 +118,42 @@ const chips = directory.subjects.map((subject) => ({
     })();
   </script>
 
-  {chips.length > 0 && (
-    <div class="chips-row">
-      <FilterChips chips={chips} />
-    </div>
-  )}
+  <div class="results" data-instructors-results>
+    {chips.length > 0 && (
+      <div class="chips-row">
+        <FilterChips chips={chips} />
+      </div>
+    )}
 
-  {directory.entries.length === 0 ? (
-    <p class="empty">{t(m.empty)}</p>
-  ) : (
-    <ol class="index">
-      {directory.entries.map((entry) => (
-        <li>
-          <DirectoryRow
-            name={entry.name}
-            href={entry.href}
-            grades={entry.grades}
-            graded={entry.graded}
-          />
-        </li>
-      ))}
-    </ol>
-  )}
+    {directory.entries.length === 0 ? (
+      <p class="empty">{t(m.empty)}</p>
+    ) : (
+      <ol class="index">
+        {directory.entries.map((entry) => (
+          <li>
+            <DirectoryRow
+              name={entry.name}
+              href={entry.href}
+              grades={entry.grades}
+              graded={entry.graded}
+            />
+          </li>
+        ))}
+      </ol>
+    )}
 
-  <Pagination
-    page={query.page}
-    pages={directory.pages}
-    href={(page: number) => urlFor({ page })}
-  />
+    <Pagination
+      page={query.page}
+      pages={directory.pages}
+      href={(page: number) => urlFor({ page })}
+    />
+  </div>
 </div>
+
+<script>
+  import { watchInstructorsFilter } from "./instructors-filter.ts";
+  watchInstructorsFilter();
+</script>
 
 <style>
   .instructors-directory {
@@ -191,6 +209,18 @@ const chips = directory.subjects.map((subject) => ({
     padding: 0 var(--space-2);
     font-size: var(--font-size-sm);
     font-weight: 700;
+  }
+
+  .clear[hidden] {
+    display: none;
+  }
+
+  .results {
+    transition: opacity var(--duration-fast);
+  }
+
+  .results[aria-busy="true"] {
+    opacity: 0.6;
   }
 
   .letters {
@@ -257,6 +287,10 @@ const chips = directory.subjects.map((subject) => ({
     .search-form {
       max-width: none;
       width: 100%;
+    }
+
+    .search-input {
+      min-width: 0;
     }
 
     .letters {

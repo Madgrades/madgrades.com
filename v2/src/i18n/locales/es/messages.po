@@ -65,6 +65,11 @@ msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr "{count, plural, one {# materia coincidente} other {# materias coincidentes}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
 msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
 
@@ -671,6 +676,11 @@ msgid "searchFilters.clear"
 msgstr "Limpiar"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
+msgstr "Limpiar"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.clear"
 msgstr "Limpiar"
@@ -982,6 +992,11 @@ msgstr "Puntos"
 msgid "chartCard.downloadCsv"
 msgstr "Descargar CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Descargar PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1067,6 +1082,11 @@ msgid "instructorsDir.searchPlaceholder"
 msgstr "Filtrar por nombre del profesor"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchPlaceholder"
+msgstr "Filtrar por materia o código"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr "Filtrar gráfica por {name}"
@@ -1090,6 +1110,11 @@ msgstr "Filtrar proyectos estudiantiles"
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr "Filtrar materias"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchLabel"
 msgstr "Filtrar materias"
 
 #. The button that opens a page's filters on a phone.
@@ -1892,11 +1917,6 @@ msgid "shortlist.emptyBody"
 msgstr "Guarda cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "Guardar imagen"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Guardar en mi lista"
@@ -1926,6 +1946,11 @@ msgstr "Guardando..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchButton"
 msgstr "Buscar"
 
 #. js-lingui-explicit-id

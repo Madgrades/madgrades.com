@@ -251,6 +251,17 @@ const columns = [
 
   {gpa.terms.length > 0 && (
     <ChartCard title={t(gpaChartMessages.cardTitle)} filterResults dotsToggle>
+      <SaveImage
+        slot="action"
+        kind="gpa"
+        title={t(gpaChartMessages.cardTitle)}
+        terms={gpa.terms.map(termName)}
+        series={courses.map((c, i) => ({
+          name: c.legend,
+          tone: c.tone,
+          values: gpa.values[i] ?? [],
+        }))}
+      />
       <GpaChart
         terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({

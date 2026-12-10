@@ -246,7 +246,12 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       <h2 class="overall-heading">{t(m.overallGrades)}</h2>
       <div class="charts">
         <ChartCard title={t(m.cumulative)} subtitle={range}>
-          <SaveImage slot="action" title={chartTitle} series={series} />
+          <SaveImage
+            slot="action"
+            title={chartTitle}
+            subtitle={range}
+            series={series}
+          />
           <GradeChart
             id="grade-chart"
             title={chartTitle}
@@ -254,6 +259,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
             caption="hidden"
           />
           <SourceAttribution
+            slot="footer"
             report={{
               entityKind: "subject",
               entityName: `${subject.abbreviation}: ${subject.name}`,
@@ -264,6 +270,20 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </ChartCard>
         {gpa.terms.length > 0 && (
           <ChartCard title={t(gpaChartMessages.cardTitle)} dotsToggle>
+            <SaveImage
+              slot="action"
+              kind="gpa"
+              title={`${subject.name}: ${t(gpaChartMessages.cardTitle)}`}
+              subtitle={range}
+              terms={gpa.terms.map(termName)}
+              series={[
+                {
+                  name: t(m.cumulative),
+                  tone: "primary",
+                  values: gpa.values[0] ?? [],
+                },
+              ]}
+            />
             <GpaChart
               terms={gpa.terms.map(termName)}
               series={[

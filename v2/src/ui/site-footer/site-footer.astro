@@ -19,13 +19,16 @@ import { siteFooterMessages as m } from "./site-footer.messages.ts";
 interface Props {
   /** The newest term with grades, such as "Spring 2026". */
   updatedTerm: string | undefined;
+  /** Almanac path for the newest graded term, such as `/terms/spring-2026`. */
+  updatedTermHref?: string | undefined;
   uptime: Uptime;
   /** The request's clock, so the copyright's end year is never stale. */
   now: Date;
   /** Active seasonal ambiance mode; when set, renders an opt-out toggle. */
   season?: Season;
 }
-const { updatedTerm, uptime, now, season = "none" } = Astro.props;
+const { updatedTerm, updatedTermHref, uptime, now, season = "none" } =
+  Astro.props;
 const seasonLabel =
   season === "winter"
     ? t(m.seasonWinter)
@@ -67,6 +70,9 @@ const shortRevision = revision.slice(0, 7);
             <a href="/instructors">{t(m.instructors)}</a>
           </li>
           <li>
+            <a href="/terms">{t(m.semesters)}</a>
+          </li>
+          <li>
             <a href="/about">{t(m.about)}</a>
           </li>
           <li>
@@ -89,7 +95,13 @@ const shortRevision = revision.slice(0, 7);
           <a href="/about#methodology">{t(m.methodology)}</a>
         </p>
         {updatedTerm !== undefined && (
-          <p>{t(m.updated, { term: updatedTerm })}</p>
+          <p>
+            {updatedTermHref === undefined ? (
+              t(m.updated, { term: updatedTerm })
+            ) : (
+              <a href={updatedTermHref}>{t(m.updated, { term: updatedTerm })}</a>
+            )}
+          </p>
         )}
       </section>
       <section class="column" aria-labelledby="footer-language">

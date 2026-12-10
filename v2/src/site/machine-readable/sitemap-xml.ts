@@ -9,6 +9,7 @@ const fixedPaths = [
   "/search",
   "/subjects",
   "/instructors",
+  "/terms",
 ] as const;
 
 function escapeXml(text: string): string {

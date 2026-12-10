@@ -1,0 +1,176 @@
+.BetaPreviewSeam {
+  --beta-paper-bg: #f7f5f0;
+  --beta-paper-ink: #1f1c17;
+  --beta-paper-edge: #ddd7cb;
+  --beta-pill-bg: #f6e0dd;
+  --beta-pill-text: #c5050c;
+  --beta-cta-text: #c5050c;
+  --beta-cta-hover: #9f040a;
+  --beta-dismiss: #645d52;
+
+  position: relative;
+  width: 100%;
+  background: transparent;
+
+  [data-theme="dark"] & {
+    --beta-paper-bg: #1e1b17;
+    --beta-paper-ink: #ece6da;
+    --beta-paper-edge: #3a352d;
+    --beta-pill-bg: #3a1e1c;
+    --beta-pill-text: #f06a6d;
+    --beta-cta-text: #f06a6d;
+    --beta-cta-hover: #ff8a8d;
+    --beta-dismiss: #a69e90;
+  }
+
+  .beta-seam-surface {
+    background-color: var(--beta-paper-bg);
+    color: var(--beta-paper-ink);
+  }
+
+  .beta-seam-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    max-width: 1127px;
+    margin: 0 auto;
+    padding: 8px 16px 4px;
+    position: relative;
+  }
+
+  .beta-seam-copy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .beta-seam-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: var(--beta-pill-bg);
+    color: var(--beta-pill-text);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .beta-seam-headline {
+    font-family: "Iowan Old Style", Charter, Georgia, serif;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--beta-paper-ink);
+  }
+
+  .beta-seam-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--beta-cta-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    transition: color 0.15s ease, opacity 0.15s ease;
+
+    &:hover {
+      color: var(--beta-cta-hover);
+    }
+
+    &:active {
+      opacity: 0.72;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--beta-cta-text);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  .beta-seam-arrow {
+    flex-shrink: 0;
+  }
+
+  .beta-seam-dismiss {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--beta-dismiss);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      opacity: 1;
+      background-color: rgba(128, 120, 108, 0.12);
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--beta-cta-text);
+      outline-offset: 1px;
+    }
+  }
+
+  .beta-seam-edge {
+    display: block;
+    width: 100%;
+    height: 10px;
+    overflow: visible;
+    filter: drop-shadow(0 1px 1px rgba(31, 28, 23, 0.08));
+  }
+
+  .beta-seam-edge-fill {
+    fill: var(--beta-paper-bg);
+  }
+
+  .beta-seam-edge-line {
+    stroke: var(--beta-paper-edge);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  @media (max-width: 767px) {
+    .beta-seam-inner {
+      justify-content: space-between;
+      padding: 8px 8px 4px 14px;
+    }
+
+    .beta-seam-copy {
+      justify-content: flex-start;
+      gap: 4px 8px;
+      padding-right: 0;
+    }
+
+    .beta-seam-dismiss {
+      position: static;
+      transform: none;
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+  }
+}

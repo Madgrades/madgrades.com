@@ -8,6 +8,7 @@ test.describe(
       page,
     }) => {
       await page.goto("/subjects");
+      await page.waitForLoadState("networkidle");
       const input = page.locator("#subject-search");
       await expect(input).toBeVisible();
 

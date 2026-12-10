@@ -42,6 +42,11 @@ msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师
 msgid "search.countFor"
 msgstr "{count, plural, other {“{query}”的 # 门课程}}"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.courseCount"
+msgstr "{count, plural, other {开设 # 门课程}}"
+
 #. How many courses are shown in the subject catalog.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -69,6 +74,16 @@ msgstr "{count, plural, other {# 个成绩}}"
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleCount"
+msgstr "{count, plural, other {# 个学期}}"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.subtitleRange"
+msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -134,6 +149,12 @@ msgstr "{course}：{selection}"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitleCompare"
 msgstr "{course}：全部累计 vs. {selection}"
+
+#. Decade jump link label, such as 2020s.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.decade"
+msgstr "{decade}年代"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -284,6 +305,11 @@ msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer 
 msgid "subject.chartTitle"
 msgstr "{subject}：累计"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.pageTitle"
+msgstr "{term}课程"
+
 #. Link to the Registrar PDF for one term when no page number is recorded.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -396,6 +422,11 @@ msgstr "添加课程（如 COMP SCI 300）"
 msgid "shortlist.addCourseAdded"
 msgstr "已添加"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.termNav"
+msgstr "相邻学期"
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -459,6 +490,11 @@ msgstr "所有教师"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructorsIn"
 msgstr "所有教师（{term}）"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.allSemesters"
+msgstr "所有学期"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -576,6 +612,12 @@ msgstr "平均 GPA"
 msgid "searchBox.closeSearch"
 msgstr "返回"
 
+#. Link returning to the equivalent page on madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
+msgstr "返回旧版 Madgrades"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -585,6 +627,29 @@ msgstr "柱状"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "最佳匹配"
+
+#. Short pill badge shown on beta.madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.badge"
+msgstr "公测"
+
+#. Accessible landmark label for the public beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.region"
+msgstr "公测预览"
+
+#. Fallback link to full search page with comparison mode active.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.browseAll"
+msgstr "浏览所有课程"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.browseAll"
+msgstr "浏览所有课程"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -605,6 +670,11 @@ msgstr "浏览课程"
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
 msgstr "按字母浏览教师"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.description"
+msgstr "浏览 1996 年秋季至今的所有 UW-Madison 学期，查看开设课程与成绩分布概览。"
 
 #. In-page link jumping to the GPA by term section when per-term sources exist.
 #. js-lingui-explicit-id
@@ -704,6 +774,11 @@ msgid "searchBox.clear"
 msgstr "清除搜索"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.close"
+msgstr "关闭"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "关闭"
@@ -753,6 +828,12 @@ msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
 msgstr "并排对比 UW-Madison 课程。"
+
+#. Dialog title when picking a second course to compare against.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingAdd"
+msgstr "与 {course} 对比"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -804,6 +885,12 @@ msgstr "Cookie 是网站存储在你浏览器中的小型文件。"
 msgid "shortlist.copied"
 msgstr "已复制"
 
+#. Brief confirmation shown after copying the comparison link.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copied"
+msgstr "已复制"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
@@ -814,9 +901,21 @@ msgstr "已复制"
 msgid "ai.copy"
 msgstr "复制"
 
+#. Accessible label for the copy comparison link button.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLinkAria"
+msgstr "复制对比链接"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copyLink"
+msgstr "复制链接"
+
+#. Button that copies the shareable comparison URL.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLink"
 msgstr "复制链接"
 
 #. js-lingui-explicit-id
@@ -881,6 +980,21 @@ msgid "home.projects.filter.courses"
 msgstr "课程与学习"
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingHeading"
+msgstr "已列出课程"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr "已列出课程，成绩待发布"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.coursesOffered"
+msgstr "开设课程"
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
 msgstr "所授课程"
@@ -943,6 +1057,12 @@ msgstr "累计"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleCompare"
 msgstr "累计 vs. {selection}"
+
+#. Badge on a course already selected in the active comparison.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.current"
+msgstr "当前"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1241,9 +1361,24 @@ msgid "gradeSpark.label"
 msgstr "成绩分布：最常见的成绩为 {grade}"
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusGraded"
+msgstr "已有成绩"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.gradedHeading"
+msgstr "已发布成绩的学期"
+
+#. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
 msgstr "UW-Madison 每门课程的成绩分布"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
+msgstr "成绩待发布"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1371,6 +1506,11 @@ msgid "ai.free"
 msgstr "免费，无需账号。设置只需一分钟。"
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.jumpNav"
+msgstr "跳转到年代"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
 msgstr "跳转到字母"
@@ -1390,6 +1530,11 @@ msgstr "语言"
 #: src/ui/language-switcher/language-switcher.messages.ts
 msgid "language.label"
 msgstr "语言"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.largestCourses"
+msgstr "人数最多的课程"
 
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -1522,6 +1667,12 @@ msgstr "统计方法"
 msgid "about.methodology"
 msgstr "统计方法"
 
+#. Accessible label on the mini grade distribution preview bars.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.mostCommonGrade"
+msgstr "最常见成绩：{grade}"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
@@ -1549,6 +1700,11 @@ msgid "footer.seasonNewYear"
 msgstr "新年彩屑"
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.nextLabel"
+msgstr "下一学期"
+
+#. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr "下一页"
@@ -1568,6 +1724,11 @@ msgstr "未找到课程"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
 msgstr "该学科在 {term} 未开设课程。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.emptyCourses"
+msgstr "该学期暂无列出的课程。"
 
 #. Shown on a subject page when active level and term filters leave no courses.
 #. js-lingui-explicit-id
@@ -1621,6 +1782,11 @@ msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.noResults"
+msgstr "未找到匹配的课程。"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.addCourseNoResults"
 msgstr "未找到匹配的课程。"
@@ -1629,6 +1795,11 @@ msgstr "未找到匹配的课程。"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
 msgstr "未找到结果。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.empty"
+msgstr "未找到学期。"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -1734,6 +1905,12 @@ msgstr "在网页版 <0>claude.ai</0> 或桌面应用中打开 Claude。"
 msgid "ai.gemini1"
 msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录）。"
 
+#. Link that opens both compared courses in the Shortlist view.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.openShortlist"
+msgstr "在候选清单中打开"
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.external"
@@ -1809,9 +1986,25 @@ msgid "course.instructorsHint"
 msgstr "选择任课教师进行对比"
 
 #. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.popularSubjects"
+msgstr "热门学科"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.previewChart"
 msgstr "预览成绩分布"
+
+#. Short status line in the beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.summary"
+msgstr "正在预览新版 Madgrades"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.previousLabel"
+msgstr "上一学期"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1887,6 +2080,12 @@ msgstr "移除筛选 {label}"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedRemoved"
 msgstr "已从收藏夹移除 {course}。"
+
+#. Dialog title when replacing one of the two compared courses.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingReplace"
+msgstr "替换 {course}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -2004,6 +2203,16 @@ msgid "searchBox.label"
 msgstr "搜索课程"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchPlaceholder"
+msgstr "搜索课程（如 MATH 340、Algorithms）"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchLabel"
+msgstr "搜索要对比的课程"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchLabel"
 msgstr "搜索教师"
@@ -2012,6 +2221,11 @@ msgstr "搜索教师"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "搜索教师..."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.unavailable"
+msgstr "搜索暂时不可用。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2074,9 +2288,25 @@ msgid "course.semesterAllPill"
 msgstr "学期：全部"
 
 #. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.semesters"
+msgstr "学期"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.heading"
+msgstr "学期"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "学期"
+
+#. Mailto link for reporting beta feedback
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedback"
+msgstr "发送反馈"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2372,6 +2602,12 @@ msgstr "夏季开设"
 msgid "course.offeringSummer"
 msgstr "夏季"
 
+#. Action button that swaps the left and right compared courses.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.swap"
+msgstr "交换课程"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
@@ -2536,6 +2772,11 @@ msgid "shortlist.retry"
 msgstr "重试"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.hint"
+msgstr "输入学科、课号或课程名称以选择课程。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use3"
 msgstr "了解大家常用的功能，以持续改进网站。"
@@ -2595,11 +2836,26 @@ msgstr "UW-Madison 学科目录"
 msgid "gpaScale.scale"
 msgstr "UW-Madison 绩点：A 4.0，AB 3.5，B 3.0，BC 2.5，C 2.0，D 1.0，F 0。"
 
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionGraded"
+msgstr "UW-Madison {term}的开设课程与成绩分布。"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.descriptionUpcoming"
+msgstr "UW-Madison {term}已列出的课程。成绩将在期末后发布。"
+
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.registrarReports"
 msgstr "UW-Madison 注册处成绩报告"
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.pageTitle"
+msgstr "UW-Madison 学期"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

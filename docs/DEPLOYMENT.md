@@ -22,6 +22,64 @@
   behind the host's Caddy and Cloudflare (Flexible SSL, proxied A record).
   Madgrades/dockerfiles `staging/` defines it and its README covers
   installing and operating it. Search engines are asked not to index it.
+- Public beta for v2: `beta.madgrades.com`, a dedicated public preview host
+  separate from internal `staging.madgrades.com` (see "Public beta").
+
+## Public beta (`beta.madgrades.com`)
+
+Before cutting over `madgrades.com` to v2, `beta.madgrades.com` serves a
+separately pinned v2 release for public testing while `staging.madgrades.com`
+remains reserved for internal staging deploys.
+
+1. **Cloudflare DNS:** Add a proxied `A` record for `beta.madgrades.com`
+   pointing to the host running the v2 beta container (matching the zone's
+   Flexible SSL mode).
+2. **Docker Compose (`Madgrades/dockerfiles`):** Run a dedicated `beta`
+   service (for example `madgrades-beta-site` on the `web` network) pinned
+   via its own digest variable (`BETA_SITE_V2_IMAGE`) so deploying a new
+   staging image does not disrupt public beta visitors. Pass:
+   - `SITE_ORIGIN: https://beta.madgrades.com`
+   - `SITE_KEY`: an `api-v2` site key created with
+     `madgrades-api site-key create --origin https://beta.madgrades.com`
+   - `API_URL`, `TRUSTED_PROXY: "true"`, and analytics/AdSense IDs matching
+     the desired beta configuration.
+   Once wired, updating public beta is a single-line digest pin.
+3. **Caddy:** Add an `http://beta.madgrades.com` block mirroring
+   `staging/Caddyfile` (Cloudflare IP allowlist, `header X-Robots-Tag
+   "noindex, nofollow"`, `X-Forwarded-For` from `CF-Connecting-IP`, and
+   `lb_try_duration 5s`), reversing to `madgrades-beta-site:8080`:
+
+   ```caddyfile
+   http://beta.madgrades.com {
+     @cloudflare remote_ip <cloudflare-cidrs>
+     @local remote_ip 127.0.0.0/8 ::1
+     header X-Robots-Tag "noindex, nofollow"
+     handle @cloudflare {
+       reverse_proxy madgrades-beta-site:8080 {
+         header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+         lb_try_duration 5s
+         lb_try_interval 100ms
+       }
+     }
+     handle @local {
+       reverse_proxy madgrades-beta-site:8080 {
+         lb_try_duration 5s
+         lb_try_interval 100ms
+       }
+     }
+     handle {
+       respond 403
+     }
+   }
+   ```
+
+4. **Application behavior:** When `Astro.url.hostname === "beta.madgrades.com"`
+   (or `?beta=1` locally), v2 server-renders `BetaBanner` with zero JS and
+   zero CLS, linking back to the same path on `https://madgrades.com` and
+   `mailto:hello@madgrades.com`, and emits `<meta name="robots" content="noindex" />`.
+   `madgrades.com` and `staging.madgrades.com` render no beta chrome. On v1,
+   `BetaPreviewSeam` invites visitors to preview the equivalent path on
+   `https://beta.madgrades.com` and can be dismissed via `localStorage`.
 
 ## Resources
 

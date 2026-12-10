@@ -969,6 +969,11 @@ msgstr "Dots"
 msgid "chartCard.downloadCsv"
 msgstr "Download CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Download PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1873,11 +1878,6 @@ msgid "shortlist.emptyBody"
 msgstr "Save courses from search results or any course page to compare them side by side."
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "Save image"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Save to my shortlist"
@@ -2115,16 +2115,16 @@ msgstr "Showing {term}, clear term filter"
 msgid "search.corrected"
 msgstr "Showing results for {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Since 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

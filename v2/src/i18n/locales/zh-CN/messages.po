@@ -972,6 +972,11 @@ msgstr "散点"
 msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "下载 PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1876,11 +1881,6 @@ msgid "shortlist.emptyBody"
 msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "保存图片"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "保存到我的备选清单"
@@ -2118,16 +2118,16 @@ msgstr "当前显示 {term}，清除学期筛选"
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是登录功能正常工作所必需的。"
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "自1996年起"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是登录功能正常工作所必需的。"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

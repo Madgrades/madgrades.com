@@ -970,6 +970,11 @@ msgstr "Puntos"
 msgid "chartCard.downloadCsv"
 msgstr "Descargar CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Descargar PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1874,11 +1879,6 @@ msgid "shortlist.emptyBody"
 msgstr "Guarda cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "Guardar imagen"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Guardar en mi lista"
@@ -2116,16 +2116,16 @@ msgstr "Mostrando {term}, quitar filtro de semestre"
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Desde 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

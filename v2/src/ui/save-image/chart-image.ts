@@ -1,6 +1,11 @@
-/** What the saved image of a grade chart shows. */
-export interface ChartImage {
+import { gpaAxis, zoomedGpaAxis } from "../gpa-chart/gpa-scale.ts";
+import { axisMax, axisTicks } from "../grade-chart/grade-axis.ts";
+
+/** What the saved image of a grade distribution chart shows. */
+export interface GradeChartImage {
+  readonly kind: "grades";
   readonly title: string;
+  readonly subtitle?: string | undefined;
   readonly series: readonly {
     readonly legend: string;
     readonly tone: "primary" | "compare";
@@ -13,16 +18,37 @@ export interface ChartImage {
   }[];
 }
 
+/** What the saved image of a GPA over time chart shows. */
+export interface GpaChartImage {
+  readonly kind: "gpa";
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly axisLabel: string;
+  readonly terms: readonly string[];
+  readonly series: readonly {
+    readonly legend: string;
+    readonly tone: "primary" | "compare";
+    readonly values: readonly (number | null)[];
+  }[];
+}
+
+export type ChartImage = GradeChartImage | GpaChartImage;
+
 /** Colors read from the page's theme, so the image matches what is shown. */
 export interface ChartColors {
   readonly background: string;
   readonly text: string;
   readonly muted: string;
+  readonly faint: string;
   readonly grid: string;
   readonly primary: string;
   readonly compare: string;
+  readonly accent: string;
   readonly font: string;
+  readonly serifFont: string;
 }
+
+const CREDIT = "madgrades.com";
 
 /**
  * Fills a compared-series rectangle with a diagonal stripe pattern so paired
@@ -58,65 +84,184 @@ function fillCompareRect(
   context.restore();
 }
 
-/**
- * Draws a grade chart on a canvas context the size of `width` by `height`,
- * as today's "Save image" exports it: title, axis, bars with their share
- * and count, and the legend.
- */
-export function drawChart(
+function drawDiamond(
   context: CanvasRenderingContext2D,
-  chart: ChartImage,
+  cx: number,
+  cy: number,
+  radius: number,
+): void {
+  context.beginPath();
+  context.moveTo(cx, cy - radius);
+  context.lineTo(cx + radius, cy);
+  context.lineTo(cx, cy + radius);
+  context.lineTo(cx - radius, cy);
+  context.closePath();
+  context.fill();
+}
+
+function dedupedSubtitle(
+  title: string,
+  subtitle: string | undefined,
+): string | undefined {
+  const trimmed = subtitle?.trim();
+  if (trimmed === undefined || trimmed === "") {
+    return undefined;
+  }
+  if (title.toLocaleLowerCase().includes(trimmed.toLocaleLowerCase())) {
+    return undefined;
+  }
+  return trimmed;
+}
+
+function drawFrame(
+  context: CanvasRenderingContext2D,
+  title: string,
+  subtitle: string | undefined,
   colors: ChartColors,
   width: number,
   height: number,
-): void {
-  const left = 70;
-  const right = width - 30;
-  const top = 80;
-  const bottom = height - 90;
-  const plotHeight = bottom - top;
+): number {
   context.fillStyle = colors.background;
   context.fillRect(0, 0, width, height);
 
   context.fillStyle = colors.text;
   context.textAlign = "center";
-  context.font = `16px ${colors.font}`;
-  context.fillText(chart.title, width / 2, 36);
+  context.font = `600 18px ${colors.serifFont}`;
+  context.fillText(title, width / 2, 36, width - 64);
+
+  const sub = dedupedSubtitle(title, subtitle);
+  if (sub !== undefined) {
+    context.fillStyle = colors.muted;
+    context.font = `13px ${colors.font}`;
+    context.fillText(sub, width / 2, 58, width - 64);
+  }
+
+  context.fillStyle = colors.faint;
+  context.textAlign = "right";
+  context.font = `11px ${colors.font}`;
+  context.fillText(CREDIT, width - 28, height - 16);
+
+  return sub === undefined ? 68 : 84;
+}
+
+function drawLegend(
+  context: CanvasRenderingContext2D,
+  items: readonly {
+    readonly legend: string;
+    readonly tone: "primary" | "compare";
+  }[],
+  colors: ChartColors,
+  width: number,
+  y: number,
+  mode: "bars" | "dots" = "bars",
+): void {
+  if (items.length === 0) {
+    return;
+  }
+  context.font = `13px ${colors.font}`;
+  const swatchW = mode === "dots" ? 12 : 18;
+  const swatchGap = 8;
+  const itemGap = 24;
+  const widths = items.map(
+    (item) => swatchW + swatchGap + context.measureText(item.legend).width,
+  );
+  const totalW =
+    widths.reduce((sum, w) => sum + w, 0) + itemGap * (items.length - 1);
+  let x = Math.max(28, (width - totalW) / 2);
+  context.textAlign = "left";
+  items.forEach((item, index) => {
+    if (mode === "dots") {
+      context.fillStyle =
+        item.tone === "compare" ? colors.compare : colors.primary;
+      const cx = x + swatchW / 2;
+      const cy = y - 4;
+      if (item.tone === "compare") {
+        drawDiamond(context, cx, cy, 5);
+      } else {
+        context.beginPath();
+        context.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        context.fill();
+      }
+    } else if (item.tone === "compare") {
+      fillCompareRect(context, x, y - 10, swatchW, 11, colors);
+    } else {
+      context.fillStyle = colors.primary;
+      context.fillRect(x, y - 10, swatchW, 11);
+    }
+    context.fillStyle = colors.text;
+    context.fillText(item.legend, x + swatchW + swatchGap, y);
+    x += (widths[index] ?? 0) + itemGap;
+  });
+}
+
+function drawGradeChart(
+  context: CanvasRenderingContext2D,
+  chart: GradeChartImage,
+  colors: ChartColors,
+  width: number,
+  height: number,
+): void {
+  const top = drawFrame(
+    context,
+    chart.title,
+    chart.subtitle,
+    colors,
+    width,
+    height,
+  );
+  const left = 68;
+  const right = width - 32;
+  const bottom = height - 86;
+  const plotTop = top + 28;
+  const plotHeight = bottom - plotTop;
+
+  const maxShare = Math.max(
+    0,
+    ...chart.series.flatMap((s) => s.bars.map((b) => b.share)),
+  );
+  const max = axisMax(maxShare);
+  const ticks = axisTicks(max);
 
   context.font = `12px ${colors.font}`;
   context.textAlign = "right";
-  for (let tick = 0; tick <= 100; tick += 10) {
-    const y = bottom - (tick / 100) * plotHeight;
+  for (const tick of ticks) {
+    const y = bottom - (tick / max) * plotHeight;
     context.strokeStyle = colors.grid;
+    context.lineWidth = 1;
     context.beginPath();
     context.moveTo(left, y);
     context.lineTo(right, y);
     context.stroke();
-    context.fillStyle = colors.text;
-    context.fillText(String(tick), left - 8, y + 4);
+    context.fillStyle = colors.muted;
+    context.fillText(`${String(tick)}%`, left - 10, y + 4);
   }
 
   const grades = chart.series[0]?.bars.map((b) => b.grade) ?? [];
   const groupWidth = (right - left) / Math.max(1, grades.length);
   const barWidth = Math.min(
     groupWidth * 0.48,
-    (groupWidth * 0.8) / Math.max(1, chart.series.length),
+    (groupWidth * 0.78) / Math.max(1, chart.series.length),
   );
+  const paired = chart.series.length > 1;
   context.textAlign = "center";
+
   chart.series.forEach((series, seriesIndex) => {
+    const peakShare = Math.max(0, ...series.bars.map((b) => b.share));
     series.bars.forEach((bar, gradeIndex) => {
       const offset = (seriesIndex - (chart.series.length - 1) / 2) * barWidth;
       const center = left + groupWidth * gradeIndex + groupWidth / 2 + offset;
-      const barHeight = bar.share * plotHeight;
+      const barHeight = ((bar.share * 100) / max) * plotHeight;
+      const isPeak = !paired && bar.share > 0 && bar.share === peakShare;
       const barX = center - barWidth / 2;
       const barY = bottom - barHeight;
       if (series.tone === "compare") {
         fillCompareRect(context, barX, barY, barWidth, barHeight, colors);
       } else {
-        context.fillStyle = colors.primary;
+        context.fillStyle = isPeak ? colors.accent : colors.primary;
         context.fillRect(barX, barY, barWidth, barHeight);
       }
-      context.fillStyle = colors.text;
+      context.fillStyle =
+        isPeak || series.tone === "compare" ? colors.compare : colors.text;
       context.font = `bold 12px ${colors.font}`;
       context.fillText(bar.percent, center, bottom - barHeight - 16);
       context.fillStyle = colors.muted;
@@ -126,26 +271,200 @@ export function drawChart(
   });
 
   context.fillStyle = colors.text;
-  context.font = `13px ${colors.font}`;
+  context.font = `bold 13px ${colors.font}`;
   grades.forEach((grade, index) => {
     context.fillText(
       grade,
       left + groupWidth * index + groupWidth / 2,
-      bottom + 20,
+      bottom + 22,
     );
   });
 
-  let x = width / 2 - (chart.series.length * 220) / 2;
-  chart.series.forEach((series) => {
-    if (series.tone === "compare") {
-      fillCompareRect(context, x, bottom + 45, 26, 13, colors);
-    } else {
-      context.fillStyle = colors.primary;
-      context.fillRect(x, bottom + 45, 26, 13);
+  drawLegend(context, chart.series, colors, width, bottom + 54);
+}
+
+function drawGpaChart(
+  context: CanvasRenderingContext2D,
+  chart: GpaChartImage,
+  colors: ChartColors,
+  width: number,
+  height: number,
+  mode: "bars" | "dots",
+): void {
+  const top = drawFrame(
+    context,
+    chart.title,
+    chart.subtitle,
+    colors,
+    width,
+    height,
+  );
+  const paired = chart.series.length > 1;
+  const left = 64;
+  const right = width - 32;
+  const bottom = height - (paired ? 96 : 74);
+  const plotTop = top + 10;
+  const plotHeight = bottom - plotTop;
+  const plotWidth = right - left;
+
+  const axis =
+    mode === "dots"
+      ? zoomedGpaAxis(
+          chart.series.flatMap((s) => s.values.map((v) => v ?? undefined)),
+        )
+      : gpaAxis();
+  const hasDecimals = axis.ticks.some((tick) => !Number.isInteger(tick));
+  const yOf = (value: number) => {
+    const clamped = Math.max(axis.min, Math.min(axis.max, value));
+    return bottom - ((clamped - axis.min) / (axis.max - axis.min)) * plotHeight;
+  };
+
+  context.font = `12px ${colors.font}`;
+  context.textAlign = "right";
+  for (const tick of axis.ticks) {
+    const y = yOf(tick);
+    context.strokeStyle = colors.grid;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(left, y);
+    context.lineTo(right, y);
+    context.stroke();
+    context.fillStyle = colors.muted;
+    context.fillText(
+      hasDecimals ? tick.toFixed(1) : String(tick),
+      left - 10,
+      y + 4,
+    );
+  }
+
+  // Vertical axis label
+  context.save();
+  context.translate(22, plotTop + plotHeight / 2);
+  context.rotate(-Math.PI / 2);
+  context.textAlign = "center";
+  context.fillStyle = colors.muted;
+  context.font = `12px ${colors.font}`;
+  context.fillText(chart.axisLabel, 0, 0);
+  context.restore();
+
+  const termCount = Math.max(chart.terms.length, 1);
+  const slotWidth = plotWidth / termCount;
+
+  if (mode === "bars") {
+    const pad = slotWidth * (paired ? 0.14 : 0.18);
+    const innerGap = paired ? slotWidth * 0.08 : 0;
+    const rawBarW = paired
+      ? (slotWidth - 2 * pad - innerGap) / 2
+      : slotWidth - 2 * pad;
+    const barW = Math.min(paired ? 18 : 26, Math.max(3, rawBarW));
+
+    chart.series.forEach((series, seriesIndex) => {
+      series.values.forEach((value, index) => {
+        if (value === null) {
+          return;
+        }
+        const center = left + (index + 0.5) * slotWidth;
+        const x = paired
+          ? seriesIndex === 0
+            ? center - innerGap / 2 - barW
+            : center + innerGap / 2
+          : center - barW / 2;
+        const y = yOf(value);
+        const h = Math.max(1, bottom - y);
+        if (paired && series.tone === "compare") {
+          fillCompareRect(context, x, y, barW, h, colors);
+        } else {
+          context.fillStyle =
+            series.tone === "compare" ? colors.compare : colors.primary;
+          context.fillRect(x, y, barW, h);
+        }
+      });
+    });
+  } else {
+    chart.series.forEach((series) => {
+      const isCompare = paired && series.tone === "compare";
+      const color = isCompare
+        ? colors.compare
+        : paired
+          ? colors.primary
+          : colors.accent;
+      context.save();
+      context.strokeStyle = color;
+      context.lineWidth = 1.75;
+      if (isCompare) {
+        context.setLineDash([5, 4]);
+      }
+      context.beginPath();
+      let started = false;
+      series.values.forEach((value, index) => {
+        if (value === null) {
+          started = false;
+          return;
+        }
+        const cx = left + (index + 0.5) * slotWidth;
+        const cy = yOf(value);
+        if (!started) {
+          context.moveTo(cx, cy);
+          started = true;
+        } else {
+          context.lineTo(cx, cy);
+        }
+      });
+      context.stroke();
+      context.restore();
+
+      context.fillStyle = color;
+      series.values.forEach((value, index) => {
+        if (value === null) {
+          return;
+        }
+        const cx = left + (index + 0.5) * slotWidth;
+        const cy = yOf(value);
+        if (isCompare) {
+          drawDiamond(context, cx, cy, 4.5);
+        } else {
+          context.beginPath();
+          context.arc(cx, cy, 4, 0, Math.PI * 2);
+          context.fill();
+        }
+      });
+    });
+  }
+
+  // X-axis term ticks, thinned so labels stay readable
+  const every = Math.max(1, Math.ceil(chart.terms.length / 10));
+  context.fillStyle = colors.muted;
+  context.font = `11px ${colors.font}`;
+  context.textAlign = "center";
+  chart.terms.forEach((term, index) => {
+    if (index % every !== 0 && index !== chart.terms.length - 1) {
+      return;
     }
-    context.fillStyle = colors.text;
-    context.textAlign = "left";
-    context.fillText(series.legend, x + 34, bottom + 56);
-    x += 220;
+    const cx = left + (index + 0.5) * slotWidth;
+    context.fillText(term, cx, bottom + 20);
   });
+
+  if (paired) {
+    drawLegend(context, chart.series, colors, width, bottom + 50, mode);
+  }
+}
+
+/**
+ * Draws a grade distribution or GPA chart onto a canvas context of size
+ * `width` by `height` with the active theme colors, title, optional subtitle,
+ * and a quiet `madgrades.com` credit.
+ */
+export function drawChart(
+  context: CanvasRenderingContext2D,
+  chart: ChartImage,
+  colors: ChartColors,
+  width: number,
+  height: number,
+  mode: "bars" | "dots" = "bars",
+): void {
+  if (chart.kind === "gpa") {
+    drawGpaChart(context, chart, colors, width, height, mode);
+    return;
+  }
+  drawGradeChart(context, chart, colors, width, height);
 }

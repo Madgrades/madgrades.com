@@ -14,7 +14,10 @@ import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import type { PopularSubject } from "../load-home.ts";
+import {
+  selectSpecimens,
+  type HomeSpecimen,
+} from "./select-specimens.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
 import { selectTryChips } from "./try-chips.ts";
@@ -24,14 +27,15 @@ interface Props {
   firstTerm?: Term | undefined;
   updatedTerm?: string | undefined;
   nextTerm?: Term | undefined;
-  specimen?: PopularSubject | undefined;
-  specimens?: readonly PopularSubject[] | undefined;
+  specimen?: HomeSpecimen | undefined;
+  specimens?: readonly HomeSpecimen[] | undefined;
 }
 const { search, firstTerm, updatedTerm, nextTerm, specimen, specimens } =
   Astro.props;
+const deterministic = process.env.E2E_HERMETIC === "true";
 const tryChips = selectTryChips({
   nextTerm,
-  deterministic: process.env.E2E_HERMETIC === "true",
+  deterministic,
 });
 
 const lastYearMatch = /\b(\d{4})\b/.exec(updatedTerm ?? "");
@@ -45,28 +49,27 @@ const kicker =
         lastYear: String(lastYear),
       })
     : t(m.fallbackRange);
-const initialSpecimen = specimen ?? specimens?.[0];
+const orderedSpecimens = selectSpecimens(specimens ?? [], { deterministic });
+const initialSpecimen = specimen ?? orderedSpecimens[0];
 const shares =
   initialSpecimen?.grades.kind === "graded"
     ? sharesOf(initialSpecimen.grades.counts)
     : [];
 const peak = Math.max(0, ...shares.map((s) => s.share));
-const specimenFrames = (specimens ?? [])
-  .filter((s) => s.grades.kind === "graded")
-  .map((s) => {
-    const sShares = s.grades.kind === "graded" ? sharesOf(s.grades.counts) : [];
-    const sPeak = Math.max(0, ...sShares.map((x) => x.share));
-    return {
-      href: s.href,
-      name: s.name,
-      meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
-      bars: sShares.map((x) => ({
-        h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 100))}%`,
-        pct: formatWholePercent(x.share),
-        peak: x.share === sPeak,
-      })),
-    };
-  });
+const specimenFrames = orderedSpecimens.map((s) => {
+  const sShares = s.grades.kind === "graded" ? sharesOf(s.grades.counts) : [];
+  const sPeak = Math.max(0, ...sShares.map((x) => x.share));
+  return {
+    href: s.href,
+    name: s.name,
+    meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
+    bars: sShares.map((x) => ({
+      h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 100))}%`,
+      pct: formatWholePercent(x.share),
+      peak: x.share === sPeak,
+    })),
+  };
+});
 // Each word kept whole, so "UW-Madison" never breaks at its hyphen.
 const headlineWords = t(m.headline).split(" ");
 ---
@@ -255,6 +258,20 @@ const headlineWords = t(m.headline).split(" ");
     max-width: 620px;
   }
 
+  .search :global(.seasonal-hero-canvas) {
+    position: absolute;
+    left: 0;
+    top: -28px;
+    width: 100%;
+    height: 36px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .search :global(.search-box-hero.is-focused .seasonal-hero-canvas) {
+    display: none;
+  }
+
   /* The specimen: a big, quiet version of every chart on the site. */
   .specimen {
     display: flex;
@@ -356,6 +373,10 @@ const headlineWords = t(m.headline).split(" ");
   }
 
   .caption-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--font-serif);
     font-size: 1.05rem;
     font-weight: 600;
@@ -363,6 +384,8 @@ const headlineWords = t(m.headline).split(" ");
   }
 
   .caption-meta {
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }

@@ -26,7 +26,7 @@ test.describe("explore redirects and directories", { tag: "@journey:explore" }, 
     }
   });
 
-  test("header nav shows Courses, Subjects, Instructors and About", async ({
+  test("header nav shows Courses, Subjects, Instructors, Semesters and Shortlist", async ({
     page,
   }, info) => {
     await page.goto("/subjects");
@@ -34,8 +34,19 @@ test.describe("explore redirects and directories", { tag: "@journey:explore" }, 
       await page.locator("header summary.menu-button").click();
     }
     const nav = page.getByRole("navigation", { name: "Main" });
-    for (const label of ["Courses", "Subjects", "Instructors", "About"]) {
+    for (const label of [
+      "Courses",
+      "Subjects",
+      "Instructors",
+      "Semesters",
+      "Shortlist",
+    ]) {
       await expect(nav.getByRole("link", { name: label })).toBeVisible();
+    }
+    if (info.project.name === "phone") {
+      await expect(nav.getByRole("link", { name: "About" })).toBeVisible();
+    } else {
+      await expect(nav.getByRole("link", { name: "About" })).toBeHidden();
     }
     await expect(nav.getByRole("link", { name: "Explore" })).toHaveCount(0);
   });

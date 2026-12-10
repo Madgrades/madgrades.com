@@ -16,7 +16,7 @@ test.describe("ai assistants", { tag: "@journey:ai" }, () => {
     await expect(page.locator("header a[href='/ai']")).toHaveCount(0);
     await page
       .locator("footer")
-      .getByRole("link", { name: /ChatGPT or Claude/ })
+      .getByRole("link", { name: "Use with AI" })
       .click();
     await expect(page).toHaveURL(/\/ai$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(

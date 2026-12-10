@@ -3,6 +3,7 @@ export const siteHeaderMessages = {
   courses: /*i18n*/ { id: "header.courses", message: "Courses" },
   subjects: /*i18n*/ { id: "header.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "header.instructors", message: "Instructors" },
+  semesters: /*i18n*/ { id: "header.semesters", message: "Semesters" },
   about: /*i18n*/ { id: "header.about", message: "About" },
   shortlist: /*i18n*/ { id: "header.shortlist", message: "Shortlist" },
   menu: /*i18n*/ { id: "header.menu", message: "Menu" },

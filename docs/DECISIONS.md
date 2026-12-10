@@ -380,6 +380,25 @@ a new entry, not an edit.
   reads as each platform's own UI font, and drops the two Lato woff2 files
   (and their preloads) from every page load. This departs from v1's Lato,
   which the parity rule would otherwise keep; the owner chose to try it.
+- **Server-side Open Graph PNGs with `@resvg/resvg-js` and bundled static
+  TTF fonts** (2026-12-10, #371). `/og/courses/<code>.png`,
+  `/og/subjects/<code>.png` and `/og/shortlist.png` build pure 1200x630
+  warm-paper almanac SVGs (`src/site/og/og-card-svg.ts`) and rasterize them
+  to PNG with `@resvg/resvg-js` (`src/site/og/og-renderer.ts`), served with
+  `Cache-Control: public, max-age=86400`. Why: social crawlers (Discord,
+  iMessage, Reddit, Slack, Messenger) need raster PNGs rather than SVG;
+  `@resvg/resvg-js` ships prebuilt Linux/macOS native bindings via
+  `optionalDependencies` with no install scripts (compatible with
+  `npm ci --ignore-scripts` in `v2/Dockerfile`) and renders a 1200x630 card
+  in a few milliseconds. Because the production image is distroless Debian
+  with no system fonts, static Latin TTFs for `Source Serif 4` and
+  `Source Sans 3` (OFL-1.1) are committed in `src/site/og/fonts/`, copied to
+  `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts`, and loaded
+  with `loadSystemFonts: false` for deterministic output across dev, CI and
+  production. Alternatives: Playwright/Chromium screenshots (too heavy and
+  slow for on-demand requests), `satori` + `@resvg/resvg-js` (extra JSX
+  layout runtime unnecessary for a fixed almanac SVG template), or `sharp`
+  (larger native footprint, still relies on librsvg/fontconfig).
 
 - **AdSense only where an ad shows; gtag on idle; one island runtime
   chunk** (2026-12-08, #233). PageSpeed Insights showed 380 ms TBT on

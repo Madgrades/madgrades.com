@@ -83,4 +83,64 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     expect(response.status()).toBe(301);
     expect(response.headers().location).toBe(`/courses/${algorithms}.md`);
   });
+
+  test("dynamic OG preview PNGs return valid 1200x630 images and 404 on invalid codes", async ({
+    request,
+  }) => {
+    for (const path of [
+      `/og/courses/${algorithms}.png`,
+      "/og/subjects/266.png",
+      "/og/shortlist.png",
+    ]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/png");
+      expect(response.headers()["cache-control"]).toBe("public, max-age=86400");
+      const body = await response.body();
+      expect(body.subarray(0, 8)).toEqual(
+        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      );
+      expect(body.readUInt32BE(16)).toBe(1200);
+      expect(body.readUInt32BE(20)).toBe(630);
+    }
+
+    expect((await request.get("/og/courses/invalid-code.png")).status()).toBe(
+      404,
+    );
+    expect((await request.get("/og/subjects/999999.png")).status()).toBe(404);
+  });
+
+  test("course and subject pages expose clean titles and OG image meta tags", async ({
+    request,
+  }) => {
+    const courseHtml = await (
+      await request.get(`/courses/${algorithms}`)
+    ).text();
+    expect(courseHtml).toContain(
+      "<title>Introduction to Algorithms (COMP SCI 577) - Madgrades</title>",
+    );
+    expect(courseHtml).toContain(
+      `<meta property="og:image" content="https://madgrades.com/og/courses/${algorithms}.png">`,
+    );
+    expect(courseHtml).toContain(
+      '<meta property="og:image:width" content="1200">',
+    );
+    expect(courseHtml).toContain(
+      '<meta property="og:image:height" content="630">',
+    );
+    expect(courseHtml).toContain(
+      '<meta name="twitter:card" content="summary_large_image">',
+    );
+    expect(courseHtml).toContain(
+      `<meta name="twitter:image" content="https://madgrades.com/og/courses/${algorithms}.png">`,
+    );
+
+    const subjectHtml = await (await request.get("/subjects/266")).text();
+    expect(subjectHtml).toContain(
+      "<title>Computer Sciences - Madgrades</title>",
+    );
+    expect(subjectHtml).toContain(
+      '<meta property="og:image" content="https://madgrades.com/og/subjects/266.png">',
+    );
+  });
 });

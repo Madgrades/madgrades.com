@@ -72,6 +72,12 @@ export const subjectPageMessages = {
     comment:
       "Toggle chip on a subject page to show only courses offered in the upcoming or latest term.",
   },
+  usuallySeasonFilter: /*i18n*/ {
+    id: "subject.usuallySeasonFilter",
+    message: "{season, select, spring {Usually Spring} other {Usually Fall}}",
+    comment:
+      "Toggle chip on a subject page next to Offered <term> to filter to courses regularly offered in the following semester.",
+  },
   levelHeading: /*i18n*/ {
     id: "subject.levelHeading",
     message:

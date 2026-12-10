@@ -2,6 +2,7 @@ import {
   isLevelBucket,
   levelBuckets,
   type LevelBucket,
+  type RegularSeason,
 } from "../../domain/subject/subject-catalog.ts";
 import {
   applyTimeframeParams,
@@ -24,8 +25,13 @@ export interface SubjectQuery {
   readonly sort: ExploreSort;
   readonly order: SortOrder;
   readonly termCode?: number | undefined;
+  readonly season?: RegularSeason | undefined;
   readonly levels: readonly LevelBucket[];
   readonly baseline?: SubjectBaseline | undefined;
+}
+
+function parseSeason(raw: string | null): RegularSeason | undefined {
+  return raw === "fall" || raw === "spring" ? raw : undefined;
 }
 
 function parseBaseline(raw: string | null): SubjectBaseline | undefined {
@@ -67,12 +73,14 @@ function levelParamToken(bucket: LevelBucket): string {
 /** Parses a subject page URL's parameters. */
 export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
   const termCode = parseTermCode(params.get("term"));
+  const season = termCode === undefined ? parseSeason(params.get("season")) : undefined;
   const levels = parseLevels(params);
   const baseline = parseBaseline(params.get("baseline"));
   return {
     ...sortFromUrl(params),
     levels,
     ...(termCode === undefined ? {} : { termCode }),
+    ...(season === undefined ? {} : { season }),
     ...(baseline === undefined ? {} : { baseline }),
   };
 }
@@ -97,6 +105,7 @@ export function subjectFilterHref(
   filter: {
     readonly levels?: readonly LevelBucket[] | undefined;
     readonly termCode?: number | undefined;
+    readonly season?: RegularSeason | undefined;
     readonly timeframe?: Timeframe | undefined;
     readonly timeframeParams?: Readonly<Record<string, string>> | undefined;
     readonly baseline?: SubjectBaseline | undefined;
@@ -115,6 +124,8 @@ export function subjectFilterHref(
   }
   if (filter.termCode !== undefined) {
     parts.push(`term=${filter.termCode}`);
+  } else if (filter.season !== undefined) {
+    parts.push(`season=${filter.season}`);
   }
   if (filter.timeframeParams !== undefined) {
     const tfParams = new URLSearchParams(filter.timeframeParams);

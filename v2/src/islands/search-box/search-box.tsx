@@ -614,8 +614,14 @@ export function SearchBox(props: SearchBoxProps) {
           </button>
         </div>
       </div>
-      {variant === "hero" && !open && (
-        <div className="search-box-try">
+      {variant === "hero" && (
+        <div
+          className="search-box-try"
+          aria-hidden={open || undefined}
+          style={
+            open ? { visibility: "hidden", pointerEvents: "none" } : undefined
+          }
+        >
           <span className="search-box-try-label">{labels.tryLabel}:</span>
           {(
             props.tryChips ??
@@ -626,6 +632,7 @@ export function SearchBox(props: SearchBoxProps) {
                 key={`link:${chip.href}`}
                 className="search-box-try-chip"
                 href={chip.href}
+                tabIndex={open ? -1 : undefined}
               >
                 {chip.label}
               </a>
@@ -634,6 +641,7 @@ export function SearchBox(props: SearchBoxProps) {
                 key={`query:${chip.label}`}
                 className="search-box-try-chip"
                 href={`/search?query=${encodeURIComponent(chip.label)}`}
+                tabIndex={open ? -1 : undefined}
                 onClick={(event) => {
                   pickSample(event, chip.label);
                 }}

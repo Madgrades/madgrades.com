@@ -12,8 +12,10 @@ import {
   availableLevels,
   filterByLevels,
   filterOfferedInTerm,
+  filterUsuallySeason,
   groupCoursesByLevel,
   latestOfferedTerm,
+  nextRegularSeason,
   type LevelBucket,
 } from "../../../domain/subject/subject-catalog.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
@@ -225,6 +227,11 @@ const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
 const filteringByTerm =
   query.termCode !== undefined && query.termCode === latestTerm?.code;
+const nextSeason = nextRegularSeason(latestTerm);
+const filteringBySeason =
+  !filteringByTerm &&
+  query.season !== undefined &&
+  query.season === nextSeason;
 const levelOptions = availableLevels(allRows);
 const showLevelFilters = levelOptions.length > 1;
 const availableLevelSet = new Set(levelOptions);
@@ -233,10 +240,14 @@ const selectedLevels = showLevelFilters
   : [];
 const selectedLevelSet = new Set(selectedLevels);
 const activeTermCode = filteringByTerm ? latestTerm.code : undefined;
-const hasActiveFilter = filteringByTerm || selectedLevels.length > 0;
+const activeSeason = filteringBySeason ? nextSeason : undefined;
+const hasActiveFilter =
+  filteringByTerm || filteringBySeason || selectedLevels.length > 0;
 const termRows = filteringByTerm
   ? filterOfferedInTerm(allRows, latestTerm.code)
-  : allRows;
+  : filteringBySeason
+    ? filterUsuallySeason(allRows, nextSeason)
+    : allRows;
 const visibleRows = filterByLevels(termRows, selectedLevels);
 const groups = groupCoursesByLevel(visibleRows);
 const coursesExpandId = "sp-courses-expand-all";
@@ -265,6 +276,14 @@ const showOfferedChip =
   latestTerm !== undefined &&
   offeredCount > 0 &&
   (offeredCount < allRows.length || filteringByTerm);
+const seasonCount =
+  nextSeason === undefined
+    ? 0
+    : filterUsuallySeason(allRows, nextSeason).length;
+const showSeasonChip =
+  nextSeason !== undefined &&
+  seasonCount > 0 &&
+  (seasonCount < allRows.length || filteringBySeason);
 const baseUrl = subjectPath(subject);
 const entityReportBase: TermReportEntity = {
   entityName: `${subject.abbreviation}: ${displayName}`,
@@ -310,12 +329,23 @@ const offeredToggleHref =
         baseline: activeBaselineParam,
         hash: "courses",
       });
+const seasonToggleHref =
+  nextSeason === undefined
+    ? clearFiltersHref
+    : subjectFilterHref(baseUrl, {
+        levels: selectedLevels,
+        season: filteringBySeason ? undefined : nextSeason,
+        timeframeParams: extraTimeframeParams,
+        baseline: activeBaselineParam,
+        hash: "courses",
+      });
 const baselineToggleHref =
   baselineControl === undefined
     ? undefined
     : subjectFilterHref(baseUrl, {
         levels: selectedLevels,
         termCode: activeTermCode,
+        season: activeSeason,
         timeframeParams: extraTimeframeParams,
         baseline: baselineControl.active ? undefined : baselineControl.param,
       });
@@ -463,7 +493,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           <h2>{t(m.courses)}</h2>
           <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
         </div>
-        {(showOfferedChip || showLevelFilters) && (
+        {(showOfferedChip || showSeasonChip || showLevelFilters) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
             <span class="controls-label" aria-hidden="true">
               <Icon name="sliders" size={14} />
@@ -483,6 +513,20 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 <span>{t(m.offeredFilter, { term: termName(latestTerm) })}</span>
               </a>
             )}
+            {showSeasonChip && (
+              <a
+                class:list={[
+                  "chip",
+                  "filter-chip",
+                  { active: filteringBySeason },
+                ]}
+                href={seasonToggleHref}
+                aria-current={filteringBySeason ? "true" : undefined}
+              >
+                <Icon name="calendar" size={14} />
+                <span>{t(m.usuallySeasonFilter, { season: nextSeason })}</span>
+              </a>
+            )}
             {showLevelFilters &&
               levelOptions.map((bucket) => {
                 const active = selectedLevelSet.has(bucket);
@@ -492,6 +536,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     href={subjectFilterHref(baseUrl, {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
+                      season: activeSeason,
                       timeframeParams: extraTimeframeParams,
                       baseline: activeBaselineParam,
                       hash: "courses",

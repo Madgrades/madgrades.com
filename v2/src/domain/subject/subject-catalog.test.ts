@@ -5,10 +5,12 @@ import {
   availableLevels,
   filterByLevels,
   filterOfferedInTerm,
+  filterUsuallySeason,
   groupCoursesByLevel,
   isLevelBucket,
   latestOfferedTerm,
   levelBucketOf,
+  nextRegularSeason,
 } from "./subject-catalog.ts";
 
 const fall25: Term = {
@@ -143,5 +145,47 @@ describe("isLevelBucket, availableLevels and filterByLevels", () => {
     expect(
       filterByLevels(rows, ["600+"]).map((r) => r.course.number),
     ).toEqual(["799"]);
+  });
+});
+
+describe("nextRegularSeason and filterUsuallySeason", () => {
+  it("alternates Fall -> spring and Spring/Summer -> fall", () => {
+    expect(nextRegularSeason(undefined)).toBeUndefined();
+    expect(nextRegularSeason(fall25)).toBe("spring");
+    expect(nextRegularSeason(spring26)).toBe("fall");
+    expect(
+      nextRegularSeason({
+        code: 1266,
+        season: "summer",
+        year: 2026,
+        label: "Summer 2026",
+      }),
+    ).toBe("fall");
+  });
+
+  it("matches courses offered in that season or Fall & Spring", () => {
+    const f24: Term = { code: 1252, season: "fall", year: 2024, label: "Fall 2024" };
+    const s25: Term = { code: 1254, season: "spring", year: 2025, label: "Spring 2025" };
+    const make = (num: string, recentTerms: readonly Term[]): SubjectCourseRow => ({
+      ...row(num, `Course ${num}`),
+      cues: {
+        grades: { kind: "none" },
+        lastTerm: recentTerms[0],
+        recentTerms,
+        gradedPerYear: 100,
+      },
+    });
+    const rows = [
+      make("200", [fall25, f24, spring26, s25]), // every-term
+      make("300", [spring26, s25]), // spring only
+      make("400", [fall25, f24]), // fall only
+      make("500", [fall25]), // occasionally
+    ];
+    expect(
+      filterUsuallySeason(rows, "spring").map((r) => r.course.number),
+    ).toEqual(["200", "300"]);
+    expect(
+      filterUsuallySeason(rows, "fall").map((r) => r.course.number),
+    ).toEqual(["200", "400"]);
   });
 });

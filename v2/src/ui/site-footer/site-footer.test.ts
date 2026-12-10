@@ -91,6 +91,8 @@ describe("SiteFooter links", () => {
       expect(html).toMatch(new RegExp(`<h2[^>]*>${heading}</h2>`));
     }
     expect(html).toContain("Use with AI");
+    expect(html).toContain("Report translation");
+    expect(html).toContain("mailto:hello@madgrades.com?subject=Translation%20issue%20(en)");
     expect(html).toContain('data-theme-choice="system"');
     expect(html).toContain('data-theme-choice="light"');
     expect(html).toContain('data-theme-choice="dark"');

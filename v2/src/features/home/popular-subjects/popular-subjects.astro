@@ -12,12 +12,13 @@ import { popularSubjectsMessages as m } from "./popular-subjects.messages.ts";
 interface Props {
   subjects: readonly PopularSubject[];
   totalSubjects: number;
+  id?: string | undefined;
 }
-const { subjects, totalSubjects } = Astro.props;
+const { subjects, totalSubjects, id } = Astro.props;
 ---
 
 {subjects.length > 0 && (
-  <section class="container popular-subjects">
+  <section id={id} class="container popular-subjects">
     <SectionHeader
       title={t(m.title)}
       subtitle={t(m.subtitle)}

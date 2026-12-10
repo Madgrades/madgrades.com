@@ -660,6 +660,11 @@ msgid "ai.heading"
 msgstr "向你的 AI 助手询问成绩"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "核查与报错"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "平均 GPA"
@@ -683,7 +688,7 @@ msgstr "平均 GPA"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。不含非 GPA 成绩（S/U、CR/N、退课、未完成）及人数过少而未公布的班级。"
+msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。非 GPA 成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。累计总计涵盖所有可用学期，因此跨数十年比较课程时，按近年筛选更有参考价值。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1154,6 +1159,16 @@ msgstr "创建一个连接器。命名为 Madgrades，粘贴链接，并选择 N
 msgid "privacy.collectAccountTitle"
 msgstr "创建 API 账号"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "跨院系课程与教师匹配"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "跨院系合开班级会在所有相关院系下合并为同一课程开课记录，从而按院系、课程、教师和学期汇总成绩而不重复计算班级。教师信息来自 UW-Madison 院系教学报告与课程表：合授班级会同时计入每位列名教师，而助教主讲或未署名的班级可能不会归属到特定教师。"
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1278,6 +1293,11 @@ msgstr "下载 CSV"
 msgid "saveImage.save"
 msgstr "下载 PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "每门课程的每个学期均可端到端溯源：从教务处 PDF 页码到提取出的 CSV 行范围，再进入数据库并呈现到每张图表与表格。图表与分学期表格均直接提供归档 PDF 页码、源 CSV 行以及预填的数据问题反馈链接。"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1288,6 +1308,11 @@ msgstr "发邮件至 hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "发邮件至 hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "端到端数据溯源"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1309,6 +1334,11 @@ msgstr "探索 UW-Madison 课程"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "按 GPA 和成绩数量探索 UW-Madison 课程、教师和学科。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "提取的数据会定期对照原始教务处 PDF 进行准确性核查。如果发现数字、课程或教师信息有误，请点击任意图表或表格中的“报告数据问题”链接、<0>在 GitHub 上提交 issue</0> 或<1>发送邮件至 hello@madgrades.com</1>，以便我们核查并在数据管线中修复。"
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1509,6 +1539,11 @@ msgstr "GPA {gpa}，{years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "各学期 GPA"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA、非 GPA 成绩与时间范围"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1887,6 +1922,12 @@ msgstr "统计方法"
 msgid "about.methodology"
 msgstr "统计方法"
 
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "下方更多内容"
+
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2236,6 +2277,11 @@ msgid "sourceAttribution.pdfArchive"
 msgstr "PDF 存档"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "PDF 提取与人数还原"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr "选择任课教师进行对比"
@@ -2285,6 +2331,11 @@ msgstr "隐私政策"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "由其他 UW-Madison 学生创建的项目，与 Madgrades 无关。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "UW-Madison 教务处公开的成绩分布 PDF 会列出每个班级的总人数以及保留一位小数的各等级百分比。我们的开源提取工具会将这些 PDF 解析为 CSV，并根据班级总人数与百分比还原整数成绩人数，因此受源报告四舍五入影响，单项人数可能存在约 1 人的误差。因人数过少被教务处隐藏（标为 ***）的班级会被排除而不会记为零，因此总计仅反映已公布人数的班级。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

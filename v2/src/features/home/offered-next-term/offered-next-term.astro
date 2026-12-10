@@ -12,14 +12,15 @@ import { offeredNextTermMessages as m } from "./offered-next-term.messages.ts";
 interface Props {
   nextTerm: Term | undefined;
   subjects: readonly PopularSubject[];
+  id?: string | undefined;
 }
-const { nextTerm, subjects } = Astro.props;
+const { nextTerm, subjects, id } = Astro.props;
 const termLabel = nextTerm === undefined ? undefined : termName(nextTerm);
 const visibleSubjects = subjects.slice(0, 6);
 ---
 
 {nextTerm !== undefined && termLabel !== undefined && visibleSubjects.length > 0 && (
-  <section class="container offered-next-term">
+  <section id={id} class="container offered-next-term">
     <SectionHeader
       title={t(m.title, { term: termLabel })}
       titleHref={termPath(nextTerm)}

@@ -53,10 +53,32 @@ export const aboutMessages = {
       "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrades.com</1>.",
   },
   methodology: /*i18n*/ { id: "about.methodology", message: "Methodology" },
+  methodologyExtractHeading: /*i18n*/ {
+    id: "about.methodologyExtractHeading",
+    message: "PDF extraction and counts",
+  },
+  methodologyExtract: /*i18n*/ {
+    id: "about.methodologyExtract",
+    message:
+      "Public UW-Madison Registrar grade distribution PDFs list section headcounts and grade percentages rounded to one decimal place. Our open-source extractor parses those PDFs into CSVs and reconstructs integer grade counts from the section total and percentages, so individual counts can differ by about one student due to source rounding. Sections too small for the Registrar to report (marked ***) are excluded rather than treated as zeros, so totals reflect only sections with published counts.",
+  },
+  methodologyMatchingHeading: /*i18n*/ {
+    id: "about.methodologyMatchingHeading",
+    message: "Cross-listed courses and instructors",
+  },
+  methodologyMatching: /*i18n*/ {
+    id: "about.methodologyMatching",
+    message:
+      "Cross-listed sections are grouped into a single offering across all of their subjects so grades aggregate across subjects, courses, instructors, and terms without double-counting sections. Instructors are matched from UW-Madison's Departmental Instructional Reports and course schedules: co-taught sections credit each listed instructor, while TA-led or unattributed sections may not appear under a specific instructor.",
+  },
+  methodologyGpaHeading: /*i18n*/ {
+    id: "about.methodologyGpaHeading",
+    message: "GPA, non-GPA marks, and ranges",
+  },
   methodologyGpa: /*i18n*/ {
     id: "about.methodologyGpa",
     message:
-      "Avg GPA is the student-weighted mean of A to F grades on UW Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, drops, incompletes) and sections too small for the registrar to report are excluded.",
+      "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) are excluded from GPA. Cumulative totals cover every available term, so filtering to recent years helps when comparing courses whose grading changed over decades.",
   },
   methodologyScale: /*i18n*/ {
     id: "about.methodologyScale",
@@ -67,6 +89,24 @@ export const aboutMessages = {
     id: "about.methodologyCadence",
     message:
       "Offering cadence (Fall & Spring, Fall only, Spring only, Summer, or Occasionally) comes from recent graded terms. Approximate students per year (~students/yr) averages recent graded enrollment across active years.",
+  },
+  methodologyProvenanceHeading: /*i18n*/ {
+    id: "about.methodologyProvenanceHeading",
+    message: "End-to-end provenance",
+  },
+  methodologyProvenance: /*i18n*/ {
+    id: "about.methodologyProvenance",
+    message:
+      "Each course term is traced from its Registrar PDF page number through its extracted CSV line range into the database and onto every chart and table. Charts and term tables link directly to the archived PDF page, the source CSV rows, and a pre-filled issue report.",
+  },
+  methodologyAuditsHeading: /*i18n*/ {
+    id: "about.methodologyAuditsHeading",
+    message: "Audits and reporting errors",
+  },
+  methodologyAudits: /*i18n*/ {
+    id: "about.methodologyAudits",
+    message:
+      "Extracted records go through periodic accuracy audits against the source Registrar PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can investigate and fix it.",
   },
   ads: /*i18n*/ { id: "about.ads", message: "Advertisements" },
   adsText: /*i18n*/ {

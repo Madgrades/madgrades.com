@@ -657,6 +657,11 @@ msgid "ai.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr ""
@@ -1151,6 +1156,16 @@ msgstr ""
 msgid "privacy.collectAccountTitle"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr ""
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1275,6 +1290,11 @@ msgstr ""
 msgid "saveImage.save"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr ""
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1284,6 +1304,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1305,6 +1330,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
 msgstr ""
 
 #. Short label for Fall in the compact offering grid
@@ -1505,6 +1535,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1884,6 +1919,12 @@ msgstr ""
 msgid "about.methodology"
 msgstr ""
 
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr ""
+
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2233,6 +2274,11 @@ msgid "sourceAttribution.pdfArchive"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr ""
@@ -2281,6 +2327,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
 msgstr ""
 
 #. js-lingui-explicit-id

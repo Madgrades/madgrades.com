@@ -28,4 +28,10 @@ export const homeHeroMessages = {
     id: "home.subline",
     message: "Search by course, subject, or instructor.",
   },
+  moreBelow: /*i18n*/ {
+    id: "home.moreBelow",
+    message: "More below",
+    comment:
+      "Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.",
+  },
 };

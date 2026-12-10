@@ -669,12 +669,14 @@
   .search-box-try {
     flex-wrap: wrap;
     justify-content: flex-start;
-    gap: var(--space-1) 0.4rem;
+    gap: var(--space-1) 0.35rem;
     padding-left: 0;
   }
 
   .search-box-try-chip {
-    padding: 0 0.65rem;
+    padding: 0 0.55rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .search-box-try-chip:nth-of-type(n + 4) {

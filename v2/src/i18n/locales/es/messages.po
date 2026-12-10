@@ -658,6 +658,11 @@ msgid "ai.heading"
 msgstr "Pregunta a tu asistente de IA sobre calificaciones"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "Auditorías y reporte de errores"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "GPA promedio"
@@ -681,7 +686,7 @@ msgstr "GPA prom."
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Se excluyen las notas sin GPA (S/U, CR/N, bajas, incompletos) y las secciones demasiado pequeñas para ser reportadas."
+msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Las notas sin GPA (S/U, CR/N, P, bajas, incompletos, NW, NR y calificaciones SD/UD de COVID de primavera de 2020) se excluyen del GPA. Los totales acumulados abarcan todos los trimestres disponibles, por lo que filtrar por años recientes ayuda al comparar cursos cuya calificación cambió con las décadas."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1152,6 +1157,16 @@ msgstr "Crea un conector. Llámalo Madgrades, pega el enlace y elige Sin autenti
 msgid "privacy.collectAccountTitle"
 msgstr "Creación de una cuenta de la API"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "Cursos compartidos e instructores"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "Las secciones con listado cruzado se agrupan en una sola oferta entre todas sus materias para que las calificaciones se agreguen por materias, cursos, instructores y semestres sin contar secciones dos veces. Los instructores se vinculan desde los informes de instrucción departamentales y horarios de UW-Madison: las secciones codirigidas acreditan a cada instructor listado, mientras que las secciones a cargo de asistentes o sin atribución pueden no aparecer bajo un instructor específico."
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1276,6 +1291,11 @@ msgstr "Descargar CSV"
 msgid "saveImage.save"
 msgstr "Descargar PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "Cada semestre de un curso se rastrea desde su número de página en el PDF del Registro, pasando por el rango de líneas del CSV extraído, hasta la base de datos y cada gráfico y tabla. Los gráficos y tablas por semestre enlazan directamente a la página del PDF archivado, a las filas del CSV fuente y a un reporte de error precargado."
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1286,6 +1306,11 @@ msgstr "Enviar correo a hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Escribir a hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "Trazabilidad de origen"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1307,6 +1332,11 @@ msgstr "Explorar cursos de UW-Madison"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "Explora cursos, profesores y materias de UW-Madison por GPA y calificaciones otorgadas."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "Los registros extraídos pasan por auditorías periódicas de precisión frente a los PDF originales del Registro. Si un número, curso o instructor parece incorrecto, usa el enlace Reportar un error de datos en cualquier gráfico o tabla, <0>abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1> para que podamos investigarlo y corregirlo."
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1507,6 +1537,11 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA por semestre"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA, notas sin GPA y rangos"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1885,6 +1920,12 @@ msgstr "Metodología"
 msgid "about.methodology"
 msgstr "Metodología"
 
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "Más abajo"
+
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2234,6 +2275,11 @@ msgid "sourceAttribution.pdfArchive"
 msgstr "Archivo PDF"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "Extracción de PDF y conteos"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr "Elige un profesor para comparar"
@@ -2283,6 +2329,11 @@ msgstr "Política de privacidad"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Proyectos creados por otros Badgers, no afiliados con Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "Los PDF públicos de distribución de calificaciones del Registro de UW-Madison muestran el total de estudiantes por sección y los porcentajes redondeados a un decimal. Nuestro extractor de código abierto convierte esos PDF en CSV y reconstruye conteos enteros a partir del total y los porcentajes, por lo que cada conteo puede variar en alrededor de un estudiante por el redondeo de origen. Las secciones demasiado pequeñas para ser reportadas (marcadas ***) se excluyen en lugar de tratarse como ceros, así que los totales reflejan solo secciones con conteos publicados."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

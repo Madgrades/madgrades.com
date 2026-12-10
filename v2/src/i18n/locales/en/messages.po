@@ -657,6 +657,11 @@ msgid "ai.heading"
 msgstr "Ask your AI assistant about grades"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAuditsHeading"
+msgstr "Audits and reporting errors"
+
+#. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.axis"
 msgstr "Average GPA"
@@ -680,7 +685,7 @@ msgstr "Avg GPA"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr "Avg GPA is the student-weighted mean of A to F grades on UW Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, drops, incompletes) and sections too small for the registrar to report are excluded."
+msgstr "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) are excluded from GPA. Cumulative totals cover every available term, so filtering to recent years helps when comparing courses whose grading changed over decades."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -1151,6 +1156,16 @@ msgstr "Create a connector. Name it Madgrades, paste the link and pick No authen
 msgid "privacy.collectAccountTitle"
 msgstr "Creating an API account"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatchingHeading"
+msgstr "Cross-listed courses and instructors"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "Cross-listed sections are grouped into a single offering across all of their subjects so grades aggregate across subjects, courses, instructors, and terms without double-counting sections. Instructors are matched from UW-Madison's Departmental Instructional Reports and course schedules: co-taught sections credit each listed instructor, while TA-led or unattributed sections may not appear under a specific instructor."
+
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1275,6 +1290,11 @@ msgstr "Download CSV"
 msgid "saveImage.save"
 msgstr "Download PNG"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenance"
+msgstr "Each course term is traced from its Registrar PDF page number through its extracted CSV line range into the database and onto every chart and table. Charts and term tables link directly to the archived PDF page, the source CSV rows, and a pre-filled issue report."
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1285,6 +1305,11 @@ msgstr "Email hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Email hello@madgrades.com"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "End-to-end provenance"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1306,6 +1331,11 @@ msgstr "Explore UW Madison Courses"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.description"
 msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "Extracted records go through periodic accuracy audits against the source Registrar PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can investigate and fix it."
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1506,6 +1536,11 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA by term"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA, non-GPA marks, and ranges"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1884,6 +1919,12 @@ msgstr "Methodology"
 msgid "about.methodology"
 msgstr "Methodology"
 
+#. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
+#. js-lingui-explicit-id
+#: src/features/home/home-hero/home-hero.messages.ts
+msgid "home.moreBelow"
+msgstr "More below"
+
 #. Accessible label on the mini grade distribution preview bars.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2233,6 +2274,11 @@ msgid "sourceAttribution.pdfArchive"
 msgstr "PDF archive"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "PDF extraction and counts"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr "Pick an instructor to compare"
@@ -2282,6 +2328,11 @@ msgstr "Privacy Policy"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Projects created by other Badgers, unaffiliated with Madgrades."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "Public UW-Madison Registrar grade distribution PDFs list section headcounts and grade percentages rounded to one decimal place. Our open-source extractor parses those PDFs into CSVs and reconstructs integer grade counts from the section total and percentages, so individual counts can differ by about one student due to source rounding. Sections too small for the Registrar to report (marked ***) are excluded rather than treated as zeros, so totals reflect only sections with published counts."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

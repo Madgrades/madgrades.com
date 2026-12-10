@@ -142,7 +142,13 @@ const customFromCode =
   timeframe?.kind === "custom" ? timeframe.fromCode : gradedTerms[0]?.code;
 const customToCode =
   timeframe?.kind === "custom" ? timeframe.toCode : gradedTerms.at(-1)?.code;
-const newestFirstTerms = [...gradedTerms].reverse();
+const customFromOptions: readonly SelectOption[] = gradedTerms.map((term) => ({
+  value: String(term.code),
+  label: termName(term),
+}));
+const customToOptions: readonly SelectOption[] = [
+  ...customFromOptions,
+].reverse();
 ---
 
 <div class="course-filters-wrap">
@@ -177,32 +183,40 @@ const newestFirstTerms = [...gradedTerms].reverse();
           <input type="hidden" name={name("instructorId")} value={instructorId} />
         )}
         <div class="custom-range-row">
-          <label class="custom-range-label">
-            <span>{t(m.fromTerm)}</span>
-            <select name="from">
-              {gradedTerms.map((term) => (
-                <option
-                  value={String(term.code)}
-                  selected={term.code === customFromCode}
-                >
-                  {termName(term)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label class="custom-range-label">
-            <span>{t(m.toTerm)}</span>
-            <select name="to">
-              {newestFirstTerms.map((term) => (
-                <option
-                  value={String(term.code)}
-                  selected={term.code === customToCode}
-                >
-                  {termName(term)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div class="custom-range-field">
+            <span class="custom-range-label">{t(m.fromTerm)}</span>
+            <OptionSelect
+              client:idle
+              name="from"
+              label={t(m.fromTerm)}
+              noResults={noResults}
+              autoSubmit={false}
+            >
+              <OptionSelectNative
+                name="from"
+                label={t(m.fromTerm)}
+                options={customFromOptions}
+                selected={customFromCode === undefined ? "" : String(customFromCode)}
+              />
+            </OptionSelect>
+          </div>
+          <div class="custom-range-field">
+            <span class="custom-range-label">{t(m.toTerm)}</span>
+            <OptionSelect
+              client:idle
+              name="to"
+              label={t(m.toTerm)}
+              noResults={noResults}
+              autoSubmit={false}
+            >
+              <OptionSelectNative
+                name="to"
+                label={t(m.toTerm)}
+                options={customToOptions}
+                selected={customToCode === undefined ? "" : String(customToCode)}
+              />
+            </OptionSelect>
+          </div>
         </div>
         <button class="button custom-range-apply" type="submit">
           {t(m.applyRange)}
@@ -406,26 +420,21 @@ const newestFirstTerms = [...gradedTerms].reverse();
     gap: var(--space-2);
   }
 
-  .custom-range-label {
+  .custom-range-field {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
     min-width: 0;
+  }
+
+  .custom-range-field :global(.entity-select-input) {
+    min-width: 0;
+  }
+
+  .custom-range-label {
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
-  }
-
-  .custom-range-label select {
-    width: 100%;
-    min-height: 36px;
-    padding: 0 var(--space-2);
-    font: inherit;
-    font-size: var(--font-size-xs);
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
   }
 
   .custom-range-apply {
@@ -444,7 +453,6 @@ const newestFirstTerms = [...gradedTerms].reverse();
       min-height: 40px;
     }
 
-    .custom-range-label select,
     .custom-range-apply {
       min-height: 44px;
       font-size: var(--font-size-sm);

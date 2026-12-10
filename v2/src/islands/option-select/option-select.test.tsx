@@ -137,6 +137,45 @@ describe("OptionSelect", () => {
       expect(box).toHaveValue("ANN SMITH");
     });
   });
+
+  it("updates the hidden field without submitting when autoSubmit is false", async () => {
+    const submitted: string[] = [];
+    const { container } = render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submitted.push(
+            new URLSearchParams(
+              new FormData(event.currentTarget) as unknown as Record<
+                string,
+                string
+              >,
+            ).toString(),
+          );
+        }}
+      >
+        <OptionSelect
+          name="from"
+          label="From"
+          noResults="No results found."
+          autoSubmit={false}
+        >
+          <NativeSelect selected="1" />
+        </OptionSelect>
+      </form>,
+    );
+    const box = await screen.findByRole("combobox", { name: "From" });
+    fireEvent.focus(box);
+    fireEvent.mouseDown(screen.getByRole("option", { name: /ZED JONES/ }));
+    await vi.waitFor(() => {
+      expect(box).toHaveValue("ZED JONES");
+    });
+    expect(submitted).toEqual([]);
+    const hidden = container.querySelector<HTMLInputElement>(
+      'input[type="hidden"][name="from"]',
+    );
+    expect(hidden?.value).toBe("2");
+  });
 });
 
 describe("readOptions", () => {

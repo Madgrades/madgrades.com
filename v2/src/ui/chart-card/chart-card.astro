@@ -207,6 +207,9 @@ const {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .head {
@@ -330,6 +333,9 @@ const {
 
   .chart-card[data-view="table"] :global(figure) {
     display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     margin: 0;
     padding-right: 0;
   }
@@ -340,13 +346,17 @@ const {
   }
 
   .chart-card[data-view="table"] :global(figure > .visually-hidden:has(table)) {
-    position: static;
-    width: auto;
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 100%;
     height: auto;
     max-height: 24rem;
     margin: 0;
     padding: 0;
     overflow: auto;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     clip: auto;
     clip-path: none;
     white-space: normal;

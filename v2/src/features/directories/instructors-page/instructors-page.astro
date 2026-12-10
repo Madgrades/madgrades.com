@@ -68,7 +68,7 @@ const chips = directory.subjects.map((subject) => ({
       class="letter-link"
       href={urlFor({ query: "", letter: undefined, page: 1 })}
       aria-current={
-        query.query === "" && query.letter === undefined ? "true" : undefined
+        query.query === "" && query.letter === undefined ? "page" : undefined
       }
     >
       {t(m.all)}
@@ -77,12 +77,35 @@ const chips = directory.subjects.map((subject) => ({
       <a
         class="letter-link"
         href={urlFor({ query: "", letter, subjects: [], page: 1 })}
-        aria-current={query.letter === letter ? "true" : undefined}
+        aria-current={query.letter === letter ? "page" : undefined}
       >
         {letter}
       </a>
     ))}
   </nav>
+  <script is:inline>
+    (() => {
+      const bar = document.querySelector(".instructors-directory .letters");
+      const active = bar?.querySelector('[aria-current="page"]');
+      if (!(bar instanceof HTMLElement) || !(active instanceof HTMLElement)) {
+        return;
+      }
+      if (bar.scrollWidth <= bar.clientWidth) {
+        return;
+      }
+      const barRect = bar.getBoundingClientRect();
+      const activeRect = active.getBoundingClientRect();
+      const target =
+        activeRect.left -
+        barRect.left +
+        bar.scrollLeft -
+        (bar.clientWidth - activeRect.width) / 2;
+      bar.scrollLeft = Math.max(
+        0,
+        Math.min(target, bar.scrollWidth - bar.clientWidth),
+      );
+    })();
+  </script>
 
   {chips.length > 0 && (
     <div class="chips-row">
@@ -200,7 +223,7 @@ const chips = directory.subjects.map((subject) => ({
     background: var(--color-surface-hover);
   }
 
-  .letter-link[aria-current="true"] {
+  .letter-link[aria-current="page"] {
     color: var(--color-heading);
     background: var(--color-accent-soft);
   }

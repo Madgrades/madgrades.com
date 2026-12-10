@@ -5,3 +5,12 @@ defineGolden({
   path: "/search?query=calculus",
   selector: "header.site-header",
 });
+
+defineGolden({
+  name: "site-header-menu-open",
+  path: "/search",
+  projects: ["phone"],
+  prepare: async (page) => {
+    await page.locator("header summary.menu-button").click();
+  },
+});

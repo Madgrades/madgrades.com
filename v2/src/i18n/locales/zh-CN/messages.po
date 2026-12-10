@@ -358,6 +358,21 @@ msgstr "课程概况"
 msgid "filterChips.active"
 msgstr "已启用的筛选"
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseLabel"
+msgstr "添加课程"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCoursePlaceholder"
+msgstr "添加课程（如 COMP SCI 300）"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseAdded"
+msgstr "已添加"
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -1365,6 +1380,11 @@ msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseNoResults"
+msgstr "未找到匹配的课程。"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
 msgstr "未找到结果。"
@@ -1683,6 +1703,11 @@ msgstr "搜索教师"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "搜索教师..."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseUnavailable"
+msgstr "搜索暂不可用。"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts

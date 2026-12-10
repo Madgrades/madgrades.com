@@ -356,6 +356,21 @@ msgstr "Sobre este curso"
 msgid "filterChips.active"
 msgstr "Filtros activos"
 
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseLabel"
+msgstr "Agregar un curso"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCoursePlaceholder"
+msgstr "Agregar un curso (p. ej., COMP SCI 300)"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseAdded"
+msgstr "Agregado"
+
 #. Shown above the ad on the search page.
 #. js-lingui-explicit-id
 #: src/ui/ad-slot/ad-slot.messages.ts
@@ -1363,6 +1378,11 @@ msgid "instructorsDir.empty"
 msgstr "Ningún profesor coincide."
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseNoResults"
+msgstr "No hay cursos que coincidan."
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
 msgstr "No se encontraron resultados."
@@ -1681,6 +1701,11 @@ msgstr "Buscar profesores"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "Buscar profesores..."
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.addCourseUnavailable"
+msgstr "La búsqueda no está disponible."
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts

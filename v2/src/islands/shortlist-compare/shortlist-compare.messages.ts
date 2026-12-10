@@ -135,4 +135,24 @@ export const shortlistCompareMessages = {
     id: "shortlist.tableCount",
     message: "Count",
   },
+  addCourseLabel: /*i18n*/ {
+    id: "shortlist.addCourseLabel",
+    message: "Add a course",
+  },
+  addCoursePlaceholder: /*i18n*/ {
+    id: "shortlist.addCoursePlaceholder",
+    message: "Add a course (e.g. COMP SCI 300)",
+  },
+  addCourseAdded: /*i18n*/ {
+    id: "shortlist.addCourseAdded",
+    message: "Added",
+  },
+  addCourseNoResults: /*i18n*/ {
+    id: "shortlist.addCourseNoResults",
+    message: "No matching courses.",
+  },
+  addCourseUnavailable: /*i18n*/ {
+    id: "shortlist.addCourseUnavailable",
+    message: "Search is unavailable.",
+  },
 };

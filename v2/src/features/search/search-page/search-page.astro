@@ -19,6 +19,11 @@ import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astr
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import { groupCatalogCourses } from "../catalog-groups.ts";
+import {
+  splitAroundSentinel,
+  splitHighlight,
+  type HighlightSegment,
+} from "../highlight-match.ts";
 import CompareBanner from "../compare-banner/compare-banner.astro";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
@@ -197,21 +202,37 @@ const compareHrefFor = (code: string) =>
   query.compareWith === undefined
     ? undefined
     : `/courses/${query.compareWith}${queryString({ compareWith: code })}`;
-const detailFor = (course: CourseCardView): string | undefined => {
+const nameSentinel = "\u0000";
+const highlightQuery = results.correctedQuery ?? query.query;
+
+interface MatchedDetail {
+  readonly prefix: string;
+  readonly segments: readonly HighlightSegment[];
+  readonly suffix: string;
+}
+
+const detailFor = (course: CourseCardView): MatchedDetail | undefined => {
   const matched = course.matchedInstructor;
   if (matched === undefined) {
     return undefined;
   }
-  return matched.firstYear === matched.lastYear
-    ? t(m.taughtByYear, {
-        name: matched.name,
-        year: String(matched.firstYear),
-      })
-    : t(m.taughtByRange, {
-        name: matched.name,
-        firstYear: String(matched.firstYear),
-        lastYear: String(matched.lastYear),
-      });
+  const template =
+    matched.firstYear === matched.lastYear
+      ? t(m.taughtByYear, {
+          name: nameSentinel,
+          year: String(matched.firstYear),
+        })
+      : t(m.taughtByRange, {
+          name: nameSentinel,
+          firstYear: String(matched.firstYear),
+          lastYear: String(matched.lastYear),
+        });
+  const [prefix, suffix] = splitAroundSentinel(template, nameSentinel);
+  return {
+    prefix,
+    segments: splitHighlight(matched.name, highlightQuery),
+    suffix,
+  };
 };
 const catalogGroups = catalogMode
   ? groupCatalogCourses(results.courses, htmlLang())
@@ -295,7 +316,7 @@ let renderedCardIndex = 0;
                         codes={course.codes}
                         href={coursePath(course)}
                         compareHref={compareHrefFor(course.code)}
-                        detail={detailFor(course)}
+                        detailHighlight={detailFor(course)}
                         cues={course.cues}
                         saveCode={course.code}
                       />
@@ -312,7 +333,7 @@ let renderedCardIndex = 0;
                   codes={course.codes}
                   href={coursePath(course)}
                   compareHref={compareHrefFor(course.code)}
-                  detail={detailFor(course)}
+                  detailHighlight={detailFor(course)}
                   cues={course.cues}
                   saveCode={course.code}
                 />

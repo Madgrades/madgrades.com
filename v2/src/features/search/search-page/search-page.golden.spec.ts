@@ -5,3 +5,9 @@ defineGolden({
   path: "/search?query=calculus",
   selector: ".search-page",
 });
+
+defineGolden({
+  name: "search-page-instructor-match",
+  path: "/search?query=renault",
+  selector: ".search-page",
+});

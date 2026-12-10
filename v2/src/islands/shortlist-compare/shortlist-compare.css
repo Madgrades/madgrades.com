@@ -23,6 +23,160 @@
   gap: var(--space-2);
 }
 
+.shortlist-add {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+}
+
+.shortlist-add-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  gap: var(--space-2);
+  background: var(--color-tint);
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast);
+}
+
+.shortlist-add-field:focus-within {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-focus);
+}
+
+.shortlist-add-icon {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+.shortlist-add-input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+
+.shortlist-add-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.shortlist-add-spinner {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: shortlist-spin 0.6s linear infinite;
+}
+
+@keyframes shortlist-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shortlist-add-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+.shortlist-add-message {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.shortlist-add-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.shortlist-add-option:hover,
+.shortlist-add-option[aria-selected="true"] {
+  background: var(--color-tint);
+}
+
+.shortlist-add-option:active {
+  background: var(--color-surface-hover);
+}
+
+.shortlist-add-option.is-added {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.shortlist-add-option.is-added:hover {
+  background: transparent;
+}
+
+.shortlist-add-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.shortlist-add-option-title {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--color-heading);
+}
+
+.shortlist-add-option-code {
+  font-size: var(--font-size-xs);
+  color: var(--color-accent);
+}
+
+.shortlist-add-badge {
+  flex-shrink: 0;
+  padding: 0.15rem 0.5rem;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-tint);
+  border-radius: 999px;
+}
+
 .shortlist-btn {
   min-height: 40px;
   padding: 0 1rem;
@@ -365,6 +519,14 @@
 }
 
 @media (max-width: 767px) {
+  .shortlist-add {
+    max-width: none;
+  }
+
+  .shortlist-add-input {
+    font-size: 1rem;
+  }
+
   .shortlist-actions {
     flex-wrap: nowrap;
     overflow-x: auto;

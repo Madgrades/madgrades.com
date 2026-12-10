@@ -93,4 +93,40 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     );
     await expect(page.locator(".grade-chart.paired")).toBeVisible();
   });
+
+  test("inline Add a course picker adds courses directly on /shortlist", async ({
+    page,
+  }) => {
+    await page.goto("/shortlist");
+    await expect(page.getByText("No courses saved yet")).toBeVisible();
+
+    const picker = page.getByRole("combobox", { name: "Add a course" });
+    await expect(picker).toBeVisible();
+    await picker.fill("algorithms");
+    const algoOption = page
+      .getByRole("listbox", { name: "Add a course" })
+      .getByRole("option", { name: /Introduction to Algorithms/ })
+      .first();
+    await expect(algoOption).toBeVisible();
+    await algoOption.click();
+
+    await expect(page.locator(".shortlist-col")).toHaveCount(1);
+    await expect(
+      page.getByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeVisible();
+
+    const toolbarPicker = page.getByRole("combobox", { name: "Add a course" });
+    await toolbarPicker.fill("linear algebra");
+    const linearOption = page
+      .getByRole("listbox", { name: "Add a course" })
+      .getByRole("option", { name: /Linear Algebra/ })
+      .first();
+    await expect(linearOption).toBeVisible();
+    await linearOption.click();
+
+    await expect(page.locator(".shortlist-col")).toHaveCount(2);
+    await expect(
+      page.getByRole("link", { name: /Linear Algebra/ }).first(),
+    ).toBeVisible();
+  });
 });

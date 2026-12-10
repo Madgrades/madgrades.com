@@ -400,13 +400,10 @@ const pickerLabels: ComparePickerLabels = {
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   showInstructors={false}
+                  resetHref={activeFilters > 0 ? courseUrl : undefined}
+                  resetLabel={t(m.resetFilters)}
                 />
               </FilterSheet>
-              {activeFilters > 0 && (
-                <a class="reset-filters" href={courseUrl}>
-                  {t(m.resetFilters)}
-                </a>
-              )}
             </div>
             <a
               class="button compare"

@@ -26,7 +26,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     const classic = banner.locator("[data-beta-classic]");
     await expect(classic).toHaveAttribute(
       "href",
-      "https://madgrades.com/courses/gxsj",
+      "https://madgrades.com/courses/1f36cc02-0eee-3fcf-be09-1ad17aecf83c",
     );
 
     const feedback = banner.locator("[data-beta-feedback]");
@@ -34,6 +34,16 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
       "href",
       "mailto:hello@madgrades.com?subject=Madgrades%20Beta%20Feedback",
     );
+  });
+
+  test("falls back to classic home on v2-only routes", async ({ page }) => {
+    for (const path of ["/terms?beta=1", "/subjects?beta=1", "/privacy?beta=1"]) {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(
+        page.locator("[data-beta-banner] [data-beta-classic]"),
+      ).toHaveAttribute("href", "https://madgrades.com/");
+    }
   });
 
   test("preserves search query params on the classic site link", async ({

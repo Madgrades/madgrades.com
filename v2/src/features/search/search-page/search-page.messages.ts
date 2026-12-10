@@ -90,4 +90,8 @@ export const searchPageMessages = {
     id: "search.empty",
     message: "No courses match. Try fewer words or filters.",
   },
+  clearFilters: /*i18n*/ {
+    id: "search.clearFilters",
+    message: "Clear filters",
+  },
 };

@@ -32,6 +32,7 @@ import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
@@ -90,7 +91,12 @@ const offeredCount =
   latestTerm === undefined
     ? 0
     : filterOfferedInTerm(allRows, latestTerm.code).length;
-const showOfferedChip = latestTerm !== undefined && offeredCount > 0;
+// Only show the offered-term chip when it actually narrows the list (or is
+// already active so the visitor can toggle it off).
+const showOfferedChip =
+  latestTerm !== undefined &&
+  offeredCount > 0 &&
+  (offeredCount < allRows.length || filteringByTerm);
 const baseUrl = subjectPath(subject.code);
 const offeredToggleHref =
   latestTerm === undefined
@@ -165,6 +171,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </div>
         {(showOfferedChip || showLevelFilters) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
+            <span class="controls-label" aria-hidden="true">
+              <Icon name="sliders" size={14} />
+              {t(m.filterLabel)}
+            </span>
             {showOfferedChip && (
               <a
                 class:list={[
@@ -515,6 +525,16 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .controls-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    margin-right: var(--space-1);
   }
 
   .chip {

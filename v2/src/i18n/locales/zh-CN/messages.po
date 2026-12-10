@@ -811,6 +811,11 @@ msgid "shortlist.clearAll"
 msgstr "全部清空"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.clearFilters"
+msgstr "清除筛选"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr "清除搜索"
@@ -1231,6 +1236,12 @@ msgstr "秋季和春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "仅秋季"
+
+#. Short visible label before the course filter toggle chips on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterLabel"
+msgstr "筛选"
 
 #. Accessible label for clicking a term bar or dot on a course page.
 #. js-lingui-explicit-id

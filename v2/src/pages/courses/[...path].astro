@@ -87,6 +87,13 @@ const codes = [listings.main, ...listings.also, ...listings.more]
   .join(", ");
 const path = courseCanonicalPath(data.course);
 const pageTitle = coursePageTitle(data.course.title, listings);
+const classicUuidOf = (course: typeof data.course) =>
+  course.legacyIds?.[0] ?? course.id;
+const classicCourse = {
+  courseUuid: classicUuidOf(data.course),
+  compareWithUuid:
+    second?.kind === "ready" ? classicUuidOf(second.course) : undefined,
+};
 ---
 
 <PageLayout
@@ -104,6 +111,7 @@ const pageTitle = coursePageTitle(data.course.title, listings);
   ]}
   canonicalPath={path}
   ogImagePath={`/og/courses/${data.course.code}.png`}
+  classicCourse={classicCourse}
 >
   {second?.kind === "ready" ? (
     <CourseComparison first={data} second={second} />

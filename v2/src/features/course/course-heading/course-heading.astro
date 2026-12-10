@@ -8,7 +8,6 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import {
   formatCompactCount,
-  formatList,
   formatShortGpa,
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -44,7 +43,7 @@ function parts(listing: Listing): { subject: string; number: string } {
 
 <header class="course-heading">
   <div class="top-row">
-    <p class="listings">
+    <div class="listings">
       {[listings.main, ...listings.also].map((listing) => {
         const { subject, number } = parts(listing);
         return (
@@ -59,14 +58,28 @@ function parts(listing: Listing): { subject: string; number: string } {
         );
       })}
       {listings.more.length > 0 && (
-        <span
-          class="more"
-          title={formatList(listings.more.map((listing) => listing.label))}
-        >
-          {t(m.more, { count: listings.more.length })}
-        </span>
+        <details class="more-listings">
+          <summary class="more">
+            {t(m.more, { count: listings.more.length })}
+          </summary>
+          <span class="more-panel">
+            {listings.more.map((listing) => {
+              const { subject, number } = parts(listing);
+              return (
+                <span class="listing course-code">
+                  {listing.subject === undefined ? (
+                    <span>{subject}</span>
+                  ) : (
+                    <a href={subjectPath(listing.subject)}>{subject}</a>
+                  )}{" "}
+                  <span class="number">{number}</span>
+                </span>
+              );
+            })}
+          </span>
+        </details>
       )}
-    </p>
+    </div>
     {saveCode !== undefined && (
       <ShortlistSave code={saveCode} courseTitle={title} compact />
     )}
@@ -148,14 +161,59 @@ function parts(listing: Listing): { subject: string; number: string } {
     color: var(--color-text-muted);
   }
 
+  .more-listings {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
   .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .more::-webkit-details-marker {
+    display: none;
+  }
+
+  .more:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .more:active {
+    opacity: 0.7;
+  }
+
+  .more-panel {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .more-panel .listing,
+  .more-panel .listing .number {
     color: var(--color-text-muted);
   }
 
   h1 {
     margin: 0;
-    max-width: 30ch;
     font-size: clamp(2.1rem, 4.2vw, 3.25rem);
     font-weight: 600;
     line-height: 1.05;

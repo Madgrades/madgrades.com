@@ -47,6 +47,8 @@ const pages = [
   "/courses/gxsj",
   "/subjects/266",
   "/subjects/266?levels=200&term=1272",
+  "/subjects",
+  "/instructors",
   "/about",
   "/ai",
   "/privacy",

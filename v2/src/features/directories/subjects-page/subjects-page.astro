@@ -4,42 +4,139 @@
 import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import type { SubjectsDirectory } from "../load-subjects-directory.ts";
+import {
+  formatFilteredCount,
+  matchesSubjectText,
+  subjectSearchText,
+} from "./subjects-filter.ts";
 import { subjectsPageMessages as m } from "./subjects-page.messages.ts";
 
 interface Props {
   directory: SubjectsDirectory;
+  query?: string | undefined;
 }
-const { directory } = Astro.props;
+const { directory, query = "" } = Astro.props;
+
+const groups = directory.groups.map((group) => {
+  const items = group.items.map((subject) => {
+    const filterText = subjectSearchText(subject);
+    return {
+      subject,
+      filterText,
+      visible: matchesSubjectText(filterText, query),
+    };
+  });
+  return {
+    letter: group.letter,
+    items,
+    visible: items.some((item) => item.visible),
+  };
+});
+const visibleCount = groups.reduce(
+  (sum, group) => sum + group.items.filter((item) => item.visible).length,
+  0,
+);
+const countTemplates = {
+  all: t(m.subtitle, { count: directory.total }),
+  one: t(m.matchingCount, { count: 1 }),
+  other: t(m.matchingCount, { count: 0 }),
+};
+const initialSubtitle = formatFilteredCount(
+  visibleCount,
+  query,
+  countTemplates,
+);
 ---
 
 <div class="container subjects-directory">
   <header class="head">
-    <h1>{t(m.heading)}</h1>
-    <p class="subtitle">
-      {t(m.subtitle, { count: directory.total })}
-    </p>
+    <div class="head-title">
+      <h1>{t(m.heading)}</h1>
+      <p
+        class="subtitle"
+        data-subjects-count
+        data-count-all={countTemplates.all}
+        data-count-one={countTemplates.one}
+        data-count-other={countTemplates.other}
+      >
+        {initialSubtitle}
+      </p>
+    </div>
+    <form
+      class="search-form"
+      action="/subjects"
+      method="get"
+      role="search"
+      data-subjects-filter
+    >
+      <label class="visually-hidden" for="subject-search">
+        {t(m.searchLabel)}
+      </label>
+      <input
+        id="subject-search"
+        class="search-input"
+        type="search"
+        name="q"
+        value={query}
+        placeholder={t(m.searchPlaceholder)}
+        autocomplete="off"
+      />
+      <button class="button button-primary" type="submit">
+        {t(m.searchButton)}
+      </button>
+      <a
+        class="clear"
+        href="/subjects"
+        data-subjects-clear
+        hidden={query === ""}
+      >
+        {t(m.clear)}
+      </a>
+    </form>
   </header>
 
-  {directory.groups.length > 0 && (
-    <nav class="letters" aria-label={t(m.jumpNav)}>
-      {directory.groups.map((group) => (
-        <a class="letter-link" href={`#letter-${group.letter}`}>
+  {groups.length > 0 && (
+    <nav
+      class="letters"
+      aria-label={t(m.jumpNav)}
+      data-subjects-letters
+      hidden={visibleCount === 0}
+    >
+      {groups.map((group) => (
+        <a
+          class="letter-link"
+          href={`#letter-${group.letter}`}
+          data-letter-link={group.letter}
+          hidden={!group.visible}
+        >
           {group.letter}
         </a>
       ))}
     </nav>
   )}
 
-  {directory.groups.length === 0 ? (
-    <p class="empty">{t(m.empty)}</p>
-  ) : (
+  <p class="empty" data-subjects-empty hidden={visibleCount > 0}>
+    {t(m.empty)}
+  </p>
+
+  {groups.length > 0 && (
     <div class="groups">
-      {directory.groups.map((group) => (
-        <section class="group" id={`letter-${group.letter}`}>
+      {groups.map((group) => (
+        <section
+          class="group"
+          id={`letter-${group.letter}`}
+          data-subject-group
+          data-letter={group.letter}
+          hidden={!group.visible}
+        >
           <h2 class="group-letter">{group.letter}</h2>
           <ol class="index">
-            {group.items.map((subject) => (
-              <li>
+            {group.items.map(({ subject, filterText, visible }) => (
+              <li
+                data-subject-item
+                data-filter-text={filterText}
+                hidden={!visible}
+              >
                 <DirectoryRow
                   name={subject.name}
                   code={subject.abbreviation}
@@ -56,6 +153,11 @@ const { directory } = Astro.props;
   )}
 </div>
 
+<script>
+  import { watchSubjectsFilter } from "./subjects-filter.ts";
+  watchSubjectsFilter();
+</script>
+
 <style>
   .subjects-directory {
     padding-top: var(--space-6);
@@ -63,7 +165,16 @@ const { directory } = Astro.props;
   }
 
   .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
     margin-bottom: var(--space-4);
+  }
+
+  .head-title {
+    min-width: 0;
   }
 
   h1 {
@@ -74,6 +185,42 @@ const { directory } = Astro.props;
   .subtitle {
     margin: 0;
     color: var(--color-text-muted);
+  }
+
+  .search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    flex: 1;
+    max-width: 440px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 180px;
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 1px;
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
   }
 
   .letters {
@@ -138,6 +285,15 @@ const { directory } = Astro.props;
     color: var(--color-text-muted);
   }
 
+  .clear[hidden],
+  .letters[hidden],
+  .letter-link[hidden],
+  .group[hidden],
+  .empty[hidden],
+  .index li[hidden] {
+    display: none;
+  }
+
   @media (max-width: 767px) {
     .subjects-directory {
       padding-top: var(--space-4);
@@ -145,6 +301,15 @@ const { directory } = Astro.props;
 
     h1 {
       font-size: var(--font-size-xl);
+    }
+
+    .search-form {
+      max-width: none;
+      width: 100%;
+    }
+
+    .search-input {
+      min-width: 0;
     }
 
     .letters {

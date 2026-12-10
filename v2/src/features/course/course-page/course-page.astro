@@ -1049,13 +1049,13 @@ const pickerLabels: ComparePickerLabels = {
   />
 </div>
 
-<style>
+<style is:global>
   .course-page,
-  .main,
+  .course-page .main,
   .course-details,
-  .rail,
+  .course-page .rail,
   .filters-col,
-  .filters,
+  .course-page .filters,
   .active-instructor,
   .no-grades,
   .filtered-empty {
@@ -1070,19 +1070,19 @@ const pickerLabels: ComparePickerLabels = {
     padding-bottom: var(--space-8);
   }
 
-  .quick-pills {
+  .course-page .quick-pills {
     display: none;
   }
 
-  .layout {
+  .course-page .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     align-items: start;
     gap: var(--space-8);
   }
 
-  .main,
-  .rail {
+  .course-page .main,
+  .course-page .rail {
     gap: var(--space-6);
     min-width: 0;
   }
@@ -1095,27 +1095,21 @@ const pickerLabels: ComparePickerLabels = {
     gap: var(--space-2);
   }
 
+  .course-details,
+  .rail-section:has(> .offering-pattern) {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
+  }
+
   .course-details {
     gap: var(--space-6);
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
-  }
-
-  .course-details > * + .detail-section {
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
-  }
-
-  .rail-section:has(> :global(.offering-pattern)) {
-    padding-top: var(--space-6);
-    border-top: 1px solid var(--color-divider);
   }
 
   .filters-col {
     gap: var(--space-3);
   }
 
-  .filters {
+  .course-page .filters {
     gap: var(--space-4);
     padding: var(--space-4);
     background: var(--color-tint);
@@ -1146,9 +1140,13 @@ const pickerLabels: ComparePickerLabels = {
     white-space: nowrap;
   }
 
+  .active-instructor-name:hover,
+  .fallback-action:hover {
+    text-decoration: underline;
+  }
+
   .active-instructor-name:hover {
     color: var(--color-link-accent);
-    text-decoration: underline;
   }
 
   .active-instructor-clear {
@@ -1167,7 +1165,7 @@ const pickerLabels: ComparePickerLabels = {
     background: var(--color-surface-hover);
   }
 
-  .compare {
+  .course-page a.compare {
     align-self: stretch;
     justify-content: center;
     gap: 0.45rem;
@@ -1182,12 +1180,14 @@ const pickerLabels: ComparePickerLabels = {
     color: var(--color-text-muted);
   }
 
-  .no-grades > :global(.icon),
+  .no-grades > .icon,
   .empty-icon {
     color: var(--color-text-faint);
   }
 
-  .no-grades p {
+  .no-grades p,
+  .fallback-callout p,
+  .filtered-empty p {
     margin: 0;
   }
 
@@ -1207,7 +1207,6 @@ const pickerLabels: ComparePickerLabels = {
 
   .fallback-callout p {
     flex: 1 1 16rem;
-    margin: 0;
   }
 
   .fallback-action {
@@ -1225,10 +1224,6 @@ const pickerLabels: ComparePickerLabels = {
     white-space: nowrap;
   }
 
-  .fallback-action:hover {
-    text-decoration: underline;
-  }
-
   .fallback-action:active {
     opacity: 0.72;
   }
@@ -1244,7 +1239,6 @@ const pickerLabels: ComparePickerLabels = {
 
   .filtered-empty p {
     max-width: 36rem;
-    margin: 0;
     font-size: var(--font-size-sm);
     line-height: 1.5;
     color: var(--color-text);
@@ -1263,14 +1257,14 @@ const pickerLabels: ComparePickerLabels = {
       padding-top: var(--space-5);
     }
 
-    .quick-pills {
+    .course-page .quick-pills {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.25rem;
     }
 
-    .quick-pill,
+    .course-page .quick-pill,
     .quick-pill-group,
     .quick-pill-main,
     .quick-pill-clear {
@@ -1279,7 +1273,7 @@ const pickerLabels: ComparePickerLabels = {
       min-height: 40px;
     }
 
-    .quick-pill,
+    .course-page .quick-pill,
     .quick-pill-group {
       flex-shrink: 0;
       max-width: 100%;
@@ -1288,7 +1282,7 @@ const pickerLabels: ComparePickerLabels = {
       border-radius: 999px;
     }
 
-    .quick-pill {
+    .course-page .quick-pill {
       gap: 0.15rem;
       padding: 0 0.45rem;
       font-family: inherit;
@@ -1299,25 +1293,24 @@ const pickerLabels: ComparePickerLabels = {
       cursor: pointer;
     }
 
-    .quick-pill:active {
-      opacity: 0.82;
-      transform: scale(0.98);
+    .course-page .quick-pill:active,
+    .quick-pill-main:active,
+    .quick-pill-clear:active {
+      opacity: 0.72;
     }
 
-    .quick-pill.active,
+    .course-page .quick-pill.active,
     .quick-pill-group.active {
       color: var(--color-accent-text);
       background: var(--color-accent);
     }
 
     .quick-pill-group {
-      min-width: 0;
       overflow: hidden;
     }
 
     .quick-pill-main {
       gap: 0.15rem;
-      min-width: 0;
       padding: 0 0.3rem 0 0.45rem;
       font: inherit;
       color: inherit;
@@ -1336,11 +1329,6 @@ const pickerLabels: ComparePickerLabels = {
       border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
     }
 
-    .quick-pill-main:active,
-    .quick-pill-clear:active {
-      opacity: 0.72;
-    }
-
     .pill-name {
       flex: 0 1 auto;
       min-width: 0;
@@ -1350,7 +1338,7 @@ const pickerLabels: ComparePickerLabels = {
       white-space: nowrap;
     }
 
-    .compare-pill {
+    .course-page .compare-pill {
       margin-left: auto;
       color: var(--color-link-accent);
       background: var(--color-accent-soft);
@@ -1364,9 +1352,9 @@ const pickerLabels: ComparePickerLabels = {
       display: contents;
     }
 
-    .layout,
-    .main,
-    .rail {
+    .course-page .layout,
+    .course-page .main,
+    .course-page .rail {
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -1379,27 +1367,24 @@ const pickerLabels: ComparePickerLabels = {
       padding-top: var(--space-5);
     }
 
-    .course-details > * + .detail-section,
-    .rail-section:has(> :global(.offering-pattern)) {
+    .rail-section:has(> .offering-pattern) {
       padding-top: var(--space-5);
     }
   }
 
   @media (scripting: none) {
-    button.quick-pill,
+    .course-page button.quick-pill,
     .quick-pill-group {
       display: none;
     }
   }
 
-  /* On a phone with JavaScript, the semester picker opens in a sheet from
-     the Semester button, and Compare lives in the top strip. */
   @media (max-width: 767px) and (scripting: enabled) {
-    .filters {
+    .course-page .filters {
       display: contents;
     }
 
-    .compare {
+    .course-page a.compare {
       display: none;
     }
   }

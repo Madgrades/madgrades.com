@@ -194,7 +194,7 @@ function parts(listing: Listing): { subject: string; number: string } {
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
   }
-  .course-heading .heading-actions {
+  .heading-actions {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -248,7 +248,6 @@ function parts(listing: Listing): { subject: string; number: string } {
     color: var(--color-text-muted);
     list-style: none;
     cursor: pointer;
-    user-select: none;
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 3px;
@@ -337,7 +336,7 @@ function parts(listing: Listing): { subject: string; number: string } {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
-  .course-heading .meta-sep {
+  .meta-sep {
     color: var(--color-text-faint);
   }
   .drift-hint {
@@ -356,7 +355,7 @@ function parts(listing: Listing): { subject: string; number: string } {
   .drift-hint:hover {
     text-decoration: underline;
   }
-  .course-heading .timeframe-notice {
+  .timeframe-notice {
     margin: var(--space-1) 0 0;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);

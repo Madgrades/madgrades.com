@@ -340,15 +340,17 @@ const reportLinks =
     flex: 1 1 auto;
     min-width: 0;
   }
+  .citations-trigger,
+  .report-trigger {
+    list-style: none;
+    cursor: pointer;
+  }
   .citations-trigger {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-1) 0.4rem;
     min-height: 24px;
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
   }
   .citations-trigger::-webkit-details-marker,
   .report-trigger::-webkit-details-marker {
@@ -433,11 +435,6 @@ const reportLinks =
   .source-attribution .report {
     position: relative;
     flex-shrink: 0;
-  }
-  .report-trigger {
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
   }
   .report-panel {
     position: absolute;

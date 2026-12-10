@@ -11,6 +11,7 @@ import {
   COURSE_DATA_URL,
   PDF_ARCHIVE_URL,
   formatPdfPages,
+  inlinePdfHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -46,13 +47,14 @@ interface SourceLink {
 const singleTermLinks: SourceLink[] = [];
 if (termSource !== undefined && termLabel !== undefined) {
   const pages = formatPdfPages(termSource);
-  if (termSource.pdfUrl !== "") {
+  const pdfHref = inlinePdfHref(termSource);
+  if (pdfHref !== undefined) {
     singleTermLinks.push({
       label:
         pages === undefined
           ? t(m.termPdf, { term: termLabel })
           : t(m.termPdfWithPages, { term: termLabel, pages }),
-      href: termSource.pdfUrl,
+      href: pdfHref,
       external: true,
     });
   }

@@ -66,3 +66,25 @@ export function findTermSource(
   }
   return sources.find((source) => source.termCode === termCode);
 }
+
+/**
+ * Returns the same-origin inline PDF viewer path (`/sources/pdf/<term>.pdf#page=<N>`)
+ * so browsers open the registrar PDF inline at the exact page rather than
+ * downloading an `application/octet-stream` blob from raw.githubusercontent.com.
+ */
+export function inlinePdfHref(
+  source: Pick<TermSource, "termCode" | "pdfPageStart" | "pdfUrl">,
+): string | undefined {
+  if (source.pdfUrl === "") {
+    return undefined;
+  }
+  if (
+    Number.isInteger(source.termCode) &&
+    source.termCode > 0 &&
+    Number.isInteger(source.pdfPageStart) &&
+    source.pdfPageStart > 0
+  ) {
+    return `/sources/pdf/${String(source.termCode)}.pdf#page=${String(source.pdfPageStart)}`;
+  }
+  return source.pdfUrl;
+}

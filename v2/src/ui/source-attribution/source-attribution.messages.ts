@@ -32,6 +32,48 @@ export const sourceAttributionMessages = {
     comment:
       "Source credit in cumulative mode. Keep 'UW-Madison' untranslated.",
   },
+  registrar: /*i18n*/ {
+    id: "sourceAttribution.registrar",
+    message: "UW-Madison Registrar",
+    comment:
+      "Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.",
+  },
+  termSourcesCount: /*i18n*/ {
+    id: "sourceAttribution.termSourcesCount",
+    message: "{count, plural, one {# term source} other {# term sources}}",
+    comment:
+      "Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.",
+  },
+  rowPdfWithPages: /*i18n*/ {
+    id: "sourceAttribution.rowPdfWithPages",
+    message: "PDF {pages}",
+    comment:
+      "Compact PDF source link in an expanded term citation row, such as 'PDF p. 290'.",
+  },
+  rowPdf: /*i18n*/ {
+    id: "sourceAttribution.rowPdf",
+    message: "PDF",
+    comment:
+      "Compact PDF source link in an expanded term citation row without a page number.",
+  },
+  rowReport: /*i18n*/ {
+    id: "sourceAttribution.rowReport",
+    message: "Report",
+    comment:
+      "Compact per-term link opening a pre-filled email to report a data issue for that term.",
+  },
+  rowReportAria: /*i18n*/ {
+    id: "sourceAttribution.rowReportAria",
+    message: "Report a data issue for {term}",
+    comment:
+      "Accessible label for a per-term Report link in the expanded source citations list.",
+  },
+  selectedTerm: /*i18n*/ {
+    id: "sourceAttribution.selectedTerm",
+    message: "Selected",
+    comment:
+      "Subtle label marking the currently filtered term inside the expanded GPA by term citation list.",
+  },
   pdfArchive: /*i18n*/ {
     id: "sourceAttribution.pdfArchive",
     message: "PDF archive",

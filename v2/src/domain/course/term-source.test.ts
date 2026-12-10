@@ -1,6 +1,8 @@
 import {
   findTermSource,
   formatPdfPages,
+  inlinePdfHref,
+  plainCsvHref,
   termSourceMap,
   type TermSource,
 } from "./term-source.ts";
@@ -75,5 +77,29 @@ describe("termSourceMap and findTermSource", () => {
     expect(findTermSource([spring2026], undefined)).toBeUndefined();
     expect(findTermSource([spring2026], 1252)).toBeUndefined();
     expect(findTermSource([spring2026], 1264)).toEqual(spring2026);
+  });
+});
+
+describe("inlinePdfHref and plainCsvHref", () => {
+  it("routes PDF links through the same-origin /sources/pdf endpoint", () => {
+    expect(inlinePdfHref(spring2026)).toBe("/sources/pdf/1264.pdf#page=110");
+    expect(inlinePdfHref({ ...spring2026, pdfUrl: "" })).toBeUndefined();
+  });
+
+  it("adds plain=1 to GitHub CSV line URLs without duplicating it", () => {
+    expect(plainCsvHref(spring2026.cleanCsvUrl)).toBe(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
+    );
+    expect(plainCsvHref(fall2025.cleanCsvUrl)).toBe(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1262.csv?plain=1#L300-L304",
+    );
+    expect(
+      plainCsvHref(
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1262.csv?plain=1#L300-L304",
+      ),
+    ).toBe(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1262.csv?plain=1#L300-L304",
+    );
+    expect(plainCsvHref("")).toBeUndefined();
   });
 });

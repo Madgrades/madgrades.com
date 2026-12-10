@@ -128,12 +128,23 @@ describe("GpaChart tooltips", () => {
         termCodes: [1262, 1264],
         series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
         sources,
+        report: {
+          entityName: "COMP SCI 577: Introduction to Algorithms",
+          entityCode: "gxsj",
+          pagePath: "/courses/gxsj/introduction-to-algorithms",
+        },
       },
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
     expect(html).toContain("PDF p. 110");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
+    );
     expect(html).toContain(">CSV</a>");
+    expect(html).toContain('aria-label="Report a data issue for Spring 2026"');
+    expect(html).toContain(">Report</a>");
+    expect(html).toContain("mailto:hello@madgrades.com?subject=");
   });
 
   it("omits the Source column when no term has provenance", async () => {

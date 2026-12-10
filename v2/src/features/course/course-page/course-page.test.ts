@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
-import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
+import type {
+  Timeframe,
+  TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import CoursePage from "./course-page.astro";
 
 const fall1996 = {
@@ -304,5 +307,126 @@ describe("CoursePage timeframe scoping", () => {
 
     expect(html).toContain("All-time Avg GPA");
     expect(html).toContain("Last taught Fall 1996 · showing all time");
+  });
+});
+
+describe("CoursePage source citations", () => {
+  const sampleSources = [
+    {
+      termCode: 1072,
+      pdfPageStart: 42,
+      pdfPageEnd: 42,
+      cleanCsvLineStart: 15,
+      cleanCsvLineEnd: 16,
+      rawCsvLineStart: 30,
+      rawCsvLineEnd: 31,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1072-grades.pdf#page=42",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1072.csv#L15-L16",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1072-PDGR.csv#L30-L31",
+    },
+    {
+      termCode: 1252,
+      pdfPageStart: 290,
+      pdfPageEnd: 290,
+      cleanCsvLineStart: 120,
+      cleanCsvLineEnd: 125,
+      rawCsvLineStart: 400,
+      rawCsvLineEnd: 405,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1252-grades.pdf#page=290",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1252.csv#L120-L125",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1252-PDGR.csv#L400-L405",
+    },
+    {
+      termCode: 1264,
+      pdfPageStart: 110,
+      pdfPageEnd: 111,
+      cleanCsvLineStart: 421,
+      cleanCsvLineEnd: 424,
+      rawCsvLineStart: 812,
+      rawCsvLineEnd: 815,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1264-grades.pdf#page=110",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv#L421-L424",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv#L812-L815",
+    },
+  ] as const;
+
+  const threeTermSeries = [
+    { kind: "graded", term: fall1996, counts },
+    { kind: "graded", term: fall, counts },
+    { kind: "graded", term: spring2026, counts },
+  ] as const;
+
+  it("keeps single-term attribution on Grade distribution while GPA by term always shows all-term citations and table Report links", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {
+        gpaSeries: threeTermSeries,
+        cumulativeGpaSeries: threeTermSeries,
+        termSources: sampleSources,
+      },
+    );
+
+    const gpaIdx = html.indexOf('id="gpa-by-term"');
+    expect(gpaIdx).toBeGreaterThan(0);
+    const gradeSection = html.slice(0, gpaIdx);
+    const gpaSection = html.slice(gpaIdx);
+
+    // Grade distribution: single-term attribution.
+    expect(gradeSection).toContain("Fall 2024 PDF (p. 290)");
+    expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
+    expect(gradeSection).toContain("1252.csv?plain=1#L120-L125");
+    expect(gradeSection).toContain("Raw CSV");
+
+    // GPA by term: multi-term attribution covering all 3 terms, never single-term PDF.
+    expect(gpaSection).not.toContain("Fall 2024 PDF (p. 290)");
+    expect(gpaSection).toContain("UW-Madison Registrar");
+    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain('aria-current="true"');
+    expect(gpaSection).toContain("Selected");
+    expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
+    expect(gpaSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(gpaSection).toContain("1264.csv?plain=1#L421-L424");
+    expect(gpaSection).toContain(
+      'aria-label="Report a data issue for Fall 2024"',
+    );
+    expect(gpaSection).toContain(">Report</a>");
+  });
+
+  it("scopes Grade distribution multi-term citations to the active timeframe while GPA by term lists all terms", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: threeTermSeries,
+        cumulativeGpaSeries: threeTermSeries,
+        termSources: sampleSources,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    const gpaIdx = html.indexOf('id="gpa-by-term"');
+    expect(gpaIdx).toBeGreaterThan(0);
+    const gradeSection = html.slice(0, gpaIdx);
+    const gpaSection = html.slice(gpaIdx);
+
+    expect(gradeSection).toContain("2 term sources");
+    expect(gradeSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
+    expect(gradeSection).not.toContain('href="/sources/pdf/1072.pdf#page=42"');
+
+    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
   });
 });

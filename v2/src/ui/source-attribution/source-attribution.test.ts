@@ -31,9 +31,13 @@ describe("SourceAttribution", () => {
     expect(html).toContain("Spring 2026 PDF (p. 110)");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(">CSV</a>");
-    expect(html).toContain(spring2026.cleanCsvUrl);
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
+    );
     expect(html).toContain(">Raw CSV</a>");
-    expect(html).toContain(spring2026.rawCsvUrl);
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv?plain=1#L812",
+    );
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
   });
@@ -102,5 +106,48 @@ describe("SourceAttribution", () => {
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-extractor/issues/new?",
     );
+  });
+
+  it("renders an expandable multi-term citations disclosure with per-row PDF, CSV, and Report links", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        termCitations: [
+          {
+            termCode: 1264,
+            termLabel: "Spring 2026",
+            highlighted: false,
+            pdfHref: "/sources/pdf/1264.pdf#page=110",
+            pdfPages: "p. 110",
+            csvHref:
+              "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
+            reportHref:
+              "mailto:hello@madgrades.com?subject=Data%20issue&body=Spring%202026",
+          },
+          {
+            termCode: 1212,
+            termLabel: "Fall 2020",
+            highlighted: true,
+            pdfHref: "/sources/pdf/1212.pdf#page=290",
+            pdfPages: "p. 290",
+            csvHref:
+              "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1212.csv?plain=1#L120-L125",
+            reportHref:
+              "mailto:hello@madgrades.com?subject=Data%20issue&body=Fall%202020",
+          },
+        ],
+      },
+    });
+    expect(html).toContain("UW-Madison Registrar");
+    expect(html).toContain("2 term sources");
+    expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(html).toContain("PDF p. 110");
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1212.csv?plain=1#L120-L125",
+    );
+    expect(html).toContain('aria-label="Report a data issue for Fall 2020"');
+    expect(html).toContain('aria-current="true"');
+    expect(html).toContain("Selected");
+    expect(html.indexOf("Spring 2026")).toBeLessThan(html.indexOf("Fall 2020"));
   });
 });

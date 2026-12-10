@@ -3,11 +3,19 @@
 // rendered on the server so partial comparisons and gaps stay honest. Each
 // term column shows a hover/focus tooltip with every series's GPA.
 import {
+  buildTermReportMailto,
+  type TermReportEntity,
+} from "../../domain/course/data-issue-report.ts";
+import {
   formatPdfPages,
   inlinePdfHref,
+  plainCsvHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
-import { isTermInBounds, type TermBounds } from "../../domain/terms/timeframe.ts";
+import {
+  isTermInBounds,
+  type TermBounds,
+} from "../../domain/terms/timeframe.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
@@ -32,6 +40,8 @@ interface Props {
   windowBounds?: TermBounds | undefined;
   /** Optional per-term provenance map; adds a Source column in Table view. */
   sources?: ReadonlyMap<number, TermSource> | undefined;
+  /** Optional entity identity for per-row Report mailto links in Table view. */
+  report?: TermReportEntity | undefined;
 }
 const {
   terms,
@@ -41,6 +51,7 @@ const {
   selectedTermCode,
   windowBounds,
   sources,
+  report,
 } = Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
@@ -400,17 +411,33 @@ const lastTerm = terms.at(-1) ?? "";
       </thead>
       <tbody>
         {[...terms.keys()].reverse().map((index) => {
+          const termLabel = terms[index] ?? "";
           const source = rowSources[index];
           const pages =
             source === undefined ? undefined : formatPdfPages(source);
           const pdfHref =
             source === undefined ? undefined : inlinePdfHref(source);
+          const csvHref =
+            source === undefined ? undefined : plainCsvHref(source.cleanCsvUrl);
           const hasPdf = pdfHref !== undefined;
-          const hasCsv = source !== undefined && source.cleanCsvUrl !== "";
+          const hasCsv = csvHref !== undefined;
+          const rowGpa =
+            series.length > 1
+              ? (series[1]?.values[index] ?? series[0]?.values[index])
+              : series[0]?.values[index];
+          const reportHref =
+            report !== undefined && source !== undefined && (hasPdf || hasCsv)
+              ? buildTermReportMailto({
+                  ...report,
+                  termLabel,
+                  gpa: rowGpa,
+                  termSource: source,
+                })
+              : undefined;
           return (
             <tr>
               <th scope="row" data-sort={String(index)}>
-                {terms[index]}
+                {termLabel}
               </th>
               {series.map((s) => {
                 const value = s.values[index];
@@ -437,13 +464,24 @@ const lastTerm = terms.at(-1) ?? "";
                     </span>
                   )}
                   {hasCsv && (
-                    <a
-                      href={source.cleanCsvUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={csvHref} target="_blank" rel="noopener noreferrer">
                       {t(m.sourceCsv)}
                     </a>
+                  )}
+                  {reportHref !== undefined && (
+                    <>
+                      {(hasPdf || hasCsv) && (
+                        <span class="source-sep" aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                      <a
+                        href={reportHref}
+                        aria-label={t(m.sourceReportAria, { term: termLabel })}
+                      >
+                        {t(m.sourceReport)}
+                      </a>
+                    </>
                   )}
                 </td>
               )}

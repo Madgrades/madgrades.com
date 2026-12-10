@@ -1,6 +1,9 @@
 import { create } from "@bufbuild/protobuf";
 import { CourseSchema } from "../../gen/madgrades/v2/course_pb.ts";
-import { CoursePageCourseSchema } from "../../gen/madgrades/v2/course_page_pb.ts";
+import {
+  CoursePageCourseSchema,
+  TermSourceSchema,
+} from "../../gen/madgrades/v2/course_page_pb.ts";
 import {
   SearchPageCourseSchema,
   SearchPageInstructorSchema,
@@ -64,7 +67,7 @@ describe("coursePageCourseFromWire termSources", () => {
   it("reads termSources from the course message or response fallback", () => {
     const fromCourse = coursePageCourseFromWire({
       ...baseCourse,
-      termSources: [sampleWireSource],
+      termSources: [create(TermSourceSchema, sampleWireSource)],
     });
     expect(fromCourse?.view.termSources).toEqual([sampleWireSource]);
 

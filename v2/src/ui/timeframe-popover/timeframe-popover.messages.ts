@@ -41,4 +41,10 @@ export const timeframePopoverMessages = {
     comment:
       "Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.",
   },
+  noGrades: /*i18n*/ {
+    id: "timeframe.noGrades",
+    message: "No grades",
+    comment:
+      "Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.",
+  },
 };

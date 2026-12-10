@@ -2,9 +2,10 @@
 // The /shortlist page: compares saved courses side by side on a shared
 // scale. Shared URLs (`/shortlist?courses=a,b`) render directly from the
 // server; personal shortlists live in localStorage and need JavaScript.
-import type {
-  ShortlistCourse,
-  ShortlistView,
+import {
+  shortlistTimeframeAvailability,
+  type ShortlistCourse,
+  type ShortlistView,
 } from "../../../domain/shortlist/shortlist.ts";
 import {
   defaultTimeframe,
@@ -37,6 +38,7 @@ const {
   initialView,
   timeframe = defaultTimeframe,
 } = Astro.props;
+const availability = shortlistTimeframeAvailability(sharedCourses ?? []);
 
 const labels: ShortlistCompareLabels = {
   emptyTitle: t(cm.emptyTitle),
@@ -105,6 +107,7 @@ const labels: ShortlistCompareLabels = {
         <TimeframePopover
           label={timeframeShortLabel(timeframe)}
           timeframe={timeframe}
+          availability={availability}
         />
       </span>
     </div>

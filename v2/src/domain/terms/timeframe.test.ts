@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   applyTimeframeParams,
+  explicitUrlTimeframe,
   isScopedTimeframe,
   isTermInBounds,
   parseTermCodeParam,
   parseTimeframePreset,
   resolveTimeframe,
+  timeframeAvailability,
   timeframeBounds,
+  timeframeQueryParams,
 } from "./timeframe.ts";
 
 describe("parseTimeframePreset", () => {
@@ -167,5 +170,59 @@ describe("isScopedTimeframe and applyTimeframeParams", () => {
       toCode: 1254,
     });
     expect(params.toString()).toBe("instructorId=001&from=1222&to=1254");
+  });
+});
+
+describe("explicitUrlTimeframe and timeframeQueryParams", () => {
+  it("preserves explicit ?range=all even when a non-default cookie is active", () => {
+    const params = new URLSearchParams("range=all");
+    const resolved = resolveTimeframe(params, "5y");
+    expect(explicitUrlTimeframe(params)).toEqual({
+      kind: "preset",
+      preset: "all",
+    });
+    expect(timeframeQueryParams(resolved, params)).toEqual({ range: "all" });
+  });
+
+  it("preserves explicit ?range=5y and ?from=&to= overrides", () => {
+    const presetParams = new URLSearchParams("range=5y");
+    expect(
+      timeframeQueryParams(resolveTimeframe(presetParams, undefined), presetParams),
+    ).toEqual({ range: "5y" });
+
+    const customParams = new URLSearchParams("from=1244&to=1212");
+    expect(
+      timeframeQueryParams(resolveTimeframe(customParams, "5y"), customParams),
+    ).toEqual({ from: "1212", to: "1244" });
+  });
+
+  it("omits query params when timeframe comes from cookie, default, or termCode only", () => {
+    const bare = new URLSearchParams();
+    expect(timeframeQueryParams(resolveTimeframe(bare, "5y"), bare)).toEqual({});
+    expect(timeframeQueryParams(resolveTimeframe(bare, undefined), bare)).toEqual(
+      {},
+    );
+    const termOnly = new URLSearchParams("termCode=1252");
+    expect(
+      timeframeQueryParams(resolveTimeframe(termOnly, "5y"), termOnly),
+    ).toEqual({});
+  });
+});
+
+describe("timeframeAvailability", () => {
+  it("reports 5y and 10y availability relative to anchorTermCode", () => {
+    // Anchor Spring 2026 (1264): 5y min = 1215, 10y min = 1165.
+    expect(timeframeAvailability([1252, 1264], 1264)).toEqual({
+      has5y: true,
+      has10y: true,
+    });
+    expect(timeframeAvailability([1182, 1204], 1264)).toEqual({
+      has5y: false,
+      has10y: true,
+    });
+    expect(timeframeAvailability([1072, 1152], 1264)).toEqual({
+      has5y: false,
+      has10y: false,
+    });
   });
 });

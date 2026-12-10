@@ -5,9 +5,9 @@ import Icon from "../icon/icon.astro";
 
 interface Props {
   text: string;
-  /** Where the bubble sits against the icon: centred, or ending at it
+  /** Where the bubble sits against the icon: start, centred, or ending at it
       for a tip near the right edge of the page. */
-  align?: "center" | "end";
+  align?: "start" | "center" | "end";
 }
 const { text, align = "center" } = Astro.props;
 ---
@@ -136,6 +136,11 @@ const { text, align = "center" } = Astro.props;
     transition: opacity var(--duration-fast);
   }
 
+  .bubble.start {
+    left: -0.5rem;
+    transform: none;
+  }
+
   .bubble.end {
     right: -0.5rem;
     left: auto;
@@ -157,6 +162,7 @@ const { text, align = "center" } = Astro.props;
     }
 
     .bubble,
+    .bubble.start,
     .bubble.end {
       right: 0;
       left: 0;

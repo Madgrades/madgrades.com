@@ -279,7 +279,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       cookiesAfterReset.find((c) => c.name === "mg_range")?.value,
     ).toBe("all");
 
-    // With mg_range=5y cookie and explicit ?range=all URL, Compare to COMP SCI stays on All time.
+    // With mg_range=5y cookie and explicit ?range=all URL, vs. COMP SCI stays on All time.
     await page
       .locator("footer.site-footer a[data-timeframe-choice='5y']")
       .click();
@@ -290,7 +290,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     await expect(page.locator("header.course-heading")).toContainText(
       "All-time Avg GPA",
     );
-    await page.locator("a.baseline-toggle").click();
+    await page.getByRole("link", { name: "vs. COMP SCI" }).click();
     await expect(page).toHaveURL(/range=all/);
     await expect(page).toHaveURL(/baseline=subject/);
     await expect(page.locator("header.course-heading")).toContainText(

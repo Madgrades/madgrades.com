@@ -74,6 +74,21 @@ msgid "course.gradesStat"
 msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.letterCount"
+msgstr "{count, plural, one {# profesor que empieza por {letter}} other {# profesores que empiezan por {letter}}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.totalCount"
+msgstr "{count, plural, one {# profesor} other {# profesores}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.matchingCount"
+msgstr "{count, plural, one {# profesor coincidente} other {# profesores coincidentes}}"
+
+#. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# materia coincidente} other {# materias coincidentes}}"
@@ -91,7 +106,7 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}, {first} a {last}"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
+msgstr "{count, plural, one {# materia} other {# materias}}"
 
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
@@ -2187,6 +2202,16 @@ msgstr "Calificaciones generales"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
 msgstr "Página {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOnly"
+msgstr "Página {page}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.pageOfPages"
+msgstr "Página {page} de {pages}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

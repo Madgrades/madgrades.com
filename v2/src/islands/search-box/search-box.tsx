@@ -162,6 +162,14 @@ export function SearchBox(props: SearchBoxProps) {
       // Mobile browsers do not open the keyboard on autofocus; clearing
       // pre-focus guarantees the first tap triggers a clean focus + keyboard.
       inputRef.current?.blur();
+    } else if (
+      variant === "header" &&
+      isInOpenDialog(formRef.current) &&
+      document.activeElement === inputRef.current
+    ) {
+      // If the visitor tapped the mobile search icon before hydration finished,
+      // sync focused state without stealing focus from the active input.
+      setFocused(true);
     }
     return () => {
       clearTimeout(timerRef.current);

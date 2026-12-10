@@ -36,6 +36,40 @@ export function sheetEntryOnTop(): boolean {
   return id !== undefined && sheets().some((s) => s.id === id && s.open);
 }
 
+const openClass = "filter-sheet-open";
+
+/**
+ * Keeps an open phone filter sheet sized and positioned inside the visual
+ * viewport so the on-screen keyboard never covers its options or bottom actions.
+ */
+function bindSheetViewport(sheet: HTMLDialogElement): () => void {
+  const apply = () => {
+    const vv = window.visualViewport;
+    const height = vv?.height ?? window.innerHeight;
+    const offsetTop = vv?.offsetTop ?? 0;
+    const bottom = Math.max(0, Math.round(window.innerHeight - (height + offsetTop)));
+    sheet.style.setProperty("--sheet-vv-height", `${String(Math.round(height))}px`);
+    sheet.style.setProperty("--sheet-vv-bottom", `${String(bottom)}px`);
+  };
+  document.documentElement.classList.add(openClass);
+  apply();
+  window.visualViewport?.addEventListener("resize", apply);
+  window.visualViewport?.addEventListener("scroll", apply);
+  window.addEventListener("resize", apply);
+  return () => {
+    window.visualViewport?.removeEventListener("resize", apply);
+    window.visualViewport?.removeEventListener("scroll", apply);
+    window.removeEventListener("resize", apply);
+    sheet.style.removeProperty("--sheet-vv-height");
+    sheet.style.removeProperty("--sheet-vv-bottom");
+    if (!sheets().some((s) => s.open)) {
+      document.documentElement.classList.remove(openClass);
+    }
+  };
+}
+
+const viewportCleanups = new WeakMap<HTMLDialogElement, () => void>();
+
 function open(sheet: HTMLDialogElement, focusPicker?: string): void {
   if (sheet.open) {
     return;
@@ -46,6 +80,8 @@ function open(sheet: HTMLDialogElement, focusPicker?: string): void {
     delete sheet.dataset.activePicker;
   }
   sheet.showModal();
+  viewportCleanups.get(sheet)?.();
+  viewportCleanups.set(sheet, bindSheetViewport(sheet));
   if (focusPicker !== undefined && focusPicker !== "") {
     const input = sheet.querySelector<HTMLInputElement>(
       `[data-picker-field="${focusPicker}"] input[role="combobox"]`,
@@ -110,6 +146,8 @@ export function watchFilterSheets(): void {
     }
     sheet.addEventListener("close", () => {
       delete sheet.dataset.activePicker;
+      viewportCleanups.get(sheet)?.();
+      viewportCleanups.delete(sheet);
     });
     for (const button of sheet.querySelectorAll<HTMLButtonElement>(
       "[data-closes-sheet]",

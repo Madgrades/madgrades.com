@@ -93,19 +93,24 @@ const titleId = `${id}-title`;
       min-width: 0;
     }
 
+    :global(html.filter-sheet-open),
+    :global(html.filter-sheet-open body) {
+      overflow: hidden;
+    }
+
     .sheet:not([open]) {
       display: none;
     }
 
     .sheet[open] {
       position: fixed;
-      inset: auto 0 0;
+      inset: auto 0 var(--sheet-vv-bottom, 0px);
       display: flex;
       flex-direction: column;
       width: 100%;
       max-width: 100%;
-      /* Room for a picker's list under the lower picker. */
-      height: min(80dvh, 40rem);
+      height: auto;
+      max-height: min(calc(var(--sheet-vv-height, 85dvh) - 0.75rem), 40rem);
       color: var(--color-text);
       background: var(--color-surface);
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -159,10 +164,12 @@ const titleId = `${id}-title`;
     }
 
     .sheet-body {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 0;
       padding: var(--space-3) var(--space-4) var(--space-5);
       overflow-y: auto;
       overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
     .sheet[open][data-active-picker="instructor"]

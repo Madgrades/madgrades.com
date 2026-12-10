@@ -51,6 +51,10 @@ export function readOptions(select: HTMLSelectElement): {
 
 const nearest: ScrollIntoViewOptions = { block: "nearest" };
 
+function isPhoneViewport(): boolean {
+  return typeof window !== "undefined" && window.innerWidth < 768;
+}
+
 /** Whether `option` matches what was typed: every word, in any order. */
 export function matches(option: SelectOption, text: string): boolean {
   const haystack = option.label.toLowerCase();
@@ -75,6 +79,9 @@ export function OptionSelect(props: OptionSelectProps) {
   const [text, setText] = useState("");
   const [active, setActive] = useState(0);
   const [chosen, setChosen] = useState("");
+  // On phones, keep the software keyboard closed on initial tap so the
+  // options stay visible; a second tap on the open field enables typing.
+  const [suppressKeyboard, setSuppressKeyboard] = useState(isPhoneViewport);
   // What the page was rendered for, which a form reset puts back.
   const renderedRef = useRef("");
   const rootRef = useRef<HTMLDivElement>(null);
@@ -104,6 +111,7 @@ export function OptionSelect(props: OptionSelectProps) {
       setChosen(renderedRef.current);
       setOpen(false);
       setText("");
+      setSuppressKeyboard(isPhoneViewport());
     };
     form.addEventListener("reset", revert);
     return () => {
@@ -123,9 +131,19 @@ export function OptionSelect(props: OptionSelectProps) {
   const current = choices.find((o) => o.value === chosen) ?? choices[0];
   const list = text === "" ? choices : choices.filter((o) => matches(o, text));
 
-  // Keeps the highlighted option in view as the arrow keys move it.
+  // Keeps the highlighted option in view as the arrow keys move it, and
+  // brings the picker into view inside a scrollable phone filter sheet.
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line lingui/no-unlocalized-strings
+      const dialog = rootRef.current?.closest("dialog");
+      if (
+        dialog instanceof HTMLDialogElement &&
+        dialog.open &&
+        dialog.dataset.filterSheet !== undefined
+      ) {
+        rootRef.current?.scrollIntoView(nearest);
+      }
       listRef.current?.children.item(active)?.scrollIntoView(nearest);
     }
   }, [active, open]);
@@ -148,6 +166,7 @@ export function OptionSelect(props: OptionSelectProps) {
   function choose(option: SelectOption) {
     setOpen(false);
     setText("");
+    setSuppressKeyboard(isPhoneViewport());
     if (option.value !== chosen) {
       submitRef.current = true;
       setChosen(option.value);
@@ -173,6 +192,7 @@ export function OptionSelect(props: OptionSelectProps) {
     } else if (event.key === "Escape") {
       setOpen(false);
       setText("");
+      setSuppressKeyboard(isPhoneViewport());
     }
   }
 
@@ -202,6 +222,12 @@ export function OptionSelect(props: OptionSelectProps) {
           // What a form reset puts back, so it never blanks the field.
           defaultValue={current.label}
           autoComplete="off"
+          inputMode={suppressKeyboard ? "none" : undefined}
+          onPointerDown={() => {
+            if (open && suppressKeyboard) {
+              setSuppressKeyboard(false);
+            }
+          }}
           onFocus={openList}
           onClick={() => {
             if (!open) {
@@ -217,6 +243,7 @@ export function OptionSelect(props: OptionSelectProps) {
           onBlur={() => {
             setOpen(false);
             setText("");
+            setSuppressKeyboard(isPhoneViewport());
           }}
         />
         <svg

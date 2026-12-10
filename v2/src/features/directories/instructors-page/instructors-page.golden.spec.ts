@@ -5,3 +5,10 @@ defineGolden({
   path: "/instructors",
   selector: ".instructors-directory",
 });
+
+defineGolden({
+  name: "instructors-page-typed",
+  path: "/instructors?query=marc",
+  selector: ".instructors-directory",
+  projects: ["phone"],
+});

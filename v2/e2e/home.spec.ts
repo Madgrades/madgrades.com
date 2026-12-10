@@ -121,4 +121,36 @@ test.describe("home", { tag: "@journey:home" }, () => {
       projects.getByRole("link", { name: /MadHousing/ }),
     ).toBeVisible();
   });
+
+  test("focused mobile hero search keeps Try row aligned with horizontal gutter", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    await page.goto("/");
+    const input = page.getByRole("combobox");
+    await input.click();
+    await expect(page.locator(".search-box-hero.is-focused")).toBeVisible();
+    const tryRow = page.locator(".search-box-hero.is-focused .search-box-try");
+    await expect(tryRow).toBeVisible();
+    const labelBox = await tryRow.locator(".search-box-try-label").boundingBox();
+    expect(labelBox).not.toBeNull();
+    expect(labelBox?.x ?? 0).toBeGreaterThanOrEqual(12);
+  });
+
+  test("tapping the mobile header search icon focuses the search input synchronously", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    await page.goto("/courses/gxsj/introduction-to-algorithms");
+    await page.locator("[data-open-search]").click();
+    const dialog = page.locator("dialog[data-search-view][open]");
+    await expect(dialog).toBeVisible();
+    const isActive = await page.evaluate(() => {
+      const input = document.querySelector(
+        'dialog[data-search-view][open] input[name="query"]',
+      );
+      return input !== null && document.activeElement === input;
+    });
+    expect(isActive).toBe(true);
+  });
 });

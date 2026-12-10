@@ -33,6 +33,8 @@ export interface InstructorsDirectory {
   readonly entries: readonly InstructorDirectoryEntry[];
   readonly pages: number;
   readonly subjects: readonly FilterChoice[];
+  /** Total matching instructors when known (letter filter or single-page search). */
+  readonly total?: number | undefined;
 }
 
 const searchPageSize = 25;
@@ -85,6 +87,7 @@ export async function loadInstructorsDirectory(
       })),
       pages: hasNext ? query.page + 1 : query.page,
       subjects: [],
+      total: query.page === 1 && !hasNext ? slice.length : undefined,
     };
   }
 
@@ -134,6 +137,7 @@ export async function loadInstructorsDirectory(
         })),
       pages,
       subjects: [],
+      total: sorted.length,
     };
   }
 

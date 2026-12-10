@@ -159,8 +159,16 @@ const links: readonly {
       document.addEventListener("click", (event) => {
         if (event.target.closest("[data-open-search]")) {
           event.preventDefault();
-          view.showModal();
-          view.querySelector('input[name="query"]')?.focus();
+          if (!view.open) {
+            view.showModal();
+          }
+          const input = view.querySelector('input[name="query"]');
+          if (input instanceof HTMLInputElement) {
+            // Flush layout after unhiding the dialog so mobile browsers
+            // accept synchronous focus in the tap gesture and open the keyboard.
+            void view.offsetHeight;
+            input.focus();
+          }
         } else if (event.target.closest("[data-close-search]")) {
           view.close();
         }
@@ -170,8 +178,13 @@ const links: readonly {
     // with saved courses never see the nav links shift when module scripts run.
     try {
       const raw = localStorage.getItem("madgrades.shortlist.v1");
-      const parsed = raw ? JSON.parse(raw) : [];
-      const count = Array.isArray(parsed) ? Math.min(parsed.length, 4) : 0;
+      const parsed = raw ? JSON.parse(raw) : null;
+      const codes = Array.isArray(parsed)
+        ? parsed
+        : parsed && Array.isArray(parsed.codes)
+          ? parsed.codes
+          : [];
+      const count = Math.min(codes.length, 20);
       if (count > 0) {
         document.querySelectorAll("[data-shortlist-count]").forEach((el) => {
           el.textContent = String(count);
@@ -504,7 +517,6 @@ const links: readonly {
       padding: 0;
       color: var(--color-text);
       background: var(--color-bg);
-      animation: search-in var(--duration-fast) ease-out;
     }
 
     .search-view::backdrop {
@@ -703,12 +715,6 @@ const links: readonly {
     .search-bar .menu {
       grid-column: 3;
       justify-self: end;
-    }
-  }
-
-  @keyframes search-in {
-    from {
-      opacity: 0;
     }
   }
 </style>

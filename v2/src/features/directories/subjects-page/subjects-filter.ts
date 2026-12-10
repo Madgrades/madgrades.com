@@ -70,7 +70,7 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
     return () => undefined;
   }
 
-  const clear = form.querySelector<HTMLAnchorElement>("[data-subjects-clear]");
+  const clear = form.querySelector<HTMLElement>("[data-subjects-clear]");
   const countEl = root.querySelector<HTMLElement>("[data-subjects-count]");
   const emptyEl = root.querySelector<HTMLElement>("[data-subjects-empty]");
   const lettersNav = root.querySelector<HTMLElement>("[data-subjects-letters]");

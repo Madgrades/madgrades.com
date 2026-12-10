@@ -111,6 +111,7 @@ describe("GpaChart tooltips", () => {
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
     expect(html).toContain("PDF p. 110");
+    expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(">CSV</a>");
   });
 

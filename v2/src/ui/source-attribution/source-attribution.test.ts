@@ -29,7 +29,7 @@ describe("SourceAttribution", () => {
     });
     expect(html).toContain("Source:");
     expect(html).toContain("Spring 2026 PDF (p. 110)");
-    expect(html).toContain(spring2026.pdfUrl);
+    expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(">CSV</a>");
     expect(html).toContain(spring2026.cleanCsvUrl);
     expect(html).toContain(">Raw CSV</a>");

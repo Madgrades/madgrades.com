@@ -372,11 +372,6 @@ msgid "project.badgerbase"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.level.all"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.all"
 msgstr ""

@@ -15,24 +15,36 @@ describe("searchQueryFromUrl", () => {
       instructors: [],
       sort: "number_desc",
       compareWith: undefined,
-      level: undefined,
+      levels: [],
       termCode: undefined,
       offering: undefined,
     });
   });
 
-  it("parses level, term and offering facets and ignores invalid values", () => {
-    const query = searchQueryFromUrl(
+  it("parses single and multiple level, term and offering facets and ignores invalid values", () => {
+    const single = searchQueryFromUrl(
       new URLSearchParams("level=300&term=1272&offering=fall"),
     );
-    expect(query.level).toBe(300);
-    expect(query.termCode).toBe(1272);
-    expect(query.offering).toBe("fall");
+    expect(single.levels).toEqual([300]);
+    expect(single.termCode).toBe(1272);
+    expect(single.offering).toBe("fall");
+
+    const multi = searchQueryFromUrl(
+      new URLSearchParams("level=300&level=200&level=300&level=999"),
+    );
+    expect(multi.levels).toEqual([200, 300]);
+
+    const formFallback = searchQueryFromUrl(
+      new URLSearchParams("sort=number_desc&offering=term:1272"),
+    );
+    expect(formFallback.sort).toBe("number_desc");
+    expect(formFallback.termCode).toBe(1272);
+    expect(formFallback.offering).toBeUndefined();
 
     const invalid = searchQueryFromUrl(
       new URLSearchParams("level=999&term=abc&offering=winter"),
     );
-    expect(invalid.level).toBeUndefined();
+    expect(invalid.levels).toEqual([]);
     expect(invalid.termCode).toBeUndefined();
     expect(invalid.offering).toBeUndefined();
   });

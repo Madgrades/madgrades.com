@@ -1,7 +1,8 @@
 ---
-// The search page's filters and sort options: a card titled Filters with the
-// sort links plus the subject and instructor pickers. A GET form keeps filters
-// in the URL; words in the header search bar ride along hidden.
+// The search page's filters and sort options: a card titled Filters with form
+// controls for sort, subjects, instructors, course levels, and when offered.
+// A GET form keeps filters in the URL and submits all selections together when
+// Apply filters is pressed.
 import {
   EntitySelect,
   type EntityOption,
@@ -11,17 +12,17 @@ import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import { searchFiltersMessages as m } from "./search-filters.messages.ts";
 
-export interface SortOption {
+export interface FilterOption {
   readonly label: string;
-  readonly href: string;
+  readonly value: string;
   readonly selected: boolean;
 }
 
 interface Props {
   query: string;
-  sorts: readonly SortOption[];
-  levels: readonly SortOption[];
-  offerings: readonly SortOption[];
+  sorts: readonly FilterOption[];
+  levels: readonly FilterOption[];
+  offerings: readonly FilterOption[];
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
   hidden: Readonly<Record<string, string>>;
@@ -53,30 +54,34 @@ const {
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
-  <div class="field">
-    <span class="field-label">{t(m.sortBy)}</span>
+  <fieldset class="field">
+    <legend class="field-label">{t(m.sortBy)}</legend>
     <ul class="sort-list">
       {sorts.map((choice) => (
         <li>
-          <a
-            class="sort-choice"
-            href={choice.href}
-            aria-current={choice.selected ? "true" : undefined}
-          >
-            <span>{choice.label}</span>
-            {choice.selected && <Icon name="check" size={16} />}
-          </a>
+          <label class="sort-choice">
+            <input
+              class="visually-hidden choice-input"
+              type="radio"
+              name="sort"
+              value={choice.value}
+              checked={choice.selected}
+            />
+            <span class="choice-text">{choice.label}</span>
+            <span class="choice-check" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
+          </label>
         </li>
       ))}
     </ul>
-  </div>
+  </fieldset>
   <div class="field">
     <span class="field-label">{t(m.subjects)}</span>
     <EntitySelect
       client:visible
       kind="subject"
       name="subjects"
-      submitOnChange
       selected={subjects}
       labels={entitySelectLabels("subject", t(m.subjects))}
     />
@@ -87,49 +92,56 @@ const {
       client:visible
       kind="instructor"
       name="instructors"
-      submitOnChange
       selected={instructors}
       labels={entitySelectLabels("instructor", t(m.instructors))}
     />
   </div>
-  <div class="field">
-    <span class="field-label">{t(m.level)}</span>
+  <fieldset class="field">
+    <legend class="field-label">{t(m.level)}</legend>
     <ul class="level-list">
       {levels.map((choice) => (
         <li>
-          <a
-            class="level-choice"
-            href={choice.href}
-            aria-current={choice.selected ? "true" : undefined}
-          >
-            {choice.label}
-          </a>
+          <label class="level-choice">
+            <input
+              class="visually-hidden choice-input"
+              type="checkbox"
+              name="level"
+              value={choice.value}
+              checked={choice.selected}
+            />
+            <span>{choice.label}</span>
+          </label>
         </li>
       ))}
     </ul>
-  </div>
-  <div class="field">
-    <span class="field-label">{t(m.whenOffered)}</span>
+  </fieldset>
+  <fieldset class="field">
+    <legend class="field-label">{t(m.whenOffered)}</legend>
     <ul class="sort-list">
       {offerings.map((choice) => (
         <li>
-          <a
-            class="sort-choice"
-            href={choice.href}
-            aria-current={choice.selected ? "true" : undefined}
-          >
-            <span>{choice.label}</span>
-            {choice.selected && <Icon name="check" size={16} />}
-          </a>
+          <label class="sort-choice">
+            <input
+              class="visually-hidden choice-input"
+              type="radio"
+              name="offering"
+              value={choice.value}
+              checked={choice.selected}
+            />
+            <span class="choice-text">{choice.label}</span>
+            <span class="choice-check" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
+          </label>
         </li>
       ))}
     </ul>
-  </div>
-  <noscript>
-    <button class="button button-primary" type="submit">
+  </fieldset>
+  <div class="actions">
+    <button class="button button-primary apply" type="submit">
       {t(m.apply)}
     </button>
-  </noscript>
+  </div>
 </form>
 
 <style>
@@ -159,6 +171,17 @@ const {
     font-weight: 700;
   }
 
+  fieldset.field {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend.field-label {
+    padding: 0;
+  }
+
   .sort-list {
     margin: 0;
     padding: 0;
@@ -168,6 +191,7 @@ const {
   }
 
   .sort-choice {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -176,15 +200,11 @@ const {
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
     color: var(--color-text);
-    text-decoration: none;
     background: var(--color-surface);
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     transition: background-color var(--duration-fast);
-  }
-
-  li:last-child .sort-choice {
-    border-bottom: 0;
   }
 
   .sort-choice:hover,
@@ -193,14 +213,26 @@ const {
     background: var(--color-surface-hover);
   }
 
-  .sort-choice[aria-current="true"] {
+  .sort-choice:has(.choice-input:checked) {
     font-weight: 700;
     color: var(--color-heading);
     background: var(--color-accent-soft);
   }
 
-  .sort-choice[aria-current="true"] :global(.icon) {
+  .sort-choice:has(.choice-input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .choice-check {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0;
     color: var(--color-accent);
+  }
+
+  .choice-input:checked ~ .choice-check {
+    opacity: 1;
   }
 
   .level-list {
@@ -213,6 +245,7 @@ const {
   }
 
   .level-choice {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -220,9 +253,9 @@ const {
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);
     color: var(--color-text);
-    text-decoration: none;
     background: var(--color-surface);
     border-radius: 999px;
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     transition: background-color var(--duration-fast);
@@ -234,10 +267,23 @@ const {
     background: var(--color-surface-hover);
   }
 
-  .level-choice[aria-current="true"] {
+  .level-choice:has(.choice-input:checked) {
     font-weight: 700;
     color: var(--color-heading);
     background: var(--color-accent-soft);
+  }
+
+  .level-choice:has(.choice-input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .actions {
+    padding-top: var(--space-1);
+  }
+
+  .apply {
+    width: 100%;
   }
 
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
@@ -261,8 +307,27 @@ const {
       min-height: 48px;
     }
 
+    .level-list {
+      gap: var(--space-2);
+    }
+
     .level-choice {
       min-height: 44px;
+      background: var(--color-tint);
+    }
+
+    .actions {
+      position: sticky;
+      bottom: calc(var(--space-5) * -1);
+      z-index: 1;
+      margin: var(--space-2) calc(var(--space-4) * -1) calc(var(--space-5) * -1);
+      padding: var(--space-3) var(--space-4) var(--space-4);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-divider);
+    }
+
+    .apply {
+      min-height: 48px;
     }
   }
 </style>

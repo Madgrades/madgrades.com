@@ -29,18 +29,24 @@ export interface SearchQuery {
   readonly instructors: readonly string[];
   readonly sort: SearchSort;
   readonly compareWith: string | undefined;
-  readonly level: CourseLevel | undefined;
+  readonly levels: readonly CourseLevel[];
   readonly termCode: number | undefined;
   readonly offering: OfferingFilter | undefined;
 }
 
-function levelParam(params: URLSearchParams): CourseLevel | undefined {
-  const value = Number(params.get("level") ?? "");
-  return courseLevels.find((level) => level === value);
+function levelsParam(params: URLSearchParams): readonly CourseLevel[] {
+  const seen = new Set<CourseLevel>();
+  for (const raw of listParam(params, "level")) {
+    const value = Number(raw);
+    const level = courseLevels.find((candidate) => candidate === value);
+    if (level !== undefined) {
+      seen.add(level);
+    }
+  }
+  return courseLevels.filter((level) => seen.has(level));
 }
 
-function termCodeParam(params: URLSearchParams): number | undefined {
-  const raw = params.get("term") ?? "";
+function parseTermCode(raw: string): number | undefined {
   if (!/^\d{4}$/.test(raw)) {
     return undefined;
   }
@@ -48,12 +54,28 @@ function termCodeParam(params: URLSearchParams): number | undefined {
   return Number.isInteger(value) && value > 0 ? value : undefined;
 }
 
+function termCodeParam(params: URLSearchParams): number | undefined {
+  const explicit = parseTermCode(params.get("term") ?? "");
+  if (explicit !== undefined) {
+    return explicit;
+  }
+  const offering = params.get("offering") ?? "";
+  if (offering.startsWith("term:")) {
+    return parseTermCode(offering.slice(5));
+  }
+  return undefined;
+}
+
 /**
  * Parses a search URL. Instructors the API doesn't know are ignored, as v1
  * ignored them; the API leaves them out of its chips.
  */
 export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
-  const sort = choiceParam(params, "sort", ["relevance", "number"] as const);
+  const sort = choiceParam(params, "sort", [
+    "relevance",
+    "number",
+    "number_desc",
+  ] as const);
   const order = choiceParam(params, "order", ["asc", "desc"] as const);
   return {
     query: (params.get("query") ?? "").trim().slice(0, 200),
@@ -61,13 +83,15 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
     subjects: listParam(params, "subjects"),
     instructors: instructorsParam(params, "instructors"),
     sort:
-      sort === "number"
-        ? order === "desc"
-          ? "number_desc"
-          : "number"
-        : "relevance",
+      sort === "number_desc"
+        ? "number_desc"
+        : sort === "number"
+          ? order === "desc"
+            ? "number_desc"
+            : "number"
+          : "relevance",
     compareWith: params.get("compareWith") ?? undefined,
-    level: levelParam(params),
+    levels: levelsParam(params),
     termCode: termCodeParam(params),
     offering: choiceParam(params, "offering", offeringChoices),
   };

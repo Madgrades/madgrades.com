@@ -32,14 +32,14 @@ export async function loadSearch(
     offeringPattern: query.offering,
   };
 
-  if (query.level === undefined) {
+  if (query.levels.length === 0) {
     return api.searchPage({
       ...baseRequest,
       page: query.page,
     });
   }
 
-  const level = query.level;
+  const levels = query.levels;
   const first = await api.searchPage({
     ...baseRequest,
     page: 1,
@@ -58,7 +58,9 @@ export async function loadSearch(
       : [];
   const matched = [first, ...rest]
     .flatMap((page) => page.courses)
-    .filter((course) => courseMatchesLevel(course, level));
+    .filter((course) =>
+      levels.some((level) => courseMatchesLevel(course, level)),
+    );
   const pages = Math.max(1, Math.ceil(matched.length / coursesPerPage));
   const start = (query.page - 1) * coursesPerPage;
   return {

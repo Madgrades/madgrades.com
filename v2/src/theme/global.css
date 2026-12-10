@@ -246,6 +246,19 @@ select.field-input {
   opacity: 0.9;
 }
 
+/* Active filter pills (quick-filter toggles and FilterChips) share one
+   crimson highlight so every active filter reads consistently. */
+.filter-pill-active {
+  font-weight: 700;
+  color: var(--color-link-accent);
+  background: var(--color-accent-soft);
+}
+
+.filter-pill-active:hover {
+  color: var(--color-link-accent);
+  background: var(--color-accent-soft);
+}
+
 /*
  * The spinner a search field shows while a search runs, as v1's dropdowns
  * did. It takes the field's icon color; under reduced motion it stands still.

@@ -220,6 +220,7 @@ const trailingCode =
 
   @media (max-width: 767px) {
     .course-card {
+      align-items: stretch;
       gap: var(--space-3);
       padding: var(--space-3);
     }
@@ -230,9 +231,18 @@ const trailingCode =
     }
 
     .trailing {
-      flex-direction: column;
+      flex-direction: column-reverse;
+      justify-content: space-between;
       align-items: flex-end;
-      gap: var(--space-1);
+      gap: var(--space-3);
+    }
+
+    .trailing:not(:has(.shortlist-save)) {
+      justify-content: center;
+    }
+
+    .trailing :global(.shortlist-save.icon-only) {
+      margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
     }
   }
 </style>

@@ -631,46 +631,52 @@ const pickerLabels: ComparePickerLabels = {
               report={reportContext}
             />
           </ChartCard>
-          <CourseInstructors
-            instructors={instructorItems}
-            selectedId={view.selection.instructorId}
-            termCode={view.selection.termCode}
-            courseUrl={courseUrl}
-            extraParams={extraTimeframeParams}
-          />
-          {gpa.terms.length > 0 && (
-            <ChartCard
-              id="gpa-by-term"
-              title={gpaCardTitle}
-              downloadName={gpaDownloadName}
-              filterResults
-              dotsToggle
-            >
-              <SaveImage
-                slot="action"
-                kind="gpa"
-                title={gpaImageTitle}
-                subtitle={pngSubtitle}
-                downloadName={gpaDownloadName}
-                terms={gpa.terms.map(termName)}
-                series={gpaSeries}
+          {(instructorItems.length > 0 || gpa.terms.length > 0) && (
+            <div class="course-details">
+              <CourseInstructors
+                instructors={instructorItems}
+                selectedId={view.selection.instructorId}
+                termCode={view.selection.termCode}
+                courseUrl={courseUrl}
+                extraParams={extraTimeframeParams}
               />
-              <GpaChart
-                terms={gpa.terms.map(termName)}
-                termCodes={gpa.terms.map((term) => term.code)}
-                termHrefs={gpaTermHrefs}
-                selectedTermCode={view.selection.termCode}
-                windowBounds={scoped.effectiveBounds}
-                series={gpaSeries}
-                sources={termSourcesByCode}
-                report={entityReportBase}
-              />
-              <SourceAttribution
-                slot="footer"
-                termCitations={gpaTermCitations}
-                report={gpaReportContext}
-              />
-            </ChartCard>
+              {gpa.terms.length > 0 && (
+                <div class="detail-section">
+                  <ChartCard
+                    id="gpa-by-term"
+                    title={gpaCardTitle}
+                    downloadName={gpaDownloadName}
+                    filterResults
+                    dotsToggle
+                  >
+                    <SaveImage
+                      slot="action"
+                      kind="gpa"
+                      title={gpaImageTitle}
+                      subtitle={pngSubtitle}
+                      downloadName={gpaDownloadName}
+                      terms={gpa.terms.map(termName)}
+                      series={gpaSeries}
+                    />
+                    <GpaChart
+                      terms={gpa.terms.map(termName)}
+                      termCodes={gpa.terms.map((term) => term.code)}
+                      termHrefs={gpaTermHrefs}
+                      selectedTermCode={view.selection.termCode}
+                      windowBounds={scoped.effectiveBounds}
+                      series={gpaSeries}
+                      sources={termSourcesByCode}
+                      report={entityReportBase}
+                    />
+                    <SourceAttribution
+                      slot="footer"
+                      termCitations={gpaTermCitations}
+                      report={gpaReportContext}
+                    />
+                  </ChartCard>
+                </div>
+              )}
+            </div>
           )}
         </div>
         <aside class="rail">
@@ -730,13 +736,15 @@ const pickerLabels: ComparePickerLabels = {
               {t(m.compare)}
             </a>
           </div>
-          <OfferingPattern
-            terms={allCourseTerms}
-            currentYear={currentYear}
-            courseUrl={courseUrl}
-            selectedTermCode={view.selection.termCode}
-            instructorId={view.selection.instructorId}
-          />
+          <div class="rail-section">
+            <OfferingPattern
+              terms={allCourseTerms}
+              currentYear={currentYear}
+              courseUrl={courseUrl}
+              selectedTermCode={view.selection.termCode}
+              instructorId={view.selection.instructorId}
+            />
+          </div>
         </aside>
       </div>
     </>
@@ -778,15 +786,35 @@ const pickerLabels: ComparePickerLabels = {
   .main {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--space-6);
     min-width: 0;
+  }
+
+  /* Clear visual boundary between the primary above-the-fold distribution
+     and deeper historical sections (instructors, GPA by term). */
+  .course-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .course-details > * + .detail-section {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
   }
 
   .rail {
     display: flex;
     flex-direction: column;
-    gap: var(--space-7);
+    gap: var(--space-6);
     min-width: 0;
+  }
+
+  .rail-section:has(> :global(.offering-pattern)) {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-divider);
   }
 
   .filters-col {
@@ -1082,9 +1110,20 @@ const pickerLabels: ComparePickerLabels = {
     .rail {
       display: flex;
       flex-direction: column;
-      gap: var(--space-6);
+      align-items: stretch;
+      gap: var(--space-5);
       min-width: 0;
       max-width: 100%;
+    }
+
+    .course-details {
+      gap: var(--space-5);
+      padding-top: var(--space-5);
+    }
+
+    .course-details > * + .detail-section,
+    .rail-section:has(> :global(.offering-pattern)) {
+      padding-top: var(--space-5);
     }
   }
 

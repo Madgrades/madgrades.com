@@ -32,7 +32,7 @@ describe("SearchBox", () => {
     ).toHaveAttribute("name", "query");
   });
 
-  it("is focused on load only when asked, as the home page's is", () => {
+  it("focuses on desktop load when asked without emitting SSR autofocus", () => {
     const { container } = render(
       <SearchBox
         variant="hero"
@@ -43,7 +43,9 @@ describe("SearchBox", () => {
         client={fakeApi([])}
       />,
     );
-    expect(screen.getByRole("combobox")).toHaveAttribute("autofocus");
+    const heroInput = screen.getByRole("combobox");
+    expect(heroInput).not.toHaveAttribute("autofocus");
+    expect(document.activeElement).toBe(heroInput);
     render(
       <SearchBox
         variant="header"
@@ -53,7 +55,34 @@ describe("SearchBox", () => {
       />,
       { container: container.appendChild(document.createElement("div")) },
     );
-    expect(screen.getAllByRole("combobox")[1]).not.toHaveAttribute("autofocus");
+    const headerInput = screen.getAllByRole("combobox")[1];
+    expect(headerInput).not.toHaveAttribute("autofocus");
+    expect(document.activeElement).toBe(heroInput);
+  });
+
+  it("does not autofocus on phones or coarse-pointer devices", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(pointer: coarse)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      render(
+        <SearchBox
+          variant="hero"
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={fakeApi([])}
+        />,
+      );
+      const input = screen.getByRole("combobox");
+      expect(input).not.toHaveAttribute("autofocus");
+      expect(document.activeElement).not.toBe(input);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("suggests courses with their codes as you type", async () => {

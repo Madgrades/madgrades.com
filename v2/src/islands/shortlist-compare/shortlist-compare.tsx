@@ -19,6 +19,7 @@ import {
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
+  parseShortlistViewSearch,
   shortlistLimit,
   shortlistSharePath,
   shortlistViews,
@@ -103,6 +104,7 @@ export interface ShortlistCompareProps {
   readonly locale: string;
   readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
   readonly isSharedView?: boolean;
+  readonly initialView?: ShortlistView | undefined;
   readonly loadCourses?: (
     codes: readonly string[],
     signal: AbortSignal,
@@ -134,8 +136,13 @@ function offeringLabel(
   }
 }
 
-function copyShareUrl(codes: readonly string[]): Promise<boolean> {
-  return copyText(`${window.location.origin}${shortlistSharePath(codes)}`);
+function copyShareUrl(
+  codes: readonly string[],
+  view: ShortlistView,
+): Promise<boolean> {
+  return copyText(
+    `${window.location.origin}${shortlistSharePath(codes, view)}`,
+  );
 }
 
 function SmallGradeChart({
@@ -244,6 +251,7 @@ export function ShortlistCompare({
   locale,
   sharedCourses,
   isSharedView = false,
+  initialView,
   loadCourses = fetchShortlistCourses,
   suggestClient,
 }: ShortlistCompareProps) {
@@ -258,11 +266,21 @@ export function ShortlistCompare({
   const [retryToken, setRetryToken] = useState(0);
   const [copied, setCopied] = useState(false);
   const [savedCodes, setSavedCodes] = useState<readonly string[]>([]);
-  const [view, setView] = useState<ShortlistView>(shortlistViews.columns);
+  const [view, setView] = useState<ShortlistView>(
+    initialView ?? shortlistViews.columns,
+  );
 
   useEffect(() => {
+    const urlView = parseShortlistViewSearch(window.location.search);
+    if (urlView !== undefined) {
+      setView(urlView);
+      return;
+    }
+    if (initialView !== undefined) {
+      return;
+    }
     setView(readShortlistView());
-  }, []);
+  }, [initialView]);
 
   const handleViewChange = (next: ShortlistView) => {
     setView(writeShortlistView(next));
@@ -312,7 +330,7 @@ export function ShortlistCompare({
   const handleCopy = () => {
     const activeCodes =
       state.kind === "ready" ? state.courses.map((c) => c.code) : codes;
-    void copyShareUrl(activeCodes).then((ok) => {
+    void copyShareUrl(activeCodes, view).then((ok) => {
       if (!ok) {
         return;
       }
@@ -508,7 +526,28 @@ export function ShortlistCompare({
             className="button shortlist-btn"
             onClick={handleCopy}
           >
-            {copied ? labels.copied : labels.copyLink}
+            <svg
+              className="shortlist-btn-icon"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {copied ? (
+                <path d="m5 12 5 5 9-10" />
+              ) : (
+                <>
+                  <rect x="9" y="9" width="12" height="12" rx="2" />
+                  <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                </>
+              )}
+            </svg>
+            <span>{copied ? labels.copied : labels.copyLink}</span>
           </button>
           {!isSharedView && (
             <button
@@ -556,17 +595,19 @@ export function ShortlistCompare({
                       isFull={isSavedFull}
                       labels={labels}
                       onToggle={handleToggleSaved}
+                      compact
                     />
                   )}
                   <button
                     type="button"
-                    className="shortlist-remove"
+                    className="shortlist-remove-icon"
                     aria-label={fillCourse(labels.removeAria, course.title)}
+                    title={labels.remove}
                     onClick={() => {
                       handleRemove(course.code);
                     }}
                   >
-                    {labels.remove}
+                    <span aria-hidden="true">{"\u00d7"}</span>
                   </button>
                 </div>
               </div>

@@ -26,6 +26,23 @@ export function parseShortlistView(raw: string | null): ShortlistView {
     : shortlistViews.columns;
 }
 
+/** Parses an explicit `?view=cards|columns` query param, or undefined if absent. */
+export function parseShortlistViewParam(
+  raw: string | null | undefined,
+): ShortlistView | undefined {
+  if (raw === shortlistViews.cards || raw === shortlistViews.columns) {
+    return raw;
+  }
+  return undefined;
+}
+
+/** Reads an explicit `?view=cards|columns` param from a URL query string. */
+export function parseShortlistViewSearch(
+  search: string,
+): ShortlistView | undefined {
+  return parseShortlistViewParam(new URLSearchParams(search).get("view"));
+}
+
 /** One calendar year of a course's offerings, for the comparison grid. */
 export interface ShortlistYearOfferings {
   readonly year: number;
@@ -92,13 +109,17 @@ export function parseShortlistCodesParam(
   return normalizeShortlistCodes(value.split(","));
 }
 
-/** Builds a shareable `/shortlist?courses=...` path for the given codes. */
-export function shortlistSharePath(codes: readonly string[]): string {
+/** Builds a shareable `/shortlist?courses=...` path for the given codes and optional view. */
+export function shortlistSharePath(
+  codes: readonly string[],
+  view?: ShortlistView,
+): string {
   const valid = normalizeShortlistCodes(codes);
   if (valid.length === 0) {
     return "/shortlist";
   }
-  return `/shortlist?courses=${valid.join(",")}`;
+  const base = `/shortlist?courses=${valid.join(",")}`;
+  return view === undefined ? base : `${base}&view=${view}`;
 }
 
 /** Parses the stored JSON payload from localStorage, ignoring corrupt values. */

@@ -221,9 +221,16 @@
 }
 
 .button.shortlist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   min-height: 40px;
   padding: 0 0.9rem;
   font-size: var(--font-size-sm);
+}
+
+.shortlist-btn-icon {
+  flex-shrink: 0;
 }
 
 .shortlist-view-toggle {

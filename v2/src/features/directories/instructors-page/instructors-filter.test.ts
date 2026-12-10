@@ -79,6 +79,7 @@ describe("watchInstructorsFilter", () => {
 
     cleanup = watchInstructorsFilter({ debounceMs: 200, loadHtml });
 
+    const form = requireEl("form[data-instructors-filter]", HTMLFormElement);
     const input = requireEl('input[name="query"]', HTMLInputElement);
     const results = requireEl("[data-instructors-results]", HTMLElement);
     const clear = requireEl("[data-instructors-clear]", HTMLAnchorElement);
@@ -97,6 +98,8 @@ describe("watchInstructorsFilter", () => {
     expect(loadHtml).toHaveBeenCalledTimes(1);
     expect(calls[0]?.url).toBe("/instructors?query=ren");
     expect(results.getAttribute("aria-busy")).toBe("true");
+    expect(results.getAttribute("data-loading")).toBe("true");
+    expect(form.getAttribute("data-loading")).toBe("true");
 
     // User keeps typing while the first request is still in flight.
     input.value = "renault";
@@ -106,13 +109,19 @@ describe("watchInstructorsFilter", () => {
     expect(loadHtml).toHaveBeenCalledTimes(2);
     expect(calls[0]?.signal.aborted).toBe(true);
     expect(calls[1]?.url).toBe("/instructors?query=renault");
+    expect(results.getAttribute("aria-busy")).toBe("true");
+    expect(results.getAttribute("data-loading")).toBe("true");
+    expect(form.getAttribute("data-loading")).toBe("true");
 
-    // Stale first response resolves after abort: must be ignored.
+    // Stale first response resolves after abort: must be ignored, loading stays on.
     resolvers[0]?.(
       `<div data-instructors-results><ol class="index"><li>STALE</li></ol></div>`,
     );
     await Promise.resolve();
     expect(results.textContent).not.toContain("STALE");
+    expect(results.getAttribute("aria-busy")).toBe("true");
+    expect(results.getAttribute("data-loading")).toBe("true");
+    expect(form.getAttribute("data-loading")).toBe("true");
 
     // Active second response resolves.
     resolvers[1]?.(
@@ -122,6 +131,8 @@ describe("watchInstructorsFilter", () => {
 
     expect(results.textContent).toContain("MARC RENAULT");
     expect(results.getAttribute("aria-busy")).toBeNull();
+    expect(results.getAttribute("data-loading")).toBeNull();
+    expect(form.getAttribute("data-loading")).toBeNull();
     expect(document.activeElement).toBe(input);
     expect(window.location.search).toBe("?query=renault");
     expect(clear.hidden).toBe(false);
@@ -151,6 +162,7 @@ describe("watchInstructorsFilter", () => {
     const loadHtml = vi.fn(() => Promise.resolve(undefined));
     cleanup = watchInstructorsFilter({ debounceMs: 200, loadHtml });
 
+    const form = requireEl("form[data-instructors-filter]", HTMLFormElement);
     const input = requireEl('input[name="query"]', HTMLInputElement);
     const results = requireEl("[data-instructors-results]", HTMLElement);
 
@@ -161,5 +173,51 @@ describe("watchInstructorsFilter", () => {
 
     expect(results.textContent).toContain("DEFAULT ROW");
     expect(results.getAttribute("aria-busy")).toBeNull();
+    expect(results.getAttribute("data-loading")).toBeNull();
+    expect(form.getAttribute("data-loading")).toBeNull();
+  });
+
+  it("clears loading attributes when aborted by cleanup or reverting to current query", () => {
+    vi.useFakeTimers();
+    mountDom();
+
+    let signal: AbortSignal | undefined;
+    const loadHtml = vi.fn((_url: string, abortSignal: AbortSignal) => {
+      signal = abortSignal;
+      return new Promise<string | undefined>(() => undefined);
+    });
+    cleanup = watchInstructorsFilter({ debounceMs: 200, loadHtml });
+
+    const form = requireEl("form[data-instructors-filter]", HTMLFormElement);
+    const input = requireEl('input[name="query"]', HTMLInputElement);
+    const results = requireEl("[data-instructors-results]", HTMLElement);
+
+    input.value = "renault";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    vi.advanceTimersByTime(200);
+    expect(results.getAttribute("aria-busy")).toBe("true");
+    expect(results.getAttribute("data-loading")).toBe("true");
+    expect(form.getAttribute("data-loading")).toBe("true");
+
+    // Reverting back to the initial query aborts the pending fetch and clears loading.
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    vi.advanceTimersByTime(200);
+    expect(signal?.aborted).toBe(true);
+    expect(results.getAttribute("aria-busy")).toBeNull();
+    expect(results.getAttribute("data-loading")).toBeNull();
+    expect(form.getAttribute("data-loading")).toBeNull();
+
+    // Cleanup while a fetch is pending also aborts and clears loading.
+    input.value = "cai";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    vi.advanceTimersByTime(200);
+    expect(results.getAttribute("aria-busy")).toBe("true");
+    cleanup();
+    cleanup = undefined;
+    expect(signal?.aborted).toBe(true);
+    expect(results.getAttribute("aria-busy")).toBeNull();
+    expect(results.getAttribute("data-loading")).toBeNull();
+    expect(form.getAttribute("data-loading")).toBeNull();
   });
 });

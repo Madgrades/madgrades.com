@@ -1,4 +1,9 @@
 export const subjectPageMessages = {
+  breadcrumb: /*i18n*/ {
+    id: "subject.breadcrumb",
+    message: "Breadcrumb",
+    comment: "Accessible label for the breadcrumb trail above a subject heading.",
+  },
   searchCourses: /*i18n*/ {
     id: "subject.searchCourses",
     message: "Search its courses",
@@ -41,6 +46,11 @@ export const subjectPageMessages = {
     id: "subject.filterCourses",
     message: "Filter courses",
     comment: "Accessible label for the course filter controls on a subject page.",
+  },
+  filterLabel: /*i18n*/ {
+    id: "subject.filterLabel",
+    message: "Filter",
+    comment: "Short visible label before the course filter toggle chips on a subject page.",
   },
   clearFilters: /*i18n*/ {
     id: "subject.clearFilters",

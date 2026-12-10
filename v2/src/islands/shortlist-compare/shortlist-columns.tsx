@@ -194,6 +194,7 @@ export function ShortlistColumnsTable({
                       type="button"
                       className="shortlist-remove-icon"
                       aria-label={fillCourse(labels.removeAria, course.title)}
+                      title={labels.remove}
                       onClick={() => {
                         onRemove(course.code);
                       }}

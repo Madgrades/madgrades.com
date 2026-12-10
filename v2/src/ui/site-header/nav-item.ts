@@ -3,5 +3,6 @@ export type NavItem =
   | "courses"
   | "subjects"
   | "instructors"
+  | "semesters"
   | "about"
   | "shortlist";

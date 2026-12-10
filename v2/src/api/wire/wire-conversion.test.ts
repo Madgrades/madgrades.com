@@ -12,6 +12,7 @@ import {
 import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
 import {
   coursePageCourseFromWire,
+  subjectFromWire,
   suggestFromWire,
   termSourcesFromWire,
   type WireTermSource,
@@ -118,5 +119,27 @@ describe("suggestFromWire", () => {
     expect(result.instructors[0]?.id).toBe("0006043085");
     expect(result.instructors[0]?.code).toBe("vzghw");
     expect(result.instructors[0]?.name).toBe("MARC RENAULT");
+  });
+});
+
+describe("subjectFromWire", () => {
+  it("falls back to abbreviation or Subject code when displayName is blank", () => {
+    const retired = subjectFromWire(
+      create(SubjectSchema, {
+        name: "subjects/124",
+        displayName: "   ",
+        abbreviation: "AG LIB",
+      }),
+    );
+    expect(retired.name).toBe("AG LIB");
+
+    const nameless = subjectFromWire(
+      create(SubjectSchema, {
+        name: "subjects/999",
+        displayName: "",
+        abbreviation: "",
+      }),
+    );
+    expect(nameless.name).toBe("Subject 999");
   });
 });

@@ -294,17 +294,17 @@ msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summe
 msgid "footer.uptime"
 msgstr "在线率 {percent}%"
 
-#. Short season abbreviation above the year in a compact timeline column header.
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
-msgid "instructorTimeline.shortSeason"
-msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
-
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
 msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer {{year}年夏季} other {{year}年}}"
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
+msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -658,6 +658,24 @@ msgstr "公测"
 msgid "betaBanner.region"
 msgstr "公测预览"
 
+#. Accessible label for the breadcrumb trail above a subject heading.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.breadcrumb"
+msgstr "导航路径"
+
+#. Accessible label for the breadcrumb trail above an instructor heading.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.breadcrumb"
+msgstr "导航路径"
+
+#. Heading of the footer's column of links to courses, subjects, instructors and semesters.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.browse"
+msgstr "浏览"
+
 #. Fallback link to full search page with comparison mode active.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -793,6 +811,11 @@ msgid "shortlist.clearAll"
 msgstr "全部清空"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.clearFilters"
+msgstr "清除筛选"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr "清除搜索"
@@ -843,11 +866,6 @@ msgstr "对比"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.title"
 msgstr "课程对比"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "并排比较课程。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1218,6 +1236,12 @@ msgstr "秋季和春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "仅秋季"
+
+#. Short visible label before the course filter toggle chips on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterLabel"
+msgstr "筛选"
 
 #. Accessible label for clicking a term bar or dot on a course page.
 #. js-lingui-explicit-id
@@ -2209,6 +2233,11 @@ msgid "shortlist.saveAll"
 msgstr "全部保存到我的备选清单"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "保存你正在考虑的课程，在一个地方进行比较。"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyBody"
 msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
@@ -2357,6 +2386,11 @@ msgid "course.semesterAllPill"
 msgstr "学期：全部"
 
 #. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.semesters"
+msgstr "学期"
+
+#. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.semesters"
 msgstr "学期"
@@ -2444,6 +2478,18 @@ msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的
 msgid "courseFilters.show"
 msgstr "显示"
 
+#. Button below a long teaching timeline to expand all course rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showAllCourses"
+msgstr "显示全部 {count} 门课程"
+
+#. Button below a long Courses taught list on an instructor page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showAllCourses"
+msgstr "显示全部 {count} 门课程"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsMore"
@@ -2458,6 +2504,18 @@ msgstr "显示全部课程"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "在搜索页展示广告，帮助支付服务器托管费用。"
+
+#. Button below an expanded teaching timeline to collapse back to the initial rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showFewer"
+msgstr "收起"
+
+#. Button below an expanded Courses taught list on an instructor page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showFewer"
+msgstr "收起"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -2886,10 +2944,11 @@ msgstr "状态未知"
 msgid "ai.title"
 msgstr "在 AI 助手中使用 Madgrades"
 
+#. Footer link to the page showing how to use Madgrades with AI assistants.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
-msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
+msgstr "配合 AI 使用"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

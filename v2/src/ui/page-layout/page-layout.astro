@@ -20,6 +20,7 @@ import {
   betaHostname,
   classicSiteUrl,
   isBetaPreview,
+  type ClassicUrlOptions,
 } from "../../site/beta-preview.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import BetaBanner from "../beta-banner/beta-banner.astro";
@@ -55,6 +56,8 @@ interface Props {
   canonicalPath?: string;
   /** Path of the 1200x630 Open Graph preview PNG, such as `/og/courses/gxsj.png`. */
   ogImagePath?: string;
+  /** Legacy UUIDs for mapping v2 course pages back to classic `madgrades.com`. */
+  classicCourse?: ClassicUrlOptions | undefined;
 }
 const {
   title,
@@ -68,6 +71,7 @@ const {
   markdownPath,
   canonicalPath,
   ogImagePath,
+  classicCourse,
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
@@ -80,7 +84,9 @@ const clean = Astro.locals.look === "clean";
 const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
 const showBetaBanner = isBetaPreview(Astro.url, import.meta.env.DEV);
-const classicHref = showBetaBanner ? classicSiteUrl(Astro.url) : undefined;
+const classicHref = showBetaBanner
+  ? classicSiteUrl(Astro.url, classicCourse)
+  : undefined;
 const effectiveNoindex =
   noindex || Astro.url.hostname.toLowerCase() === betaHostname;
 ---

@@ -87,6 +87,8 @@ describe("InstructorPage", () => {
   it("shows the instructor's terms and courses taught without GPA charts", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
+    expect(html).toContain('aria-label="Breadcrumb"');
+    expect(html).toMatch(/href="\/instructors"[^>]*>Instructors<\/a>/);
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
     expect(html).not.toContain("MARC RENAULT: Cumulative");
@@ -148,5 +150,43 @@ describe("InstructorPage", () => {
     expect(html).toContain(
       'href="/courses/aaaa/introduction-to-algorithms?instructorId=7&amp;termCode=1254"',
     );
+  });
+
+  it("omits the Courses taught toggle when there are 10 or fewer courses", async () => {
+    const courses = Array.from({ length: 10 }, (_, i) => ({
+      course: {
+        ...course,
+        id: `c${String(i)}`,
+        code: `code${String(i)}`,
+        number: String(300 + i),
+        title: `Course ${String(i + 1)}`,
+      },
+      grades: { kind: "graded" as const, counts },
+      years: { first: 2024, last: 2025 },
+    }));
+    const html = await render({ view: { ...view, courses } });
+    expect(html).not.toContain('id="ip-courses-expand-all"');
+    expect(html).not.toContain("Show all");
+    expect(html).not.toContain("Show fewer");
+  });
+
+  it("renders the Courses taught collapse and expand toggle when there are more than 10 courses", async () => {
+    const courses = Array.from({ length: 11 }, (_, i) => ({
+      course: {
+        ...course,
+        id: `c${String(i)}`,
+        code: `code${String(i)}`,
+        number: String(300 + i),
+        title: `Course ${String(i + 1)}`,
+      },
+      grades: { kind: "graded" as const, counts },
+      years: { first: 2024, last: 2025 },
+    }));
+    const html = await render({ view: { ...view, courses } });
+    expect(html).toContain('id="ip-courses-expand-all"');
+    expect(html).toContain('for="ip-courses-expand-all"');
+    expect(html).toContain("Show all 11 courses");
+    expect(html).toContain("Show fewer");
+    expect(html).toContain("Course 11");
   });
 });

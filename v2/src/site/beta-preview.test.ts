@@ -53,18 +53,80 @@ describe("isBetaPreview", () => {
 });
 
 describe("classicSiteUrl", () => {
-  it("preserves pathname and query params while stripping ?beta", () => {
+  const courseUuid = "1f36cc02-0eee-3fcf-be09-1ad17aecf83c";
+  const compareUuid = "2c825f2f-8ffd-32eb-b4a5-5ae0b15642db";
+
+  it("maps v2 course pages to their legacy UUID on classic madgrades.com", () => {
+    expect(
+      classicSiteUrl(
+        new URL(
+          "https://beta.madgrades.com/courses/gxsj/introduction-to-algorithms",
+        ),
+        { courseUuid },
+      ),
+    ).toBe(`https://madgrades.com/courses/${courseUuid}`);
+    expect(
+      classicSiteUrl(
+        new URL(
+          "http://127.0.0.1:4321/courses/gxsj?termCode=1252&compareWith=gmup&beta=1",
+        ),
+        { courseUuid, compareWithUuid: compareUuid },
+      ),
+    ).toBe(
+      `https://madgrades.com/courses/${courseUuid}?termCode=1252&compareWith=${compareUuid}`,
+    );
+    expect(
+      classicSiteUrl(
+        new URL("https://beta.madgrades.com/courses/gxsj?compareWith=gmup"),
+        { courseUuid },
+      ),
+    ).toBe(`https://madgrades.com/courses/${courseUuid}`);
+  });
+
+  it("falls back to classic home when a course page has no legacy UUID", () => {
     expect(
       classicSiteUrl(new URL("https://beta.madgrades.com/courses/gxsj")),
-    ).toBe("https://madgrades.com/courses/gxsj");
+    ).toBe("https://madgrades.com/");
+    expect(
+      classicSiteUrl(new URL("https://beta.madgrades.com/courses/gxsj"), {
+        courseUuid: "not-a-uuid",
+      }),
+    ).toBe("https://madgrades.com/");
+  });
+
+  it("preserves classic-compatible routes and query params while stripping ?beta", () => {
     expect(
       classicSiteUrl(
         new URL("http://127.0.0.1:4321/search?query=calculus&beta=1"),
       ),
     ).toBe("https://madgrades.com/search?query=calculus");
+    expect(
+      classicSiteUrl(new URL("https://beta.madgrades.com/explore/courses")),
+    ).toBe("https://madgrades.com/explore/courses");
+    expect(
+      classicSiteUrl(new URL("https://beta.madgrades.com/about?beta=1")),
+    ).toBe("https://madgrades.com/about");
     expect(classicSiteUrl(new URL("http://127.0.0.1:4321/?beta=1"))).toBe(
       "https://madgrades.com/",
     );
+  });
+
+  it("falls back to classic home for v2-only routes", () => {
+    for (const path of [
+      "/terms",
+      "/terms/spring-2026",
+      "/shortlist",
+      "/subjects",
+      "/subjects/266",
+      "/instructors",
+      "/instructors/0006043085",
+      "/privacy",
+      "/ai",
+    ]) {
+      expect(
+        classicSiteUrl(new URL(`https://beta.madgrades.com${path}`)),
+      ).toBe("https://madgrades.com/");
+    }
   });
 
   it("exports the feedback mailto link", () => {

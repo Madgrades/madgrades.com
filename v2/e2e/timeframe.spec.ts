@@ -66,10 +66,10 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       await expect(scope).toBeVisible();
     }
     await scope.locator("summary.custom-range-toggle").click();
-    const fromBox = scope.getByRole("combobox", { name: "From" });
+    const fromBox = scope.getByRole("combobox", { name: "From", exact: true });
     await fromBox.click();
     await scope.getByRole("option", { name: "Fall 2020" }).click();
-    const toBox = scope.getByRole("combobox", { name: "To" });
+    const toBox = scope.getByRole("combobox", { name: "To", exact: true });
     await toBox.click();
     await scope.getByRole("option", { name: "Spring 2024" }).click();
     await scope.getByRole("button", { name: "Apply" }).click();

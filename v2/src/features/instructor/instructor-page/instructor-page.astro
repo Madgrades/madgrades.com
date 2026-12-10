@@ -3,7 +3,9 @@
 // term-by-course teaching timeline grid, and the courses they taught as
 // shared course rows linking to the course page narrowed to them.
 import type { Subject } from "../../../domain/course/course.ts";
-import { gradedTotal } from "../../../domain/grades/grades.ts";
+import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
+import { buildTermCitations } from "../../../domain/course/term-citations.ts";
+import { termReportSource } from "../../../domain/course/term-source.ts";
 import {
   buildInstructorTimeline,
   type InstructorOffering,
@@ -16,6 +18,7 @@ import type {
 import type { Term } from "../../../domain/terms/term.ts";
 import {
   defaultTimeframe,
+  isScopedTimeframe,
   timeframeQueryParams,
   type Timeframe,
   type TimeframeSource,
@@ -24,10 +27,15 @@ import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import NonLetterGrades from "../../../ui/non-letter-grades/non-letter-grades.astro";
+import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import SaveImage from "../../../ui/save-image/save-image.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { timeframeShortLabel } from "../../../ui/timeframe-popover/timeframe-labels.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
@@ -103,8 +111,58 @@ const courseHrefFor = (c: InstructorCourse) => {
   }
   return `${coursePath(c.course)}?${params.toString()}`;
 };
-const afTotal =
-  scoped.grades.kind === "graded" ? gradedTotal(scoped.grades.counts) : 0;
+const scopedActive = isScopedTimeframe(scoped.effectiveTimeframe);
+const baselineLabel = scopedActive
+  ? timeframeShortLabel(scoped.effectiveTimeframe)
+  : t(m.cumulative);
+const chartTitle = scopedActive
+  ? `${name}: ${baselineLabel}`
+  : t(m.chartTitle, { instructor: name });
+const hasGrades =
+  scoped.grades.kind === "graded" || scoped.nonLetter.kind === "some";
+const gradeSeries: GradeSeries[] = hasGrades
+  ? [
+      {
+        name: baselineLabel,
+        tone: "primary",
+        grades: scoped.grades,
+        nonLetter: scoped.nonLetter,
+      },
+    ]
+  : [];
+const spanSlug =
+  scoped.effectiveTimeframe.kind === "custom"
+    ? `${String(scoped.effectiveTimeframe.fromCode)}-${String(scoped.effectiveTimeframe.toCode)}`
+    : scoped.effectiveTimeframe.preset === "all"
+      ? undefined
+      : scoped.effectiveTimeframe.preset;
+const gradeDownloadName = buildDownloadStem([name, spanSlug ?? "cumulative"]);
+const entityReportBase: TermReportEntity = {
+  entityName: name,
+  entityCode: view.instructor.code,
+  pagePath: instructorPath(view.instructor),
+};
+const scopedTerms: readonly Term[] =
+  timeline !== undefined
+    ? timeline.terms
+    : terms === undefined
+      ? []
+      : [...new Set(scoped.offerings.map((offering) => offering.termCode))]
+          .map((code) => terms.get(code))
+          .filter((term): term is Term => term !== undefined);
+const termSourcesByCode = new Map(
+  scopedTerms.map((term) => [term.code, termReportSource(term.code)]),
+);
+const sourcesCitations = buildTermCitations({
+  terms: scopedTerms.map((term) => ({
+    termCode: term.code,
+    termLabel: termName(term),
+  })),
+  sources: termSourcesByCode,
+  report: entityReportBase,
+});
+const hasSourcesDisclosure =
+  scoped.grades.kind === "graded" || sourcesCitations.length > 0;
 const yearsLabel = (c: InstructorCourse) =>
   c.years.first === c.years.last
     ? String(c.years.first)
@@ -149,14 +207,6 @@ const yearsLabel = (c: InstructorCourse) =>
         {fallbackNotice}
       </p>
     )}
-    {scoped.nonLetter.kind === "some" && (
-      <NonLetterGrades
-        nonLetter={scoped.nonLetter}
-        afTotal={afTotal}
-        mode="disclosure"
-        align="start"
-      />
-    )}
   </header>
 
   {timeline !== undefined && timeline.rows.length > 0 && (
@@ -166,18 +216,6 @@ const yearsLabel = (c: InstructorCourse) =>
       subjects={subjects}
     />
   )}
-
-  <SourceAttribution
-    semesterCount={semesterCount}
-    spanRange={range}
-    methodologyHref="/about#methodology"
-    report={{
-      entityKind: "instructor",
-      entityName: name,
-      entityCode: view.instructor.code,
-      pagePath: instructorPath(view.instructor),
-    }}
-  />
 
   {scoped.courses.length === 0 ? (
     <p class="no-grades">{t(m.noGrades)}</p>
@@ -211,6 +249,63 @@ const yearsLabel = (c: InstructorCourse) =>
         </label>
       )}
     </section>
+  )}
+  {hasGrades ? (
+    <section class="overall-grades" id="overall-grades">
+      <ChartCard
+        title={baselineLabel}
+        subtitle={range}
+        downloadName={gradeDownloadName}
+      >
+        {scoped.grades.kind === "graded" && (
+          <SaveImage
+            slot="action"
+            title={chartTitle}
+            subtitle={range}
+            downloadName={gradeDownloadName}
+            series={gradeSeries}
+          />
+        )}
+        <GradeChart
+          id="instructor-grade-chart"
+          title={chartTitle}
+          series={gradeSeries}
+          caption="hidden"
+        />
+        <SourceAttribution
+          slot="footer"
+          termCitations={sourcesCitations}
+          semesterCount={semesterCount}
+          spanRange={range}
+          methodologyHref="/about#methodology"
+          report={{
+            entityKind: "instructor",
+            ...entityReportBase,
+          }}
+        />
+      </ChartCard>
+    </section>
+  ) : (
+    <SourceAttribution
+      termCitations={sourcesCitations}
+      semesterCount={semesterCount}
+      spanRange={range}
+      methodologyHref="/about#methodology"
+      report={{
+        entityKind: "instructor",
+        ...entityReportBase,
+      }}
+    />
+  )}
+  {hasSourcesDisclosure && (
+    <SourcesCalculation
+      id="sources"
+      grades={scoped.grades}
+      nonLetter={scoped.nonLetter}
+      scopeLabel={baselineLabel}
+      range={range}
+      citations={sourcesCitations}
+    />
   )}
 </div>
 

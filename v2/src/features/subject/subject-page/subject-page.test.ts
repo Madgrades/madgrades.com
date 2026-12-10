@@ -132,6 +132,11 @@ describe("SubjectPage", () => {
     expect(html.indexOf("100-level, intro")).toBeLessThan(
       html.indexOf("GPA by term"),
     );
+    expect(html).toContain('href="#sources"');
+    expect(html).toContain('id="sources"');
+    expect(html).toContain("<math");
+    expect(html).toContain('href="/sources/pdf/1254.pdf"');
+    expect(html).toContain('href="/sources/pdf/1252.pdf"');
     expect(html).not.toContain("sp-courses-expand-all");
   });
 

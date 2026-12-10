@@ -99,7 +99,14 @@ describe("TermDetailPage", () => {
     expect(html).toContain('href="/terms/fall-2025"');
     expect(html).toContain('href="/terms/fall-2026"');
     expect(html).toContain("grade-spark");
-    const courseListSection = html.slice(html.indexOf('<ol class="course-list"'));
+    expect(html).toContain('href="#sources"');
+    expect(html).toContain('id="sources"');
+    expect(html).toContain("<math");
+    const listStart = html.indexOf('<ol class="course-list"');
+    const courseListSection = html.slice(
+      listStart,
+      html.indexOf("</ol>", listStart),
+    );
     expect(courseListSection).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
 

@@ -2221,6 +2221,12 @@ msgstr "尚未保存课程"
 msgid "nonLetterGrades.grade.N"
 msgstr "无学分"
 
+#. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.noGrades"
+msgstr "无成绩"
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"

@@ -98,7 +98,9 @@ export function subjectFilterHref(
     readonly levels?: readonly LevelBucket[] | undefined;
     readonly termCode?: number | undefined;
     readonly timeframe?: Timeframe | undefined;
+    readonly timeframeParams?: Readonly<Record<string, string>> | undefined;
     readonly baseline?: SubjectBaseline | undefined;
+    readonly hash?: string | undefined;
   },
 ): string {
   const parts: string[] = [];
@@ -114,7 +116,13 @@ export function subjectFilterHref(
   if (filter.termCode !== undefined) {
     parts.push(`term=${filter.termCode}`);
   }
-  if (filter.timeframe !== undefined) {
+  if (filter.timeframeParams !== undefined) {
+    const tfParams = new URLSearchParams(filter.timeframeParams);
+    const tfQuery = tfParams.toString();
+    if (tfQuery !== "") {
+      parts.push(tfQuery);
+    }
+  } else if (filter.timeframe !== undefined) {
     const tfParams = new URLSearchParams();
     applyTimeframeParams(tfParams, filter.timeframe);
     const tfQuery = tfParams.toString();
@@ -125,7 +133,10 @@ export function subjectFilterHref(
   if (filter.baseline !== undefined) {
     parts.push(`baseline=${filter.baseline}`);
   }
-  return parts.length === 0 ? baseUrl : `${baseUrl}?${parts.join("&")}`;
+  const href = parts.length === 0 ? baseUrl : `${baseUrl}?${parts.join("&")}`;
+  return filter.hash !== undefined && filter.hash !== ""
+    ? `${href}#${filter.hash}`
+    : href;
 }
 
 /** The subject page method's paging and order for `query`. */

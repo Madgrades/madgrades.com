@@ -4,8 +4,10 @@
 // and causes zero layout shift; a small script closes open popovers on outside
 // click or Escape.
 import {
+  allTimeframesAvailable,
   defaultTimeframe,
   type Timeframe,
+  type TimeframeAvailability,
   type TimeframePreset,
 } from "../../domain/terms/timeframe.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -19,26 +21,38 @@ interface Props {
   label: string;
   /** Effective timeframe currently shown on the page. */
   timeframe?: Timeframe | undefined;
+  /** Whether 5y and 10y presets have graded data on this page. */
+  availability?: TimeframeAvailability | undefined;
   /** Horizontal alignment of the popover panel relative to the trigger. */
   align?: "left" | "right";
 }
 const {
   label,
   timeframe = defaultTimeframe,
+  availability = allTimeframesAvailable,
   align = "left",
 } = Astro.props;
 
 const activePreset: TimeframePreset | undefined =
   timeframe.kind === "preset" ? timeframe.preset : undefined;
 
-const choices: readonly { preset: TimeframePreset; label: string }[] = [
-  { preset: "all", label: t(tm.all) },
-  { preset: "5y", label: t(tm.fiveYears) },
-  { preset: "10y", label: t(tm.tenYears) },
+const choices: readonly {
+  preset: TimeframePreset;
+  label: string;
+  available: boolean;
+}[] = [
+  { preset: "all", label: t(tm.all), available: true },
+  { preset: "5y", label: t(tm.fiveYears), available: availability.has5y },
+  { preset: "10y", label: t(tm.tenYears), available: availability.has10y },
 ];
+const noGradesLabel = t(m.noGrades);
 ---
 
-<details class:list={["timeframe-popover", align]} data-timeframe-popover>
+<details
+  class:list={["timeframe-popover", align]}
+  data-timeframe-popover
+  data-no-grades-label={noGradesLabel}
+>
   <summary class="timeframe-trigger">
     <span class="trigger-label">{label}</span>
     <span class="trigger-chevron" aria-hidden="true">
@@ -49,10 +63,22 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
     <div class="popover-options">
       {choices.map((choice) => {
         const isCurrent = activePreset === choice.preset;
-        return (
+        const isDisabled = !choice.available && !isCurrent;
+        return isDisabled ? (
+          <span
+            class="popover-option disabled"
+            aria-disabled="true"
+            data-timeframe-option={choice.preset}
+            data-timeframe-disabled={choice.preset}
+          >
+            <span>{choice.label}</span>
+            <span class="option-hint">{noGradesLabel}</span>
+          </span>
+        ) : (
           <a
             class:list={["popover-option", { current: isCurrent }]}
             href={timeframeSwitchHref(choice.preset, Astro.url)}
+            data-timeframe-option={choice.preset}
             data-timeframe-choice={choice.preset}
             aria-current={isCurrent ? "true" : undefined}
             rel="nofollow"
@@ -73,6 +99,8 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 </details>
 
 <script>
+  import { timeframeAvailabilityEvent } from "../../domain/terms/timeframe.ts";
+
   document.addEventListener("click", (event) => {
     const target = event.target;
     const inside =
@@ -101,6 +129,67 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
       .forEach((openPopover) => {
         openPopover.open = false;
         openPopover.querySelector<HTMLElement>("summary")?.focus();
+      });
+  });
+
+  // Personal /shortlist loads its courses from localStorage after SSR; allow
+  // the island to disable unavailable 5y/10y rows inside the closed popover
+  // without causing any layout shift.
+  window.addEventListener(timeframeAvailabilityEvent, (event) => {
+    const detail = (
+      event as CustomEvent<{ has5y?: boolean; has10y?: boolean }>
+    ).detail;
+    if (typeof detail !== "object" || detail === null) {
+      return;
+    }
+    document
+      .querySelectorAll<HTMLDetailsElement>("details[data-timeframe-popover]")
+      .forEach((popover) => {
+        const noGradesLabel = popover.dataset.noGradesLabel ?? "No grades";
+        for (const [preset, available] of [
+          ["5y", detail.has5y !== false],
+          ["10y", detail.has10y !== false],
+        ] as const) {
+          const el = popover.querySelector<HTMLElement>(
+            `[data-timeframe-option="${preset}"]`,
+          );
+          if (el === null || el.getAttribute("aria-current") === "true") {
+            continue;
+          }
+          if (!available && el.tagName === "A") {
+            const span = document.createElement("span");
+            span.className = "popover-option disabled";
+            span.setAttribute("aria-disabled", "true");
+            span.dataset.timeframeOption = preset;
+            span.dataset.timeframeDisabled = preset;
+            span.dataset.savedHref = el.getAttribute("href") ?? "";
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent =
+              el.querySelector("span")?.textContent ?? el.textContent ?? "";
+            const hintSpan = document.createElement("span");
+            hintSpan.className = "option-hint";
+            hintSpan.textContent = noGradesLabel;
+            span.append(labelSpan, hintSpan);
+            el.replaceWith(span);
+          } else if (
+            available &&
+            el.tagName === "SPAN" &&
+            el.dataset.savedHref !== undefined &&
+            el.dataset.savedHref !== ""
+          ) {
+            const link = document.createElement("a");
+            link.className = "popover-option";
+            link.href = el.dataset.savedHref;
+            link.dataset.timeframeOption = preset;
+            link.dataset.timeframeChoice = preset;
+            link.rel = "nofollow";
+            link.dataset.astroPrefetch = "false";
+            const labelSpan = document.createElement("span");
+            labelSpan.textContent = el.querySelector("span")?.textContent ?? "";
+            link.append(labelSpan);
+            el.replaceWith(link);
+          }
+        }
       });
   });
 </script>
@@ -215,18 +304,30 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
       opacity var(--duration-fast);
   }
 
-  .popover-option:hover {
+  a.popover-option:hover {
     color: var(--color-text);
     background: var(--color-surface-hover);
   }
 
-  .popover-option:active {
+  a.popover-option:active {
     opacity: 0.72;
   }
 
   .popover-option.current {
     font-weight: 700;
     background: var(--color-tint);
+  }
+
+  .popover-option.disabled {
+    color: var(--color-text-faint);
+    cursor: not-allowed;
+    user-select: none;
+  }
+
+  .option-hint {
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--color-text-faint);
   }
 
   .option-check {

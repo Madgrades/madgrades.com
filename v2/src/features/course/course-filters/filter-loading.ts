@@ -11,6 +11,55 @@
 
 import { sheetEntryOnTop } from "../../../ui/filter-sheet/filter-sheet-history.ts";
 
+const scrollStorageKey = "mg_filter_scroll";
+const scrollMaxAgeMs = 15_000;
+
+interface SavedFilterScroll {
+  readonly path: string;
+  readonly y: number;
+  readonly at: number;
+}
+
+function saveFilterScroll(): void {
+  try {
+    const payload: SavedFilterScroll = {
+      path: window.location.pathname,
+      y: window.scrollY,
+      at: Date.now(),
+    };
+    sessionStorage.setItem(scrollStorageKey, JSON.stringify(payload));
+  } catch {
+    // Storage may be unavailable in private or restricted contexts.
+  }
+}
+
+function restoreFilterScroll(): void {
+  try {
+    const raw = sessionStorage.getItem(scrollStorageKey);
+    if (raw === null) {
+      return;
+    }
+    sessionStorage.removeItem(scrollStorageKey);
+    const parsed = JSON.parse(raw) as Partial<SavedFilterScroll>;
+    if (
+      typeof parsed.path !== "string" ||
+      typeof parsed.y !== "number" ||
+      typeof parsed.at !== "number"
+    ) {
+      return;
+    }
+    if (
+      parsed.path === window.location.pathname &&
+      Date.now() - parsed.at < scrollMaxAgeMs &&
+      parsed.y > 0
+    ) {
+      window.scrollTo({ top: parsed.y, behavior: "instant" });
+    }
+  } catch {
+    // Storage may be unavailable in private or restricted contexts.
+  }
+}
+
 /** What a change can do now: load the new page, or not (offline). */
 export type ChangeOutcome = { kind: "load" } | { kind: "offline" };
 
@@ -76,6 +125,9 @@ function load(form: HTMLFormElement, event: Event | undefined): void {
   }
   setMessage(form, false);
   setBusy(true);
+  if (form.hasAttribute("data-preserve-scroll")) {
+    saveFilterScroll();
+  }
   if (event === undefined) {
     // Empty choices stay out of the URL, as v1's links had them.
     for (const select of form.querySelectorAll("select")) {
@@ -107,6 +159,15 @@ function submissionUrl(form: HTMLFormElement): string {
 
 /** Wires up the filter forms on this page. */
 export function watchFilterForms(): void {
+  const doc = document as Document & { readonly prerendering?: boolean };
+  if (doc.prerendering === true) {
+    document.addEventListener("prerenderingchange", restoreFilterScroll, {
+      once: true,
+    });
+  } else {
+    restoreFilterScroll();
+  }
+
   for (const form of filterForms()) {
     // A native select changed (before the picker hydrates, or without it).
     form.addEventListener("change", (event) => {

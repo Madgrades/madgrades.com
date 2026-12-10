@@ -35,4 +35,23 @@ describe("TimeframePopover", () => {
     expect(html).toContain("Custom Avg GPA");
     expect(html).not.toContain('aria-current="true"');
   });
+
+  it("renders muted disabled rows with No grades when 5y or 10y are unavailable", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(TimeframePopover, {
+      request: new Request("https://madgrades.com/courses/yvcq"),
+      props: {
+        label: "All-time Avg GPA",
+        timeframe: { kind: "preset", preset: "all" },
+        availability: { has5y: false, has10y: false },
+      },
+    });
+    expect(html).toContain('data-timeframe-choice="all" aria-current="true"');
+    expect(html).toContain('data-timeframe-disabled="5y"');
+    expect(html).toContain('data-timeframe-disabled="10y"');
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain("No grades");
+    expect(html).not.toContain('href="/timeframe?to=5y');
+    expect(html).not.toContain('href="/timeframe?to=10y');
+  });
 });

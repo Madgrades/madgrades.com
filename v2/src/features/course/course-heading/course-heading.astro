@@ -8,6 +8,7 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
   defaultTimeframe,
   type Timeframe,
+  type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import {
@@ -30,6 +31,8 @@ interface Props {
   grades: Grades;
   /** Effective timeframe shown in the heading. */
   timeframe?: Timeframe | undefined;
+  /** Whether 5y and 10y presets have graded data for this course. */
+  timeframeAvailability?: TimeframeAvailability | undefined;
   /** Label beside the GPA numeral (defaults to "All-time Avg GPA"). */
   gpaLabel?: string | undefined;
   /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
@@ -46,6 +49,7 @@ const {
   listings,
   grades,
   timeframe = defaultTimeframe,
+  timeframeAvailability,
   gpaLabel,
   range,
   driftHint,
@@ -125,6 +129,7 @@ function parts(listing: Listing): { subject: string; number: string } {
             <TimeframePopover
               label={gpaLabel ?? t(m.allTimeGpa)}
               timeframe={timeframe}
+              availability={timeframeAvailability}
             />
           </span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />

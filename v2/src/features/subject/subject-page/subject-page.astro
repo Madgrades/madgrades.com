@@ -140,6 +140,7 @@ const baselineControl = canCompareLast5Years
       hideAriaLabel: t(m.hideLast5Years),
       focusLabel: t(tm.fiveYears),
       focusGrades: fiveYear.grades,
+      focusNonLetter: fiveYear.nonLetter,
     }
   : canCompareAllTime
     ? {
@@ -149,6 +150,7 @@ const baselineControl = canCompareLast5Years
         hideAriaLabel: t(m.hideAllTime),
         focusLabel: baselineLabel,
         focusGrades: scoped.grades,
+        focusNonLetter: scoped.nonLetter,
       }
     : undefined;
 const activeBaseline = baselineControl?.active ? baselineControl : undefined;
@@ -168,6 +170,11 @@ const chartTitle =
     : scopedActive
       ? `${displayName}: ${baselineLabel}`
       : t(m.chartTitle, { subject: displayName });
+const allTime = scopeSubjectToTimeframe(
+  view,
+  { kind: "preset", preset: "all" },
+  latestTermCode,
+);
 const series: GradeSeries[] =
   activeBaseline !== undefined
     ? [
@@ -175,12 +182,13 @@ const series: GradeSeries[] =
           name: allTimeLabel,
           tone: "primary",
           grades: view.grades,
-          nonLetter: scoped.nonLetter,
+          nonLetter: allTime.nonLetter,
         },
         {
           name: activeBaseline.focusLabel,
           tone: "compare",
           grades: activeBaseline.focusGrades,
+          nonLetter: activeBaseline.focusNonLetter,
         },
       ]
     : [

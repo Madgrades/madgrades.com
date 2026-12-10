@@ -47,7 +47,7 @@ describe("summarizeOfferings", () => {
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
 
-  it("omits cadence when a dormant course has 0 offerings in the last 3 catalog years", async () => {
+  it("shows Not offered recently with last term when a dormant course has 0 offerings in the last 3 catalog years", async () => {
     // Matches dormant courses like cglj (offered 2021-2023, not in 2024-2026).
     const dormantTerms = [
       { code: 1222, season: "fall" as const, year: 2021 },
@@ -56,6 +56,7 @@ describe("summarizeOfferings", () => {
     ];
     const summary = summarizeOfferings(dormantTerms, 2026);
     expect(summary.cadence).toBeUndefined();
+    expect(summary.lastTerm).toEqual({ season: "spring", year: 2023 });
     expect(summary.years).toHaveLength(3);
 
     const container = await AstroContainer.create();
@@ -65,7 +66,25 @@ describe("summarizeOfferings", () => {
         currentYear: 2026,
       },
     });
-    expect(html).not.toContain('class="op-cadence"');
+    expect(html).toContain('class="op-cadence ');
+    expect(html).toContain("Not offered recently · last Spring 2023");
+    expect(html).toContain(
+      "Based on the last 3 academic years of course schedules.",
+    );
+  });
+
+  it("renders Offered occasionally for active irregular courses", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(OfferingPattern, {
+      props: {
+        terms: [
+          { season: "fall", year: 2024 },
+          { season: "spring", year: 2026 },
+        ],
+        currentYear: 2026,
+      },
+    });
+    expect(html).toContain("Offered occasionally");
   });
 
   it("classifies mixed recent offerings as occasionally and pure seasons accurately", () => {

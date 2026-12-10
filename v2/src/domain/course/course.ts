@@ -61,6 +61,7 @@ export interface Instructor {
   readonly graded: number;
   readonly averageGraded: number;
   readonly gpa: number | undefined;
+  readonly grades?: Grades | undefined;
 }
 
 /** One section's grades in an offering. Before Summer 2006 it has no instructors. */

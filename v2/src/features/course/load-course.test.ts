@@ -35,11 +35,14 @@ describe("selectionFromUrl", () => {
 });
 
 describe("baselineFromUrl", () => {
-  it("parses subject and ignores unknown or empty values", () => {
+  it("parses subject and 5y and ignores unknown or empty values", () => {
     expect(baselineFromUrl(new URLSearchParams("baseline=subject"))).toBe(
       "subject",
     );
-    expect(baselineFromUrl(new URLSearchParams("baseline=5y"))).toBeUndefined();
+    expect(baselineFromUrl(new URLSearchParams("baseline=5y"))).toBe("5y");
+    expect(
+      baselineFromUrl(new URLSearchParams("baseline=unknown")),
+    ).toBeUndefined();
     expect(baselineFromUrl(new URLSearchParams())).toBeUndefined();
   });
 });

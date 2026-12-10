@@ -76,7 +76,8 @@ const hasToolbar =
                   data-chart-view="dots"
                   aria-pressed="true"
                 >
-                  {t(m.dots)}
+                  <Icon name="dots" size={14} />
+                  <span>{t(m.dots)}</span>
                 </button>
                 <button
                   type="button"
@@ -84,7 +85,8 @@ const hasToolbar =
                   data-chart-view="chart"
                   aria-pressed="false"
                 >
-                  {t(m.bars)}
+                  <Icon name="chart" size={14} />
+                  <span>{t(m.bars)}</span>
                 </button>
               </>
             ) : (
@@ -94,7 +96,8 @@ const hasToolbar =
                 data-chart-view="chart"
                 aria-pressed="true"
               >
-                {t(m.chart)}
+                <Icon name="chart" size={14} />
+                <span>{t(m.chart)}</span>
               </button>
             )}
             <button
@@ -103,7 +106,8 @@ const hasToolbar =
               data-chart-view="table"
               aria-pressed="false"
             >
-              {t(m.table)}
+              <Icon name="table" size={14} />
+              <span>{t(m.table)}</span>
             </button>
           </div>
         )}
@@ -253,7 +257,6 @@ const hasToolbar =
     gap: var(--space-4);
     width: 100%;
     min-width: 0;
-    max-width: 100%;
   }
 
   .head {
@@ -315,8 +318,6 @@ const hasToolbar =
     border: 0;
     border-radius: var(--radius-md);
     cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),
       background var(--duration-fast),
@@ -345,6 +346,7 @@ const hasToolbar =
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.3rem;
     min-height: 30px;
     padding: 0.25rem 0.65rem;
     font: inherit;
@@ -357,12 +359,18 @@ const hasToolbar =
     border-radius: calc(var(--radius-md) - 2px);
     cursor: pointer;
     white-space: nowrap;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
     transition:
       background-color var(--duration-fast),
       color var(--duration-fast),
       opacity var(--duration-fast);
+  }
+
+  .view-btn :global(.icon) {
+    opacity: 0.78;
+  }
+
+  .view-btn[aria-pressed="true"] :global(.icon) {
+    opacity: 1;
   }
 
   .view-btn:hover {
@@ -397,14 +405,10 @@ const hasToolbar =
     position: relative;
     display: block;
     width: 100%;
-    max-width: 100%;
     height: auto;
     max-height: 24rem;
     margin: 0;
-    padding: 0;
     overflow: auto;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     clip: auto;
     clip-path: none;
     white-space: normal;
@@ -424,11 +428,8 @@ const hasToolbar =
     position: absolute;
     width: 1px;
     height: 1px;
-    margin: -1px;
-    padding: 0;
     overflow: hidden;
     clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .chart-card[data-view="table"] :global(thead th) {

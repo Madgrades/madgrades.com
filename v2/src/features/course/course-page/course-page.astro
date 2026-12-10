@@ -67,6 +67,7 @@ import {
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 import { scopeCourseToTimeframe } from "./course-timeframe.ts";
+import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 
 interface Props {
@@ -74,6 +75,7 @@ interface Props {
   subjects: ReadonlyMap<string, Subject>;
   view: CourseView;
   courseGrades?: CourseGrades | undefined;
+  baseline?: CourseBaseline | undefined;
   subjectBaseline?: SubjectView | undefined;
   currentYear?: number | undefined;
   latestTermCode?: number | undefined;
@@ -86,6 +88,7 @@ const {
   subjects,
   view,
   courseGrades,
+  baseline,
   subjectBaseline,
   currentYear,
   latestTermCode,
@@ -187,9 +190,41 @@ const activeSubjectBaseline =
       }
     : undefined;
 const subjectBaselineActive = activeSubjectBaseline !== undefined;
+const fiveYear =
+  !comparing && !scopedActive
+    ? scopeCourseToTimeframe(
+        view,
+        courseGrades,
+        { kind: "preset", preset: "5y" },
+        latestTermCode,
+      )
+    : undefined;
+const canCompareLast5Years =
+  !comparing &&
+  !scopedActive &&
+  scoped.grades.kind === "graded" &&
+  fiveYear !== undefined &&
+  fiveYear.fallback === undefined &&
+  fiveYear.grades.kind === "graded" &&
+  fiveYear.cumulativeRange !== undefined &&
+  scoped.cumulativeRange !== undefined &&
+  fiveYear.cumulativeRange.first.code > scoped.cumulativeRange.first.code;
+const activeFiveYearBaseline =
+  !subjectBaselineActive && baseline === "5y" && canCompareLast5Years
+    ? {
+        grades: fiveYear.grades,
+        nonLetter: fiveYear.nonLetter,
+        label: t(tm.fiveYears),
+      }
+    : undefined;
+const fiveYearBaselineActive = activeFiveYearBaseline !== undefined;
+const anyBaselineActive = subjectBaselineActive || fiveYearBaselineActive;
+const allTimeLabel = t(m.allTime);
 // As v1: a selection is drawn beside the course baseline, red against grey.
 // With a subject baseline overlay, the parent subject sits as the muted
 // baseline (grey) and this course is highlighted (red + diagonal stripes).
+// With a last-5-years overlay, all-time sits as the muted baseline (grey)
+// and last 5 years is highlighted (red + diagonal stripes).
 const series: GradeSeries[] = comparing
   ? [
       {
@@ -220,14 +255,29 @@ const series: GradeSeries[] = comparing
           nonLetter: scoped.nonLetter,
         },
       ]
-    : [
-        {
-          name: baselineLabel,
-          tone: "primary",
-          grades: scoped.grades,
-          nonLetter: scoped.nonLetter,
-        },
-      ];
+    : activeFiveYearBaseline !== undefined
+      ? [
+          {
+            name: allTimeLabel,
+            tone: "primary",
+            grades: scoped.grades,
+            nonLetter: scoped.nonLetter,
+          },
+          {
+            name: activeFiveYearBaseline.label,
+            tone: "compare",
+            grades: activeFiveYearBaseline.grades,
+            nonLetter: activeFiveYearBaseline.nonLetter,
+          },
+        ]
+      : [
+          {
+            name: baselineLabel,
+            tone: "primary",
+            grades: scoped.grades,
+            nonLetter: scoped.nonLetter,
+          },
+        ];
 // The card's header: the selection alone, since the page title names the
 // course.
 const cardTitle = comparing
@@ -242,7 +292,12 @@ const cardTitle = comparing
         baseline: courseListings.main.label,
         selection: activeSubjectBaseline.label,
       })
-    : baselineLabel;
+    : activeFiveYearBaseline !== undefined
+      ? t(m.cardTitleBaselineCompare, {
+          baseline: allTimeLabel,
+          selection: activeFiveYearBaseline.label,
+        })
+      : baselineLabel;
 const chartTitle = comparing
   ? scopedActive
     ? t(m.chartTitleBaselineCompare, {
@@ -251,23 +306,23 @@ const chartTitle = comparing
         selection,
       })
     : t(m.chartTitleCompare, { course: title, selection })
-  : subjectBaselineActive
+  : anyBaselineActive
     ? t(m.chartTitle, { course: title, selection: cardTitle })
     : t(m.chartTitle, { course: title, selection: baselineLabel });
 const range = termRangeLabel(scoped.selectionRange);
 const heroRange = termRangeLabel(scoped.cumulativeRange);
 const cardSubtitle =
-  (comparing || subjectBaselineActive) && scopedActive
+  (comparing || anyBaselineActive) && scopedActive
     ? heroRange !== undefined
       ? t(m.filteredToRange, { timeframe: baselineLabel, range: heroRange })
       : t(m.filteredTo, { timeframe: baselineLabel })
     : comparing
       ? range
-      : subjectBaselineActive || scopedActive
+      : anyBaselineActive || scopedActive
         ? heroRange
         : undefined;
 const pngSubtitle =
-  (comparing || subjectBaselineActive) && scopedActive
+  (comparing || anyBaselineActive) && scopedActive
     ? cardSubtitle
     : comparing
       ? range
@@ -299,6 +354,19 @@ const baselineToggleHref =
         return query === "" ? courseUrl : `${courseUrl}?${query}`;
       })()
     : undefined;
+const fiveYearBaselineHref = canCompareLast5Years
+  ? (() => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(extraTimeframeParams)) {
+        params.set(key, value);
+      }
+      if (!fiveYearBaselineActive) {
+        params.set("baseline", "5y");
+      }
+      const query = params.toString();
+      return query === "" ? courseUrl : `${courseUrl}?${query}`;
+    })()
+  : undefined;
 const instructorFallback =
   scoped.fallback?.kind === "instructor-empty"
     ? (() => {
@@ -504,7 +572,9 @@ const gradeDownloadName = comparing
         timeframeSlug,
         spanSlug,
       ])
-    : buildDownloadStem([courseListings.main.label, timeframeSlug, spanSlug]);
+    : activeFiveYearBaseline !== undefined
+      ? buildDownloadStem([courseListings.main.label, "all-time-vs", "5y"])
+      : buildDownloadStem([courseListings.main.label, timeframeSlug, spanSlug]);
 const gpaDownloadName = buildDownloadStem([
   courseListings.main.label,
   instructorName,
@@ -752,17 +822,32 @@ const pickerLabels: ComparePickerLabels = {
           >
             {!filteredNoGrades &&
               hasAfGrades &&
-              primarySubjectAbbr !== undefined &&
-              baselineToggleHref !== undefined && (
-                <BaselineToggle
-                  slot="toolbar"
-                  label={t(m.compareToSubject, { subject: primarySubjectAbbr })}
-                  href={baselineToggleHref}
-                  active={subjectBaselineActive}
-                  activeAriaLabel={t(m.hideSubjectBaseline, {
-                    subject: primarySubjectAbbr,
-                  })}
-                />
+              ((primarySubjectAbbr !== undefined &&
+                baselineToggleHref !== undefined) ||
+                fiveYearBaselineHref !== undefined) && (
+                <div slot="toolbar" class="baseline-group">
+                  {primarySubjectAbbr !== undefined &&
+                    baselineToggleHref !== undefined && (
+                      <BaselineToggle
+                        label={t(m.compareToSubject, {
+                          subject: primarySubjectAbbr,
+                        })}
+                        href={baselineToggleHref}
+                        active={subjectBaselineActive}
+                        activeAriaLabel={t(m.hideSubjectBaseline, {
+                          subject: primarySubjectAbbr,
+                        })}
+                      />
+                    )}
+                  {fiveYearBaselineHref !== undefined && (
+                    <BaselineToggle
+                      label={t(m.compareToLast5Years)}
+                      href={fiveYearBaselineHref}
+                      active={fiveYearBaselineActive}
+                      activeAriaLabel={t(m.hideLast5Years)}
+                    />
+                  )}
+                </div>
               )}
             {!filteredNoGrades && hasAfGrades && (
               <SaveImage
@@ -1000,6 +1085,14 @@ const pickerLabels: ComparePickerLabels = {
   .rail {
     gap: var(--space-6);
     min-width: 0;
+  }
+
+  .baseline-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
   }
 
   .course-details {

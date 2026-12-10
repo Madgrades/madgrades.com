@@ -5,7 +5,19 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { IconName } from "./icon-name.ts";
 import Icon from "./icon.astro";
 
-const addedIcons: readonly IconName[] = ["calendar", "user", "reset", "flag"];
+const addedIcons: readonly IconName[] = [
+  "calendar",
+  "user",
+  "reset",
+  "flag",
+  "dots",
+  "table",
+  "columns",
+  "cards",
+  "award",
+  "hash",
+  "layers",
+];
 
 function collectSourceFiles(dir: string): string[] {
   const results: string[] = [];

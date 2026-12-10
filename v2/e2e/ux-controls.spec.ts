@@ -312,7 +312,7 @@ test.describe("baseline comparisons", { tag: "@journey:course" }, () => {
     const page = await context.newPage();
     await page.goto(algorithmsUrl);
 
-    const toggle = page.getByRole("link", { name: "Compare to COMP SCI" });
+    const toggle = page.getByRole("link", { name: "vs. COMP SCI" });
     await expect(toggle).toBeVisible();
     await toggle.click();
 
@@ -322,9 +322,21 @@ test.describe("baseline comparisons", { tag: "@journey:course" }, () => {
     );
     await expect(page.locator("#grade-chart .legend li")).toHaveCount(2);
 
-    const hide = page.getByRole("link", { name: "Hide COMP SCI average" });
-    await expect(hide).toHaveAttribute("aria-current", "true");
-    await hide.click();
+    const fiveYearToggle = page.getByRole("link", { name: "vs. Last 5 yrs" });
+    await expect(fiveYearToggle).toBeVisible();
+    await fiveYearToggle.click();
+
+    await expect(page).toHaveURL(/baseline=5y/);
+    await expect(page.locator(".chart-card h2").first()).toHaveText(
+      "All time vs. Last 5 yrs",
+    );
+    await expect(page.locator("#grade-chart .legend li")).toHaveCount(2);
+
+    const hide5y = page.getByRole("link", {
+      name: "Hide last 5 years overlay",
+    });
+    await expect(hide5y).toHaveAttribute("aria-current", "true");
+    await hide5y.click();
 
     await expect(page).toHaveURL(algorithmsUrl);
     await expect(page.locator("#grade-chart .legend")).toHaveCount(0);
@@ -334,7 +346,7 @@ test.describe("baseline comparisons", { tag: "@journey:course" }, () => {
   test("toggles last-5-years baseline on a subject page", async ({ page }) => {
     await page.goto("/subjects/266/computer-sciences");
 
-    const toggle = page.getByRole("link", { name: "Compare to last 5 yrs" });
+    const toggle = page.getByRole("link", { name: "vs. Last 5 yrs" });
     await expect(toggle).toBeVisible();
     await toggle.click();
 

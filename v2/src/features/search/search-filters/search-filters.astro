@@ -9,6 +9,7 @@ import {
 } from "../../../islands/entity-select/entity-select.tsx";
 import { t } from "../../../i18n/i18n.ts";
 import { entitySelectLabels } from "../../../site/entity-select-labels.ts";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { searchFiltersMessages as m } from "./search-filters.messages.ts";
 
@@ -117,7 +118,10 @@ const {
     </ul>
   </fieldset>
   <fieldset class="field">
-    <legend class="field-label">{t(m.whenOffered)}</legend>
+    <legend class="field-label field-label-tip">
+      <span>{t(m.whenOffered)}</span>
+      <HelpTip text={t(m.whenOfferedHelp)} align="start" />
+    </legend>
     <ul class="sort-list">
       {offerings.map((choice) => (
         <li>
@@ -184,6 +188,14 @@ const {
 
   legend.field-label {
     padding: 0;
+  }
+
+  .field-label-tip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
   }
 
   .sort-list {

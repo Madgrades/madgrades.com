@@ -28,21 +28,34 @@ const perYear = roughly(cues.gradedPerYear);
 ---
 
 <ul class="course-cues" aria-label={t(m.cues)}>
-  {offering !== undefined && (
-    <li>
-      <span class="cue">
-        <Icon name="calendar" size={13} />
-        <span>{t(m.offering, { offering: selectKey[offering] })}</span>
-      </span>
-    </li>
-  )}
-  {cues.lastTerm !== undefined && (
-    <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
-      <span aria-hidden="true">{cues.lastTerm.label}</span>
-      <span class="visually-hidden">
-        {t(m.lastTaught, { term: cues.lastTerm.label })}
-      </span>
-    </li>
+  {offering !== undefined ? (
+    <>
+      <li>
+        <span class="cue">
+          <Icon name="calendar" size={13} />
+          <span>{t(m.offering, { offering: selectKey[offering] })}</span>
+        </span>
+      </li>
+      {cues.lastTerm !== undefined && (
+        <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
+          <span aria-hidden="true">{cues.lastTerm.label}</span>
+          <span class="visually-hidden">
+            {t(m.lastTaught, { term: cues.lastTerm.label })}
+          </span>
+        </li>
+      )}
+    </>
+  ) : (
+    cues.lastTerm !== undefined && (
+      <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
+        <span class="cue">
+          <Icon name="calendar" size={13} />
+          <span>
+            {t(m.notOfferedRecently, { term: cues.lastTerm.label })}
+          </span>
+        </span>
+      </li>
+    )
   )}
   {perYear > 0 && (
     <li>

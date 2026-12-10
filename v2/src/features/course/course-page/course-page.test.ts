@@ -2,9 +2,17 @@ import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
-import type { Course, Subject } from "../../../domain/course/course.ts";
+import type {
+  Course,
+  CourseGrades,
+  Subject,
+} from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import {
+  noNonLetterGrades,
+  nonLetterFromCounts,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type {
   Timeframe,
@@ -106,7 +114,9 @@ async function render(
     timeframe?: Timeframe;
     timeframeSource?: TimeframeSource;
     hasNonDefaultCookie?: boolean;
+    baseline?: "subject" | "5y";
     subjectBaseline?: SubjectView;
+    courseGrades?: CourseGrades;
   } = {},
   requestUrl?: string,
 ) {
@@ -635,12 +645,12 @@ describe("CoursePage subject baseline comparison", () => {
     courseRows: [],
   };
 
-  it("shows a quiet opt-in Compare to COMP SCI toggle when unfiltered, and hides it when an instructor or term is selected", async () => {
+  it("shows a quiet opt-in vs. COMP SCI toggle when unfiltered, and hides it when an instructor or term is selected", async () => {
     const defaultHtml = await render({
       instructorId: undefined,
       termCode: undefined,
     });
-    expect(defaultHtml).toContain("Compare to COMP SCI");
+    expect(defaultHtml).toContain("vs. COMP SCI");
     expect(defaultHtml).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?baseline=subject"',
     );
@@ -650,8 +660,45 @@ describe("CoursePage subject baseline comparison", () => {
       instructorId: "001",
       termCode: undefined,
     });
-    expect(filteredHtml).not.toContain("Compare to COMP SCI");
+    expect(filteredHtml).not.toContain("vs. COMP SCI");
     expect(filteredHtml).not.toContain("baseline=subject");
+  });
+
+  it("offers vs. Last 5 yrs on All time when older history exists and overlays paired series when active", async () => {
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const inactive = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      { latestTermCode: spring2026.code },
+    );
+    expect(inactive).toContain("vs. Last 5 yrs");
+    expect(inactive).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?baseline=5y"',
+    );
+    expect(inactive).not.toContain("All time vs. Last 5 yrs");
+
+    const active = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      { latestTermCode: spring2026.code, baseline: "5y" },
+    );
+    expect(active).toContain("All time vs. Last 5 yrs");
+    expect(active).toContain("All time · ");
+    expect(active).toContain("Last 5 yrs · ");
+    expect(active).toContain('aria-label="Hide last 5 years overlay"');
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
@@ -711,5 +758,77 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?range=5y"',
     );
+  });
+});
+
+describe("CoursePage non-letter grades comparison scope", () => {
+  const cumulativeNonLetter = nonLetterFromCounts({
+    S: 300,
+    U: 20,
+    CR: 10,
+    N: 2,
+    P: 15,
+    I: 10,
+    NW: 10,
+    NR: 5,
+    Other: 0,
+  });
+  const termNonLetter = nonLetterFromCounts({
+    S: 10,
+    U: 0,
+    CR: 0,
+    N: 0,
+    P: 0,
+    I: 2,
+    NW: 0,
+    NR: 0,
+    Other: 0,
+  });
+
+  it("labels the active term series and includes Cumulative in the expanded breakdown during a term comparison", async () => {
+    const courseGrades: CourseGrades = {
+      total: { kind: "graded", counts },
+      totalNonLetter: cumulativeNonLetter,
+      offerings: [
+        {
+          termCode: fall.code,
+          grades: { kind: "graded", counts },
+          nonLetter: termNonLetter,
+          sections: [],
+        },
+      ],
+      instructors: new Map(),
+    };
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      { courseGrades },
+    );
+    expect(html).toContain("12 non-letter grades (Fall 2024)");
+    expect(html).toMatch(/class="scope-name[^"]*">Fall 2024<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
+  });
+
+  it("falls back to labeling Cumulative when the selected term has no non-letter grades", async () => {
+    const courseGrades: CourseGrades = {
+      total: { kind: "graded", counts },
+      totalNonLetter: cumulativeNonLetter,
+      offerings: [
+        {
+          termCode: fall.code,
+          grades: { kind: "graded", counts },
+          nonLetter: noNonLetterGrades,
+          sections: [],
+        },
+      ],
+      instructors: new Map(),
+    };
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      { courseGrades },
+    );
+    expect(html).toContain("372 non-letter grades (Cumulative)");
+    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
   });
 });

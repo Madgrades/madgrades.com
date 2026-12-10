@@ -11,6 +11,12 @@ export const searchFiltersMessages = {
     id: "searchFilters.whenOffered",
     message: "When offered",
   },
+  whenOfferedHelp: /*i18n*/ {
+    id: "searchFilters.whenOfferedHelp",
+    message: "Based on the last 3 academic years of course schedules.",
+    comment:
+      "Help tooltip beside the When offered filter explaining the window used to classify cadence labels.",
+  },
   clear: /*i18n*/ { id: "searchFilters.clear", message: "Clear" },
   apply: /*i18n*/ { id: "searchFilters.apply", message: "Apply filters" },
 };

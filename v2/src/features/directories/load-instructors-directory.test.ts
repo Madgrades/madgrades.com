@@ -45,7 +45,7 @@ describe("instructorsQueryFromUrl", () => {
 });
 
 describe("loadInstructorsDirectory", () => {
-  it("searches instructors by query", async () => {
+  it("searches instructors by query and forwards cumulative grades", async () => {
     const dir = await loadInstructorsDirectory(
       {
         searchInstructors: () =>
@@ -57,6 +57,15 @@ describe("loadInstructorsDirectory", () => {
               graded: 6001,
               averageGraded: 166,
               gpa: 2.99,
+              grades: sampleGrades,
+            },
+            {
+              id: "0006043086",
+              code: "abcde",
+              name: "MARC OTHER",
+              graded: 0,
+              averageGraded: 0,
+              gpa: undefined,
             },
           ]),
         explorePage: () => {
@@ -66,8 +75,10 @@ describe("loadInstructorsDirectory", () => {
       instructorsQueryFromUrl(new URLSearchParams("query=renault")),
       "en",
     );
-    expect(dir.entries).toHaveLength(1);
+    expect(dir.entries).toHaveLength(2);
     expect(dir.entries[0]?.href).toBe("/instructors/vzghw/marc-renault");
+    expect(dir.entries[0]?.grades).toEqual(sampleGrades);
+    expect(dir.entries[1]?.grades).toBeUndefined();
     expect(dir.pages).toBe(1);
   });
 
@@ -91,6 +102,7 @@ describe("loadInstructorsDirectory", () => {
               graded: 600,
               averageGraded: 50,
               gpa: 3.0,
+              grades: sampleGrades,
             },
             {
               id: "3",
@@ -109,6 +121,8 @@ describe("loadInstructorsDirectory", () => {
       "en",
     );
     expect(dir.entries.map((e) => e.name)).toEqual(["MARC RENAULT", "MIKE Z"]);
+    expect(dir.entries[0]?.grades).toEqual(sampleGrades);
+    expect(dir.entries[1]?.grades).toBeUndefined();
   });
 
   it("matches only names starting with Z and never falls back to middle initials", async () => {

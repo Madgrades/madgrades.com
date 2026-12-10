@@ -6,7 +6,19 @@ export const offeringPatternMessages = {
   cadence: /*i18n*/ {
     id: "course.offeringCadence",
     message:
-      "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}",
+      "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}",
+  },
+  notOfferedRecently: /*i18n*/ {
+    id: "course.offeringNotRecent",
+    message: "Not offered recently · last {term}",
+    comment:
+      "Cadence label when a course has no offerings in the last 3 academic years.",
+  },
+  cadenceHelp: /*i18n*/ {
+    id: "course.offeringCadenceHelp",
+    message: "Based on the last 3 academic years of course schedules.",
+    comment:
+      "Help tooltip explaining how the course offering cadence label is computed.",
   },
   spring: /*i18n*/ { id: "course.offeringSpring", message: "Spring" },
   summer: /*i18n*/ { id: "course.offeringSummer", message: "Summer" },

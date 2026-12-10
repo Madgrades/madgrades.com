@@ -6,9 +6,9 @@ import Icon from "../icon/icon.astro";
 
 interface Props {
   text: string;
-  /** Where the bubble sits against the icon: centred, or ending at it
+  /** Where the bubble sits against the icon: start, centred, or ending at it
       for a tip near the right edge of the page. */
-  align?: "center" | "end";
+  align?: "start" | "center" | "end";
   /** Optional one-line link shown inside the popover bubble. */
   linkHref?: string | undefined;
   linkLabel?: string | undefined;
@@ -175,6 +175,10 @@ const hasLink = linkHref !== undefined && linkLabel !== undefined;
     inset: -0.7rem 0 auto;
     height: 0.7rem;
   }
+  .help-tip-wrap .bubble.start {
+    left: -0.5rem;
+    transform: none;
+  }
   .help-tip-wrap .bubble.end {
     right: -0.5rem;
     left: auto;
@@ -203,6 +207,7 @@ const hasLink = linkHref !== undefined && linkLabel !== undefined;
       position: static;
     }
     .help-tip-wrap .bubble,
+    .help-tip-wrap .bubble.start,
     .help-tip-wrap .bubble.end {
       right: 0;
       left: 0;

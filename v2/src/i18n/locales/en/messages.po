@@ -31,7 +31,7 @@ msgstr "{baseline} vs. {selection}"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringCadence"
-msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
+msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
 
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
@@ -110,11 +110,23 @@ msgstr "{count, plural, one {# matching instructor} other {# matching instructor
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr "{count, plural, one {# non-letter grade ({scope})} other {# non-letter grades ({scope})}}"
+
 #. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, one {# non-letter grade (no A to F grades)} other {# non-letter grades (no A to F grades)}}"
+
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
+msgstr "{count, plural, one {# non-letter grade for {scope} (no A to F grades)} other {# non-letter grades for {scope} (no A to F grades)}}"
 
 #. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
 #. js-lingui-explicit-id
@@ -393,7 +405,7 @@ msgstr "{name}'s page"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.offering"
-msgstr "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
+msgstr "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -658,6 +670,12 @@ msgstr "All time"
 msgid "subject.allTime"
 msgstr "All time"
 
+#. Baseline series label for the course's all-time distribution when comparing against the last 5 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.allTime"
+msgstr "All time"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -809,6 +827,18 @@ msgstr "Back to classic Madgrades"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
 msgstr "Bars"
+
+#. Help tooltip beside the When offered filter explaining the window used to classify cadence labels.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.whenOfferedHelp"
+msgstr "Based on the last 3 academic years of course schedules."
+
+#. Help tooltip explaining how the course offering cadence label is computed.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringCadenceHelp"
+msgstr "Based on the last 3 academic years of course schedules."
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1080,24 +1110,6 @@ msgstr "Compare courses"
 msgid "ai.example1"
 msgstr "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302."
 
-#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.compareToSubject"
-msgstr "Compare to {subject}"
-
-#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.compareToAllTime"
-msgstr "Compare to all time"
-
-#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.compareToLast5Years"
-msgstr "Compare to last 5 yrs"
-
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
@@ -1329,6 +1341,12 @@ msgstr "Creating an API account"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.CR"
 msgstr "Credit"
+
+#. Tooltip explanation of UW-Madison CR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.CR"
+msgstr "Credit: credit earned on a credit/no-credit basis, does not affect GPA."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1839,6 +1857,12 @@ msgstr "Hide all-time comparison"
 msgid "subject.hideLast5Years"
 msgstr "Hide last 5 years comparison"
 
+#. Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.hideLast5Years"
+msgstr "Hide last 5 years overlay"
+
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1901,6 +1925,12 @@ msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.I"
 msgstr "Incomplete"
+
+#. Tooltip explanation of UW-Madison I grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.I"
+msgstr "Incomplete: temporary mark pending remaining coursework to be finished later."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2314,6 +2344,12 @@ msgstr "No courses saved yet"
 msgid "nonLetterGrades.grade.N"
 msgstr "No Credit"
 
+#. Tooltip explanation of UW-Madison N grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.N"
+msgstr "No Credit: no credit earned on a credit/no-credit basis, does not affect GPA."
+
 #. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -2377,6 +2413,12 @@ msgstr "No matching courses."
 msgid "nonLetterGrades.grade.NR"
 msgstr "No Report"
 
+#. Tooltip explanation of UW-Madison NR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NR"
+msgstr "No Report: grade was not submitted when the Registrar report was published."
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2398,6 +2440,12 @@ msgstr "No subjects found."
 msgid "nonLetterGrades.grade.NW"
 msgstr "No Work"
 
+#. Tooltip explanation of UW-Madison NW grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NW"
+msgstr "No Work: enrolled in the course but submitted little or no work."
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.noGpa"
@@ -2407,6 +2455,18 @@ msgstr "None"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "None of the courses in this link were found."
+
+#. Shown in a course row when the course has not been offered in the last 3 academic years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.notOfferedRecently"
+msgstr "Not offered recently · last {term}"
+
+#. Cadence label when a course has no offerings in the last 3 academic years.
+#. js-lingui-explicit-id
+#: src/features/course/offering-pattern/offering-pattern.messages.ts
+msgid "course.offeringNotRecent"
+msgstr "Not offered recently · last {term}"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -2524,6 +2584,12 @@ msgstr "Other assistants"
 msgid "searchBox.otherMatches"
 msgstr "Other matches"
 
+#. Tooltip explanation of Other non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.Other"
+msgstr "Other non-letter marks reported by the UW-Madison Registrar that do not affect GPA."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
@@ -2621,6 +2687,12 @@ msgstr "Privacy Policy"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.P"
 msgstr "Progress"
+
+#. Tooltip explanation of UW-Madison P grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.P"
+msgstr "Progress: temporary mark for a multi-term thesis or research course still underway."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2765,6 +2837,12 @@ msgstr "Run Madgrades and answer your requests."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.S"
 msgstr "Satisfactory"
+
+#. Tooltip explanation of UW-Madison S grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.S"
+msgstr "Satisfactory: pass-fail credit earned, does not affect GPA."
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3584,6 +3662,12 @@ msgstr "Unknown Status"
 msgid "nonLetterGrades.grade.U"
 msgstr "Unsatisfactory"
 
+#. Tooltip explanation of UW-Madison U grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.U"
+msgstr "Unsatisfactory: pass-fail with no credit earned, does not affect GPA."
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.title"
@@ -3721,6 +3805,30 @@ msgstr "Viewing a shared list"
 #: src/features/home/student-projects/projects.ts
 msgid "project.uwcoursemap"
 msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000+ courses, view detailed course info, and check professor ratings all in one place."
+
+#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToSubject"
+msgstr "vs. {subject}"
+
+#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToAllTime"
+msgstr "vs. All time"
+
+#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToLast5Years"
+msgstr "vs. Last 5 yrs"
+
+#. Quiet chart toolbar toggle to overlay the course's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToLast5Years"
+msgstr "vs. Last 5 yrs"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

@@ -29,7 +29,7 @@ export const subjectPageMessages = {
   },
   compareToLast5Years: /*i18n*/ {
     id: "subject.compareToLast5Years",
-    message: "Compare to last 5 yrs",
+    message: "vs. Last 5 yrs",
     comment:
       "Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.",
   },
@@ -41,7 +41,7 @@ export const subjectPageMessages = {
   },
   compareToAllTime: /*i18n*/ {
     id: "subject.compareToAllTime",
-    message: "Compare to all time",
+    message: "vs. All time",
     comment:
       "Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.",
   },

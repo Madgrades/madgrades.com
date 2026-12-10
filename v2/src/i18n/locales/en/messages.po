@@ -68,6 +68,11 @@ msgid "course.gradesStat"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
+
+#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleCount"
 msgstr "{count, plural, one {# semester} other {# semesters}}"
@@ -76,11 +81,6 @@ msgstr "{count, plural, one {# semester} other {# semesters}}"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleRange"
 msgstr "{count, plural, one {# semester} other {# semesters}}, {first} to {last}"
-
-#. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.matchingCount"
-msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts

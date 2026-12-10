@@ -71,6 +71,11 @@ msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr "{count, plural, other {# 个匹配学科}}"
+
+#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleCount"
 msgstr "{count, plural, other {# 个学期}}"
@@ -79,11 +84,6 @@ msgstr "{count, plural, other {# 个学期}}"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleRange"
 msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
-
-#. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.matchingCount"
-msgstr "{count, plural, other {# 个匹配学科}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts

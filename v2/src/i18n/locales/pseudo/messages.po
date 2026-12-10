@@ -68,6 +68,11 @@ msgid "course.gradesStat"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleCount"
 msgstr ""
@@ -75,11 +80,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleRange"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.matchingCount"
 msgstr ""
 
 #. js-lingui-explicit-id

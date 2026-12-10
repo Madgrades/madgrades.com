@@ -47,6 +47,7 @@ describe("SiteFooter links", () => {
       "/search",
       "/subjects",
       "/instructors",
+      "/terms",
       "/about",
       "/privacy",
       "/ai",

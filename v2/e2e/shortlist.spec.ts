@@ -191,4 +191,28 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: /Linear Algebra/ }).first(),
     ).toBeVisible();
   });
+
+  test("tapping Save on a cross-listed course keeps the pill pinned top-right on mobile", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/courses/ixjw/introduction-to-computer-engineering");
+
+    const saveBtn = page.locator("header.course-heading [data-shortlist-save]");
+    await expect(saveBtn).toBeVisible();
+    const before = await saveBtn.boundingBox();
+    expect(before).not.toBeNull();
+
+    await saveBtn.click();
+    await expect(saveBtn).toHaveAttribute("aria-pressed", "true");
+    const after = await saveBtn.boundingBox();
+    expect(after).not.toBeNull();
+
+    if (before !== null && after !== null) {
+      expect(Math.abs(after.y - before.y)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(after.width - before.width)).toBeLessThanOrEqual(0.5);
+      expect(after.x + after.width).toBeLessThanOrEqual(360);
+    }
+  });
 });

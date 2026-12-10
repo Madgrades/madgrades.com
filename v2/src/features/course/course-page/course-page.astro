@@ -34,6 +34,11 @@ import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
+import {
+  ComparePicker,
+  type ComparePickerLabels,
+} from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
@@ -118,6 +123,10 @@ const clearInstructorHref =
   view.selection.termCode === undefined
     ? courseUrl
     : `${courseUrl}?termCode=${String(view.selection.termCode)}`;
+const clearTermHref =
+  view.selection.instructorId === undefined
+    ? courseUrl
+    : `${courseUrl}?instructorId=${encodeURIComponent(view.selection.instructorId)}`;
 const instructorItems = buildInstructorSummaries(
   view.instructorOptions,
   courseGrades,
@@ -168,6 +177,20 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
 });
+const compareHeading = t(pm.headingAdd, {
+  course: courseListings.main.label,
+});
+const pickerLabels: ComparePickerLabels = {
+  searchLabel: t(pm.searchLabel),
+  searchPlaceholder: t(pm.searchPlaceholder),
+  close: t(pm.close),
+  hint: t(pm.hint),
+  noResults: t(pm.noResults),
+  unavailable: t(pm.unavailable),
+  current: t(pm.current),
+  browseAll: t(pm.browseAll),
+  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
+};
 ---
 
 <div class="container course-page">
@@ -181,26 +204,49 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   {view.range === undefined ? (
     <div class="no-grades">
       <p>{t(m.noGrades)}</p>
-      <a class="button" href={compareHref}>
+      <a
+        class="button"
+        href={compareHref}
+        data-compare-picker
+        data-compare-mode="add"
+        data-compare-heading={compareHeading}
+      >
         {t(m.compare)}
       </a>
     </div>
   ) : (
     <>
       <div class="quick-pills">
-        <button
-          type="button"
-          class:list={["quick-pill", { active: chosenTerm !== undefined }]}
-          data-opens-sheet="course-filters"
-          data-focus-picker="semester"
-        >
-          <span>
-            {chosenTerm === undefined
-              ? t(m.semesterAllPill)
-              : termName(chosenTerm)}
-          </span>
-          <Icon name="chevron-down" size={14} />
-        </button>
+        {chosenTerm === undefined ? (
+          <button
+            type="button"
+            class="quick-pill"
+            data-opens-sheet="course-filters"
+            data-focus-picker="semester"
+          >
+            <span>{t(m.semesterAllPill)}</span>
+            <Icon name="chevron-down" size={14} />
+          </button>
+        ) : (
+          <div class="quick-pill-group active">
+            <button
+              type="button"
+              class="quick-pill-main"
+              data-opens-sheet="course-filters"
+              data-focus-picker="semester"
+            >
+              <span>{termName(chosenTerm)}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
+            <a
+              class="quick-pill-clear"
+              href={clearTermHref}
+              aria-label={t(m.clearTerm, { term: termName(chosenTerm) })}
+            >
+              <Icon name="close" size={14} />
+            </a>
+          </div>
+        )}
         {chosenInstructor !== undefined && (
           <a
             class="quick-pill active"
@@ -211,18 +257,21 @@ const gpaTermHrefs = gpa.terms.map((term) => {
             <Icon name="close" size={14} />
           </a>
         )}
+        {activeFilters > 0 && (
+          <a class="quick-pill reset-pill" href={courseUrl}>
+            {t(m.resetFilters)}
+          </a>
+        )}
         <a
           class="quick-pill compare-pill"
           href={compareHref}
           aria-label={t(m.compare)}
+          data-compare-picker
+          data-compare-mode="add"
+          data-compare-heading={compareHeading}
         >
           {t(m.comparePill)}
         </a>
-        {activeFilters > 1 && (
-          <a class="quick-pill" href={courseUrl}>
-            {t(m.resetFilters)}
-          </a>
-        )}
       </div>
       <div class="layout">
         <div class="main">
@@ -334,8 +383,19 @@ const gpaTermHrefs = gpa.terms.map((term) => {
                   showInstructors={false}
                 />
               </FilterSheet>
+              {activeFilters > 0 && (
+                <a class="reset-filters" href={courseUrl}>
+                  {t(m.resetFilters)}
+                </a>
+              )}
             </div>
-            <a class="button compare" href={compareHref}>
+            <a
+              class="button compare"
+              href={compareHref}
+              data-compare-picker
+              data-compare-mode="add"
+              data-compare-heading={compareHeading}
+            >
               {t(m.compare)}
             </a>
           </div>
@@ -350,6 +410,15 @@ const gpaTermHrefs = gpa.terms.map((term) => {
       </div>
     </>
   )}
+  <ComparePicker
+    client:idle
+    firstCourse={{ code: course.code, title }}
+    firstSelection={view.selection}
+    excludeCodes={[course.code]}
+    defaultHeading={compareHeading}
+    defaultFallbackHref={compareHref}
+    labels={pickerLabels}
+  />
 </div>
 
 <style>
@@ -459,6 +528,26 @@ const gpaTermHrefs = gpa.terms.map((term) => {
     justify-content: center;
   }
 
+  .reset-filters {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 36px;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-link-accent);
+    text-decoration: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .reset-filters:hover {
+    text-decoration: underline;
+  }
+
+  .reset-filters:active {
+    opacity: 0.6;
+  }
+
   .no-grades {
     display: flex;
     flex-direction: column;
@@ -480,13 +569,9 @@ const gpaTermHrefs = gpa.terms.map((term) => {
 
     .quick-pills {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-2);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .quick-pills::-webkit-scrollbar {
-      display: none;
     }
 
     .quick-pill {
@@ -494,6 +579,7 @@ const gpaTermHrefs = gpa.terms.map((term) => {
       flex-shrink: 0;
       align-items: center;
       gap: var(--space-1);
+      max-width: 100%;
       min-height: 40px;
       padding: 0 var(--space-3);
       font-family: inherit;
@@ -516,14 +602,61 @@ const gpaTermHrefs = gpa.terms.map((term) => {
       transform: scale(0.98);
     }
 
-    .quick-pill.active {
+    .quick-pill.active,
+    .quick-pill-group.active {
       color: var(--color-accent-text);
       background: var(--color-accent);
       border-color: var(--color-accent);
     }
 
+    .quick-pill-group {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      max-width: 100%;
+      min-height: 40px;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quick-pill-main {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 40px;
+      padding: 0 var(--space-2) 0 var(--space-3);
+      font: inherit;
+      color: inherit;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity var(--duration-fast);
+    }
+
+    .quick-pill-clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 40px;
+      padding: 0 var(--space-2) 0 var(--space-1);
+      color: inherit;
+      border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity var(--duration-fast);
+    }
+
+    .quick-pill-main:active,
+    .quick-pill-clear:active {
+      opacity: 0.72;
+    }
+
     .pill-name {
-      max-width: 11rem;
+      max-width: 9.5rem;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -534,7 +667,8 @@ const gpaTermHrefs = gpa.terms.map((term) => {
       background: var(--color-accent-soft);
     }
 
-    .active-instructor {
+    .active-instructor,
+    .reset-filters {
       display: none;
     }
 
@@ -554,7 +688,8 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   }
 
   @media (scripting: none) {
-    button.quick-pill {
+    button.quick-pill,
+    .quick-pill-group {
       display: none;
     }
   }

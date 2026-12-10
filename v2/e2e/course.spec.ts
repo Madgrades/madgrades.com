@@ -131,29 +131,60 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(response.headers().location).toBe(`${algorithmsUrl}?termCode=1172`);
   });
 
-  test("compares two courses side by side", async ({ page }) => {
+  test("compares two courses side by side via the instant search picker", async ({
+    page,
+  }) => {
     await page.goto(algorithmsUrl);
     await page
       .getByRole("link", { name: "Compare with another course" })
       .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Compare with COMP SCI 577",
+    });
+    await expect(dialog).toBeVisible();
+    const input = dialog.getByRole("combobox");
+    await input.fill("linear algebra");
+    const option = dialog
+      .getByRole("option")
+      .filter({ hasText: "Elementary Matrix and Linear Algebra" })
+      .first();
+    await expect(option).toBeVisible();
+    await expect(option).toContainText("MATH 340");
+    await expect(option.locator("svg.compare-picker-spark")).toBeVisible();
+    await option.click();
+
     await expect(page).toHaveURL(
-      new RegExp(`/search\\?compareWith=${algorithms}`),
+      new RegExp(`/courses/${algorithms}/.*\\?compareWith=${linearAlgebra}`),
     );
-    await page.goto(`/search?compareWith=${algorithms}&query=linear%20algebra`);
-    await page
-      .getByRole("link", { name: "Compare with this course" })
-      .first()
-      .click();
-    await expect(page).toHaveURL(
-      new RegExp(`/courses/${algorithms}\\?compareWith=`),
+    await expect(
+      page.getByRole("link", { name: "Swap courses" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Open in Shortlist" }),
+    ).toHaveAttribute(
+      "href",
+      `/shortlist?courses=${algorithms}%2C${linearAlgebra}`,
     );
+    await expect(
+      page.getByRole("button", { name: "Copy comparison link" }),
+    ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Remove comparison" }),
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Replace course" }),
     ).toHaveCount(2);
-    await page.goto(`/courses/${algorithms}?compareWith=${linearAlgebra}`);
+
+    // Swapping courses flips the primary and compared course in the URL.
+    await page.getByRole("link", { name: "Swap courses" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/courses/${linearAlgebra}/.*\\?compareWith=${algorithms}`),
+    );
+    await page.getByRole("link", { name: "Swap courses" }).click();
+    await expect(page).toHaveURL(
+      new RegExp(`/courses/${algorithms}/.*\\?compareWith=${linearAlgebra}`),
+    );
+
     const legend = page.locator(".gpa-chart .legend");
     const plot = page.locator(".gpa-chart .plot");
     const xTicks = page.locator(".gpa-chart .x-ticks");
@@ -170,9 +201,50 @@ test.describe("course", { tag: "@journey:course" }, () => {
       expect(legendBox.y + legendBox.height).toBeLessThanOrEqual(plotBox.y + 1);
       expect(legendBox.y + legendBox.height).toBeLessThanOrEqual(xTicksBox.y);
     }
+
+    // GPA by term switches cleanly between Bars, Dots, and Table in compare view.
+    const gpaCard = page.locator("#gpa-by-term");
+    await gpaCard.getByRole("button", { name: "Dots", exact: true }).click();
+    await expect(gpaCard).toHaveAttribute("data-view", "dots");
+    await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
+    await expect(gpaCard.locator("table")).toBeVisible();
+    await gpaCard.getByRole("button", { name: "Bars", exact: true }).click();
+
     await pick(picker(page, "Semesters").nth(1), "Fall 2025");
     await expect(page).toHaveURL(/course2TermCode=1262/);
     await expect(page).toHaveURL(new RegExp(`compareWith=${linearAlgebra}`));
+  });
+
+  test("searches and compares two courses on a phone without horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(algorithmsUrl);
+    await page
+      .getByRole("link", { name: "Compare with another course" })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Compare with COMP SCI 577",
+    });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("combobox").fill("linear algebra");
+    const option = dialog
+      .getByRole("option")
+      .filter({ hasText: "Elementary Matrix and Linear Algebra" })
+      .first();
+    await expect(option).toBeVisible();
+    await option.click();
+
+    await expect(page).toHaveURL(
+      new RegExp(`/courses/${algorithms}/.*\\?compareWith=${linearAlgebra}`),
+    );
+    await expect(page.locator("#grade-chart")).toBeVisible();
+    const overflow = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(false);
   });
 
   test("switches GPA by term between Bars, Dots, and Table views", async ({

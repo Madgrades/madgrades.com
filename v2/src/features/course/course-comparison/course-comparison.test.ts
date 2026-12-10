@@ -139,6 +139,13 @@ describe("CourseComparison", () => {
   it("renders summary cards with GPA scale, chart cards, and per-course filters", async () => {
     const html = await render(first, second);
     expect(html).toContain("Compare courses");
+    expect(html).toContain("Swap courses");
+    expect(html).toContain(
+      'href="/courses/gmup/elementary-matrix-and-linear-algebra?termCode=1252&amp;compareWith=gxsj"',
+    );
+    expect(html).toContain("Open in Shortlist");
+    expect(html).toContain('href="/shortlist?courses=gxsj%2Cgmup"');
+    expect(html).toContain("Copy link");
     expect(html).toContain("Remove comparison");
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
     expect(html).toContain("Introduction to Algorithms");
@@ -152,6 +159,8 @@ describe("CourseComparison", () => {
     expect(html).toContain("10 grades");
     expect(html).toContain('href="/search?compareWith=gmup&amp;replacing=1"');
     expect(html).toContain('href="/search?compareWith=gxsj&amp;replacing=2"');
+    expect(html).toContain('data-compare-mode="replace-first"');
+    expect(html).toContain('data-compare-mode="replace-second"');
     expect(html).toContain("Grade distribution");
     expect(html).toContain('id="grade-chart"');
     expect(html).toContain("Download PNG");

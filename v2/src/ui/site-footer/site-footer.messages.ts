@@ -7,6 +7,7 @@ export const siteFooterMessages = {
   courses: /*i18n*/ { id: "footer.courses", message: "Courses" },
   subjects: /*i18n*/ { id: "footer.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "footer.instructors", message: "Instructors" },
+  semesters: /*i18n*/ { id: "footer.semesters", message: "Semesters" },
   about: /*i18n*/ { id: "footer.about", message: "About" },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
   data: /*i18n*/ {

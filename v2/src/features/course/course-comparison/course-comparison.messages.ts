@@ -4,6 +4,31 @@ export const courseComparisonMessages = {
     message: "Compare courses",
     comment: "Heading at the top of the course comparison page.",
   },
+  swap: /*i18n*/ {
+    id: "compare.swap",
+    message: "Swap courses",
+    comment: "Action button that swaps the left and right compared courses.",
+  },
+  openShortlist: /*i18n*/ {
+    id: "compare.openShortlist",
+    message: "Open in Shortlist",
+    comment: "Link that opens both compared courses in the Shortlist view.",
+  },
+  copyLink: /*i18n*/ {
+    id: "compare.copyLink",
+    message: "Copy link",
+    comment: "Button that copies the shareable comparison URL.",
+  },
+  copyLinkAria: /*i18n*/ {
+    id: "compare.copyLinkAria",
+    message: "Copy comparison link",
+    comment: "Accessible label for the copy comparison link button.",
+  },
+  copied: /*i18n*/ {
+    id: "compare.copied",
+    message: "Copied",
+    comment: "Brief confirmation shown after copying the comparison link.",
+  },
   remove: /*i18n*/ { id: "compare.remove", message: "Remove comparison" },
   replace: /*i18n*/ { id: "compare.replace", message: "Replace course" },
   gradeCardTitle: /*i18n*/ {

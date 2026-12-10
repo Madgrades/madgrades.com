@@ -1598,7 +1598,7 @@ msgstr "开发者"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "发现问题或有想法？请发邮件至 hello@madgrades.com，每条我们都会看。"
+msgstr "发现问题或有想法？请发邮件至 hello@madgrades.com。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

@@ -1596,7 +1596,7 @@ msgstr "Para desarrolladores"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.helpText"
-msgstr "¿Encontraste un error o tienes una idea? Escribe a hello@madgrades.com. Leemos todo."
+msgstr "¿Encontraste un error o tienes una idea? Escribe a hello@madgrades.com."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

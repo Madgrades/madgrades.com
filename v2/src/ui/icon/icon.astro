@@ -111,6 +111,12 @@ const { name, size = 16, label } = Astro.props;
       />
     </>
   )}
+  {name === "info" && (
+    <>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 16v-4.5M12 8.25v.01" />
+    </>
+  )}
   {name === "download" && <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" />}
   {name === "globe" && (
     <>

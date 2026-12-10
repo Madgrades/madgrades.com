@@ -4,7 +4,7 @@
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
-import Icon from "../../../ui/icon/icon.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import type { PopularSubject } from "../load-home.ts";
 import { popularSubjectsMessages as m } from "./popular-subjects.messages.ts";
@@ -18,18 +18,18 @@ const { subjects, totalSubjects } = Astro.props;
 
 {subjects.length > 0 && (
   <section class="container popular-subjects">
-    <div class="head">
-      <div>
-        <h2>{t(m.title)}</h2>
-        <p class="subtitle">{t(m.subtitle)}</p>
-      </div>
-      {totalSubjects > 0 && (
-        <a class="all" href="/explore/subjects">
-          <span>{t(m.all, { count: formatCount(totalSubjects) })}</span>
-          <Icon name="chevron-right" size={16} />
-        </a>
-      )}
-    </div>
+    <SectionHeader
+      title={t(m.title)}
+      subtitle={t(m.subtitle)}
+      action={
+        totalSubjects > 0
+          ? {
+              label: t(m.all, { count: formatCount(totalSubjects) }),
+              href: "/explore/subjects",
+            }
+          : undefined
+      }
+    />
 
     <ol class="index">
       {subjects.map((subject) => (
@@ -57,38 +57,6 @@ const { subjects, totalSubjects } = Astro.props;
   .popular-subjects {
     max-width: calc(var(--container-width) + 2 * var(--space-4));
     padding-top: var(--space-7);
-  }
-
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-    margin-bottom: var(--space-4);
-  }
-
-  h2 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--font-size-xl);
-  }
-
-  .subtitle {
-    margin: 0;
-    color: var(--color-text-muted);
-  }
-
-  .all {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    min-height: 44px;
-    font-weight: 650;
-    color: var(--color-link-accent);
-  }
-
-  .all:hover {
-    color: var(--color-link-hover);
   }
 
   /* An index, as at the back of a book: two columns of entries, no boxes. */
@@ -141,22 +109,6 @@ const { subjects, totalSubjects } = Astro.props;
   }
 
   @media (max-width: 767px) {
-    .head {
-      flex-wrap: nowrap;
-      align-items: baseline;
-      gap: var(--space-3);
-    }
-
-    .head > div {
-      min-width: 0;
-    }
-
-    .all {
-      flex-shrink: 0;
-      font-size: var(--font-size-sm);
-      white-space: nowrap;
-    }
-
     .index {
       grid-template-columns: minmax(0, 1fr);
     }

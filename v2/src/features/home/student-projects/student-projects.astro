@@ -1,6 +1,7 @@
 ---
 // Student projects section with the external-link confirmation dialog.
 import { t } from "../../../i18n/i18n.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import LeaveSiteDialog from "../leave-site-dialog/leave-site-dialog.astro";
 import PromoCard from "../promo-card/promo-card.astro";
 import { isNew, projects } from "./projects.ts";
@@ -13,10 +14,7 @@ const { now } = Astro.props;
 ---
 
 <section class="container student-projects">
-  <div class="sp-head">
-    <h2>{t(m.title)}</h2>
-    <p class="subtitle">{t(m.subtitle)}</p>
-  </div>
+  <SectionHeader title={t(m.title)} subtitle={t(m.subtitle)} />
 
   <div class="grid">
     {projects.map((project) => (
@@ -37,21 +35,6 @@ const { now } = Astro.props;
   .student-projects {
     max-width: calc(var(--container-width) + 2 * var(--space-4));
     padding-top: var(--space-7);
-  }
-
-  .sp-head {
-    margin-bottom: var(--space-4);
-  }
-
-  h2 {
-    margin: 0 0 var(--space-1);
-    font-size: var(--font-size-xl);
-  }
-
-  .subtitle {
-    margin: 0;
-    line-height: 1.45;
-    color: var(--color-text-muted);
   }
 
   .grid {

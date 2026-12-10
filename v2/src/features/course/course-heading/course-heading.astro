@@ -115,7 +115,14 @@ function parts(listing: Listing): { subject: string; number: string } {
             count: formatCompactCount(gradedTotal(grades.counts)),
           })}
         </span>
-        {range !== undefined && <span>{range}</span>}
+        {range !== undefined && (
+          <>
+            <span class="meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span>{range}</span>
+          </>
+        )}
         {driftHint !== undefined && (
           <a class="drift-hint" href={driftHint.href}>
             {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
@@ -290,10 +297,14 @@ function parts(listing: Listing): { subject: string; number: string } {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-1) var(--space-4);
+    gap: var(--space-1) var(--space-2);
     margin: 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
+  }
+
+  .meta-sep {
+    color: var(--color-text-faint);
   }
 
   .drift-hint {

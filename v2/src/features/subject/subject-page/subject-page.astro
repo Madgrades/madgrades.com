@@ -103,8 +103,15 @@ const chartTitle = scopedActive
   ? `${displayName}: ${baselineLabel}`
   : t(m.chartTitle, { subject: displayName });
 const series: GradeSeries[] = [
-  { name: baselineLabel, tone: "primary", grades: scoped.grades },
+  {
+    name: baselineLabel,
+    tone: "primary",
+    grades: scoped.grades,
+    nonLetter: scoped.nonLetter,
+  },
 ];
+const hasGrades =
+  scoped.grades.kind === "graded" || scoped.nonLetter.kind === "some";
 const spanSlug =
   effectiveTimeframe.kind === "custom"
     ? `${String(effectiveTimeframe.fromCode)}-${String(effectiveTimeframe.toCode)}`
@@ -239,7 +246,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     )}
   </header>
 
-  {scoped.grades.kind === "none" ? (
+  {!hasGrades ? (
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <section class="overall-grades" id="overall-grades">
@@ -248,13 +255,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         subtitle={range}
         downloadName={gradeDownloadName}
       >
-        <SaveImage
-          slot="action"
-          title={chartTitle}
-          subtitle={range}
-          downloadName={gradeDownloadName}
-          series={series}
-        />
+        {scoped.grades.kind === "graded" && (
+          <SaveImage
+            slot="action"
+            title={chartTitle}
+            subtitle={range}
+            downloadName={gradeDownloadName}
+            series={series}
+          />
+        )}
         <GradeChart
           id="grade-chart"
           title={chartTitle}

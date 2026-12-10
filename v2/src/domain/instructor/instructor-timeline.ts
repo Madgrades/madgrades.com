@@ -1,4 +1,5 @@
 import type { Grades } from "../grades/grades.ts";
+import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { InstructorCourse } from "./instructor-view.ts";
 
@@ -8,6 +9,7 @@ export interface InstructorOffering {
   readonly termCode: number;
   readonly sectionCount: number;
   readonly grades: Grades;
+  readonly nonLetter?: NonLetterGrades | undefined;
 }
 
 /** One filled cell in an instructor's teaching timeline. */

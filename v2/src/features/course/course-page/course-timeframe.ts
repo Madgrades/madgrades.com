@@ -1,10 +1,19 @@
 import type { CourseGrades } from "../../../domain/course/course.ts";
-import type { CourseView, GpaPoint } from "../../../domain/course/course-view.ts";
+import type {
+  CourseSelection,
+  CourseView,
+  GpaPoint,
+} from "../../../domain/course/course-view.ts";
 import {
   gpaOf,
   sumGrades,
   type Grades,
 } from "../../../domain/grades/grades.ts";
+import {
+  noNonLetterGrades,
+  sumNonLetterGrades,
+  type NonLetterGrades,
+} from "../../../domain/grades/non-letter-grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import {
   defaultTimeframe,
@@ -37,8 +46,10 @@ export interface ScopedCourseData {
   readonly effectiveTimeframe: Timeframe;
   readonly effectiveBounds: TermBounds | undefined;
   readonly cumulative: Grades;
+  readonly cumulativeNonLetter: NonLetterGrades;
   readonly cumulativeRange: TermSpan | undefined;
   readonly grades: Grades;
+  readonly nonLetter: NonLetterGrades;
   readonly selectionRange: TermSpan | undefined;
   readonly fallback: TimeframeFallback | undefined;
   readonly driftHint: { readonly fiveYearGpa: number } | undefined;
@@ -123,6 +134,65 @@ function instructorGradesInBounds(
   );
 }
 
+function courseNonLetterInBounds(
+  courseGrades: CourseGrades | undefined,
+  bounds: TermBounds | undefined,
+): NonLetterGrades {
+  if (courseGrades === undefined) {
+    return noNonLetterGrades;
+  }
+  if (bounds === undefined) {
+    return (
+      courseGrades.totalNonLetter ??
+      sumNonLetterGrades(courseGrades.offerings.map((o) => o.nonLetter))
+    );
+  }
+  return sumNonLetterGrades(
+    courseGrades.offerings
+      .filter((o) => isTermInBounds(o.termCode, bounds))
+      .map((o) => o.nonLetter),
+  );
+}
+
+function selectionNonLetterInBounds(
+  selection: CourseSelection,
+  courseGrades: CourseGrades | undefined,
+  bounds: TermBounds | undefined,
+): NonLetterGrades {
+  if (courseGrades === undefined) {
+    return noNonLetterGrades;
+  }
+  if (selection.termCode !== undefined) {
+    const termOfferings = courseGrades.offerings.filter(
+      (o) => o.termCode === selection.termCode,
+    );
+    if (selection.instructorId !== undefined) {
+      const instructorId = selection.instructorId;
+      return sumNonLetterGrades(
+        termOfferings.flatMap((o) =>
+          o.sections
+            .filter((s) => s.instructorIds.includes(instructorId))
+            .map((s) => s.nonLetter),
+        ),
+      );
+    }
+    return sumNonLetterGrades(termOfferings.map((o) => o.nonLetter));
+  }
+  if (selection.instructorId !== undefined) {
+    const instructorId = selection.instructorId;
+    return sumNonLetterGrades(
+      courseGrades.offerings
+        .filter((o) => isTermInBounds(o.termCode, bounds))
+        .flatMap((o) =>
+          o.sections
+            .filter((s) => s.instructorIds.includes(instructorId))
+            .map((s) => s.nonLetter),
+        ),
+    );
+  }
+  return courseNonLetterInBounds(courseGrades, bounds);
+}
+
 /**
  * Computes timeframe-scoped cumulative grades, selection grades, span labels,
  * automatic all-time fallback for retired courses or inactive instructors, and
@@ -178,13 +248,25 @@ export function scopeCourseToTimeframe(
       : undefined;
   };
 
+  const allTimeCumulativeNonLetter = courseNonLetterInBounds(
+    courseGrades,
+    undefined,
+  );
+  const allTimeSelectionNonLetter = selectionNonLetterInBounds(
+    view.selection,
+    courseGrades,
+    undefined,
+  );
+
   if (requestedBounds === undefined) {
     return {
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       cumulative: view.cumulative,
+      cumulativeNonLetter: allTimeCumulativeNonLetter,
       cumulativeRange: allTimeRange,
       grades: view.grades,
+      nonLetter: allTimeSelectionNonLetter,
       selectionRange: view.range,
       fallback: undefined,
       driftHint: computeDriftHint(),
@@ -197,16 +279,25 @@ export function scopeCourseToTimeframe(
     cumulativePoints,
     requestedBounds,
   );
+  const scopedCumulativeNonLetter = courseNonLetterInBounds(
+    courseGrades,
+    requestedBounds,
+  );
   const scopedCumulativeRange = spanFromPoints(cumulativePoints, requestedBounds);
 
   // Retired / dormant course: 0 graded terms in the requested window.
-  if (scopedCumulative.kind !== "graded" || scopedCumulativeRange === undefined) {
+  if (
+    (scopedCumulative.kind !== "graded" || scopedCumulativeRange === undefined) &&
+    scopedCumulativeNonLetter.kind !== "some"
+  ) {
     return {
       effectiveTimeframe: defaultTimeframe,
       effectiveBounds: undefined,
       cumulative: view.cumulative,
+      cumulativeNonLetter: allTimeCumulativeNonLetter,
       cumulativeRange: allTimeRange,
       grades: view.grades,
+      nonLetter: allTimeSelectionNonLetter,
       selectionRange: view.range,
       fallback:
         allTimeRange === undefined
@@ -227,8 +318,14 @@ export function scopeCourseToTimeframe(
       effectiveTimeframe: requested,
       effectiveBounds: requestedBounds,
       cumulative: scopedCumulative,
+      cumulativeNonLetter: scopedCumulativeNonLetter,
       cumulativeRange: scopedCumulativeRange,
       grades: view.grades,
+      nonLetter: selectionNonLetterInBounds(
+        view.selection,
+        courseGrades,
+        requestedBounds,
+      ),
       selectionRange: view.range,
       fallback: undefined,
       driftHint: undefined,
@@ -244,14 +341,20 @@ export function scopeCourseToTimeframe(
       selectionPoints,
       requestedBounds,
     );
+    const scopedInstructorNonLetter = selectionNonLetterInBounds(
+      view.selection,
+      courseGrades,
+      requestedBounds,
+    );
     const scopedInstructorRange = spanFromPoints(
       selectionPoints,
       requestedBounds,
     );
 
     if (
-      scopedInstructor.kind !== "graded" ||
-      scopedInstructorRange === undefined
+      (scopedInstructor.kind !== "graded" ||
+        scopedInstructorRange === undefined) &&
+      scopedInstructorNonLetter.kind !== "some"
     ) {
       const instructorName =
         view.instructorOptions.find((i) => i.id === view.selection.instructorId)
@@ -260,8 +363,10 @@ export function scopeCourseToTimeframe(
         effectiveTimeframe: defaultTimeframe,
         effectiveBounds: undefined,
         cumulative: view.cumulative,
+        cumulativeNonLetter: allTimeCumulativeNonLetter,
         cumulativeRange: allTimeRange,
         grades: view.grades,
+        nonLetter: allTimeSelectionNonLetter,
         selectionRange: view.range,
         fallback: {
           kind: "instructor-empty",
@@ -277,8 +382,10 @@ export function scopeCourseToTimeframe(
       effectiveTimeframe: requested,
       effectiveBounds: requestedBounds,
       cumulative: scopedCumulative,
+      cumulativeNonLetter: scopedCumulativeNonLetter,
       cumulativeRange: scopedCumulativeRange,
       grades: scopedInstructor,
+      nonLetter: scopedInstructorNonLetter,
       selectionRange: scopedInstructorRange,
       fallback: undefined,
       driftHint: undefined,
@@ -291,8 +398,10 @@ export function scopeCourseToTimeframe(
     effectiveTimeframe: requested,
     effectiveBounds: requestedBounds,
     cumulative: scopedCumulative,
+    cumulativeNonLetter: scopedCumulativeNonLetter,
     cumulativeRange: scopedCumulativeRange,
     grades: scopedCumulative,
+    nonLetter: scopedCumulativeNonLetter,
     selectionRange: scopedCumulativeRange,
     fallback: undefined,
     driftHint: undefined,

@@ -703,6 +703,10 @@
     background: var(--color-header-bg);
   }
 
+  .search-box-hero.is-focused .search-box-try {
+    padding-inline: var(--space-4);
+  }
+
   .search-box-hero.is-focused .search-box-back {
     display: inline-flex;
   }

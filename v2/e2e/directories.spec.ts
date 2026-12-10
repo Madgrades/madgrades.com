@@ -92,6 +92,44 @@ test.describe(
         expect(overflow, `${path} overflow`).toBeLessThanOrEqual(0);
       }
     });
+
+    test("phone directory filter stays full-width without shifting and /subjects drops A to Z from count", async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== "phone", "phone widths only");
+
+      await page.goto("/instructors");
+      const heading = page.getByRole("heading", { level: 1 });
+      const input = page.locator("#instructor-search");
+      await expect(heading).toBeVisible();
+      await expect(input).toBeVisible();
+      await expect(
+        page.locator(".instructors-directory button.button-primary"),
+      ).toHaveCount(0);
+
+      const headBox = await heading.boundingBox();
+      const beforeBox = await input.boundingBox();
+      expect(headBox).not.toBeNull();
+      expect(beforeBox).not.toBeNull();
+      if (headBox !== null && beforeBox !== null) {
+        expect(beforeBox.y).toBeGreaterThanOrEqual(headBox.y + headBox.height - 2);
+      }
+
+      await input.fill("renault");
+      await expect(page.locator("[data-instructors-clear]")).toBeVisible();
+      const afterBox = await input.boundingBox();
+      expect(afterBox).not.toBeNull();
+      if (beforeBox !== null && afterBox !== null) {
+        expect(Math.abs(afterBox.width - beforeBox.width)).toBeLessThanOrEqual(1);
+      }
+
+      await page.goto("/subjects");
+      const countText = await page
+        .locator("[data-subjects-count]")
+        .textContent();
+      expect(countText?.trim()).toMatch(/^\d+ subjects?$/);
+      expect(countText).not.toContain("A to Z");
+    });
   },
 );
 

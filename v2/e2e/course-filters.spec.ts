@@ -234,4 +234,35 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     ).toBeVisible();
     await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
   });
+
+  test("tapping Semesters in the mobile filter sheet shows the first option without forcing the keyboard", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    await page.goto(physics104Url);
+    await semesters(page).waitFor({ state: "attached" });
+
+    await page.locator("[data-opens-sheet]").first().click();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await expect(sheet).toBeVisible();
+
+    const input = semesters(page);
+    await expect(input).toHaveAttribute("inputmode", "none");
+    await input.click();
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+
+    const firstOption = sheet
+      .locator('[data-picker-field="semester"]')
+      .getByRole("listbox")
+      .getByRole("option")
+      .first();
+    await expect(firstOption).toBeVisible();
+    const box = await firstOption.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    if (box !== null && viewport !== null) {
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
+    }
+  });
 });

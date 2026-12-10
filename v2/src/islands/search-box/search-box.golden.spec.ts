@@ -39,3 +39,16 @@ defineGolden({
     await page.getByRole("option").nth(1).waitFor({ state: "visible" });
   },
 });
+
+defineGolden({
+  name: "search-box-hero-focused",
+  path: "/",
+  selector: ".home-hero .search-box-hero.is-focused",
+  projects: ["phone"],
+  prepare: async (page) => {
+    await page.getByRole("combobox").click();
+    await page
+      .locator(".search-box-hero.is-focused .search-box-try")
+      .waitFor({ state: "visible" });
+  },
+});

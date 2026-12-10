@@ -11,8 +11,7 @@ export const subjectsPageMessages = {
   heading: /*i18n*/ { id: "subjectsDir.heading", message: "Subjects" },
   subtitle: /*i18n*/ {
     id: "subjectsDir.subtitle",
-    message:
-      "{count, plural, one {# subject A to Z} other {# subjects A to Z}}",
+    message: "{count, plural, one {# subject} other {# subjects}}",
   },
   matchingCount: /*i18n*/ {
     id: "subjectsDir.matchingCount",

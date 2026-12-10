@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_STIR_PER_EVENT,
+  STIR_RADIUS_PX,
   heroMoundHeight,
   rimCapacity,
   rimFromRect,
@@ -243,12 +245,15 @@ describe("stirFlakesNearPointer", () => {
     if (puffed !== undefined) {
       expect(puffed.x).toBe(150);
       expect(puffed.y).toBeCloseTo(199.4);
-      expect(puffed.impulseY).toBeLessThan(-25);
+      expect(puffed.impulseY).toBeLessThan(-18);
       expect(puffed.impulseX).toBeGreaterThan(0);
     }
   });
 
-  it("scoops flakes off pre-seeded hero snow mounds near the pointer", () => {
+  it("uses a tight brush radius and peels only outer/top flakes per frame", () => {
+    expect(STIR_RADIUS_PX).toBeGreaterThanOrEqual(24);
+    expect(STIR_RADIUS_PX).toBeLessThanOrEqual(28);
+
     const heroRim: SnowRim = {
       id: 0,
       left: 100,
@@ -258,13 +263,70 @@ describe("stirFlakesNearPointer", () => {
     };
     const seeded = seedHeroMounds(heroRim, () => 0.5);
     const result = stirFlakesNearPointer(
-      { x: 280, y: 315, vx: 120 },
+      { x: 320, y: 308, vx: 120 },
       [heroRim],
       seeded,
-      () => 0.5,
+      () => 0.2,
     );
-    expect(result.stirred.length).toBeGreaterThan(15);
-    expect(result.remaining.length).toBeLessThan(seeded.length);
-    expect(result.remaining.length).toBeGreaterThan(0);
+
+    // Feathery peel: only a small handful of top flakes puff off per frame.
+    expect(result.stirred.length).toBeGreaterThan(0);
+    expect(result.stirred.length).toBeLessThanOrEqual(MAX_STIR_PER_EVENT);
+    expect(result.remaining.length + result.stirred.length).toBe(seeded.length);
+
+    // Deep buried flakes directly under the pointer stay intact on a single pass.
+    const buriedUnderPointer = result.remaining.filter(
+      (f) => Math.abs(heroRim.left + f.offsetX - 320) < 12 && f.offsetY < 5,
+    );
+    expect(buriedUnderPointer.length).toBeGreaterThan(0);
+  });
+
+  it("never deletes settled flakes beyond the available puff particle budget", () => {
+    const heroRim: SnowRim = {
+      id: 0,
+      left: 100,
+      right: 540,
+      top: 320,
+      isHero: true,
+    };
+    const seeded = seedHeroMounds(heroRim, () => 0.5);
+
+    const capped = stirFlakesNearPointer(
+      { x: 320, y: 308, vx: 120 },
+      [heroRim],
+      seeded,
+      () => 0.1,
+      3,
+    );
+    expect(capped.stirred).toHaveLength(3);
+    expect(capped.remaining.length + capped.stirred.length).toBe(seeded.length);
+
+    const zeroBudget = stirFlakesNearPointer(
+      { x: 320, y: 308, vx: 120 },
+      [heroRim],
+      seeded,
+      () => 0.1,
+      0,
+    );
+    expect(zeroBudget.stirred).toHaveLength(0);
+    expect(zeroBudget.remaining).toHaveLength(seeded.length);
+  });
+
+  it("preserves settled flakes on rims currently scrolled off-screen", () => {
+    const offscreenFlake: SettledFlake = {
+      rimId: 99,
+      offsetX: 40,
+      offsetY: 5,
+      size: 2,
+      tone: 0,
+    };
+    const result = stirFlakesNearPointer(
+      { x: 140, y: 205, vx: 80 },
+      [rim],
+      [offscreenFlake],
+      () => 0.1,
+    );
+    expect(result.stirred).toHaveLength(0);
+    expect(result.remaining).toEqual([offscreenFlake]);
   });
 });

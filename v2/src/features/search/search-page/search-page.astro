@@ -1,8 +1,8 @@
 ---
-// The course browser: filters and sort on the left, the count and result cards
-// on the right. Without a query it reads like a catalog grouped by subject then
-// number; with a query it ranks by relevance with matching subjects and
-// instructors on top. Every control is a link or a GET form.
+// The course browser: filters and sort on the left, the count, quick filters
+// and result cards on the right. Without a query it surfaces active graded
+// courses by volume; with a query it ranks by relevance with matching subjects
+// and instructors on top. Every control is a link or a GET form.
 import type {
   CourseCardView,
   OfferingFilter,
@@ -10,7 +10,7 @@ import type {
 import type { Term } from "../../../domain/terms/term.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import AdSlot from "../../../ui/ad-slot/ad-slot.astro";
 import CourseCard from "../../../ui/course-card/course-card.astro";
@@ -18,7 +18,6 @@ import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
-import { groupCatalogCourses } from "../catalog-groups.ts";
 import {
   splitAroundSentinel,
   splitHighlight,
@@ -60,15 +59,15 @@ const urlFor = (changes: Partial<SearchQuery>) => {
     page: next.page === 1 ? undefined : next.page,
   })}`;
 };
-const catalogMode = query.query === "" && query.sort === "relevance";
 const sorts: readonly { sort: SearchSort; label: string }[] = [
   {
     sort: "relevance",
-    label: query.query === "" ? t(m.catalog) : t(m.relevance),
+    label: query.query === "" ? t(m.popular) : t(m.relevance),
   },
   { sort: "number", label: t(m.number) },
   { sort: "number_desc", label: t(m.numberDesc) },
 ];
+const quickLevels: readonly CourseLevel[] = [100, 200, 300, 400, 500];
 const levelLabel = (level: CourseLevel) =>
   level === 700 ? t(m.levelGrad) : t(m.levelBand, { level: String(level) });
 const levels = courseLevels.map((level) => ({
@@ -215,11 +214,57 @@ const detailFor = (course: CourseCardView): MatchedDetail | undefined => {
     suffix,
   };
 };
-const catalogGroups = catalogMode
-  ? groupCatalogCourses(results.courses, htmlLang())
-  : undefined;
+const allCoursesActive =
+  query.subjects.length === 0 &&
+  query.instructors.length === 0 &&
+  query.levels.length === 0 &&
+  query.termCode === undefined &&
+  query.offering === undefined;
+const quickFilters =
+  query.query === ""
+    ? [
+        {
+          label: t(m.allCourses),
+          href: urlFor({
+            subjects: [],
+            instructors: [],
+            levels: [],
+            termCode: undefined,
+            offering: undefined,
+            page: 1,
+          }),
+          active: allCoursesActive,
+        },
+        ...(latestTerm === undefined
+          ? []
+          : [
+              {
+                label: t(m.offeredTerm, { term: termName(latestTerm) }),
+                href: urlFor({
+                  termCode:
+                    query.termCode === latestTerm.code
+                      ? undefined
+                      : latestTerm.code,
+                  offering: undefined,
+                  page: 1,
+                }),
+                active: query.termCode === latestTerm.code,
+              },
+            ]),
+        ...quickLevels.map((level) => ({
+          label: levelLabel(level),
+          href: urlFor({
+            levels:
+              query.levels.length === 1 && query.levels[0] === level
+                ? []
+                : [level],
+            page: 1,
+          }),
+          active: query.levels.includes(level),
+        })),
+      ]
+    : [];
 const adIndex = Math.min(adAfter, results.courses.length) - 1;
-let renderedCardIndex = 0;
 ---
 
 <div class="container search-page">
@@ -269,6 +314,23 @@ let renderedCardIndex = 0;
         <h1>{count}</h1>
         <FilterSheetButton sheet="search-filters" active={activeCount} />
       </div>
+      {quickFilters.length > 0 && (
+        <nav class="quick-filters" aria-label={t(m.quickFilters)}>
+          <ul>
+            {quickFilters.map((filter) => (
+              <li>
+                <a
+                  class="quick-filter"
+                  href={filter.href}
+                  aria-current={filter.active ? "true" : undefined}
+                >
+                  {filter.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <EntityMatches matches={resolvedMatches} />
       {chips.length > 0 && (
         <div class="chips-row">
@@ -282,45 +344,20 @@ let renderedCardIndex = 0;
       )}
       {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
       <div class="cards">
-        {catalogGroups !== undefined
-          ? catalogGroups.map((group) => (
-              <section class="catalog-group">
-                {group.subject !== "" && (
-                  <h2 class="catalog-subject">{group.subject}</h2>
-                )}
-                {group.courses.map((course) => {
-                  const index = renderedCardIndex++;
-                  return (
-                    <>
-                      <CourseCard
-                        title={course.title}
-                        codes={course.codes}
-                        href={coursePath(course)}
-                        compareHref={compareHrefFor(course.code)}
-                        detailHighlight={detailFor(course)}
-                        cues={course.cues}
-                        saveCode={course.code}
-                      />
-                      {index === adIndex && <AdSlot placement="inline" />}
-                    </>
-                  );
-                })}
-              </section>
-            ))
-          : results.courses.map((course, index) => (
-              <>
-                <CourseCard
-                  title={course.title}
-                  codes={course.codes}
-                  href={coursePath(course)}
-                  compareHref={compareHrefFor(course.code)}
-                  detailHighlight={detailFor(course)}
-                  cues={course.cues}
-                  saveCode={course.code}
-                />
-                {index === adIndex && <AdSlot placement="inline" />}
-              </>
-            ))}
+        {results.courses.map((course, index) => (
+          <>
+            <CourseCard
+              title={course.title}
+              codes={course.codes}
+              href={coursePath(course)}
+              compareHref={compareHrefFor(course.code)}
+              detailHighlight={detailFor(course)}
+              cues={course.cues}
+              saveCode={course.code}
+            />
+            {index === adIndex && <AdSlot placement="inline" />}
+          </>
+        ))}
       </div>
       <Pagination
         page={query.page}
@@ -401,6 +438,62 @@ let renderedCardIndex = 0;
     font-size: var(--font-size-xl);
   }
 
+  .quick-filters {
+    margin-bottom: var(--space-3);
+  }
+
+  .quick-filters ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .quick-filters li {
+    flex-shrink: 0;
+  }
+
+  .quick-filter {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: 999px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast),
+      transform var(--duration-fast);
+  }
+
+  .quick-filter:hover {
+    color: var(--color-heading);
+    background: var(--color-surface-hover);
+  }
+
+  .quick-filter:active {
+    opacity: 0.75;
+    transform: scale(0.98);
+  }
+
+  .quick-filter[aria-current="true"] {
+    font-weight: 700;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
   .chips-row {
     margin-bottom: var(--space-3);
   }
@@ -410,22 +503,6 @@ let renderedCardIndex = 0;
     flex-direction: column;
     gap: 0;
     margin-bottom: var(--space-5);
-  }
-
-  .catalog-group + .catalog-group {
-    margin-top: var(--space-5);
-  }
-
-  .catalog-subject {
-    margin: 0 0 var(--space-1);
-    padding-bottom: var(--space-1);
-    font-family: var(--font-sans);
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-link-accent);
-    border-bottom: 1px solid var(--color-divider);
   }
 
   .corrected {
@@ -450,7 +527,11 @@ let renderedCardIndex = 0;
 
     .heading {
       padding-bottom: var(--space-2);
-      margin-bottom: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .quick-filter {
+      min-height: 44px;
     }
 
     .heading :global(.filter-sheet-open) {

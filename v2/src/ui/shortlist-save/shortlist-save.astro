@@ -8,10 +8,17 @@ import { shortlistSaveMessages as m } from "./shortlist-save.messages.ts";
 interface Props {
   code: string;
   courseTitle: string;
-  /** Compact variant for course rows in search results. */
+  /** Compact variant for course rows and headings. */
   compact?: boolean;
+  /** Collapse to a 44x44 icon-only button on phones (e.g. inside CourseCard). */
+  iconOnlyMobile?: boolean;
 }
-const { code, courseTitle, compact = false } = Astro.props;
+const {
+  code,
+  courseTitle,
+  compact = false,
+  iconOnlyMobile = false,
+} = Astro.props;
 const saveText = t(m.save);
 const savedText = t(m.saved);
 const saveAria = t(m.saveAria, { course: courseTitle });
@@ -23,7 +30,10 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
 
 <button
   type="button"
-  class:list={["shortlist-save", { compact }]}
+  class:list={[
+    "shortlist-save",
+    { compact, "icon-only-mobile": iconOnlyMobile },
+  ]}
   data-shortlist-save={code}
   data-text-save={saveText}
   data-text-saved={savedText}
@@ -224,6 +234,18 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
     .shortlist-save.compact {
       min-height: 44px;
       padding: 0 0.85rem;
+    }
+
+    .shortlist-save.icon-only-mobile {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+
+    .shortlist-save.icon-only-mobile .label {
+      display: none;
     }
   }
 

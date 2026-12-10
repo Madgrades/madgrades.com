@@ -8,6 +8,7 @@ import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
 import { ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
+import { resolveSeason } from "../../domain/season/season.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import {
@@ -16,6 +17,7 @@ import {
   type StructuredData,
 } from "../../site/machine-readable/structured-data.ts";
 import { sponsor } from "../../site/sponsorship.ts";
+import SeasonalAmbiance from "../seasonal-ambiance/seasonal-ambiance.astro";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
 import SiteHeader from "../site-header/site-header.astro";
@@ -69,6 +71,7 @@ const ogImage =
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
+const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
 ---
 
@@ -256,6 +259,7 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <a class="skip-link" href="#content">
       {t(m.skip)}
     </a>
+    <SeasonalAmbiance season={season} />
     <SiteHeader
       active={active}
       search={headerSearch ? chrome.search : undefined}
@@ -269,6 +273,7 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
       updatedTerm={chrome.updatedTerm}
       uptime={chrome.uptime}
       now={chrome.now}
+      season={season}
     />
     <script>
       import { loadOnPress } from "../../site/load-on-press.ts";

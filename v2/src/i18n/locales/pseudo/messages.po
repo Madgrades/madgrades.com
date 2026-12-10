@@ -441,6 +441,12 @@ msgstr ""
 msgid "home.offeredNextTerm.all"
 msgstr ""
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -606,11 +612,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1519,6 +1520,11 @@ msgid "about.methodology"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr ""
@@ -1531,6 +1537,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
+msgstr ""
+
+#. Footer toggle label to turn New Year confetti animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonNewYear"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1821,6 +1833,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
+msgstr ""
+
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
 msgstr ""
 
 #. Short link label for the raw Registrar CSV file.
@@ -2185,6 +2203,12 @@ msgstr ""
 msgid "rateLimited.title"
 msgstr ""
 
+#. Footer toggle label to turn winter snowfall animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonWinter"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
@@ -2246,6 +2270,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.springOnly"
+msgstr ""
+
+#. Footer toggle label to turn spring petals animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonSpring"
 msgstr ""
 
 #. js-lingui-explicit-id

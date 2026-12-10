@@ -43,6 +43,7 @@ async function measureCls(
 
 const pages = [
   "/",
+  "/search",
   "/search?query=calculus",
   "/courses/gxsj",
   "/subjects/266",

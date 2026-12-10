@@ -4,6 +4,7 @@
 // term) and the language, then a bottom row with the copyright, who made
 // it, the sponsor and the revision and uptime badges. Uptime is read on the
 // server (site/uptime.ts), so the footer needs no JavaScript.
+import type { Season } from "../../domain/season/season.ts";
 import { formatUptime } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { sponsor } from "../../site/sponsorship.ts";
@@ -21,8 +22,18 @@ interface Props {
   uptime: Uptime;
   /** The request's clock, so the copyright's end year is never stale. */
   now: Date;
+  /** Active seasonal ambiance mode; when set, renders an opt-out toggle. */
+  season?: Season;
 }
-const { updatedTerm, uptime, now } = Astro.props;
+const { updatedTerm, uptime, now, season = "none" } = Astro.props;
+const seasonLabel =
+  season === "winter"
+    ? t(m.seasonWinter)
+    : season === "spring"
+      ? t(m.seasonSpring)
+      : season === "new-year"
+        ? t(m.seasonNewYear)
+        : undefined;
 // The year is passed as text, like term names, so it never gets a separator.
 const year = String(now.getUTCFullYear());
 const uptimeText =
@@ -86,6 +97,19 @@ const shortRevision = revision.slice(0, 7);
         <LanguageSwitcher place="footer" />
         <h2 class="theme-heading">{t(m.theme)}</h2>
         <ThemeToggle place="footer" />
+        {seasonLabel !== undefined && (
+          <div class="seasonal-control">
+            <button
+              type="button"
+              class="seasonal-toggle"
+              data-seasonal-toggle
+              aria-pressed="true"
+            >
+              <span class="seasonal-dot" aria-hidden="true" />
+              <span>{seasonLabel}</span>
+            </button>
+          </div>
+        )}
       </section>
     </div>
     <div class="bottom">
@@ -162,6 +186,72 @@ const shortRevision = revision.slice(0, 7);
 
   .theme-heading {
     margin-top: var(--space-4);
+  }
+
+  .seasonal-control {
+    margin-top: var(--space-3);
+  }
+
+  .seasonal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 30px;
+    padding: 0.25rem 0.7rem;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text);
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .seasonal-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .seasonal-toggle:active {
+    opacity: 0.75;
+  }
+
+  .seasonal-toggle[aria-pressed="false"] {
+    color: var(--color-text-muted);
+    background: transparent;
+  }
+
+  .seasonal-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .seasonal-toggle[aria-pressed="false"] .seasonal-dot {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--color-text-faint);
+  }
+
+  @media (max-width: 768px) {
+    .seasonal-toggle {
+      min-height: 40px;
+      padding: 0.35rem 0.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .seasonal-control {
+      display: none;
+    }
   }
 
   ul {

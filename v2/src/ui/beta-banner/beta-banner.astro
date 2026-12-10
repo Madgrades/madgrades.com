@@ -1,0 +1,124 @@
+---
+// Quiet, server-rendered beta preview bar shown only on beta.madgrades.com
+// (and locally with ?beta=1). Zero JavaScript and zero layout shift.
+import { t } from "../../i18n/i18n.ts";
+import { betaFeedbackHref } from "../../site/beta-preview.ts";
+import { betaBannerMessages as m } from "./beta-banner.messages.ts";
+
+interface Props {
+  /** Equivalent URL on classic madgrades.com for the current page. */
+  classicHref: string;
+}
+const { classicHref } = Astro.props;
+---
+
+<aside class="beta-banner" aria-label={t(m.region)} data-beta-banner>
+  <div class="container beta-inner">
+    <div class="beta-label">
+      <span class="beta-pill">{t(m.badge)}</span>
+      <span class="beta-text">{t(m.summary)}</span>
+    </div>
+    <div class="beta-actions">
+      <a class="beta-link" href={classicHref} data-beta-classic>
+        {t(m.classicSite)}
+      </a>
+      <a class="beta-link" href={betaFeedbackHref} data-beta-feedback>
+        {t(m.sendFeedback)}
+      </a>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .beta-banner {
+    background: var(--color-tint);
+    border-bottom: 1px solid var(--color-divider);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    line-height: 1.35;
+  }
+
+  .beta-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    min-height: 38px;
+    padding-block: var(--space-1);
+  }
+
+  .beta-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .beta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .beta-text {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .beta-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+  }
+
+  .beta-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .beta-link:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: var(--color-link-hover);
+  }
+
+  .beta-link:active {
+    opacity: 0.7;
+  }
+
+  @media (max-width: 767px) {
+    .beta-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding-block: var(--space-2);
+    }
+
+    .beta-actions {
+      gap: var(--space-4);
+    }
+
+    .beta-link {
+      min-height: 36px;
+    }
+  }
+</style>

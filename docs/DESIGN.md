@@ -131,6 +131,7 @@ reference, not a dashboard.
 | Need | Component | Path |
 | --- | --- | --- |
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
+| Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |

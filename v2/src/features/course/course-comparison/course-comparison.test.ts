@@ -154,7 +154,7 @@ describe("CourseComparison", () => {
     expect(html).toContain('href="/search?compareWith=gxsj&amp;replacing=2"');
     expect(html).toContain("Grade distribution");
     expect(html).toContain('id="grade-chart"');
-    expect(html).toContain("Save image");
+    expect(html).toContain("Download PNG");
     expect(html).toContain("GPA by term");
     expect(html).toContain('name="instructorId"');
     expect(html).toContain('name="course2InstructorId"');

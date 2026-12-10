@@ -61,7 +61,7 @@ describe("loadSearch", () => {
     expect(results).toBe(view);
   });
 
-  it("uses number order for queryless catalog browsing and forwards term/offering", async () => {
+  it("uses default graded-volume sort for queryless browsing and forwards term/offering", async () => {
     const requests: SearchRequest[] = [];
     await loadSearch(
       {
@@ -72,9 +72,89 @@ describe("loadSearch", () => {
       },
       searchQueryFromUrl(new URLSearchParams("term=1272&offering=fall")),
     );
-    expect(requests[0]?.sort).toBe("number");
+    expect(requests[0]?.sort).toBe("relevance");
     expect(requests[0]?.termCode).toBe(1272);
     expect(requests[0]?.offeringPattern).toBe("fall");
+  });
+
+  it("prioritizes active graded courses ahead of historical and ungraded rows on default browse", async () => {
+    const sampleGrades = {
+      kind: "graded" as const,
+      counts: { A: 50, AB: 20, B: 10, BC: 5, C: 2, D: 1, F: 0 },
+    };
+    const recentTerm = {
+      code: 1262,
+      season: "fall" as const,
+      year: 2025,
+      label: "Fall 2025",
+    };
+    const mixed: SearchView = {
+      ...view,
+      courses: [
+        {
+          id: "u1",
+          code: "ungr",
+          title: "Co-op",
+          codes: ["A A E 1"],
+          cues: {
+            grades: noGrades,
+            lastTerm: undefined,
+            recentTerms: [],
+            gradedPerYear: 0,
+          },
+        },
+        {
+          id: "h1",
+          code: "hist",
+          title: "Historical Seminar",
+          codes: ["HIST 200"],
+          cues: {
+            grades: sampleGrades,
+            lastTerm: {
+              code: 1152,
+              season: "fall",
+              year: 2014,
+              label: "Fall 2014",
+            },
+            recentTerms: [],
+            gradedPerYear: 0,
+          },
+        },
+        {
+          id: "a1",
+          code: "actv",
+          title: "Introduction to Psychology",
+          codes: ["PSYCH 202"],
+          cues: {
+            grades: sampleGrades,
+            lastTerm: recentTerm,
+            recentTerms: [recentTerm],
+            gradedPerYear: 1200,
+          },
+        },
+      ],
+      total: 3,
+    };
+
+    const browsed = await loadSearch(
+      { searchPage: () => Promise.resolve(mixed) },
+      searchQueryFromUrl(new URLSearchParams("")),
+    );
+    expect(browsed.courses.map((c) => c.code)).toEqual([
+      "actv",
+      "hist",
+      "ungr",
+    ]);
+
+    const byNumber = await loadSearch(
+      { searchPage: () => Promise.resolve(mixed) },
+      searchQueryFromUrl(new URLSearchParams("sort=number")),
+    );
+    expect(byNumber.courses.map((c) => c.code)).toEqual([
+      "ungr",
+      "hist",
+      "actv",
+    ]);
   });
 
   it("filters by single and multiple course levels across pages", async () => {

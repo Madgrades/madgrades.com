@@ -7,6 +7,12 @@ defineGolden({
 });
 
 defineGolden({
+  name: "search-page-browse",
+  path: "/search",
+  selector: ".search-page",
+});
+
+defineGolden({
   name: "search-page-instructor-match",
   path: "/search?query=renault",
   selector: ".search-page",

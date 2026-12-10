@@ -67,6 +67,11 @@ msgstr "{count, plural, other {# 个成绩}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr "{count, plural, other {# 个匹配学科}}"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
 msgstr "{count, plural, other {共 # 个学科（A 至 Z）}}"
 
@@ -427,6 +432,12 @@ msgstr "全部 {count} 个学科"
 msgid "home.offeredNextTerm.all"
 msgstr "查看{term}全部课程"
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr "全部课程"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -613,11 +624,6 @@ msgid "leave.cancel"
 msgstr "取消"
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
-msgstr "课程目录（按学科）"
-
-#. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
 msgstr "图表"
@@ -676,6 +682,11 @@ msgstr "清除"
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
+msgstr "清除"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
@@ -990,6 +1001,11 @@ msgstr "散点"
 msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "下载 PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1075,6 +1091,11 @@ msgid "instructorsDir.searchPlaceholder"
 msgstr "按教师姓名筛选"
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchPlaceholder"
+msgstr "按学科名称或代码筛选"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr "按 {name} 筛选图表"
@@ -1098,6 +1119,11 @@ msgstr "筛选学生项目"
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr "筛选学科"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchLabel"
 msgstr "筛选学科"
 
 #. The button that opens a page's filters on a phone.
@@ -1503,6 +1529,11 @@ msgid "about.methodology"
 msgstr "统计方法"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr "评分人数最多"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
@@ -1516,6 +1547,12 @@ msgstr "命名为 Madgrades，粘贴上方链接，选择无需身份验证并�
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "新"
+
+#. Footer toggle label to turn New Year confetti animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonNewYear"
+msgstr "新年彩屑"
 
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
@@ -1813,6 +1850,12 @@ msgstr "隐私政策"
 msgid "privacy.contactText"
 msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
 
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
+msgstr "快捷筛选"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1900,11 +1943,6 @@ msgid "shortlist.emptyBody"
 msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
 
 #. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "保存图片"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "保存到我的备选清单"
@@ -1928,6 +1966,11 @@ msgstr "正在保存..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "搜索"
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchButton"
 msgstr "搜索"
 
 #. js-lingui-explicit-id
@@ -2169,6 +2212,12 @@ msgstr "跳到正文"
 msgid "rateLimited.title"
 msgstr "请放慢速度"
 
+#. Footer toggle label to turn winter snowfall animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonWinter"
+msgstr "飘雪"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.plans"
@@ -2231,6 +2280,12 @@ msgstr "春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.springOnly"
 msgstr "仅春季"
+
+#. Footer toggle label to turn spring petals animation on or off.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.seasonSpring"
+msgstr "春日花瓣"
 
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts

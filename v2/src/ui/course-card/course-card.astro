@@ -14,7 +14,10 @@ import { courseCardMessages as m } from "./course-card.messages.ts";
 
 interface DetailHighlight {
   readonly prefix: string;
-  readonly segments: readonly { readonly text: string; readonly match: boolean }[];
+  readonly segments: readonly {
+    readonly text: string;
+    readonly match: boolean;
+  }[];
   readonly suffix: string;
 }
 
@@ -78,7 +81,12 @@ const sparkGrades = cues?.grades ?? grades;
     <div class="trailing">
       {sparkGrades !== undefined && <GradeSpark grades={sparkGrades} />}
       {saveCode !== undefined && (
-        <ShortlistSave code={saveCode} courseTitle={title} compact />
+        <ShortlistSave
+          code={saveCode}
+          courseTitle={title}
+          compact
+          iconOnlyMobile
+        />
       )}
     </div>
   )}
@@ -174,10 +182,20 @@ const sparkGrades = cues?.grades ?? grades;
   }
 
   @media (max-width: 767px) {
+    .course-card {
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .title {
+      font-size: 1.15rem;
+      line-height: 1.25;
+    }
+
     .trailing {
       flex-direction: column;
       align-items: flex-end;
-      gap: var(--space-2);
+      gap: var(--space-1);
     }
   }
 </style>

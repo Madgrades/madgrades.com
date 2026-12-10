@@ -1,7 +1,8 @@
 ---
-// A chart in the site's card: a header line with the chart's name (and optional
-// quiet subtitle) on the left and its Chart | Table toggle and small actions on
-// the right, then the chart (or its un-hidden semantic table).
+// A publication-style figure card: a centered serif title (with optional
+// non-redundant subtitle), the chart or its semantic table, a quiet toolbar
+// beneath the figure for switching views and downloading PNG or CSV, and an
+// optional footer slot (such as SourceAttribution).
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
@@ -30,6 +31,15 @@ const {
   tableToggle = true,
   dotsToggle = false,
 } = Astro.props;
+
+const trimmedSubtitle = subtitle?.trim();
+const displaySubtitle =
+  trimmedSubtitle === undefined ||
+  trimmedSubtitle === "" ||
+  title.toLocaleLowerCase().includes(trimmedSubtitle.toLocaleLowerCase())
+    ? undefined
+    : trimmedSubtitle;
+const hasToolbar = tableToggle || Astro.slots.has("action");
 ---
 
 <section
@@ -38,59 +48,60 @@ const {
   data-filter-results={filterResults ? "" : undefined}
 >
   <div class="head">
-    <div class="head-text">
-      <h2>{title}</h2>
-      {subtitle !== undefined && <span class="subtitle">{subtitle}</span>}
-    </div>
-    {(tableToggle || Astro.slots.has("action")) && (
-      <div class="actions">
-        {tableToggle && (
-          <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
-            <button
-              type="button"
-              class="view-btn"
-              data-chart-view="chart"
-              aria-pressed="true"
-            >
-              {dotsToggle ? t(m.bars) : t(m.chart)}
-            </button>
-            {dotsToggle && (
-              <button
-                type="button"
-                class="view-btn"
-                data-chart-view="dots"
-                aria-pressed="false"
-              >
-                {t(m.dots)}
-              </button>
-            )}
-            <button
-              type="button"
-              class="view-btn"
-              data-chart-view="table"
-              aria-pressed="false"
-            >
-              {t(m.table)}
-            </button>
-          </div>
-        )}
-        <slot name="action" />
-        {tableToggle && (
-          <button
-            type="button"
-            class="download-csv"
-            data-download-csv
-            data-csv-title={title}
-            aria-label={t(m.downloadCsv)}
-            title={t(m.downloadCsv)}
-          >
-            <Icon name="download" size={18} />
-          </button>
-        )}
-      </div>
+    <h2>{title}</h2>
+    {displaySubtitle !== undefined && (
+      <p class="subtitle">{displaySubtitle}</p>
     )}
   </div>
   <slot />
+  {hasToolbar && (
+    <div class="toolbar">
+      {tableToggle && (
+        <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
+          <button
+            type="button"
+            class="view-btn"
+            data-chart-view="chart"
+            aria-pressed="true"
+          >
+            {dotsToggle ? t(m.bars) : t(m.chart)}
+          </button>
+          {dotsToggle && (
+            <button
+              type="button"
+              class="view-btn"
+              data-chart-view="dots"
+              aria-pressed="false"
+            >
+              {t(m.dots)}
+            </button>
+          )}
+          <button
+            type="button"
+            class="view-btn"
+            data-chart-view="table"
+            aria-pressed="false"
+          >
+            {t(m.table)}
+          </button>
+        </div>
+      )}
+      <slot name="action" />
+      {tableToggle && (
+        <button
+          type="button"
+          class="download-csv"
+          data-download-csv
+          data-csv-title={title}
+          aria-label={t(m.downloadCsv)}
+          title={t(m.downloadCsv)}
+        >
+          <Icon name="download" size={18} />
+        </button>
+      )}
+    </div>
+  )}
+  <slot name="footer" />
 </section>
 
 <script>
@@ -231,40 +242,38 @@ const {
 
   .head {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-height: 40px;
-  }
-
-  .head-text {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.15rem var(--space-2);
-    min-width: 0;
+    gap: 0.2rem;
+    text-align: center;
   }
 
   h2 {
     margin: 0;
-    min-width: 0;
+    max-width: 100%;
     font-size: var(--font-size-lg);
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
+    text-wrap: balance;
   }
 
   .subtitle {
+    margin: 0;
     font-size: var(--font-size-sm);
+    line-height: 1.35;
     color: var(--color-text-muted);
   }
 
-  .actions {
+  .toolbar {
     display: flex;
-    flex-shrink: 0;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: var(--space-2);
   }
 
+  .chart-card:not(:has(.visually-hidden table))
+    .toolbar:not(:has([data-save-chart])),
   .chart-card:not(:has(.visually-hidden table)) .view-toggle,
   .chart-card:not([data-view="table"]) .download-csv,
   .chart-card[data-view="table"] :global([data-save-chart]) {
@@ -472,8 +481,8 @@ const {
       gap: var(--space-3);
     }
 
-    .head {
-      min-height: 36px;
+    h2 {
+      font-size: 1.2rem;
     }
   }
 </style>

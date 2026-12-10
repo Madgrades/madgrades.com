@@ -114,8 +114,10 @@ const count =
   query.query === ""
     ? t(m.count, { count: results.total })
     : t(m.countFor, { count: results.total, query: query.query });
-const subjectLabel = (code: string) =>
-  results.subjects.find((s) => s.id === code)?.label ?? code;
+const validSubjects = query.subjects
+  .map((code) => results.subjects.find((s) => s.id === code))
+  .filter((subject) => subject !== undefined);
+const validSubjectIds = validSubjects.map((subject) => subject.id);
 const termChipLabel =
   query.termCode === undefined
     ? undefined
@@ -123,10 +125,10 @@ const termChipLabel =
       ? t(m.offeredTerm, { term: termName(latestTerm) })
       : t(m.offeredTerm, { term: String(query.termCode) });
 const chips = [
-  ...query.subjects.map((code) => ({
-    label: subjectLabel(code),
+  ...validSubjects.map((subject) => ({
+    label: subject.label,
     removeHref: urlFor({
-      subjects: query.subjects.filter((c) => c !== code),
+      subjects: validSubjectIds.filter((c) => c !== subject.id),
       page: 1,
     }),
   })),
@@ -164,7 +166,7 @@ const chips = [
       ]),
 ];
 const activeCount =
-  query.subjects.length +
+  validSubjects.length +
   results.instructors.length +
   query.levels.length +
   (query.termCode === undefined ? 0 : 1) +
@@ -241,7 +243,7 @@ const detailFor = (course: CourseCardView): MatchedDetail | undefined => {
   };
 };
 const allCoursesActive =
-  query.subjects.length === 0 &&
+  validSubjects.length === 0 &&
   query.instructors.length === 0 &&
   query.levels.length === 0 &&
   query.termCode === undefined &&
@@ -328,10 +330,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           }))}
           levels={levels}
           offerings={offerings}
-          subjects={query.subjects.map((code) => ({
-            id: code,
-            label: subjectLabel(code),
-          }))}
+          subjects={validSubjects}
           instructors={results.instructors}
           hidden={kept}
           clearHref={clearHref}

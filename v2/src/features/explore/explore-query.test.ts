@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   entityFromPath,
   exploreQueryFromUrl,
+  maxMinimum,
   nextSort,
 } from "./explore-query.ts";
 
@@ -59,6 +60,18 @@ describe("exploreQueryFromUrl", () => {
     );
     expect(query.subjects).toEqual([]);
     expect(query.instructors).toEqual([]);
+  });
+
+  it("caps extreme minimums and drops invalid subject codes", () => {
+    const query = exploreQueryFromUrl(
+      "course",
+      new URLSearchParams(
+        "min_gpa_total=999999999&min_count_avg=5000000&subjects=266&subjects=../bad",
+      ),
+    );
+    expect(query.minGpaTotal).toBe(maxMinimum);
+    expect(query.minCountAvg).toBe(maxMinimum);
+    expect(query.subjects).toEqual(["266"]);
   });
 });
 

@@ -123,7 +123,8 @@ export interface ListQuery {
  * request's visitor address and a new page ID. Not found is `undefined`; other errors throw.
  */
 export class MadgradesApi {
-  readonly #cache = new ResponseCache(5_000);
+  readonly #metadataCache = new ResponseCache(500);
+  readonly #queryCache: ResponseCache;
   readonly #courses;
   readonly #coursePages;
   readonly #explorePages;
@@ -141,8 +142,13 @@ export class MadgradesApi {
   readonly #now: () => number;
 
   /** `now` is the clock the version check goes by, in milliseconds. */
-  constructor(transport: Transport, now: () => number = Date.now) {
+  constructor(
+    transport: Transport,
+    now: () => number = Date.now,
+    queryCacheSize = 5_000,
+  ) {
     this.#now = now;
+    this.#queryCache = new ResponseCache(queryCacheSize);
     this.#courses = createClient(CourseService, transport);
     this.#coursePages = createClient(CoursePageService, transport);
     this.#explorePages = createClient(ExplorePageService, transport);
@@ -212,8 +218,11 @@ export class MadgradesApi {
     version: string | undefined,
     key: string,
     load: () => Promise<T>,
+    bucket: "metadata" | "query" = "query",
   ): Promise<T> {
-    return this.#cache.get(version, key, load);
+    const cache =
+      bucket === "metadata" ? this.#metadataCache : this.#queryCache;
+    return cache.get(version, key, load);
   }
 
   /** @internal */
@@ -308,13 +317,19 @@ export class VisitorApi {
   #cached<T>(
     key: string,
     load: (options: CallOptions) => Promise<T>,
+    bucket: "metadata" | "query" = "query",
   ): Promise<T> {
     const version = this.#api.dataVersion(this.#options);
     return this.#timing.record((missed) =>
-      this.#api.cached(version, key, () => {
-        missed();
-        return load(this.#options);
-      }),
+      this.#api.cached(
+        version,
+        key,
+        () => {
+          missed();
+          return load(this.#options);
+        },
+        bucket,
+      ),
     );
   }
 
@@ -510,23 +525,27 @@ export class VisitorApi {
 
   /** Every term, by code. */
   terms(): Promise<ReadonlyMap<number, Term>> {
-    return this.#cached("terms", async (o) => {
-      const wires = await readAll(async (skip) => {
-        const page = await this.#api.clients.terms.listTerms(
-          { pageSize: maxPageSize, skip },
-          o,
-        );
-        return { items: page.terms, total: page.totalSize };
-      });
-      const terms = new Map<number, Term>();
-      for (const wire of wires) {
-        const term = termFromWire(wire);
-        if (term !== undefined) {
-          terms.set(term.code, term);
+    return this.#cached(
+      "terms",
+      async (o) => {
+        const wires = await readAll(async (skip) => {
+          const page = await this.#api.clients.terms.listTerms(
+            { pageSize: maxPageSize, skip },
+            o,
+          );
+          return { items: page.terms, total: page.totalSize };
+        });
+        const terms = new Map<number, Term>();
+        for (const wire of wires) {
+          const term = termFromWire(wire);
+          if (term !== undefined) {
+            terms.set(term.code, term);
+          }
         }
-      }
-      return terms;
-    });
+        return terms;
+      },
+      "metadata",
+    );
   }
 
   /**
@@ -552,18 +571,22 @@ export class VisitorApi {
 
   /** Every subject, by code. */
   subjects(): Promise<ReadonlyMap<string, Subject>> {
-    return this.#cached("subjects", async (o) => {
-      const wires = await readAll(async (skip) => {
-        const page = await this.#api.clients.subjects.listSubjects(
-          { pageSize: maxPageSize, skip },
-          o,
+    return this.#cached(
+      "subjects",
+      async (o) => {
+        const wires = await readAll(async (skip) => {
+          const page = await this.#api.clients.subjects.listSubjects(
+            { pageSize: maxPageSize, skip },
+            o,
+          );
+          return { items: page.subjects, total: page.totalSize };
+        });
+        return new Map(
+          wires.map(subjectFromWire).map((subject) => [subject.code, subject]),
         );
-        return { items: page.subjects, total: page.totalSize };
-      });
-      return new Map(
-        wires.map(subjectFromWire).map((subject) => [subject.code, subject]),
-      );
-    });
+      },
+      "metadata",
+    );
   }
 
   /**

@@ -25,9 +25,11 @@ const [chrome, results, matches, terms] = await Promise.all([
   api.terms(),
 ]);
 const latestTerm = [...terms.values()].sort((a, b) => b.code - a.code)[0];
-// Links keep only the instructors that exist, as v1 ignored the others.
+// Links keep only the subjects and instructors that exist, as v1 ignored the others.
+const validSubjects = new Set(results.subjects.map((subject) => subject.id));
 const query = {
   ...asked,
+  subjects: asked.subjects.filter((code) => validSubjects.has(code)),
   instructors: results.instructors.map((instructor) => instructor.id),
 };
 const searchBar = {

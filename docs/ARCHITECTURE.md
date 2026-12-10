@@ -104,6 +104,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Response cache | `src/api/server/response-cache.ts`, keyed by the data version |
 | Visitor address and page for rate limits | `src/api/server/visitor-address.ts`; the page ID is made in `forVisitor` and sent by `siteHeaders` in `src/api/server/transport.ts` |
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
+| Security headers | `src/site/security-headers.ts`, applied in `src/middleware.ts` |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
 | Language switcher | `src/ui/language-switcher/`, including the `/lang` endpoint (`language-switch-endpoint.ts`, re-exported by `src/pages/lang.ts`) |

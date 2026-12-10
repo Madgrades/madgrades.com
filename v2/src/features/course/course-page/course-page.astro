@@ -126,9 +126,17 @@ const comparing =
   view.selection.instructorId !== undefined ||
   view.selection.termCode !== undefined;
 const unfilteredNoGrades =
-  !comparing && view.range === undefined && view.cumulative.kind !== "graded";
+  !comparing &&
+  view.range === undefined &&
+  view.cumulative.kind !== "graded" &&
+  scoped.nonLetter.kind !== "some";
 const filteredNoGrades =
-  comparing && (scoped.grades.kind !== "graded" || view.range === undefined);
+  comparing &&
+  (scoped.grades.kind !== "graded" || view.range === undefined) &&
+  scoped.nonLetter.kind !== "some";
+const hasAfGrades = comparing
+  ? scoped.cumulative.kind === "graded" || scoped.grades.kind === "graded"
+  : scoped.grades.kind === "graded";
 const compareBaselineLabel =
   comparing && scopedActive && view.selection.instructorId !== undefined
     ? t(m.allInstructors)
@@ -182,8 +190,14 @@ const series: GradeSeries[] = comparing
         name: compareBaselineLabel,
         tone: "primary",
         grades: scoped.cumulative,
+        nonLetter: scoped.cumulativeNonLetter,
       },
-      { name: selection, tone: "compare", grades: scoped.grades },
+      {
+        name: selection,
+        tone: "compare",
+        grades: scoped.grades,
+        nonLetter: scoped.nonLetter,
+      },
     ]
   : activeSubjectBaseline !== undefined
     ? [
@@ -191,14 +205,23 @@ const series: GradeSeries[] = comparing
           name: activeSubjectBaseline.label,
           tone: "primary",
           grades: activeSubjectBaseline.grades,
+          nonLetter: scopedSubjectBaseline?.nonLetter,
         },
         {
           name: courseListings.main.label,
           tone: "compare",
           grades: scoped.grades,
+          nonLetter: scoped.nonLetter,
         },
       ]
-    : [{ name: baselineLabel, tone: "primary", grades: scoped.grades }];
+    : [
+        {
+          name: baselineLabel,
+          tone: "primary",
+          grades: scoped.grades,
+          nonLetter: scoped.nonLetter,
+        },
+      ];
 // The card's header: the selection alone, since the page title names the
 // course.
 const cardTitle = comparing
@@ -666,6 +689,7 @@ const pickerLabels: ComparePickerLabels = {
             tableToggle={!filteredNoGrades}
           >
             {!filteredNoGrades &&
+              hasAfGrades &&
               primarySubjectAbbr !== undefined &&
               baselineToggleHref !== undefined && (
                 <BaselineToggle
@@ -678,7 +702,7 @@ const pickerLabels: ComparePickerLabels = {
                   })}
                 />
               )}
-            {!filteredNoGrades && (
+            {!filteredNoGrades && hasAfGrades && (
               <SaveImage
                 slot="action"
                 title={chartTitle}

@@ -290,7 +290,8 @@ const newestFirstTerms = [...gradedTerms].reverse();
     link.addEventListener("click", () => {
       const preset = parseTimeframePreset(link.dataset.courseTimeframe);
       if (preset !== undefined) {
-        document.cookie = `${timeframeCookie}=${preset}; Path=/; Max-Age=${String(timeframeCookieMaxAge)}; SameSite=Lax`;
+        const secure = location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${timeframeCookie}=${preset}; Path=/; Max-Age=${String(timeframeCookieMaxAge)}; SameSite=Lax${secure}`;
       }
     });
   }

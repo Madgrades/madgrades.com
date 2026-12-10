@@ -65,6 +65,22 @@ describe("searchQueryFromUrl", () => {
     );
     expect(query.instructors).toEqual(["0000309711", "0000000042"]);
   });
+
+  it("drops malformed subjects and compareWith values", () => {
+    const query = searchQueryFromUrl(
+      new URLSearchParams(
+        "subjects=266&subjects=../bad&compareWith=../evil&page=999999",
+      ),
+    );
+    expect(query.subjects).toEqual(["266"]);
+    expect(query.compareWith).toBeUndefined();
+    expect(query.page).toBe(1_000);
+
+    const validCompare = searchQueryFromUrl(
+      new URLSearchParams("compareWith=GXSJ"),
+    );
+    expect(validCompare.compareWith).toBe("gxsj");
+  });
 });
 
 describe("sortParams", () => {

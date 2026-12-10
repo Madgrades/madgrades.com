@@ -1,4 +1,5 @@
 import type { Grades } from "../grades/grades.ts";
+import type { NonLetterGrades } from "../grades/non-letter-grades.ts";
 import type { Offering } from "./course-cues.ts";
 
 /** A course across its terms, such as COMP SCI 577. */
@@ -67,18 +68,21 @@ export interface SectionGrades {
   readonly section: string;
   readonly instructorIds: readonly string[];
   readonly grades: Grades;
+  readonly nonLetter?: NonLetterGrades | undefined;
 }
 
 /** A course's grades in one term. */
 export interface OfferingGrades {
   readonly termCode: number;
   readonly grades: Grades;
+  readonly nonLetter?: NonLetterGrades | undefined;
   readonly sections: readonly SectionGrades[];
 }
 
 /** Everything the course page charts: totals, per term and per instructor. */
 export interface CourseGrades {
   readonly total: Grades;
+  readonly totalNonLetter?: NonLetterGrades | undefined;
   readonly offerings: readonly OfferingGrades[];
   readonly instructors: ReadonlyMap<string, Grades>;
 }

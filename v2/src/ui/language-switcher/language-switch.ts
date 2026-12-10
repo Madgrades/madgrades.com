@@ -1,3 +1,4 @@
+import { safeReturnPath } from "../../domain/url/url-params.ts";
 import type { Locale } from "../../i18n/locale.ts";
 
 /** The endpoint that saves a language choice and sends the visitor back. */
@@ -17,10 +18,5 @@ export function languageSwitchHref(locale: Locale, current: URL): string {
  * on this site only, so the endpoint can't redirect anywhere else.
  */
 export function returnPath(back: string | null): string {
-  const base = "https://madgrades.invalid";
-  if (back?.startsWith("/") !== true) {
-    return "/";
-  }
-  const url = new URL(back, base);
-  return url.origin === base ? `${url.pathname}${url.search}` : "/";
+  return safeReturnPath(back);
 }

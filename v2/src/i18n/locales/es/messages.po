@@ -34,6 +34,12 @@ msgstr "{baseline} frente a {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ocasionalmente}}"
 
+#. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.codeLabel"
+msgstr "{code} ({name})"
+
 #. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -98,6 +104,18 @@ msgstr "{count, plural, one {# profesor coincidente} other {# profesores coincid
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# materia coincidente} other {# materias coincidentes}}"
+
+#. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummary"
+msgstr "{count, plural, one {# calificación sin letra (sin calificaciones de A a F)} other {# calificaciones sin letra (sin calificaciones de A a F)}}"
+
+#. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summary"
+msgstr "{count, plural, one {# calificación sin letra} other {# calificaciones sin letra}}"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1251,6 +1269,12 @@ msgstr "Crea un conector. Llámalo Madgrades, pega el enlace y elige Sin autenti
 msgid "privacy.collectAccountTitle"
 msgstr "Creación de una cuenta de la API"
 
+#. UW-Madison CR grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.CR"
+msgstr "Crédito"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1775,6 +1799,12 @@ msgstr "En un chat, selecciona Madgrades en el menú de herramientas y pregunta 
 msgid "ai.claude5"
 msgstr "En un chat, activa Madgrades desde el menú de herramientas y pregunta lo que quieras."
 
+#. UW-Madison I grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.I"
+msgstr "Incompleto"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2169,6 +2199,12 @@ msgstr "No hay cursos que coincidan. Prueba con menos palabras o filtros."
 msgid "shortlist.emptyTitle"
 msgstr "Aún no hay cursos guardados"
 
+#. UW-Madison N grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.N"
+msgstr "Sin crédito"
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
@@ -2220,6 +2256,12 @@ msgstr "No se encontraron cursos coincidentes."
 msgid "shortlist.addCourseNoResults"
 msgstr "No hay cursos que coincidan."
 
+#. UW-Madison NR grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.NR"
+msgstr "Sin reporte"
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2234,6 +2276,12 @@ msgstr "No se encontraron semestres."
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.empty"
 msgstr "No se encontraron materias."
+
+#. UW-Madison NW grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.NW"
+msgstr "Sin trabajo"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -2344,6 +2392,12 @@ msgstr "Abre un sitio externo"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsOptOut"
 msgstr "Desactiva la analítica y los anuncios personalizados con los enlaces de la sección Cookies anterior."
+
+#. Other non-letter grades not broken out in registrar reports.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.Other"
+msgstr "Otro"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2470,6 +2524,12 @@ msgstr "Política de privacidad"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.heading"
 msgstr "Política de privacidad"
+
+#. UW-Madison P grade meaning (ongoing thesis or research).
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.P"
+msgstr "En progreso"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2602,6 +2662,12 @@ msgstr "rev {revision}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use1"
 msgstr "Operar Madgrades y responder tus solicitudes."
+
+#. UW-Madison S grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.S"
+msgstr "Satisfactorio"
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3372,6 +3438,12 @@ msgstr "Entender qué funciones usa la gente para mejorar el sitio."
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unknown"
 msgstr "Estado desconocido"
+
+#. UW-Madison U grade meaning.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.grade.U"
+msgstr "Insatisfactorio"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

@@ -58,14 +58,18 @@ const perYear = roughly(cues.gradedPerYear);
   .course-cues {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.15rem var(--space-3);
+    gap: 0.125rem 1.125rem;
+    max-width: 100%;
     margin: 0;
     padding: 0;
+    overflow: hidden;
     list-style: none;
   }
 
-  /* Quiet facts separated by space and icons, never outlined. */
+  /* Plain facts in a line, set apart by a middle dot that stays clipped at
+     the start of any wrapped line so there is never an orphan leading dot. */
   li {
+    position: relative;
     display: inline-flex;
     align-items: center;
     font-size: var(--font-size-sm);
@@ -84,11 +88,15 @@ const perYear = roughly(cues.gradedPerYear);
     opacity: 0.72;
   }
 
-  @media (max-width: 767px) {
-    .course-cues {
-      gap: 0.1rem var(--space-2);
-    }
+  li::before {
+    content: "·";
+    position: absolute;
+    left: -0.6875rem;
+    color: var(--color-text-faint);
+    pointer-events: none;
+  }
 
+  @media (max-width: 767px) {
     li {
       font-size: var(--font-size-xs);
     }

@@ -37,6 +37,7 @@ import {
   fillCount,
   formatCompact,
   getCachedSuggestions,
+  isCoarsePointer,
   isHighConfidenceMatch,
   isInOpenDialog,
   isPhoneViewport,
@@ -159,12 +160,14 @@ export function SearchBox(props: SearchBoxProps) {
     } else if (
       variant === "hero" &&
       props.autoFocus === true &&
-      isPhoneViewport() &&
-      document.activeElement === inputRef.current
+      !isPhoneViewport() &&
+      !isCoarsePointer() &&
+      (document.activeElement === null ||
+        document.activeElement === document.body)
     ) {
-      // Mobile browsers do not open the keyboard on autofocus; clearing
-      // pre-focus guarantees the first tap triggers a clean focus + keyboard.
-      inputRef.current?.blur();
+      // Focus the home hero box on desktop only after hydration so phones never
+      // flash a pre-hydration focus ring from an SSR autofocus attribute.
+      inputRef.current?.focus({ preventScroll: true });
     } else if (
       variant === "header" &&
       isInOpenDialog(formRef.current) &&
@@ -446,9 +449,10 @@ export function SearchBox(props: SearchBoxProps) {
             name="query"
             enterKeyHint="search"
             autoComplete="off"
-            // Only the home page's box asks for it, as v1's did: it's the page's one task.
+            // Hero omits SSR autofocus so phones never flash a pre-hydration focus ring;
+            // header keeps it on empty /search.
             // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus={props.autoFocus}
+            autoFocus={variant === "hero" ? undefined : props.autoFocus}
             placeholder={placeholder}
             value={query}
             role="combobox"

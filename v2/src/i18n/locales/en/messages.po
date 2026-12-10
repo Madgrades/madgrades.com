@@ -560,6 +560,12 @@ msgstr "Bars"
 msgid "search.sort.relevance"
 msgstr "Best Match"
 
+#. Fallback link to full search page with comparison mode active.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.browseAll"
+msgstr "Browse all courses"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.description"
@@ -678,6 +684,11 @@ msgid "searchBox.clear"
 msgstr "Clear search"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.close"
+msgstr "Close"
+
+#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.close"
 msgstr "Close"
@@ -727,6 +738,12 @@ msgstr "Compare my planned fall schedule: COMP SCI 300, MATH 222, and STAT 302."
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
 msgstr "Compare UW-Madison courses side by side."
+
+#. Dialog title when picking a second course to compare against.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingAdd"
+msgstr "Compare with {course}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -778,6 +795,12 @@ msgstr "Cookies are small files a website stores in your browser."
 msgid "shortlist.copied"
 msgstr "Copied"
 
+#. Brief confirmation shown after copying the comparison link.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copied"
+msgstr "Copied"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copied"
@@ -788,9 +811,21 @@ msgstr "Copied"
 msgid "ai.copy"
 msgstr "Copy"
 
+#. Accessible label for the copy comparison link button.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLinkAria"
+msgstr "Copy comparison link"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.copyLink"
+msgstr "Copy link"
+
+#. Button that copies the shareable comparison URL.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.copyLink"
 msgstr "Copy link"
 
 #. js-lingui-explicit-id
@@ -917,6 +952,12 @@ msgstr "Cumulative"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleCompare"
 msgstr "Cumulative vs. {selection}"
+
+#. Badge on a course already selected in the active comparison.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.current"
+msgstr "Current"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1481,6 +1522,12 @@ msgstr "Methodology"
 msgid "about.methodology"
 msgstr "Methodology"
 
+#. Accessible label on the mini grade distribution preview bars.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.mostCommonGrade"
+msgstr "Most common: {grade}"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
@@ -1567,6 +1614,11 @@ msgstr "No grades on record."
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "No instructors match."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.noResults"
+msgstr "No matching courses found."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1681,6 +1733,12 @@ msgstr "Open Claude on the web at <0>claude.ai</0> or in the desktop app."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
 msgstr "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned on."
+
+#. Link that opens both compared courses in the Shortlist view.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.openShortlist"
+msgstr "Open in Shortlist"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -1824,6 +1882,12 @@ msgstr "Remove comparison"
 msgid "filterChips.remove"
 msgstr "Remove filter {label}"
 
+#. Dialog title when replacing one of the two compared courses.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.headingReplace"
+msgstr "Replace {course}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.replace"
@@ -1934,6 +1998,16 @@ msgid "searchBox.label"
 msgstr "Search courses"
 
 #. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchPlaceholder"
+msgstr "Search courses (e.g. MATH 340, Algorithms)"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.searchLabel"
+msgstr "Search for a course to compare"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchLabel"
 msgstr "Search instructors"
@@ -1942,6 +2016,11 @@ msgstr "Search instructors"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.instructors"
 msgstr "Search instructors..."
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.unavailable"
+msgstr "Search is unavailable right now."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2115,16 +2194,16 @@ msgstr "Showing {term}, clear term filter"
 msgid "search.corrected"
 msgstr "Showing results for {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Since 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Signing in: the API website uses cookies to keep you signed in. They are needed for sign-in to work."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -2290,6 +2369,12 @@ msgstr "Summer"
 msgid "course.offeringSummer"
 msgstr "Summer"
 
+#. Action button that swaps the left and right compared courses.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.swap"
+msgstr "Swap courses"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
@@ -2452,6 +2537,11 @@ msgstr "Try a course number, subject or title."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.retry"
 msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.hint"
+msgstr "Type a subject, number, or title to pick a course."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

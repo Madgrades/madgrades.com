@@ -34,6 +34,11 @@ import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
+import {
+  ComparePicker,
+  type ComparePickerLabels,
+} from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import { headingListings, selectionLabel } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
@@ -160,6 +165,20 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
 });
+const compareHeading = t(pm.headingAdd, {
+  course: courseListings.main.label,
+});
+const pickerLabels: ComparePickerLabels = {
+  searchLabel: t(pm.searchLabel),
+  searchPlaceholder: t(pm.searchPlaceholder),
+  close: t(pm.close),
+  hint: t(pm.hint),
+  noResults: t(pm.noResults),
+  unavailable: t(pm.unavailable),
+  current: t(pm.current),
+  browseAll: t(pm.browseAll),
+  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
+};
 ---
 
 <div class="container course-page">
@@ -173,7 +192,13 @@ const gpaTermHrefs = gpa.terms.map((term) => {
   {view.range === undefined ? (
     <div class="no-grades">
       <p>{t(m.noGrades)}</p>
-      <a class="button" href={compareHref}>
+      <a
+        class="button"
+        href={compareHref}
+        data-compare-picker
+        data-compare-mode="add"
+        data-compare-heading={compareHeading}
+      >
         {t(m.compare)}
       </a>
     </div>
@@ -207,6 +232,9 @@ const gpaTermHrefs = gpa.terms.map((term) => {
           class="quick-pill compare-pill"
           href={compareHref}
           aria-label={t(m.compare)}
+          data-compare-picker
+          data-compare-mode="add"
+          data-compare-heading={compareHeading}
         >
           {t(m.comparePill)}
         </a>
@@ -309,7 +337,13 @@ const gpaTermHrefs = gpa.terms.map((term) => {
                 />
               </FilterSheet>
             </div>
-            <a class="button compare" href={compareHref}>
+            <a
+              class="button compare"
+              href={compareHref}
+              data-compare-picker
+              data-compare-mode="add"
+              data-compare-heading={compareHeading}
+            >
               {t(m.compare)}
             </a>
           </div>
@@ -324,6 +358,15 @@ const gpaTermHrefs = gpa.terms.map((term) => {
       </div>
     </>
   )}
+  <ComparePicker
+    client:idle
+    firstCourse={{ code: course.code, title }}
+    firstSelection={view.selection}
+    excludeCodes={[course.code]}
+    defaultHeading={compareHeading}
+    defaultFallbackHref={compareHref}
+    labels={pickerLabels}
+  />
 </div>
 
 <style>

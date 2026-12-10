@@ -16,7 +16,6 @@ const colors: ChartColors = {
   compare: "#c5050c",
   histBar: "#c95f5e",
   histBarPeak: "#c5050c",
-  histPeakEdge: "#6e0408",
   histLabelPeak: "#b00a10",
   accent: "#c5050c",
   font: "sans-serif",
@@ -165,7 +164,6 @@ describe("drawChart", () => {
     expect(rects.length).toBeGreaterThanOrEqual(4);
     expect(rectFills).toContain(colors.histBar);
     expect(rectFills).toContain(colors.histBarPeak);
-    expect(rectFills).toContain(colors.histPeakEdge);
     expect(rectFills).not.toContain(colors.primary);
     expect(getClips()).toBe(0);
   });

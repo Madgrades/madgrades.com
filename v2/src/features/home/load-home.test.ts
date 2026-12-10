@@ -89,7 +89,7 @@ describe("loadHome", () => {
     expect(data.popularSubjects[0]).toMatchObject({
       code: "100",
       abbreviation: "SUBJ A",
-      href: "/subjects/100",
+      href: "/subjects/100/subject-0",
       graded: 10000,
     });
     expect(data.totalSubjects).toBe(1);

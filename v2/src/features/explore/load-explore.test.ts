@@ -79,7 +79,9 @@ describe("loadExplore", () => {
     expect((await load("instructor", "")).data.rows[0]?.href).toBe(
       "/instructors/gxsj/algorithms",
     );
-    expect((await load("subject", "")).data.rows[0]?.href).toBe("/subjects/c1");
+    expect((await load("subject", "")).data.rows[0]?.href).toBe(
+      "/subjects/c1/algorithms",
+    );
   });
 
   it("passes the pages, chips and row grades through", async () => {

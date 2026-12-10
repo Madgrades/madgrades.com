@@ -20,7 +20,7 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     expect(robots).toContain("ai-train=no");
     const sitemap = /^Sitemap: (.+)$/m.exec(robots)?.[1] ?? "";
     const xml = await (await request.get(new URL(sitemap).pathname)).text();
-    expect(xml).toContain("/subjects/266</loc>");
+    expect(xml).toContain("/subjects/266/computer-sciences</loc>");
     expect(xml).toContain("/ai</loc>");
   });
 
@@ -135,9 +135,17 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
       `<meta name="twitter:image" content="https://madgrades.com/og/courses/${algorithms}.png">`,
     );
 
-    const subjectHtml = await (await request.get("/subjects/266")).text();
+    const subjectHtml = await (
+      await request.get("/subjects/266/computer-sciences")
+    ).text();
     expect(subjectHtml).toContain(
       "<title>Computer Sciences - Madgrades</title>",
+    );
+    expect(subjectHtml).toContain(
+      '<link rel="canonical" href="https://madgrades.com/subjects/266/computer-sciences">',
+    );
+    expect(subjectHtml).toContain(
+      '<meta property="og:url" content="https://madgrades.com/subjects/266/computer-sciences">',
     );
     expect(subjectHtml).toContain(
       '<meta property="og:image" content="https://madgrades.com/og/subjects/266.png">',

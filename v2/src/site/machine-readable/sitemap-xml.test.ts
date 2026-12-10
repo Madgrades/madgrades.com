@@ -25,8 +25,8 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/subjects",
       "https://staging.madgrades.com/instructors",
       "https://staging.madgrades.com/terms",
-      "https://staging.madgrades.com/subjects/266",
-      "https://staging.madgrades.com/subjects/A%26B",
+      "https://staging.madgrades.com/subjects/266/266",
+      "https://staging.madgrades.com/subjects/A%26B/a-and-b",
     ]);
     expect(xml).toMatch(/^<\?xml version="1.0" encoding="UTF-8"\?>\n<urlset /);
   });

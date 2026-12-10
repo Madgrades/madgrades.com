@@ -69,7 +69,7 @@ test.describe("explore redirects and directories", { tag: "@journey:explore" }, 
     await page
       .locator(".directory-row", { hasText: "Computer Sciences" })
       .click();
-    await expect(page).toHaveURL(/\/subjects\/266$/);
+    await expect(page).toHaveURL(/\/subjects\/266\/computer-sciences$/);
   });
 
   test("/instructors supports search and A to Z browsing without GPA", async ({

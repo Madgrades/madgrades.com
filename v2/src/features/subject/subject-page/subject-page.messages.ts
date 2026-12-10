@@ -19,6 +19,11 @@ export const subjectPageMessages = {
     message: "{subject}: Cumulative",
   },
   range: /*i18n*/ { id: "subject.range", message: "{first} to {last}" },
+  courses: /*i18n*/ {
+    id: "subject.courses",
+    message: "Courses",
+    comment: "Section heading for the course list on a subject page.",
+  },
   courseCount: /*i18n*/ {
     id: "subject.courseCount",
     message: "{count, plural, one {# course} other {# courses}}",
@@ -57,12 +62,6 @@ export const subjectPageMessages = {
     message: "Clear",
     comment: "Link to clear active course filters on a subject page.",
   },
-  overallGrades: /*i18n*/ {
-    id: "subject.overallGrades",
-    message: "Overall grades",
-    comment:
-      "Section heading and jump link for the subject's overall grade charts.",
-  },
   noCoursesInTerm: /*i18n*/ {
     id: "subject.noCoursesInTerm",
     message: "No courses in this subject were offered in {term}.",
@@ -76,6 +75,18 @@ export const subjectPageMessages = {
   showAllCourses: /*i18n*/ {
     id: "subject.showAllCourses",
     message: "Show all courses",
+  },
+  showAllCount: /*i18n*/ {
+    id: "subject.showAllCount",
+    message: "Show all {count} courses",
+    comment:
+      "Button below a collapsed course list on a subject page to expand all courses.",
+  },
+  showFewer: /*i18n*/ {
+    id: "subject.showFewer",
+    message: "Show fewer",
+    comment:
+      "Button below an expanded course list on a subject page to collapse back to the initial courses.",
   },
   noGrades: /*i18n*/ {
     id: "subject.noGrades",

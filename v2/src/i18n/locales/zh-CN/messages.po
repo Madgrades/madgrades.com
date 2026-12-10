@@ -747,6 +747,11 @@ msgid "course.clearInstructor"
 msgstr "清除 {name}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr "清除 {term}"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr "全部清空"
@@ -1591,11 +1596,6 @@ msgid "about.openSource"
 msgstr "Madgrades 是<0>开源</0>的。欢迎提交 Pull Request：总有新功能可以添加，也总有 bug 需要修复。"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.aboutText"
-msgstr "Madgrades 是由 UW-Madison 学生和校友共同构建的小型开源项目。它把注册处发布的 PDF 成绩报告整理得一目了然，涵盖自 1996 年以来每个学期几乎所有课程。"
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr "Madgrades 面向大学生群体，并非为 13 岁以下儿童设计，我们也不会有意收集其信息。如果你认为有儿童向我们提供了信息，请发邮件告知，我们将及时删除。"
@@ -1609,6 +1609,11 @@ msgstr "Madgrades 与 UW-Madison 没有关联，也未获其认可，这些数�
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades 与 UW-Madison 无隶属关系。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科和教师轻松搜索。它免费、开源，由 UW-Madison 的学生和校友共同维护。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2583,6 +2588,18 @@ msgstr "跟随系统"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "表格"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainClear"
+msgstr "再次点击清除"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainFilter"
+msgstr "再次点击筛选"
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id

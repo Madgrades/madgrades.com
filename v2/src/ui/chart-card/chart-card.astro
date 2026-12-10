@@ -6,6 +6,7 @@
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
+import { buildDownloadStem } from "./download-filename.ts";
 
 interface Props {
   /** Optional anchor ID on the section, such as "gpa-by-term". */
@@ -14,6 +15,8 @@ interface Props {
   title: string;
   /** Quiet context shown alongside or beneath the title, such as a term span. */
   subtitle?: string | undefined;
+  /** Clean filename stem (without extension) for CSV downloads. */
+  downloadName?: string | undefined;
   class?: string;
   /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
   filterResults?: boolean;
@@ -26,11 +29,17 @@ const {
   id,
   title,
   subtitle,
+  downloadName,
   class: className,
   filterResults = false,
   tableToggle = true,
   dotsToggle = false,
 } = Astro.props;
+
+const csvFilename = buildDownloadStem(
+  downloadName !== undefined ? [downloadName] : [title],
+  "data",
+);
 
 const trimmedSubtitle = subtitle?.trim();
 const displaySubtitle =
@@ -49,9 +58,7 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
 >
   <div class="head">
     <h2>{title}</h2>
-    {displaySubtitle !== undefined && (
-      <p class="subtitle">{displaySubtitle}</p>
-    )}
+    {displaySubtitle !== undefined && <p class="subtitle">{displaySubtitle}</p>}
   </div>
   <slot />
   {hasToolbar && (
@@ -92,7 +99,7 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
           type="button"
           class="download-csv"
           data-download-csv
-          data-csv-title={title}
+          data-csv-filename={csvFilename}
           aria-label={t(m.downloadCsv)}
           title={t(m.downloadCsv)}
         >
@@ -111,14 +118,6 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
       return `"${cleaned.replaceAll('"', '""')}"`;
     }
     return cleaned;
-  }
-
-  function slugifyTitle(title: string): string {
-    const slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    return slug === "" ? "data" : slug;
   }
 
   document.querySelectorAll<HTMLElement>(".chart-card").forEach((card) => {
@@ -222,7 +221,8 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `${slugifyTitle(csvBtn.dataset.csvTitle ?? "data")}.csv`;
+        const csvStem = csvBtn.dataset.csvFilename;
+        link.download = `${csvStem !== undefined && csvStem !== "" ? csvStem : "data"}.csv`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });

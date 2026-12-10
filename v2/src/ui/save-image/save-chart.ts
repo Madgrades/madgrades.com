@@ -1,12 +1,5 @@
+import { buildDownloadStem } from "../chart-card/download-filename.ts";
 import { drawChart, type ChartColors, type ChartImage } from "./chart-image.ts";
-
-function slugifyTitle(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return slug === "" ? "madgrades-chart" : slug;
-}
 
 /**
  * Saves the chart described by `button`'s data as a 2x PNG drawn on an
@@ -53,7 +46,12 @@ export async function saveChart(button: HTMLButtonElement): Promise<void> {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${slugifyTitle(chart.title)}.png`;
+  const rawFilename = button.dataset.filename;
+  const stem =
+    rawFilename !== undefined && rawFilename !== ""
+      ? rawFilename
+      : buildDownloadStem([chart.title], "madgrades-chart");
+  link.download = `${stem}.png`;
   link.click();
   setTimeout(() => {
     URL.revokeObjectURL(url);

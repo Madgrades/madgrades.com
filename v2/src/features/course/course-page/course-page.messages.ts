@@ -54,6 +54,10 @@ export const coursePageMessages = {
     id: "course.clearInstructor",
     message: "Clear {name}",
   },
+  clearTerm: /*i18n*/ {
+    id: "course.clearTerm",
+    message: "Clear {term}",
+  },
   semesterAllPill: /*i18n*/ {
     id: "course.semesterAllPill",
     message: "Semester: All",

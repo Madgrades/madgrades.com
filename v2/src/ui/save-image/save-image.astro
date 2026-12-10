@@ -12,6 +12,7 @@ import {
 } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import { buildDownloadStem } from "../chart-card/download-filename.ts";
 import { gradeChartMessages } from "../grade-chart/grade-chart.messages.ts";
 import type { ChartImage } from "./chart-image.ts";
 import { saveImageMessages as m } from "./save-image.messages.ts";
@@ -21,12 +22,16 @@ type Props =
       kind?: "grades";
       title: string;
       subtitle?: string | undefined;
+      /** Clean filename stem (without extension) for PNG downloads. */
+      downloadName?: string | undefined;
       series: readonly GradeSeries[];
     }
   | {
       kind: "gpa";
       title: string;
       subtitle?: string | undefined;
+      /** Clean filename stem (without extension) for PNG downloads. */
+      downloadName?: string | undefined;
       terms: readonly string[];
       series: readonly GpaSeries[];
     };
@@ -75,6 +80,10 @@ const hasData =
   chart.kind === "gpa"
     ? chart.terms.length > 0 && chart.series.length > 0
     : chart.series.length > 0;
+const filename = buildDownloadStem(
+  props.downloadName !== undefined ? [props.downloadName] : [props.title],
+  "madgrades-chart",
+);
 ---
 
 {hasData && (
@@ -83,6 +92,7 @@ const hasData =
     class="save-image"
     data-save-chart
     data-chart={JSON.stringify(chart)}
+    data-filename={filename}
     data-saving={t(m.saving)}
     aria-label={t(m.save)}
     title={t(m.save)}

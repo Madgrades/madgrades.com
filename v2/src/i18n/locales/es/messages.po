@@ -745,6 +745,11 @@ msgid "course.clearInstructor"
 msgstr "Quitar {name}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr "Quitar {term}"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr "Limpiar todo"
@@ -1589,11 +1594,6 @@ msgid "about.openSource"
 msgstr "Madgrades es de <0>código abierto</0>. Las contribuciones son bienvenidas: siempre hay funciones por agregar y errores por corregir."
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.aboutText"
-msgstr "Madgrades es un pequeño proyecto de código abierto creado por estudiantes y exalumnos de UW-Madison. Organiza los informes PDF de calificaciones de la oficina de registro, que cubren casi todos los cursos de cada semestre desde 1996."
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenText"
 msgstr "Madgrades está hecho para estudiantes universitarios. No está dirigido a menores de 13 años y no recopilamos intencionadamente su información. Si crees que un menor nos ha dado información, escríbenos y la eliminaremos."
@@ -1607,6 +1607,11 @@ msgstr "Madgrades no está afiliado ni respaldado por UW-Madison, y estos no son
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unaffiliated"
 msgstr "Madgrades no está afiliado con UW-Madison."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.aboutText"
+msgstr "Madgrades hace que los informes públicos de calificaciones de UW-Madison sean fáciles de buscar por curso, materia y profesor. Es gratuito, de código abierto y mantenido por estudiantes y exalumnos de UW-Madison."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2581,6 +2586,18 @@ msgstr "Sistema"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.table"
 msgstr "Tabla"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainClear"
+msgstr "Toca de nuevo para quitar"
+
+#. Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tapAgainFilter"
+msgstr "Toca de nuevo para filtrar"
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id

@@ -83,7 +83,7 @@ describe("EntitySelect", () => {
     expect(container.querySelector('input[type="hidden"]')).toBeNull();
   });
 
-  it("shows a spinner while a search runs, then the results", async () => {
+  it("shows a spinner and skeleton rows immediately on keystroke, then the results", async () => {
     const { container } = render(
       <EntitySelect
         kind="subject"
@@ -93,11 +93,41 @@ describe("EntitySelect", () => {
         client={fakeSubjectApi()}
       />,
     );
-    fireEvent.input(screen.getByRole("combobox"), {
+    const combobox = screen.getByRole("combobox");
+    fireEvent.input(combobox, {
       target: { value: "comp" },
     });
+    expect(combobox).toHaveAttribute("aria-expanded", "true");
     expect(container.querySelector(".spinner")).not.toBeNull();
+    expect(container.querySelectorAll(".entity-select-skel-row").length).toBe(
+      3,
+    );
+    expect(container.querySelector(".picker-skel")).not.toBeNull();
     await screen.findByRole("option", { name: "Computer Sciences" });
     expect(container.querySelector(".spinner")).toBeNull();
+    expect(container.querySelector(".entity-select-skel-row")).toBeNull();
+  });
+
+  it("clears spinner and skeleton rows immediately when edited back to empty", () => {
+    const { container } = render(
+      <EntitySelect
+        kind="subject"
+        name="subjects"
+        selected={[]}
+        labels={subjectLabels}
+        client={fakeSubjectApi()}
+      />,
+    );
+    const combobox = screen.getByRole("combobox");
+    fireEvent.input(combobox, { target: { value: "comp" } });
+    expect(container.querySelector(".spinner")).not.toBeNull();
+    expect(container.querySelector(".entity-select-skel-row")).not.toBeNull();
+
+    fireEvent.input(combobox, { target: { value: "" } });
+    expect(container.querySelector(".spinner")).toBeNull();
+    expect(container.querySelector(".entity-select-skel-row")).toBeNull();
+    expect(
+      screen.getByText("Start typing to see results."),
+    ).toBeInTheDocument();
   });
 });

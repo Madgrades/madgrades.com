@@ -116,19 +116,9 @@
 
 .compare-picker-spinner {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
+  font-size: 16px;
   margin-left: var(--space-2);
-  border: 2px solid var(--color-divider);
-  border-top-color: var(--color-accent);
-  border-radius: 999px;
-  animation: compare-picker-spin 0.65s linear infinite;
-}
-
-@keyframes compare-picker-spin {
-  to {
-    transform: rotate(360deg);
-  }
+  color: var(--color-text-muted);
 }
 
 .compare-picker-body {
@@ -245,6 +235,29 @@
 .compare-picker-spark .base {
   stroke: var(--color-divider);
   stroke-width: 1;
+}
+
+.compare-picker-skel-row {
+  cursor: default;
+  pointer-events: none;
+}
+
+.compare-picker-skel-row .compare-picker-option-main {
+  gap: 0.35rem;
+}
+
+.compare-picker-skel-code {
+  height: 0.72rem;
+}
+
+.compare-picker-skel-title {
+  height: 0.95rem;
+}
+
+.compare-picker-skel-spark {
+  width: 56px;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 .compare-picker-foot {

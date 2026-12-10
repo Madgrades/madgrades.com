@@ -99,6 +99,22 @@ const letterItems: DirectoryLetterItem[] = [
   />
 
   <div class="results" data-instructors-results>
+    <ol
+      class="index instructors-skel"
+      data-instructors-skeleton
+      aria-hidden="true"
+    >
+      {["62%", "48%", "70%", "54%", "66%", "50%", "58%", "64%"].map((width) => (
+        <li class="instructors-skel-row">
+          <span
+            class="picker-skel instructors-skel-name"
+            style={`width: ${width}`}
+          />
+          <span class="picker-skel instructors-skel-spark" />
+        </li>
+      ))}
+    </ol>
+
     {chips.length > 0 && (
       <div class="chips-row">
         <FilterChips chips={chips} />
@@ -141,35 +157,6 @@ const letterItems: DirectoryLetterItem[] = [
     padding-bottom: var(--space-8);
   }
 
-  .results {
-    transition: opacity var(--duration-fast);
-  }
-
-  .results[aria-busy="true"],
-  .results[data-loading="true"] {
-    opacity: 0.55;
-    animation: instructors-loading-pulse 1.2s ease-in-out infinite;
-  }
-
-  @keyframes instructors-loading-pulse {
-    0%,
-    100% {
-      opacity: 0.55;
-    }
-
-    50% {
-      opacity: 0.78;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .results[aria-busy="true"],
-    .results[data-loading="true"] {
-      opacity: 0.6;
-      animation: none;
-    }
-  }
-
   .chips-row {
     margin-bottom: var(--space-4);
   }
@@ -181,6 +168,37 @@ const letterItems: DirectoryLetterItem[] = [
     margin: 0 0 var(--space-5);
     padding: 0;
     list-style: none;
+  }
+
+  .index.instructors-skel {
+    display: none;
+  }
+
+  .results[data-loading="true"] > :not(.instructors-skel) {
+    display: none;
+  }
+
+  .results[data-loading="true"] > .index.instructors-skel {
+    display: grid;
+  }
+
+  .instructors-skel-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 52px;
+    padding-block: var(--space-2);
+  }
+
+  .instructors-skel-name {
+    height: 0.95rem;
+  }
+
+  .instructors-skel-spark {
+    width: 56px;
+    height: 22px;
+    flex-shrink: 0;
   }
 
   .empty {

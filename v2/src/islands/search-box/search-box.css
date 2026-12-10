@@ -549,6 +549,13 @@
   color: var(--color-text-muted);
 }
 
+.search-box-live-scope {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-1);
+}
+
 @media (min-width: 768px) {
   .search-box-results.has-live.has-list {
     display: grid;
@@ -691,15 +698,6 @@
   display: none;
 }
 
-@keyframes search-box-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
 @keyframes search-box-fade-in {
   from {
     opacity: 0.45;
@@ -712,19 +710,6 @@
 .search-box-live:not(.search-box-skel-live),
 .search-box-list:not(.search-box-skel-list) {
   animation: search-box-fade-in 120ms ease-out;
-}
-
-.search-box-skel {
-  display: block;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--color-chip-bg) 25%,
-    var(--color-surface-hover) 50%,
-    var(--color-chip-bg) 75%
-  );
-  background-size: 200% 100%;
-  animation: search-box-shimmer 1.3s ease-in-out infinite;
 }
 
 .search-box-skel-live,

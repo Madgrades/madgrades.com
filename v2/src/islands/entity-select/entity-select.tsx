@@ -38,8 +38,7 @@ type Options =
   | { readonly kind: "closed" }
   /** Open with nothing typed yet: says to start typing, as v1 did. */
   | { readonly kind: "hint" }
-  /** A search is running; the last results stay listed until it answers. */
-  | { readonly kind: "loading"; readonly options: readonly EntityOption[] }
+  | { readonly kind: "loading" }
   | { readonly kind: "ready"; readonly options: readonly EntityOption[] }
   | { readonly kind: "failed" };
 
@@ -105,13 +104,7 @@ export function EntitySelect(props: EntitySelectProps) {
       setOptions({ kind: "hint" });
       return;
     }
-    setOptions((current) => ({
-      kind: "loading",
-      options:
-        current.kind === "ready" || current.kind === "loading"
-          ? current.options
-          : [],
-    }));
+    setOptions({ kind: "loading" });
     timerRef.current = setTimeout(() => {
       const controller = new AbortController();
       requestRef.current = controller;
@@ -151,15 +144,8 @@ export function EntitySelect(props: EntitySelectProps) {
     setOptions({ kind: "closed" });
   }
 
-  const list =
-    options.kind === "ready" || options.kind === "loading"
-      ? options.options
-      : [];
-  const open =
-    options.kind === "hint" ||
-    options.kind === "ready" ||
-    options.kind === "failed" ||
-    (options.kind === "loading" && list.length > 0);
+  const list = options.kind === "ready" ? options.options : [];
+  const open = options.kind !== "closed";
 
   // Inside a phone filter sheet, keep the active picker and its inline list
   // scrolled into view above the on-screen keyboard.
@@ -293,6 +279,19 @@ export function EntitySelect(props: EntitySelectProps) {
         {options.kind === "hint" && (
           <li className="entity-select-message">{labels.startTyping}</li>
         )}
+        {options.kind === "loading" &&
+          ["68%", "52%", "60%"].map((width, index) => (
+            <li
+              key={index}
+              className="entity-select-option entity-select-skel-row"
+              aria-hidden="true"
+            >
+              <span
+                className="picker-skel entity-select-skel-label"
+                style={{ width }}
+              />
+            </li>
+          ))}
         {options.kind === "failed" && (
           <li className="entity-select-message">{labels.unavailable}</li>
         )}

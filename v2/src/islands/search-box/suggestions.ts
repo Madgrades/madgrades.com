@@ -3,6 +3,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 
 /** The search box's suggestions for what was typed. */
 export type Suggestions =
@@ -82,16 +83,21 @@ export interface CachedSuggestions {
 const maxSuggestionCache = 50;
 const suggestionCache = new Map<string, CachedSuggestions>();
 
-function cacheKey(query: string, compareWith: string | undefined): string {
-  return `${compareWith ?? ""}\0${query.trim().toLowerCase().replace(/\s+/g, " ")}`;
+function cacheKey(
+  query: string,
+  compareWith: string | undefined,
+  timeframe: TimeframePreset = "all",
+): string {
+  return `${timeframe}\0${compareWith ?? ""}\0${query.trim().toLowerCase().replace(/\s+/g, " ")}`;
 }
 
 /** Returns cached suggestions (and refreshes LRU order), if present. */
 export function getCachedSuggestions(
   query: string,
   compareWith: string | undefined,
+  timeframe?: TimeframePreset,
 ): CachedSuggestions | undefined {
-  const key = cacheKey(query, compareWith);
+  const key = cacheKey(query, compareWith, timeframe);
   const hit = suggestionCache.get(key);
   if (hit !== undefined) {
     suggestionCache.delete(key);
@@ -105,8 +111,9 @@ export function setCachedSuggestions(
   query: string,
   compareWith: string | undefined,
   entry: CachedSuggestions,
+  timeframe?: TimeframePreset,
 ): void {
-  const key = cacheKey(query, compareWith);
+  const key = cacheKey(query, compareWith, timeframe);
   if (suggestionCache.has(key)) {
     suggestionCache.delete(key);
   } else if (suggestionCache.size >= maxSuggestionCache) {

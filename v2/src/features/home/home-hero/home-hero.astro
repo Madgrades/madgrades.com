@@ -14,10 +14,7 @@ import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import {
-  selectSpecimens,
-  type HomeSpecimen,
-} from "./select-specimens.ts";
+import { selectSpecimens, type HomeSpecimen } from "./select-specimens.ts";
 import { homeHeroMessages as m } from "./home-hero.messages.ts";
 import { searchExamplesFile } from "./search-examples-file.ts";
 import { selectTryChips } from "./try-chips.ts";
@@ -92,6 +89,7 @@ const headlineWords = t(m.headline).split(" ");
           client:load
           variant="hero"
           autoFocus
+          timeframe={Astro.locals.timeframePreset}
           {...search}
           examplesUrl={searchExamplesFile.url}
           tryChips={tryChips}

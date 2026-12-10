@@ -14,6 +14,7 @@ import {
   gradedTotal,
   type Grades,
 } from "../../domain/grades/grades.ts";
+import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 import {
   coursePath,
   instructorPath,
@@ -78,6 +79,9 @@ export interface SearchBoxLabels {
   readonly previewChart: string;
   readonly oneResult: string;
   readonly resultsCount: string;
+  readonly timeframeAll: string;
+  readonly timeframe5y: string;
+  readonly timeframe10y: string;
 }
 
 export interface SearchBoxProps {
@@ -88,6 +92,7 @@ export interface SearchBoxProps {
    */
   readonly subjectNamesUrl: string;
   readonly labels: SearchBoxLabels;
+  readonly timeframe?: TimeframePreset | undefined;
   readonly initialQuery?: string;
   /** Focus the box when the page loads, as the home page's does. */
   readonly autoFocus?: boolean;
@@ -117,6 +122,21 @@ function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
       return labels.summerOnly;
     case "occasionally":
       return labels.occasionally;
+  }
+}
+
+function timeframeLabel(
+  preset: TimeframePreset | undefined,
+  labels: SearchBoxLabels,
+): string {
+  switch (preset) {
+    case "5y":
+      return labels.timeframe5y;
+    case "10y":
+      return labels.timeframe10y;
+    case "all":
+    case undefined:
+      return labels.timeframeAll;
   }
 }
 
@@ -226,7 +246,11 @@ export function SearchBox(props: SearchBoxProps) {
       setHoverPreviewId(undefined);
       return;
     }
-    const cached = getCachedSuggestions(trimmed, props.compareWith);
+    const cached = getCachedSuggestions(
+      trimmed,
+      props.compareWith,
+      props.timeframe,
+    );
     if (cached !== undefined) {
       setPreviewId(cached.courses[0]?.id);
       setHoverPreviewId(undefined);
@@ -248,7 +272,12 @@ export function SearchBox(props: SearchBoxProps) {
       clientRef.current ??= createBrowserApi();
       const client = clientRef.current;
 
-      const suggestPromise = client.suggest(trimmed, controller.signal);
+      const suggestPromise = client.suggest(
+        trimmed,
+        controller.signal,
+        undefined,
+        props.timeframe,
+      );
       const namesPromise = loadSubjectNames(props.subjectNamesUrl);
 
       void suggestPromise.then(
@@ -267,11 +296,16 @@ export function SearchBox(props: SearchBoxProps) {
               : [];
           setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
-          setCachedSuggestions(trimmed, props.compareWith, {
-            courses: result.courses,
-            subjects: nextSubjects,
-            instructors: nextInstructors,
-          });
+          setCachedSuggestions(
+            trimmed,
+            props.compareWith,
+            {
+              courses: result.courses,
+              subjects: nextSubjects,
+              instructors: nextInstructors,
+            },
+            props.timeframe,
+          );
           setSuggestions({
             kind: "ready",
             query: trimmed,
@@ -585,9 +619,7 @@ export function SearchBox(props: SearchBoxProps) {
           <span className="search-box-try-label">{labels.tryLabel}:</span>
           {(
             props.tryChips ??
-            quickPickQueries.map(
-              (label): TryChip => ({ kind: "query", label }),
-            )
+            quickPickQueries.map((label): TryChip => ({ kind: "query", label }))
           ).map((chip) =>
             chip.kind === "link" ? (
               <a
@@ -834,34 +866,34 @@ function SearchBoxSkeleton() {
       <div className="search-box-live search-box-skel-live" aria-hidden="true">
         <div className="search-box-live-head">
           <div className="search-box-live-titles">
-            <span className="search-box-skel search-box-skel-code" />
-            <span className="search-box-skel search-box-skel-title" />
+            <span className="picker-skel search-box-skel-code" />
+            <span className="picker-skel search-box-skel-title" />
           </div>
         </div>
         <div className="search-box-live-cues">
-          <span className="search-box-skel search-box-skel-chip" />
-          <span className="search-box-skel search-box-skel-chip" />
+          <span className="picker-skel search-box-skel-chip" />
+          <span className="picker-skel search-box-skel-chip" />
         </div>
         <div className="search-box-live-bars">
           {barHeights.map((height, index) => (
             <div key={index} className="search-box-live-col">
               <div className="search-box-live-track">
                 <div
-                  className="search-box-skel search-box-skel-bar"
+                  className="picker-skel search-box-skel-bar"
                   style={{ height: `${String(height)}%` }}
                 />
               </div>
-              <span className="search-box-skel search-box-skel-grade" />
+              <span className="picker-skel search-box-skel-grade" />
             </div>
           ))}
         </div>
         <div className="search-box-live-foot">
-          <span className="search-box-skel search-box-skel-foot" />
+          <span className="picker-skel search-box-skel-foot" />
         </div>
       </div>
       <div className="search-box-list search-box-skel-list" aria-hidden="true">
         <div className="search-box-group" role="presentation">
-          <span className="search-box-skel search-box-skel-group" />
+          <span className="picker-skel search-box-skel-group" />
         </div>
         {rows.map((row, index) => (
           <div
@@ -870,15 +902,15 @@ function SearchBoxSkeleton() {
           >
             <span className="search-box-option-main">
               <span
-                className="search-box-skel search-box-skel-row-title"
+                className="picker-skel search-box-skel-row-title"
                 style={{ width: row.titleWidth }}
               />
               <span
-                className="search-box-skel search-box-skel-row-meta"
+                className="picker-skel search-box-skel-row-meta"
                 style={{ width: row.metaWidth }}
               />
             </span>
-            <span className="search-box-skel search-box-skel-spark" />
+            <span className="picker-skel search-box-skel-spark" />
           </div>
         ))}
       </div>
@@ -1024,7 +1056,13 @@ function LiveCourseChart(props: {
         })}
       </div>
       <div className="search-box-live-foot">
-        <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+        <span className="search-box-live-scope">
+          <span>{timeframeLabel(course.gradesTimeframe, labels)}</span>
+          <span className="search-box-live-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+        </span>
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>
         )}

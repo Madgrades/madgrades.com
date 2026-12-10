@@ -113,6 +113,16 @@
   color: var(--color-text-muted);
 }
 
+.entity-select-skel-row {
+  cursor: default;
+  pointer-events: none;
+}
+
+.entity-select-skel-label {
+  height: 0.95rem;
+  margin-block: 0.15rem;
+}
+
 /* A dropdown: the pointer shows it opens, over the arrow and the field. */
 .entity-select-box,
 .entity-select-input {

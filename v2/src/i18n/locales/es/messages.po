@@ -425,6 +425,12 @@ msgstr "Las {count} materias"
 msgid "home.offeredNextTerm.all"
 msgstr "Todos los cursos de {term}"
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr "Todos los cursos"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -591,11 +597,6 @@ msgstr "Por semestre"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
 msgstr "Cancelar"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
-msgstr "Catálogo (Materia)"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1483,6 +1484,11 @@ msgid "about.methodology"
 msgstr "Metodología"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr "Más calificados"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "Llámalo Madgrades, pega el enlace y elige Agregar."
@@ -1786,6 +1792,12 @@ msgstr "Política de privacidad"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "Preguntas o solicitudes de privacidad: <0>hello@madgrades.com</0>."
+
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
+msgstr "Filtros rápidos"
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
@@ -2116,16 +2128,16 @@ msgstr "Mostrando {term}, quitar filtro de semestre"
 msgid "search.corrected"
 msgstr "Mostrando resultados para {query}"
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Desde 1996"
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
-msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu sesión iniciada. Son necesarias para que el inicio de sesión funcione."
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

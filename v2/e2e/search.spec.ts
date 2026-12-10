@@ -301,13 +301,45 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/\/instructors\/[a-z]+/);
   });
 
-  test("without a query /search reads like a catalog grouped by subject", async ({
+  test("without a query /search surfaces active graded courses and quick filters", async ({
     page,
-  }) => {
+  }, info) => {
     await page.goto("/search");
-    await expect(page.locator(".catalog-subject").first()).toBeVisible();
-    await expect(page.locator(".course-card").first()).toBeVisible();
+    const firstCard = page.locator(".course-card").first();
+    await expect(firstCard).toBeVisible();
+    await expect(
+      firstCard.getByRole("img", {
+        name: /^Grade distribution: most common grade /,
+      }),
+    ).toBeVisible();
     await expect(page.locator(".cards")).not.toContainText(/\b[0-4]\.\d\d\b/);
+
+    const quickNav = page.getByRole("navigation", { name: "Quick filters" });
+    await expect(quickNav).toBeVisible();
+    const pills = quickNav.getByRole("link");
+    expect(await pills.count()).toBeGreaterThanOrEqual(6);
+    const tops = await pills.evaluateAll((all) =>
+      all.map((link) => Math.round(link.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+
+    if (info.project.name === "phone") {
+      const saveBtn = firstCard.locator("[data-shortlist-save]");
+      const box = await saveBtn.boundingBox();
+      expect(box?.width).toBeCloseTo(44, 0);
+      expect(box?.height).toBeCloseTo(44, 0);
+      const scrollWidth = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+    }
+
+    await quickNav.getByRole("link", { name: "200s", exact: true }).click();
+    await expect(page).toHaveURL(/\/search\?level=200/);
+    await expect(
+      quickNav.getByRole("link", { name: "200s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(page.locator(".course-card").first()).toBeVisible();
   });
 
   test("multiple levels and when offered apply together in one submit", async ({
@@ -315,9 +347,10 @@ test.describe("search", { tag: "@journey:search" }, () => {
   }, info) => {
     await page.goto("/search?subjects=600");
     await showFilters(page, info.project.name === "phone");
-    await page.getByText("200s", { exact: true }).click();
-    await page.getByText("300s", { exact: true }).click();
-    await page.getByText("Usually fall", { exact: true }).click();
+    const form = page.locator("form.search-filters");
+    await form.getByText("200s", { exact: true }).click();
+    await form.getByText("300s", { exact: true }).click();
+    await form.getByText("Usually fall", { exact: true }).click();
     // Selecting filters does not reload until Apply filters is pressed.
     await expect(page).not.toHaveURL(/level=/);
     await expect(page).not.toHaveURL(/offering=/);

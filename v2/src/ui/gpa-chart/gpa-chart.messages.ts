@@ -48,4 +48,16 @@ export const gpaChartMessages = {
     comment:
       "Accessible label for clicking the currently selected term to clear it.",
   },
+  tapAgainFilter: /*i18n*/ {
+    id: "gpaChart.tapAgainFilter",
+    message: "Tap again to filter",
+    comment:
+      "Short cue inside a pinned touch tooltip telling the user a second tap filters by that term.",
+  },
+  tapAgainClear: /*i18n*/ {
+    id: "gpaChart.tapAgainClear",
+    message: "Tap again to clear",
+    comment:
+      "Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.",
+  },
 };

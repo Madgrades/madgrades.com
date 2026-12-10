@@ -30,6 +30,7 @@ import { buildInstructorSummaries } from "../course-instructors/instructor-summa
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
@@ -123,6 +124,10 @@ const clearInstructorHref =
   view.selection.termCode === undefined
     ? courseUrl
     : `${courseUrl}?termCode=${String(view.selection.termCode)}`;
+const clearTermHref =
+  view.selection.instructorId === undefined
+    ? courseUrl
+    : `${courseUrl}?instructorId=${encodeURIComponent(view.selection.instructorId)}`;
 const instructorItems = buildInstructorSummaries(
   view.instructorOptions,
   courseGrades,
@@ -162,6 +167,22 @@ const gpaImageTitle = t(m.chartTitle, {
   course: title,
   selection: gpaCardTitle,
 });
+const chosenTermSlug =
+  chosenTerm === undefined
+    ? undefined
+    : `${chosenTerm.season} ${String(chosenTerm.year)}`;
+const gradeDownloadName = comparing
+  ? buildDownloadStem([
+      courseListings.main.label,
+      instructorName,
+      chosenTermSlug,
+    ])
+  : buildDownloadStem([courseListings.main.label, "cumulative"]);
+const gpaDownloadName = buildDownloadStem([
+  courseListings.main.label,
+  instructorName,
+  "gpa-by-term",
+]);
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -213,19 +234,36 @@ const pickerLabels: ComparePickerLabels = {
   ) : (
     <>
       <div class="quick-pills">
-        <button
-          type="button"
-          class:list={["quick-pill", { active: chosenTerm !== undefined }]}
-          data-opens-sheet="course-filters"
-          data-focus-picker="semester"
-        >
-          <span>
-            {chosenTerm === undefined
-              ? t(m.semesterAllPill)
-              : termName(chosenTerm)}
-          </span>
-          <Icon name="chevron-down" size={14} />
-        </button>
+        {chosenTerm === undefined ? (
+          <button
+            type="button"
+            class="quick-pill"
+            data-opens-sheet="course-filters"
+            data-focus-picker="semester"
+          >
+            <span>{t(m.semesterAllPill)}</span>
+            <Icon name="chevron-down" size={14} />
+          </button>
+        ) : (
+          <div class="quick-pill-group active">
+            <button
+              type="button"
+              class="quick-pill-main"
+              data-opens-sheet="course-filters"
+              data-focus-picker="semester"
+            >
+              <span>{termName(chosenTerm)}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
+            <a
+              class="quick-pill-clear"
+              href={clearTermHref}
+              aria-label={t(m.clearTerm, { term: termName(chosenTerm) })}
+            >
+              <Icon name="close" size={14} />
+            </a>
+          </div>
+        )}
         {chosenInstructor !== undefined && (
           <a
             class="quick-pill active"
@@ -234,6 +272,11 @@ const pickerLabels: ComparePickerLabels = {
           >
             <span class="pill-name">{chosenInstructor.name}</span>
             <Icon name="close" size={14} />
+          </a>
+        )}
+        {activeFilters > 0 && (
+          <a class="quick-pill reset-pill" href={courseUrl}>
+            {t(m.resetFilters)}
           </a>
         )}
         <a
@@ -246,23 +289,20 @@ const pickerLabels: ComparePickerLabels = {
         >
           {t(m.comparePill)}
         </a>
-        {activeFilters > 1 && (
-          <a class="quick-pill" href={courseUrl}>
-            {t(m.resetFilters)}
-          </a>
-        )}
       </div>
       <div class="layout">
         <div class="main">
           <ChartCard
             title={cardTitle}
             subtitle={comparing ? range : undefined}
+            downloadName={gradeDownloadName}
             filterResults
           >
             <SaveImage
               slot="action"
               title={chartTitle}
               subtitle={comparing ? range : undefined}
+              downloadName={gradeDownloadName}
               series={series}
             />
             <GradeChart
@@ -294,6 +334,7 @@ const pickerLabels: ComparePickerLabels = {
             <ChartCard
               id="gpa-by-term"
               title={gpaCardTitle}
+              downloadName={gpaDownloadName}
               filterResults
               dotsToggle
             >
@@ -302,6 +343,7 @@ const pickerLabels: ComparePickerLabels = {
                 kind="gpa"
                 title={gpaImageTitle}
                 subtitle={range}
+                downloadName={gpaDownloadName}
                 terms={gpa.terms.map(termName)}
                 series={gpaSeries}
               />
@@ -362,6 +404,11 @@ const pickerLabels: ComparePickerLabels = {
                   showInstructors={false}
                 />
               </FilterSheet>
+              {activeFilters > 0 && (
+                <a class="reset-filters" href={courseUrl}>
+                  {t(m.resetFilters)}
+                </a>
+              )}
             </div>
             <a
               class="button compare"
@@ -502,6 +549,26 @@ const pickerLabels: ComparePickerLabels = {
     justify-content: center;
   }
 
+  .reset-filters {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 36px;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    color: var(--color-link-accent);
+    text-decoration: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .reset-filters:hover {
+    text-decoration: underline;
+  }
+
+  .reset-filters:active {
+    opacity: 0.6;
+  }
+
   .no-grades {
     display: flex;
     flex-direction: column;
@@ -523,13 +590,9 @@ const pickerLabels: ComparePickerLabels = {
 
     .quick-pills {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-2);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .quick-pills::-webkit-scrollbar {
-      display: none;
     }
 
     .quick-pill {
@@ -537,6 +600,7 @@ const pickerLabels: ComparePickerLabels = {
       flex-shrink: 0;
       align-items: center;
       gap: var(--space-1);
+      max-width: 100%;
       min-height: 40px;
       padding: 0 var(--space-3);
       font-family: inherit;
@@ -559,14 +623,61 @@ const pickerLabels: ComparePickerLabels = {
       transform: scale(0.98);
     }
 
-    .quick-pill.active {
+    .quick-pill.active,
+    .quick-pill-group.active {
       color: var(--color-accent-text);
       background: var(--color-accent);
       border-color: var(--color-accent);
     }
 
+    .quick-pill-group {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      max-width: 100%;
+      min-height: 40px;
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quick-pill-main {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      min-height: 40px;
+      padding: 0 var(--space-2) 0 var(--space-3);
+      font: inherit;
+      color: inherit;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity var(--duration-fast);
+    }
+
+    .quick-pill-clear {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 40px;
+      padding: 0 var(--space-2) 0 var(--space-1);
+      color: inherit;
+      border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity var(--duration-fast);
+    }
+
+    .quick-pill-main:active,
+    .quick-pill-clear:active {
+      opacity: 0.72;
+    }
+
     .pill-name {
-      max-width: 11rem;
+      max-width: 9.5rem;
       overflow: hidden;
       text-overflow: ellipsis;
     }
@@ -577,7 +688,8 @@ const pickerLabels: ComparePickerLabels = {
       background: var(--color-accent-soft);
     }
 
-    .active-instructor {
+    .active-instructor,
+    .reset-filters {
       display: none;
     }
 
@@ -597,7 +709,8 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   @media (scripting: none) {
-    button.quick-pill {
+    button.quick-pill,
+    .quick-pill-group {
       display: none;
     }
   }

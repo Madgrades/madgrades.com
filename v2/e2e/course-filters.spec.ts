@@ -158,4 +158,80 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       "General Physics: Cumulative vs. GAGE BONNER (Spring 2022)",
     );
   });
+
+  test("Reset appears for semester-only, instructor-only, and both filters", async ({
+    page,
+  }) => {
+    await page.goto(physics104Url);
+    await expect(page.getByRole("link", { name: "Reset" })).toHaveCount(0);
+
+    for (const filteredUrl of [
+      `${physics104Url}?termCode=${spring2022}`,
+      `${physics104Url}?instructorId=${bonner}`,
+      bonnerSpring,
+    ]) {
+      await page.goto(filteredUrl);
+      const reset = page.getByRole("link", { name: "Reset" });
+      await expect(reset).toBeVisible();
+      await reset.click();
+      await expect(page).toHaveURL(physics104Url);
+      await expect(page.getByRole("link", { name: "Reset" })).toHaveCount(0);
+    }
+  });
+
+  for (const width of [360, 390]) {
+    test(`Reset stays inside a ${String(width)}px viewport without horizontal overflow`, async ({
+      page,
+    }, info) => {
+      test.skip(info.project.name !== "phone", "phone widths only");
+      await page.setViewportSize({ width, height: 800 });
+
+      for (const filteredUrl of [
+        `${physics104Url}?termCode=${spring2022}`,
+        `${physics104Url}?instructorId=${bonner}`,
+        bonnerSpring,
+      ]) {
+        await page.goto(filteredUrl);
+        const reset = page.locator(".quick-pills a.reset-pill");
+        await expect(reset).toBeVisible();
+        const box = await reset.boundingBox();
+        expect(box).not.toBeNull();
+        if (box !== null) {
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+        }
+        const scrollWidth = await page.evaluate(
+          () => document.documentElement.scrollWidth,
+        );
+        expect(scrollWidth).toBeLessThanOrEqual(width);
+      }
+    });
+  }
+
+  test("tapping the active semester pill clear button removes only termCode while the label opens the picker", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(bonnerSpring);
+
+    // Tapping the semester pill label still opens the semester picker sheet.
+    const semesterBtn = page.getByRole("button", { name: "Spring 2022" });
+    await expect(semesterBtn).toBeVisible();
+    await semesterBtn.click();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await expect(sheet).toBeVisible();
+    await page.getByRole("button", { name: "Close filters" }).click();
+    await expect(sheet).toBeHidden();
+
+    // Tapping the semester pill's clear button removes termCode and keeps instructorId.
+    const clearTerm = page.getByRole("link", { name: "Clear Spring 2022" });
+    await expect(clearTerm).toBeVisible();
+    await clearTerm.click();
+    await expect(page).toHaveURL(`${physics104Url}?instructorId=${bonner}`);
+    await expect(
+      page.getByRole("button", { name: "Semester: All" }),
+    ).toBeVisible();
+    await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
+  });
 });

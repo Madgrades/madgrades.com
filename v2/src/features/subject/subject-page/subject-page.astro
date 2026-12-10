@@ -25,6 +25,7 @@ import {
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -63,6 +64,8 @@ const chartTitle = t(m.chartTitle, { subject: subject.name });
 const series: GradeSeries[] = [
   { name: t(m.cumulative), tone: "primary", grades: view.grades },
 ];
+const gradeDownloadName = buildDownloadStem([subject.name, "cumulative"]);
+const gpaDownloadName = buildDownloadStem([subject.name, "gpa-by-term"]);
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
@@ -245,11 +248,16 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     <section class="overall-grades" id="overall-grades">
       <h2 class="overall-heading">{t(m.overallGrades)}</h2>
       <div class="charts">
-        <ChartCard title={t(m.cumulative)} subtitle={range}>
+        <ChartCard
+          title={t(m.cumulative)}
+          subtitle={range}
+          downloadName={gradeDownloadName}
+        >
           <SaveImage
             slot="action"
             title={chartTitle}
             subtitle={range}
+            downloadName={gradeDownloadName}
             series={series}
           />
           <GradeChart
@@ -269,12 +277,17 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           />
         </ChartCard>
         {gpa.terms.length > 0 && (
-          <ChartCard title={t(gpaChartMessages.cardTitle)} dotsToggle>
+          <ChartCard
+            title={t(gpaChartMessages.cardTitle)}
+            downloadName={gpaDownloadName}
+            dotsToggle
+          >
             <SaveImage
               slot="action"
               kind="gpa"
               title={`${subject.name}: ${t(gpaChartMessages.cardTitle)}`}
               subtitle={range}
+              downloadName={gpaDownloadName}
               terms={gpa.terms.map(termName)}
               series={[
                 {

@@ -15,5 +15,7 @@ describe("ShortlistSave", () => {
     expect(html).toContain('aria-pressed="false"');
     expect(html).toContain("Save Introduction to Algorithms to shortlist");
     expect(html).toContain("Save");
+    expect(html).toMatch(/class="label-reserve[^"]*" aria-hidden="true"/);
+    expect(html).toContain("Saved");
   });
 });

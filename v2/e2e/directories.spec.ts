@@ -14,7 +14,10 @@ test.describe(
 
       const requests: string[] = [];
       page.on("request", (req) => {
-        requests.push(req.url());
+        const url = req.url();
+        if (!new URL(url).pathname.startsWith("/_astro/")) {
+          requests.push(url);
+        }
       });
 
       await input.fill("computer sciences");

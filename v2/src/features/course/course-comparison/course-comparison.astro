@@ -22,6 +22,7 @@ import {
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import { buildSwapCompareUrl } from "../../../islands/compare-picker/compare-url.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -86,6 +87,12 @@ const series: GradeSeries[] = courses.map((c) => ({
   grades: c.data.view.grades,
 }));
 const gradeTitle = t(m.gradeTitle, { first: one.legend, second: two.legend });
+const comparisonPrefix = `${one.listings.main.label} vs ${two.listings.main.label}`;
+const gradeDownloadName = buildDownloadStem([
+  comparisonPrefix,
+  "grade-distribution",
+]);
+const gpaDownloadName = buildDownloadStem([comparisonPrefix, "gpa-by-term"]);
 const gpa = alignGpa(courses.map((c) => c.data.view.gpaSeries));
 
 const firstSelection = first.view.selection;
@@ -311,8 +318,17 @@ const pickerLabels: ComparePickerLabels = {
     )}
   </div>
 
-  <ChartCard title={t(m.gradeCardTitle)} filterResults>
-    <SaveImage slot="action" title={gradeTitle} series={series} />
+  <ChartCard
+    title={t(m.gradeCardTitle)}
+    downloadName={gradeDownloadName}
+    filterResults
+  >
+    <SaveImage
+      slot="action"
+      title={gradeTitle}
+      downloadName={gradeDownloadName}
+      series={series}
+    />
     <GradeChart
       id="grade-chart"
       title={gradeTitle}
@@ -325,6 +341,7 @@ const pickerLabels: ComparePickerLabels = {
     <ChartCard
       id="gpa-by-term"
       title={t(gpaChartMessages.cardTitle)}
+      downloadName={gpaDownloadName}
       filterResults
       dotsToggle
     >
@@ -332,6 +349,7 @@ const pickerLabels: ComparePickerLabels = {
         slot="action"
         kind="gpa"
         title={t(gpaChartMessages.cardTitle)}
+        downloadName={gpaDownloadName}
         terms={gpa.terms.map(termName)}
         series={courses.map((c, i) => ({
           name: c.legend,

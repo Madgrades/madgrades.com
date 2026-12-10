@@ -107,11 +107,23 @@ msgstr "{count, plural, other {# 位匹配的教师}}"
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, other {# 个匹配学科}}"
 
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr "{count, plural, other {# 个非字母成绩（{scope}）}}"
+
 #. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, other {# 个非字母成绩（无 A 至 F 成绩）}}"
+
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
+msgstr "{count, plural, other {{scope}有 # 个非字母成绩（无 A 至 F 成绩）}}"
 
 #. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
 #. js-lingui-explicit-id
@@ -1315,6 +1327,12 @@ msgstr "创建 API 账号"
 msgid "nonLetterGrades.grade.CR"
 msgstr "获学分"
 
+#. Tooltip explanation of UW-Madison CR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.CR"
+msgstr "获学分：按学分/无学分制获得学分，不计入 GPA。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1875,6 +1893,12 @@ msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问�
 msgid "nonLetterGrades.grade.I"
 msgstr "未完成"
 
+#. Tooltip explanation of UW-Madison I grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.I"
+msgstr "未完成：临时成绩，待后续补交剩余课程作业。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2275,6 +2299,12 @@ msgstr "尚未保存课程"
 msgid "nonLetterGrades.grade.N"
 msgstr "无学分"
 
+#. Tooltip explanation of UW-Madison N grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.N"
+msgstr "无学分：按学分/无学分制未获得学分，不计入 GPA。"
+
 #. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -2338,6 +2368,12 @@ msgstr "未找到匹配的课程。"
 msgid "nonLetterGrades.grade.NR"
 msgstr "未报告"
 
+#. Tooltip explanation of UW-Madison NR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NR"
+msgstr "未报告：教务处成绩报告发布时该成绩尚未提交。"
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2358,6 +2394,12 @@ msgstr "没有找到学科。"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.NW"
 msgstr "未交作业"
+
+#. Tooltip explanation of UW-Madison NW grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NW"
+msgstr "未交作业：已选课但几乎未提交任何作业。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -2485,6 +2527,12 @@ msgstr "其他助手"
 msgid "searchBox.otherMatches"
 msgstr "其他匹配"
 
+#. Tooltip explanation of Other non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.Other"
+msgstr "UW-Madison 教务处报告的其他非字母成绩，不计入 GPA。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
@@ -2582,6 +2630,12 @@ msgstr "隐私政策"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.P"
 msgstr "进行中"
+
+#. Tooltip explanation of UW-Madison P grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.P"
+msgstr "进行中：跨学期论文或研究课程尚未完成时的临时标记。"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2726,6 +2780,12 @@ msgstr "运行 Madgrades 并响应你的请求。"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.S"
 msgstr "通过"
+
+#. Tooltip explanation of UW-Madison S grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.S"
+msgstr "通过：及格/不及格制获得学分，不计入 GPA。"
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3532,6 +3592,12 @@ msgstr "状态未知"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.U"
 msgstr "未通过"
+
+#. Tooltip explanation of UW-Madison U grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.U"
+msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

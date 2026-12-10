@@ -247,6 +247,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem;
   min-height: 34px;
   padding: 0.25rem 0.75rem;
   font: inherit;
@@ -265,6 +266,15 @@
     background-color var(--duration-fast),
     color var(--duration-fast),
     opacity var(--duration-fast);
+}
+
+.shortlist-view-icon {
+  flex-shrink: 0;
+  opacity: 0.78;
+}
+
+.shortlist-view-btn[aria-pressed="true"] .shortlist-view-icon {
+  opacity: 1;
 }
 
 .shortlist-view-btn:hover {
@@ -290,8 +300,8 @@
 }
 
 .shortlist-table {
-  width: min(100%, calc(104px + var(--course-count) * 320px));
-  min-width: calc(104px + var(--course-count) * 126px);
+  width: min(100%, calc(124px + var(--course-count) * 320px));
+  min-width: calc(124px + var(--course-count) * 126px);
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -302,7 +312,7 @@
   position: sticky;
   left: 0;
   z-index: 2;
-  width: 104px;
+  width: 124px;
   text-align: left;
   background: var(--color-bg);
 }
@@ -477,6 +487,17 @@
   text-transform: uppercase;
   color: var(--color-text-muted);
   border-bottom: 1px solid var(--color-divider);
+}
+
+.shortlist-row-label-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.shortlist-row-icon {
+  flex-shrink: 0;
+  opacity: 0.72;
 }
 
 .shortlist-spec-row-gpa .shortlist-row-label {
@@ -930,20 +951,31 @@
 .shortlist-cadence-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-1) var(--space-2);
 }
 
 .shortlist-cadence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text);
 }
 
 .shortlist-size {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+}
+
+.shortlist-fact-icon {
+  flex-shrink: 0;
+  opacity: 0.72;
 }
 
 .shortlist-years {
@@ -1162,7 +1194,9 @@
   .shortlist-row-label-text {
     position: sticky;
     left: 0;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     padding-left: var(--space-1);
   }
 

@@ -37,4 +37,11 @@ export type IconName =
   | "calendar"
   | "user"
   | "reset"
-  | "flag";
+  | "flag"
+  | "dots"
+  | "table"
+  | "columns"
+  | "cards"
+  | "award"
+  | "hash"
+  | "layers";

@@ -44,7 +44,9 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     </details>
     <a class="home" href="/" aria-label={t(m.home)}>
       <Logo size={30} />
-      <span class="wordmark" aria-hidden="true">Madgrades</span>
+      <span class="wordmark" aria-hidden="true">
+        Madgrades
+      </span>
     </a>
     {bar === undefined && (
       <div class="phone-actions">
@@ -56,7 +58,9 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
           hidden
         >
           <Icon name="bookmark-filled" size={18} />
-          <span class="shortlist-phone-count" data-shortlist-count>0</span>
+          <span class="shortlist-phone-count" data-shortlist-count>
+            0
+          </span>
         </a>
         {search !== undefined && (
           <a
@@ -124,7 +128,9 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
         >
           <Icon name="bookmark" size={15} />
           <span>{t(m.shortlist)}</span>
-          <span class="shortlist-count" data-shortlist-count hidden>0</span>
+          <span class="shortlist-count" data-shortlist-count hidden>
+            0
+          </span>
         </a>
         <ThemeToggle />
       </nav>
@@ -138,16 +144,35 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
 <script is:inline>
   (() => {
     const view = document.querySelector("[data-search-view]");
-    if (!view || typeof view.showModal !== "function") return;
-    document.addEventListener("click", (event) => {
-      if (event.target.closest("[data-open-search]")) {
-        event.preventDefault();
-        view.showModal();
-        view.querySelector('input[name="query"]')?.focus();
-      } else if (event.target.closest("[data-close-search]")) {
-        view.close();
+    if (view && typeof view.showModal === "function") {
+      document.addEventListener("click", (event) => {
+        if (event.target.closest("[data-open-search]")) {
+          event.preventDefault();
+          view.showModal();
+          view.querySelector('input[name="query"]')?.focus();
+        } else if (event.target.closest("[data-close-search]")) {
+          view.close();
+        }
+      });
+    }
+    // Sync the header shortlist count before first paint so returning visitors
+    // with saved courses never see the nav links shift when module scripts run.
+    try {
+      const raw = localStorage.getItem("madgrades.shortlist.v1");
+      const parsed = raw ? JSON.parse(raw) : [];
+      const count = Array.isArray(parsed) ? Math.min(parsed.length, 4) : 0;
+      if (count > 0) {
+        document.querySelectorAll("[data-shortlist-count]").forEach((el) => {
+          el.textContent = String(count);
+          if (!el.closest("[data-shortlist-phone]")) el.hidden = false;
+        });
+        document.querySelectorAll("[data-shortlist-phone]").forEach((el) => {
+          el.hidden = false;
+        });
       }
-    });
+    } catch {
+      // Storage may be blocked; the module script handles live updates.
+    }
   })();
 </script>
 

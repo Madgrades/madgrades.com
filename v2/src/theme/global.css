@@ -3,6 +3,7 @@
  * few primitives that Astro components and React islands both use (fields,
  * buttons). Everything else is scoped in its component.
  */
+@import "./fonts.css";
 @import "./tokens.css";
 
 *,

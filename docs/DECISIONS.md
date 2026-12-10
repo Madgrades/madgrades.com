@@ -513,6 +513,23 @@ a new entry, not an edit.
   support.apple.com/en-us/119829, developers.facebook.com
   docs/sharing/webmasters/web-crawlers, commoncrawl.org/ccbot,
   Cloudflare's Content Signals Policy.
+- **Single preloaded Source Serif 4 (`font-display: optional`) plus system
+  sans** (2026-12-10, #368). Headings, names and big numerals keep
+  self-hosted `Source Serif 4` (`@fontsource-variable/source-serif-4`,
+  Latin variable subset only, 50 KB), while body text and UI controls use
+  the native system sans stack (`--font-sans`) instead of
+  `@fontsource-variable/source-sans-3`. Why: loading two variable fonts with
+  `font-display: swap` and no `<link rel="preload">` caused cold-load
+  layout shifts up to 0.22 on desktop and 0.46 on mobile, and shipped 12
+  `@font-face` rules (including unused Cyrillic, Greek and Vietnamese
+  subsets) in every page's inlined CSS. Preloading only the Latin `.woff2`
+  in `PageLayout` with `font-display: optional` eliminates mid-read swap
+  flashes on cold loads and paints immediately from cache on warm
+  navigations, bringing CLS to 0 across all pages. Alternatives: keeping
+  `Source Sans 3` with metric-adjusted fallbacks (more CSS and 32 KB extra
+  font download for little visual gain over system UI fonts), or dropping
+  web fonts altogether (loses the almanac serif identity on headings and
+  numerals).
 
 - **Two self-hosted variable fonts: Source Serif 4 and Source Sans 3**
   (2026-12-09, owner request for the visual redesign). This replaces the

@@ -475,11 +475,6 @@ msgid "project.badgerbase"
 msgstr "Reúne datos de calificaciones de Madgrades, matrícula en vivo y reseñas de RateMyProfessor en un solo conjunto de datos conectado para consultas avanzadas."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
-msgstr "Todos"
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.all"
 msgstr "Todos"
@@ -1047,11 +1042,6 @@ msgid "explore.entity.course"
 msgstr "Cursos"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.courses"
-msgstr "Cursos y estudio"
-
-#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingHeading"
 msgstr "Cursos publicados"
@@ -1321,11 +1311,6 @@ msgid "explore.filterInstructors"
 msgstr "Filtrar profesores"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.legend"
-msgstr "Filtrar proyectos estudiantiles"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr "Filtrar materias"
@@ -1496,11 +1481,6 @@ msgstr "Grok"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "Ayuda a la comunidad universitaria a encontrar y publicar subarrendamientos disponibles."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.housing"
-msgstr "Vivienda"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2200,6 +2180,11 @@ msgid "privacy.heading"
 msgstr "Política de privacidad"
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "Proyectos creados por otros Badgers, no afiliados con Madgrades."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "Preguntas o solicitudes de privacidad: <0>hello@madgrades.com</0>."
@@ -2434,11 +2419,6 @@ msgstr "Busca cursos de UW-Madison por número, materia, título o profesor."
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
 msgstr "Buscar..."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.alerts"
-msgstr "Alertas de cupo"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -2936,11 +2916,6 @@ msgstr "Periodo"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.toTerm"
 msgstr "Hasta"
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr "Herramientas creadas por otros Badgers para planificar clases y buscar vivienda. No las operamos nosotros."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

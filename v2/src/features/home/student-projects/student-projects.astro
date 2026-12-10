@@ -1,6 +1,5 @@
 ---
-// Student projects section with zero-JS category filter pills and the
-// external-link confirmation dialog.
+// Student projects section with the external-link confirmation dialog.
 import { t } from "../../../i18n/i18n.ts";
 import LeaveSiteDialog from "../leave-site-dialog/leave-site-dialog.astro";
 import PromoCard from "../promo-card/promo-card.astro";
@@ -11,58 +10,26 @@ interface Props {
   now: Date;
 }
 const { now } = Astro.props;
-
-const filters = [
-  { id: "all", label: t(m.all) },
-  { id: "courses", label: t(m.courses) },
-  { id: "alerts", label: t(m.alerts) },
-  { id: "housing", label: t(m.housing) },
-] as const;
 ---
 
 <section class="container student-projects">
-  <fieldset class="sp-fieldset">
-    <legend class="visually-hidden">{t(m.legend)}</legend>
-    {filters.map((filter, index) => (
-      <input
-        class={`sp-radio sp-radio-${filter.id}`}
-        type="radio"
-        name="project-category"
-        id={`project-filter-${filter.id}`}
-        checked={index === 0}
-      />
+  <div class="sp-head">
+    <h2>{t(m.title)}</h2>
+    <p class="subtitle">{t(m.subtitle)}</p>
+  </div>
+
+  <div class="grid">
+    {projects.map((project) => (
+      <div class="project-slot">
+        <PromoCard
+          name={project.name}
+          description={t(project.description)}
+          url={project.url}
+          isNew={isNew(project.added, now)}
+        />
+      </div>
     ))}
-
-    <div class="sp-head">
-      <div>
-        <h2>{t(m.title)}</h2>
-        <p class="subtitle">{t(m.subtitle)}</p>
-      </div>
-      <div class="sp-filters">
-        {filters.map((filter) => (
-          <label
-            class={`sp-pill sp-pill-${filter.id}`}
-            for={`project-filter-${filter.id}`}
-          >
-            {filter.label}
-          </label>
-        ))}
-      </div>
-    </div>
-
-    <div class="grid">
-      {projects.map((project) => (
-        <div class="project-slot" data-category={project.category}>
-          <PromoCard
-            name={project.name}
-            description={t(project.description)}
-            url={project.url}
-            isNew={isNew(project.added, now)}
-          />
-        </div>
-      ))}
-    </div>
-  </fieldset>
+  </div>
   <LeaveSiteDialog />
 </section>
 
@@ -72,32 +39,7 @@ const filters = [
     padding-top: var(--space-7);
   }
 
-  .sp-fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-
-  .sp-radio {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .sp-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-4);
     margin-bottom: var(--space-4);
   }
 
@@ -112,67 +54,6 @@ const filters = [
     color: var(--color-text-muted);
   }
 
-  .sp-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .sp-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    cursor: pointer;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      border-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .sp-pill:hover {
-    color: var(--color-text);
-  }
-
-  .sp-pill:active {
-    opacity: 0.75;
-  }
-
-  .sp-radio-all:focus-visible ~ .sp-head .sp-pill-all,
-  .sp-radio-courses:focus-visible ~ .sp-head .sp-pill-courses,
-  .sp-radio-alerts:focus-visible ~ .sp-head .sp-pill-alerts,
-  .sp-radio-housing:focus-visible ~ .sp-head .sp-pill-housing {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .sp-radio-all:checked ~ .sp-head .sp-pill-all,
-  .sp-radio-courses:checked ~ .sp-head .sp-pill-courses,
-  .sp-radio-alerts:checked ~ .sp-head .sp-pill-alerts,
-  .sp-radio-housing:checked ~ .sp-head .sp-pill-housing {
-    color: var(--color-bg);
-    background: var(--color-heading);
-  }
-
-  .sp-radio-courses:checked
-    ~ .grid
-    .project-slot:not([data-category="courses"]),
-  .sp-radio-alerts:checked ~ .grid .project-slot:not([data-category="alerts"]),
-  .sp-radio-housing:checked
-    ~ .grid
-    .project-slot:not([data-category="housing"]) {
-    display: none;
-  }
-
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -184,10 +65,6 @@ const filters = [
     .grid {
       grid-template-columns: 1fr;
       gap: 0;
-    }
-
-    .sp-pill {
-      min-height: 40px;
     }
   }
 </style>

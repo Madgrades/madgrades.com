@@ -14,12 +14,30 @@ test.describe("home", { tag: "@journey:home" }, () => {
         page.getByRole("heading", { level: 1 }),
         page.getByRole("combobox"),
         page.getByRole("link", { name: "COMP SCI 300" }),
+        page.getByRole("link", { name: "CHEM 103" }),
       ]) {
         const box = await locator.boundingBox();
         expect(box).not.toBeNull();
         expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
           height,
         );
+        expect((box?.x ?? 0) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
+          width,
+        );
+      }
+
+      if (width < 768) {
+        const offeredBox = await page
+          .locator(".offered-next-term")
+          .boundingBox();
+        expect(offeredBox).not.toBeNull();
+        expect(offeredBox?.y ?? 0).toBeGreaterThanOrEqual(height - 1);
+
+        const subjectsBox = await page
+          .locator(".popular-subjects")
+          .boundingBox();
+        expect(subjectsBox).not.toBeNull();
+        expect(subjectsBox?.y ?? 0).toBeGreaterThanOrEqual(height - 1);
       }
 
       const overflow = await page.evaluate(
@@ -90,19 +108,15 @@ test.describe("home", { tag: "@journey:home" }, () => {
     );
     await expect(section).not.toContainText(/\b[0-4]\.\d\d\b/);
   });
-  test("student project category pills filter visible cards", async ({
+  test("student projects render cleanly without category filter pills", async ({
     page,
   }) => {
     await page.goto("/");
     const projects = page.locator(".student-projects");
-    await projects.locator(".sp-pill-alerts").click();
+    await expect(projects.locator(".sp-pill")).toHaveCount(0);
     await expect(
       projects.getByRole("link", { name: /MadEnroll/ }),
     ).toBeVisible();
-    await expect(
-      projects.getByRole("link", { name: /MadHousing/ }),
-    ).toBeHidden();
-    await projects.locator(".sp-pill-all").click();
     await expect(
       projects.getByRole("link", { name: /MadHousing/ }),
     ).toBeVisible();

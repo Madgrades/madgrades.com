@@ -7,6 +7,12 @@ import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
 import CoursePage from "./course-page.astro";
 
+const fall1996 = {
+  code: 1072,
+  season: "fall",
+  year: 1996,
+  label: "Fall 1996",
+} as const;
 const fall = {
   code: 1252,
   season: "fall",
@@ -18,6 +24,12 @@ const spring = {
   season: "spring",
   year: 2025,
   label: "Spring 2025",
+} as const;
+const spring2026 = {
+  code: 1264,
+  season: "spring",
+  year: 2026,
+  label: "Spring 2026",
 } as const;
 
 const subjects = new Map<string, Subject>([
@@ -47,7 +59,10 @@ const course: Course = {
 
 const counts: GradeCounts = { A: 4, AB: 2, B: 2, BC: 1, C: 1, D: 0, F: 0 };
 
-function makeView(selection: CourseView["selection"]): CourseView {
+function makeView(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+): CourseView {
   return {
     instructorOptions: [
       {
@@ -74,16 +89,59 @@ function makeView(selection: CourseView["selection"]): CourseView {
       { kind: "graded", term: fall, counts },
       { kind: "graded", term: spring, counts },
     ],
+    ...overrides,
   };
 }
 
-async function render(selection: CourseView["selection"]) {
+async function render(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+) {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(CoursePage, {
-    props: { course, subjects, view: makeView(selection) },
+    props: { course, subjects, view: makeView(selection, overrides) },
   });
 }
+
+describe("CoursePage heading", () => {
+  it("keeps the all-time span and label in CourseHeading when filtered to ?termCode=1252", async () => {
+    const filteredCounts: GradeCounts = {
+      A: 10,
+      AB: 20,
+      B: 40,
+      BC: 20,
+      C: 10,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts: filteredCounts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {
+        grades: { kind: "graded", counts: filteredCounts },
+        range: { first: fall, last: fall },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+    );
+    const headingMatch =
+      /<header[^>]*class="[^"]*course-heading[^"]*"[\s\S]*?<\/header>/.exec(
+        html,
+      );
+    expect(headingMatch).not.toBeNull();
+    const heading = headingMatch?.[0] ?? "";
+    expect(heading).toContain("All-time Avg GPA");
+    expect(heading).toContain("Fall 1996 to Spring 2026");
+    expect(heading).not.toContain(">Fall 2024<");
+    expect(html).toContain("Cumulative vs. Fall 2024");
+  });
+});
 
 describe("CoursePage Reset link", () => {
   it("omits Reset when no filters are active", async () => {

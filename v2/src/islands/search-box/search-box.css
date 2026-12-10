@@ -17,11 +17,6 @@
   color: var(--color-text-muted);
 }
 
-.search-box-try.is-hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .search-box-try-chip,
 .search-box-quick-chip {
   display: inline-flex;

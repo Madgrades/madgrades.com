@@ -616,8 +616,11 @@ export function SearchBox(props: SearchBoxProps) {
       </div>
       {variant === "hero" && (
         <div
-          className={open ? "search-box-try is-hidden" : "search-box-try"}
+          className="search-box-try"
           aria-hidden={open || undefined}
+          style={
+            open ? { visibility: "hidden", pointerEvents: "none" } : undefined
+          }
         >
           <span className="search-box-try-label">{labels.tryLabel}:</span>
           {(

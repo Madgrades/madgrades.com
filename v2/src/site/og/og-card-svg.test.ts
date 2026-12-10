@@ -49,10 +49,9 @@ describe("renderGradeOgSvg", () => {
     expect(svg).toContain("COMP SCI 577");
     expect(svg).toContain("Introduction to Algorithms");
     expect(svg).toContain("600 grades");
-    // Peak bar (AB) uses Badger red #c5050c with top edge #6e0408; other bars use muted crimson #c95f5e.
+    // Peak bar (AB) uses Badger red #c5050c; other bars use muted crimson #c95f5e.
     expect(svg).toContain('fill="#c5050c"');
     expect(svg).toContain('fill="#c95f5e"');
-    expect(svg).toContain('fill="#6e0408"');
     expect(svg).toContain("42%");
   });
 
@@ -81,6 +80,5 @@ describe("renderShortlistOgSvg", () => {
     expect(svg).toContain("SIDE-BY-SIDE");
     expect(svg).toContain('fill="#c5050c"');
     expect(svg).toContain('fill="#c95f5e"');
-    expect(svg).toContain('fill="#6e0408"');
   });
 });

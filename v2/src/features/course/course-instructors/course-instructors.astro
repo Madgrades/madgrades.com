@@ -170,16 +170,6 @@ function filterHref(instructor: InstructorSummary): string {
                             rx="2"
                             class:list={["ci-bar", { top: isTop }]}
                           />
-                          {isTop && (
-                            <rect
-                              x={x}
-                              y={y}
-                              width={barWidth}
-                              height={Math.min(2, h)}
-                              rx="1"
-                              class="ci-bar-cap"
-                            />
-                          )}
                         </>
                       )}
                       <text
@@ -384,10 +374,6 @@ function filterHref(instructor: InstructorSummary): string {
 
   .ci-bar.top {
     fill: var(--color-chart-hist-bar-peak);
-  }
-
-  .ci-bar-cap {
-    fill: var(--color-chart-hist-peak-edge);
   }
 
   .ci-grade {

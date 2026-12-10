@@ -118,6 +118,35 @@ test.describe("seasonal ambiance modes", () => {
     ).toBeNull();
   });
 
+  test("winter snow persists settled hero drift and falling flakes across pages", async ({
+    page,
+  }) => {
+    await page.goto("/?season=winter");
+    const canvas = page.locator("[data-seasonal-canvas]");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+    // Wait a couple animation frames so hero mounds seed and draw.
+    await page.waitForTimeout(200);
+
+    // Navigating away triggers pagehide and saves the snapshot to sessionStorage.
+    await page.goto("/search?season=winter");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+
+    const savedRaw = await page.evaluate(() =>
+      sessionStorage.getItem("madgrades-snow"),
+    );
+    expect(savedRaw).not.toBeNull();
+    const saved = JSON.parse(savedRaw ?? "{}") as {
+      hero: unknown[] | null;
+      falling: unknown[];
+    };
+    expect(Array.isArray(saved.hero)).toBe(true);
+    expect((saved.hero ?? []).length).toBeGreaterThan(20);
+    expect(saved.falling.length).toBeGreaterThan(0);
+    expect((saved.hero ?? []).length + saved.falling.length).toBeLessThanOrEqual(
+      150,
+    );
+  });
+
   test.describe("prefers-reduced-motion: reduce", () => {
     test.use({ reducedMotion: "reduce" });
 

@@ -35,6 +35,12 @@ describe("instructorsQueryFromUrl", () => {
       subjects: ["266"],
       page: 1,
     });
+    expect(instructorsQueryFromUrl(new URLSearchParams("q=bonner"))).toEqual({
+      query: "bonner",
+      letter: undefined,
+      subjects: [],
+      page: 1,
+    });
   });
 });
 

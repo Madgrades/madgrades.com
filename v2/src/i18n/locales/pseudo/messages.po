@@ -64,6 +64,11 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.matchingCount"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
 msgstr ""
 
@@ -658,6 +663,11 @@ msgid "searchFilters.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.clear"
 msgstr ""
@@ -1054,6 +1064,11 @@ msgid "instructorsDir.searchPlaceholder"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchPlaceholder"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsFilterLabel"
 msgstr ""
@@ -1077,6 +1092,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchLabel"
 msgstr ""
 
 #. The button that opens a page's filters on a phone.
@@ -1904,6 +1924,11 @@ msgid "searchBox.submit"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.searchButton"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchButton"
 msgstr ""
@@ -2115,15 +2140,15 @@ msgstr ""
 msgid "search.corrected"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.cookiesSignin"
+msgstr ""
+
 #. Eyebrow above the home headline when the exact date range is unavailable.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.cookiesSignin"
 msgstr ""
 
 #. js-lingui-explicit-id

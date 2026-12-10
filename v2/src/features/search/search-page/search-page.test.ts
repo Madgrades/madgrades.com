@@ -1,0 +1,138 @@
+import { getContainerRenderer } from "@astrojs/preact/container-renderer";
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { loadRenderers } from "astro:container";
+import { describe, expect, it } from "vitest";
+import type { Term } from "../../../domain/terms/term.ts";
+import type { SearchResults } from "../load-search.ts";
+import type { SearchQuery } from "../search-query.ts";
+import SearchPage from "./search-page.astro";
+
+const latestTerm: Term = {
+  code: 1272,
+  season: "fall",
+  year: 2026,
+  label: "Fall 2026",
+};
+
+function makeQuery(overrides: Partial<SearchQuery> = {}): SearchQuery {
+  return {
+    query: "",
+    page: 1,
+    subjects: [],
+    instructors: [],
+    sort: "relevance",
+    compareWith: undefined,
+    levels: [],
+    termCode: undefined,
+    offering: undefined,
+    ...overrides,
+  };
+}
+
+function makeResults(overrides: Partial<SearchResults> = {}): SearchResults {
+  return {
+    total: 42,
+    pages: 2,
+    courses: [],
+    subjects: [{ id: "600", label: "Mathematics" }],
+    instructors: [],
+    compareCourse: undefined,
+    correctedQuery: undefined,
+    matchingInstructors: [],
+    ...overrides,
+  };
+}
+
+async function render(
+  query: SearchQuery,
+  results: SearchResults = makeResults(),
+  term: Term | undefined = latestTerm,
+): Promise<string> {
+  const renderers = await loadRenderers([getContainerRenderer()]);
+  const container = await AstroContainer.create({ renderers });
+  return container.renderToString(SearchPage, {
+    props: {
+      query,
+      results,
+      matches: { subjects: [], instructors: [] },
+      latestTerm: term,
+    },
+  });
+}
+
+describe("SearchPage quick filters and FilterChips", () => {
+  it("toggles 100s to 500s quick filters as combinable multi-select links", async () => {
+    const html = await render(makeQuery({ levels: [300] }));
+    // Tapping 200s adds 200 alongside 300.
+    expect(html).toContain('href="/search?level=200&amp;level=300"');
+    // Tapping active 300s removes 300.
+    expect(html).toMatch(
+      /href="\/search"[^>]*aria-current="true"[^>]*>[\s\S]*?<span[^>]*>300s<\/span>[\s\S]*?<svg class="icon/,
+    );
+    // 300s is not duplicated in FilterChips when the quick strip is visible.
+    expect(html).not.toContain('aria-label="Remove filter 300s"');
+    // FilterSheetButton still reflects the active filter count.
+    expect(html).toContain("1 filter on");
+  });
+
+  it("removes only the tapped level when multiple quick levels are active", async () => {
+    const html = await render(makeQuery({ levels: [200, 300] }));
+    // Active 200s removes only 200, leaving 300.
+    expect(html).toMatch(
+      /href="\/search\?level=300"[^>]*aria-current="true"[^>]*>[\s\S]*?<span[^>]*>200s<\/span>/,
+    );
+    // Active 300s removes only 300, leaving 200.
+    expect(html).toMatch(
+      /href="\/search\?level=200"[^>]*aria-current="true"[^>]*>[\s\S]*?<span[^>]*>300s<\/span>/,
+    );
+    // Tapping 400s adds 400 alongside 200 and 300.
+    expect(html).toContain(
+      'href="/search?level=200&amp;level=300&amp;level=400"',
+    );
+    expect(html).not.toContain("chips-row");
+  });
+
+  it("deduplicates Offered latestTerm and 100s-500s from FilterChips while keeping other filters", async () => {
+    const html = await render(
+      makeQuery({
+        subjects: ["600"],
+        levels: [200, 600, 700],
+        termCode: latestTerm.code,
+        offering: "fall",
+      }),
+    );
+    // Quick-strip items are omitted from FilterChips.
+    expect(html).not.toContain('aria-label="Remove filter 200s"');
+    expect(html).not.toContain('aria-label="Remove filter Offered Fall 2026"');
+    // Non-quick-strip filters stay in FilterChips.
+    expect(html).toContain('aria-label="Remove filter Mathematics"');
+    expect(html).toContain('aria-label="Remove filter 600s"');
+    expect(html).toContain('aria-label="Remove filter 700+"');
+    expect(html).toContain('aria-label="Remove filter Usually fall"');
+  });
+
+  it("keeps non-latest term in FilterChips when browse quick strip is visible", async () => {
+    const html = await render(makeQuery({ termCode: 1252 }));
+    expect(html).toContain('aria-label="Remove filter Offered 1252"');
+  });
+
+  it("keeps levels and latestTerm in FilterChips when a search query hides quick filters", async () => {
+    const html = await render(
+      makeQuery({
+        query: "calculus",
+        levels: [200],
+        termCode: latestTerm.code,
+      }),
+    );
+    expect(html).not.toContain('class="quick-filters"');
+    expect(html).toContain('aria-label="Remove filter 200s"');
+    expect(html).toContain('aria-label="Remove filter Offered Fall 2026"');
+  });
+
+  it("does not show a close icon on All courses when active", async () => {
+    const html = await render(makeQuery());
+    expect(html).toMatch(
+      /class="quick-filter[^"]*"[^>]*aria-current="true"[^>]*>[\s\S]*?<span[^>]*>All courses<\/span>\s*<\/a>/,
+    );
+  });
+});

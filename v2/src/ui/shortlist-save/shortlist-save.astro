@@ -10,15 +10,10 @@ interface Props {
   courseTitle: string;
   /** Compact variant for course rows and headings. */
   compact?: boolean;
-  /** Collapse to a 44x44 icon-only button on phones (e.g. inside CourseCard). */
-  iconOnlyMobile?: boolean;
+  /** Icon-only bookmark button (e.g. inside CourseCard rows). */
+  iconOnly?: boolean;
 }
-const {
-  code,
-  courseTitle,
-  compact = false,
-  iconOnlyMobile = false,
-} = Astro.props;
+const { code, courseTitle, compact = false, iconOnly = false } = Astro.props;
 const saveText = t(m.save);
 const savedText = t(m.saved);
 const saveAria = t(m.saveAria, { course: courseTitle });
@@ -30,10 +25,7 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
 
 <button
   type="button"
-  class:list={[
-    "shortlist-save",
-    { compact, "icon-only-mobile": iconOnlyMobile },
-  ]}
+  class:list={["shortlist-save", { compact, "icon-only": iconOnly }]}
   data-shortlist-save={code}
   data-text-save={saveText}
   data-text-saved={savedText}
@@ -44,6 +36,7 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
   data-announce-removed={announcedRemoved}
   aria-pressed="false"
   aria-label={saveAria}
+  title={iconOnly ? saveText : undefined}
 >
   <span class="icon-unsaved">
     <Icon name="bookmark" size={16} />
@@ -51,12 +44,14 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
   <span class="icon-saved">
     <Icon name="bookmark-filled" size={16} />
   </span>
-  <span class="label-box">
-    <span class="label">{saveText}</span>
-    <span class="label-reserve" aria-hidden="true">
-      {savedText}
+  {!iconOnly && (
+    <span class="label-box">
+      <span class="label">{saveText}</span>
+      <span class="label-reserve" aria-hidden="true">
+        {savedText}
+      </span>
     </span>
-  </span>
+  )}
 </button>
 
 <script>
@@ -98,6 +93,13 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
         button.disabled = disabled;
         if (disabled && button.dataset.labelFull !== undefined) {
           button.title = button.dataset.labelFull;
+        } else if (button.classList.contains("icon-only")) {
+          const title = saved
+            ? button.dataset.textSaved
+            : button.dataset.textSave;
+          if (title !== undefined) {
+            button.title = title;
+          }
         } else {
           button.removeAttribute("title");
         }
@@ -219,6 +221,14 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
     font-size: var(--font-size-xs);
   }
 
+  .shortlist-save.icon-only {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+  }
+
   .label-box {
     display: inline-grid;
     justify-items: center;
@@ -256,16 +266,12 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
       padding: 0 0.85rem;
     }
 
-    .shortlist-save.icon-only-mobile {
+    .shortlist-save.icon-only {
       width: 44px;
       min-width: 44px;
       height: 44px;
       min-height: 44px;
       padding: 0;
-    }
-
-    .shortlist-save.icon-only-mobile .label-box {
-      display: none;
     }
   }
 

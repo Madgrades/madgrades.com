@@ -115,7 +115,11 @@ const yearsLabel = (c: InstructorCourse) =>
         <a href="/instructors">{t(header.instructors)}</a>{" "}
         <span class="eyebrow-sep" aria-hidden="true">/</span>
       </nav>
-      <ShareButton title={name} timeframe={scoped.effectiveTimeframe} />
+      <ShareButton
+        title={name}
+        timeframe={scoped.effectiveTimeframe}
+        citation={{ kind: "instructor", name }}
+      />
     </div>
     <h1>{name}</h1>
     <div class="facts">

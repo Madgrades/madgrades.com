@@ -35,4 +35,24 @@ describe("ShareButton", () => {
     expect(customHtml).toContain('data-share-from="1202"');
     expect(customHtml).toContain('data-share-to="1264"');
   });
+
+  it("serializes citation metadata onto the trigger and renders Cite this page in the drawer", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ShareButton, {
+      props: {
+        title: "Introduction to Algorithms",
+        citation: {
+          kind: "course",
+          title: "Introduction to Algorithms",
+          listing: "COMP SCI 577",
+        },
+      },
+    });
+    expect(html).toContain('data-cite-kind="course"');
+    expect(html).toContain('data-cite-title="Introduction to Algorithms"');
+    expect(html).toContain('data-cite-label="COMP SCI 577"');
+    expect(html).toContain("data-share-cite");
+    expect(html).toContain('data-cite-copy="apa"');
+    expect(html).toContain('data-cite-copy="bibtex"');
+  });
 });

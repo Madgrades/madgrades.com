@@ -1,0 +1,356 @@
+/* Styles for the lazy-loaded ShareDrawer dialog, injected on first open so
+   initial page HTML/CSS stays lean and CLS remains 0. */
+html.share-drawer-open,
+html.share-drawer-open body {
+  overflow: hidden;
+}
+
+.share-drawer[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - 2rem));
+  max-width: 100%;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+  overflow: hidden;
+  transition:
+    opacity var(--duration-fast) ease-out,
+    transform var(--duration-fast) ease-out;
+}
+
+.share-drawer::backdrop {
+  background: var(--color-backdrop);
+  transition: opacity var(--duration-fast) ease-out;
+}
+
+@starting-style {
+  .share-drawer[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  .share-drawer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.share-drawer .drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
+}
+
+.share-drawer .drawer-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.share-drawer h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-heading);
+}
+
+.share-drawer .drawer-subtitle {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-drawer .drawer-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -0.35rem -0.25rem 0 0;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--duration-fast),
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.share-drawer .drawer-close:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.share-drawer .drawer-close:active {
+  opacity: 0.7;
+}
+
+.share-drawer .drawer-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5) var(--space-5);
+  overflow-y: auto;
+}
+
+.share-drawer .qr-card {
+  display: grid;
+  place-items: center;
+  width: 224px;
+  height: 224px;
+  padding: 12px;
+  background: var(--color-qr-bg);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+}
+
+.share-drawer .qr-card svg {
+  display: block;
+  width: 200px;
+  height: 200px;
+}
+
+.share-drawer .url-preview,
+.share-drawer .cite-code {
+  width: 100%;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  background: var(--color-tint);
+  border-radius: var(--radius-sm);
+  user-select: all;
+  box-sizing: border-box;
+}
+
+.share-drawer .url-preview {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.share-drawer .cite-code {
+  font-size: 0.72rem;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.share-drawer .drawer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.share-drawer .action-primary,
+.share-drawer .action-secondary {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.share-drawer .action-primary {
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+}
+
+.share-drawer .action-primary:hover {
+  opacity: 0.92;
+}
+
+.share-drawer .action-primary:active,
+.share-drawer .action-secondary:active,
+.share-drawer .cite-copy:active {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.share-drawer .action-primary[data-copied="true"],
+.share-drawer .cite-copy[data-copied="true"] {
+  color: var(--color-accent-text);
+  background: var(--color-badge-ok);
+}
+
+.share-drawer .action-secondary {
+  color: var(--color-button-text);
+  background: var(--color-button-bg);
+}
+
+.share-drawer .action-secondary:hover,
+.share-drawer .cite-copy:hover {
+  background: var(--color-button-hover);
+}
+
+.share-drawer .action-secondary[hidden],
+.share-drawer .cite-section[hidden] {
+  display: none;
+}
+
+.share-drawer .icon-copy,
+.share-drawer .icon-check {
+  display: inline-flex;
+  align-items: center;
+}
+
+.share-drawer .icon-check,
+.share-drawer .action-primary[data-copied="true"] .icon-copy,
+.share-drawer .cite-copy[data-copied="true"] .icon-copy {
+  display: none;
+}
+
+.share-drawer .action-primary[data-copied="true"] .icon-check,
+.share-drawer .cite-copy[data-copied="true"] .icon-check {
+  display: inline-flex;
+}
+
+.share-drawer .cite-section {
+  width: 100%;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.share-drawer .cite-trigger,
+.share-drawer .cite-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.share-drawer .cite-trigger {
+  width: 100%;
+  min-height: 36px;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.share-drawer .cite-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.share-drawer .cite-trigger:hover {
+  color: var(--color-text);
+}
+
+.share-drawer .cite-chevron {
+  display: inline-flex;
+  transition: transform var(--duration-fast);
+}
+
+.share-drawer .cite-section[open] .cite-chevron {
+  transform: rotate(180deg);
+}
+
+.share-drawer .cite-panel,
+.share-drawer .cite-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.share-drawer .cite-panel {
+  margin-top: var(--space-2);
+  gap: var(--space-3);
+}
+
+.share-drawer .cite-format {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.share-drawer .cite-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-button-text);
+  background: var(--color-button-bg);
+  border: 1px solid var(--control-border, transparent);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 767px) {
+  .share-drawer[open] {
+    inset: auto 0 0;
+    margin: 0;
+    width: 100%;
+    max-height: 90dvh;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @starting-style {
+    .share-drawer[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+
+  .share-drawer .drawer-actions {
+    flex-direction: column;
+  }
+
+  .share-drawer .action-primary,
+  .share-drawer .action-secondary {
+    width: 100%;
+    min-height: 48px;
+  }
+}

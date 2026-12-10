@@ -9,6 +9,9 @@ import cleanLook from "../../theme/clean.css?url";
 import { ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
 import { resolveSeason } from "../../domain/season/season.ts";
+import { buildShareUrl } from "../../domain/share/share-url.ts";
+import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import { formatDate } from "../../i18n/format.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import {
@@ -89,6 +92,16 @@ const classicHref = showBetaBanner
   : undefined;
 const effectiveNoindex =
   noindex || Astro.url.hostname.toLowerCase() === betaHostname;
+const cookieTimeframe: Timeframe | undefined =
+  Astro.locals.timeframePreset === "5y" ||
+  Astro.locals.timeframePreset === "10y"
+    ? { kind: "preset", preset: Astro.locals.timeframePreset }
+    : undefined;
+const printUrl = buildShareUrl(
+  `${canonical}${Astro.url.search}`,
+  cookieTimeframe,
+);
+const printDate = formatDate(chrome.now);
 ---
 
 <!doctype html>
@@ -314,9 +327,22 @@ const effectiveNoindex =
       bar={searchBar}
     />
     <SponsorBanner sponsor={sponsor} />
+    <header class="print-masthead" aria-hidden="true">
+      <div class="container print-masthead-inner">
+        <span class="print-brand">{t(m.siteName)}</span>
+        <span class="print-sep" aria-hidden="true">·</span>
+        <span class="print-tagline">{t(m.printMasthead)}</span>
+      </div>
+    </header>
     <main id="content">
       <slot />
     </main>
+    <footer class="print-colophon" aria-hidden="true">
+      <div class="container print-colophon-inner">
+        <span class="print-url">{printUrl}</span>
+        <span class="print-date">{t(m.printRetrieved, { date: printDate })}</span>
+      </div>
+    </footer>
     <SiteFooter
       updatedTerm={chrome.updatedTerm}
       updatedTermHref={chrome.updatedTermHref}

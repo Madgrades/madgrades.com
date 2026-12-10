@@ -109,7 +109,11 @@ function parts(listing: Listing): { subject: string; number: string } {
       )}
     </div>
     <div class="heading-actions">
-      <ShareButton title={title} timeframe={timeframe} />
+      <ShareButton
+        title={title}
+        timeframe={timeframe}
+        citation={{ kind: "course", title, listing: listings.main.label }}
+      />
       {saveCode !== undefined && (
         <ShortlistSave code={saveCode} courseTitle={title} compact />
       )}

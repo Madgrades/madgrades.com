@@ -287,7 +287,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </span>{" "}
         <span class="abbr course-code">{subject.abbreviation}</span>
       </nav>
-      <ShareButton title={displayName} timeframe={effectiveTimeframe} />
+      <ShareButton
+        title={displayName}
+        timeframe={effectiveTimeframe}
+        citation={{
+          kind: "subject",
+          name: displayName,
+          abbreviation: subject.abbreviation,
+        }}
+      />
     </div>
     <h1>{displayName}</h1>
     <div class="facts">

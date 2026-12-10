@@ -109,8 +109,10 @@ const titleId = `${id}-title`;
       flex-direction: column;
       width: 100%;
       max-width: 100%;
-      height: auto;
-      max-height: min(calc(var(--sheet-vv-height, 85dvh) - 0.75rem), 40rem);
+      /* Fixed to the visible viewport so opening or closing a picker list
+         never shifts controls above it out from under a tap. */
+      height: min(calc(var(--sheet-vv-height, 85dvh) - 0.75rem), 40rem);
+      max-height: calc(var(--sheet-vv-height, 85dvh) - 0.75rem);
       color: var(--color-text);
       background: var(--color-surface);
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;

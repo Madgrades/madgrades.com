@@ -243,7 +243,8 @@ const newestFirstTerms = [...gradedTerms].reverse();
       <span class="field-label">{t(m.semesters)}</span>
       {resetHref !== undefined && resetLabel !== undefined && (
         <a class="reset-filters" href={resetHref}>
-          {resetLabel}
+          <Icon name="reset" size={13} />
+          <span>{resetLabel}</span>
         </a>
       )}
     </div>
@@ -463,6 +464,9 @@ const newestFirstTerms = [...gradedTerms].reverse();
   }
 
   .reset-filters {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);

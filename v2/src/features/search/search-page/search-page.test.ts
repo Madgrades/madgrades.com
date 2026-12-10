@@ -135,7 +135,7 @@ describe("SearchPage quick filters and FilterChips", () => {
     );
     const labels = [
       ...html.matchAll(
-        /class="quick-filter[^"]*"[^>]*>\s*<span[^>]*>([^<]+)<\/span>/g,
+        /class="quick-filter[^"]*"[^>]*>(?:\s*<svg[\s\S]*?<\/svg>)?\s*<span[^>]*>([^<]+)<\/span>/g,
       ),
     ].map((match) => match[1]);
     expect(labels).toEqual([
@@ -153,7 +153,7 @@ describe("SearchPage quick filters and FilterChips", () => {
     const html = await render(makeQuery());
     const labels = [
       ...html.matchAll(
-        /class="quick-filter[^"]*"[^>]*>\s*<span[^>]*>([^<]+)<\/span>/g,
+        /class="quick-filter[^"]*"[^>]*>(?:\s*<svg[\s\S]*?<\/svg>)?\s*<span[^>]*>([^<]+)<\/span>/g,
       ),
     ].map((match) => match[1]);
     expect(labels).toEqual([

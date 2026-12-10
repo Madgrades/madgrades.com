@@ -8,6 +8,7 @@ import type { Grades } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import CourseCues from "../course-cues/course-cues.astro";
 import GradeSpark from "../grade-spark/grade-spark.astro";
+import Icon from "../icon/icon.astro";
 import ShortlistSave from "../shortlist-save/shortlist-save.astro";
 import SubjectChip from "../subject-chip/subject-chip.astro";
 import { courseCardMessages as m } from "./course-card.messages.ts";
@@ -86,7 +87,8 @@ const trailingCode =
     )}
     {compareHref !== undefined && (
       <a class="button button-primary compare" href={compareHref}>
-        {t(m.compare)}
+        <Icon name="swap" size={15} />
+        <span>{t(m.compare)}</span>
       </a>
     )}
   </div>

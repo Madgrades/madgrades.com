@@ -9,6 +9,7 @@ import {
   type Offering,
 } from "../../domain/course/course-cues.ts";
 import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
 import { courseCuesMessages as m } from "./course-cues.messages.ts";
 
 interface Props {
@@ -28,7 +29,12 @@ const perYear = roughly(cues.gradedPerYear);
 
 <ul class="course-cues" aria-label={t(m.cues)}>
   {offering !== undefined && (
-    <li>{t(m.offering, { offering: selectKey[offering] })}</li>
+    <li>
+      <span class="cue">
+        <Icon name="calendar" size={13} />
+        <span>{t(m.offering, { offering: selectKey[offering] })}</span>
+      </span>
+    </li>
   )}
   {cues.lastTerm !== undefined && (
     <li title={t(m.lastTaught, { term: cues.lastTerm.label })}>
@@ -38,30 +44,53 @@ const perYear = roughly(cues.gradedPerYear);
       </span>
     </li>
   )}
-  {perYear > 0 && <li>{t(m.perYear, { count: perYear })}</li>}
+  {perYear > 0 && (
+    <li>
+      <span class="cue">
+        <Icon name="users" size={13} />
+        <span>{t(m.perYear, { count: perYear })}</span>
+      </span>
+    </li>
+  )}
 </ul>
 
 <style>
   .course-cues {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 var(--space-2);
+    gap: 0.15rem var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  /* Plain facts in a line, set apart by a middle dot, never outlined. */
+  /* Quiet facts separated by space and icons, never outlined. */
   li {
+    display: inline-flex;
+    align-items: center;
     font-size: var(--font-size-sm);
     line-height: 1.5;
     white-space: nowrap;
     color: var(--color-text-muted);
   }
 
-  li + li::before {
-    content: "·";
-    margin-right: var(--space-2);
-    color: var(--color-text-faint);
+  .cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .cue :global(.icon) {
+    opacity: 0.72;
+  }
+
+  @media (max-width: 767px) {
+    .course-cues {
+      gap: 0.1rem var(--space-2);
+    }
+
+    li {
+      font-size: var(--font-size-xs);
+    }
   }
 </style>

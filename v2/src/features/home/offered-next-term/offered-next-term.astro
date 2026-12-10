@@ -23,6 +23,7 @@ const visibleSubjects = subjects.slice(0, 6);
   <section id={id} class="container offered-next-term">
     <SectionHeader
       title={t(m.title, { term: termLabel })}
+      icon="calendar"
       titleHref={termPath(nextTerm)}
       action={{
         label: t(m.all, { term: termLabel }),

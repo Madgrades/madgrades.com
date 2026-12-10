@@ -178,7 +178,7 @@ describe("CoursePage Reset link", () => {
       expect(html).toMatch(
         /class="reset-filters[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
       );
-      expect(html).toContain(">Reset</a>");
+      expect(html).toContain(">Reset</span>");
     },
   );
 
@@ -390,7 +390,7 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).toContain(
       "Marc Renault taught this course in Spring 2024, with no A-F letter grades reported.",
     );
-    expect(html).toContain(">Clear filters</a>");
+    expect(html).toContain(">Clear filters</span>");
     expect(html).toContain(">View all terms</a>");
     expect(html).toContain('id="course-filters"');
     expect(html).toContain('id="gpa-by-term"');

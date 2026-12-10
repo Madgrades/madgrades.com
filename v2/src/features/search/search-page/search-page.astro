@@ -18,6 +18,7 @@ import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import FilterSheetButton from "../../../ui/filter-sheet/filter-sheet-button.astro";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import type { IconName } from "../../../ui/icon/icon-name.ts";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import {
   splitAroundSentinel,
@@ -245,7 +246,13 @@ const allCoursesActive =
   query.levels.length === 0 &&
   query.termCode === undefined &&
   query.offering === undefined;
-const canonicalQuickFilters = showQuickFilters
+const canonicalQuickFilters: readonly {
+  readonly label: string;
+  readonly href: string;
+  readonly active: boolean;
+  readonly removable: boolean;
+  readonly icon?: IconName;
+}[] = showQuickFilters
   ? [
       {
         label: t(m.allCourses),
@@ -272,6 +279,7 @@ const canonicalQuickFilters = showQuickFilters
               }),
               active: isLatestTerm,
               removable: true,
+              icon: "calendar" as const,
             },
           ]),
       ...quickLevels.map((level) => {
@@ -349,6 +357,9 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
                   href={filter.href}
                   aria-current={filter.active ? "true" : undefined}
                 >
+                  {filter.icon !== undefined && (
+                    <Icon name={filter.icon} size={14} />
+                  )}
                   <span>{filter.label}</span>
                   {filter.active && filter.removable && (
                     <Icon name="close" size={14} />
@@ -372,10 +383,14 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
       )}
       {results.courses.length === 0 && (
         <div class="empty-state">
-          <p class="empty">{t(m.empty)}</p>
+          <div class="empty-message">
+            <Icon name="search" size={18} />
+            <p class="empty">{t(m.empty)}</p>
+          </div>
           {clearHref !== undefined && (
             <a class="button" href={clearHref}>
-              {t(m.clearFilters)}
+              <Icon name="reset" size={15} />
+              <span>{t(m.clearFilters)}</span>
             </a>
           )}
         </div>
@@ -562,6 +577,13 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     align-items: center;
     gap: var(--space-3);
     margin-bottom: var(--space-4);
+  }
+
+  .empty-message {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-faint);
   }
 
   .empty {

@@ -297,7 +297,8 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 href={offeredToggleHref}
                 aria-current={filteringByTerm ? "true" : undefined}
               >
-                {t(m.offeredFilter, { term: termName(latestTerm) })}
+                <Icon name="calendar" size={14} />
+                <span>{t(m.offeredFilter, { term: termName(latestTerm) })}</span>
               </a>
             )}
             {showLevelFilters &&
@@ -319,7 +320,8 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               })}
             {hasActiveFilter && (
               <a class="clear-link" href={clearFiltersHref}>
-                {t(m.clearFilters)}
+                <Icon name="reset" size={13} />
+                <span>{t(m.clearFilters)}</span>
               </a>
             )}
           </div>
@@ -678,6 +680,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   .chip {
     display: inline-flex;
     align-items: center;
+    gap: 0.35rem;
     min-height: 40px;
     padding: 0 var(--space-3);
     font-size: var(--font-size-sm);

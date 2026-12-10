@@ -1,6 +1,7 @@
 ---
 // Shown on search while picking a second course to compare, as today.
 import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
 import { compareBannerMessages as m } from "./compare-banner.messages.ts";
 
 interface Props {
@@ -11,10 +12,14 @@ const { courseTitle, leaveHref } = Astro.props;
 ---
 
 <div class="compare-banner" role="status">
-  <strong>{t(m.title)}</strong>
+  <div class="banner-head">
+    <Icon name="swap" size={16} />
+    <strong>{t(m.title)}</strong>
+  </div>
   <p>{t(m.text, { course: courseTitle })}</p>
   <a class="button" href={leaveHref}>
-    {t(m.leave)}
+    <Icon name="close" size={14} />
+    <span>{t(m.leave)}</span>
   </a>
 </div>
 
@@ -26,6 +31,12 @@ const { courseTitle, leaveHref } = Astro.props;
     background: var(--color-info-bg);
     border: 1px solid var(--color-info-border);
     border-radius: var(--radius-md);
+  }
+
+  .banner-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
   p {

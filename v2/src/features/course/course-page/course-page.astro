@@ -469,6 +469,7 @@ const pickerLabels: ComparePickerLabels = {
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">
+      <Icon name="chart" size={24} />
       <p>{t(m.noGrades)}</p>
       <a
         class="button"
@@ -477,7 +478,8 @@ const pickerLabels: ComparePickerLabels = {
         data-compare-mode="add"
         data-compare-heading={compareHeading}
       >
-        {t(m.compare)}
+        <Icon name="swap" size={16} />
+        <span>{t(m.compare)}</span>
       </a>
     </div>
   ) : (
@@ -491,6 +493,7 @@ const pickerLabels: ComparePickerLabels = {
               data-opens-sheet="course-filters"
               data-focus-picker="semester"
             >
+              <Icon name="calendar" size={14} />
               <span>{termName(chosenTerm)}</span>
               <Icon name="chevron-down" size={14} />
             </button>
@@ -509,6 +512,7 @@ const pickerLabels: ComparePickerLabels = {
               class="quick-pill-main"
               data-opens-sheet="course-filters"
             >
+              <Icon name="calendar" size={14} />
               <span>{baselineLabel}</span>
               <Icon name="chevron-down" size={14} />
             </button>
@@ -527,6 +531,7 @@ const pickerLabels: ComparePickerLabels = {
             data-opens-sheet="course-filters"
             data-focus-picker="semester"
           >
+            <Icon name="calendar" size={14} />
             <span>{t(m.semesterAllPill)}</span>
             <Icon name="chevron-down" size={14} />
           </button>
@@ -537,13 +542,15 @@ const pickerLabels: ComparePickerLabels = {
             href={clearInstructorHref}
             aria-label={t(m.clearInstructor, { name: chosenInstructor.name })}
           >
+            <Icon name="user" size={14} />
             <span class="pill-name">{chosenInstructor.name}</span>
             <Icon name="close" size={14} />
           </a>
         )}
         {activeFilters > 0 && (
           <a class="quick-pill reset-pill" href={courseUrl}>
-            {t(m.resetFilters)}
+            <Icon name="reset" size={14} />
+            <span>{t(m.resetFilters)}</span>
           </a>
         )}
         <a
@@ -554,7 +561,8 @@ const pickerLabels: ComparePickerLabels = {
           data-compare-mode="add"
           data-compare-heading={compareHeading}
         >
-          {t(m.comparePill)}
+          <Icon name="swap" size={14} />
+          <span>{t(m.comparePill)}</span>
         </a>
       </div>
       <div class="layout">
@@ -589,12 +597,16 @@ const pickerLabels: ComparePickerLabels = {
             )}
             {filteredNoGrades ? (
               <div class="filtered-empty" role="status">
+                <span class="empty-icon" aria-hidden="true">
+                  <Icon name="chart" size={22} />
+                </span>
                 <p>{filteredNoGradesMessage}</p>
                 <div class="filtered-empty-actions">
                   {view.selection.instructorId !== undefined ? (
                     <>
                       <a class="button" href={courseUrl}>
-                        {t(m.clearFilters)}
+                        <Icon name="reset" size={15} />
+                        <span>{t(m.clearFilters)}</span>
                       </a>
                       {view.selection.termCode !== undefined && (
                         <a class="button" href={clearTermHref}>
@@ -604,7 +616,8 @@ const pickerLabels: ComparePickerLabels = {
                     </>
                   ) : (
                     <a class="button" href={courseUrl}>
-                      {t(m.viewAllTerms)}
+                      <Icon name="reset" size={15} />
+                      <span>{t(m.viewAllTerms)}</span>
                     </a>
                   )}
                 </div>
@@ -727,7 +740,8 @@ const pickerLabels: ComparePickerLabels = {
               data-compare-mode="add"
               data-compare-heading={compareHeading}
             >
-              {t(m.compare)}
+              <Icon name="swap" size={16} />
+              <span>{t(m.compare)}</span>
             </a>
           </div>
           <OfferingPattern
@@ -857,6 +871,9 @@ const pickerLabels: ComparePickerLabels = {
   .compare {
     align-self: stretch;
     justify-content: center;
+    gap: 0.45rem;
+    padding-inline: var(--space-4);
+    white-space: nowrap;
   }
 
   .reset-filters {
@@ -883,9 +900,14 @@ const pickerLabels: ComparePickerLabels = {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-4);
+    gap: var(--space-3);
     padding: var(--space-6) 0;
     color: var(--color-text-muted);
+  }
+
+  .no-grades > :global(.icon),
+  .empty-icon {
+    color: var(--color-text-faint);
   }
 
   .no-grades p {

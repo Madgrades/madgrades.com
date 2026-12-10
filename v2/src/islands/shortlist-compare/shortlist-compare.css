@@ -985,6 +985,10 @@
   padding: var(--space-6) 0;
 }
 
+.shortlist-empty-icon {
+  color: var(--color-text-faint);
+}
+
 .shortlist-empty h2 {
   margin: 0;
   font-size: var(--font-size-xl);

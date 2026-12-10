@@ -223,7 +223,7 @@ export function ShortlistColumnsTable({
           </tr>
         </thead>
         <tbody>
-          <tr className="shortlist-spec-row">
+          <tr className="shortlist-spec-row shortlist-spec-row-gpa">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
                 {labels.gpaLabel}

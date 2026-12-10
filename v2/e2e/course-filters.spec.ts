@@ -230,7 +230,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await clearTerm.click();
     await expect(page).toHaveURL(`${physics104Url}?instructorId=${bonner}`);
     await expect(
-      page.getByRole("button", { name: "Semester: All" }),
+      page.getByRole("button", { name: "Semester" }),
     ).toBeVisible();
     await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
   });
@@ -264,5 +264,67 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       expect(box.y).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height).toBeLessThanOrEqual(viewport.height);
     }
+  });
+
+  test("mobile quick-action row keeps Semester, Instructor, and Compare on one row and opens Instructor picker in Filters sheet", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "phone", "phone widths only");
+    for (const width of [375, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(physics104Url);
+      const semesterPill = page.getByRole("button", { name: "Semester" });
+      const instructorPill = page.getByRole("button", { name: "Instructor" });
+      const comparePill = page.locator(".quick-pills .compare-pill");
+      await expect(semesterPill).toBeVisible();
+      await expect(instructorPill).toBeVisible();
+      await expect(comparePill).toBeVisible();
+
+      const [semBox, instBox, cmpBox] = await Promise.all([
+        semesterPill.boundingBox(),
+        instructorPill.boundingBox(),
+        comparePill.boundingBox(),
+      ]);
+      expect(semBox).not.toBeNull();
+      expect(instBox).not.toBeNull();
+      expect(cmpBox).not.toBeNull();
+      if (semBox !== null && instBox !== null && cmpBox !== null) {
+        expect(Math.abs(semBox.y - instBox.y)).toBeLessThan(2);
+        expect(Math.abs(semBox.y - cmpBox.y)).toBeLessThan(2);
+        expect(cmpBox.x + cmpBox.width).toBeLessThanOrEqual(width);
+      }
+    }
+
+    // Tapping Instructor opens the Filters sheet with both pickers visible and
+    // focuses Instructors without forcing the on-screen keyboard.
+    await picker(page, "Instructors").waitFor({ state: "attached" });
+    await page.getByRole("button", { name: "Instructor" }).click();
+    const sheet = page.getByRole("dialog", { name: "Filters" });
+    await expect(sheet).toBeVisible();
+    await expect(
+      sheet.locator('[data-picker-field="instructor"]'),
+    ).toBeVisible();
+    await expect(
+      sheet.locator('[data-picker-field="semester"]'),
+    ).toBeVisible();
+
+    const instInput = picker(page, "Instructors");
+    await expect(instInput).toHaveAttribute("inputmode", "none");
+    await expect(instInput).toHaveAttribute("aria-expanded", "true");
+
+    // Pick GAGE BONNER and verify the active instructor pill supports both
+    // reopening the picker and clearing only instructorId.
+    await instInput.fill("GAGE BONNER");
+    await instInput.press("Enter");
+    await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
+
+    const activeInstBtn = page.locator(
+      '.quick-pills [data-focus-picker="instructor"]',
+    );
+    await expect(activeInstBtn).toContainText("GAGE BONNER");
+    const clearInst = page.getByRole("link", { name: "Clear GAGE BONNER" });
+    await expect(clearInst).toBeVisible();
+    await clearInst.click();
+    await expect(page).toHaveURL(physics104Url);
   });
 });

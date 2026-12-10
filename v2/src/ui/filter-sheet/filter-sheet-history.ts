@@ -83,10 +83,14 @@ function open(sheet: HTMLDialogElement, focusPicker?: string): void {
   viewportCleanups.get(sheet)?.();
   viewportCleanups.set(sheet, bindSheetViewport(sheet));
   if (focusPicker !== undefined && focusPicker !== "") {
-    const input = sheet.querySelector<HTMLInputElement>(
-      `[data-picker-field="${focusPicker}"] input[role="combobox"]`,
+    const field = sheet.querySelector<HTMLElement>(
+      `[data-picker-field="${focusPicker}"]`,
     );
-    if (input !== null) {
+    field?.scrollIntoView({ block: "nearest" });
+    const input = field?.querySelector<HTMLInputElement>(
+      `input[role="combobox"]`,
+    );
+    if (input !== null && input !== undefined) {
       input.focus();
       input.click();
     }

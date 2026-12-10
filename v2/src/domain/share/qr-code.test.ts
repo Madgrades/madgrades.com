@@ -98,7 +98,7 @@ describe("encodeQrMatrix", () => {
 });
 
 describe("renderMadgradesQrSvg", () => {
-  it("renders a Madgrades-themed SVG with quiet zone, red eyes, and centered M badge", () => {
+  it("renders a Madgrades-themed SVG with quiet zone, red eyes, and black centered M badge", () => {
     const svg = renderMadgradesQrSvg("https://madgrades.com/courses/gxsj", {
       size: 200,
       label: "QR code for this page",
@@ -109,7 +109,7 @@ describe("renderMadgradesQrSvg", () => {
     expect(svg).toContain("var(--color-qr-bg)");
     expect(svg).toContain("var(--color-qr-ink)");
     expect(svg).toContain("var(--color-qr-eye)");
-    expect(svg).toContain('fill-rule="evenodd"');
+    expect(svg).toContain('fill="var(--color-qr-ink)" fill-rule="evenodd"');
   });
 
   it("clears the center logo area and excludes finder eyes from the data modules path", () => {

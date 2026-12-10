@@ -308,6 +308,39 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     }
   });
 
+  test("AVG GPA numerals stay top-aligned across columns even when one course has a fallback notice", async ({
+    page,
+  }) => {
+    await page.goto(
+      `/shortlist?courses=${algorithms},${linearAlgebra},${physics104}`,
+    );
+    const gpaCells = page.locator(".shortlist-spec-row-gpa .shortlist-gpa-cell");
+    await expect(gpaCells).toHaveCount(3);
+
+    // Inject a multi-line fallback notice into the middle course cell to verify
+    // neighboring GPA numerals stay locked to the exact same top baseline.
+    await gpaCells.nth(1).evaluate((el) => {
+      const notice = document.createElement("span");
+      notice.className = "shortlist-fallback-notice";
+      notice.textContent = "Last taught Spring 2000 · showing all time";
+      el.appendChild(notice);
+    });
+
+    const numerals = page.locator(".shortlist-spec-row-gpa .shortlist-gpa-val");
+    const [first, second, third] = await Promise.all([
+      numerals.nth(0).boundingBox(),
+      numerals.nth(1).boundingBox(),
+      numerals.nth(2).boundingBox(),
+    ]);
+    expect(first).not.toBeNull();
+    expect(second).not.toBeNull();
+    expect(third).not.toBeNull();
+    if (first !== null && second !== null && third !== null) {
+      expect(Math.abs(first.y - second.y)).toBeLessThan(1);
+      expect(Math.abs(first.y - third.y)).toBeLessThan(1);
+    }
+  });
+
   test("Share button on /shortlist opens QR drawer with courses and view params", async ({
     page,
   }) => {

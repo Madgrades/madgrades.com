@@ -195,6 +195,23 @@ describe("CoursePage Reset link", () => {
       /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Clear Fall 2024"/,
     );
   });
+
+  it("renders the mobile Instructor quick-pill and phone-only instructor picker inside Filters", async () => {
+    const unfiltered = await render({
+      instructorId: undefined,
+      termCode: undefined,
+    });
+    expect(unfiltered).toMatch(
+      /data-opens-sheet="course-filters"[^>]*data-focus-picker="instructor"/,
+    );
+    expect(unfiltered).toContain('data-picker-field="instructor"');
+    expect(unfiltered).toContain("instructor-field-phone");
+
+    const filtered = await render({ instructorId: "001", termCode: 1252 });
+    expect(filtered).toMatch(
+      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?termCode=1252" aria-label="Clear Marc Renault"/,
+    );
+  });
 });
 
 describe("CoursePage timeframe scoping", () => {

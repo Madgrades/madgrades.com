@@ -341,6 +341,27 @@ describe("MadgradesApi lists", () => {
     expect(a).toBe(b);
     expect(fake.requests).toHaveLength(3);
   });
+
+  it("keeps core metadata cached when high-cardinality queries evict the query cache", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport, Date.now, 2).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+
+    await Promise.all([api.subjects(), api.terms()]);
+    const listRequests = fake.requests.length;
+
+    // Fill and overflow the small query cache with distinct course-grade keys.
+    await api.courseGrades("c1");
+    await api.courseGrades("c2");
+    await api.courseGrades("c3");
+    await api.courseGrades("c4");
+
+    // Core metadata remains cached without re-fetching subjects or terms.
+    await Promise.all([api.subjects(), api.terms()]);
+    expect(fake.requests).toHaveLength(listRequests);
+  });
 });
 
 describe("MadgradesApi course page", () => {

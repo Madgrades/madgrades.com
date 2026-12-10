@@ -129,4 +129,36 @@ describe("onRequest", () => {
     expect(failed.headers.get("retry-after")).toBeNull();
     expect(failed.headers.get("cache-control")).toBe("private, no-store");
   });
+
+  it("sets baseline security headers on HTML and non-HTML responses", async () => {
+    const html = await request({ "accept-language": "en" });
+    expect(html.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(html.headers.get("x-frame-options")).toBe("DENY");
+    expect(html.headers.get("referrer-policy")).toBe(
+      "strict-origin-when-cross-origin",
+    );
+    expect(html.headers.get("permissions-policy")).toContain("camera=()");
+    expect(html.headers.get("content-security-policy")).toContain(
+      "default-src 'self'",
+    );
+    expect(html.headers.get("content-security-policy")).toContain(
+      "frame-ancestors 'none'",
+    );
+
+    const pdf = await request(
+      {},
+      () =>
+        new Response("pdf", {
+          headers: {
+            "content-type": "application/pdf",
+            "content-disposition": 'inline; filename="1262-grades.pdf"',
+          },
+        }),
+    );
+    expect(pdf.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(pdf.headers.get("x-frame-options")).toBe("DENY");
+    expect(pdf.headers.get("content-security-policy")).toBe(
+      "frame-ancestors 'none'",
+    );
+  });
 });

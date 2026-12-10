@@ -15,6 +15,7 @@ import {
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
 import { coursePath, subjectPath } from "../../domain/url/entity-path.ts";
+import { subjectCode } from "../../domain/url/url-params.ts";
 import { subjectCodes } from "../course/course-page/course-labels.ts";
 import { subjectPageRequest, subjectQueryFromUrl } from "./subject-query.ts";
 
@@ -60,8 +61,12 @@ export function subjectMarkdown(
 /** Loads a subject's markdown page: one call, as the HTML page makes. */
 export async function loadSubjectMarkdown(
   api: VisitorApi,
-  code: string,
+  rawCode: string,
 ): Promise<MarkdownPage> {
+  const code = subjectCode(rawCode);
+  if (code === undefined) {
+    return { kind: "not-found" };
+  }
   const [view, subjects] = await Promise.all([
     api.subjectPage(
       code,

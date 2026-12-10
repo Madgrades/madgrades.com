@@ -173,4 +173,14 @@ describe("SearchPage quick filters and FilterChips", () => {
       /class="quick-filter[^"]*"[^>]*aria-current="true"[^>]*>[\s\S]*?<span[^>]*>All courses<\/span>\s*<\/a>/,
     );
   });
+
+  it("intersects rendered subject chips with valid API subjects", async () => {
+    const html = await render(
+      makeQuery({ subjects: ["600", "999999"] }),
+      makeResults({ subjects: [{ id: "600", label: "Mathematics" }] }),
+    );
+    expect(html).toContain('aria-label="Remove filter Mathematics"');
+    expect(html).not.toContain('aria-label="Remove filter 999999"');
+    expect(html).toContain("1 filter on");
+  });
 });

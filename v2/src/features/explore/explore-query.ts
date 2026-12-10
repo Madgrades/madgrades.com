@@ -1,9 +1,12 @@
 import {
   choiceParam,
   instructorsParam,
-  listParam,
   pageParam,
+  subjectsParam,
 } from "../../domain/url/url-params.ts";
+
+/** Upper bound for minimum graded-count filters, staying safely within int32. */
+export const maxMinimum = 1_000_000;
 
 export type ExploreEntity = "course" | "instructor" | "subject";
 export type ExploreSort = "gpa_total" | "count_avg" | "gpa";
@@ -61,13 +64,13 @@ export function exploreQueryFromUrl(
   const minimum = (name: string) => {
     const value = Number(params.get(name) ?? "");
     return Number.isInteger(value) && value >= 0 && params.has(name)
-      ? value
+      ? Math.min(value, maxMinimum)
       : undefined;
   };
   return {
     entity,
     ...sortFromUrl(params),
-    subjects: entity === "subject" ? [] : listParam(params, "subjects"),
+    subjects: entity === "subject" ? [] : subjectsParam(params, "subjects"),
     instructors:
       entity === "subject" ? [] : instructorsParam(params, "instructors"),
     minCountAvg: minimum("min_count_avg"),

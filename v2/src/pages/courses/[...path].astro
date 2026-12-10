@@ -2,6 +2,7 @@
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
+import { courseRefParam } from "../../domain/url/url-params.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
 import CoursePage from "../../features/course/course-page/course-page.astro";
@@ -51,7 +52,7 @@ if (prefersMarkdown(Astro.request.headers.get("accept"))) {
   return markdownResponse(await loadCourseMarkdown(api, id), "negotiated");
 }
 const params = Astro.url.searchParams;
-const compareWith = params.get("compareWith") ?? "";
+const compareWith = courseRefParam(params.get("compareWith"));
 // One call loads the course and the one it's compared with; a compared
 // course that doesn't exist leaves the first on its own.
 const [chrome, { first: data, second }] = await Promise.all([
@@ -60,7 +61,7 @@ const [chrome, { first: data, second }] = await Promise.all([
     api,
     id,
     selectionFromUrl(params),
-    compareWith === "" || compareWith === id
+    compareWith === undefined || compareWith === id
       ? undefined
       : { id: compareWith, selection: selectionFromUrl(params, "course2") },
   ),

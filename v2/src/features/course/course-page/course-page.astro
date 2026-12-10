@@ -581,13 +581,10 @@ const pickerLabels: ComparePickerLabels = {
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}
                   hasNonDefaultCookie={hasNonDefaultCookie}
+                  resetHref={activeFilters > 0 ? courseUrl : undefined}
+                  resetLabel={t(m.resetFilters)}
                 />
               </FilterSheet>
-              {activeFilters > 0 && (
-                <a class="reset-filters" href={courseUrl}>
-                  {t(m.resetFilters)}
-                </a>
-              )}
             </div>
             <a
               class="button compare"

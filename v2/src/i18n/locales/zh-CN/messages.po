@@ -310,17 +310,17 @@ msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summe
 msgid "footer.uptime"
 msgstr "在线率 {percent}%"
 
-#. Short season abbreviation above the year in a compact timeline column header.
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
-msgid "instructorTimeline.shortSeason"
-msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
-
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
 msgstr "{season, select, fall {{year}年秋季} spring {{year}年春季} summer {{year}年夏季} other {{year}年}}"
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
+msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -839,6 +839,11 @@ msgid "shortlist.clearAll"
 msgstr "全部清空"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.clearFilters"
+msgstr "清除筛选"
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr "清除搜索"
@@ -1287,6 +1292,12 @@ msgstr "秋季和春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "仅秋季"
+
+#. Short visible label before the course filter toggle chips on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterLabel"
+msgstr "筛选"
 
 #. Accessible label for clicking a term bar or dot on a course page.
 #. js-lingui-explicit-id
@@ -2552,6 +2563,18 @@ msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的
 msgid "courseFilters.show"
 msgstr "显示"
 
+#. Button below a long teaching timeline to expand all course rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showAllCourses"
+msgstr "显示全部 {count} 门课程"
+
+#. Button below a long Courses taught list on an instructor page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showAllCourses"
+msgstr "显示全部 {count} 门课程"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsMore"
@@ -2566,6 +2589,18 @@ msgstr "显示全部课程"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
 msgstr "在搜索页展示广告，帮助支付服务器托管费用。"
+
+#. Button below an expanded teaching timeline to collapse back to the initial rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showFewer"
+msgstr "收起"
+
+#. Button below an expanded Courses taught list on an instructor page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showFewer"
+msgstr "收起"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

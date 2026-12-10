@@ -49,14 +49,30 @@ describe("buildInstructorSummaries", () => {
     expect(result[1]?.grades).toEqual(highA);
   });
 
-  it("uses the selected term's summed section grades when a termCode is active", () => {
+  it("uses the selected term's summed section grades without falling back to all-time", () => {
     const result = buildInstructorSummaries(options, courseGrades, 1262);
     expect(result[0]?.termCount).toBe(2);
     expect(result[0]?.grades).toEqual(
       gradesFromCounts({ A: 30, AB: 25, B: 35, BC: 15, C: 10, D: 3, F: 2 }),
     );
-    // Falls back to overall distribution if no sections in that term matched.
-    expect(result[1]?.grades).toEqual(highA);
+    // Never falls back to all-time grades when a term is selected.
+    expect(result[1]?.grades).toEqual(noGrades);
+  });
+
+  it("returns noGrades when an instructor's sections in the selected term have no A to F grades", () => {
+    const withUngradedTerm: CourseGrades = {
+      ...courseGrades,
+      offerings: [
+        ...courseGrades.offerings,
+        {
+          termCode: 1264,
+          grades: noGrades,
+          sections: [{ section: "001", instructorIds: ["002"], grades: noGrades }],
+        },
+      ],
+    };
+    const result = buildInstructorSummaries(options, withUngradedTerm, 1264);
+    expect(result[1]?.grades).toEqual(noGrades);
   });
 
   it("handles missing courseGrades gracefully without empty distributions", () => {

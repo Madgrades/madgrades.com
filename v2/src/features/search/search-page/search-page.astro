@@ -156,6 +156,18 @@ const chips = [
       ]),
 ];
 const activeCount = chips.length + (query.sort === "relevance" ? 0 : 1);
+const clearHref =
+  activeCount === 0
+    ? undefined
+    : urlFor({
+        subjects: [],
+        instructors: [],
+        levels: [],
+        termCode: undefined,
+        offering: undefined,
+        sort: "relevance",
+        page: 1,
+      });
 const kept: Record<string, string> =
   query.compareWith === undefined ? {} : { compareWith: query.compareWith };
 // Prefer matchingInstructors from ShowSearchPage (PR #244) when populated,
@@ -292,19 +304,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           }))}
           instructors={results.instructors}
           hidden={kept}
-          clearHref={
-            activeCount === 0
-              ? undefined
-              : urlFor({
-                  subjects: [],
-                  instructors: [],
-                  levels: [],
-                  termCode: undefined,
-                  offering: undefined,
-                  sort: "relevance",
-                  page: 1,
-                })
-          }
+          clearHref={clearHref}
         />
       </FilterSheet>
       <AdSlot placement="sidebar" />
@@ -342,7 +342,16 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           {t(m.corrected, { query: results.correctedQuery })}
         </p>
       )}
-      {results.courses.length === 0 && <p class="empty">{t(m.empty)}</p>}
+      {results.courses.length === 0 && (
+        <div class="empty-state">
+          <p class="empty">{t(m.empty)}</p>
+          {clearHref !== undefined && (
+            <a class="button" href={clearHref}>
+              {t(m.clearFilters)}
+            </a>
+          )}
+        </div>
+      )}
       <div class="cards">
         {results.courses.map((course, index) => (
           <>
@@ -510,7 +519,16 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     color: var(--color-text-muted);
   }
 
+  .empty-state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
   .empty {
+    margin: 0;
     color: var(--color-text-muted);
   }
 

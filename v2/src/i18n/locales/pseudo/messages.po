@@ -307,16 +307,16 @@ msgstr ""
 msgid "footer.uptime"
 msgstr ""
 
-#. Short season abbreviation above the year in a compact timeline column header.
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
-msgid "instructorTimeline.shortSeason"
-msgstr ""
-
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts
 msgid "term.name"
+msgstr ""
+
+#. Short season abbreviation above the year in a compact timeline column header.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.shortSeason"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -836,6 +836,11 @@ msgid "shortlist.clearAll"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.clearFilters"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr ""
@@ -1283,6 +1288,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
+msgstr ""
+
+#. Short visible label before the course filter toggle chips on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterLabel"
 msgstr ""
 
 #. Accessible label for clicking a term bar or dot on a course page.
@@ -2549,6 +2560,18 @@ msgstr ""
 msgid "courseFilters.show"
 msgstr ""
 
+#. Button below a long teaching timeline to expand all course rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showAllCourses"
+msgstr ""
+
+#. Button below a long Courses taught list on an instructor page to expand all courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showAllCourses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsMore"
@@ -2562,6 +2585,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use4"
+msgstr ""
+
+#. Button below an expanded teaching timeline to collapse back to the initial rows.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
+msgid "instructorTimeline.showFewer"
+msgstr ""
+
+#. Button below an expanded Courses taught list on an instructor page to collapse back to the initial courses.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.showFewer"
 msgstr ""
 
 #. js-lingui-explicit-id

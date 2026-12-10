@@ -45,6 +45,10 @@ interface Props {
   courseUrl?: string | undefined;
   /** True when the visitor's cookie is non-default, so "All time" needs `?range=all`. */
   hasNonDefaultCookie?: boolean | undefined;
+  /** Optional reset URL shown in the Semesters header when filters are active. */
+  resetHref?: string | undefined;
+  /** Label for the reset link. */
+  resetLabel?: string | undefined;
 }
 const {
   instructors,
@@ -58,6 +62,8 @@ const {
   gradedTerms = [],
   courseUrl,
   hasNonDefaultCookie = false,
+  resetHref,
+  resetLabel,
 } = Astro.props;
 const name = (field: string) =>
   prefix === ""
@@ -233,7 +239,14 @@ const newestFirstTerms = [...gradedTerms].reverse();
     </div>
   )}
   <div class="field" data-picker-field="semester">
-    <span class="field-label">{t(m.semesters)}</span>
+    <div class="field-head">
+      <span class="field-label">{t(m.semesters)}</span>
+      {resetHref !== undefined && resetLabel !== undefined && (
+        <a class="reset-filters" href={resetHref}>
+          {resetLabel}
+        </a>
+      )}
+    </div>
     <OptionSelect
       client:idle
       name={name("termCode")}
@@ -447,6 +460,28 @@ const newestFirstTerms = [...gradedTerms].reverse();
 
   .instructor-page:active {
     opacity: 0.6;
+  }
+
+  .reset-filters {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .reset-filters:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .reset-filters:active {
+    opacity: 0.7;
   }
 
   .offline {

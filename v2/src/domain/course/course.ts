@@ -5,6 +5,8 @@ import type { Offering } from "./course-cues.ts";
 export interface Course {
   /** The current ID, which the API's other calls take. */
   readonly id: string;
+  /** Earlier UUIDs from classic Madgrades, when the course ID changed. */
+  readonly legacyIds?: readonly string[] | undefined;
   /** The permanent short code, which its URL uses. */
   readonly code: string;
   readonly number: string;

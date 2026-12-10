@@ -93,6 +93,13 @@ const resolvedTimeframe = resolveTimeframe(
   Astro.locals.timeframePreset,
 );
 const hasNonDefaultCookie = Astro.locals.timeframePreset !== "all";
+const classicUuidOf = (course: typeof data.course) =>
+  course.legacyIds?.[0] ?? course.id;
+const classicCourse = {
+  courseUuid: classicUuidOf(data.course),
+  compareWithUuid:
+    second?.kind === "ready" ? classicUuidOf(second.course) : undefined,
+};
 ---
 
 <PageLayout
@@ -110,6 +117,7 @@ const hasNonDefaultCookie = Astro.locals.timeframePreset !== "all";
   ]}
   canonicalPath={path}
   ogImagePath={`/og/courses/${data.course.code}.png`}
+  classicCourse={classicCourse}
 >
   {second?.kind === "ready" ? (
     <CourseComparison first={data} second={second} />

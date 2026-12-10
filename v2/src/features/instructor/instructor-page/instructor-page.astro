@@ -25,6 +25,9 @@ interface Props {
   timeline?: TimelineData | undefined;
 }
 const { view, subjects, timeline } = Astro.props;
+const coursesExpandId = "ip-courses-expand-all";
+const initialCoursesVisible = 10;
+const hasMoreCourses = view.courses.length > initialCoursesVisible;
 const name =
   view.instructor.name === "" ? t(m.unknownName) : view.instructor.name;
 const range =
@@ -85,6 +88,13 @@ const yearsLabel = (c: InstructorCourse) =>
   ) : (
     <section class="courses">
       <h2>{t(m.courses)}</h2>
+      {hasMoreCourses && (
+        <input
+          id={coursesExpandId}
+          type="checkbox"
+          class="visually-hidden courses-expand"
+        />
+      )}
       <div class="course-list">
         {view.courses.map((c) => (
           <CourseCard
@@ -96,6 +106,14 @@ const yearsLabel = (c: InstructorCourse) =>
           />
         ))}
       </div>
+      {hasMoreCourses && (
+        <label class="courses-more-toggle" for={coursesExpandId}>
+          <span class="courses-more-label">
+            {t(m.showAllCourses, { count: view.courses.length })}
+          </span>
+          <span class="courses-less-label">{t(m.showFewer)}</span>
+        </label>
+      )}
     </section>
   )}
 </div>
@@ -206,6 +224,51 @@ const yearsLabel = (c: InstructorCourse) =>
     min-width: 0;
   }
 
+  .courses-expand:not(:checked) ~ .course-list > :global(:nth-child(n + 11)) {
+    display: none;
+  }
+
+  .courses-expand:not(:checked) ~ .courses-more-toggle .courses-less-label {
+    display: none;
+  }
+
+  .courses-expand:checked ~ .courses-more-toggle .courses-more-label {
+    display: none;
+  }
+
+  .courses-expand:focus-visible ~ .courses-more-toggle {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .courses-more-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    min-height: 44px;
+    margin-top: var(--space-2);
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    background: var(--color-tint);
+    border-radius: 999px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .courses-more-toggle:hover {
+    background: var(--color-button-hover);
+  }
+
+  .courses-more-toggle:active {
+    opacity: 0.75;
+  }
+
   .no-grades {
     padding: var(--space-6) 0;
     color: var(--color-text-muted);
@@ -223,6 +286,10 @@ const yearsLabel = (c: InstructorCourse) =>
 
     .courses h2 {
       font-size: var(--font-size-lg);
+    }
+
+    .courses-more-toggle {
+      align-self: stretch;
     }
   }
 </style>

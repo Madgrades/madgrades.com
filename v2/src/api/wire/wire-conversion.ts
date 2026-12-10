@@ -102,6 +102,7 @@ export function gradesFromWire(
 export function courseFromWire(course: WireCourse): Course {
   return {
     id: idOf(course.name),
+    legacyIds: course.legacyIds.length > 0 ? course.legacyIds : undefined,
     code: course.code,
     number: course.number,
     subjectCodes: course.subjects.map(idOf),
@@ -113,9 +114,14 @@ export function courseFromWire(course: WireCourse): Course {
 }
 
 export function subjectFromWire(subject: WireSubject): Subject {
+  const code = idOf(subject.name);
+  const name =
+    subject.displayName.trim() ||
+    subject.abbreviation.trim() ||
+    `Subject ${code}`;
   return {
-    code: idOf(subject.name),
-    name: subject.displayName,
+    code,
+    name,
     abbreviation: subject.abbreviation,
     graded: subject.graded,
     averageGraded: average(subject.graded, subject.gradeReports),

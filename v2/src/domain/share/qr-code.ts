@@ -653,7 +653,7 @@ export function renderMadgradesQrSvg(
     eye(0, n - 7) +
     `<rect x="${badgeStart}" y="${badgeStart}" width="${badgeSide}" height="${badgeSide}" rx="${badgeRadius}" fill="var(--color-qr-bg)"/>` +
     `<g transform="translate(${markOffset.toFixed(3)} ${markOffset.toFixed(3)}) scale(${markScale.toFixed(5)})">` +
-    `<path d="${madgradesLogoPath}" fill="var(--color-qr-eye)" fill-rule="evenodd"/>` +
+    `<path d="${madgradesLogoPath}" fill="var(--color-qr-ink)" fill-rule="evenodd"/>` +
     `</g>` +
     `</svg>`
   );

@@ -645,16 +645,39 @@ const pickerLabels: ComparePickerLabels = {
             <Icon name="chevron-down" size={14} />
           </button>
         )}
-        {chosenInstructor !== undefined && (
-          <a
-            class="quick-pill active"
-            href={clearInstructorHref}
-            aria-label={t(m.clearInstructor, { name: chosenInstructor.name })}
-          >
-            <Icon name="user" size={14} />
-            <span class="pill-name">{chosenInstructor.name}</span>
-            <Icon name="close" size={14} />
-          </a>
+        {chosenInstructor !== undefined ? (
+          <div class="quick-pill-group active">
+            <button
+              type="button"
+              class="quick-pill-main"
+              data-opens-sheet="course-filters"
+              data-focus-picker="instructor"
+            >
+              <Icon name="user" size={14} />
+              <span class="pill-name">{chosenInstructor.name}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
+            <a
+              class="quick-pill-clear"
+              href={clearInstructorHref}
+              aria-label={t(m.clearInstructor, { name: chosenInstructor.name })}
+            >
+              <Icon name="close" size={14} />
+            </a>
+          </div>
+        ) : (
+          view.instructorOptions.length > 0 && (
+            <button
+              type="button"
+              class="quick-pill"
+              data-opens-sheet="course-filters"
+              data-focus-picker="instructor"
+            >
+              <Icon name="user" size={14} />
+              <span>{t(m.instructorLabel)}</span>
+              <Icon name="chevron-down" size={14} />
+            </button>
+          )
         )}
         {hasSelectionFilter && (
           <a class="quick-pill reset-pill" href={resetFiltersHref}>
@@ -839,9 +862,7 @@ const pickerLabels: ComparePickerLabels = {
               )}
               <FilterSheet
                 id="course-filters"
-                active={
-                  (chosenTerm === undefined ? 0 : 1) + (scopedActive ? 1 : 0)
-                }
+                active={activeFilters}
                 bar={false}
               >
                 <CourseFilters
@@ -850,7 +871,9 @@ const pickerLabels: ComparePickerLabels = {
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   hidden={extraTimeframeParams}
-                  showInstructors={false}
+                  showInstructors={
+                    view.instructorOptions.length > 0 ? "phone" : false
+                  }
                   timeframe={effectiveTimeframe}
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}
@@ -1124,19 +1147,19 @@ const pickerLabels: ComparePickerLabels = {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-2);
+      gap: 0.25rem;
     }
 
     .quick-pill {
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
-      gap: var(--space-1);
+      gap: 0.15rem;
       max-width: 100%;
       min-height: 40px;
-      padding: 0 var(--space-3);
+      padding: 0 0.45rem;
       font-family: inherit;
-      font-size: var(--font-size-sm);
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--color-text);
       white-space: nowrap;
@@ -1166,9 +1189,10 @@ const pickerLabels: ComparePickerLabels = {
       display: inline-flex;
       flex-shrink: 0;
       align-items: center;
+      min-width: 0;
       max-width: 100%;
       min-height: 40px;
-      font-size: var(--font-size-sm);
+      font-size: 0.75rem;
       font-weight: 600;
       border-radius: 999px;
       overflow: hidden;
@@ -1177,9 +1201,10 @@ const pickerLabels: ComparePickerLabels = {
     .quick-pill-main {
       display: inline-flex;
       align-items: center;
-      gap: var(--space-1);
+      gap: 0.15rem;
+      min-width: 0;
       min-height: 40px;
-      padding: 0 var(--space-2) 0 var(--space-3);
+      padding: 0 0.3rem 0 0.45rem;
       font: inherit;
       color: inherit;
       white-space: nowrap;
@@ -1192,6 +1217,7 @@ const pickerLabels: ComparePickerLabels = {
 
     .quick-pill-clear {
       display: inline-flex;
+      flex-shrink: 0;
       align-items: center;
       justify-content: center;
       min-width: 34px;
@@ -1209,9 +1235,12 @@ const pickerLabels: ComparePickerLabels = {
     }
 
     .pill-name {
+      flex: 0 1 auto;
+      min-width: 0;
       max-width: 9.5rem;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .compare-pill {

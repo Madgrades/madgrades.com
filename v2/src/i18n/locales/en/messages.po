@@ -2910,7 +2910,7 @@ msgstr "Selected"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
-msgstr "Semester: All"
+msgstr "Semester"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

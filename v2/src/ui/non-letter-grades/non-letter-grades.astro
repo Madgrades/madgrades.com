@@ -12,9 +12,17 @@ import { formatCount, formatPercent } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import {
+  nonLetterDefinitionMessage,
   nonLetterGradesMessages as m,
   nonLetterNameMessage,
 } from "./non-letter-grades.messages.ts";
+
+interface NonLetterSeriesComparison {
+  readonly label: string;
+  readonly tone?: "primary" | "compare" | undefined;
+  readonly nonLetter: NonLetterGrades;
+  readonly afTotal: number;
+}
 
 interface Props {
   nonLetter: NonLetterGrades;
@@ -24,12 +32,21 @@ interface Props {
   mode?: "disclosure" | "expanded" | undefined;
   /** Alignment of the summary trigger in disclosure mode. */
   align?: "center" | "start" | undefined;
+  /** Active series name when displayed under a paired comparison chart. */
+  scopeLabel?: string | undefined;
+  /** Optional swatch tone matching the chart legend when comparing. */
+  scopeTone?: "primary" | "compare" | undefined;
+  /** Optional second series breakdown in a paired comparison disclosure. */
+  comparison?: NonLetterSeriesComparison | undefined;
 }
 const {
   nonLetter,
   afTotal = 0,
   mode = "disclosure",
   align = "center",
+  scopeLabel,
+  scopeTone,
+  comparison,
 } = Astro.props;
 
 const entries =
@@ -40,12 +57,52 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
   (best, entry) => (best === undefined || entry.count > best.count ? entry : best),
   undefined,
 )?.grade;
+
+const comparisonEntries =
+  comparison?.nonLetter.kind === "some"
+    ? nonLetterEntries(comparison.nonLetter.counts, comparison.afTotal)
+    : [];
+const comparisonTotal =
+  comparison?.nonLetter.kind === "some"
+    ? nonLetterTotal(comparison.nonLetter.counts)
+    : 0;
+
+const disclosureGroups = [
+  {
+    key: "primary",
+    label: scopeLabel,
+    tone: scopeTone,
+    total,
+    entries,
+  },
+  ...(comparison !== undefined && comparisonEntries.length > 0
+    ? [
+        {
+          key: "comparison",
+          label: comparison.label,
+          tone: comparison.tone,
+          total: comparisonTotal,
+          entries: comparisonEntries,
+        },
+      ]
+    : []),
+];
+
+const tipPrefix = `nlg-${crypto.randomUUID().slice(0, 8)}`;
+const summaryText =
+  scopeLabel !== undefined
+    ? t(m.summaryScoped, { count: total, scope: scopeLabel })
+    : t(m.summary, { count: total });
+const onlySummaryText =
+  scopeLabel !== undefined
+    ? t(m.onlySummaryScoped, { count: total, scope: scopeLabel })
+    : t(m.onlySummary, { count: total });
 ---
 
 {entries.length > 0 &&
   (mode === "expanded" ? (
     <div class="non-letter-expanded">
-      <p class="only-lead">{t(m.onlySummary, { count: total })}</p>
+      <p class="only-lead">{onlySummaryText}</p>
       <ul class="bar-list">
         {entries.map((entry) => {
           const widthPct =
@@ -54,13 +111,25 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
               : Math.max(2, Math.round((entry.count / maxCount) * 1000) / 10);
           const isTop = entry.grade === topGrade;
           const meaning = t(nonLetterNameMessage[entry.grade]);
+          const definition = t(nonLetterDefinitionMessage[entry.grade]);
+          const tipId = `${tipPrefix}-exp-${entry.grade}`;
           return (
             <li class:list={["bar-row", { top: isTop }]}>
               <div class="row-label">
-                <span class="code">{entry.grade}</span>
-                {entry.grade !== "Other" && (
-                  <span class="meaning">{meaning}</span>
-                )}
+                <button
+                  type="button"
+                  class="grade-term"
+                  aria-expanded="false"
+                  aria-describedby={tipId}
+                >
+                  <span class="code">{entry.grade}</span>
+                  {entry.grade !== "Other" && (
+                    <span class="meaning">{meaning}</span>
+                  )}
+                </button>
+                <span class="grade-bubble" role="tooltip" id={tipId}>
+                  {definition}
+                </span>
               </div>
               <div class="bar-track" aria-hidden="true">
                 <span
@@ -80,41 +149,141 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
   ) : (
     <details class:list={["non-letter-disclosure", `align-${align}`]}>
       <summary class="disclosure-trigger">
-        <span>{t(m.summary, { count: total })}</span>
+        <span>{summaryText}</span>
         <span class="disclosure-chevron" aria-hidden="true">
           <Icon name="chevron-down" size={14} />
         </span>
       </summary>
-      <dl class="breakdown-list">
-        {entries.map((entry) => {
-          const meaning = t(nonLetterNameMessage[entry.grade]);
-          return (
-            <div class="breakdown-item">
-              <dt>
-                <span class="code">{entry.grade}</span>
-                {entry.grade !== "Other" && (
-                  <span class="meaning">{meaning}</span>
+      <div class="breakdown-panel">
+        {disclosureGroups.map((group) => (
+          <div>
+            {group.label !== undefined && (
+              <div class="breakdown-scope">
+                {group.tone !== undefined && (
+                  <span class:list={["scope-swatch", group.tone]} aria-hidden="true" />
                 )}
-              </dt>
-              <dd>
-                <strong>{formatCount(entry.count)}</strong>
-                <span class="share">{formatPercent(entry.shareOfAll)}</span>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+                <span class="scope-name">{group.label}</span>
+              </div>
+            )}
+            <dl class="breakdown-list">
+              {group.entries.map((entry) => {
+                const meaning = t(nonLetterNameMessage[entry.grade]);
+                const definition = t(nonLetterDefinitionMessage[entry.grade]);
+                const tipId = `${tipPrefix}-${group.key}-${entry.grade}`;
+                return (
+                  <div class="breakdown-item">
+                    <dt>
+                      <button
+                        type="button"
+                        class="grade-term"
+                        aria-expanded="false"
+                        aria-describedby={tipId}
+                      >
+                        <span class="code">{entry.grade}</span>
+                        {entry.grade !== "Other" && (
+                          <span class="meaning">{meaning}</span>
+                        )}
+                      </button>
+                      <span class="grade-bubble" role="tooltip" id={tipId}>
+                        {definition}
+                      </span>
+                    </dt>
+                    <dd>
+                      <strong>{formatCount(entry.count)}</strong>
+                      <span class="share">
+                        {formatPercent(entry.shareOfAll)}
+                      </span>
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+        ))}
+      </div>
     </details>
   ))}
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const term =
+      target instanceof Element
+        ? target.closest<HTMLButtonElement>("button.grade-term")
+        : null;
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        'button.grade-term[aria-expanded="true"]',
+      )
+      .forEach((openTerm) => {
+        if (openTerm !== term) {
+          openTerm.setAttribute("aria-expanded", "false");
+        }
+      });
+    if (term !== null) {
+      delete term.dataset.dismissed;
+      const expanded = term.getAttribute("aria-expanded") === "true";
+      term.setAttribute("aria-expanded", expanded ? "false" : "true");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLButtonElement &&
+      active.classList.contains("grade-term")
+    ) {
+      active.setAttribute("aria-expanded", "false");
+      active.dataset.dismissed = "true";
+    }
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        'button.grade-term[aria-expanded="true"]',
+      )
+      .forEach((term) => {
+        term.setAttribute("aria-expanded", "false");
+        term.dataset.dismissed = "true";
+      });
+  });
+
+  document.addEventListener(
+    "blur",
+    (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLButtonElement &&
+        target.classList.contains("grade-term")
+      ) {
+        target.setAttribute("aria-expanded", "false");
+        delete target.dataset.dismissed;
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "pointerleave",
+    (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLButtonElement &&
+        target.classList.contains("grade-term")
+      ) {
+        delete target.dataset.dismissed;
+      }
+    },
+    true,
+  );
+</script>
 
 <style>
   .non-letter-disclosure {
     margin-top: var(--space-3);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-  }
-
-  .non-letter-disclosure.align-center {
     text-align: center;
   }
 
@@ -133,16 +302,12 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     gap: var(--space-1);
     min-height: 36px;
     padding: 0 var(--space-3);
-    font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
-    background: transparent;
     border-radius: 999px;
     list-style: none;
     cursor: pointer;
     user-select: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
     transition:
       color var(--duration-fast),
       background-color var(--duration-fast),
@@ -173,10 +338,10 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     transform: rotate(180deg);
   }
 
-  .breakdown-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-    gap: var(--space-2) var(--space-4);
+  .breakdown-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
     max-width: 42rem;
     margin: var(--space-2) auto 0;
     padding: var(--space-3) var(--space-4);
@@ -185,11 +350,44 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     border-radius: var(--radius-md);
   }
 
-  .align-start .breakdown-list {
+  .align-start .breakdown-panel {
     margin-left: 0;
   }
 
+  .breakdown-panel > div + div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .breakdown-scope {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .scope-swatch {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--color-chart-bar);
+  }
+
+  .scope-swatch.compare {
+    background: var(--color-chart-bar-compare);
+  }
+
+  .breakdown-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+
   .breakdown-item {
+    position: relative;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -199,10 +397,10 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .breakdown-item dt {
+  .breakdown-item dt,
+  .row-label {
     display: flex;
     align-items: baseline;
-    gap: var(--space-2);
     min-width: 0;
   }
 
@@ -211,24 +409,81 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     align-items: baseline;
     gap: var(--space-2);
     margin: 0;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .breakdown-item dd strong,
+  .row-value strong {
+    font-weight: 700;
+    color: var(--color-text);
   }
 
   .breakdown-item dd strong {
     font-weight: 600;
-    color: var(--color-text);
   }
 
-  .share {
+  .share,
+  .row-value .count {
     color: var(--color-text-muted);
   }
 
-  .code {
+  .grade-term {
     display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    align-items: baseline;
+    gap: var(--space-2);
+    max-width: 100%;
+    min-width: 0;
+    padding: 0 0 1px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 1px dotted var(--color-text-faint);
+    cursor: help;
+  }
+
+  .grade-term:hover,
+  .grade-term:focus-visible,
+  .grade-term[aria-expanded="true"] {
+    border-bottom-color: var(--color-text-muted);
+  }
+
+  .grade-term:active {
+    opacity: 0.72;
+  }
+
+  .grade-bubble {
+    position: absolute;
+    bottom: calc(100% + 0.45rem);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    padding: 0.55rem 0.75rem;
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    line-height: 1.4;
+    white-space: normal;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-raised);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .grade-term:not([data-dismissed]):hover + .grade-bubble,
+  .grade-term:not([data-dismissed]):focus-visible + .grade-bubble,
+  .grade-term[aria-expanded="true"] + .grade-bubble {
+    opacity: 1;
+  }
+
+  .code {
     min-width: 1.75rem;
+    flex-shrink: 0;
+    text-align: center;
     font-weight: 700;
     color: var(--color-text);
   }
@@ -246,7 +501,6 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     flex-direction: column;
     gap: var(--space-3);
     padding: var(--space-2) 0;
-    color: var(--color-text);
   }
 
   .only-lead {
@@ -266,6 +520,7 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
   }
 
   .bar-row {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr) auto;
     align-items: center;
@@ -273,10 +528,13 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     font-size: var(--font-size-sm);
   }
 
+  .bar-row .grade-bubble {
+    max-width: 20rem;
+  }
+
   .row-label {
     display: flex;
     align-items: baseline;
-    gap: var(--space-2);
     min-width: 0;
   }
 
@@ -308,13 +566,7 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
     justify-content: flex-end;
     gap: var(--space-2);
     min-width: 6.25rem;
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  .row-value strong {
-    font-weight: 700;
-    color: var(--color-text);
   }
 
   .bar-row.top .row-value strong {
@@ -323,7 +575,6 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
 
   .row-value .count {
     font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
   }
 
   @media (max-width: 767px) {
@@ -331,9 +582,12 @@ const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
       min-height: 44px;
     }
 
+    .breakdown-panel {
+      padding: var(--space-2) var(--space-3);
+    }
+
     .breakdown-list {
       grid-template-columns: minmax(0, 1fr);
-      padding: var(--space-2) var(--space-3);
     }
 
     .bar-row {

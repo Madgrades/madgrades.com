@@ -105,11 +105,23 @@ msgstr "{count, plural, one {# profesor coincidente} other {# profesores coincid
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# materia coincidente} other {# materias coincidentes}}"
 
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr "{count, plural, one {# calificación sin letra ({scope})} other {# calificaciones sin letra ({scope})}}"
+
 #. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, one {# calificación sin letra (sin calificaciones de A a F)} other {# calificaciones sin letra (sin calificaciones de A a F)}}"
+
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
+msgstr "{count, plural, one {# calificación sin letra para {scope} (sin calificaciones de A a F)} other {# calificaciones sin letra para {scope} (sin calificaciones de A a F)}}"
 
 #. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
 #. js-lingui-explicit-id
@@ -1313,6 +1325,12 @@ msgstr "Creación de una cuenta de la API"
 msgid "nonLetterGrades.grade.CR"
 msgstr "Crédito"
 
+#. Tooltip explanation of UW-Madison CR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.CR"
+msgstr "Crédito: crédito obtenido en modalidad crédito/sin crédito, sin impacto en el GPA."
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatchingHeading"
@@ -1879,6 +1897,12 @@ msgstr "En un chat, activa Madgrades desde el menú de herramientas y pregunta l
 msgid "nonLetterGrades.grade.I"
 msgstr "Incompleto"
 
+#. Tooltip explanation of UW-Madison I grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.I"
+msgstr "Incompleto: marca temporal pendiente de completar el trabajo restante del curso."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
@@ -2279,6 +2303,12 @@ msgstr "Aún no hay cursos guardados"
 msgid "nonLetterGrades.grade.N"
 msgstr "Sin crédito"
 
+#. Tooltip explanation of UW-Madison N grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.N"
+msgstr "Sin crédito: sin crédito obtenido en modalidad crédito/sin crédito, sin impacto en el GPA."
+
 #. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -2342,6 +2372,12 @@ msgstr "No hay cursos que coincidan."
 msgid "nonLetterGrades.grade.NR"
 msgstr "Sin reporte"
 
+#. Tooltip explanation of UW-Madison NR grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NR"
+msgstr "Sin reporte: la calificación no se había enviado cuando se publicó el informe del Registro."
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -2362,6 +2398,12 @@ msgstr "No se encontraron materias."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.NW"
 msgstr "Sin trabajo"
+
+#. Tooltip explanation of UW-Madison NW grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.NW"
+msgstr "Sin trabajo: inscrito en el curso pero entregó poco o ningún trabajo."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
@@ -2501,6 +2543,12 @@ msgstr "Otros asistentes"
 msgid "searchBox.otherMatches"
 msgstr "Otras coincidencias"
 
+#. Tooltip explanation of Other non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.Other"
+msgstr "Otras marcas sin letra reportadas por el Registro de UW-Madison que no afectan el GPA."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingHost"
@@ -2598,6 +2646,12 @@ msgstr "Política de privacidad"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.P"
 msgstr "En progreso"
+
+#. Tooltip explanation of UW-Madison P grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.P"
+msgstr "En progreso: marca temporal para una tesis o investigación de varios semestres aún en curso."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
@@ -2742,6 +2796,12 @@ msgstr "Operar Madgrades y responder tus solicitudes."
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.S"
 msgstr "Satisfactorio"
+
+#. Tooltip explanation of UW-Madison S grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.S"
+msgstr "Satisfactorio: crédito aprobado sin calificación de letra, sin impacto en el GPA."
 
 #. Short verb label on a button that saves a course to the shortlist
 #. js-lingui-explicit-id
@@ -3548,6 +3608,12 @@ msgstr "Estado desconocido"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.grade.U"
 msgstr "Insatisfactorio"
+
+#. Tooltip explanation of UW-Madison U grade.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.definition.U"
+msgstr "Insatisfactorio: sin crédito en modalidad aprobado/reprobado, sin impacto en el GPA."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

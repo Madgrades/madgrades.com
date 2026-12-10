@@ -138,6 +138,56 @@ function CompactGradeChart({
   );
 }
 
+type MetricIconName = "award" | "chart" | "hash" | "users" | "calendar" | "layers";
+
+function MetricRowIcon({ name }: { readonly name: MetricIconName }) {
+  return (
+    <svg
+      className="shortlist-row-icon"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {name === "award" && (
+        <>
+          <circle cx="12" cy="9" r="5" />
+          <path d="M9 13.5 8 21l4-2 4 2-1-7.5" />
+        </>
+      )}
+      {name === "chart" && (
+        <path d="M3 3v18h18M8 17v-5M12 17V8M16 17v-8M20 17v-3" />
+      )}
+      {name === "hash" && <path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />}
+      {name === "users" && (
+        <>
+          <circle cx="12" cy="8" r="3" fill="currentColor" />
+          <circle cx="5" cy="10" r="2" fill="currentColor" />
+          <circle cx="19" cy="10" r="2" fill="currentColor" />
+          <path
+            d="M6 20a6 6 0 0 1 12 0zM1 19a4 4 0 0 1 5-4M23 19a4 4 0 0 0-5-4"
+            fill="currentColor"
+          />
+        </>
+      )}
+      {name === "calendar" && (
+        <>
+          <rect x="3" y="5" width="18" height="16" rx="2" />
+          <path d="M16 3v4M8 3v4M3 10h18" />
+        </>
+      )}
+      {name === "layers" && (
+        <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+      )}
+    </svg>
+  );
+}
+
 /** Side-by-side spec-sheet comparison table: courses as columns, aligned specs as rows. */
 export function ShortlistColumnsTable({
   courses,
@@ -226,7 +276,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row shortlist-spec-row-gpa">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.gpaLabel}
+                <MetricRowIcon name="award" />
+                <span>{labels.gpaLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -260,7 +311,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row shortlist-spec-row-chart">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.gradesRowLabel}
+                <MetricRowIcon name="chart" />
+                <span>{labels.gradesRowLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -279,7 +331,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.totalGradesLabel}
+                <MetricRowIcon name="hash" />
+                <span>{labels.totalGradesLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -297,7 +350,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.studentsPerYearLabel}
+                <MetricRowIcon name="users" />
+                <span>{labels.studentsPerYearLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -318,7 +372,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.whenOfferedLabel}
+                <MetricRowIcon name="calendar" />
+                <span>{labels.whenOfferedLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -336,7 +391,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.lastTaughtLabel}
+                <MetricRowIcon name="calendar" />
+                <span>{labels.lastTaughtLabel}</span>
               </span>
             </th>
             {courses.map((course) => (
@@ -352,7 +408,8 @@ export function ShortlistColumnsTable({
           <tr className="shortlist-spec-row">
             <th scope="row" className="shortlist-row-label">
               <span className="shortlist-row-label-text">
-                {labels.levelLabel}
+                <MetricRowIcon name="layers" />
+                <span>{labels.levelLabel}</span>
               </span>
             </th>
             {courses.map((course) => (

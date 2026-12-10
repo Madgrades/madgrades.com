@@ -29,6 +29,7 @@ import {
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
@@ -42,6 +43,7 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
+import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import {
   timeframeGpaLabel,
   timeframeShortLabel,
@@ -99,22 +101,83 @@ const fallbackNotice =
     ? undefined
     : t(pm.fallbackLastTaught, { term: termName(scoped.fallback.lastTerm) });
 const gpa = alignGpa([view.gpaSeries]);
-const chartTitle = scopedActive
-  ? `${displayName}: ${baselineLabel}`
-  : t(m.chartTitle, { subject: displayName });
-const series: GradeSeries[] = [
-  { name: baselineLabel, tone: "primary", grades: scoped.grades },
-];
+const fiveYear = scopeSubjectToTimeframe(
+  view,
+  { kind: "preset", preset: "5y" },
+  latestTermCode,
+);
+const canCompareLast5Years =
+  !scopedActive &&
+  view.grades.kind === "graded" &&
+  fiveYear.fallback === undefined &&
+  fiveYear.grades.kind === "graded" &&
+  fiveYear.range !== undefined &&
+  view.range !== undefined &&
+  fiveYear.range.first.code > view.range.first.code;
+const canCompareAllTime =
+  scopedActive &&
+  view.grades.kind === "graded" &&
+  scoped.grades.kind === "graded" &&
+  view.range !== undefined &&
+  scoped.range !== undefined &&
+  (scoped.range.first.code > view.range.first.code ||
+    scoped.range.last.code < view.range.last.code);
+const baselineControl = canCompareLast5Years
+  ? {
+      param: "5y" as const,
+      active: query.baseline === "5y",
+      label: t(m.compareToLast5Years),
+      hideAriaLabel: t(m.hideLast5Years),
+      focusLabel: t(tm.fiveYears),
+      focusGrades: fiveYear.grades,
+    }
+  : canCompareAllTime
+    ? {
+        param: "all" as const,
+        active: query.baseline === "all",
+        label: t(m.compareToAllTime),
+        hideAriaLabel: t(m.hideAllTime),
+        focusLabel: baselineLabel,
+        focusGrades: scoped.grades,
+      }
+    : undefined;
+const activeBaseline = baselineControl?.active ? baselineControl : undefined;
+const baselineActive = activeBaseline !== undefined;
+const activeBaselineParam = activeBaseline?.param;
+const allTimeLabel = t(m.allTime);
+const cardTitle =
+  activeBaseline !== undefined
+    ? t(m.cardTitleCompare, {
+        baseline: allTimeLabel,
+        selection: activeBaseline.focusLabel,
+      })
+    : baselineLabel;
+const chartTitle =
+  activeBaseline !== undefined
+    ? `${displayName}: ${cardTitle}`
+    : scopedActive
+      ? `${displayName}: ${baselineLabel}`
+      : t(m.chartTitle, { subject: displayName });
+const series: GradeSeries[] =
+  activeBaseline !== undefined
+    ? [
+        { name: allTimeLabel, tone: "primary", grades: view.grades },
+        {
+          name: activeBaseline.focusLabel,
+          tone: "compare",
+          grades: activeBaseline.focusGrades,
+        },
+      ]
+    : [{ name: baselineLabel, tone: "primary", grades: scoped.grades }];
 const spanSlug =
   effectiveTimeframe.kind === "custom"
     ? `${String(effectiveTimeframe.fromCode)}-${String(effectiveTimeframe.toCode)}`
     : effectiveTimeframe.preset === "all"
       ? undefined
       : effectiveTimeframe.preset;
-const gradeDownloadName = buildDownloadStem([
-  displayName,
-  spanSlug ?? "cumulative",
-]);
+const gradeDownloadName = baselineActive
+  ? buildDownloadStem([displayName, "all-time-vs", spanSlug ?? "5y"])
+  : buildDownloadStem([displayName, spanSlug ?? "cumulative"]);
 const gpaDownloadName = buildDownloadStem([
   displayName,
   "gpa-by-term",
@@ -168,6 +231,7 @@ const showOfferedChip =
 const baseUrl = subjectPath(subject);
 const clearFiltersHref = subjectFilterHref(baseUrl, {
   timeframe: urlTimeframe,
+  baseline: activeBaselineParam,
 });
 const offeredToggleHref =
   latestTerm === undefined
@@ -176,6 +240,16 @@ const offeredToggleHref =
         levels: selectedLevels,
         termCode: filteringByTerm ? undefined : latestTerm.code,
         timeframe: urlTimeframe,
+        baseline: activeBaselineParam,
+      });
+const baselineToggleHref =
+  baselineControl === undefined
+    ? undefined
+    : subjectFilterHref(baseUrl, {
+        levels: selectedLevels,
+        termCode: activeTermCode,
+        timeframe: urlTimeframe,
+        baseline: baselineControl.active ? undefined : baselineControl.param,
       });
 const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   "under-100": "under100",
@@ -192,7 +266,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   <header class="heading">
     <nav aria-label={t(m.breadcrumb)} class="eyebrow">
       <a href="/subjects">{t(header.subjects)}</a>{" "}
-      <span class="eyebrow-sep" aria-hidden="true">/</span>{" "}
+      <span class="eyebrow-sep" aria-hidden="true">
+        /
+      </span>{" "}
       <span class="abbr course-code">{subject.abbreviation}</span>
     </nav>
     <h1>{displayName}</h1>
@@ -244,10 +320,19 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   ) : (
     <section class="overall-grades" id="overall-grades">
       <ChartCard
-        title={baselineLabel}
+        title={cardTitle}
         subtitle={range}
         downloadName={gradeDownloadName}
       >
+        {baselineControl !== undefined && baselineToggleHref !== undefined && (
+          <BaselineToggle
+            slot="toolbar"
+            label={baselineControl.label}
+            href={baselineToggleHref}
+            active={baselineControl.active}
+            activeAriaLabel={baselineControl.hideAriaLabel}
+          />
+        )}
         <SaveImage
           slot="action"
           title={chartTitle}
@@ -310,6 +395,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
                       timeframe: urlTimeframe,
+                      baseline: activeBaselineParam,
                     })}
                     aria-current={active ? "true" : undefined}
                   >
@@ -359,9 +445,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                   <h3>
                     {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
                   </h3>
-                  <span class="level-count">
-                    {formatCount(group.total)}
-                  </span>
+                  <span class="level-count">{formatCount(group.total)}</span>
                 </div>
                 {group.visibleCourses.length > 0 && (
                   <div class="course-list">

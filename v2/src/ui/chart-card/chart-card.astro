@@ -48,7 +48,8 @@ const displaySubtitle =
   title.toLocaleLowerCase().includes(trimmedSubtitle.toLocaleLowerCase())
     ? undefined
     : trimmedSubtitle;
-const hasToolbar = tableToggle || Astro.slots.has("action");
+const hasToolbar =
+  tableToggle || Astro.slots.has("toolbar") || Astro.slots.has("action");
 ---
 
 <section
@@ -63,49 +64,52 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
   <slot />
   {hasToolbar && (
     <div class="toolbar">
-      {tableToggle && (
-        <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
-          <button
-            type="button"
-            class="view-btn"
-            data-chart-view="chart"
-            aria-pressed="true"
-          >
-            {dotsToggle ? t(m.bars) : t(m.chart)}
-          </button>
-          {dotsToggle && (
+      <div class="toolbar-primary">
+        {tableToggle && (
+          <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
             <button
               type="button"
               class="view-btn"
-              data-chart-view="dots"
+              data-chart-view="chart"
+              aria-pressed="true"
+            >
+              {dotsToggle ? t(m.bars) : t(m.chart)}
+            </button>
+            {dotsToggle && (
+              <button
+                type="button"
+                class="view-btn"
+                data-chart-view="dots"
+                aria-pressed="false"
+              >
+                {t(m.dots)}
+              </button>
+            )}
+            <button
+              type="button"
+              class="view-btn"
+              data-chart-view="table"
               aria-pressed="false"
             >
-              {t(m.dots)}
+              {t(m.table)}
             </button>
-          )}
+          </div>
+        )}
+        <slot name="action" />
+        {tableToggle && (
           <button
             type="button"
-            class="view-btn"
-            data-chart-view="table"
-            aria-pressed="false"
+            class="download-csv"
+            data-download-csv
+            data-csv-filename={csvFilename}
+            aria-label={t(m.downloadCsv)}
+            title={t(m.downloadCsv)}
           >
-            {t(m.table)}
+            <Icon name="download" size={18} />
           </button>
-        </div>
-      )}
-      <slot name="action" />
-      {tableToggle && (
-        <button
-          type="button"
-          class="download-csv"
-          data-download-csv
-          data-csv-filename={csvFilename}
-          aria-label={t(m.downloadCsv)}
-          title={t(m.downloadCsv)}
-        >
-          <Icon name="download" size={18} />
-        </button>
-      )}
+        )}
+      </div>
+      <slot name="toolbar" />
     </div>
   )}
   <slot name="footer" />
@@ -269,6 +273,12 @@ const hasToolbar = tableToggle || Astro.slots.has("action");
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .toolbar-primary {
+    display: inline-flex;
+    align-items: center;
     gap: var(--space-2);
   }
 

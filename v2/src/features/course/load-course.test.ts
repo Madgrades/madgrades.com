@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Course } from "../../domain/course/course.ts";
 import {
+  baselineFromUrl,
   listingUrl,
   movedCourseUrl,
   parseCourseSegment,
@@ -30,6 +31,16 @@ describe("selectionFromUrl", () => {
     expect(
       selectionFromUrl(new URLSearchParams("instructorId=abc&termCode=x")),
     ).toEqual({ instructorId: undefined, termCode: undefined });
+  });
+});
+
+describe("baselineFromUrl", () => {
+  it("parses subject and ignores unknown or empty values", () => {
+    expect(baselineFromUrl(new URLSearchParams("baseline=subject"))).toBe(
+      "subject",
+    );
+    expect(baselineFromUrl(new URLSearchParams("baseline=5y"))).toBeUndefined();
+    expect(baselineFromUrl(new URLSearchParams())).toBeUndefined();
   });
 });
 

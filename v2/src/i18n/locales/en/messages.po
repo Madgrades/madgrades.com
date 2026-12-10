@@ -100,7 +100,7 @@ msgstr "{count, plural, one {# semester} other {# semesters}}, {first} to {last}
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, one {# subject A to Z} other {# subjects A to Z}}"
+msgstr "{count, plural, one {# subject} other {# subjects}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

@@ -341,4 +341,32 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/level=300/);
     await expect(page).toHaveURL(/offering=fall/);
   });
+
+  test("typing in SearchBox uses one /suggest request instead of three", async ({
+    page,
+  }) => {
+    const suggestRequests: string[] = [];
+    page.on("request", (req) => {
+      const path = new URL(req.url()).pathname;
+      if (path === "/suggest" || path.startsWith("/suggest/")) {
+        suggestRequests.push(path);
+      }
+    });
+
+    await page.goto("/");
+    const box = page.getByRole("combobox");
+    await box.fill("renault");
+    await expect(page.getByRole("option").first()).toBeVisible();
+
+    expect(suggestRequests).toEqual(["/suggest"]);
+  });
+
+  test("highlights the matched instructor name with <mark> on course rows", async ({
+    page,
+  }) => {
+    await page.goto("/search?query=renault");
+    const mark = page.locator(".course-card .detail mark").first();
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveText(/renault/i);
+  });
 });

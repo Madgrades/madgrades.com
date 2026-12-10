@@ -40,6 +40,11 @@ const labels: ShortlistCompareLabels = {
   tableGrade: "Grade",
   tableShare: "Share",
   tableCount: "Count",
+  addCourseLabel: "Add a course",
+  addCoursePlaceholder: "Add a course (e.g. COMP SCI 300)",
+  addCourseAdded: "Added",
+  addCourseNoResults: "No matching courses.",
+  addCourseUnavailable: "Search is unavailable.",
 };
 
 const sampleCourses: readonly ShortlistCourse[] = [

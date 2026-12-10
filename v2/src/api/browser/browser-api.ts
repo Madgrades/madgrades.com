@@ -2,10 +2,16 @@ import type {
   CourseSuggestion,
   Instructor,
   Subject,
+  SuggestResult,
 } from "../../domain/course/course.ts";
 
 /** The searches islands run as people type. */
 export interface BrowserApi {
+  suggest(
+    query: string,
+    signal: AbortSignal,
+    limit?: number,
+  ): Promise<SuggestResult>;
   searchCourses(
     query: string,
     signal: AbortSignal,
@@ -20,13 +26,22 @@ export interface BrowserApi {
   ): Promise<readonly Subject[]>;
 }
 
-/** What the suggestion route answers, by its path segment. */
+/** What the per-kind suggestion route answers, by its path segment. */
 export type SuggestionKind = "courses" | "instructors" | "subjects";
 
 /** How many suggestions a box shows. */
 export const suggestionCount = 8;
 
-/** The route that answers suggestions, on this site's own origin. */
+/** The combined suggestion route on this site's own origin. */
+export function suggestPath(query: string, limit?: number): string {
+  const params = new URLSearchParams({ query });
+  if (limit !== undefined) {
+    params.set("limit", String(limit));
+  }
+  return `/suggest?${params.toString()}`;
+}
+
+/** The per-kind suggestion route, kept for entity pickers and existing callers. */
 export function suggestionPath(kind: SuggestionKind, query: string): string {
   return `/suggest/${kind}?${new URLSearchParams({ query }).toString()}`;
 }
@@ -37,12 +52,8 @@ export function suggestionPath(kind: SuggestionKind, query: string): string {
  * protobuf or gRPC code and the API needs no CORS (docs/DECISIONS.md).
  */
 export function createBrowserApi(): BrowserApi {
-  async function get<T>(
-    kind: SuggestionKind,
-    query: string,
-    signal: AbortSignal,
-  ): Promise<T> {
-    const response = await fetch(suggestionPath(kind, query), { signal });
+  async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
+    const response = await fetch(url, { signal });
     if (!response.ok) {
       throw new Error(
         `Suggestions failed with status ${String(response.status)}`,
@@ -51,8 +62,13 @@ export function createBrowserApi(): BrowserApi {
     return (await response.json()) as T;
   }
   return {
-    searchCourses: (query, signal) => get("courses", query, signal),
-    searchInstructors: (query, signal) => get("instructors", query, signal),
-    searchSubjects: (query, signal) => get("subjects", query, signal),
+    suggest: (query, signal, limit) =>
+      getJson(suggestPath(query, limit), signal),
+    searchCourses: (query, signal) =>
+      getJson(suggestionPath("courses", query), signal),
+    searchInstructors: (query, signal) =>
+      getJson(suggestionPath("instructors", query), signal),
+    searchSubjects: (query, signal) =>
+      getJson(suggestionPath("subjects", query), signal),
   };
 }

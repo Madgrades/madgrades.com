@@ -859,7 +859,6 @@
 
 .shortlist-bar.peak {
   background: var(--color-chart-hist-bar-peak);
-  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .shortlist-grade {

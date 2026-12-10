@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  heroMoundHeight,
   rimCapacity,
   rimFromRect,
+  seedHeroMounds,
+  spawnRimSpillFlake,
   stirFlakesNearPointer,
   trySettleFlake,
   type SettledFlake,
@@ -21,7 +24,19 @@ describe("rimFromRect", () => {
       left: 121.6,
       right: 478.4,
       top: 200,
+      isHero: false,
     });
+  });
+
+  it("marks hero rims when requested", () => {
+    const rim = rimFromRect(
+      1,
+      { left: 80, top: 320, width: 520, height: 52 },
+      1280,
+      800,
+      true,
+    );
+    expect(rim?.isHero).toBe(true);
   });
 
   it("returns null for hidden or off-screen boxes", () => {
@@ -47,8 +62,90 @@ describe("rimFromRect", () => {
   });
 });
 
+describe("heroMoundHeight and seedHeroMounds", () => {
+  const heroRim: SnowRim = {
+    id: 0,
+    left: 100,
+    right: 540,
+    top: 320,
+    isHero: true,
+  };
+
+  it("tapers smoothly to 0px at both ends and peaks between 10px and 16px", () => {
+    expect(heroMoundHeight(0)).toBe(0);
+    expect(heroMoundHeight(1)).toBe(0);
+    expect(heroMoundHeight(0.02)).toBeLessThan(2);
+    expect(heroMoundHeight(0.98)).toBeLessThan(2);
+
+    const samples = Array.from({ length: 100 }, (_, i) =>
+      heroMoundHeight(i / 100),
+    );
+    const peak = Math.max(...samples);
+    expect(peak).toBeGreaterThanOrEqual(10);
+    expect(peak).toBeLessThanOrEqual(16);
+  });
+
+  it("returns no pre-seeded mounds for non-hero rims", () => {
+    const headerRim: SnowRim = {
+      id: 1,
+      left: 100,
+      right: 400,
+      top: 40,
+      isHero: false,
+    };
+    expect(seedHeroMounds(headerRim, () => 0.5)).toEqual([]);
+  });
+
+  it("pre-seeds layered particulate snow mounds along a hero rim", () => {
+    const seeded = seedHeroMounds(heroRim, () => 0.5);
+    expect(seeded.length).toBeGreaterThan(100);
+
+    const span = heroRim.right - heroRim.left;
+    const edgeFlakes = seeded.filter(
+      (f) => f.offsetX < span * 0.06 || f.offsetX > span * 0.94,
+    );
+    const middleFlakes = seeded.filter(
+      (f) => f.offsetX >= span * 0.3 && f.offsetX <= span * 0.7,
+    );
+    const maxEdgeHeight = Math.max(0, ...edgeFlakes.map((f) => f.offsetY));
+    const maxMiddleHeight = Math.max(...middleFlakes.map((f) => f.offsetY));
+
+    expect(maxEdgeHeight).toBeLessThan(maxMiddleHeight * 0.5);
+    expect(maxMiddleHeight).toBeGreaterThanOrEqual(10);
+    expect(maxMiddleHeight).toBeLessThanOrEqual(17);
+  });
+});
+
+describe("spawnRimSpillFlake", () => {
+  const heroRim: SnowRim = {
+    id: 0,
+    left: 100,
+    right: 540,
+    top: 320,
+    isHero: true,
+  };
+
+  it("spawns wispy flakes spilling outward from the left and right shoulders", () => {
+    const leftSpill = spawnRimSpillFlake(heroRim, () => 0.2);
+    expect(leftSpill.x).toBeGreaterThanOrEqual(heroRim.left - 2);
+    expect(leftSpill.x).toBeLessThanOrEqual(heroRim.left + 16);
+    expect(leftSpill.impulseX).toBeLessThan(0);
+
+    const rightSpill = spawnRimSpillFlake(heroRim, () => 0.8);
+    expect(rightSpill.x).toBeLessThanOrEqual(heroRim.right + 2);
+    expect(rightSpill.x).toBeGreaterThanOrEqual(heroRim.right - 16);
+    expect(rightSpill.impulseX).toBeGreaterThan(0);
+  });
+});
+
 describe("trySettleFlake", () => {
-  const rim: SnowRim = { id: 0, left: 100, right: 400, top: 200 };
+  const rim: SnowRim = {
+    id: 0,
+    left: 100,
+    right: 400,
+    top: 200,
+    isHero: false,
+  };
 
   it("settles a downward flake crossing the top rim", () => {
     const flake = trySettleFlake(250, 198, 201, 2.5, 0, [rim], []);
@@ -67,7 +164,7 @@ describe("trySettleFlake", () => {
     expect(trySettleFlake(250, 150, 160, 2.5, 0, [rim], [])).toBeNull();
   });
 
-  it("caps local stacking height so the dusting stays subtle", () => {
+  it("caps local stacking height so header dusting stays subtle", () => {
     const settled: SettledFlake[] = [];
     for (let i = 0; i < 3; i++) {
       const next = trySettleFlake(250, 198, 201, 2, 1, [rim], settled);
@@ -84,7 +181,13 @@ describe("trySettleFlake", () => {
   });
 
   it("respects total per-rim capacity", () => {
-    const narrowRim: SnowRim = { id: 1, left: 100, right: 200, top: 200 };
+    const narrowRim: SnowRim = {
+      id: 1,
+      left: 100,
+      right: 200,
+      top: 200,
+      isHero: false,
+    };
     const cap = rimCapacity(narrowRim);
     const full: SettledFlake[] = Array.from({ length: cap }, (_, i) => ({
       rimId: 1,
@@ -95,10 +198,29 @@ describe("trySettleFlake", () => {
     }));
     expect(trySettleFlake(195, 198, 201, 2, 0, [narrowRim], full)).toBeNull();
   });
+
+  it("rebuilds snow on a hero rim up to the mound profile", () => {
+    const heroRim: SnowRim = {
+      id: 2,
+      left: 100,
+      right: 540,
+      top: 320,
+      isHero: true,
+    };
+    const landed = trySettleFlake(285, 305, 315, 2, 0, [heroRim], []);
+    expect(landed).not.toBeNull();
+    expect(landed?.rimId).toBe(2);
+  });
 });
 
 describe("stirFlakesNearPointer", () => {
-  const rim: SnowRim = { id: 0, left: 100, right: 400, top: 200 };
+  const rim: SnowRim = {
+    id: 0,
+    left: 100,
+    right: 400,
+    top: 200,
+    isHero: false,
+  };
 
   it("stirs nearby settled flakes upward and leaves distant flakes resting", () => {
     const settled: SettledFlake[] = [
@@ -124,5 +246,25 @@ describe("stirFlakesNearPointer", () => {
       expect(puffed.impulseY).toBeLessThan(-25);
       expect(puffed.impulseX).toBeGreaterThan(0);
     }
+  });
+
+  it("scoops flakes off pre-seeded hero snow mounds near the pointer", () => {
+    const heroRim: SnowRim = {
+      id: 0,
+      left: 100,
+      right: 540,
+      top: 320,
+      isHero: true,
+    };
+    const seeded = seedHeroMounds(heroRim, () => 0.5);
+    const result = stirFlakesNearPointer(
+      { x: 280, y: 315, vx: 120 },
+      [heroRim],
+      seeded,
+      () => 0.5,
+    );
+    expect(result.stirred.length).toBeGreaterThan(15);
+    expect(result.remaining.length).toBeLessThan(seeded.length);
+    expect(result.remaining.length).toBeGreaterThan(0);
   });
 });

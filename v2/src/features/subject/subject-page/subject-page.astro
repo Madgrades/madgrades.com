@@ -36,6 +36,7 @@ import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import {
   subjectFilterHref,
@@ -117,7 +118,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
 <div class="container subject-page">
   <header class="heading">
-    <p class="abbr course-code">{subject.abbreviation}</p>
+    <nav aria-label={t(m.breadcrumb)} class="eyebrow">
+      <a href="/subjects">{t(header.subjects)}</a>{" "}
+      <span class="eyebrow-sep" aria-hidden="true">/</span>{" "}
+      <span class="abbr course-code">{subject.abbreviation}</span>
+    </nav>
     <h1>{subject.name}</h1>
     <div class="facts">
       {view.grades.kind === "graded" && (
@@ -337,6 +342,38 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
+  }
+
+  .eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .eyebrow a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast);
+  }
+
+  .eyebrow a:hover {
+    color: var(--color-link-accent);
+    text-decoration-color: currentColor;
+  }
+
+  .eyebrow-sep {
+    color: var(--color-text-faint);
   }
 
   .abbr {

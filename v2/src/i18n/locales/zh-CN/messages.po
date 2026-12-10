@@ -461,11 +461,6 @@ msgid "project.badgerbase"
 msgstr "将 Madgrades 成绩数据、实时选课人数和 RateMyProfessor 评分汇集到一个互相关联的数据集中，支持高级查询。"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
-msgstr "全部"
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.all"
 msgstr "全部"
@@ -657,6 +652,24 @@ msgstr "公测"
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
 msgstr "公测预览"
+
+#. Accessible label for the breadcrumb trail above a subject heading.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.breadcrumb"
+msgstr "导航路径"
+
+#. Accessible label for the breadcrumb trail above an instructor heading.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.breadcrumb"
+msgstr "导航路径"
+
+#. Heading of the footer's column of links to courses, subjects, instructors and semesters.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.browse"
+msgstr "浏览"
 
 #. Fallback link to full search page with comparison mode active.
 #. js-lingui-explicit-id
@@ -855,11 +868,6 @@ msgid "compare.title"
 msgstr "课程对比"
 
 #. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "并排比较课程。"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "帮我对比一下计划选的秋季课表：COMP SCI 300、MATH 222 和 STAT 302。"
@@ -1019,11 +1027,6 @@ msgstr "课程"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entity.course"
 msgstr "课程"
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.courses"
-msgstr "课程与学习"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1278,11 +1281,6 @@ msgid "explore.filterInstructors"
 msgstr "筛选教师"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.legend"
-msgstr "筛选学生项目"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr "筛选学科"
@@ -1447,11 +1445,6 @@ msgstr "Grok"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "帮助校园社区查找和发布转租房源。"
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.housing"
-msgstr "住宿"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2103,6 +2096,11 @@ msgid "privacy.heading"
 msgstr "隐私政策"
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "由其他 UW-Madison 学生创建的项目，与 Madgrades 无关。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
@@ -2205,6 +2203,11 @@ msgstr "收藏"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "将 {course} 加入备选清单"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "保存你正在考虑的课程，在一个地方进行比较。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2339,11 +2342,6 @@ msgid "searchBox.placeholder"
 msgstr "搜索..."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.alerts"
-msgstr "选课提醒"
-
-#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
 msgstr "查看全部结果"
@@ -2362,6 +2360,11 @@ msgstr "选择学期查看成绩。"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "学期：全部"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.semesters"
+msgstr "学期"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2825,11 +2828,6 @@ msgid "privacy.scope"
 msgstr "本政策适用于 madgrades.com、api.madgrades.com 以及面向 Claude、ChatGPT、Google Gemini 和 Grok 等 AI 助手的 Madgrades 连接器。Madgrades 是由 Keenan Thompson 运营的免费开源项目（下文简称“我们”）。志愿者有时会贡献代码，但他们无法访问访客或账号持有者的信息。Madgrades 与威斯康星大学麦迪逊分校（UW-Madison）无任何隶属或背书关系。"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr "其他 Badger 为选课和找房做的工具，并非由 Madgrades 运营。"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.total"
 msgstr "成绩总数"
@@ -2897,10 +2895,11 @@ msgstr "状态未知"
 msgid "ai.title"
 msgstr "在 AI 助手中使用 Madgrades"
 
+#. Footer link to the page showing how to use Madgrades with AI assistants.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
-msgstr "在 ChatGPT 或 Claude 中使用 Madgrades"
+msgstr "配合 AI 使用"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

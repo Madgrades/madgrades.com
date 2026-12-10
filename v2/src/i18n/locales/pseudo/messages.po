@@ -458,11 +458,6 @@ msgid "project.badgerbase"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.all"
 msgstr ""
@@ -653,6 +648,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
+msgstr ""
+
+#. Accessible label for the breadcrumb trail above a subject heading.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.breadcrumb"
+msgstr ""
+
+#. Accessible label for the breadcrumb trail above an instructor heading.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.breadcrumb"
+msgstr ""
+
+#. Heading of the footer's column of links to courses, subjects, instructors and semesters.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.browse"
 msgstr ""
 
 #. Fallback link to full search page with comparison mode active.
@@ -852,11 +865,6 @@ msgid "compare.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr ""
@@ -1015,11 +1023,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entity.course"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1275,11 +1278,6 @@ msgid "explore.filterInstructors"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.legend"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr ""
@@ -1443,11 +1441,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.housing"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2100,6 +2093,11 @@ msgid "privacy.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr ""
@@ -2201,6 +2199,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2336,11 +2339,6 @@ msgid "searchBox.placeholder"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.alerts"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
 msgstr ""
@@ -2358,6 +2356,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.semesters"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2822,11 +2825,6 @@ msgid "privacy.scope"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.total"
 msgstr ""
@@ -2894,6 +2892,7 @@ msgstr ""
 msgid "ai.title"
 msgstr ""
 
+#. Footer link to the page showing how to use Madgrades with AI assistants.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"

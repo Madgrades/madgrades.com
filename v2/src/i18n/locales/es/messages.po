@@ -459,11 +459,6 @@ msgid "project.badgerbase"
 msgstr "Reúne datos de calificaciones de Madgrades, matrícula en vivo y reseñas de RateMyProfessor en un solo conjunto de datos conectado para consultas avanzadas."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
-msgstr "Todos"
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.all"
 msgstr "Todos"
@@ -655,6 +650,24 @@ msgstr "Beta"
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
 msgstr "Vista previa beta"
+
+#. Accessible label for the breadcrumb trail above a subject heading.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.breadcrumb"
+msgstr "Ruta de navegación"
+
+#. Accessible label for the breadcrumb trail above an instructor heading.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.breadcrumb"
+msgstr "Ruta de navegación"
+
+#. Heading of the footer's column of links to courses, subjects, instructors and semesters.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.browse"
+msgstr "Explorar"
 
 #. Fallback link to full search page with comparison mode active.
 #. js-lingui-explicit-id
@@ -853,11 +866,6 @@ msgid "compare.title"
 msgstr "Comparar cursos"
 
 #. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "Compara cursos lado a lado."
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "Compara mi horario planeado de otoño: COMP SCI 300, MATH 222 y STAT 302."
@@ -1017,11 +1025,6 @@ msgstr "Cursos"
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.entity.course"
 msgstr "Cursos"
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.courses"
-msgstr "Cursos y estudio"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1276,11 +1279,6 @@ msgid "explore.filterInstructors"
 msgstr "Filtrar profesores"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.legend"
-msgstr "Filtrar proyectos estudiantiles"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr "Filtrar materias"
@@ -1445,11 +1443,6 @@ msgstr "Grok"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "Ayuda a la comunidad universitaria a encontrar y publicar subarrendamientos disponibles."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.housing"
-msgstr "Vivienda"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2101,6 +2094,11 @@ msgid "privacy.heading"
 msgstr "Política de privacidad"
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "Proyectos creados por otros Badgers, no afiliados con Madgrades."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "Preguntas o solicitudes de privacidad: <0>hello@madgrades.com</0>."
@@ -2203,6 +2201,11 @@ msgstr "Guardar"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "Guardar {course} en la lista"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "Guarda las clases que estás considerando y compáralas en un solo lugar."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2337,11 +2340,6 @@ msgid "searchBox.placeholder"
 msgstr "Buscar..."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.alerts"
-msgstr "Alertas de cupo"
-
-#. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
 msgstr "Ver todos los resultados"
@@ -2360,6 +2358,11 @@ msgstr "Selecciona un semestre para ver sus calificaciones."
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
 msgstr "Semestre: Todos"
+
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.semesters"
+msgstr "Semestres"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2823,11 +2826,6 @@ msgid "privacy.scope"
 msgstr "Esta política cubre madgrades.com, api.madgrades.com y el conector de Madgrades para asistentes de IA como Claude, ChatGPT, Google Gemini y Grok. Madgrades es un proyecto gratuito y de código abierto dirigido por Keenan Thompson (\"nosotros\" más adelante). A veces hay voluntarios que aportan código, pero no pueden ver la información de los visitantes ni de los titulares de cuentas. Madgrades no está afiliado ni respaldado por la University of Wisconsin-Madison."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr "Herramientas creadas por otros Badgers para planificar clases y buscar vivienda. No las operamos nosotros."
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts
 msgid "explore.col.total"
 msgstr "Total de calificaciones"
@@ -2895,10 +2893,11 @@ msgstr "Estado desconocido"
 msgid "ai.title"
 msgstr "Usar Madgrades en asistentes de IA"
 
+#. Footer link to the page showing how to use Madgrades with AI assistants.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
-msgstr "Usar Madgrades en ChatGPT o Claude"
+msgstr "Usar con IA"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

@@ -344,7 +344,11 @@ const headlineWords = t(m.headline).split(" ");
 
   @media (max-width: 767px) {
     .home-hero {
-      padding-block: var(--space-6) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(100svh - var(--header-height-phone));
+      padding-block: var(--space-5) var(--space-8);
     }
 
     .title {

@@ -1,4 +1,9 @@
 export const subjectPageMessages = {
+  breadcrumb: /*i18n*/ {
+    id: "subject.breadcrumb",
+    message: "Breadcrumb",
+    comment: "Accessible label for the breadcrumb trail above a subject heading.",
+  },
   searchCourses: /*i18n*/ {
     id: "subject.searchCourses",
     message: "Search its courses",

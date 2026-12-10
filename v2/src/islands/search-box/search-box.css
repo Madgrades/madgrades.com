@@ -656,21 +656,18 @@
 
 @media (max-width: 767px) {
   .search-box-try {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: var(--space-1) 0.4rem;
     padding-left: 0;
   }
 
-  .search-box-try::-webkit-scrollbar {
-    display: none;
+  .search-box-try-chip {
+    padding: 0 0.65rem;
   }
 
-  .search-box-try-label,
-  .search-box-try-chip {
-    flex-shrink: 0;
-    white-space: nowrap;
+  .search-box-try-chip:nth-of-type(n + 4) {
+    display: none;
   }
 
   html.search-focus-lock,

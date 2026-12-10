@@ -96,6 +96,8 @@ describe("SubjectPage", () => {
   it("groups courses by level using shared course rows without row GPAs", async () => {
     const html = await render({ view });
     expect(html).toContain("<h1");
+    expect(html).toContain('aria-label="Breadcrumb"');
+    expect(html).toMatch(/href="\/subjects"[^>]*>Subjects<\/a>/);
     expect(html).toContain("Computer Sciences");
     expect(html).toContain("COMP SCI");
     expect(html).toContain("Fall 2024 to Spring 2025");

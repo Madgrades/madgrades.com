@@ -38,6 +38,9 @@ test.describe("course", { tag: "@journey:course" }, () => {
         .getByText("Introduction to Algorithms: Cumulative vs. Fall 2024")
         .first(),
     ).toBeVisible();
+    const heading = page.locator("header.course-heading");
+    await expect(heading).toContainText("All-time Avg GPA");
+    await expect(heading).toContainText(/Fall 1996 to /);
   });
 
   test("instructor small multiples focus on tap and link names to profiles", async ({
@@ -329,5 +332,45 @@ test.describe("course", { tag: "@journey:course" }, () => {
       "/courses/00000000-0000-0000-0000-000000000000",
     );
     expect(response?.status()).toBe(404);
+  });
+
+  test("never attributes GPA by term to a single semester when termCode is active", async ({
+    page,
+  }) => {
+    await page.goto(`${algorithmsUrl}?termCode=1252`);
+
+    const gpaCard = page.locator("#gpa-by-term");
+    const gpaSource = gpaCard.locator(".source-attribution");
+    await expect(gpaSource).toContainText("UW-Madison Registrar");
+    await expect(gpaSource).not.toContainText("Fall 2024 PDF");
+
+    // When per-term provenance is populated in the backing DB, verify the
+    // expandable multi-term citations disclosure and per-row Table Report link.
+    const trigger = gpaSource.locator(".citations-trigger");
+    if ((await trigger.count()) > 0) {
+      await trigger.click();
+      const highlighted = gpaSource.locator(".citation-row.highlighted");
+      await expect(highlighted).toHaveCount(1);
+      await expect(highlighted).toContainText("Fall 2024");
+      await expect(highlighted).toHaveAttribute("aria-current", "true");
+      const rowPdfHref = await highlighted
+        .getByRole("link", { name: /^PDF/ })
+        .getAttribute("href");
+      expect(rowPdfHref).toMatch(/^\/sources\/pdf\/1252\.pdf#page=\d+$/);
+      const rowCsvHref = await highlighted
+        .getByRole("link", { name: "CSV", exact: true })
+        .getAttribute("href");
+      expect(rowCsvHref).toContain("?plain=1#L");
+      const rowReportHref = await highlighted
+        .getByRole("link", { name: "Report a data issue for Fall 2024" })
+        .getAttribute("href");
+      expect(rowReportHref).toMatch(/^mailto:hello@madgrades\.com\?subject=/);
+
+      await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
+      const tableReport = gpaCard
+        .locator("table")
+        .getByRole("link", { name: "Report a data issue for Fall 2024" });
+      await expect(tableReport).toBeVisible();
+    }
   });
 });

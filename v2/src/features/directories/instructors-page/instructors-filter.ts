@@ -79,6 +79,18 @@ export function watchInstructorsFilter(
   let timer: ReturnType<typeof setTimeout> | undefined;
   let activeController: AbortController | undefined;
 
+  const setLoading = (loading: boolean): void => {
+    if (loading) {
+      results.setAttribute("aria-busy", "true");
+      results.setAttribute("data-loading", "true");
+      form.setAttribute("data-loading", "true");
+    } else {
+      results.removeAttribute("aria-busy");
+      results.removeAttribute("data-loading");
+      form.removeAttribute("data-loading");
+    }
+  };
+
   const updateLetterState = (trimmed: string): void => {
     for (const link of letterLinks) {
       link.removeAttribute("aria-current");
@@ -92,6 +104,9 @@ export function watchInstructorsFilter(
     const trimmed = queryValue.trim();
     const targetUrl = instructorsFilterUrl(window.location.href, queryValue);
     if (targetUrl === lastUrl) {
+      activeController?.abort();
+      activeController = undefined;
+      setLoading(false);
       if (clear !== null) {
         clear.hidden = trimmed === "";
       }
@@ -101,13 +116,20 @@ export function watchInstructorsFilter(
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
-    results.setAttribute("aria-busy", "true");
+    setLoading(true);
 
-    const html = await loadHtml(targetUrl, controller.signal);
-    if (controller.signal.aborted || activeController !== controller) {
+    let html: string | undefined;
+    try {
+      html = await loadHtml(targetUrl, controller.signal);
+    } finally {
+      if (activeController === controller) {
+        activeController = undefined;
+        setLoading(false);
+      }
+    }
+    if (controller.signal.aborted) {
       return;
     }
-    results.removeAttribute("aria-busy");
     if (html === undefined) {
       return;
     }
@@ -148,6 +170,18 @@ export function watchInstructorsFilter(
     if (clear !== null) {
       clear.hidden = input.value.trim() === "";
     }
+    const targetUrl = instructorsFilterUrl(window.location.href, input.value);
+    if (targetUrl === lastUrl) {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      activeController?.abort();
+      activeController = undefined;
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
     schedule(input.value);
   };
 
@@ -183,6 +217,8 @@ export function watchInstructorsFilter(
       clearTimeout(timer);
     }
     activeController?.abort();
+    activeController = undefined;
+    setLoading(false);
     input.removeEventListener("input", onInput);
     form.removeEventListener("submit", onSubmit);
     clear?.removeEventListener("click", onClear);

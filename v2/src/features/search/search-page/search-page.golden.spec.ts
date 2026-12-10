@@ -13,6 +13,12 @@ defineGolden({
 });
 
 defineGolden({
+  name: "search-page-quick-filters",
+  path: "/search?level=200&level=300&offering=fall",
+  selector: ".search-page",
+});
+
+defineGolden({
   name: "search-page-instructor-match",
   path: "/search?query=renault",
   selector: ".search-page",

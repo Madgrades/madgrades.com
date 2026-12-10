@@ -3,10 +3,19 @@
 // rendered on the server so partial comparisons and gaps stay honest. Each
 // term column shows a hover/focus tooltip with every series's GPA.
 import {
+  buildTermReportMailto,
+  type TermReportEntity,
+} from "../../domain/course/data-issue-report.ts";
+import {
   formatPdfPages,
   inlinePdfHref,
+  plainCsvHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
+import {
+  isTermInBounds,
+  type TermBounds,
+} from "../../domain/terms/timeframe.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
@@ -27,11 +36,23 @@ interface Props {
   termHrefs?: readonly (string | undefined)[] | undefined;
   /** Currently selected UW term code, highlighted in bars and dots views. */
   selectedTermCode?: number | undefined;
+  /** Optional active timeframe bounds; terms outside are dimmed cleanly. */
+  windowBounds?: TermBounds | undefined;
   /** Optional per-term provenance map; adds a Source column in Table view. */
   sources?: ReadonlyMap<number, TermSource> | undefined;
+  /** Optional entity identity for per-row Report mailto links in Table view. */
+  report?: TermReportEntity | undefined;
 }
-const { terms, series, termCodes, termHrefs, selectedTermCode, sources } =
-  Astro.props;
+const {
+  terms,
+  series,
+  termCodes,
+  termHrefs,
+  selectedTermCode,
+  windowBounds,
+  sources,
+  report,
+} = Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
   return code === undefined ? undefined : sources?.get(code);
@@ -67,6 +88,33 @@ const selectedIndex =
     ? -1
     : termCodes.indexOf(selectedTermCode);
 const hasSelection = selectedIndex !== -1;
+const hasWindow = windowBounds !== undefined && termCodes !== undefined;
+const inWindowAt = (index: number): boolean => {
+  if (!hasWindow) {
+    return true;
+  }
+  const code = termCodes[index];
+  return code !== undefined && isTermInBounds(code, windowBounds);
+};
+let windowStart = -1;
+let windowEnd = -1;
+if (hasWindow) {
+  for (let i = 0; i < terms.length; i += 1) {
+    if (inWindowAt(i)) {
+      if (windowStart === -1) {
+        windowStart = i;
+      }
+      windowEnd = i;
+    }
+  }
+}
+const windowBand =
+  windowStart !== -1 && windowEnd !== -1
+    ? {
+        x: coordinate(windowStart * slotStep * width),
+        width: coordinate((windowEnd - windowStart + 1) * slotStep * width),
+      }
+    : undefined;
 
 const drawn = series.map((s, seriesIndex) => {
   const pad = slotWidthPx * (paired ? 0.14 : 0.17);
@@ -95,6 +143,7 @@ const drawn = series.map((s, seriesIndex) => {
         width: coordinate(barW),
         height: coordinate(barH),
         active: index === selectedIndex,
+        outOfWindow: hasWindow && !inWindowAt(index),
       },
     ];
   });
@@ -132,6 +181,7 @@ const columns = terms.map((term, index) => {
     style: `left:${percent(index * slotStep)}`,
     side: center > 0.5 ? "end" : "start",
     active,
+    outOfWindow: hasWindow && !inWindowAt(index),
     href,
     tabIndex: hasSelection ? (active ? 0 : -1) : index === 0 ? 0 : -1,
     actionLabel:
@@ -201,12 +251,24 @@ const lastTerm = terms.at(-1) ?? "";
         </defs>
       )}
       <g class="bars-layer">
+        {windowBand !== undefined && (
+          <rect
+            class="window-band"
+            x={windowBand.x}
+            y="0"
+            width={windowBand.width}
+            height={height}
+          />
+        )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         {drawn.map((s) => (
           <g class:list={["series", s.tone]}>
             {s.bars.map((bar) => (
               <rect
-                class:list={["bar-gpa", { active: bar.active }]}
+                class:list={[
+                  "bar-gpa",
+                  { active: bar.active, "out-of-window": bar.outOfWindow },
+                ]}
                 x={bar.x}
                 y={bar.y}
                 width={bar.width}
@@ -217,6 +279,15 @@ const lastTerm = terms.at(-1) ?? "";
         ))}
       </g>
       <g class="dots-layer">
+        {windowBand !== undefined && (
+          <rect
+            class="window-band"
+            x={windowBand.x}
+            y="0"
+            width={windowBand.width}
+            height={height}
+          />
+        )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
         {drawn.map(
           (s) =>
@@ -236,7 +307,7 @@ const lastTerm = terms.at(-1) ?? "";
               "column",
               column.side,
               "clickable",
-              { active: column.active },
+              { active: column.active, "out-of-window": column.outOfWindow },
             ]}
             href={column.href}
             style={column.style}
@@ -274,7 +345,11 @@ const lastTerm = terms.at(-1) ?? "";
           </a>
         ) : (
           <div
-            class:list={["column", column.side, { active: column.active }]}
+            class:list={[
+              "column",
+              column.side,
+              { active: column.active, "out-of-window": column.outOfWindow },
+            ]}
             style={column.style}
             role="img"
             tabindex={column.tabIndex}
@@ -336,17 +411,33 @@ const lastTerm = terms.at(-1) ?? "";
       </thead>
       <tbody>
         {[...terms.keys()].reverse().map((index) => {
+          const termLabel = terms[index] ?? "";
           const source = rowSources[index];
           const pages =
             source === undefined ? undefined : formatPdfPages(source);
           const pdfHref =
             source === undefined ? undefined : inlinePdfHref(source);
+          const csvHref =
+            source === undefined ? undefined : plainCsvHref(source.cleanCsvUrl);
           const hasPdf = pdfHref !== undefined;
-          const hasCsv = source !== undefined && source.cleanCsvUrl !== "";
+          const hasCsv = csvHref !== undefined;
+          const rowGpa =
+            series.length > 1
+              ? (series[1]?.values[index] ?? series[0]?.values[index])
+              : series[0]?.values[index];
+          const reportHref =
+            report !== undefined && source !== undefined && (hasPdf || hasCsv)
+              ? buildTermReportMailto({
+                  ...report,
+                  termLabel,
+                  gpa: rowGpa,
+                  termSource: source,
+                })
+              : undefined;
           return (
             <tr>
               <th scope="row" data-sort={String(index)}>
-                {terms[index]}
+                {termLabel}
               </th>
               {series.map((s) => {
                 const value = s.values[index];
@@ -373,13 +464,24 @@ const lastTerm = terms.at(-1) ?? "";
                     </span>
                   )}
                   {hasCsv && (
-                    <a
-                      href={source.cleanCsvUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={csvHref} target="_blank" rel="noopener noreferrer">
                       {t(m.sourceCsv)}
                     </a>
+                  )}
+                  {reportHref !== undefined && (
+                    <>
+                      {(hasPdf || hasCsv) && (
+                        <span class="source-sep" aria-hidden="true">
+                          ·
+                        </span>
+                      )}
+                      <a
+                        href={reportHref}
+                        aria-label={t(m.sourceReportAria, { term: termLabel })}
+                      >
+                        {t(m.sourceReport)}
+                      </a>
+                    </>
                   )}
                 </td>
               )}
@@ -612,7 +714,7 @@ const lastTerm = terms.at(-1) ?? "";
 
   .column.clickable:hover,
   .column.clickable[data-tip-open="true"] {
-    background: var(--color-surface-hover);
+    background: color-mix(in srgb, var(--color-text) 8%, transparent);
   }
 
   .column.clickable:active {
@@ -900,12 +1002,29 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 0.95;
   }
 
-  .has-selection .bar-gpa:not(.active) {
+  .window-band {
+    fill: var(--color-accent-soft);
+    opacity: 0.6;
+  }
+
+  .has-selection .bar-gpa:not(.active),
+  .bar-gpa.out-of-window:not(.active) {
     opacity: 0.35;
+  }
+
+  :global([data-theme="dark"]) .has-selection .bar-gpa:not(.active),
+  :global([data-theme="dark"]) .bar-gpa.out-of-window:not(.active) {
+    opacity: 0.42;
   }
 
   .has-selection .bar-gpa.active {
     opacity: 1;
+  }
+
+  :global(.chart-card[data-view="dots"])
+    .column.out-of-window:not(.active)
+    .mark {
+    opacity: 0.38;
   }
 
   .x-ticks {

@@ -1,3 +1,36 @@
+.shortlist-shared-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-tint);
+  border-radius: var(--radius-md);
+}
+
+.shortlist-shared-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.shortlist-shared-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shortlist-shared-actions .button:not(.button-primary) {
+  background: var(--color-surface);
+}
+
+.shortlist-shared-actions .button:not(.button-primary):hover {
+  background: var(--color-button-hover);
+}
+
 .shortlist-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -7,13 +40,23 @@
   margin-bottom: var(--space-5);
 }
 
-.shortlist-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
+.shortlist-toolbar-shared {
+  justify-content: flex-end;
+}
+
+.shortlist-label-box {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.shortlist-label,
+.shortlist-label-reserve {
+  grid-area: 1 / 1;
+}
+
+.shortlist-label-reserve {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .shortlist-actions {
@@ -178,9 +221,16 @@
 }
 
 .button.shortlist-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   min-height: 40px;
   padding: 0 0.9rem;
   font-size: var(--font-size-sm);
+}
+
+.shortlist-btn-icon {
+  flex-shrink: 0;
 }
 
 .shortlist-view-toggle {
@@ -240,8 +290,8 @@
 }
 
 .shortlist-table {
-  width: min(100%, calc(132px + var(--course-count) * 340px));
-  min-width: calc(132px + var(--course-count) * 204px);
+  width: min(100%, calc(104px + var(--course-count) * 320px));
+  min-width: calc(104px + var(--course-count) * 126px);
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
@@ -252,7 +302,7 @@
   position: sticky;
   left: 0;
   z-index: 2;
-  width: 132px;
+  width: 104px;
   text-align: left;
   background: var(--color-bg);
 }
@@ -266,13 +316,14 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-2) var(--space-3);
   vertical-align: top;
   text-align: left;
   font-weight: 400;
   background: var(--color-bg);
   border-top: 2px solid var(--color-divider);
   border-bottom: 1px solid var(--color-border);
+  container-type: inline-size;
 }
 
 .shortlist-col-head-top {
@@ -285,6 +336,89 @@
 
 .shortlist-col-head-top .shortlist-codes {
   padding-top: 0.2rem;
+}
+
+.shortlist-col-head-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.shortlist-bookmark-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-text-muted);
+  background: var(--color-tint);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.shortlist-bookmark-btn.is-compact {
+  min-height: 28px;
+  padding: 0 0.55rem;
+}
+
+.shortlist-bookmark-btn:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--color-button-hover);
+}
+
+.shortlist-bookmark-btn:active:not(:disabled) {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+.shortlist-bookmark-btn[aria-pressed="true"] {
+  color: var(--color-link-accent);
+  background: var(--color-accent-soft);
+}
+
+.shortlist-bookmark-btn[aria-pressed="true"]:hover:not(:disabled) {
+  color: var(--color-link-accent);
+  background: var(--color-accent-soft);
+  opacity: 0.9;
+}
+
+.shortlist-bookmark-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shortlist-bookmark-icon {
+  flex-shrink: 0;
+}
+
+@container (max-width: 185px) {
+  .shortlist-bookmark-btn.is-compact {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
+  }
+
+  .shortlist-bookmark-btn.is-compact .shortlist-label-box {
+    display: none;
+  }
 }
 
 .shortlist-remove-icon {
@@ -323,7 +457,7 @@
 .shortlist-col-title {
   display: block;
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: -0.015em;
@@ -351,7 +485,7 @@
 }
 
 .shortlist-spec-cell {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-2);
   vertical-align: middle;
   border-bottom: 1px solid var(--color-divider);
 }
@@ -374,14 +508,14 @@
 
 .shortlist-gpa-cell {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.35rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
 }
 
 .shortlist-gpa-val {
   font-size: 1.65rem;
-  line-height: 1.05;
+  line-height: 1.02;
   color: var(--color-heading);
 }
 
@@ -396,6 +530,7 @@
   --grade-space: 1.2rem;
   width: 100%;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .shortlist-compact-plot {
@@ -452,15 +587,15 @@
   transform: translateX(-50%);
   padding-bottom: 0.15rem;
   font-size: 0.62rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text-muted);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .shortlist-compact-pct.peak {
-  font-weight: 700;
-  color: var(--color-accent);
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
 }
 
 .shortlist-compact-grade {
@@ -468,18 +603,42 @@
   align-items: center;
   height: var(--grade-space);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
 }
 
 .shortlist-compact-grade.peak {
-  color: var(--color-accent);
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}
+
+@container (max-width: 180px) {
+  .shortlist-compact-plot {
+    --label-space: 0.25rem;
+  }
+
+  .shortlist-compact-pct,
+  .shortlist-compact-pct.peak {
+    display: none;
+  }
+
+  .shortlist-chart {
+    --label-space: 0.25rem;
+  }
+
+  .shortlist-pct,
+  .shortlist-pct.peak {
+    display: none;
+  }
 }
 
 .shortlist-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--space-6) var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-5) var(--space-4);
   align-items: start;
 }
 
@@ -558,21 +717,38 @@
   }
 }
 
+.shortlist-gpa-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .shortlist-gpa-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+  align-items: flex-end;
+  gap: var(--space-2);
 }
 
 .shortlist-gpa-num {
-  font-size: 2rem;
-  line-height: 1;
+  font-size: 2.15rem;
+  line-height: 0.88;
   color: var(--color-heading);
 }
 
+.shortlist-gpa-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.shortlist-gpa-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
 .shortlist-gpa-place {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
@@ -584,35 +760,26 @@
   color: var(--color-text-muted);
 }
 
+.shortlist-chart-wrap {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
 .shortlist-chart {
-  --plot-height: 132px;
-  --label-space: 1.45rem;
-  --grade-space: 1.35rem;
+  --plot-height: 120px;
+  --label-space: 1.35rem;
+  --grade-space: 1.3rem;
   display: grid;
-  grid-template-columns: 2.15rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--label-space) var(--plot-height) var(--grade-space);
   font-size: var(--font-size-xs);
   color: var(--color-chart-axis);
 }
 
-.shortlist-ticks {
-  position: relative;
-  grid-column: 1;
-  grid-row: 2;
-  font-size: 0.68rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.shortlist-ticks span {
-  position: absolute;
-  right: var(--space-2);
-  transform: translateY(50%);
-  white-space: nowrap;
-}
-
 .shortlist-plot {
   position: relative;
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1 / 4;
   display: grid;
   grid-template-rows: subgrid;
@@ -673,27 +840,26 @@
   transform: translateX(-50%);
   padding-bottom: 0.2rem;
   font-size: 0.66rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--color-text-muted);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .shortlist-pct.peak {
-  font-weight: 700;
-  color: var(--color-link-accent);
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
 }
 
 .shortlist-bar {
   width: 100%;
-  background: var(--color-chart-bar);
-  opacity: 0.65;
+  background: var(--color-chart-hist-bar);
   border-radius: 4px 4px 0 0;
 }
 
 .shortlist-bar.peak {
-  background: var(--color-accent);
-  opacity: 1;
+  background: var(--color-chart-hist-bar-peak);
+  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .shortlist-grade {
@@ -701,55 +867,49 @@
   align-items: center;
   height: var(--grade-space);
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
 }
 
 .shortlist-grade.peak {
-  color: var(--color-link-accent);
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
 }
 
 .shortlist-facts {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding-top: var(--space-2);
+  gap: var(--space-2);
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
 }
 
-.shortlist-fact {
+.shortlist-cadence-head {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.shortlist-fact dt {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
-.shortlist-fact dd {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text);
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
 }
 
 .shortlist-cadence {
-  display: inline-block;
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text);
 }
 
+.shortlist-size {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
 .shortlist-years {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  margin-top: var(--space-2);
+  gap: 0.2rem;
 }
 
 .shortlist-year-row {
@@ -757,12 +917,14 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  padding: 0.15rem 0;
   font-size: var(--font-size-xs);
 }
 
 .shortlist-year-label {
   font-weight: 700;
-  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
 }
 
 .shortlist-year-terms {
@@ -812,6 +974,21 @@
 }
 
 @media (max-width: 767px) {
+  .shortlist-shared-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .shortlist-shared-actions {
+    gap: 0.4rem;
+  }
+
+  .shortlist-toolbar-shared {
+    justify-content: flex-start;
+  }
+
   .shortlist-add {
     max-width: none;
   }
@@ -906,6 +1083,23 @@
     height: 32px;
   }
 
+  .shortlist-bookmark-btn {
+    min-height: 44px;
+    padding: 0 0.8rem;
+  }
+
+  .shortlist-bookmark-btn.is-compact {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+  }
+
+  .shortlist-bookmark-btn.is-compact .shortlist-label-box {
+    display: none;
+  }
+
   .shortlist-row-label {
     position: static;
     grid-column: 1 / -1;
@@ -953,14 +1147,6 @@
 
   .shortlist-compact-bars {
     gap: 3px;
-  }
-
-  .shortlist-compact-pct {
-    display: none;
-  }
-
-  .shortlist-compact-pct.peak {
-    display: block;
   }
 
   .shortlist-compact-grade {

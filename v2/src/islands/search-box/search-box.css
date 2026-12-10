@@ -328,12 +328,11 @@
 }
 
 .search-box-spark rect {
-  fill: var(--color-accent);
-  opacity: 0.55;
+  fill: var(--color-chart-hist-bar);
 }
 
 .search-box-spark rect.top {
-  opacity: 1;
+  fill: var(--color-chart-hist-bar-peak);
 }
 
 .search-box-spark-base {
@@ -523,16 +522,14 @@
 .search-box-live-cues {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
-.search-box-live-chip {
-  padding: 0.1rem 0.45rem;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  color: var(--color-chip-text);
-  background: var(--color-chip-bg);
-  border-radius: 999px;
+.search-box-live-sep {
+  color: var(--color-text-faint);
 }
 
 .search-box-live-bars {
@@ -553,9 +550,14 @@
 
 .search-box-live-pct {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
+}
+
+.search-box-live-pct.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
 }
 
 .search-box-live-track {
@@ -570,20 +572,27 @@
 
 .search-box-live-bar {
   width: 100%;
-  background: var(--color-chart-bar);
-  opacity: 0.72;
+  background: var(--color-chart-hist-bar);
   border-radius: 2px 2px 0 0;
 }
 
 .search-box-live-bar.top {
-  background: var(--color-accent);
-  opacity: 1;
+  background: var(--color-chart-hist-bar-peak);
+  box-shadow: inset 0 2px 0 var(--color-chart-hist-peak-edge);
 }
 
 .search-box-live-grade {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--color-text);
+}
+
+.search-box-live-grade.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
 }
 
 .search-box-live-foot {
@@ -658,21 +667,18 @@
 
 @media (max-width: 767px) {
   .search-box-try {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: flex-start;
-    overflow-x: auto;
-    scrollbar-width: none;
+    gap: var(--space-1) 0.4rem;
     padding-left: 0;
   }
 
-  .search-box-try::-webkit-scrollbar {
-    display: none;
+  .search-box-try-chip {
+    padding: 0 0.65rem;
   }
 
-  .search-box-try-label,
-  .search-box-try-chip {
-    flex-shrink: 0;
-    white-space: nowrap;
+  .search-box-try-chip:nth-of-type(n + 4) {
+    display: none;
   }
 
   html.search-focus-lock,

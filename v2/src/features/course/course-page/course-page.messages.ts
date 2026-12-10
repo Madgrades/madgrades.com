@@ -62,6 +62,106 @@ export const coursePageMessages = {
     id: "course.semesterAllPill",
     message: "Semester: All",
   },
+  clearTimeframe: /*i18n*/ {
+    id: "course.clearTimeframe",
+    message: "Clear timeframe",
+  },
+  customRangeLabel: /*i18n*/ {
+    id: "course.customRangeLabel",
+    message: "Custom range",
+  },
+  allInstructors: /*i18n*/ {
+    id: "course.allInstructors",
+    message: "All instructors",
+    comment:
+      "Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.",
+  },
+  filteredToRange: /*i18n*/ {
+    id: "course.filteredToRange",
+    message: "Filtered to {timeframe} ({range})",
+    comment:
+      "Chart card subtitle stating the active timeframe and exact term span applied to both series.",
+  },
+  filteredTo: /*i18n*/ {
+    id: "course.filteredTo",
+    message: "Filtered to {timeframe}",
+    comment:
+      "Chart card subtitle stating the active timeframe applied to both series.",
+  },
+  filteredNoGradesInstructorTerm: /*i18n*/ {
+    id: "course.filteredNoGradesInstructorTerm",
+    message:
+      "{instructor} taught this course in {term}, with no A-F letter grades reported.",
+    comment:
+      "Shown in place of the grade chart when the selected instructor and semester have zero A-F letter grades.",
+  },
+  filteredNoGradesInstructor: /*i18n*/ {
+    id: "course.filteredNoGradesInstructor",
+    message: "{instructor} has no A-F letter grades reported for this course.",
+    comment:
+      "Shown in place of the grade chart when the selected instructor has zero A-F letter grades.",
+  },
+  filteredNoGradesTerm: /*i18n*/ {
+    id: "course.filteredNoGradesTerm",
+    message: "No A-F letter grades were reported for {term}.",
+    comment:
+      "Shown in place of the grade chart when the selected semester has zero A-F letter grades.",
+  },
+  filteredNoGradesSelection: /*i18n*/ {
+    id: "course.filteredNoGradesSelection",
+    message: "No A-F letter grades were reported for this selection.",
+    comment:
+      "Fallback empty-state message when a filtered course selection has zero A-F letter grades.",
+  },
+  clearFilters: /*i18n*/ {
+    id: "course.clearFilters",
+    message: "Clear filters",
+  },
+  viewAllTerms: /*i18n*/ {
+    id: "course.viewAllTerms",
+    message: "View all terms",
+  },
+  clearInstructorAction: /*i18n*/ {
+    id: "course.clearInstructorAction",
+    message: "Clear instructor",
+    comment:
+      "Action link in the timeframe fallback banner to clear the instructor filter and view the course in the chosen timeframe.",
+  },
+  chartTitleBaselineCompare: /*i18n*/ {
+    id: "course.chartTitleBaselineCompare",
+    message: "{course}: {baseline} vs. {selection}",
+  },
+  cardTitleBaselineCompare: /*i18n*/ {
+    id: "course.cardTitleBaselineCompare",
+    message: "{baseline} vs. {selection}",
+  },
+  fallbackRetired: /*i18n*/ {
+    id: "course.fallbackRetired",
+    message: "Last taught {term} · showing all time",
+    comment:
+      "Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.",
+  },
+  fallbackInstructor5y: /*i18n*/ {
+    id: "course.fallbackInstructor5y",
+    message:
+      "{name} has no grades in the last 5 years. Showing all-time grades instead.",
+    comment:
+      "Callout notice when the selected instructor has no grades in the last 5 years.",
+  },
+  fallbackInstructor10y: /*i18n*/ {
+    id: "course.fallbackInstructor10y",
+    message:
+      "{name} has no grades in the last 10 years. Showing all-time grades instead.",
+    comment:
+      "Callout notice when the selected instructor has no grades in the last 10 years.",
+  },
+  fallbackInstructorCustom: /*i18n*/ {
+    id: "course.fallbackInstructorCustom",
+    message:
+      "{name} has no grades in the selected range. Showing all-time grades instead.",
+    comment:
+      "Callout notice when the selected instructor has no grades in a custom semester range.",
+  },
   resetFilters: /*i18n*/ {
     id: "course.resetFilters",
     message: "Reset",

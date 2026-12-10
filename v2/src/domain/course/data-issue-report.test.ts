@@ -1,4 +1,7 @@
-import { buildDataIssueLinks } from "./data-issue-report.ts";
+import {
+  buildDataIssueLinks,
+  buildTermReportMailto,
+} from "./data-issue-report.ts";
 import type { TermSource } from "./term-source.ts";
 
 const spring2026: TermSource = {
@@ -70,5 +73,53 @@ describe("buildDataIssueLinks", () => {
     expect(body).not.toContain("Semester:");
     expect(body).not.toContain("Instructor:");
     expect(body).not.toContain("PDF");
+  });
+});
+
+describe("buildTermReportMailto", () => {
+  it("pre-fills course code, term, GPA, same-origin PDF URL, and plain CSV URL", () => {
+    const mailto = buildTermReportMailto({
+      entityName: "COMP SCI 577: Introduction to Algorithms",
+      entityCode: "gxsj",
+      pagePath: "/courses/gxsj/introduction-to-algorithms",
+      termLabel: "Spring 2026",
+      gpa: 3.314,
+      termSource: spring2026,
+    });
+
+    expect(mailto.startsWith("mailto:hello@madgrades.com?subject=")).toBe(true);
+    expect(mailto).not.toContain("+");
+
+    const parsed = new URL(mailto);
+    expect(parsed.searchParams.get("subject")).toBe(
+      "Data issue: COMP SCI 577: Introduction to Algorithms (Spring 2026)",
+    );
+    const body = parsed.searchParams.get("body") ?? "";
+    expect(body).toContain(
+      "Course: COMP SCI 577: Introduction to Algorithms (gxsj)",
+    );
+    expect(body).toContain(
+      "Page: https://madgrades.com/courses/gxsj/introduction-to-algorithms",
+    );
+    expect(body).toContain("Term: Spring 2026");
+    expect(body).toContain("GPA: 3.31");
+    expect(body).toContain(
+      "PDF (pp. 110\u2013111): https://madgrades.com/sources/pdf/1264.pdf#page=110",
+    );
+    expect(body).toContain(
+      "CSV (L421-L424): https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
+    );
+  });
+
+  it("omits GPA when unavailable", () => {
+    const mailto = buildTermReportMailto({
+      entityName: "COMP SCI 577: Introduction to Algorithms",
+      entityCode: "gxsj",
+      pagePath: "/courses/gxsj/introduction-to-algorithms",
+      termLabel: "Spring 2026",
+      termSource: spring2026,
+    });
+    const body = new URL(mailto).searchParams.get("body") ?? "";
+    expect(body).not.toContain("GPA:");
   });
 });

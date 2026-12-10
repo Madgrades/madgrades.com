@@ -339,7 +339,27 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       quickNav.getByRole("link", { name: "200s", exact: true }),
     ).toHaveAttribute("aria-current", "true");
+    // Active quick-filter pills are not repeated in FilterChips.
+    await expect(
+      page.getByRole("link", { name: "Remove filter 200s" }),
+    ).toHaveCount(0);
     await expect(page.locator(".course-card").first()).toBeVisible();
+
+    // Tapping another level pill combines it with the active level.
+    await quickNav.getByRole("link", { name: "300s", exact: true }).click();
+    await expect(page).toHaveURL(/level=200/);
+    await expect(page).toHaveURL(/level=300/);
+    await expect(
+      quickNav.getByRole("link", { name: "200s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      quickNav.getByRole("link", { name: "300s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+
+    // Tapping an active quick-filter pill removes only that level.
+    await quickNav.getByRole("link", { name: "200s", exact: true }).click();
+    await expect(page).not.toHaveURL(/level=200/);
+    await expect(page).toHaveURL(/level=300/);
   });
 
   test("multiple levels and when offered apply together in one submit", async ({
@@ -359,17 +379,24 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(page).toHaveURL(/level=200/);
     await expect(page).toHaveURL(/level=300/);
     await expect(page).toHaveURL(/offering=fall/);
+    const quickNav = page.getByRole("navigation", { name: "Quick filters" });
+    await expect(
+      quickNav.getByRole("link", { name: "200s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      quickNav.getByRole("link", { name: "300s", exact: true }),
+    ).toHaveAttribute("aria-current", "true");
     await expect(
       page.getByRole("link", { name: "Remove filter 200s" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Remove filter 300s" }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       page.getByRole("link", { name: "Remove filter Usually fall" }),
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Remove filter 200s" }).click();
+    await quickNav.getByRole("link", { name: "200s", exact: true }).click();
     await expect(page).not.toHaveURL(/level=200/);
     await expect(page).toHaveURL(/level=300/);
     await expect(page).toHaveURL(/offering=fall/);
@@ -401,5 +428,33 @@ test.describe("search", { tag: "@journey:search" }, () => {
     const mark = page.locator(".course-card .detail mark").first();
     await expect(mark).toBeVisible();
     await expect(mark).toHaveText(/renault/i);
+  });
+
+  test("clicking inside the header search dropdown does not dismiss it", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "desktop header dropdown only");
+    await page.goto("/subjects");
+    const box = page
+      .locator("header")
+      .getByRole("combobox", { name: "Search courses" });
+    await box.fill("introduction");
+    const listbox = page.locator("header .search-box-results");
+    await expect(listbox).toBeVisible();
+    await expect(listbox.getByRole("option").first()).toBeVisible();
+
+    // Clicking the right edge (scrollbar area) of the listbox must keep it open.
+    const rect = await listbox.boundingBox();
+    expect(rect).not.toBeNull();
+    if (rect !== null) {
+      await page.mouse.move(rect.x + rect.width - 4, rect.y + 40);
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    await expect(listbox).toBeVisible();
+
+    // Clicking outside the search box still closes it.
+    await page.locator("main h1").click();
+    await expect(listbox).toBeHidden();
   });
 });

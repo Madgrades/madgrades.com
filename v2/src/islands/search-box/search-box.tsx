@@ -139,6 +139,7 @@ export function SearchBox(props: SearchBoxProps) {
   const clientRef = useRef<BrowserApi | undefined>(props.client);
   const formRef = useRef<HTMLFormElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const resultsPointerRef = useRef(false);
   const placeholder = useTypedExample(props.examplesUrl) ?? labels.placeholder;
 
   const mobileFocused = variant === "hero" && focused;
@@ -191,8 +192,9 @@ export function SearchBox(props: SearchBoxProps) {
     return bindMobileSearchViewport(form, {
       lockScroll: mobileFocused,
       onOutsidePointer:
-        variant === "hero"
+        variant === "hero" || !isInOpenDialog(form)
           ? () => {
+              resultsPointerRef.current = false;
               setFocused(false);
               setSuggestions({ kind: "closed" });
             }
@@ -460,6 +462,7 @@ export function SearchBox(props: SearchBoxProps) {
             }}
             onKeyDown={onKeyDown}
             onFocus={() => {
+              resultsPointerRef.current = false;
               if (variant === "header") {
                 setFocused(true);
               }
@@ -478,6 +481,10 @@ export function SearchBox(props: SearchBoxProps) {
               void loadSubjectNames(props.subjectNamesUrl);
             }}
             onBlur={(event) => {
+              if (resultsPointerRef.current) {
+                resultsPointerRef.current = false;
+                return;
+              }
               const next = event.relatedTarget;
               const insideForm =
                 next instanceof Node &&
@@ -597,7 +604,14 @@ export function SearchBox(props: SearchBoxProps) {
           .join(" ")}
         id={listId}
         role="listbox"
+        tabIndex={-1}
         hidden={!open}
+        onMouseDown={() => {
+          resultsPointerRef.current = true;
+        }}
+        onMouseUp={() => {
+          resultsPointerRef.current = false;
+        }}
       >
         {showQuickPicks && (
           <div className="search-box-quick">
@@ -900,34 +914,42 @@ function LiveCourseChart(props: {
           />
         </svg>
       </div>
-      <div className="search-box-live-cues">
-        {course.offering !== undefined && (
-          <span className="search-box-live-chip">
-            {offeringLabel(course.offering, labels)}
-          </span>
-        )}
-        {perYear > 0 && (
-          <span className="search-box-live-chip">
-            {fillCount(labels.perYear, perYear.toLocaleString())}
-          </span>
-        )}
-      </div>
+      {(course.offering !== undefined || perYear > 0) && (
+        <div className="search-box-live-cues">
+          {course.offering !== undefined && (
+            <span>{offeringLabel(course.offering, labels)}</span>
+          )}
+          {course.offering !== undefined && perYear > 0 && (
+            <span className="search-box-live-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
+          {perYear > 0 && (
+            <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+          )}
+        </div>
+      )}
       <div className="search-box-live-bars" aria-hidden="true">
         {gpaGrades.map((grade) => {
           const count = counts[grade];
           const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
+          const isTop = grade === topGrade;
           return (
             <div key={grade} className="search-box-live-col">
-              <span className="search-box-live-pct">{sharePct}%</span>
+              <span className={`search-box-live-pct${isTop ? " top" : ""}`}>
+                {sharePct}%
+              </span>
               <div className="search-box-live-track">
                 <div
-                  className={`search-box-live-bar${grade === topGrade ? " top" : ""}`}
+                  className={`search-box-live-bar${isTop ? " top" : ""}`}
                   style={{ height: `${String(barPct)}%` }}
                 />
               </div>
-              <span className="search-box-live-grade">{grade}</span>
+              <span className={`search-box-live-grade${isTop ? " top" : ""}`}>
+                {grade}
+              </span>
             </div>
           );
         })}

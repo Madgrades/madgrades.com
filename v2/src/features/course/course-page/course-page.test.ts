@@ -5,8 +5,18 @@ import { describe, expect, it } from "vitest";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import type {
+  Timeframe,
+  TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import CoursePage from "./course-page.astro";
 
+const fall1996 = {
+  code: 1072,
+  season: "fall",
+  year: 1996,
+  label: "Fall 1996",
+} as const;
 const fall = {
   code: 1252,
   season: "fall",
@@ -18,6 +28,12 @@ const spring = {
   season: "spring",
   year: 2025,
   label: "Spring 2025",
+} as const;
+const spring2026 = {
+  code: 1264,
+  season: "spring",
+  year: 2026,
+  label: "Spring 2026",
 } as const;
 
 const subjects = new Map<string, Subject>([
@@ -47,7 +63,10 @@ const course: Course = {
 
 const counts: GradeCounts = { A: 4, AB: 2, B: 2, BC: 1, C: 1, D: 0, F: 0 };
 
-function makeView(selection: CourseView["selection"]): CourseView {
+function makeView(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+): CourseView {
   return {
     instructorOptions: [
       {
@@ -74,16 +93,69 @@ function makeView(selection: CourseView["selection"]): CourseView {
       { kind: "graded", term: fall, counts },
       { kind: "graded", term: spring, counts },
     ],
+    ...overrides,
   };
 }
 
-async function render(selection: CourseView["selection"]) {
+async function render(
+  selection: CourseView["selection"],
+  overrides: Partial<CourseView> = {},
+  extraProps: {
+    latestTermCode?: number;
+    timeframe?: Timeframe;
+    timeframeSource?: TimeframeSource;
+  } = {},
+) {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(CoursePage, {
-    props: { course, subjects, view: makeView(selection) },
+    props: {
+      course,
+      subjects,
+      view: makeView(selection, overrides),
+      ...extraProps,
+    },
   });
 }
+
+describe("CoursePage heading", () => {
+  it("keeps the all-time span and label in CourseHeading when filtered to ?termCode=1252", async () => {
+    const filteredCounts: GradeCounts = {
+      A: 10,
+      AB: 20,
+      B: 40,
+      BC: 20,
+      C: 10,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts: filteredCounts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {
+        grades: { kind: "graded", counts: filteredCounts },
+        range: { first: fall, last: fall },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+    );
+    const headingMatch =
+      /<header[^>]*class="[^"]*course-heading[^"]*"[\s\S]*?<\/header>/.exec(
+        html,
+      );
+    expect(headingMatch).not.toBeNull();
+    const heading = headingMatch?.[0] ?? "";
+    expect(heading).toContain("All-time Avg GPA");
+    expect(heading).toContain("Fall 1996 to Spring 2026");
+    expect(heading).not.toContain(">Fall 2024<");
+    expect(html).toContain("Cumulative vs. Fall 2024");
+  });
+});
 
 describe("CoursePage Reset link", () => {
   it("omits Reset when no filters are active", async () => {
@@ -120,5 +192,330 @@ describe("CoursePage Reset link", () => {
     expect(both).toMatch(
       /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Clear Fall 2024"/,
     );
+  });
+});
+
+describe("CoursePage timeframe scoping", () => {
+  it("labels Last 5 yrs in CourseHeading, dims out-of-window bars, and stamps span in downloads", async () => {
+    const lowCounts: GradeCounts = {
+      A: 10,
+      AB: 10,
+      B: 40,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
+    const highCounts: GradeCounts = {
+      A: 70,
+      AB: 20,
+      B: 10,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts: lowCounts },
+      { kind: "graded", term: fall, counts: highCounts },
+      { kind: "graded", term: spring2026, counts: highCounts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts: lowCounts },
+        grades: { kind: "graded", counts: lowCounts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).toContain("Last 5 yrs Avg GPA");
+    expect(html).toContain("Fall 2024 to Spring 2026");
+    expect(html).toContain("window-band");
+    expect(html).toContain("out-of-window");
+    expect(html).toContain("comp-sci-577-last-5-yrs-2024-2026");
+  });
+
+  it("shows a quiet drift hint on All time when 5-year GPA differs by >= 0.15", async () => {
+    const lowCounts: GradeCounts = {
+      A: 10,
+      AB: 10,
+      B: 40,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
+    const highCounts: GradeCounts = {
+      A: 70,
+      AB: 20,
+      B: 10,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts: lowCounts },
+      { kind: "graded", term: spring2026, counts: highCounts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts: lowCounts },
+        grades: { kind: "graded", counts: lowCounts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+      },
+    );
+
+    expect(html).toContain("3.80 last 5 yrs");
+    expect(html).toContain("range=5y");
+  });
+
+  it("falls back to All time with a notice when a retired course has 0 grades in last 5 yrs", async () => {
+    const series = [{ kind: "graded", term: fall1996, counts }] as const;
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: fall1996 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "cookie",
+      },
+    );
+
+    expect(html).toContain("All-time Avg GPA");
+    expect(html).toContain("Last taught Fall 1996 · showing all time");
+  });
+
+  it("elevates instructor timeframe fallback into a prominent callout with a Clear instructor link preserving the requested range", async () => {
+    const courseSeries = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+    const instructorSeries = [
+      { kind: "graded", term: fall1996, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: fall1996 },
+        gpaSeries: instructorSeries,
+        cumulativeGpaSeries: courseSeries,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).not.toContain('class="timeframe-notice"');
+    expect(html).toContain("fallback-callout");
+    expect(html).toContain(
+      "Marc Renault has no grades in the last 5 years. Showing all-time grades instead.",
+    );
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?range=5y"',
+    );
+    expect(html).toContain(">Clear instructor</a>");
+  });
+
+  it("uses entity-vs-entity legend labels and a clear timeframe subtitle when comparing an instructor within a scoped timeframe", async () => {
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "10y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).toContain("All instructors vs. Marc Renault");
+    expect(html).toContain("Filtered to Last 10 yrs (Fall 2024 to Spring 2026)");
+    expect(html).toContain("All instructors · ");
+    expect(html).not.toContain("Last 10 yrs vs. Marc Renault");
+    expect(html).not.toContain("Last 10 yrs · ");
+  });
+
+  it("keeps course structure and filters visible when a filtered instructor and semester has zero A-F letter grades", async () => {
+    const html = await render(
+      { instructorId: "001", termCode: 1244 },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "none" },
+        range: undefined,
+      },
+    );
+
+    expect(html).not.toContain("No grades have been reported for this course.");
+    expect(html).toContain("filtered-empty");
+    expect(html).toContain(
+      "Marc Renault taught this course in Spring 2024, with no A-F letter grades reported.",
+    );
+    expect(html).toContain(">Clear filters</a>");
+    expect(html).toContain(">View all terms</a>");
+    expect(html).toContain('id="course-filters"');
+    expect(html).toContain('id="gpa-by-term"');
+    expect(html).toContain("course-instructors");
+    expect(html).toContain("offering-pattern");
+  });
+});
+
+describe("CoursePage source citations", () => {
+  const sampleSources = [
+    {
+      termCode: 1072,
+      pdfPageStart: 42,
+      pdfPageEnd: 42,
+      cleanCsvLineStart: 15,
+      cleanCsvLineEnd: 16,
+      rawCsvLineStart: 30,
+      rawCsvLineEnd: 31,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1072-grades.pdf#page=42",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1072.csv#L15-L16",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1072-PDGR.csv#L30-L31",
+    },
+    {
+      termCode: 1252,
+      pdfPageStart: 290,
+      pdfPageEnd: 290,
+      cleanCsvLineStart: 120,
+      cleanCsvLineEnd: 125,
+      rawCsvLineStart: 400,
+      rawCsvLineEnd: 405,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1252-grades.pdf#page=290",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1252.csv#L120-L125",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1252-PDGR.csv#L400-L405",
+    },
+    {
+      termCode: 1264,
+      pdfPageStart: 110,
+      pdfPageEnd: 111,
+      cleanCsvLineStart: 421,
+      cleanCsvLineEnd: 424,
+      rawCsvLineStart: 812,
+      rawCsvLineEnd: 815,
+      pdfUrl:
+        "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1264-grades.pdf#page=110",
+      cleanCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv#L421-L424",
+      rawCsvUrl:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv#L812-L815",
+    },
+  ] as const;
+
+  const threeTermSeries = [
+    { kind: "graded", term: fall1996, counts },
+    { kind: "graded", term: fall, counts },
+    { kind: "graded", term: spring2026, counts },
+  ] as const;
+
+  it("keeps single-term attribution on Grade distribution while GPA by term always shows all-term citations and table Report links", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {
+        gpaSeries: threeTermSeries,
+        cumulativeGpaSeries: threeTermSeries,
+        termSources: sampleSources,
+      },
+    );
+
+    const gpaIdx = html.indexOf('id="gpa-by-term"');
+    expect(gpaIdx).toBeGreaterThan(0);
+    const gradeSection = html.slice(0, gpaIdx);
+    const gpaSection = html.slice(gpaIdx);
+
+    // Grade distribution: single-term attribution.
+    expect(gradeSection).toContain("Fall 2024 PDF (p. 290)");
+    expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
+    expect(gradeSection).toContain("1252.csv?plain=1#L120-L125");
+    expect(gradeSection).toContain("Raw CSV");
+
+    // GPA by term: multi-term attribution covering all 3 terms, never single-term PDF.
+    expect(gpaSection).not.toContain("Fall 2024 PDF (p. 290)");
+    expect(gpaSection).toContain("UW-Madison Registrar");
+    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain('aria-current="true"');
+    expect(gpaSection).toContain("Selected");
+    expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
+    expect(gpaSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(gpaSection).toContain("1264.csv?plain=1#L421-L424");
+    expect(gpaSection).toContain(
+      'aria-label="Report a data issue for Fall 2024"',
+    );
+    expect(gpaSection).toContain(">Report</a>");
+  });
+
+  it("scopes Grade distribution multi-term citations to the active timeframe while GPA by term lists all terms", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: threeTermSeries,
+        cumulativeGpaSeries: threeTermSeries,
+        termSources: sampleSources,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    const gpaIdx = html.indexOf('id="gpa-by-term"');
+    expect(gpaIdx).toBeGreaterThan(0);
+    const gradeSection = html.slice(0, gpaIdx);
+    const gpaSection = html.slice(gpaIdx);
+
+    expect(gradeSection).toContain("2 term sources");
+    expect(gradeSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
+    expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
+    expect(gradeSection).not.toContain('href="/sources/pdf/1072.pdf#page=42"');
+
+    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
   });
 });

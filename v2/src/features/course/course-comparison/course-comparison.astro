@@ -10,7 +10,6 @@ import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import {
   formatCompactCount,
-  formatList,
   formatShortGpa,
 } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -221,16 +220,26 @@ const pickerLabels: ComparePickerLabels = {
               ),
             )}
             {column.course.listings.more.length > 0 && (
-              <span
-                class="more"
-                title={formatList(
-                  column.course.listings.more.map((l) => l.label),
-                )}
-              >
-                {t(headingMessages.more, {
-                  count: column.course.listings.more.length,
-                })}
-              </span>
+              <details class="more-listings">
+                <summary class="more">
+                  {t(headingMessages.more, {
+                    count: column.course.listings.more.length,
+                  })}
+                </summary>
+                <span class="more-panel">
+                  {column.course.listings.more.map((listing) => (
+                    <span class="listing course-code">
+                      {listing.subject === undefined ? (
+                        <span>{listing.label}</span>
+                      ) : (
+                        <a href={subjectPath(listing.subject)}>
+                          {listing.label}
+                        </a>
+                      )}
+                    </span>
+                  ))}
+                </span>
+              </details>
             )}
           </div>
           <a
@@ -572,11 +581,61 @@ const pickerLabels: ComparePickerLabels = {
   }
 
   .swatch.compare {
-    background: var(--color-chart-bar-compare);
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
+    );
+  }
+
+  .more-listings {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
   }
 
   .more {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .more::-webkit-details-marker {
+    display: none;
+  }
+
+  .more:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .more:active {
+    opacity: 0.7;
+  }
+
+  .more-panel {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .more-panel .listing {
     color: var(--color-text-muted);
   }
 

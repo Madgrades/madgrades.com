@@ -27,11 +27,17 @@ interface Props {
 }
 const { active, search, bar } = Astro.props;
 
-const links: readonly { item: NavItem; href: string; label: string }[] = [
+const links: readonly {
+  item: NavItem;
+  href: string;
+  label: string;
+  mobileOnly?: boolean;
+}[] = [
   { item: "courses", href: "/search", label: t(m.courses) },
   { item: "subjects", href: "/subjects", label: t(m.subjects) },
   { item: "instructors", href: "/instructors", label: t(m.instructors) },
-  { item: "about", href: "/about", label: t(m.about) },
+  { item: "semesters", href: "/terms", label: t(m.semesters) },
+  { item: "about", href: "/about", label: t(m.about), mobileOnly: true },
 ];
 ---
 
@@ -62,17 +68,15 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
             0
           </span>
         </a>
-        {search !== undefined && (
-          <a
-            class="search-open"
-            href="/search"
-            aria-label={t(m.openSearch)}
-            aria-haspopup="dialog"
-            data-open-search
-          >
-            <Icon name="search" size={20} />
-          </a>
-        )}
+        <a
+          class="search-open"
+          href="/search"
+          aria-label={t(m.openSearch)}
+          aria-haspopup={search !== undefined ? "dialog" : undefined}
+          data-open-search={search !== undefined ? "" : undefined}
+        >
+          <Icon name="search" size={20} />
+        </a>
       </div>
     )}
     {search !== undefined && (
@@ -111,7 +115,10 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
         {links.map((link) => (
           <a
             href={link.href}
-            class:list={["link", { active: link.item === active }]}
+            class:list={[
+              "link",
+              { active: link.item === active, "mobile-only": link.mobileOnly },
+            ]}
             aria-current={link.item === active ? "page" : undefined}
           >
             {link.label}
@@ -124,10 +131,12 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
             "shortlist-link",
             { active: active === "shortlist" },
           ]}
+          aria-label={t(m.shortlist)}
+          title={t(m.shortlist)}
           aria-current={active === "shortlist" ? "page" : undefined}
         >
-          <Icon name="bookmark" size={15} />
-          <span>{t(m.shortlist)}</span>
+          <Icon name="bookmark" size={16} />
+          <span class="shortlist-label">{t(m.shortlist)}</span>
           <span class="shortlist-count" data-shortlist-count hidden>
             0
           </span>
@@ -311,6 +320,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
   .links {
     display: flex;
     align-items: center;
+    gap: var(--space-1);
     margin-left: auto;
   }
 
@@ -344,8 +354,19 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     background: var(--color-tint);
   }
 
+  .mobile-only {
+    display: none;
+  }
+
   .shortlist-link {
-    gap: 6px;
+    justify-content: center;
+    min-width: 36px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+
+  .shortlist-label {
+    display: none;
   }
 
   .shortlist-count {
@@ -585,6 +606,7 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
     .links {
       flex-direction: column;
       align-items: stretch;
+      gap: 0;
       margin-left: 0;
     }
 
@@ -597,6 +619,21 @@ const links: readonly { item: NavItem; href: string; label: string }[] = [
       font-weight: 600;
       color: var(--color-heading);
       border-radius: var(--radius-md);
+    }
+
+    .mobile-only {
+      display: flex;
+    }
+
+    .shortlist-link {
+      justify-content: flex-start;
+      min-width: 0;
+      padding: 0 var(--space-2);
+      gap: 6px;
+    }
+
+    .shortlist-label {
+      display: inline;
     }
 
     .link.active {

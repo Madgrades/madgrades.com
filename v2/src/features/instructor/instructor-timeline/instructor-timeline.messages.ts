@@ -17,7 +17,7 @@ export const instructorTimelineMessages = {
   },
   shortSeason: /*i18n*/ {
     id: "instructorTimeline.shortSeason",
-    message: "{season, select, fall {Fa} spring {Sp} summer {Su} other {}}",
+    message: "{season, select, fall {Fall} spring {Spr} summer {Sum} other {}}",
     comment:
       "Short season abbreviation above the year in a compact timeline column header.",
   },
@@ -38,5 +38,16 @@ export const instructorTimelineMessages = {
     id: "instructorTimeline.notTaught",
     message: "Not taught",
     comment: "Screen-reader text for an empty cell in the teaching timeline.",
+  },
+  showAllCourses: /*i18n*/ {
+    id: "instructorTimeline.showAllCourses",
+    message: "Show all {count} courses",
+    comment: "Button below a long teaching timeline to expand all course rows.",
+  },
+  showFewer: /*i18n*/ {
+    id: "instructorTimeline.showFewer",
+    message: "Show fewer",
+    comment:
+      "Button below an expanded teaching timeline to collapse back to the initial rows.",
   },
 };

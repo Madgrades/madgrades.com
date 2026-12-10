@@ -10,8 +10,11 @@ interface Props {
   selectedId: string | undefined;
   termCode?: number | undefined;
   courseUrl: string;
+  /** Extra URL query params (such as `range` or `from`/`to`) preserved on tile clicks. */
+  extraParams?: Readonly<Record<string, string>> | undefined;
 }
-const { instructors, selectedId, termCode, courseUrl } = Astro.props;
+const { instructors, selectedId, termCode, courseUrl, extraParams } =
+  Astro.props;
 const expandId = "ci-expand-all";
 const initialVisible = 6;
 const hasMore = instructors.length > initialVisible;
@@ -52,6 +55,11 @@ function filterHref(instructor: InstructorSummary): string {
   }
   if (termCode !== undefined) {
     params.set("termCode", String(termCode));
+  }
+  if (extraParams !== undefined) {
+    for (const [key, value] of Object.entries(extraParams)) {
+      params.set(key, value);
+    }
   }
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
@@ -153,14 +161,26 @@ function filterHref(instructor: InstructorSummary): string {
                   return (
                     <>
                       {h > 0 && (
-                        <rect
-                          x={x}
-                          y={y}
-                          width={barWidth}
-                          height={h}
-                          rx="2"
-                          class:list={["ci-bar", { top: isTop }]}
-                        />
+                        <>
+                          <rect
+                            x={x}
+                            y={y}
+                            width={barWidth}
+                            height={h}
+                            rx="2"
+                            class:list={["ci-bar", { top: isTop }]}
+                          />
+                          {isTop && (
+                            <rect
+                              x={x}
+                              y={y}
+                              width={barWidth}
+                              height={Math.min(2, h)}
+                              rx="1"
+                              class="ci-bar-cap"
+                            />
+                          )}
+                        </>
                       )}
                       <text
                         x={index * slotWidth + slotWidth / 2}
@@ -359,20 +379,15 @@ function filterHref(instructor: InstructorSummary): string {
   }
 
   .ci-bar {
-    fill: var(--color-chart-bar);
+    fill: var(--color-chart-hist-bar);
   }
 
   .ci-bar.top {
-    fill: var(--color-accent);
+    fill: var(--color-chart-hist-bar-peak);
   }
 
-  .ci-tile.active .ci-bar {
-    fill: var(--color-accent);
-    opacity: 0.65;
-  }
-
-  .ci-tile.active .ci-bar.top {
-    opacity: 1;
+  .ci-bar-cap {
+    fill: var(--color-chart-hist-peak-edge);
   }
 
   .ci-grade {
@@ -382,8 +397,9 @@ function filterHref(instructor: InstructorSummary): string {
   }
 
   .ci-grade.top {
-    font-weight: 700;
-    fill: var(--color-text);
+    font-weight: 800;
+    fill: var(--color-chart-hist-label-peak);
+    text-decoration: underline;
   }
 
   .ci-more-toggle {

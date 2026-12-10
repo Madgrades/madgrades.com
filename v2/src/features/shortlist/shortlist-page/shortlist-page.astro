@@ -2,7 +2,10 @@
 // The /shortlist page: compares saved courses side by side on a shared
 // scale. Shared URLs (`/shortlist?courses=a,b`) render directly from the
 // server; personal shortlists live in localStorage and need JavaScript.
-import type { ShortlistCourse } from "../../../domain/shortlist/shortlist.ts";
+import type {
+  ShortlistCourse,
+  ShortlistView,
+} from "../../../domain/shortlist/shortlist.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
 import { shortlistCompareMessages as cm } from "../../../islands/shortlist-compare/shortlist-compare.messages.ts";
 import {
@@ -14,8 +17,9 @@ import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 interface Props {
   sharedCourses?: readonly ShortlistCourse[] | undefined;
   isSharedView: boolean;
+  initialView?: ShortlistView | undefined;
 }
-const { sharedCourses, isSharedView } = Astro.props;
+const { sharedCourses, isSharedView, initialView } = Astro.props;
 
 const labels: ShortlistCompareLabels = {
   emptyTitle: t(cm.emptyTitle),
@@ -32,13 +36,16 @@ const labels: ShortlistCompareLabels = {
   viewMine: t(cm.viewMine),
   sharedNotice: t(cm.sharedNotice),
   sharedEmpty: t(cm.sharedEmpty),
+  saveCourse: t(cm.saveCourse),
+  savedCourse: t(cm.savedCourse),
+  saveCourseAria: t(cm.saveCourseAria, { course: "{course}" }),
+  unsaveCourseAria: t(cm.unsaveCourseAria, { course: "{course}" }),
+  saveFullHint: t(cm.saveFullHint),
   remove: t(cm.remove),
   removeAria: t(cm.removeAria, { course: "{course}" }),
   gpaLabel: t(cm.gpaLabel),
   gradesCompact: t(cm.gradesCompact, { count: "{count}" }),
   noGrades: t(cm.noGrades),
-  offeringLabel: t(cm.offeringLabel),
-  sizeLabel: t(cm.sizeLabel),
   perYear: t(cm.perYear, { count: "{count}" }),
   everyTerm: t(cm.everyTerm),
   fallOnly: t(cm.fallOnly),
@@ -73,7 +80,7 @@ const labels: ShortlistCompareLabels = {
 
 <div class="container shortlist-page">
   <header class="head">
-    <h1>{t(m.heading)}</h1>
+    <h1>{t(isSharedView ? m.sharedHeading : m.heading)}</h1>
     <p class="subline">{t(m.subline)}</p>
   </header>
 
@@ -89,6 +96,7 @@ const labels: ShortlistCompareLabels = {
     locale={htmlLang()}
     isSharedView={isSharedView}
     sharedCourses={sharedCourses}
+    initialView={initialView}
   />
 </div>
 

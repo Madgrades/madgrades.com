@@ -7,6 +7,12 @@ import type {
   InstructorOption,
   TermOption,
 } from "../../../domain/course/course-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
+import {
+  applyTimeframeParams,
+  type Timeframe,
+  type TimeframePreset,
+} from "../../../domain/terms/timeframe.ts";
 import { formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -17,6 +23,7 @@ import {
 } from "../../../islands/option-select/option-select.tsx";
 import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
@@ -30,6 +37,18 @@ interface Props {
   prefix?: string;
   /** Whether to show the instructor dropdown (comparison keeps it; course page uses small multiples). */
   showInstructors?: boolean;
+  /** Active course timeframe; when passed with `courseUrl`, shows presets + Custom range. */
+  timeframe?: Timeframe | undefined;
+  /** Graded terms (oldest first) for the Custom range From/To selects. */
+  gradedTerms?: readonly Term[] | undefined;
+  /** Base course path for timeframe preset links and Custom range submission. */
+  courseUrl?: string | undefined;
+  /** True when the visitor's cookie is non-default, so "All time" needs `?range=all`. */
+  hasNonDefaultCookie?: boolean | undefined;
+  /** Optional reset URL shown in the Semesters header when filters are active. */
+  resetHref?: string | undefined;
+  /** Label for the reset link. */
+  resetLabel?: string | undefined;
 }
 const {
   instructors,
@@ -39,6 +58,12 @@ const {
   hidden = {},
   prefix = "",
   showInstructors = true,
+  timeframe,
+  gradedTerms = [],
+  courseUrl,
+  hasNonDefaultCookie = false,
+  resetHref,
+  resetLabel,
 } = Astro.props;
 const name = (field: string) =>
   prefix === ""
@@ -79,8 +104,103 @@ const allSemesters =
     ? t(m.allSemesters)
     : t(m.allSemestersFor, { name: chosenInstructor.name });
 const noResults = t(entitySelectMessages.noResults);
+const showTimeframe =
+  timeframe !== undefined &&
+  courseUrl !== undefined &&
+  gradedTerms.length > 1;
+const presetChoices: readonly { preset: TimeframePreset; label: string }[] = [
+  { preset: "all", label: t(tm.all) },
+  { preset: "5y", label: t(tm.fiveYears) },
+  { preset: "10y", label: t(tm.tenYears) },
+];
+const presetHref = (preset: TimeframePreset): string => {
+  const params = new URLSearchParams();
+  if (instructorId !== undefined) {
+    params.set(name("instructorId"), instructorId);
+  }
+  applyTimeframeParams(
+    params,
+    { kind: "preset", preset },
+    { includeExplicitAll: preset === "all" && hasNonDefaultCookie },
+  );
+  const query = params.toString();
+  return query === "" ? (courseUrl ?? "") : `${courseUrl ?? ""}?${query}`;
+};
+const activePreset =
+  timeframe?.kind === "preset" ? timeframe.preset : undefined;
+const customFromCode =
+  timeframe?.kind === "custom" ? timeframe.fromCode : gradedTerms[0]?.code;
+const customToCode =
+  timeframe?.kind === "custom" ? timeframe.toCode : gradedTerms.at(-1)?.code;
+const newestFirstTerms = [...gradedTerms].reverse();
 ---
 
+<div class="course-filters-wrap">
+{showTimeframe && (
+  <div class="timeframe-field">
+    <span class="field-label">{t(m.timeframe)}</span>
+    <div class="timeframe-presets" role="group" aria-label={t(m.timeframe)}>
+      {presetChoices.map((choice) =>
+        choice.preset === activePreset ? (
+          <span
+            class="timeframe-preset active"
+            data-course-timeframe={choice.preset}
+            aria-current="true"
+          >
+            {choice.label}
+          </span>
+        ) : (
+          <a
+            class="timeframe-preset"
+            href={presetHref(choice.preset)}
+            data-course-timeframe={choice.preset}
+          >
+            {choice.label}
+          </a>
+        ),
+      )}
+    </div>
+    <details class="custom-range" open={timeframe.kind === "custom"}>
+      <summary class="custom-range-toggle">{t(m.customRange)}</summary>
+      <form class="custom-range-form" method="get" action={courseUrl}>
+        {instructorId !== undefined && (
+          <input type="hidden" name={name("instructorId")} value={instructorId} />
+        )}
+        <div class="custom-range-row">
+          <label class="custom-range-label">
+            <span>{t(m.fromTerm)}</span>
+            <select name="from">
+              {gradedTerms.map((term) => (
+                <option
+                  value={String(term.code)}
+                  selected={term.code === customFromCode}
+                >
+                  {termName(term)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="custom-range-label">
+            <span>{t(m.toTerm)}</span>
+            <select name="to">
+              {newestFirstTerms.map((term) => (
+                <option
+                  value={String(term.code)}
+                  selected={term.code === customToCode}
+                >
+                  {termName(term)}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <button class="button custom-range-apply" type="submit">
+          {t(m.applyRange)}
+        </button>
+      </form>
+    </details>
+  </div>
+)}
 <form class="course-filters" method="get" data-auto-submit>
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
@@ -119,7 +239,14 @@ const noResults = t(entitySelectMessages.noResults);
     </div>
   )}
   <div class="field" data-picker-field="semester">
-    <span class="field-label">{t(m.semesters)}</span>
+    <div class="field-head">
+      <span class="field-label">{t(m.semesters)}</span>
+      {resetHref !== undefined && resetLabel !== undefined && (
+        <a class="reset-filters" href={resetHref}>
+          {resetLabel}
+        </a>
+      )}
+    </div>
     <OptionSelect
       client:idle
       name={name("termCode")}
@@ -143,17 +270,162 @@ const noResults = t(entitySelectMessages.noResults);
   </noscript>
   <slot />
 </form>
+</div>
 
 <script>
+  import {
+    parseTimeframePreset,
+    timeframeCookie,
+    timeframeCookieMaxAge,
+  } from "../../../domain/terms/timeframe.ts";
   import { watchFilterForms } from "./filter-loading.ts";
   watchFilterForms();
+
+  // Clicking a preset persists the visitor's preference cookie; opening a
+  // shared URL with ?range=... never touches the cookie.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "a[data-course-timeframe]",
+  )) {
+    link.addEventListener("click", () => {
+      const preset = parseTimeframePreset(link.dataset.courseTimeframe);
+      if (preset !== undefined) {
+        document.cookie = `${timeframeCookie}=${preset}; Path=/; Max-Age=${String(timeframeCookieMaxAge)}; SameSite=Lax`;
+      }
+    });
+  }
 </script>
 
 <style>
+  .course-filters-wrap,
   .course-filters {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .timeframe-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .timeframe-presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 2px;
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .timeframe-preset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0.25rem 0.4rem;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    border-radius: calc(var(--radius-md) - 2px);
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  a.timeframe-preset:hover {
+    color: var(--color-text);
+  }
+
+  a.timeframe-preset:active {
+    opacity: 0.72;
+  }
+
+  .timeframe-preset.active {
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .custom-range {
+    font-size: var(--font-size-xs);
+  }
+
+  .custom-range-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    user-select: none;
+    transition: color var(--duration-fast);
+  }
+
+  .custom-range-toggle:hover {
+    color: var(--color-text);
+  }
+
+  .custom-range-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+
+  .custom-range-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .custom-range-label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .custom-range-label select {
+    width: 100%;
+    min-height: 36px;
+    padding: 0 var(--space-2);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .custom-range-apply {
+    align-self: flex-start;
+    min-height: 36px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-xs);
+  }
+
+  @media (max-width: 767px) {
+    .timeframe-preset {
+      min-height: 40px;
+    }
+
+    .custom-range-toggle {
+      min-height: 40px;
+    }
+
+    .custom-range-label select,
+    .custom-range-apply {
+      min-height: 44px;
+      font-size: var(--font-size-sm);
+    }
   }
 
   .field {
@@ -188,6 +460,28 @@ const noResults = t(entitySelectMessages.noResults);
 
   .instructor-page:active {
     opacity: 0.6;
+  }
+
+  .reset-filters {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .reset-filters:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .reset-filters:active {
+    opacity: 0.7;
   }
 
   .offline {

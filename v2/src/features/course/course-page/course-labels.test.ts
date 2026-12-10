@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Subject } from "../../../domain/course/course.ts";
-import { coursePageTitle, headingListings } from "./course-labels.ts";
+import {
+  coursePageTitle,
+  cumulativeTermRange,
+  headingListings,
+  termRangeLabel,
+} from "./course-labels.ts";
 
 const subject = (code: string, abbreviation: string): [string, Subject] => [
   code,
@@ -79,5 +84,74 @@ describe("coursePageTitle", () => {
     expect(coursePageTitle("Independent Study", none)).toBe(
       "Independent Study",
     );
+  });
+});
+
+describe("cumulativeTermRange", () => {
+  const fall1996 = {
+    code: 1972,
+    season: "fall",
+    year: 1996,
+    label: "Fall 1996",
+  } as const;
+  const fall2024 = {
+    code: 1252,
+    season: "fall",
+    year: 2024,
+    label: "Fall 2024",
+  } as const;
+  const spring2026 = {
+    code: 1264,
+    season: "spring",
+    year: 2026,
+    label: "Spring 2026",
+  } as const;
+  const counts = { A: 5, AB: 2, B: 2, BC: 1, C: 0, D: 0, F: 0 };
+
+  it("keeps the full all-time graded span when a semester filter narrows view.range", () => {
+    const range = cumulativeTermRange({
+      range: { first: fall2024, last: fall2024 },
+      gpaSeries: [
+        { kind: "graded", term: { ...fall1996, code: 1072 }, counts },
+        { kind: "graded", term: fall2024, counts },
+        { kind: "no-grades", term: { ...spring2026, code: 1266 } },
+        { kind: "graded", term: spring2026, counts },
+      ],
+      cumulativeGpaSeries: [
+        { kind: "graded", term: { ...fall1996, code: 1072 }, counts },
+        { kind: "graded", term: fall2024, counts },
+        { kind: "no-grades", term: { ...spring2026, code: 1266 } },
+        { kind: "graded", term: spring2026, counts },
+      ],
+    });
+    expect(termRangeLabel(range)).toBe("Fall 1996 to Spring 2026");
+  });
+
+  it("uses cumulativeGpaSeries over instructor-filtered gpaSeries", () => {
+    const range = cumulativeTermRange({
+      range: { first: fall2024, last: fall2024 },
+      gpaSeries: [{ kind: "graded", term: fall2024, counts }],
+      cumulativeGpaSeries: [
+        { kind: "graded", term: { ...fall1996, code: 1072 }, counts },
+        { kind: "graded", term: spring2026, counts },
+      ],
+    });
+    expect(termRangeLabel(range)).toBe("Fall 1996 to Spring 2026");
+  });
+
+  it("formats a single graded term without 'to' and returns undefined when ungraded", () => {
+    const single = cumulativeTermRange({
+      range: { first: fall2024, last: fall2024 },
+      gpaSeries: [{ kind: "graded", term: fall2024, counts }],
+      cumulativeGpaSeries: [{ kind: "graded", term: fall2024, counts }],
+    });
+    expect(termRangeLabel(single)).toBe("Fall 2024");
+
+    const empty = cumulativeTermRange({
+      range: undefined,
+      gpaSeries: [],
+      cumulativeGpaSeries: [],
+    });
+    expect(termRangeLabel(empty)).toBeUndefined();
   });
 });

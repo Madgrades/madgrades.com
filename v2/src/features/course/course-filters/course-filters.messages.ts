@@ -22,6 +22,27 @@ export const courseFiltersMessages = {
       "Under the instructor picker: a link to the picked instructor's own page, separate from filtering by them.",
   },
   semesters: /*i18n*/ { id: "courseFilters.semesters", message: "Semesters" },
+  timeframe: /*i18n*/ { id: "courseFilters.timeframe", message: "Timeframe" },
+  customRange: /*i18n*/ {
+    id: "courseFilters.customRange",
+    message: "Custom range...",
+    comment: "Disclosure toggle inside course filters for picking a custom start and end semester.",
+  },
+  fromTerm: /*i18n*/ {
+    id: "courseFilters.fromTerm",
+    message: "From",
+    comment: "Start semester label in custom timeframe range picker.",
+  },
+  toTerm: /*i18n*/ {
+    id: "courseFilters.toTerm",
+    message: "To",
+    comment: "End semester label in custom timeframe range picker.",
+  },
+  applyRange: /*i18n*/ {
+    id: "courseFilters.applyRange",
+    message: "Apply",
+    comment: "Submit button for a custom semester range.",
+  },
   allSemestersFor: /*i18n*/ {
     id: "courseFilters.allSemestersFor",
     message: "All semesters ({name})",

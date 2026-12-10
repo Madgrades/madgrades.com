@@ -1,5 +1,6 @@
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
+import type { Term } from "../../../domain/terms/term.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -101,4 +102,46 @@ export function selectionLabel(view: CourseView): string {
     (term === undefined ? undefined : termName(term)) ??
     t(m.cumulative)
   );
+}
+
+/**
+ * The first and last graded terms across the whole course, so the heading
+ * span always matches `view.cumulative` even when a semester or instructor
+ * filter narrows `view.range`.
+ */
+export function cumulativeTermRange(
+  view: Pick<CourseView, "cumulativeGpaSeries" | "gpaSeries" | "range">,
+): { readonly first: Term; readonly last: Term } | undefined {
+  const series =
+    view.cumulativeGpaSeries.length > 0
+      ? view.cumulativeGpaSeries
+      : view.gpaSeries;
+  let first: Term | undefined;
+  let last: Term | undefined;
+  for (const point of series) {
+    if (point.kind !== "graded") continue;
+    if (first === undefined || point.term.code < first.code) {
+      first = point.term;
+    }
+    if (last === undefined || point.term.code > last.code) {
+      last = point.term;
+    }
+  }
+  if (first !== undefined && last !== undefined) {
+    return { first, last };
+  }
+  return view.range;
+}
+
+/** Formats a term range as a single term or "First to Last". */
+export function termRangeLabel(
+  range: { readonly first: Term; readonly last: Term } | undefined,
+): string | undefined {
+  if (range === undefined) return undefined;
+  return range.first.code === range.last.code
+    ? termName(range.first)
+    : t(m.range, {
+        first: termName(range.first),
+        last: termName(range.last),
+      });
 }

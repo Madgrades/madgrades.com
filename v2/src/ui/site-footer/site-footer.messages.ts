@@ -1,4 +1,9 @@
 export const siteFooterMessages = {
+  browse: /*i18n*/ {
+    id: "footer.browse",
+    message: "Browse",
+    comment: "Heading of the footer's column of links to courses, subjects, instructors and semesters.",
+  },
   product: /*i18n*/ {
     id: "footer.product",
     message: "Madgrades",
@@ -17,6 +22,7 @@ export const siteFooterMessages = {
   },
   language: /*i18n*/ { id: "footer.language", message: "Language" },
   theme: /*i18n*/ { id: "footer.theme", message: "Theme" },
+  timeframe: /*i18n*/ { id: "footer.timeframe", message: "Timeframe" },
   madeBy: /*i18n*/ { id: "footer.madeBy", message: "Made by" },
   unaffiliated: /*i18n*/ {
     id: "footer.unaffiliated",
@@ -40,7 +46,8 @@ export const siteFooterMessages = {
   },
   ai: /*i18n*/ {
     id: "footer.ai",
-    message: "Use Madgrades in ChatGPT or Claude",
+    message: "Use with AI",
+    comment: "Footer link to the page showing how to use Madgrades with AI assistants.",
   },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },

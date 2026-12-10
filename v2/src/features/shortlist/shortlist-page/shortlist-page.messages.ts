@@ -1,7 +1,11 @@
 export const shortlistPageMessages = {
   pageTitle: /*i18n*/ {
     id: "shortlistPage.pageTitle",
-    message: "Shortlist",
+    message: "My Shortlist",
+  },
+  sharedPageTitle: /*i18n*/ {
+    id: "shortlistPage.sharedPageTitle",
+    message: "Shared Shortlist",
   },
   description: /*i18n*/ {
     id: "shortlistPage.description",
@@ -9,11 +13,15 @@ export const shortlistPageMessages = {
   },
   heading: /*i18n*/ {
     id: "shortlistPage.heading",
-    message: "Shortlist",
+    message: "My Shortlist",
+  },
+  sharedHeading: /*i18n*/ {
+    id: "shortlistPage.sharedHeading",
+    message: "Shared Shortlist",
   },
   subline: /*i18n*/ {
     id: "shortlistPage.subline",
-    message: "Compare courses side by side.",
+    message: "Save classes you're considering and compare them in one place.",
   },
   needsJs: /*i18n*/ {
     id: "shortlistPage.needsJs",

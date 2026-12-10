@@ -50,15 +50,18 @@ const chips = directory.subjects.map((subject) => ({
       <label class="visually-hidden" for="instructor-search">
         {t(m.searchLabel)}
       </label>
-      <input
-        id="instructor-search"
-        class="search-input"
-        type="search"
-        name="query"
-        value={query.query}
-        placeholder={t(m.searchPlaceholder)}
-        autocomplete="off"
-      />
+      <div class="search-field">
+        <input
+          id="instructor-search"
+          class="search-input"
+          type="search"
+          name="query"
+          value={query.query}
+          placeholder={t(m.searchPlaceholder)}
+          autocomplete="off"
+        />
+        <span class="spinner search-spinner" aria-hidden="true"></span>
+      </div>
       <button class="button button-primary" type="submit">
         {t(m.searchButton)}
       </button>
@@ -184,9 +187,15 @@ const chips = directory.subjects.map((subject) => ({
     max-width: 440px;
   }
 
-  .search-input {
+  .search-field {
+    position: relative;
+    display: flex;
     flex: 1;
     min-width: 180px;
+  }
+
+  .search-input {
+    width: 100%;
     min-height: 44px;
     padding: 0 var(--space-3);
     font-family: inherit;
@@ -195,6 +204,21 @@ const chips = directory.subjects.map((subject) => ({
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+  }
+
+  .search-spinner {
+    position: absolute;
+    right: var(--space-3);
+    top: calc(50% - 0.5em);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast);
+  }
+
+  .search-form[data-loading="true"] .search-spinner {
+    opacity: 1;
   }
 
   .search-input:focus-visible {
@@ -219,8 +243,33 @@ const chips = directory.subjects.map((subject) => ({
     transition: opacity var(--duration-fast);
   }
 
-  .results[aria-busy="true"] {
-    opacity: 0.6;
+  .results[aria-busy="true"],
+  .results[data-loading="true"] {
+    opacity: 0.55;
+    animation: instructors-loading-pulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes instructors-loading-pulse {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+
+    50% {
+      opacity: 0.78;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .results[aria-busy="true"],
+    .results[data-loading="true"] {
+      opacity: 0.6;
+      animation: none;
+    }
+
+    .search-spinner {
+      animation: none;
+    }
   }
 
   .letters {
@@ -289,7 +338,7 @@ const chips = directory.subjects.map((subject) => ({
       width: 100%;
     }
 
-    .search-input {
+    .search-field {
       min-width: 0;
     }
 

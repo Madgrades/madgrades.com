@@ -80,7 +80,9 @@ export async function loadTermsIndex(
       startYear,
       label: academicYearLabel(startYear),
       decade: Math.floor(startYear / 10) * 10,
-      terms,
+      // Academic years stay newest-first vertically, while semesters within
+      // each year read chronologically left to right (Fall -> Spring -> Summer).
+      terms: [...terms].sort((a, b) => byCode(a.term, b.term)),
     }));
 
   const decades: number[] = [];

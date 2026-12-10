@@ -12,19 +12,105 @@ interface Props {
 const { text, align = "center" } = Astro.props;
 ---
 
-<span class="help-tip" tabindex="0" role="note" aria-label={text}>
+<button type="button" class="help-tip" aria-expanded="false" aria-label={text}>
   <Icon name="help" size={15} />
   <span class:list={["bubble", align]} aria-hidden="true">
     {text}
   </span>
-</span>
+</button>
+
+<script>
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    const tip =
+      target instanceof Element
+        ? target.closest<HTMLButtonElement>("button.help-tip")
+        : null;
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        'button.help-tip[aria-expanded="true"]',
+      )
+      .forEach((openTip) => {
+        if (openTip !== tip) {
+          openTip.setAttribute("aria-expanded", "false");
+        }
+      });
+    if (tip !== null) {
+      delete tip.dataset.dismissed;
+      const expanded = tip.getAttribute("aria-expanded") === "true";
+      tip.setAttribute("aria-expanded", expanded ? "false" : "true");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") {
+      return;
+    }
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLButtonElement &&
+      active.classList.contains("help-tip")
+    ) {
+      active.setAttribute("aria-expanded", "false");
+      active.dataset.dismissed = "true";
+    }
+    document
+      .querySelectorAll<HTMLButtonElement>(
+        'button.help-tip[aria-expanded="true"]',
+      )
+      .forEach((tip) => {
+        tip.setAttribute("aria-expanded", "false");
+        tip.dataset.dismissed = "true";
+      });
+  });
+
+  document.addEventListener(
+    "blur",
+    (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLButtonElement &&
+        target.classList.contains("help-tip")
+      ) {
+        target.setAttribute("aria-expanded", "false");
+        delete target.dataset.dismissed;
+      }
+    },
+    true,
+  );
+
+  document.addEventListener(
+    "pointerleave",
+    (event) => {
+      const target = event.target;
+      if (
+        target instanceof HTMLButtonElement &&
+        target.classList.contains("help-tip")
+      ) {
+        delete target.dataset.dismissed;
+      }
+    },
+    true,
+  );
+</script>
 
 <style>
   .help-tip {
     position: relative;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin: -4px;
+    padding: 0;
+    font: inherit;
     color: var(--color-text-faint);
+    background: none;
+    border: 0;
+    border-radius: 999px;
     cursor: help;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .bubble {
@@ -56,8 +142,9 @@ const { text, align = "center" } = Astro.props;
     transform: none;
   }
 
-  .help-tip:hover .bubble,
-  .help-tip:focus .bubble {
+  .help-tip:not([data-dismissed]):hover .bubble,
+  .help-tip:not([data-dismissed]):focus-visible .bubble,
+  .help-tip[aria-expanded="true"] .bubble {
     opacity: 1;
   }
 

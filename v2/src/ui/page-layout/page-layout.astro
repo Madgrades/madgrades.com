@@ -266,6 +266,9 @@ const effectiveNoindex =
     </script>}
   </head>
   <body>
+    <a class="skip-link" href="#content">
+      {t(m.skip)}
+    </a>
     <SeasonalAmbiance season={season} />
     {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
     <SiteHeader

@@ -117,6 +117,12 @@ msgstr "{count} 条成绩"
 msgid "searchBox.gradesCount"
 msgstr "{count} 份成绩"
 
+#. Screen reader announcement when multiple search suggestions load
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.resultsCount"
+msgstr "有 {count} 条建议"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
@@ -212,6 +218,12 @@ msgstr "{level, select, under100 {100以下} l100 {100级} l200 {200级} l300 {3
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelHeading"
 msgstr "{level, select, under100 {100 级以下} l100 {100 级（入门）} l200 {200 级} l300 {300 级} l400 {400 级} l500 {500 级} other {600 级及以上}}"
+
+#. Course level band such as 200-level or 500-level
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelBand"
+msgstr "{level} 级"
 
 #. Course number band, such as 100s or 300s.
 #. js-lingui-explicit-id
@@ -343,6 +355,12 @@ msgstr "另有 {count} 个"
 msgid "shortlist.perYear"
 msgstr "约 {count} 人/年"
 
+#. Compact approximate students per year, e.g. ~1.6K/yr
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.perYearCompact"
+msgstr "约 {count}/年"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.perYear"
@@ -353,6 +371,12 @@ msgstr "约 {count}/年"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Screen reader announcement when one search suggestion loads
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.oneResult"
+msgstr "有 1 条建议"
 
 #. 700-level and above graduate courses.
 #. js-lingui-explicit-id
@@ -681,6 +705,12 @@ msgstr "按学期查看"
 msgid "leave.cancel"
 msgstr "取消"
 
+#. Button label for the stacked card view
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewCards"
+msgstr "卡片"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
@@ -802,6 +832,12 @@ msgstr "Cloudflare 负责分发我们的网站和 API，并提供安全防护。
 msgid "theme.groupLabel"
 msgstr "颜色主题"
 
+#. Button label for the side-by-side column comparison view
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewColumns"
+msgstr "分栏"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.comparePill"
@@ -843,6 +879,12 @@ msgstr "与其他课程对比"
 #: src/ui/course-card/course-card.messages.ts
 msgid "courseCard.compare"
 msgstr "与此课程对比"
+
+#. Accessible label for the Columns | Cards view toggle
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.viewLabel"
+msgstr "对比布局"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -1369,6 +1411,12 @@ msgstr "已有成绩"
 msgid "termsIndex.gradedHeading"
 msgstr "已发布成绩的学期"
 
+#. Row label for the compact grade distribution chart
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gradesRowLabel"
+msgstr "成绩分布"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.headline"
@@ -1535,6 +1583,12 @@ msgstr "语言"
 msgid "termDetail.largestCourses"
 msgstr "人数最多的课程"
 
+#. Row label for the most recent term the course was taught
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.lastTaughtLabel"
+msgstr "最近开设"
+
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
@@ -1554,6 +1608,12 @@ msgstr "退出对比模式"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
 msgstr "即将离开 madgrades.com"
+
+#. Row label for the course number level band (e.g. 200-level)
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelLabel"
+msgstr "级别"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -1748,6 +1808,12 @@ msgstr "尚未保存课程"
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
+msgstr "无成绩"
+
+#. Short muted label in the sparkline column of a course row when the course has no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/course-card/course-card.messages.ts
+msgid "courseCard.noGrades"
 msgstr "无成绩"
 
 #. js-lingui-explicit-id
@@ -2074,6 +2140,12 @@ msgstr "移除对比"
 msgid "filterChips.remove"
 msgstr "移除筛选 {label}"
 
+#. Screen reader status announcement when a course is removed from the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedRemoved"
+msgstr "已从收藏夹移除 {course}。"
+
 #. Dialog title when replacing one of the two compared courses.
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -2143,6 +2215,12 @@ msgstr "已收藏"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "已保存"
+
+#. Screen reader status announcement when a course is saved to the shortlist
+#. js-lingui-explicit-id
+#: src/ui/shortlist-save/shortlist-save.messages.ts
+msgid "shortlistSave.announcedSaved"
+msgstr "已将 {course} 保存到收藏夹。"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -2513,6 +2591,12 @@ msgstr "学生数"
 msgid "gradeChart.axis"
 msgstr "学生（%）"
 
+#. Row label for approximate students per year
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.studentsPerYearLabel"
+msgstr "学生 / 年"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.subjects"
@@ -2739,6 +2823,12 @@ msgstr "其他 Badger 为选课和找房做的工具，并非由 Madgrades 运�
 msgid "explore.col.total"
 msgstr "成绩总数"
 
+#. Row label for total A to F grades on record
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.totalGradesLabel"
+msgstr "成绩总数"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.coverage"
@@ -2774,6 +2864,12 @@ msgstr "重试"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
+
+#. Course level band for numbers below 100
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.levelUnder100"
+msgstr "100 级以下"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2914,6 +3010,12 @@ msgstr "你通过 AI 助手发起的查询内容不会被存储。"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
+msgstr "开设时间"
+
+#. Row label for offering cadence (e.g. Fall & Spring)
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.whenOfferedLabel"
 msgstr "开设时间"
 
 #. js-lingui-explicit-id

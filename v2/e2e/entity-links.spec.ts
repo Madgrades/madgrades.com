@@ -29,7 +29,9 @@ test.describe(
         .getByRole("link", { name: "Filter chart by GAGE BONNER" })
         .click();
       await expect(page).toHaveURL(/instructorId=/);
-      await list.getByRole("link", { name: "GAGE BONNER", exact: true }).click();
+      await list
+        .getByRole("link", { name: "GAGE BONNER", exact: true })
+        .click();
       await expect(page).toHaveURL("/instructors/wupnv/gage-bonner");
     });
 
@@ -106,7 +108,7 @@ test.describe(
       await expect(count).toHaveText("2 courses");
       await expect(
         controls.getByRole("link", { name: "200s", exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+      ).toHaveAttribute("aria-current", "true");
       await expect(page.locator(".level-group")).toHaveCount(1);
 
       // Combine with Offered Fall 2026 without losing 200s.
@@ -115,10 +117,10 @@ test.describe(
       await expect(count).toHaveText("1 course");
       await expect(
         controls.getByRole("link", { name: "200s", exact: true }),
-      ).toHaveAttribute("aria-pressed", "true");
+      ).toHaveAttribute("aria-current", "true");
       await expect(
         controls.getByRole("link", { name: /Offered Fall 2026/ }),
-      ).toHaveAttribute("aria-pressed", "true");
+      ).toHaveAttribute("aria-current", "true");
 
       // Combine 500s alongside 200s and term.
       await controls.getByRole("link", { name: "500s", exact: true }).click();

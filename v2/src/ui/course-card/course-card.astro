@@ -47,6 +47,13 @@ const {
   saveCode,
 } = Astro.props;
 const sparkGrades = cues?.grades ?? grades;
+const maxVisibleCodes = 3;
+const visibleCodes = codes.slice(0, maxVisibleCodes);
+const hiddenCodeCount = Math.max(0, codes.length - maxVisibleCodes);
+const leadingCodes =
+  hiddenCodeCount > 0 ? visibleCodes.slice(0, -1) : visibleCodes;
+const trailingCode =
+  hiddenCodeCount > 0 ? visibleCodes[visibleCodes.length - 1] : undefined;
 ---
 
 <article class="course-card">
@@ -55,9 +62,15 @@ const sparkGrades = cues?.grades ?? grades;
       {title}
     </a>
     <span class="codes">
-      {codes.map((code) => (
+      {leadingCodes.map((code) => (
         <SubjectChip label={code} />
       ))}
+      {trailingCode !== undefined && (
+        <span class="codes-tail">
+          <SubjectChip label={trailingCode} />
+          <span class="more-codes">+{hiddenCodeCount}</span>
+        </span>
+      )}
     </span>
     {cues !== undefined && <CourseCues cues={cues} />}
     {detailHighlight !== undefined ? (
@@ -79,7 +92,12 @@ const sparkGrades = cues?.grades ?? grades;
   </div>
   {(sparkGrades !== undefined || saveCode !== undefined) && (
     <div class="trailing">
-      {sparkGrades !== undefined && <GradeSpark grades={sparkGrades} />}
+      {sparkGrades !== undefined &&
+        (sparkGrades.kind === "none" ? (
+          <span class="no-grades">{t(m.noGrades)}</span>
+        ) : (
+          <GradeSpark grades={sparkGrades} />
+        ))}
       {saveCode !== undefined && (
         <ShortlistSave
           code={saveCode}
@@ -146,13 +164,29 @@ const sparkGrades = cues?.grades ?? grades;
   }
 
   .course-card:hover .title {
-    color: var(--color-accent);
+    color: var(--color-link-accent);
   }
 
   .codes {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+  }
+
+  .codes-tail {
+    display: inline-flex;
+    align-items: baseline;
     gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .more-codes {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+    white-space: nowrap;
   }
 
   .detail {
@@ -179,6 +213,14 @@ const sparkGrades = cues?.grades ?? grades;
     flex-shrink: 0;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  .no-grades {
+    min-width: 60px;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: right;
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 767px) {

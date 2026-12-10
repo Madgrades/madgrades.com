@@ -51,6 +51,8 @@ export function searchBoxLabels(): SearchBoxLabels {
     occasionally: t(m.occasionally),
     perYear: t(m.perYear, { count: "{count}" }),
     previewChart: t(m.previewChart),
+    oneResult: t(m.oneResult),
+    resultsCount: t(m.resultsCount, { count: "{count}" }),
   };
 }
 

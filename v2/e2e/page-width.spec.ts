@@ -27,6 +27,7 @@ const pages = [
   "/terms/fall-2026",
   "/search",
   "/search?query=calculus",
+  "/shortlist?courses=gxsj,gmup,kxsx",
   "/about",
   "/ai",
 ];

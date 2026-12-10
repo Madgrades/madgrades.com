@@ -45,6 +45,18 @@ const labels: ShortlistCompareLabels = {
   addCourseAdded: "Added",
   addCourseNoResults: "No matching courses.",
   addCourseUnavailable: "Search is unavailable.",
+  viewLabel: "Comparison layout",
+  viewColumns: "Columns",
+  viewCards: "Cards",
+  gradesRowLabel: "Grades",
+  totalGradesLabel: "Total grades",
+  studentsPerYearLabel: "Students / yr",
+  perYearCompact: "~{count}/yr",
+  whenOfferedLabel: "When offered",
+  lastTaughtLabel: "Last taught",
+  levelLabel: "Level",
+  levelBand: "{level}-level",
+  levelUnder100: "Under 100-level",
 };
 
 const sampleCourses: readonly ShortlistCourse[] = [
@@ -68,6 +80,8 @@ const sampleCourses: readonly ShortlistCourse[] = [
       { year: 2024, spring: true, summer: false, fall: true },
     ],
     gradedPerYear: 1100,
+    lastTaught: "Spring 2026",
+    level: 500,
   },
   {
     code: "gmup",
@@ -89,6 +103,8 @@ const sampleCourses: readonly ShortlistCourse[] = [
       { year: 2024, spring: true, summer: true, fall: true },
     ],
     gradedPerYear: 1500,
+    lastTaught: "Spring 2026",
+    level: 300,
   },
 ];
 

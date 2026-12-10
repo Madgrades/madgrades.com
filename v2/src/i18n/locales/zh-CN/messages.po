@@ -515,6 +515,11 @@ msgid "courseFilters.allInstructorsIn"
 msgstr "所有教师（{term}）"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.savedAll"
+msgstr "已全部保存"
+
+#. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.allSemesters"
 msgstr "所有学期"
@@ -534,6 +539,11 @@ msgstr "所有学期（{name}）"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.all"
 msgstr "全部学期"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr "历史平均 GPA"
 
 #. Label beside a course's overall average GPA in the course page heading, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
@@ -626,11 +636,6 @@ msgstr "平均 GPA：课程 vs {instructor}"
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
-msgstr "平均 GPA"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.gpaLabel"
 msgstr "平均 GPA"
 
 #. js-lingui-explicit-id
@@ -786,11 +791,6 @@ msgstr "选择 Add custom connector（添加自定义连接器）。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "选择“新建连接器”，然后选择“自定义”。"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.sizeLabel"
-msgstr "课程规模"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1834,6 +1834,16 @@ msgid "search.sort.popular"
 msgstr "评分人数最多"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.pageTitle"
+msgstr "我的备选清单"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.heading"
+msgstr "我的备选清单"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
@@ -2025,11 +2035,6 @@ msgstr "不定期"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "不定期"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.offeringLabel"
-msgstr "开设规律"
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
 #. js-lingui-explicit-id
@@ -2232,6 +2237,12 @@ msgstr "原始 CSV"
 msgid "shortlist.remove"
 msgstr "移除"
 
+#. Accessible label to remove a specific shared course from the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.unsaveCourseAria"
+msgstr "从我的备选清单移除 {course}"
+
 #. Accessible label to remove a specific course from the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
@@ -2308,11 +2319,28 @@ msgstr "运行 Madgrades 并响应你的请求。"
 msgid "shortlistSave.save"
 msgstr "收藏"
 
+#. Short verb label on a button that saves a shared course to the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveCourse"
+msgstr "保存"
+
+#. Accessible label to add a specific shared course to the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveCourseAria"
+msgstr "将 {course} 保存到我的备选清单"
+
 #. Accessible label to add a specific course to the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "将 {course} 加入备选清单"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveAll"
+msgstr "全部保存到我的备选清单"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -2324,20 +2352,16 @@ msgstr "保存你正在考虑的课程，在一个地方进行比较。"
 msgid "shortlist.emptyBody"
 msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
 
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.saveAll"
-msgstr "保存到我的备选清单"
-
 #. Short label on a button when a course is already in the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saved"
 msgstr "已收藏"
 
+#. Short label on a button when a shared course is already in the viewer's shortlist
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.savedAll"
+msgid "shortlist.savedCourse"
 msgstr "已保存"
 
 #. Screen reader status announcement when a course is saved to the shortlist
@@ -2528,23 +2552,18 @@ msgid "shortlist.tableShare"
 msgstr "比例"
 
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.sharedNotice"
-msgstr "共享清单"
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.sharedPageTitle"
+msgstr "共享备选清单"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.sharedHeading"
+msgstr "共享备选清单"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.shortlist"
-msgstr "备选清单"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.pageTitle"
-msgstr "备选清单"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.heading"
 msgstr "备选清单"
 
 #. Tooltip shown when the shortlist already holds the maximum of 20 courses
@@ -2552,6 +2571,12 @@ msgstr "备选清单"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
 msgstr "备选清单最多可保存 20 门课程"
+
+#. Tooltip shown when the viewer's shortlist already holds the maximum of 20 courses
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveFullHint"
+msgstr "备选清单最多保存 20 门课程"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -3116,6 +3141,11 @@ msgstr "UW-Madison 学期"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewMine"
 msgstr "查看我的备选清单"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedNotice"
+msgstr "正在查看共享清单"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

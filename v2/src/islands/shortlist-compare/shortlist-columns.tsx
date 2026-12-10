@@ -5,6 +5,7 @@ import {
 } from "../../domain/course/course-cues.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
 import {
   fillCount,
@@ -22,6 +23,9 @@ export interface ShortlistColumnsProps {
   readonly locale: string;
   readonly labels: ShortlistCompareLabels;
   readonly isSharedView: boolean;
+  readonly savedCodes: ReadonlySet<string>;
+  readonly isSavedFull: boolean;
+  readonly onToggleSave: (code: string) => void;
   readonly onRemove: (code: string) => void;
 }
 
@@ -142,6 +146,9 @@ export function ShortlistColumnsTable({
   locale,
   labels,
   isSharedView,
+  savedCodes,
+  isSavedFull,
+  onToggleSave,
   onRemove,
 }: ShortlistColumnsProps) {
   const colsAttr = courses.length <= 2 ? String(courses.length) : "3+";
@@ -171,18 +178,30 @@ export function ShortlistColumnsTable({
                       <span key={listing}>{listing}</span>
                     ))}
                   </div>
-                  {!isSharedView && (
+                  <div className="shortlist-col-head-actions">
+                    {isSharedView && (
+                      <ShortlistBookmarkButton
+                        code={course.code}
+                        courseTitle={course.title}
+                        isSaved={savedCodes.has(course.code)}
+                        isFull={isSavedFull}
+                        labels={labels}
+                        onToggle={onToggleSave}
+                        compact
+                      />
+                    )}
                     <button
                       type="button"
                       className="shortlist-remove-icon"
                       aria-label={fillCourse(labels.removeAria, course.title)}
+                      title={labels.remove}
                       onClick={() => {
                         onRemove(course.code);
                       }}
                     >
                       <span aria-hidden="true">{"\u00d7"}</span>
                     </button>
-                  )}
+                  </div>
                 </div>
                 <a className="shortlist-col-title" href={course.href}>
                   {course.title}
@@ -207,7 +226,7 @@ export function ShortlistColumnsTable({
                     </span>
                     {course.gpaPlace !== undefined && (
                       <span className="shortlist-gpa-scale">
-                        {`\u00b7 ${course.gpaPlace}`}
+                        {course.gpaPlace}
                       </span>
                     )}
                   </div>

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import {
+  readShortlist,
   writeShortlist,
   writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
@@ -27,18 +28,21 @@ const labels: ShortlistCompareLabels = {
   copyLink: "Copy link",
   copied: "Copied",
   clearAll: "Clear all",
-  saveAll: "Save to my shortlist",
-  savedAll: "Saved",
+  saveAll: "Save all to my shortlist",
+  savedAll: "All saved",
   viewMine: "View my shortlist",
-  sharedNotice: "Shared shortlist",
+  sharedNotice: "Viewing a shared list",
   sharedEmpty: "None of the courses in this link were found.",
+  saveCourse: "Save",
+  savedCourse: "Saved",
+  saveCourseAria: "Save {course} to my shortlist",
+  unsaveCourseAria: "Remove {course} from my shortlist",
+  saveFullHint: "Shortlist holds up to 20 courses",
   remove: "Remove",
   removeAria: "Remove {course} from shortlist",
-  gpaLabel: "GPA",
+  gpaLabel: "All-time Avg GPA",
   gradesCompact: "{count} grades",
   noGrades: "No grades on record.",
-  offeringLabel: "Offered",
-  sizeLabel: "Class size",
   perYear: "~{count} students a year",
   everyTerm: "Every term",
   fallOnly: "Fall only",
@@ -232,7 +236,7 @@ describe("ShortlistCompare", () => {
       "true",
     );
     expect(screen.getByText("~1,200 students a year")).toBeTruthy();
-    expect(screen.getAllByText("60%").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText("50%").length).toBeGreaterThanOrEqual(1);
 
     cleanup();
     render(
@@ -257,7 +261,8 @@ describe("ShortlistCompare", () => {
     expect(screen.getByText("~1.2K/yr")).toBeTruthy();
   });
 
-  it("renders a shared shortlist immediately and allows saving it locally", () => {
+  it("renders a shared shortlist with live bookmarks and Save all", () => {
+    writeShortlist(["kxsx", "gxsj"]);
     render(
       <ShortlistCompare
         labels={labels}
@@ -266,16 +271,85 @@ describe("ShortlistCompare", () => {
         sharedCourses={sampleCourses}
       />,
     );
-    expect(screen.getByText("Shared shortlist")).toBeTruthy();
+    expect(screen.getByText("Viewing a shared list")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Introduction to Algorithms" }),
     ).toBeTruthy();
 
+    // gxsj is already in localStorage; gmup is not.
+    const algoBookmark = screen.getByRole("button", {
+      name: "Remove Introduction to Algorithms from my shortlist",
+    });
+    const linearBookmark = screen.getByRole("button", {
+      name: "Save Elementary Matrix and Linear Algebra to my shortlist",
+    });
+    expect(algoBookmark).toHaveAttribute("aria-pressed", "true");
+    expect(linearBookmark).toHaveAttribute("aria-pressed", "false");
+
+    // Save all merges into localStorage without overwriting existing kxsx.
     fireEvent.click(
-      screen.getByRole("button", { name: "Save to my shortlist" }),
+      screen.getByRole("button", { name: "Save all to my shortlist" }),
     );
-    expect(screen.getByRole("button", { name: "Saved" })).toBeTruthy();
+    expect(readShortlist()).toEqual(["kxsx", "gxsj", "gmup"]);
+    expect(screen.getByRole("button", { name: "All saved" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", {
+        name: "Remove Elementary Matrix and Linear Algebra from my shortlist",
+      }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // Toggling an individual bookmark removes only that course and re-enables Save all.
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove Introduction to Algorithms from my shortlist",
+      }),
+    );
+    expect(readShortlist()).toEqual(["kxsx", "gmup"]);
+    expect(
+      screen.getByRole("button", {
+        name: "Save Introduction to Algorithms to my shortlist",
+      }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      screen.getByRole("button", { name: "Save all to my shortlist" }),
+    ).not.toBeDisabled();
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
+  });
+
+  it("allows removing courses from a shared shortlist without mutating localStorage", () => {
+    writeShortlist(["gxsj"]);
+    const replaceState = vi.spyOn(window.history, "replaceState");
+    render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        sharedCourses={sampleCourses}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Remove Introduction to Algorithms from shortlist",
+      }),
+    );
+
+    expect(
+      screen.queryByRole("link", { name: "Introduction to Algorithms" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("link", {
+        name: "Elementary Matrix and Linear Algebra",
+      }),
+    ).toBeTruthy();
+    expect(replaceState).toHaveBeenCalledWith(
+      null,
+      "",
+      "/shortlist?courses=gmup",
+    );
+    // Personal localStorage shortlist was not touched.
+    expect(readShortlist()).toEqual(["gxsj"]);
+    replaceState.mockRestore();
   });
 
   it("lets visitors add courses inline and hides the picker at the limit", async () => {

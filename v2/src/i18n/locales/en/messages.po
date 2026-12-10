@@ -512,6 +512,11 @@ msgid "courseFilters.allInstructorsIn"
 msgstr "All instructors ({term})"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.savedAll"
+msgstr "All saved"
+
+#. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.allSemesters"
 msgstr "All semesters"
@@ -531,6 +536,11 @@ msgstr "All semesters ({name})"
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.all"
 msgstr "All time"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.gpaLabel"
+msgstr "All-time Avg GPA"
 
 #. Label beside a course's overall average GPA in the course page heading, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
@@ -623,11 +633,6 @@ msgstr "Average GPA: Course vs {instructor}"
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
-msgstr "Avg GPA"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.gpaLabel"
 msgstr "Avg GPA"
 
 #. js-lingui-explicit-id
@@ -783,11 +788,6 @@ msgstr "Choose Add custom connector."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "Choose New Connector, then Custom."
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.sizeLabel"
-msgstr "Class size"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1831,6 +1831,16 @@ msgid "search.sort.popular"
 msgstr "Most Graded"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.pageTitle"
+msgstr "My Shortlist"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.heading"
+msgstr "My Shortlist"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "Name it Madgrades, paste the link and choose Add."
@@ -2022,11 +2032,6 @@ msgstr "Occasionally"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "Occasionally"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.offeringLabel"
-msgstr "Offered"
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
 #. js-lingui-explicit-id
@@ -2229,6 +2234,12 @@ msgstr "Raw CSV"
 msgid "shortlist.remove"
 msgstr "Remove"
 
+#. Accessible label to remove a specific shared course from the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.unsaveCourseAria"
+msgstr "Remove {course} from my shortlist"
+
 #. Accessible label to remove a specific course from the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
@@ -2305,11 +2316,28 @@ msgstr "Run Madgrades and answer your requests."
 msgid "shortlistSave.save"
 msgstr "Save"
 
+#. Short verb label on a button that saves a shared course to the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveCourse"
+msgstr "Save"
+
+#. Accessible label to add a specific shared course to the viewer's shortlist
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveCourseAria"
+msgstr "Save {course} to my shortlist"
+
 #. Accessible label to add a specific course to the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "Save {course} to shortlist"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveAll"
+msgstr "Save all to my shortlist"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -2321,20 +2349,16 @@ msgstr "Save classes you're considering and compare them in one place."
 msgid "shortlist.emptyBody"
 msgstr "Save courses from search results or any course page to compare them side by side."
 
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.saveAll"
-msgstr "Save to my shortlist"
-
 #. Short label on a button when a course is already in the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saved"
 msgstr "Saved"
 
+#. Short label on a button when a shared course is already in the viewer's shortlist
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.savedAll"
+msgid "shortlist.savedCourse"
 msgstr "Saved"
 
 #. Screen reader status announcement when a course is saved to the shortlist
@@ -2525,29 +2549,30 @@ msgid "shortlist.tableShare"
 msgstr "Share"
 
 #. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.sharedNotice"
-msgstr "Shared shortlist"
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.sharedPageTitle"
+msgstr "Shared Shortlist"
+
+#. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.sharedHeading"
+msgstr "Shared Shortlist"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.shortlist"
 msgstr "Shortlist"
 
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.pageTitle"
-msgstr "Shortlist"
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.heading"
-msgstr "Shortlist"
-
 #. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
+msgstr "Shortlist holds up to 20 courses"
+
+#. Tooltip shown when the viewer's shortlist already holds the maximum of 20 courses
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.saveFullHint"
 msgstr "Shortlist holds up to 20 courses"
 
 #. js-lingui-explicit-id
@@ -3113,6 +3138,11 @@ msgstr "UW-Madison Semesters"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewMine"
 msgstr "View my shortlist"
+
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sharedNotice"
+msgstr "Viewing a shared list"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

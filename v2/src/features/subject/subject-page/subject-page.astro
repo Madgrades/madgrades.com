@@ -17,6 +17,7 @@ import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import {
   defaultTimeframe,
   isScopedTimeframe,
+  timeframeQueryParams,
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
@@ -82,8 +83,10 @@ const displayName =
 const scoped = scopeSubjectToTimeframe(view, timeframe, latestTermCode);
 const effectiveTimeframe = scoped.effectiveTimeframe;
 const scopedActive = isScopedTimeframe(effectiveTimeframe);
-const urlTimeframe =
-  timeframeSource === "url" && scopedActive ? effectiveTimeframe : undefined;
+const extraTimeframeParams = timeframeQueryParams(
+  { timeframe: effectiveTimeframe, source: timeframeSource },
+  Astro.url.searchParams,
+);
 const range =
   scoped.range === undefined
     ? undefined
@@ -245,8 +248,9 @@ const showOfferedChip =
   (offeredCount < allRows.length || filteringByTerm);
 const baseUrl = subjectPath(subject);
 const clearFiltersHref = subjectFilterHref(baseUrl, {
-  timeframe: urlTimeframe,
+  timeframeParams: extraTimeframeParams,
   baseline: activeBaselineParam,
+  hash: "courses",
 });
 const offeredToggleHref =
   latestTerm === undefined
@@ -254,8 +258,9 @@ const offeredToggleHref =
     : subjectFilterHref(baseUrl, {
         levels: selectedLevels,
         termCode: filteringByTerm ? undefined : latestTerm.code,
-        timeframe: urlTimeframe,
+        timeframeParams: extraTimeframeParams,
         baseline: activeBaselineParam,
+        hash: "courses",
       });
 const baselineToggleHref =
   baselineControl === undefined
@@ -263,7 +268,7 @@ const baselineToggleHref =
     : subjectFilterHref(baseUrl, {
         levels: selectedLevels,
         termCode: activeTermCode,
-        timeframe: urlTimeframe,
+        timeframeParams: extraTimeframeParams,
         baseline: baselineControl.active ? undefined : baselineControl.param,
       });
 const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
@@ -287,7 +292,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </span>{" "}
         <span class="abbr course-code">{subject.abbreviation}</span>
       </nav>
-      <ShareButton title={displayName} timeframe={effectiveTimeframe} />
+      <ShareButton
+        title={displayName}
+        timeframe={effectiveTimeframe}
+        citation={{
+          kind: "subject",
+          name: displayName,
+          abbreviation: subject.abbreviation,
+        }}
+      />
     </div>
     <h1>{displayName}</h1>
     <div class="facts">
@@ -301,6 +314,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               <TimeframePopover
                 label={heroGpaLabel}
                 timeframe={effectiveTimeframe}
+                availability={scoped.availability}
               />
             </span>
             <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
@@ -380,7 +394,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   )}
 
   {allRows.length > 0 && (
-    <section class="catalog">
+    <section class="catalog" id="courses">
       <div class="catalog-bar">
         <div class="catalog-summary">
           <h2>{t(m.courses)}</h2>
@@ -415,8 +429,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                     href={subjectFilterHref(baseUrl, {
                       levels: toggleLevel(selectedLevels, bucket),
                       termCode: activeTermCode,
-                      timeframe: urlTimeframe,
+                      timeframeParams: extraTimeframeParams,
                       baseline: activeBaselineParam,
+                      hash: "courses",
                     })}
                     aria-current={active ? "true" : undefined}
                   >
@@ -712,6 +727,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     gap: var(--space-5);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-divider);
+    scroll-margin-top: calc(var(--header-height) + var(--space-2));
+  }
+
+  /* Keep the hidden expand checkbox fixed to the viewport so clicking the
+     bottom "Show all N courses" label never scrolls up to focus it. */
+  .courses-expand {
+    position: fixed;
+    top: 0;
+    left: 0;
   }
 
   .catalog-bar {

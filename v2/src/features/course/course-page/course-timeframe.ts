@@ -22,6 +22,7 @@ import {
   timeframeBounds,
   type TermBounds,
   type Timeframe,
+  type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
 import { cumulativeTermRange } from "./course-labels.ts";
 
@@ -55,6 +56,8 @@ export interface ScopedCourseData {
   readonly driftHint: { readonly fiveYearGpa: number } | undefined;
   /** All graded terms for the course, oldest first, for Custom range pickers. */
   readonly gradedTerms: readonly Term[];
+  /** Whether 5y and 10y presets have graded data for this course. */
+  readonly availability: TimeframeAvailability;
 }
 
 function gradedPoints(series: readonly GpaPoint[]): readonly {
@@ -218,6 +221,23 @@ export function scopeCourseToTimeframe(
   const effectiveAnchor = anchorTermCode ?? allTimeRange?.last.code;
   const requestedBounds = timeframeBounds(requested, effectiveAnchor);
 
+  const hasWindowGrades = (preset: "5y" | "10y"): boolean => {
+    const bounds = timeframeBounds({ kind: "preset", preset }, effectiveAnchor);
+    if (bounds === undefined) {
+      return true;
+    }
+    const g = courseGradesInBounds(courseGrades, cumulativePoints, bounds);
+    const span = spanFromPoints(cumulativePoints, bounds);
+    if (g.kind === "graded" && span !== undefined) {
+      return true;
+    }
+    return courseNonLetterInBounds(courseGrades, bounds).kind === "some";
+  };
+  const availability: TimeframeAvailability = {
+    has5y: hasWindowGrades("5y"),
+    has10y: hasWindowGrades("10y"),
+  };
+
   // Quiet drift hint when on All time: compare all-time GPA vs last 5 yrs GPA.
   const computeDriftHint = (): { readonly fiveYearGpa: number } | undefined => {
     if (
@@ -271,6 +291,7 @@ export function scopeCourseToTimeframe(
       fallback: undefined,
       driftHint: computeDriftHint(),
       gradedTerms,
+      availability,
     };
   }
 
@@ -309,6 +330,7 @@ export function scopeCourseToTimeframe(
             },
       driftHint: undefined,
       gradedTerms,
+      availability,
     };
   }
 
@@ -330,6 +352,7 @@ export function scopeCourseToTimeframe(
       fallback: undefined,
       driftHint: undefined,
       gradedTerms,
+      availability,
     };
   }
 
@@ -375,6 +398,7 @@ export function scopeCourseToTimeframe(
         },
         driftHint: undefined,
         gradedTerms,
+        availability,
       };
     }
 
@@ -390,6 +414,7 @@ export function scopeCourseToTimeframe(
       fallback: undefined,
       driftHint: undefined,
       gradedTerms,
+      availability,
     };
   }
 
@@ -406,5 +431,6 @@ export function scopeCourseToTimeframe(
     fallback: undefined,
     driftHint: undefined,
     gradedTerms,
+    availability,
   };
 }

@@ -307,36 +307,177 @@ p a:hover,
   text-decoration-color: currentColor;
 }
 
+.print-masthead,
+.print-colophon {
+  display: none;
+}
+
+@page {
+  margin: 0.6in;
+}
+
 @media print {
   :root,
-  :root[data-theme="dark"] {
+  :root[data-theme="dark"],
+  :root[data-contrast="more"],
+  :root[data-theme="dark"][data-contrast="more"],
+  :root[data-theme="dark"]:not([data-contrast="no-preference"]) {
     color-scheme: light;
-    --color-bg: #ffffff;
-    --color-surface: #ffffff;
-    --color-tint: #f3f1ec;
-    --color-text: #1f1c17;
-    --color-text-muted: #4f4940;
-    --color-text-faint: #5e584e;
-    --color-heading: #15130f;
-    --color-link: #1f1c17;
-    --color-border: #d4cec2;
-    --color-divider: rgba(31, 28, 23, 0.14);
+    --color-bg: #fff;
+    --color-surface: #fff;
+    --color-tint: #f4f4f4;
+    --color-text: #000;
+    --color-text-muted: #333;
+    --color-text-faint: #4d4d4d;
+    --color-heading: #000;
+    --color-link: #000;
+    --color-link-hover: #c5050c;
+    --color-link-accent: #c5050c;
+    --color-accent: #c5050c;
+    --color-accent-soft: #fae8e8;
+    --color-border: #ccc;
+    --color-divider: #d9d9d9;
+    --color-chart-bar: #706b63;
+    --color-chart-bar-compare: #c5050c;
+    --color-chart-hist-bar: #c95f5e;
+    --color-chart-hist-bar-peak: #c5050c;
+    --color-chart-hist-label-peak: #a3040a;
+    --color-chart-grid: #ccc;
+    --color-chart-axis: #333;
+    --chart-opacity: 1;
   }
 
   .site-header,
   .site-footer,
   .beta-banner,
+  .sponsor-banner,
   .ad-slot,
+  .seasonal-canvas,
   .quick-pills,
   .filters,
-  .skip-link {
+  .filters-section,
+  .filter-sheet,
+  .filter-chips,
+  .pagination,
+  .skip-link,
+  .share-button,
+  .share-drawer,
+  .shortlist-save,
+  .heading-actions,
+  .theme-toggle,
+  .language-switcher,
+  .help-tip,
+  .drift-hint,
+  .search-link,
+  .browse-link,
+  .copy-link,
+  .crumb,
+  .term-nav,
+  .chart-card .toolbar,
+  .gpa-chart .tip,
+  .source-attribution .report,
+  .source-attribution .citations-chevron,
+  .timeframe-popover .trigger-chevron,
+  .timeframe-popover .popover-panel,
+  .it-more-toggle,
+  .shortlist-toolbar,
+  .shortlist-col-head-actions,
+  .shortlist-remove,
+  .shortlist-shared-actions {
     display: none !important;
+  }
+
+  .timeframe-popover .trigger-label {
+    text-decoration: none;
+  }
+
+  .citations-list,
+  .chart-card[data-view="table"] figure > .visually-hidden:has(table),
+  .timeline-scroll,
+  .shortlist-table-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .chart-card[data-view="table"] thead th,
+  .chart-card[data-view="table"] tbody th,
+  .timeline-grid .course-col,
+  .shortlist-corner,
+  .shortlist-row-label,
+  .shortlist-col-head {
+    position: static !important;
   }
 
   body {
     min-height: auto;
     background: var(--color-bg);
     color: var(--color-text);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  .grade-chart,
+  .gpa-chart,
+  .course-card,
+  .content-card,
+  .citation-row,
+  .shortlist-grid .shortlist-col,
+  .chart-card:not([data-view="table"]),
+  .print-colophon {
+    break-inside: avoid;
+  }
+
+  .print-masthead {
+    display: block;
+    margin-bottom: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: 1.5px solid var(--color-text);
+  }
+
+  .print-masthead-inner,
+  .print-colophon-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  .print-colophon-inner {
+    justify-content: space-between;
+  }
+
+  .print-brand {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .print-tagline {
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .print-colophon {
+    display: block;
+    margin-top: var(--space-6);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .print-url {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
   }
 }
 

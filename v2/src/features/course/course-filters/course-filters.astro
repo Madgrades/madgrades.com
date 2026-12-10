@@ -23,6 +23,7 @@ import {
 } from "../../../islands/option-select/option-select.tsx";
 import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
@@ -52,6 +53,8 @@ interface Props {
   resetHref?: string | undefined;
   /** Label for the reset link. */
   resetLabel?: string | undefined;
+  /** Preserve viewport scroll position across full-page form reload (e.g. Course Compare). */
+  preserveScroll?: boolean | undefined;
 }
 const {
   instructors,
@@ -67,6 +70,7 @@ const {
   hasNonDefaultCookie = false,
   resetHref,
   resetLabel,
+  preserveScroll = false,
 } = Astro.props;
 const name = (field: string) =>
   prefix === ""
@@ -121,11 +125,14 @@ const presetHref = (preset: TimeframePreset): string => {
   if (instructorId !== undefined) {
     params.set(name("instructorId"), instructorId);
   }
-  applyTimeframeParams(
-    params,
-    { kind: "preset", preset },
-    { includeExplicitAll: preset === "all" && hasNonDefaultCookie },
-  );
+  if (preset === "all") {
+    const query = params.toString();
+    const back = query === "" ? (courseUrl ?? "/") : `${courseUrl ?? "/"}?${query}`;
+    return hasNonDefaultCookie
+      ? timeframeSwitchHref("all", new URL(back, "https://madgrades.invalid"))
+      : back;
+  }
+  applyTimeframeParams(params, { kind: "preset", preset });
   const query = params.toString();
   return query === "" ? (courseUrl ?? "") : `${courseUrl ?? ""}?${query}`;
 };
@@ -204,7 +211,12 @@ const newestFirstTerms = [...gradedTerms].reverse();
     </details>
   </div>
 )}
-<form class="course-filters" method="get" data-auto-submit>
+<form
+  class="course-filters"
+  method="get"
+  data-auto-submit
+  data-preserve-scroll={preserveScroll ? "" : undefined}
+>
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}

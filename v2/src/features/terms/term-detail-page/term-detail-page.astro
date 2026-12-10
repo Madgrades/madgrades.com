@@ -18,6 +18,7 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import type { TermDetailView } from "../load-term-page.ts";
@@ -50,6 +51,7 @@ const gradeSeries: GradeSeries[] =
       <Icon name="chevron-left" size={16} />
       <span>{t(m.allSemesters)}</span>
     </a>
+    <ShareButton title={label} citation={{ kind: "semester", term: label }} />
   </div>
 
   <header class="head">
@@ -206,6 +208,10 @@ const gradeSeries: GradeSeries[] =
   }
 
   .crumb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
     margin-bottom: var(--space-2);
   }
 

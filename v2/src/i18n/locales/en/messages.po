@@ -672,6 +672,12 @@ msgstr "Any app that supports remote MCP servers can use the same link."
 msgid "search.offering.any"
 msgstr "Any time"
 
+#. Heading for the APA citation format block
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeApa"
+msgstr "APA"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.api"
@@ -803,6 +809,12 @@ msgstr "Beta"
 msgid "betaBanner.region"
 msgstr "Beta preview"
 
+#. Heading for the BibTeX citation format block
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeBibtex"
+msgstr "BibTeX"
+
 #. Accessible label for the breadcrumb trail above a subject heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -913,6 +925,12 @@ msgstr "Choose Add custom connector."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "Choose New Connector, then Custom."
+
+#. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.citeThisPage"
+msgstr "Cite this page"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
@@ -1145,6 +1163,18 @@ msgstr "Copied"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
 msgstr "Copy"
+
+#. Button label to copy the APA citation to the clipboard
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyApa"
+msgstr "Copy APA"
+
+#. Button label to copy the BibTeX citation to the clipboard
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copyBibtex"
+msgstr "Copy BibTeX"
 
 #. Accessible label for the copy comparison link button.
 #. js-lingui-explicit-id
@@ -2242,6 +2272,12 @@ msgstr "No courses saved yet"
 msgid "nonLetterGrades.grade.N"
 msgstr "No Credit"
 
+#. Short muted hint beside an unavailable timeframe option (such as Last 5 yrs) inside the timeframe popover when there are no grades in that window.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-popover/timeframe-popover.messages.ts
+msgid "timeframe.noGrades"
+msgstr "No grades"
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.noGrades"
@@ -2665,6 +2701,12 @@ msgstr "Reset"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionTitle"
 msgstr "Retention and security"
+
+#. Retrieval date shown in the print-only page footer
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.printRetrieved"
+msgstr "Retrieved {date}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -3558,6 +3600,12 @@ msgstr "UW-Madison courses listed for {term}. UW-Madison does not publish summer
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.summerNote"
 msgstr "UW-Madison does not publish summer grade reports."
+
+#. Editorial subtitle shown beside Madgrades in the print-only page header
+#. js-lingui-explicit-id
+#: src/ui/page-layout/page-layout.messages.ts
+msgid "site.printMasthead"
+msgstr "UW-Madison Grade Distributions"
 
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

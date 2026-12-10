@@ -125,6 +125,7 @@ function toShortlistCourse(
     totalGraded,
     range,
     ...(timeframeFallback === undefined ? {} : { timeframeFallback }),
+    timeframeAvailability: scoped.availability,
     offering: summary.cadence,
     recentYears: summary.years.slice(0, 3),
     gradedPerYear: gradedPerYearOf(entry),

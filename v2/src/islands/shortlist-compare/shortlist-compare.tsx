@@ -26,11 +26,15 @@ import {
   parseShortlistViewSearch,
   shortlistLimit,
   shortlistSharePath,
+  shortlistTimeframeAvailability,
   shortlistViews,
   type ShortlistCourse,
   type ShortlistView,
 } from "../../domain/shortlist/shortlist.ts";
-import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import {
+  timeframeAvailabilityEvent,
+  type Timeframe,
+} from "../../domain/terms/timeframe.ts";
 import {
   ShortlistAddCourse,
   type ShortlistAddCourseLabels,
@@ -337,6 +341,16 @@ export function ShortlistCompare({
       controller.abort();
     };
   }, [codes, isSharedView, loadCourses, retryToken, timeframe]);
+
+  useEffect(() => {
+    if (state.kind !== "ready") {
+      return;
+    }
+    const detail = shortlistTimeframeAvailability(state.courses);
+    window.dispatchEvent(
+      new CustomEvent(timeframeAvailabilityEvent, { detail }),
+    );
+  }, [state]);
 
   const handleShare = () => {
     const activeCodes =

@@ -1,6 +1,9 @@
 /** Cookie storing the visitor's preferred site-wide timeframe preset. */
 export const timeframeCookie = "mg_range";
 
+/** CustomEvent name dispatched by client islands to update popover availability. */
+export const timeframeAvailabilityEvent = "mg:timeframe-availability";
+
 /** Keep the timeframe cookie for a year, matching the language cookie. */
 export const timeframeCookieMaxAge = 60 * 60 * 24 * 365;
 
@@ -25,6 +28,17 @@ export interface TermBounds {
   readonly minCode: number;
   readonly maxCode: number;
 }
+
+/** Which preset timeframes have graded data on the current page. */
+export interface TimeframeAvailability {
+  readonly has5y: boolean;
+  readonly has10y: boolean;
+}
+
+export const allTimeframesAvailable: TimeframeAvailability = {
+  has5y: true,
+  has10y: true,
+};
 
 /** Where the resolved timeframe came from, for URL/cookie precedence. */
 export type TimeframeSource = "url" | "cookie" | "default";
@@ -181,4 +195,82 @@ export function applyTimeframeParams(
   if (timeframe.preset !== "all" || options?.includeExplicitAll === true) {
     params.set("range", timeframe.preset);
   }
+}
+
+/**
+ * Returns the explicit URL timeframe override (`?from=&to=` or `?range=all|5y|10y`)
+ * present in `params`, or undefined when the URL carries no timeframe override.
+ */
+export function explicitUrlTimeframe(
+  params: URLSearchParams,
+): Timeframe | undefined {
+  const fromCode = parseTermCodeParam(params.get("from"));
+  const toCode = parseTermCodeParam(params.get("to"));
+  if (fromCode !== undefined && toCode !== undefined) {
+    return {
+      kind: "custom",
+      fromCode: Math.min(fromCode, toCode),
+      toCode: Math.max(fromCode, toCode),
+    };
+  }
+  const urlPreset = parseTimeframePreset(params.get("range"));
+  if (urlPreset !== undefined) {
+    return { kind: "preset", preset: urlPreset };
+  }
+  return undefined;
+}
+
+/**
+ * Returns query parameters that preserve an explicit URL timeframe override
+ * (including `?range=all` when present on `currentParams`) across in-page links.
+ * Cookie-driven and default timeframes stay out of in-page URLs.
+ */
+export function timeframeQueryParams(
+  resolved: ResolvedTimeframe,
+  currentParams: URLSearchParams,
+): Readonly<Record<string, string>> {
+  const explicit = explicitUrlTimeframe(currentParams);
+  const toPreserve =
+    explicit ??
+    (resolved.source === "url" && isScopedTimeframe(resolved.timeframe)
+      ? resolved.timeframe
+      : undefined);
+  if (toPreserve === undefined) {
+    return {};
+  }
+  const params = new URLSearchParams();
+  applyTimeframeParams(params, toPreserve, { includeExplicitAll: true });
+  return Object.fromEntries(params.entries());
+}
+
+/**
+ * Computes whether `5y` and `10y` presets have at least one graded term in
+ * `gradedTermCodes` relative to `anchorTermCode`.
+ */
+export function timeframeAvailability(
+  gradedTermCodes: readonly number[],
+  anchorTermCode: number | undefined,
+): TimeframeAvailability {
+  const bounds5y = timeframeBounds(
+    { kind: "preset", preset: "5y" },
+    anchorTermCode,
+  );
+  const bounds10y = timeframeBounds(
+    { kind: "preset", preset: "10y" },
+    anchorTermCode,
+  );
+  let has5y = false;
+  let has10y = false;
+  for (const code of gradedTermCodes) {
+    if (!has5y && isTermInBounds(code, bounds5y)) {
+      has5y = true;
+    }
+    if (!has10y && isTermInBounds(code, bounds10y)) {
+      has10y = true;
+    }
+    if (has5y && has10y) {
+      break;
+    }
+  }
+  return { has5y, has10y };
 }

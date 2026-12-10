@@ -27,6 +27,7 @@ import {
   defaultTimeframe,
   isScopedTimeframe,
   isTermInBounds,
+  timeframeQueryParams,
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
@@ -50,6 +51,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import {
@@ -98,6 +100,9 @@ const scoped = scopeCourseToTimeframe(
 );
 const effectiveTimeframe = scoped.effectiveTimeframe;
 const scopedActive = isScopedTimeframe(effectiveTimeframe);
+const hasSelectionFilter =
+  view.selection.instructorId !== undefined ||
+  view.selection.termCode !== undefined;
 const activeFilters =
   (view.selection.instructorId === undefined ? 0 : 1) +
   (view.selection.termCode === undefined ? 0 : 1) +
@@ -270,16 +275,15 @@ const headingFallbackNotice =
   scoped.fallback?.kind === "retired-course"
     ? t(m.fallbackRetired, { term: termName(scoped.fallback.lastTerm) })
     : undefined;
-const extraTimeframeParams: Record<string, string> = {};
-if (timeframeSource === "url" && scopedActive) {
-  if (effectiveTimeframe.kind === "custom") {
-    extraTimeframeParams.from = String(effectiveTimeframe.fromCode);
-    extraTimeframeParams.to = String(effectiveTimeframe.toCode);
-  } else {
-    extraTimeframeParams.range = effectiveTimeframe.preset;
-  }
-}
+const extraTimeframeParams = timeframeQueryParams(
+  { timeframe: effectiveTimeframe, source: timeframeSource },
+  Astro.url.searchParams,
+);
 const courseUrl = coursePath(course);
+const resetFiltersHref =
+  scopedActive || hasNonDefaultCookie
+    ? timeframeSwitchHref("all", new URL(courseUrl, "https://madgrades.invalid"))
+    : courseUrl;
 const baselineToggleHref =
   !comparing && primarySubjectAbbr !== undefined
     ? (() => {
@@ -342,13 +346,12 @@ const clearTimeframeHref = (() => {
   if (view.selection.instructorId !== undefined) {
     clearParams.set("instructorId", view.selection.instructorId);
   }
-  applyTimeframeParams(
-    clearParams,
-    { kind: "preset", preset: "all" },
-    { includeExplicitAll: hasNonDefaultCookie },
-  );
+  if (subjectBaselineActive) {
+    clearParams.set("baseline", "subject");
+  }
   const query = clearParams.toString();
-  return query === "" ? courseUrl : `${courseUrl}?${query}`;
+  const back = query === "" ? courseUrl : `${courseUrl}?${query}`;
+  return timeframeSwitchHref("all", new URL(back, "https://madgrades.invalid"));
 })();
 // With an instructor picked, v1 drew the course's line over every term and
 // the instructor's beside it, with gaps where they didn't teach.
@@ -566,6 +569,7 @@ const pickerLabels: ComparePickerLabels = {
     listings={courseListings}
     grades={scoped.cumulative}
     timeframe={effectiveTimeframe}
+    timeframeAvailability={scoped.availability}
     gpaLabel={heroGpaLabel}
     range={heroRange}
     driftHint={driftHint}
@@ -675,8 +679,8 @@ const pickerLabels: ComparePickerLabels = {
             </button>
           )
         )}
-        {activeFilters > 0 && (
-          <a class="quick-pill reset-pill" href={courseUrl}>
+        {hasSelectionFilter && (
+          <a class="quick-pill reset-pill" href={resetFiltersHref}>
             <Icon name="reset" size={14} />
             <span>{t(m.resetFilters)}</span>
           </a>
@@ -743,7 +747,7 @@ const pickerLabels: ComparePickerLabels = {
                 <div class="filtered-empty-actions">
                   {view.selection.instructorId !== undefined ? (
                     <>
-                      <a class="button" href={courseUrl}>
+                      <a class="button" href={resetFiltersHref}>
                         <Icon name="reset" size={15} />
                         <span>{t(m.clearFilters)}</span>
                       </a>
@@ -754,7 +758,7 @@ const pickerLabels: ComparePickerLabels = {
                       )}
                     </>
                   ) : (
-                    <a class="button" href={courseUrl}>
+                    <a class="button" href={clearTermHref}>
                       <Icon name="reset" size={15} />
                       <span>{t(m.viewAllTerms)}</span>
                     </a>
@@ -866,6 +870,7 @@ const pickerLabels: ComparePickerLabels = {
                   terms={view.termOptions}
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
+                  hidden={extraTimeframeParams}
                   showInstructors={
                     view.instructorOptions.length > 0 ? "phone" : false
                   }
@@ -873,7 +878,7 @@ const pickerLabels: ComparePickerLabels = {
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}
                   hasNonDefaultCookie={hasNonDefaultCookie}
-                  resetHref={activeFilters > 0 ? courseUrl : undefined}
+                  resetHref={activeFilters > 0 ? resetFiltersHref : undefined}
                   resetLabel={t(m.resetFilters)}
                 />
               </FilterSheet>
@@ -896,6 +901,7 @@ const pickerLabels: ComparePickerLabels = {
               courseUrl={courseUrl}
               selectedTermCode={view.selection.termCode}
               instructorId={view.selection.instructorId}
+              extraParams={extraTimeframeParams}
             />
           </div>
         </aside>
@@ -1041,26 +1047,6 @@ const pickerLabels: ComparePickerLabels = {
     gap: 0.45rem;
     padding-inline: var(--space-4);
     white-space: nowrap;
-  }
-
-  .reset-filters {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    min-height: 36px;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: var(--color-link-accent);
-    text-decoration: none;
-    transition: opacity var(--duration-fast);
-  }
-
-  .reset-filters:hover {
-    text-decoration: underline;
-  }
-
-  .reset-filters:active {
-    opacity: 0.6;
   }
 
   .no-grades {

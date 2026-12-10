@@ -403,11 +403,6 @@ msgid "project.badgerbase"
 msgstr "Aggregates Madgrades grade data, live enrollment, and RateMyProfessor ratings into a single connected dataset for advanced querying."
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.all"
-msgstr "All"
-
-#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.all"
 msgstr "All"
@@ -879,11 +874,6 @@ msgid "explore.entity.course"
 msgstr "Courses"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.courses"
-msgstr "Courses & study"
-
-#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courses"
 msgstr "Courses taught"
@@ -1109,11 +1099,6 @@ msgid "explore.filterInstructors"
 msgstr "Filter instructors"
 
 #. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.legend"
-msgstr "Filter student projects"
-
-#. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterSubjects"
 msgstr "Filter subjects"
@@ -1257,11 +1242,6 @@ msgstr "Grok"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "Helping the campus community find and post available sublease listings."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.housing"
-msgstr "Housing"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1843,6 +1823,11 @@ msgid "privacy.heading"
 msgstr "Privacy Policy"
 
 #. js-lingui-explicit-id
+#: src/features/home/student-projects/student-projects.messages.ts
+msgid "home.projects.subtitle"
+msgstr "Projects created by other Badgers, unaffiliated with Madgrades."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
@@ -2044,11 +2029,6 @@ msgstr "Search UW Madison courses by number, subject, title or instructor."
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
 msgstr "Search..."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.filter.alerts"
-msgstr "Seat alerts"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -2496,11 +2476,6 @@ msgstr "This page doesn't exist or has moved."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
 msgstr "This policy covers madgrades.com, api.madgrades.com, and the Madgrades connector for AI assistants such as Claude, ChatGPT, Google Gemini, and Grok. Madgrades is a free, open-source project run by Keenan Thompson (\"we\" and \"us\" below). Volunteers sometimes contribute code, but they cannot see visitors' or account holders' information. Madgrades is not affiliated with or endorsed by the University of Wisconsin-Madison."
-
-#. js-lingui-explicit-id
-#: src/features/home/student-projects/student-projects.messages.ts
-msgid "home.projects.subtitle"
-msgstr "Tools other Badgers built for planning classes and finding housing. We don't run them."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

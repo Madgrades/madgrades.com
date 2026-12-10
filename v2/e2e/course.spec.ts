@@ -205,13 +205,15 @@ test.describe("course", { tag: "@journey:course" }, () => {
       expect(legendBox.y + legendBox.height).toBeLessThanOrEqual(xTicksBox.y);
     }
 
-    // GPA by term switches cleanly between Bars, Dots, and Table in compare view.
+    // GPA by term defaults to Dots and switches cleanly between Bars and Table in compare view.
     const gpaCard = page.locator("#gpa-by-term");
-    await gpaCard.getByRole("button", { name: "Dots", exact: true }).click();
     await expect(gpaCard).toHaveAttribute("data-view", "dots");
+    await gpaCard.getByRole("button", { name: "Bars", exact: true }).click();
+    await expect(gpaCard).not.toHaveAttribute("data-view");
     await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
     await expect(gpaCard.locator("table")).toBeVisible();
-    await gpaCard.getByRole("button", { name: "Bars", exact: true }).click();
+    await gpaCard.getByRole("button", { name: "Dots", exact: true }).click();
+    await expect(gpaCard).toHaveAttribute("data-view", "dots");
 
     await pick(picker(page, "Semesters").nth(1), "Fall 2025");
     await expect(page).toHaveURL(/course2TermCode=1262/);
@@ -250,33 +252,35 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(overflow).toBe(false);
   });
 
-  test("switches GPA by term between Bars, Dots, and Table views", async ({
+  test("switches GPA by term between Dots, Bars, and Table views", async ({
     page,
   }) => {
     await page.goto(algorithmsUrl);
     const card = page.locator("#gpa-by-term");
     await expect(card).toBeVisible();
-    const barsBtn = card.getByRole("button", { name: "Bars", exact: true });
     const dotsBtn = card.getByRole("button", { name: "Dots", exact: true });
+    const barsBtn = card.getByRole("button", { name: "Bars", exact: true });
     const tableBtn = card.getByRole("button", { name: "Table", exact: true });
-    await expect(barsBtn).toHaveAttribute("aria-pressed", "true");
-    await expect(card.locator(".bars-ticks")).toBeVisible();
-    await expect(card.locator(".dots-ticks")).toBeHidden();
-
-    await dotsBtn.click();
     await expect(card).toHaveAttribute("data-view", "dots");
     await expect(dotsBtn).toHaveAttribute("aria-pressed", "true");
     await expect(barsBtn).toHaveAttribute("aria-pressed", "false");
     await expect(card.locator(".dots-ticks")).toBeVisible();
     await expect(card.locator(".bars-ticks")).toBeHidden();
 
+    await barsBtn.click();
+    await expect(card).not.toHaveAttribute("data-view");
+    await expect(barsBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(dotsBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(card.locator(".bars-ticks")).toBeVisible();
+    await expect(card.locator(".dots-ticks")).toBeHidden();
+
     await tableBtn.click();
     await expect(card).toHaveAttribute("data-view", "table");
     await expect(card.locator("table")).toBeVisible();
 
-    await barsBtn.click();
-    await expect(card).not.toHaveAttribute("data-view");
-    await expect(card.locator(".bars-ticks")).toBeVisible();
+    await dotsBtn.click();
+    await expect(card).toHaveAttribute("data-view", "dots");
+    await expect(card.locator(".dots-ticks")).toBeVisible();
   });
 
   test("clicking a GPA by term bar or dot filters by semester and toggles off", async ({
@@ -342,7 +346,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     const gpaCard = page.locator("#gpa-by-term");
     const gpaSource = gpaCard.locator(".source-attribution");
     await expect(gpaSource).toContainText("UW-Madison Registrar");
-    await expect(gpaSource).not.toContainText("Fall 2024 PDF");
+    await expect(gpaSource).not.toContainText("Fall 2024 Grade Report");
 
     // When per-term provenance is populated in the backing DB, verify the
     // expandable multi-term citations disclosure and per-row Table Report link.
@@ -354,7 +358,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       await expect(highlighted).toContainText("Fall 2024");
       await expect(highlighted).toHaveAttribute("aria-current", "true");
       const rowPdfHref = await highlighted
-        .getByRole("link", { name: /^PDF/ })
+        .getByRole("link", { name: /^Grade Report/ })
         .getAttribute("href");
       expect(rowPdfHref).toMatch(/^\/sources\/pdf\/1252\.pdf#page=\d+$/);
       const rowCsvHref = await highlighted
@@ -411,5 +415,62 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-share-url-preview]")).toContainText(
       "/instructors/kvme/jeff-henriques",
     );
+  });
+
+  test("subject filter pills anchor to #courses and Show all courses does not jump to top", async ({
+    page,
+  }) => {
+    await page.goto("/subjects/600");
+    const coursesSection = page.locator("section#courses");
+    await expect(coursesSection).toBeVisible();
+    await coursesSection.scrollIntoViewIfNeeded();
+
+    const firstLevelChip = coursesSection.locator("a.filter-chip").first();
+    await expect(firstLevelChip).toHaveAttribute("href", /#courses$/);
+    await firstLevelChip.click();
+    await expect(page).toHaveURL(/#courses$/);
+
+    const coursesTopAfterFilter = await coursesSection.evaluate(
+      (el) => el.getBoundingClientRect().top,
+    );
+    expect(coursesTopAfterFilter).toBeLessThan(220);
+
+    const clearLink = coursesSection.locator("a.clear-link");
+    await expect(clearLink).toHaveAttribute("href", /#courses$/);
+    await clearLink.click();
+    await expect(page).toHaveURL(/#courses$/);
+
+    const showAllToggle = coursesSection.locator("label.courses-more-toggle");
+    if ((await showAllToggle.count()) > 0) {
+      await showAllToggle.scrollIntoViewIfNeeded();
+      const scrollBefore = await page.evaluate(() => window.scrollY);
+      await showAllToggle.click();
+      const scrollAfter = await page.evaluate(() => window.scrollY);
+      expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
+    }
+  });
+
+  test("Course Compare preserves scroll position when picking an instructor", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Mobile uses a modal filter sheet near the top.");
+    await page.goto("/courses/gxsj/introduction-to-algorithms?compareWith=gmup");
+    const filtersSection = page.locator("section.filters-section");
+    await expect(filtersSection).toBeVisible();
+    const firstInstructorPicker = picker(page, "Instructors").first();
+    await firstInstructorPicker.waitFor({ state: "visible" });
+    await filtersSection.scrollIntoViewIfNeeded();
+
+    const scrollBefore = await page.evaluate(() => window.scrollY);
+    expect(scrollBefore).toBeGreaterThan(200);
+
+    await Promise.all([
+      page.waitForURL(/instructorId=/),
+      pick(firstInstructorPicker, "MARC RENAULT"),
+    ]);
+
+    const scrollAfter = await page.evaluate(() => window.scrollY);
+    expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
   });
 });

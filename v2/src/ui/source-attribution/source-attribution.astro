@@ -167,36 +167,39 @@ const reportLinks =
                       : t(m.rowPdfWithPages, { pages: citation.pdfPages })}
                   </a>
                 )}
-                {hasPdf && hasCsv && (
-                  <span class="sep" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-                {hasCsv && (
-                  <a
-                    href={citation.csvHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t(m.csv)}
-                  </a>
-                )}
-                {hasReport && (
-                  <>
-                    {(hasPdf || hasCsv) && (
-                      <span class="sep" aria-hidden="true">
-                        ·
-                      </span>
-                    )}
+                {hasCsv &&
+                  (hasPdf ? (
+                    <span class="citation-csv-wrap">
+                      (
+                      <a
+                        href={citation.csvHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t(m.csv)}
+                      </a>
+                      )
+                    </span>
+                  ) : (
                     <a
-                      href={citation.reportHref}
-                      aria-label={t(m.rowReportAria, {
-                        term: citation.termLabel,
-                      })}
+                      href={citation.csvHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
                     >
-                      {t(m.rowReport)}
+                      {t(m.csv)}
                     </a>
-                  </>
+                  ))}
+                {hasReport && (
+                  <a
+                    class="citation-report-btn"
+                    href={citation.reportHref}
+                    aria-label={t(m.rowReportAria, {
+                      term: citation.termLabel,
+                    })}
+                    title={t(m.reportIssue)}
+                  >
+                    <Icon name="flag" size={13} />
+                  </a>
                 )}
               </span>
             </li>
@@ -299,9 +302,7 @@ const reportLinks =
     user-select: none;
   }
 
-  .source-line a,
-  .report-trigger,
-  .citation-links a {
+  :is(.source-line a, .report-trigger, .citation-links a) {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
@@ -316,16 +317,12 @@ const reportLinks =
       opacity var(--duration-fast);
   }
 
-  .source-line a:hover,
-  .report-trigger:hover,
-  .citation-links a:hover {
+  :is(.source-line a, .report-trigger, .citation-links a):hover {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
 
-  .source-line a:active,
-  .report-trigger:active,
-  .citation-links a:active {
+  :is(.source-line a, .report-trigger, .citation-links a):active {
     opacity: 0.7;
   }
 
@@ -443,7 +440,19 @@ const reportLinks =
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.3rem;
+  }
+
+  .citation-links .citation-report-btn {
+    justify-content: center;
+    min-width: 24px;
+    color: var(--color-text-faint);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .citation-links .citation-report-btn:hover {
+    background: var(--color-tint);
   }
 
   .report {

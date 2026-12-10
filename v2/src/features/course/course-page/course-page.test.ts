@@ -105,12 +105,15 @@ async function render(
     latestTermCode?: number;
     timeframe?: Timeframe;
     timeframeSource?: TimeframeSource;
+    hasNonDefaultCookie?: boolean;
     subjectBaseline?: SubjectView;
   } = {},
+  requestUrl?: string,
 ) {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(CoursePage, {
+    ...(requestUrl === undefined ? {} : { request: new Request(requestUrl) }),
     props: {
       course,
       subjects,
@@ -401,6 +404,65 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).toContain("course-instructors");
     expect(html).toContain("offering-pattern");
   });
+
+  it("hides redundant quick Reset pill when only Last 5 yrs is active and routes clear/reset through /timeframe", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+        hasNonDefaultCookie: true,
+      },
+      "https://madgrades.com/courses/gxsj/introduction-to-algorithms?range=5y",
+    );
+    expect(html).not.toContain("reset-pill");
+    expect(html).toMatch(
+      /class="quick-pill-clear[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+    );
+    expect(html).toMatch(
+      /class="reset-filters[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+    );
+  });
+
+  it("preserves explicit ?range=all across BaselineToggle and in-page links when mg_range=5y cookie is active", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+        timeframeSource: "url",
+        hasNonDefaultCookie: true,
+      },
+      "https://madgrades.com/courses/gxsj/introduction-to-algorithms?range=all",
+    );
+    expect(html).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?range=all&amp;baseline=subject"',
+    );
+    expect(html).toMatch(
+      /<input type="hidden" name="range" value="all"[^>]*>/,
+    );
+  });
+
+  it("disables unavailable 5y and 10y rows inside TimeframePopover for retired courses", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        range: { first: fall1996, last: fall1996 },
+        gpaSeries: [{ kind: "graded", term: fall1996, counts }],
+        cumulativeGpaSeries: [{ kind: "graded", term: fall1996, counts }],
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+      },
+    );
+    expect(html).toContain('data-timeframe-disabled="5y"');
+    expect(html).toContain('data-timeframe-disabled="10y"');
+    expect(html).toContain("No grades");
+  });
 });
 
 describe("CoursePage source citations", () => {
@@ -474,13 +536,13 @@ describe("CoursePage source citations", () => {
     const gpaSection = html.slice(gpaIdx);
 
     // Grade distribution: single-term attribution.
-    expect(gradeSection).toContain("Fall 2024 PDF (p. 290)");
+    expect(gradeSection).toContain("Fall 2024 Grade Report (p. 290)");
     expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
     expect(gradeSection).toContain("1252.csv?plain=1#L120-L125");
     expect(gradeSection).toContain("Raw CSV");
 
-    // GPA by term: multi-term attribution covering all 3 terms, never single-term PDF.
-    expect(gpaSection).not.toContain("Fall 2024 PDF (p. 290)");
+    // GPA by term: multi-term attribution covering all 3 terms, never single-term Grade Report.
+    expect(gpaSection).not.toContain("Fall 2024 Grade Report (p. 290)");
     expect(gpaSection).toContain("UW-Madison Registrar");
     expect(gpaSection).toContain("3 term sources");
     expect(gpaSection).toContain('aria-current="true"');
@@ -491,7 +553,8 @@ describe("CoursePage source citations", () => {
     expect(gpaSection).toContain(
       'aria-label="Report a data issue for Fall 2024"',
     );
-    expect(gpaSection).toContain(">Report</a>");
+    expect(gpaSection).toContain('title="Report a data issue"');
+    expect(gpaSection).not.toContain(">Report</a>");
   });
 
   it("scopes Grade distribution multi-term citations to the active timeframe while GPA by term lists all terms", async () => {

@@ -10,6 +10,7 @@ import {
   type SnowSnapshot,
 } from "./snow-persist.ts";
 import {
+  MAX_STIR_PER_EVENT,
   rimFromRect,
   seedHeroMounds,
   spawnRimSpillFlake,
@@ -37,7 +38,22 @@ interface Particle {
   transient: boolean;
 }
 
-const MAX_TRANSIENT_FLAKES = 72;
+const MAX_TRANSIENT_FLAKES = 96;
+const HERO_CANVAS_ABOVE_PX = 28;
+const HERO_CANVAS_BELOW_PX = 8;
+const HERO_CANVAS_HEIGHT_PX = HERO_CANVAS_ABOVE_PX + HERO_CANVAS_BELOW_PX;
+
+interface HeroCanvasMount {
+  box: HTMLElement;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  cssWidth: number;
+  dpr: number;
+  localLeft: number;
+  localTop: number;
+  span: number;
+  rimId: number;
+}
 
 const seasonTokens: Record<ActiveSeason, readonly [string, string]> = {
   winter: ["--color-season-winter-1", "--color-season-winter-2"],
@@ -218,7 +234,49 @@ function drawParticle(
   ctx.restore();
 }
 
-function drawSettledFlakes(
+function drawHeroSettledFlakes(
+  mount: HeroCanvasMount,
+  settled: readonly SettledFlake[],
+  colors: readonly [string, string],
+): void {
+  const { ctx, cssWidth, localLeft, localTop, span, rimId } = mount;
+  ctx.clearRect(0, 0, cssWidth, HERO_CANVAS_HEIGHT_PX);
+  if (settled.length === 0 || span <= 0) {
+    return;
+  }
+
+  // First pass: soft wispy outer halos for particulate hero snow mounds.
+  ctx.save();
+  ctx.globalAlpha = 0.28;
+  for (const flake of settled) {
+    if (flake.rimId !== rimId || flake.offsetX > span) {
+      continue;
+    }
+    const x = localLeft + flake.offsetX;
+    const y = localTop - flake.offsetY;
+    ctx.fillStyle = colors[flake.tone];
+    ctx.beginPath();
+    ctx.ellipse(x, y, flake.size * 1.85, flake.size * 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Second pass: powdery cores for hero mounds.
+  ctx.globalAlpha = 0.68;
+  for (const flake of settled) {
+    if (flake.rimId !== rimId || flake.offsetX > span) {
+      continue;
+    }
+    const x = localLeft + flake.offsetX;
+    const y = localTop - flake.offsetY;
+    ctx.fillStyle = colors[flake.tone];
+    ctx.beginPath();
+    ctx.ellipse(x, y, flake.size * 1.05, flake.size * 0.78, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawHeaderSettledFlakes(
   ctx: CanvasRenderingContext2D,
   rims: readonly SnowRim[],
   settled: readonly SettledFlake[],
@@ -229,29 +287,16 @@ function drawSettledFlakes(
   }
   const rimById = new Map<number, SnowRim>();
   for (const rim of rims) {
-    rimById.set(rim.id, rim);
+    if (!rim.isHero) {
+      rimById.set(rim.id, rim);
+    }
+  }
+  if (rimById.size === 0) {
+    return;
   }
 
-  // First pass: soft wispy outer halos for particulate hero snow mounds.
   ctx.save();
-  ctx.globalAlpha = 0.28;
-  for (const flake of settled) {
-    const rim = rimById.get(flake.rimId);
-    if (!rim?.isHero) {
-      continue;
-    }
-    const x = rim.left + flake.offsetX;
-    if (x > rim.right) {
-      continue;
-    }
-    const y = rim.top - flake.offsetY;
-    ctx.fillStyle = colors[flake.tone];
-    ctx.beginPath();
-    ctx.ellipse(x, y, flake.size * 1.85, flake.size * 1.3, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Second pass: powdery cores for hero mounds and subtle flakes for header rims.
+  ctx.globalAlpha = 1;
   for (const flake of settled) {
     const rim = rimById.get(flake.rimId);
     if (rim === undefined) {
@@ -262,45 +307,59 @@ function drawSettledFlakes(
       continue;
     }
     const y = rim.top - flake.offsetY;
-    ctx.globalAlpha = rim.isHero ? 0.68 : 1;
     ctx.fillStyle = colors[flake.tone];
     ctx.beginPath();
-    if (rim.isHero) {
-      ctx.ellipse(
-        x,
-        y,
-        flake.size * 1.05,
-        flake.size * 0.78,
-        0,
-        0,
-        Math.PI * 2,
-      );
-    } else {
-      ctx.ellipse(x, y, flake.size * 1.15, flake.size * 0.8, 0, 0, Math.PI * 2);
-    }
+    ctx.ellipse(x, y, flake.size * 1.15, flake.size * 0.8, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 }
 
+interface SearchBoxScan {
+  readonly rims: SnowRim[];
+  readonly heroBox: {
+    readonly box: HTMLElement;
+    readonly rimId: number;
+    readonly boxRect: DOMRect;
+    readonly targetRect: DOMRect;
+    readonly rim: SnowRim;
+  } | null;
+}
+
 function readSearchBoxRims(
   viewportWidth: number,
   viewportHeight: number,
-): SnowRim[] {
+): SearchBoxScan {
   const boxes = document.querySelectorAll<HTMLElement>(".search-box");
   const rims: SnowRim[] = [];
+  let heroBox: SearchBoxScan["heroBox"] = null;
   let id = 0;
   for (const box of boxes) {
     const target = box.querySelector<HTMLElement>(".search-box-input") ?? box;
-    const rect = target.getBoundingClientRect();
+    const targetRect = target.getBoundingClientRect();
     const isHero = box.closest(".home-hero") !== null;
-    const rim = rimFromRect(id, rect, viewportWidth, viewportHeight, isHero);
+    const rim = rimFromRect(
+      id,
+      targetRect,
+      viewportWidth,
+      viewportHeight,
+      isHero,
+    );
     if (rim !== null) {
       rims.push(rim);
+      if (isHero && heroBox === null) {
+        heroBox = {
+          box,
+          rimId: id,
+          boxRect: box.getBoundingClientRect(),
+          targetRect,
+          rim,
+        };
+      }
     }
     id++;
   }
-  return rims;
+  return { rims, heroBox };
 }
 
 /**
@@ -343,18 +402,97 @@ export function initSeasonalAmbiance(): void {
   const rimInfo = new Map<number, RimInfo>();
   const seededHeroSpans = new Map<number, number>();
   const restoredHeaderRims = new Set<number>();
+  let heroMount: HeroCanvasMount | null = null;
+  let heroCanvasDirty = false;
   let spillTimer = 0.45;
   let frameId: number | null = null;
   let lastTime = 0;
   let elapsed = 0;
   let lastPointerX: number | null = null;
+  let lastPointerY: number | null = null;
   let lastPointerTime = 0;
+
+  function syncHeroMount(heroBox: SearchBoxScan["heroBox"]): void {
+    if (heroBox === null) {
+      return;
+    }
+    const { box, rimId, boxRect, targetRect, rim } = heroBox;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssWidth = Math.max(1, Math.round(boxRect.width));
+    const localLeft = rim.left - boxRect.left;
+    const localTop = targetRect.top - boxRect.top + HERO_CANVAS_ABOVE_PX;
+    const span = rim.right - rim.left;
+
+    if (heroMount?.box !== box) {
+      heroMount?.canvas.remove();
+      const existing = box.querySelector<HTMLCanvasElement>(
+        "[data-hero-snow-canvas]",
+      );
+      const heroCanvas = existing ?? document.createElement("canvas");
+      heroCanvas.className = "seasonal-hero-canvas";
+      heroCanvas.setAttribute("data-hero-snow-canvas", "");
+      heroCanvas.setAttribute("aria-hidden", "true");
+      if (heroCanvas.parentElement !== box) {
+        box.append(heroCanvas);
+      }
+      const heroCtx = heroCanvas.getContext("2d");
+      if (heroCtx === null) {
+        return;
+      }
+      heroCanvas.width = Math.round(cssWidth * dpr);
+      heroCanvas.height = Math.round(HERO_CANVAS_HEIGHT_PX * dpr);
+      heroCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      heroMount = {
+        box,
+        canvas: heroCanvas,
+        ctx: heroCtx,
+        cssWidth,
+        dpr,
+        localLeft,
+        localTop,
+        span,
+        rimId,
+      };
+      heroCanvasDirty = true;
+      return;
+    }
+
+    if (heroMount.canvas.parentElement !== box) {
+      box.append(heroMount.canvas);
+    }
+
+    const sizeChanged =
+      heroMount.cssWidth !== cssWidth || heroMount.dpr !== dpr;
+    const geometryChanged =
+      sizeChanged ||
+      Math.abs(heroMount.localLeft - localLeft) > 0.5 ||
+      Math.abs(heroMount.localTop - localTop) > 0.5 ||
+      Math.abs(heroMount.span - span) > 0.5 ||
+      heroMount.rimId !== rimId;
+
+    if (sizeChanged) {
+      heroMount.canvas.width = Math.round(cssWidth * dpr);
+      heroMount.canvas.height = Math.round(HERO_CANVAS_HEIGHT_PX * dpr);
+      heroMount.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      heroMount.cssWidth = cssWidth;
+      heroMount.dpr = dpr;
+    }
+    if (geometryChanged) {
+      heroMount.localLeft = localLeft;
+      heroMount.localTop = localTop;
+      heroMount.span = span;
+      heroMount.rimId = rimId;
+      heroCanvasDirty = true;
+    }
+  }
 
   function refreshRims(): void {
     if (season !== "winter" || width === 0 || height === 0) {
       return;
     }
-    rims = readSearchBoxRims(width, height);
+    const scan = readSearchBoxRims(width, height);
+    rims = scan.rims;
+    syncHeroMount(scan.heroBox);
     for (const rim of rims) {
       const span = rim.right - rim.left;
       rimInfo.set(rim.id, { role: rim.isHero ? "hero" : "header", span });
@@ -368,10 +506,12 @@ export function initSeasonalAmbiance(): void {
               : seedHeroMounds(rim)),
           );
           seededHeroSpans.set(rim.id, span);
+          heroCanvasDirty = true;
         } else if (Math.abs(span - prevSpan) > 20) {
           settled = settled.filter((flake) => flake.rimId !== rim.id);
           settled.push(...seedHeroMounds(rim));
           seededHeroSpans.set(rim.id, span);
+          heroCanvasDirty = true;
         }
       } else if (!restoredHeaderRims.has(rim.id)) {
         restoredHeaderRims.add(rim.id);
@@ -437,6 +577,12 @@ export function initSeasonalAmbiance(): void {
     seededHeroSpans.clear();
     restoredHeaderRims.clear();
     particles = particles.filter((p) => !p.transient);
+    if (heroMount !== null) {
+      heroMount.ctx.clearRect(0, 0, heroMount.cssWidth, HERO_CANVAS_HEIGHT_PX);
+      heroMount.canvas.remove();
+      heroMount = null;
+    }
+    heroCanvasDirty = false;
     ctx?.clearRect(0, 0, width, height);
     canvas?.setAttribute("data-seasonal-active", "false");
   }
@@ -453,7 +599,11 @@ export function initSeasonalAmbiance(): void {
     ctx.clearRect(0, 0, width, height);
     if (season === "winter") {
       refreshRims();
-      drawSettledFlakes(ctx, rims, settled, colors);
+      drawHeaderSettledFlakes(ctx, rims, settled, colors);
+      if (heroCanvasDirty && heroMount !== null) {
+        drawHeroSettledFlakes(heroMount, settled, colors);
+        heroCanvasDirty = false;
+      }
 
       // Occasionally shed wispy loose snow off the rounded shoulders of hero mounds.
       spillTimer -= dt;
@@ -503,6 +653,9 @@ export function initSeasonalAmbiance(): void {
         );
         if (landed !== null) {
           settled.push(landed);
+          if (heroMount !== null && landed.rimId === heroMount.rimId) {
+            heroCanvasDirty = true;
+          }
           if (p.transient) {
             particles.splice(i, 1);
           } else {
@@ -578,28 +731,38 @@ export function initSeasonalAmbiance(): void {
             : Math.max((now - lastPointerTime) / 1000, 0.008);
         const vx =
           lastPointerX === null ? 0 : (event.clientX - lastPointerX) / dtSec;
+        const vy =
+          lastPointerY === null ? 0 : (event.clientY - lastPointerY) / dtSec;
         lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
         lastPointerTime = now;
 
+        const transientCount = particles.reduce(
+          (count, p) => count + (p.transient ? 1 : 0),
+          0,
+        );
+        const availableBudget = Math.min(
+          Math.max(0, MAX_TRANSIENT_FLAKES - transientCount),
+          MAX_STIR_PER_EVENT,
+        );
+        if (availableBudget <= 0) {
+          return;
+        }
+
         const { remaining, stirred } = stirFlakesNearPointer(
-          { x: event.clientX, y: event.clientY, vx },
+          { x: event.clientX, y: event.clientY, vx, vy },
           rims,
           settled,
+          Math.random,
+          availableBudget,
         );
         if (stirred.length === 0) {
           return;
         }
         settled = remaining;
-        let transientCount = particles.reduce(
-          (count, p) => count + (p.transient ? 1 : 0),
-          0,
-        );
+        heroCanvasDirty = true;
         for (const flake of stirred) {
-          if (transientCount >= MAX_TRANSIENT_FLAKES) {
-            break;
-          }
           particles.push(particleFromStirred(flake));
-          transientCount++;
         }
       },
       { passive: true },
@@ -640,6 +803,9 @@ export function initSeasonalAmbiance(): void {
 
   new MutationObserver(() => {
     colors = readColors(season);
+    if (heroMount !== null) {
+      heroCanvasDirty = true;
+    }
   }).observe(document.documentElement, {
     attributeFilter: ["data-theme"],
   });

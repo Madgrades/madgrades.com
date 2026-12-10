@@ -21,6 +21,9 @@ describe("BetaBanner", () => {
     expect(html).toContain("Beta");
     expect(html).toContain("Previewing the new Madgrades");
     expect(html).toContain('href="https://madgrades.com/courses/gxsj"');
+    expect(html).toMatch(
+      /<a[^>]*href="https:\/\/madgrades\.com\/courses\/gxsj"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/,
+    );
     expect(html).toContain("Back to classic Madgrades");
     expect(html).toContain('href="mailto:hello@madgrades.com?subject=');
     expect(html).toContain("Send feedback");

@@ -9,9 +9,11 @@ import type { Term } from "../../../domain/terms/term.ts";
 import {
   defaultTimeframe,
   isTermInBounds,
+  timeframeAvailability,
   timeframeBounds,
   type TermBounds,
   type Timeframe,
+  type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
 import type { TermSpan } from "../../course/course-page/course-timeframe.ts";
 
@@ -28,6 +30,7 @@ export interface ScopedSubjectData {
   readonly nonLetter: NonLetterGrades;
   readonly range: TermSpan | undefined;
   readonly fallback: SubjectTimeframeFallback | undefined;
+  readonly availability: TimeframeAvailability;
 }
 
 /**
@@ -45,6 +48,10 @@ export function scopeSubjectToTimeframe(
   );
   const effectiveAnchor = anchorTermCode ?? view.range?.last.code;
   const requestedBounds = timeframeBounds(requested, effectiveAnchor);
+  const gradedTermCodes = view.gpaSeries.flatMap((point) =>
+    point.kind === "graded" ? [point.term.code] : [],
+  );
+  const availability = timeframeAvailability(gradedTermCodes, effectiveAnchor);
 
   if (requestedBounds === undefined) {
     return {
@@ -54,6 +61,7 @@ export function scopeSubjectToTimeframe(
       nonLetter: allTimeNonLetter,
       range: view.range,
       fallback: undefined,
+      availability,
     };
   }
 
@@ -96,6 +104,7 @@ export function scopeSubjectToTimeframe(
               lastTerm: view.range.last,
               requested,
             },
+      availability,
     };
   }
 
@@ -108,5 +117,6 @@ export function scopeSubjectToTimeframe(
     nonLetter: noNonLetterGrades,
     range: scopedRange,
     fallback: undefined,
+    availability,
   };
 }

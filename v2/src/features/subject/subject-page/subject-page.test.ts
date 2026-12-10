@@ -139,8 +139,9 @@ describe("SubjectPage", () => {
     const unfiltered = await render({ view });
     expect(unfiltered).toContain("Offered Spring 2025");
     expect(unfiltered).toContain(
-      'href="/subjects/266/computer-sciences?term=1254"',
+      'href="/subjects/266/computer-sciences?term=1254#courses"',
     );
+    expect(unfiltered).toContain('id="courses"');
     expect(unfiltered).toContain("Programming Fundamentals");
 
     const filtered = await render({
@@ -148,7 +149,7 @@ describe("SubjectPage", () => {
       query: { ...query, termCode: spring.code },
     });
     expect(filtered).toContain('aria-current="true"');
-    expect(filtered).toContain('href="/subjects/266/computer-sciences"');
+    expect(filtered).toContain('href="/subjects/266/computer-sciences#courses"');
     expect(filtered).toContain("1 course");
     expect(filtered).toContain("Clear");
     expect(filtered).toContain("Introduction to Algorithms");
@@ -159,10 +160,10 @@ describe("SubjectPage", () => {
     const unfiltered = await render({ view });
     expect(unfiltered).toContain("2 courses");
     expect(unfiltered).toContain(
-      'href="/subjects/266/computer-sciences?levels=100"',
+      'href="/subjects/266/computer-sciences?levels=100#courses"',
     );
     expect(unfiltered).toContain(
-      'href="/subjects/266/computer-sciences?levels=500"',
+      'href="/subjects/266/computer-sciences?levels=500#courses"',
     );
     expect(unfiltered).not.toMatch(/class="clear-link\b/);
 
@@ -175,13 +176,13 @@ describe("SubjectPage", () => {
     expect(oneLevel).not.toContain("Programming Fundamentals");
     // Toggling 100s adds it alongside 500s; toggling term preserves levels=500.
     expect(oneLevel).toContain(
-      'href="/subjects/266/computer-sciences?levels=100,500"',
+      'href="/subjects/266/computer-sciences?levels=100,500#courses"',
     );
     expect(oneLevel).toContain(
-      'href="/subjects/266/computer-sciences?levels=500&amp;term=1254"',
+      'href="/subjects/266/computer-sciences?levels=500&amp;term=1254#courses"',
     );
     expect(oneLevel).toMatch(
-      /class="clear-link\b[^"]*" href="\/subjects\/266\/computer-sciences"/,
+      /class="clear-link\b[^"]*" href="\/subjects\/266\/computer-sciences#courses"/,
     );
 
     const combined = await render({
@@ -191,13 +192,13 @@ describe("SubjectPage", () => {
     expect(combined).toContain("1 course");
     // Toggling term off keeps levels=500; toggling 500s off keeps term=1254.
     expect(combined).toContain(
-      'href="/subjects/266/computer-sciences?levels=500"',
+      'href="/subjects/266/computer-sciences?levels=500#courses"',
     );
     expect(combined).toContain(
-      'href="/subjects/266/computer-sciences?term=1254"',
+      'href="/subjects/266/computer-sciences?term=1254#courses"',
     );
     expect(combined).toContain(
-      'href="/subjects/266/computer-sciences?levels=100,500&amp;term=1254"',
+      'href="/subjects/266/computer-sciences?levels=100,500&amp;term=1254#courses"',
     );
   });
 
@@ -283,11 +284,11 @@ describe("SubjectPage", () => {
     expect(html).toContain("Last 5 yrs Avg GPA");
     expect(html).toContain("Computer Sciences: Last 5 yrs");
     expect(html).toContain(
-      'href="/subjects/266/computer-sciences?levels=100&amp;range=5y"',
+      'href="/subjects/266/computer-sciences?levels=100&amp;range=5y#courses"',
     );
   });
 
-  it("falls back to all time with a notice when the subject has no grades in the window", async () => {
+  it("falls back to all time with a notice and disables Last 5 yrs in TimeframePopover when dormant", async () => {
     const oldTerm: Term = {
       code: 1182,
       season: "fall",
@@ -305,6 +306,9 @@ describe("SubjectPage", () => {
     });
     expect(html).toContain("All-time Avg GPA");
     expect(html).toContain("Last taught Fall 2017 · showing all time");
+    expect(html).toContain('data-timeframe-disabled="5y"');
+    expect(html).toContain("No grades");
+    expect(html).not.toContain('data-timeframe-disabled="10y"');
   });
 
   it("offers Compare to last 5 yrs on All time when older history exists and overlays paired series when active", async () => {

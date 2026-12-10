@@ -53,9 +53,11 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     await scope.locator('a[data-course-timeframe="5y"]').click();
     await expect(page).toHaveURL(/range=5y/);
     await expect(heading).toContainText("Last 5 yrs Avg GPA");
-    await expect(page.locator("#gpa-by-term .window-band").first()).toBeVisible();
     await expect(
-      page.locator("#gpa-by-term .bar-gpa.out-of-window").first(),
+      page.locator("#gpa-by-term .dots-layer .window-band"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#gpa-by-term .column.out-of-window .mark").first(),
     ).toBeVisible();
 
     // Open Custom range and apply a custom semester span.
@@ -72,7 +74,9 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/to=1244/);
     await expect(heading).toContainText("Custom Avg GPA");
     await expect(heading).toContainText("Fall 2020 to Spring 2024");
-    await expect(page.locator("#gpa-by-term .window-band").first()).toBeVisible();
+    await expect(
+      page.locator("#gpa-by-term .dots-layer .window-band"),
+    ).toBeVisible();
 
     // Switch back to All time.
     if (isMobile) {
@@ -159,7 +163,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       "Last 5 yrs Avg GPA",
     );
     await expect(
-      page.locator(".subject-page .gpa-trend .window-band").first(),
+      page.locator(".subject-page .gpa-trend .dots-layer .window-band"),
     ).toBeVisible();
 
     // Instructor page honors the 5y cookie and shows inline popover.
@@ -219,5 +223,121 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     );
     const scrollAfter = await page.evaluate(() => window.scrollY);
     expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
+  });
+
+  test("clearing timeframe via x or Reset syncs mg_range cookie and ?range=all survives BaselineToggle", async ({
+    page,
+    context,
+    isMobile,
+  }) => {
+    // Set mg_range=5y cookie via footer toggle.
+    await page.goto(algorithmsUrl);
+    await page
+      .locator("footer.site-footer a[data-timeframe-choice='5y']")
+      .click();
+    await expect(page.locator("header.course-heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+
+    if (isMobile) {
+      // Single clearable [Last 5 yrs ▾ ×] hides redundant Reset pill.
+      await expect(page.locator(".quick-pills a.reset-pill")).toHaveCount(0);
+      await page.locator(".quick-pills a.quick-pill-clear").click();
+      await expect(page.locator("header.course-heading")).toContainText(
+        "All-time Avg GPA",
+      );
+      const cookiesAfterClear = await context.cookies();
+      expect(
+        cookiesAfterClear.find((c) => c.name === "mg_range")?.value,
+      ).toBe("all");
+
+      // Re-set mg_range=5y for the Reset test below.
+      await page
+        .locator("footer.site-footer a[data-timeframe-choice='5y']")
+        .click();
+      await expect(page.locator("header.course-heading")).toContainText(
+        "Last 5 yrs Avg GPA",
+      );
+    }
+
+    // Add an instructor filter and verify Reset switches back to All time and syncs cookie.
+    await page.locator(".course-instructors .ci-focus").first().click();
+    await expect(page).toHaveURL(/instructorId=/);
+
+    if (isMobile) {
+      await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
+      await page.locator(".quick-pills a.reset-pill").click();
+    } else {
+      await page.locator(".filters a.reset-filters").click();
+    }
+    await expect(page).toHaveURL(algorithmsUrl);
+    await expect(page.locator("header.course-heading")).toContainText(
+      "All-time Avg GPA",
+    );
+    const cookiesAfterReset = await context.cookies();
+    expect(
+      cookiesAfterReset.find((c) => c.name === "mg_range")?.value,
+    ).toBe("all");
+
+    // With mg_range=5y cookie and explicit ?range=all URL, Compare to COMP SCI stays on All time.
+    await page
+      .locator("footer.site-footer a[data-timeframe-choice='5y']")
+      .click();
+    await expect(page.locator("header.course-heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+    await page.goto(`${algorithmsUrl}?range=all`);
+    await expect(page.locator("header.course-heading")).toContainText(
+      "All-time Avg GPA",
+    );
+    await page.locator("a.baseline-toggle").click();
+    await expect(page).toHaveURL(/range=all/);
+    await expect(page).toHaveURL(/baseline=subject/);
+    await expect(page.locator("header.course-heading")).toContainText(
+      "All-time Avg GPA",
+    );
+  });
+
+  test("mutes unavailable Last 5 yrs inside TimeframePopover on retired course and all-retired shortlist, keeps enabled on mixed shortlist", async ({
+    page,
+  }) => {
+    // Retired course: Last 5 yrs is muted/disabled with No grades.
+    await page.goto(`/courses/${retiredCode}`);
+    const coursePopover = page.locator(
+      "header.course-heading details[data-timeframe-popover]",
+    );
+    await coursePopover.locator("summary").click();
+    const disabled5y = coursePopover.locator('[data-timeframe-disabled="5y"]');
+    await expect(disabled5y).toBeVisible();
+    await expect(disabled5y).toHaveAttribute("aria-disabled", "true");
+    await expect(disabled5y).toContainText("No grades");
+    await expect(
+      coursePopover.locator('a[data-timeframe-choice="5y"]'),
+    ).toHaveCount(0);
+
+    // Mixed shortlist (active + retired): Last 5 yrs stays enabled.
+    await page.goto(`/shortlist?courses=gxsj,${retiredCode}`);
+    const mixedPopover = page.locator(
+      ".shortlist-page .head details[data-timeframe-popover]",
+    );
+    await mixedPopover.locator("summary").click();
+    await expect(
+      mixedPopover.locator('a[data-timeframe-choice="5y"]'),
+    ).toBeVisible();
+    await expect(
+      mixedPopover.locator('[data-timeframe-disabled="5y"]'),
+    ).toHaveCount(0);
+
+    // All-retired shortlist: Last 5 yrs is muted/disabled with No grades.
+    await page.goto(`/shortlist?courses=${retiredCode}`);
+    const retiredShortlistPopover = page.locator(
+      ".shortlist-page .head details[data-timeframe-popover]",
+    );
+    await retiredShortlistPopover.locator("summary").click();
+    const shortlistDisabled5y = retiredShortlistPopover.locator(
+      '[data-timeframe-disabled="5y"]',
+    );
+    await expect(shortlistDisabled5y).toBeVisible();
+    await expect(shortlistDisabled5y).toContainText("No grades");
   });
 });

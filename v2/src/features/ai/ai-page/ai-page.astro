@@ -150,7 +150,10 @@ const grokSteps = [m.grok2, m.grok3];
       <p>
         <RichText
           message={t(m.developersText)}
-          links={[{ href: mcpDocsUrl }, { href: apiDocsUrl }]}
+          links={[
+            { href: mcpDocsUrl, external: true },
+            { href: apiDocsUrl, external: true },
+          ]}
         />
       </p>
     </ContentCard>

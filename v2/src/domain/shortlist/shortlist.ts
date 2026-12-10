@@ -1,8 +1,10 @@
 import type { Offering } from "../course/course-cues.ts";
 import type { Grades } from "../grades/grades.ts";
 import {
+  allTimeframesAvailable,
   applyTimeframeParams,
   type Timeframe,
+  type TimeframeAvailability,
 } from "../terms/timeframe.ts";
 
 /** Maximum number of courses kept in a shortlist. */
@@ -68,6 +70,8 @@ export interface ShortlistCourse {
   readonly range: string | undefined;
   /** Quiet fallback notice when the course had no grades in the active timeframe. */
   readonly timeframeFallback?: string | undefined;
+  /** Whether 5y and 10y presets have graded data for this course. */
+  readonly timeframeAvailability?: TimeframeAvailability | undefined;
   readonly offering: Offering | undefined;
   readonly recentYears: readonly ShortlistYearOfferings[];
   readonly gradedPerYear: number;
@@ -202,4 +206,21 @@ export function toggleShortlist(
   return codes.includes(code)
     ? removeFromShortlist(codes, code)
     : addToShortlist(codes, code);
+}
+
+/**
+ * Combined timeframe availability across a shortlist: a preset stays enabled
+ * whenever at least one shortlisted course has graded data in that window.
+ * Empty shortlists keep all presets enabled.
+ */
+export function shortlistTimeframeAvailability(
+  courses: readonly ShortlistCourse[],
+): TimeframeAvailability {
+  if (courses.length === 0) {
+    return allTimeframesAvailable;
+  }
+  return {
+    has5y: courses.some((c) => c.timeframeAvailability?.has5y ?? true),
+    has10y: courses.some((c) => c.timeframeAvailability?.has10y ?? true),
+  };
 }

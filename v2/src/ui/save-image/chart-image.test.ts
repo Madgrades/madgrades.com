@@ -249,7 +249,7 @@ describe("drawChart", () => {
     expect(dots.lineDashes).toHaveLength(0);
   });
 
-  it("adds stripes in paired GPA bars mode and diamonds plus dashed hairline in dots mode", () => {
+  it("adds stripes in paired GPA bars mode and discrete diamonds without connecting lines in dots mode", () => {
     const chart: GpaChartImage = {
       kind: "gpa",
       title: "GPA comparison",
@@ -268,7 +268,7 @@ describe("drawChart", () => {
 
     const dots = mockContext();
     drawChart(dots.ctx, chart, colors, 900, 520, "dots");
-    expect(dots.lineDashes).toContainEqual([5, 4]);
+    expect(dots.lineDashes).toHaveLength(0);
     // 2 primary dots + 1 primary legend circle = 3 circles.
     expect(dots.arcs).toHaveLength(3);
     // 2 compare diamonds + 1 compare legend diamond = 3 closed diamond paths.

@@ -37,11 +37,13 @@ export interface PointerSample {
   readonly x: number;
   readonly y: number;
   readonly vx: number;
+  readonly vy?: number;
 }
 
 const LOCAL_BUCKET_PX = 8;
 const MAX_LOCAL_FLAKES = 3;
-const STIR_RADIUS_PX = 56;
+export const STIR_RADIUS_PX = 26;
+export const MAX_STIR_PER_EVENT = 10;
 
 const HERO_MOUND_PEAKS: readonly {
   readonly center: number;
@@ -281,16 +283,18 @@ export function trySettleFlake(
 }
 
 /**
- * Stirs settled flakes near the pointer back into the air, returning the
- * remaining settled flakes and the newly stirred flakes with drift impulses.
+ * Gently peels outer/top settled flakes near the pointer back into the air,
+ * capping removals at `maxStirred` so no settled flake is ever deleted without
+ * a corresponding visible puff particle.
  */
 export function stirFlakesNearPointer(
   pointer: PointerSample,
   rims: readonly SnowRim[],
   settled: readonly SettledFlake[],
   jitter: () => number = Math.random,
+  maxStirred: number = MAX_STIR_PER_EVENT,
 ): { remaining: SettledFlake[]; stirred: StirredFlake[] } {
-  if (settled.length === 0 || rims.length === 0) {
+  if (settled.length === 0 || rims.length === 0 || maxStirred <= 0) {
     return { remaining: [...settled], stirred: [] };
   }
   const rimById = new Map<number, SnowRim>();
@@ -298,13 +302,36 @@ export function stirFlakesNearPointer(
     rimById.set(rim.id, rim);
   }
 
+  // Track the local top surface height per horizontal bucket on each rim so
+  // brushing peels outer/top flakes first instead of erasing deep buried snow.
+  const localSurface = new Map<string, number>();
+  for (const flake of settled) {
+    const bucket = Math.floor(flake.offsetX / LOCAL_BUCKET_PX);
+    const key = `${String(flake.rimId)}:${String(bucket)}`;
+    const prev = localSurface.get(key) ?? 0;
+    if (flake.offsetY > prev) {
+      localSurface.set(key, flake.offsetY);
+    }
+  }
+
+  interface Candidate {
+    readonly flake: SettledFlake;
+    readonly x: number;
+    readonly y: number;
+    readonly dx: number;
+    readonly dist: number;
+    readonly proximity: number;
+    readonly depthFromTop: number;
+    readonly peelChance: number;
+  }
+
   const remaining: SettledFlake[] = [];
-  const stirred: StirredFlake[] = [];
-  const clampedPointerVx = Math.max(-240, Math.min(240, pointer.vx));
+  const candidates: Candidate[] = [];
 
   for (const flake of settled) {
     const rim = rimById.get(flake.rimId);
     if (rim === undefined) {
+      remaining.push(flake);
       continue;
     }
     const x = rim.left + flake.offsetX;
@@ -318,21 +345,74 @@ export function stirFlakesNearPointer(
       continue;
     }
 
+    const bucket = Math.floor(flake.offsetX / LOCAL_BUCKET_PX);
+    const key = `${String(flake.rimId)}:${String(bucket)}`;
+    const surfaceY = localSurface.get(key) ?? flake.offsetY;
+    const depthFromTop = Math.max(0, surfaceY - flake.offsetY);
     const proximity = 1 - dist / STIR_RADIUS_PX;
-    const outward = dx === 0 ? (jitter() - 0.5) * 24 : Math.sign(dx) * 18;
-    const impulseX =
-      clampedPointerVx * 0.28 +
-      outward * (0.5 + proximity) +
-      (jitter() - 0.5) * 28;
-    const impulseY = -(28 + proximity * 46 + jitter() * 18);
 
-    stirred.push({
+    let peelChance = 0;
+    if (depthFromTop <= 2.5) {
+      peelChance = 0.28 + proximity * 0.48;
+    } else if (depthFromTop <= 5.5) {
+      peelChance = 0.06 + proximity * 0.14;
+    }
+
+    if (peelChance <= 0) {
+      remaining.push(flake);
+      continue;
+    }
+
+    candidates.push({
+      flake,
       x,
       y,
+      dx,
+      dist,
+      proximity,
+      depthFromTop,
+      peelChance,
+    });
+  }
+
+  if (candidates.length === 0) {
+    return { remaining, stirred: [] };
+  }
+
+  // Peel outermost/topmost flakes closest to the pointer first.
+  candidates.sort(
+    (a, b) => a.depthFromTop - b.depthFromTop || a.dist - b.dist,
+  );
+
+  const stirred: StirredFlake[] = [];
+  const clampedPointerVx = Math.max(-220, Math.min(220, pointer.vx));
+  const clampedPointerVy = Math.max(-160, Math.min(160, pointer.vy ?? 0));
+
+  for (const candidate of candidates) {
+    if (stirred.length >= maxStirred || jitter() >= candidate.peelChance) {
+      remaining.push(candidate.flake);
+      continue;
+    }
+
+    const outward =
+      candidate.dx === 0
+        ? (jitter() - 0.5) * 18
+        : Math.sign(candidate.dx) * 14;
+    const impulseX =
+      clampedPointerVx * (0.34 + candidate.proximity * 0.16) +
+      outward * (0.25 + candidate.proximity * 0.4) +
+      (jitter() - 0.5) * 20;
+    const impulseY =
+      -(18 + candidate.proximity * 32 + jitter() * 16) +
+      clampedPointerVy * 0.12;
+
+    stirred.push({
+      x: candidate.x,
+      y: candidate.y,
       impulseX,
       impulseY,
-      size: flake.size,
-      tone: flake.tone,
+      size: candidate.flake.size,
+      tone: candidate.flake.tone,
     });
   }
 

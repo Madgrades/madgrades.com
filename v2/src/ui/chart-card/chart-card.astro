@@ -22,7 +22,7 @@ interface Props {
   filterResults?: boolean;
   /** Shows a Chart | Table toggle when the card contains a semantic table. */
   tableToggle?: boolean;
-  /** Shows Bars | Dots | Table instead of Chart | Table (for GPA by term). */
+  /** Shows Dots | Bars | Table (defaulting to Dots) instead of Chart | Table (for GPA by term). */
   dotsToggle?: boolean;
 }
 const {
@@ -55,6 +55,7 @@ const hasToolbar =
 <section
   id={id}
   class:list={["chart-card", className]}
+  data-view={dotsToggle ? "dots" : undefined}
   data-filter-results={filterResults ? "" : undefined}
 >
   <div class="head">
@@ -67,24 +68,36 @@ const hasToolbar =
       <div class="toolbar-primary">
         {tableToggle && (
           <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
-            <button
-              type="button"
-              class="view-btn"
-              data-chart-view="chart"
-              aria-pressed="true"
-            >
-              <Icon name="chart" size={14} />
-              <span>{dotsToggle ? t(m.bars) : t(m.chart)}</span>
-            </button>
-            {dotsToggle && (
+            {dotsToggle ? (
+              <>
+                <button
+                  type="button"
+                  class="view-btn"
+                  data-chart-view="dots"
+                  aria-pressed="true"
+                >
+                  <Icon name="dots" size={14} />
+                  <span>{t(m.dots)}</span>
+                </button>
+                <button
+                  type="button"
+                  class="view-btn"
+                  data-chart-view="chart"
+                  aria-pressed="false"
+                >
+                  <Icon name="chart" size={14} />
+                  <span>{t(m.bars)}</span>
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
                 class="view-btn"
-                data-chart-view="dots"
-                aria-pressed="false"
+                data-chart-view="chart"
+                aria-pressed="true"
               >
-                <Icon name="dots" size={14} />
-                <span>{t(m.dots)}</span>
+                <Icon name="chart" size={14} />
+                <span>{t(m.chart)}</span>
               </button>
             )}
             <button
@@ -476,13 +489,11 @@ const hasToolbar =
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .chart-card[data-view="table"] :global(tbody tr:last-child th),
-  .chart-card[data-view="table"] :global(tbody tr:last-child td) {
+  .chart-card[data-view="table"] :global(tbody tr:last-child :is(th, td)) {
     border-bottom: 0;
   }
 
-  .chart-card[data-view="table"] :global(tbody tr:hover th),
-  .chart-card[data-view="table"] :global(tbody tr:hover td) {
+  .chart-card[data-view="table"] :global(tbody tr:hover :is(th, td)) {
     background: var(--color-surface-hover);
   }
 
@@ -493,6 +504,20 @@ const hasToolbar =
 
     h2 {
       font-size: 1.2rem;
+    }
+
+    .chart-card[data-view="table"] :global(table) {
+      font-size: var(--font-size-xs);
+    }
+
+    .chart-card[data-view="table"] :global(:is(th, td)) {
+      padding: var(--space-2);
+    }
+
+    .chart-card[data-view="table"] :global(thead th) {
+      white-space: normal;
+      line-height: 1.25;
+      vertical-align: bottom;
     }
   }
 </style>

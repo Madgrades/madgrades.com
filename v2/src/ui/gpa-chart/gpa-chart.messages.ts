@@ -23,30 +23,32 @@ export const gpaChartMessages = {
   },
   sourcePdfWithPages: /*i18n*/ {
     id: "gpaChart.sourcePdfWithPages",
-    message: "PDF {pages}",
-    comment: "Compact PDF source link in a term row, such as 'PDF p. 110'.",
+    message: "Grade Report {pages}",
+    comment:
+      "Compact Grade Report source link in a term row, such as 'Grade Report p. 110'.",
   },
   sourcePdf: /*i18n*/ {
     id: "gpaChart.sourcePdf",
-    message: "PDF",
-    comment: "Compact PDF source link in a term row without a page number.",
+    message: "Grade Report",
+    comment:
+      "Compact Grade Report source link in a term row without a page number.",
   },
   sourceCsv: /*i18n*/ {
     id: "gpaChart.sourceCsv",
     message: "CSV",
     comment: "Compact CSV source link in a term row.",
   },
-  sourceReport: /*i18n*/ {
-    id: "gpaChart.sourceReport",
-    message: "Report",
+  sourceReportTitle: /*i18n*/ {
+    id: "gpaChart.sourceReportTitle",
+    message: "Report a data issue",
     comment:
-      "Compact per-term link in the GPA table opening a pre-filled data issue email.",
+      "Tooltip title for the per-term flag icon button in the GPA by term table.",
   },
   sourceReportAria: /*i18n*/ {
     id: "gpaChart.sourceReportAria",
     message: "Report a data issue for {term}",
     comment:
-      "Accessible label for a per-term Report link in the GPA by term table.",
+      "Accessible label for a per-term flag icon button in the GPA by term table.",
   },
   filterTerm: /*i18n*/ {
     id: "gpaChart.filterTerm",

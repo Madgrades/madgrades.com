@@ -483,13 +483,13 @@ describe("CoursePage source citations", () => {
     const gpaSection = html.slice(gpaIdx);
 
     // Grade distribution: single-term attribution.
-    expect(gradeSection).toContain("Fall 2024 PDF (p. 290)");
+    expect(gradeSection).toContain("Fall 2024 Grade Report (p. 290)");
     expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
     expect(gradeSection).toContain("1252.csv?plain=1#L120-L125");
     expect(gradeSection).toContain("Raw CSV");
 
-    // GPA by term: multi-term attribution covering all 3 terms, never single-term PDF.
-    expect(gpaSection).not.toContain("Fall 2024 PDF (p. 290)");
+    // GPA by term: multi-term attribution covering all 3 terms, never single-term Grade Report.
+    expect(gpaSection).not.toContain("Fall 2024 Grade Report (p. 290)");
     expect(gpaSection).toContain("UW-Madison Registrar");
     expect(gpaSection).toContain("3 term sources");
     expect(gpaSection).toContain('aria-current="true"');
@@ -500,7 +500,8 @@ describe("CoursePage source citations", () => {
     expect(gpaSection).toContain(
       'aria-label="Report a data issue for Fall 2024"',
     );
-    expect(gpaSection).toContain(">Report</a>");
+    expect(gpaSection).toContain('title="Report a data issue"');
+    expect(gpaSection).not.toContain(">Report</a>");
   });
 
   it("scopes Grade distribution multi-term citations to the active timeframe while GPA by term lists all terms", async () => {

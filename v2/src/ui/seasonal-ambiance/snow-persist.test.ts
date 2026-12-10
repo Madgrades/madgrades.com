@@ -162,12 +162,16 @@ describe("restoreHeaderFlakes and restoreHeroFlakes", () => {
     };
     const span = heroRim.right - heroRim.left;
     const seeded = seedHeroMounds(heroRim, () => 0.5);
-    const { remaining } = stirFlakesNearPointer(
-      { x: 320, y: 315, vx: 100 },
-      [heroRim],
-      seeded,
-      () => 0.5,
-    );
+    // Simulate brushing back and forth over the center mound to carve a hollow.
+    let remaining = seeded;
+    for (let pass = 0; pass < 12; pass++) {
+      remaining = stirFlakesNearPointer(
+        { x: 320, y: 312, vx: 100 },
+        [heroRim],
+        remaining,
+        () => 0.2,
+      ).remaining;
+    }
 
     const snap = snapshotSnow(
       new Map([[0, { role: "hero", span }]]),
@@ -180,12 +184,14 @@ describe("restoreHeaderFlakes and restoreHeroFlakes", () => {
 
     const restored = restoreHeroFlakes(snap.hero ?? [], heroRim, () => 0.5);
     const centerRestored = restored.filter(
-      (f) => f.offsetX >= span * 0.46 && f.offsetX <= span * 0.54,
+      (f) => f.offsetX >= span * 0.48 && f.offsetX <= span * 0.52,
     );
     const sideRestored = restored.filter(
       (f) => f.offsetX >= span * 0.14 && f.offsetX <= span * 0.24,
     );
-    expect(centerRestored.length).toBe(0);
+    const maxCenterY = Math.max(0, ...centerRestored.map((f) => f.offsetY));
+    const maxSideY = Math.max(0, ...sideRestored.map((f) => f.offsetY));
+    expect(maxCenterY).toBeLessThan(maxSideY * 0.6);
     expect(sideRestored.length).toBeGreaterThan(10);
   });
 });

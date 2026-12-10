@@ -73,6 +73,22 @@ test.describe("home", { tag: "@journey:home" }, () => {
     });
   }
 
+  test("hero specimen starts deterministically on Mathematics and mixes entity types", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name === "phone", "specimen card is desktop-only");
+    await page.goto("/");
+    const specimen = page.locator(".home-hero .specimen");
+    await expect(specimen).toBeVisible();
+    await expect(specimen.locator(".caption-name")).toHaveText("Mathematics");
+    const raw = await specimen.getAttribute("data-specimens");
+    expect(raw).not.toBeNull();
+    const frames = JSON.parse(raw ?? "[]") as { href: string; name: string }[];
+    expect(frames.some((f) => f.href.startsWith("/subjects/"))).toBe(true);
+    expect(frames.some((f) => f.href.startsWith("/courses/"))).toBe(true);
+    expect(frames.some((f) => f.href.startsWith("/terms/"))).toBe(true);
+  });
+
   test("popular subjects show grade sparklines without GPA numbers", async ({
     page,
   }) => {

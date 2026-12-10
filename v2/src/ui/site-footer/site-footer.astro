@@ -28,8 +28,13 @@ interface Props {
   /** Active seasonal ambiance mode; when set, renders an opt-out toggle. */
   season?: Season;
 }
-const { updatedTerm, updatedTermHref, uptime, now, season = "none" } =
-  Astro.props;
+const {
+  updatedTerm,
+  updatedTermHref,
+  uptime,
+  now,
+  season = "none",
+} = Astro.props;
 const seasonLabel =
   season === "winter"
     ? t(m.seasonWinter)
@@ -82,7 +87,12 @@ const shortRevision = revision.slice(0, 7);
             <a href="/about">{t(m.about)}</a>
           </li>
           <li>
-            <a class="external-link" href="https://api.madgrades.com">
+            <a
+              class="external-link"
+              href="https://api.madgrades.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <span>{t(m.api)}</span>
               <Icon name="external" size={12} />
             </a>
@@ -108,7 +118,9 @@ const shortRevision = revision.slice(0, 7);
             {updatedTermHref === undefined ? (
               t(m.updated, { term: updatedTerm })
             ) : (
-              <a href={updatedTermHref}>{t(m.updated, { term: updatedTerm })}</a>
+              <a href={updatedTermHref}>
+                {t(m.updated, { term: updatedTerm })}
+              </a>
             )}
           </p>
         )}
@@ -142,7 +154,14 @@ const shortRevision = revision.slice(0, 7);
         </a>
         <span>{t(m.copyright, { year })}</span>
         <span>
-          {t(m.madeBy)} <a href="https://keenant.com">Keenan Thompson</a>
+          {t(m.madeBy)}{" "}
+          <a
+            href="https://keenant.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Keenan Thompson
+          </a>
         </span>
       </div>
       {sponsor !== undefined && (
@@ -169,6 +188,8 @@ const shortRevision = revision.slice(0, 7);
         <a
           class="badge rev"
           href={`https://github.com/Madgrades/madgrades.com/commit/${revision}`}
+          target="_blank"
+          rel="noopener noreferrer"
         >
           <Icon name="branch" size={13} />
           {t(m.revision, { revision: shortRevision })}
@@ -176,6 +197,8 @@ const shortRevision = revision.slice(0, 7);
         <a
           class={`badge uptime ${uptimeTone(uptime)}`}
           href="https://stats.uptimerobot.com/pZaStpJFAt"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           <Icon name={uptimeIcon} size={13} />
           {uptimeText}
@@ -197,8 +220,10 @@ const shortRevision = revision.slice(0, 7);
 
   .columns {
     display: grid;
-    grid-template-columns:
-      minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.35fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(
+        0,
+        1.35fr
+      ) minmax(0, 1.15fr);
     gap: var(--space-6);
   }
 

@@ -6,15 +6,15 @@ export const sourceAttributionMessages = {
   },
   termPdfWithPages: /*i18n*/ {
     id: "sourceAttribution.termPdfWithPages",
-    message: "{term} PDF ({pages})",
+    message: "{term} Grade Report ({pages})",
     comment:
-      "Link to the Registrar PDF for one term with page number, such as 'Spring 2026 PDF (p. 110)'.",
+      "Link to the Registrar Grade Report for one term with page number, such as 'Spring 2026 Grade Report (p. 110)'.",
   },
   termPdf: /*i18n*/ {
     id: "sourceAttribution.termPdf",
-    message: "{term} PDF",
+    message: "{term} Grade Report",
     comment:
-      "Link to the Registrar PDF for one term when no page number is recorded.",
+      "Link to the Registrar Grade Report for one term when no page number is recorded.",
   },
   csv: /*i18n*/ {
     id: "sourceAttribution.csv",
@@ -46,27 +46,21 @@ export const sourceAttributionMessages = {
   },
   rowPdfWithPages: /*i18n*/ {
     id: "sourceAttribution.rowPdfWithPages",
-    message: "PDF {pages}",
+    message: "Grade Report {pages}",
     comment:
-      "Compact PDF source link in an expanded term citation row, such as 'PDF p. 290'.",
+      "Compact Grade Report source link in an expanded term citation row, such as 'Grade Report p. 290'.",
   },
   rowPdf: /*i18n*/ {
     id: "sourceAttribution.rowPdf",
-    message: "PDF",
+    message: "Grade Report",
     comment:
-      "Compact PDF source link in an expanded term citation row without a page number.",
-  },
-  rowReport: /*i18n*/ {
-    id: "sourceAttribution.rowReport",
-    message: "Report",
-    comment:
-      "Compact per-term link opening a pre-filled email to report a data issue for that term.",
+      "Compact Grade Report source link in an expanded term citation row without a page number.",
   },
   rowReportAria: /*i18n*/ {
     id: "sourceAttribution.rowReportAria",
     message: "Report a data issue for {term}",
     comment:
-      "Accessible label for a per-term Report link in the expanded source citations list.",
+      "Accessible label for a per-term flag icon button in the expanded source citations list.",
   },
   selectedTerm: /*i18n*/ {
     id: "sourceAttribution.selectedTerm",

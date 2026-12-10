@@ -11,24 +11,12 @@ defineGolden({
   name: "gpa-chart-dots",
   path: "/courses/gxsj/introduction-to-algorithms",
   selector: "#gpa-by-term",
-  prepare: async (page) => {
-    await page
-      .locator("#gpa-by-term")
-      .getByRole("button", { name: "Dots", exact: true })
-      .click();
-  },
 });
 
 defineGolden({
   name: "gpa-chart-dots-compare",
   path: "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085",
   selector: "#gpa-by-term",
-  prepare: async (page) => {
-    await page
-      .locator("#gpa-by-term")
-      .getByRole("button", { name: "Dots", exact: true })
-      .click();
-  },
 });
 
 defineGolden({
@@ -52,6 +40,10 @@ test.describe("gpa-chart bar hover visibility", () => {
         localStorage.setItem("madgrades-theme", t);
       }, theme);
       await page.goto("/courses/gxsj/introduction-to-algorithms");
+      await page
+        .locator("#gpa-by-term")
+        .getByRole("button", { name: "Bars", exact: true })
+        .click();
 
       const chart = page.locator("#gpa-by-term .gpa-chart");
       const column = chart.locator(".column.clickable").first();

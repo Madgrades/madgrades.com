@@ -136,15 +136,67 @@ describe("GpaChart tooltips", () => {
       },
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
-    expect(html).toContain("PDF p. 110");
+    expect(html).toContain("Grade Report p. 110");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
     );
-    expect(html).toContain(">CSV</a>");
+    expect(html).toContain(">CSV</a>)");
     expect(html).toContain('aria-label="Report a data issue for Spring 2026"');
-    expect(html).toContain(">Report</a>");
+    expect(html).toContain('title="Report a data issue"');
+    expect(html).not.toContain(">Report</a>");
     expect(html).toContain("mailto:hello@madgrades.com?subject=");
+  });
+
+  it("keeps the Source column in two-series instructor comparison tables", async () => {
+    const container = await AstroContainer.create();
+    const sources = new Map([
+      [
+        1264,
+        {
+          termCode: 1264,
+          pdfPageStart: 313,
+          pdfPageEnd: 313,
+          cleanCsvLineStart: 421,
+          cleanCsvLineEnd: 421,
+          rawCsvLineStart: 812,
+          rawCsvLineEnd: 812,
+          pdfUrl:
+            "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/1264-grades.pdf#page=313",
+          cleanCsvUrl:
+            "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv#L421",
+          rawCsvUrl:
+            "https://github.com/Madgrades/madgrades-course-data/blob/main/raw/1264-PDGR.csv#L812",
+        },
+      ],
+    ]);
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2025", "Spring 2026"],
+        termCodes: [1262, 1264],
+        series: [
+          { name: "Course cumulative", tone: "primary", values: [3.1, 3.3] },
+          { name: "MARC RENAULT", tone: "compare", values: [undefined, 3.45] },
+        ],
+        sources,
+        report: {
+          entityName: "COMP SCI 577: Introduction to Algorithms",
+          entityCode: "gxsj",
+          pagePath:
+            "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085",
+        },
+      },
+    });
+    expect(html).toMatch(/<th scope="col"[^>]*>Course cumulative<\/th>/);
+    expect(html).toMatch(/<th scope="col"[^>]*>MARC RENAULT<\/th>/);
+    expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
+    expect(html).toContain("Grade Report p. 313");
+    expect(html).toContain(
+      'href="/sources/pdf/1264.pdf#page=313" target="_blank" rel="noopener noreferrer"',
+    );
+    expect(html).toContain(">CSV</a>)");
+    expect(html).toContain('title="Report a data issue"');
+    expect(html).toContain('aria-label="Report a data issue for Spring 2026"');
   });
 
   it("omits the Source column when no term has provenance", async () => {
@@ -160,7 +212,7 @@ describe("GpaChart tooltips", () => {
     expect(html).not.toMatch(/<th scope="col"[^>]*>Source<\/th>/);
   });
 
-  it("renders zoomed dots-layer ticks and hairlines alongside bars", async () => {
+  it("renders zoomed dots-layer ticks without connecting hairlines", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GpaChart, {
       props: {
@@ -178,7 +230,7 @@ describe("GpaChart tooltips", () => {
     expect(html).toContain(">2.5<");
     expect(html).toContain(">3.0<");
     expect(html).toContain(">3.5<");
-    expect(html).toMatch(/class="hairline[ "]/);
+    expect(html).not.toMatch(/class="hairline[ "]/);
     expect(html).toContain("--y-dots:");
   });
 

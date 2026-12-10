@@ -118,6 +118,31 @@ test.describe("seasonal ambiance modes", () => {
     ).toBeNull();
   });
 
+  test("winter snow mounts hero drift on a child canvas inside .home-hero .search-box with CLS = 0", async ({
+    page,
+  }) => {
+    await page.addInitScript(installClsObserver);
+    await page.goto("/?season=winter");
+    const canvas = page.locator("[data-seasonal-canvas]");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+
+    const heroCanvas = page.locator(
+      ".home-hero .search-box > canvas[data-hero-snow-canvas]",
+    );
+    await expect(heroCanvas).toHaveCount(1);
+    await expect(heroCanvas).toHaveAttribute("aria-hidden", "true");
+    await expect(heroCanvas).toHaveCSS("position", "absolute");
+    await expect(heroCanvas).toHaveCSS("pointer-events", "none");
+
+    const { cls, unfiltered } = await measureCls(page);
+    expect(cls).toBeLessThan(0.001);
+    expect(unfiltered).toBeLessThan(0.001);
+
+    // Turning seasonal effects off removes the hero child canvas too.
+    await page.locator("[data-seasonal-toggle]").click();
+    await expect(heroCanvas).toHaveCount(0);
+  });
+
   test("winter snow persists settled hero drift and falling flakes across pages", async ({
     page,
   }) => {

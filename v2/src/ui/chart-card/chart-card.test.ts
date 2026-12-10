@@ -101,7 +101,7 @@ describe("ChartCard", () => {
     expect(html).toContain("表格");
   });
 
-  it("renders Bars | Dots | Table when dotsToggle is enabled", async () => {
+  it("renders Dots | Bars | Table defaulting to Dots when dotsToggle is enabled", async () => {
     const container = await AstroContainer.create();
     const en = await withLocale("en", () =>
       container.renderToString(ChartCard, {
@@ -111,11 +111,18 @@ describe("ChartCard", () => {
         },
       }),
     );
-    expect(en).toContain('data-chart-view="chart"');
-    expect(en).toContain('data-chart-view="dots"');
-    expect(en).toContain('data-chart-view="table"');
-    expect(en).toContain("Bars");
+    expect(en).toContain('data-view="dots"');
+    expect(en).toContain('data-chart-view="dots" aria-pressed="true"');
+    expect(en).toContain('data-chart-view="chart" aria-pressed="false"');
+    expect(en).toContain('data-chart-view="table" aria-pressed="false"');
+    const dotsIdx = en.indexOf('data-chart-view="dots"');
+    const barsIdx = en.indexOf('data-chart-view="chart"');
+    const tableIdx = en.indexOf('data-chart-view="table"');
+    expect(dotsIdx).toBeGreaterThan(-1);
+    expect(barsIdx).toBeGreaterThan(dotsIdx);
+    expect(tableIdx).toBeGreaterThan(barsIdx);
     expect(en).toContain("Dots");
+    expect(en).toContain("Bars");
     expect(en).toContain("Table");
     expect(en.match(/<svg[^>]*class="icon/g)?.length).toBeGreaterThanOrEqual(3);
 
@@ -127,8 +134,8 @@ describe("ChartCard", () => {
         },
       }),
     );
-    expect(zh).toContain("柱状");
     expect(zh).toContain("散点");
+    expect(zh).toContain("柱状");
     expect(zh).toContain("表格");
   });
 

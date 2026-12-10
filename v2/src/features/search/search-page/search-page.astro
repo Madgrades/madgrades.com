@@ -245,7 +245,7 @@ const allCoursesActive =
   query.levels.length === 0 &&
   query.termCode === undefined &&
   query.offering === undefined;
-const quickFilters = showQuickFilters
+const canonicalQuickFilters = showQuickFilters
   ? [
       {
         label: t(m.allCourses),
@@ -291,6 +291,13 @@ const quickFilters = showQuickFilters
       }),
     ]
   : [];
+// Active pills lead the strip so a filter that is on stays in view on
+// phones; each group keeps the canonical order. Toggling navigates, so the
+// reorder only shows on the next page.
+const quickFilters = [
+  ...canonicalQuickFilters.filter((filter) => filter.active),
+  ...canonicalQuickFilters.filter((filter) => !filter.active),
+];
 const adIndex = Math.min(adAfter, results.courses.length) - 1;
 ---
 

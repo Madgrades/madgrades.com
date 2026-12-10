@@ -45,7 +45,6 @@ export interface ChartColors {
   readonly compare: string;
   readonly histBar: string;
   readonly histBarPeak: string;
-  readonly histPeakEdge: string;
   readonly histLabelPeak: string;
   readonly accent: string;
   readonly font: string;
@@ -270,10 +269,6 @@ function drawGradeChart(
       } else if (isPeak) {
         context.fillStyle = colors.histBarPeak;
         context.fillRect(barX, barY, barWidth, barHeight);
-        if (barHeight > 0) {
-          context.fillStyle = colors.histPeakEdge;
-          context.fillRect(barX, barY, barWidth, Math.min(3, barHeight));
-        }
       } else {
         context.fillStyle = colors.histBar;
         context.fillRect(barX, barY, barWidth, barHeight);

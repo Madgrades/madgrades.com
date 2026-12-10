@@ -561,6 +561,12 @@ msgstr "Avg. GPA"
 msgid "searchBox.closeSearch"
 msgstr "Back"
 
+#. Link returning to the equivalent page on madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
+msgstr "Back to classic Madgrades"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -570,6 +576,18 @@ msgstr "Bars"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
 msgstr "Best Match"
+
+#. Short pill badge shown on beta.madgrades.com
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.badge"
+msgstr "Beta"
+
+#. Accessible landmark label for the public beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.region"
+msgstr "Beta preview"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -1798,6 +1816,12 @@ msgstr "Pick an instructor to compare"
 msgid "searchBox.previewChart"
 msgstr "Preview grade distribution"
 
+#. Short status line in the beta preview bar
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.summary"
+msgstr "Previewing the new Madgrades"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.previous"
@@ -2050,6 +2074,12 @@ msgstr "Semester: All"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.semesters"
 msgstr "Semesters"
+
+#. Mailto link for reporting beta feedback
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedback"
+msgstr "Send feedback"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

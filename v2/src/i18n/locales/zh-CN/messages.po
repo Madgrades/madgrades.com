@@ -494,6 +494,12 @@ msgstr "所有学期"
 msgid "courseFilters.allSemestersFor"
 msgstr "所有学期（{name}）"
 
+#. Label beside a course's overall average GPA in the course page heading, such as '3.42 All-time Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.allTimeGpaStat"
+msgstr "历史平均 GPA"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"

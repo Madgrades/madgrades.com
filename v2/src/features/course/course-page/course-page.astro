@@ -39,7 +39,12 @@ import {
   type ComparePickerLabels,
 } from "../../../islands/compare-picker/compare-picker.tsx";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
-import { headingListings, selectionLabel } from "./course-labels.ts";
+import {
+  cumulativeTermRange,
+  headingListings,
+  selectionLabel,
+  termRangeLabel,
+} from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
 interface Props {
@@ -73,15 +78,8 @@ const chartTitle = comparing
 // The card's header: the selection alone, since the page title names the
 // course.
 const cardTitle = comparing ? t(m.cardTitleCompare, { selection }) : selection;
-const range =
-  view.range === undefined
-    ? undefined
-    : view.range.first.code === view.range.last.code
-      ? termName(view.range.first)
-      : t(m.range, {
-          first: termName(view.range.first),
-          last: termName(view.range.last),
-        });
+const range = termRangeLabel(view.range);
+const allTimeRange = termRangeLabel(cumulativeTermRange(view));
 // With an instructor picked, v1 drew the course's line over every term and
 // the instructor's beside it, with gaps where they didn't teach.
 const chosenInstructor = view.instructorOptions.find(
@@ -194,7 +192,7 @@ const pickerLabels: ComparePickerLabels = {
     title={title}
     listings={headingListings(course, view.latestSubjectCodes, subjects)}
     grades={view.cumulative}
-    range={range}
+    range={allTimeRange}
     saveCode={course.code}
   />
   {view.range === undefined ? (

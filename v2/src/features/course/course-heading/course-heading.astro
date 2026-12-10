@@ -80,7 +80,7 @@ function parts(listing: Listing): { subject: string; number: string } {
       <p class="gpa">
         <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
         <span class="gpa-text">
-          <span class="label">{t(stat.gpa)}</span>
+          <span class="label">{t(m.allTimeGpa)}</span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />
         </span>
       </p>

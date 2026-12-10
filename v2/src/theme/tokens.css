@@ -57,17 +57,16 @@
   --color-info-text: #2a5d52;
   --color-focus: #c5050c;
 
-  /* Names and numbers in a bookish serif; everything else in a plain
-     humanist sans from the same family, so the two sit as one voice. Both
-     are self-hosted variable fonts (imported in PageLayout) with system
-     fallbacks. */
+  /* Names and numbers in a self-hosted bookish serif (preloaded with
+     font-display: optional); body copy and UI controls in each platform's
+     native sans stack so body text paints immediately with zero swap shift. */
   --font-sans:
-    "Source Sans 3 Variable", ui-sans-serif, system-ui, "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    ui-sans-serif, system-ui, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Noto Color Emoji";
   --font-serif:
-    "Source Serif 4 Variable", "Iowan Old Style", Charter, Georgia,
-    "Songti SC", "Noto Serif CJK SC", serif;
+    "Source Serif 4 Variable", "Iowan Old Style", Charter, Georgia, "Songti SC",
+    "Noto Serif CJK SC", serif;
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     "Courier New", monospace;

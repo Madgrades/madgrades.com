@@ -2,8 +2,7 @@
 // Every page's frame: head, header, main and footer. Pages pass their title
 // and description; the theme is set before first paint from what the
 // visitor chose or their system setting.
-import "@fontsource-variable/source-serif-4";
-import "@fontsource-variable/source-sans-3";
+import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2?url";
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
@@ -75,6 +74,13 @@ const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={serifFontUrl}
+      crossorigin
     />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

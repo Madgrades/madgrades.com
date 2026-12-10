@@ -112,4 +112,11 @@ describe("PageLayout for crawlers and assistants", () => {
     );
     expect(html).toContain("viewport-fit=cover");
   });
+
+  it("preloads the Latin Source Serif 4 variable woff2 font", async () => {
+    const html = await render("en");
+    expect(html).toMatch(
+      /<link rel="preload" as="font" type="font\/woff2" href="[^"]*source-serif-4-latin-wght-normal[^"]*\.woff2" crossorigin/,
+    );
+  });
 });

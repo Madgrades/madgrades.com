@@ -429,6 +429,12 @@ msgstr "All {count} subjects"
 msgid "home.offeredNextTerm.all"
 msgstr "All {term} courses"
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr "All courses"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -595,11 +601,6 @@ msgstr "By term"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
 msgstr "Cancel"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
-msgstr "Catalog (Subject)"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1507,6 +1508,11 @@ msgid "about.methodology"
 msgstr "Methodology"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr "Most Graded"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "Name it Madgrades, paste the link and choose Add."
@@ -1810,6 +1816,12 @@ msgstr "Privacy Policy"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
+
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
+msgstr "Quick filters"
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id

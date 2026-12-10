@@ -432,6 +432,12 @@ msgstr "全部 {count} 个学科"
 msgid "home.offeredNextTerm.all"
 msgstr "查看{term}全部课程"
 
+#. Quick filter pill that resets filters to show all courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilter.all"
+msgstr "全部课程"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allInstructors"
@@ -598,11 +604,6 @@ msgstr "按学期查看"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.cancel"
 msgstr "取消"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.sort.catalog"
-msgstr "课程目录（按学科）"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1510,6 +1511,11 @@ msgid "about.methodology"
 msgstr "统计方法"
 
 #. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.sort.popular"
+msgstr "评分人数最多"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude4"
 msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
@@ -1813,6 +1819,12 @@ msgstr "隐私政策"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.contactText"
 msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
+
+#. Accessible label for the one-tap quick filter strip.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.quickFilters"
+msgstr "快捷筛选"
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id

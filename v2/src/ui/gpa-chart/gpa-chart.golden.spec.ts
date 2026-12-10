@@ -17,3 +17,15 @@ defineGolden({
       .click();
   },
 });
+
+defineGolden({
+  name: "gpa-chart-dots-compare",
+  path: "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085",
+  selector: "#gpa-by-term",
+  prepare: async (page) => {
+    await page
+      .locator("#gpa-by-term")
+      .getByRole("button", { name: "Dots", exact: true })
+      .click();
+  },
+});

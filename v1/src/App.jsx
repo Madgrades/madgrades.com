@@ -3,7 +3,6 @@ import { BrowserRouter, useLocation } from "react-router-dom";
 import { connect } from "react-redux";
 import SiteHeader from "./containers/SiteHeader";
 import SiteFooter from "./containers/SiteFooter";
-import BetaPreviewSeam from "./containers/BetaPreviewSeam";
 import SponsorBanner from "./containers/SponsorBanner";
 import SPONSOR from "./config/sponsorship";
 import Routes from "./Routes";
@@ -58,7 +57,6 @@ class App extends Component {
         <AnalyticsTracker />
         <div className="App">
           <SiteHeader />
-          <BetaPreviewSeam />
           {SPONSOR && <SponsorBanner sponsor={SPONSOR} />}
           <div className="app-content">
             <Routes />

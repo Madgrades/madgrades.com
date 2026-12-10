@@ -66,6 +66,7 @@ describe("SiteFooter links", () => {
   it("heads its columns and includes the theme and timeframe switchers", async () => {
     const html = await render("en", new Date("2031-03-01T12:00:00Z"));
     for (const heading of [
+      "Browse",
       "Madgrades",
       "Data",
       "Language",
@@ -74,6 +75,7 @@ describe("SiteFooter links", () => {
     ]) {
       expect(html).toMatch(new RegExp(`<h2[^>]*>${heading}</h2>`));
     }
+    expect(html).toContain("Use with AI");
     expect(html).toContain('data-theme-choice="system"');
     expect(html).toContain('data-theme-choice="light"');
     expect(html).toContain('data-theme-choice="dark"');

@@ -5,10 +5,12 @@ import {
   normalizeShortlistCodes,
   parseShortlist,
   parseShortlistCodesParam,
+  parseShortlistViewParam,
   removeFromShortlist,
   serializeShortlist,
   shortlistLimit,
   shortlistSharePath,
+  shortlistViews,
   toggleShortlist,
 } from "./shortlist.ts";
 
@@ -79,6 +81,16 @@ describe("shortlist domain", () => {
     expect(shortlistSharePath(["gxsj", "gmup"])).toBe(
       "/shortlist?courses=gxsj,gmup",
     );
-    expect(shortlistSharePath([])).toBe("/shortlist");
+    expect(shortlistSharePath(["gxsj", "gmup"], shortlistViews.cards)).toBe(
+      "/shortlist?courses=gxsj,gmup&view=cards",
+    );
+    expect(shortlistSharePath(["gxsj", "gmup"], shortlistViews.columns)).toBe(
+      "/shortlist?courses=gxsj,gmup&view=columns",
+    );
+    expect(shortlistSharePath([], shortlistViews.cards)).toBe("/shortlist");
+    expect(parseShortlistViewParam("cards")).toBe("cards");
+    expect(parseShortlistViewParam("columns")).toBe("columns");
+    expect(parseShortlistViewParam("grid")).toBeUndefined();
+    expect(parseShortlistViewParam(null)).toBeUndefined();
   });
 });

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
 import CoursePage from "./course-page.astro";
 
 const fall1996 = {
@@ -96,11 +97,21 @@ function makeView(
 async function render(
   selection: CourseView["selection"],
   overrides: Partial<CourseView> = {},
+  extraProps: {
+    latestTermCode?: number;
+    timeframe?: Timeframe;
+    timeframeSource?: TimeframeSource;
+  } = {},
 ) {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
   return container.renderToString(CoursePage, {
-    props: { course, subjects, view: makeView(selection, overrides) },
+    props: {
+      course,
+      subjects,
+      view: makeView(selection, overrides),
+      ...extraProps,
+    },
   });
 }
 
@@ -178,5 +189,120 @@ describe("CoursePage Reset link", () => {
     expect(both).toMatch(
       /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Clear Fall 2024"/,
     );
+  });
+});
+
+describe("CoursePage timeframe scoping", () => {
+  it("labels Last 5 yrs in CourseHeading, dims out-of-window bars, and stamps span in downloads", async () => {
+    const lowCounts: GradeCounts = {
+      A: 10,
+      AB: 10,
+      B: 40,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
+    const highCounts: GradeCounts = {
+      A: 70,
+      AB: 20,
+      B: 10,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts: lowCounts },
+      { kind: "graded", term: fall, counts: highCounts },
+      { kind: "graded", term: spring2026, counts: highCounts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts: lowCounts },
+        grades: { kind: "graded", counts: lowCounts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+
+    expect(html).toContain("Last 5 yrs Avg GPA");
+    expect(html).toContain("Fall 2024 to Spring 2026");
+    expect(html).toContain("window-band");
+    expect(html).toContain("out-of-window");
+    expect(html).toContain("comp-sci-577-last-5-yrs-2024-2026");
+  });
+
+  it("shows a quiet drift hint on All time when 5-year GPA differs by >= 0.15", async () => {
+    const lowCounts: GradeCounts = {
+      A: 10,
+      AB: 10,
+      B: 40,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
+    const highCounts: GradeCounts = {
+      A: 70,
+      AB: 20,
+      B: 10,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
+    const series = [
+      { kind: "graded", term: fall1996, counts: lowCounts },
+      { kind: "graded", term: spring2026, counts: highCounts },
+    ] as const;
+
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts: lowCounts },
+        grades: { kind: "graded", counts: lowCounts },
+        range: { first: fall1996, last: spring2026 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+      },
+    );
+
+    expect(html).toContain("3.80 last 5 yrs");
+    expect(html).toContain("range=5y");
+  });
+
+  it("falls back to All time with a notice when a retired course has 0 grades in last 5 yrs", async () => {
+    const series = [{ kind: "graded", term: fall1996, counts }] as const;
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        cumulative: { kind: "graded", counts },
+        grades: { kind: "graded", counts },
+        range: { first: fall1996, last: fall1996 },
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "cookie",
+      },
+    );
+
+    expect(html).toContain("All-time Avg GPA");
+    expect(html).toContain("Last taught Fall 1996 · showing all time");
   });
 });

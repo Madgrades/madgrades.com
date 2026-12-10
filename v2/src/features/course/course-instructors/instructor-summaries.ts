@@ -1,6 +1,7 @@
 import type { CourseGrades } from "../../../domain/course/course.ts";
 import type { InstructorOption } from "../../../domain/course/course-view.ts";
 import { noGrades, sumGrades, type Grades } from "../../../domain/grades/grades.ts";
+import { isTermInBounds, type TermBounds } from "../../../domain/terms/timeframe.ts";
 
 /** One instructor tile in the course page's small-multiples grid. */
 export interface InstructorSummary {
@@ -24,6 +25,7 @@ export function buildInstructorSummaries(
   instructors: readonly InstructorOption[],
   courseGrades: CourseGrades | undefined,
   termCode: number | undefined,
+  bounds?: TermBounds,
 ): readonly InstructorSummary[] {
   if (courseGrades === undefined) {
     return instructors.map((instructor) => ({
@@ -36,17 +38,30 @@ export function buildInstructorSummaries(
   }
 
   const termsByInstructor = new Map<string, Set<number>>();
+  const scopedGradesByInstructor = new Map<string, Grades[]>();
   const termGradesByInstructor = new Map<string, Grades[]>();
 
   for (const offering of courseGrades.offerings) {
+    const inBounds = isTermInBounds(offering.termCode, bounds);
     for (const section of offering.sections) {
       for (const instructorId of section.instructorIds) {
-        let terms = termsByInstructor.get(instructorId);
-        if (terms === undefined) {
-          terms = new Set<number>();
-          termsByInstructor.set(instructorId, terms);
+        if (inBounds) {
+          let terms = termsByInstructor.get(instructorId);
+          if (terms === undefined) {
+            terms = new Set<number>();
+            termsByInstructor.set(instructorId, terms);
+          }
+          terms.add(offering.termCode);
+
+          if (bounds !== undefined) {
+            let scoped = scopedGradesByInstructor.get(instructorId);
+            if (scoped === undefined) {
+              scoped = [];
+              scopedGradesByInstructor.set(instructorId, scoped);
+            }
+            scoped.push(section.grades);
+          }
         }
-        terms.add(offering.termCode);
 
         if (termCode !== undefined && offering.termCode === termCode) {
           let list = termGradesByInstructor.get(instructorId);
@@ -60,7 +75,15 @@ export function buildInstructorSummaries(
     }
   }
 
-  return instructors.map((instructor) => {
+  const filtered =
+    bounds === undefined
+      ? instructors
+      : instructors.filter((instructor) => {
+          const termSet = termsByInstructor.get(instructor.id);
+          return termSet !== undefined && termSet.size > 0;
+        });
+
+  return filtered.map((instructor) => {
     const termSet = termsByInstructor.get(instructor.id);
     const termCount =
       termSet !== undefined && termSet.size > 0 ? termSet.size : undefined;
@@ -69,7 +92,9 @@ export function buildInstructorSummaries(
     const grades =
       termCode !== undefined
         ? sumGrades(termGradesByInstructor.get(instructor.id) ?? [])
-        : (courseGrades.instructors.get(instructor.id) ?? noGrades);
+        : bounds === undefined
+          ? (courseGrades.instructors.get(instructor.id) ?? noGrades)
+          : sumGrades(scopedGradesByInstructor.get(instructor.id) ?? []);
 
     return {
       id: instructor.id,

@@ -1,3 +1,4 @@
+import type { TimeframePreset } from "../domain/terms/timeframe.ts";
 import type { RenderLocale } from "../i18n/i18n.ts";
 
 /**
@@ -22,13 +23,20 @@ export interface CacheInput {
   contentType: string | null;
   /** The language the page rendered in. */
   locale: RenderLocale;
+  /** The visitor's saved timeframe cookie preset (defaults to "all"). */
+  timeframe?: TimeframePreset;
   /** True when the response sets a cookie. */
   setsCookie: boolean;
 }
 
-/** The language switcher's route, which sets the `lang` cookie. */
-function isLanguageSwitch(path: string): boolean {
-  return path === "/lang" || path.startsWith("/lang/");
+/** Preference-switching routes that set a cookie and redirect back. */
+function isPreferenceSwitch(path: string): boolean {
+  return (
+    path === "/lang" ||
+    path.startsWith("/lang/") ||
+    path === "/timeframe" ||
+    path.startsWith("/timeframe/")
+  );
 }
 
 /**
@@ -39,7 +47,7 @@ function isLanguageSwitch(path: string): boolean {
 export function cacheControlFor(
   input: CacheInput,
 ): { value: string; force: boolean } | undefined {
-  if (input.setsCookie || isLanguageSwitch(input.path)) {
+  if (input.setsCookie || isPreferenceSwitch(input.path)) {
     return { value: noStoreCacheControl, force: true };
   }
   if (input.contentType?.startsWith("text/html") !== true) {
@@ -48,7 +56,8 @@ export function cacheControlFor(
   const shareable =
     (input.method === "GET" || input.method === "HEAD") &&
     input.status === 200 &&
-    input.locale === "en";
+    input.locale === "en" &&
+    (input.timeframe ?? "all") === "all";
   return {
     value: shareable ? sharedPageCacheControl : noStoreCacheControl,
     force: false,

@@ -33,10 +33,13 @@ describe("cacheControlFor", () => {
     expect(valueFor({ method: "HEAD" })).toBe(sharedPageCacheControl);
   });
 
-  it("never shares a page in another language", () => {
+  it("never shares a page in another language or non-default timeframe cookie", () => {
     expect(noStoreCacheControl).toBe("private, no-store");
     expect(valueFor({ locale: "zh-CN" })).toBe(noStoreCacheControl);
     expect(valueFor({ locale: "pseudo" })).toBe(noStoreCacheControl);
+    expect(valueFor({ timeframe: "5y" })).toBe(noStoreCacheControl);
+    expect(valueFor({ timeframe: "10y" })).toBe(noStoreCacheControl);
+    expect(valueFor({ timeframe: "all" })).toBe(sharedPageCacheControl);
   });
 
   it("never stores errors, misses or other methods", () => {
@@ -60,6 +63,9 @@ describe("cacheControlFor", () => {
     ).toEqual({ value: noStoreCacheControl, force: true });
     expect(
       cacheControlFor({ ...englishPage, path: "/lang", status: 303 }),
+    ).toEqual({ value: noStoreCacheControl, force: true });
+    expect(
+      cacheControlFor({ ...englishPage, path: "/timeframe", status: 303 }),
     ).toEqual({ value: noStoreCacheControl, force: true });
   });
 

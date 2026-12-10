@@ -18,4 +18,22 @@ describe("ShortlistSave", () => {
     expect(html).toMatch(/class="label-reserve[^"]*" aria-hidden="true"/);
     expect(html).toContain("Saved");
   });
+
+  it("renders an icon-only button with title and aria-label when iconOnly is set", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(ShortlistSave, {
+      props: {
+        code: "gxsj",
+        courseTitle: "Introduction to Algorithms",
+        compact: true,
+        iconOnly: true,
+      },
+    });
+    expect(html).toContain("icon-only");
+    expect(html).toContain(
+      'aria-label="Save Introduction to Algorithms to shortlist"',
+    );
+    expect(html).toContain('title="Save"');
+    expect(html).not.toContain("label-box");
+  });
 });

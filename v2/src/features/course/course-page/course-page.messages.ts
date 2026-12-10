@@ -62,6 +62,46 @@ export const coursePageMessages = {
     id: "course.semesterAllPill",
     message: "Semester: All",
   },
+  clearTimeframe: /*i18n*/ {
+    id: "course.clearTimeframe",
+    message: "Clear timeframe",
+  },
+  customRangeLabel: /*i18n*/ {
+    id: "course.customRangeLabel",
+    message: "Custom range",
+  },
+  chartTitleBaselineCompare: /*i18n*/ {
+    id: "course.chartTitleBaselineCompare",
+    message: "{course}: {baseline} vs. {selection}",
+  },
+  cardTitleBaselineCompare: /*i18n*/ {
+    id: "course.cardTitleBaselineCompare",
+    message: "{baseline} vs. {selection}",
+  },
+  fallbackRetired: /*i18n*/ {
+    id: "course.fallbackRetired",
+    message: "Last taught {term} · showing all time",
+    comment:
+      "Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.",
+  },
+  fallbackInstructor5y: /*i18n*/ {
+    id: "course.fallbackInstructor5y",
+    message: "No grades for {name} in last 5 yrs · showing all time",
+    comment:
+      "Quiet notice when the selected instructor has no grades in the last 5 years.",
+  },
+  fallbackInstructor10y: /*i18n*/ {
+    id: "course.fallbackInstructor10y",
+    message: "No grades for {name} in last 10 yrs · showing all time",
+    comment:
+      "Quiet notice when the selected instructor has no grades in the last 10 years.",
+  },
+  fallbackInstructorCustom: /*i18n*/ {
+    id: "course.fallbackInstructorCustom",
+    message: "No grades for {name} in selected range · showing all time",
+    comment:
+      "Quiet notice when the selected instructor has no grades in a custom semester range.",
+  },
   resetFilters: /*i18n*/ {
     id: "course.resetFilters",
     message: "Reset",

@@ -1,0 +1,101 @@
+---
+// The site-wide timeframe preference switch in the footer: All time | Last 5 yrs | Last 10 yrs.
+// Plain links to /timeframe set the SSR cookie and redirect back cleanly with
+// zero JavaScript and zero CLS.
+import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
+import { t } from "../../i18n/i18n.ts";
+import { timeframeSwitchHref } from "./timeframe-switch.ts";
+import { timeframeToggleMessages as m } from "./timeframe-toggle.messages.ts";
+
+interface Props {
+  /** Override the active preset (defaults to the request's SSR cookie). */
+  current?: TimeframePreset | undefined;
+}
+const current: TimeframePreset =
+  Astro.props.current ?? Astro.locals.timeframePreset ?? "all";
+
+const choices: readonly { preset: TimeframePreset; label: string }[] = [
+  { preset: "all", label: t(m.all) },
+  { preset: "5y", label: t(m.fiveYears) },
+  { preset: "10y", label: t(m.tenYears) },
+];
+---
+
+<div class="timeframe-picker" role="group" aria-label={t(m.groupLabel)}>
+  {choices.map((choice) =>
+    choice.preset === current ? (
+      <span
+        class="timeframe-option current"
+        data-timeframe-choice={choice.preset}
+        aria-current="true"
+      >
+        {choice.label}
+      </span>
+    ) : (
+      <a
+        class="timeframe-option"
+        href={timeframeSwitchHref(choice.preset, Astro.url)}
+        data-timeframe-choice={choice.preset}
+        rel="nofollow"
+        data-astro-prefetch="false"
+      >
+        {choice.label}
+      </a>
+    ),
+  )}
+</div>
+
+<style>
+  .timeframe-picker {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--color-chip-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .timeframe-option {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0.25rem 0.65rem;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    background: transparent;
+    border: 0;
+    border-radius: calc(var(--radius-md) - 2px);
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--duration-fast),
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  a.timeframe-option:hover {
+    color: var(--color-text);
+  }
+
+  a.timeframe-option:active {
+    opacity: 0.75;
+  }
+
+  .timeframe-option.current {
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  @media (max-width: 768px) {
+    .timeframe-option {
+      min-height: 40px;
+      padding: 0.35rem 0.75rem;
+    }
+  }
+</style>

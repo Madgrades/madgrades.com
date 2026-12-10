@@ -18,6 +18,11 @@ msgid "course.unknownName"
 msgstr "(Unknown name)"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleBaselineCompare"
+msgstr "{baseline} vs. {selection}"
+
+#. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Occasionally}}"
@@ -139,6 +144,11 @@ msgstr "{course}, {term}, {count, plural, one {# section} other {# sections}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitleBaselineCompare"
+msgstr "{course}: {baseline} vs. {selection}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
 msgstr "{course}: {selection}"
 
@@ -183,6 +193,12 @@ msgstr "{first} to {last}"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.yearsTaught"
 msgstr "{first}–{last}"
+
+#. Quiet clickable note beside the all-time GPA when the 5-year GPA differs noticeably, such as '3.35 last 5 yrs'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.driftHint"
+msgstr "{gpa} last 5 yrs"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -515,6 +531,12 @@ msgstr "All semesters"
 msgid "courseFilters.allSemestersFor"
 msgstr "All semesters ({name})"
 
+#. Timeframe preset showing all historical grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
+msgid "timeframe.all"
+msgstr "All time"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gpaLabel"
@@ -560,6 +582,12 @@ msgstr "API Down"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.unstable"
 msgstr "API Unstable"
+
+#. Submit button for a custom semester range.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.applyRange"
+msgstr "Apply"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
@@ -816,6 +844,11 @@ msgstr "Clear filters"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
 msgstr "Clear search"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
+msgstr "Clear timeframe"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -1110,6 +1143,23 @@ msgstr "Cumulative vs. {selection}"
 msgid "comparePicker.current"
 msgstr "Current"
 
+#. Label beside a course's average GPA when scoped to a custom semester range.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.customGpaStat"
+msgstr "Custom Avg GPA"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.customRangeLabel"
+msgstr "Custom range"
+
+#. Disclosure toggle inside course filters for picking a custom start and end semester.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.customRange"
+msgstr "Custom range..."
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.dark"
@@ -1130,6 +1180,12 @@ msgstr "Data and accuracy"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.dataErrors"
 msgstr "Data may contain errors."
+
+#. Accessible label for the footer timeframe segmented switch.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
+msgid "timeframe.groupLabel"
+msgstr "Default grade timeframe"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -1312,6 +1368,12 @@ msgstr "Found a bug or have an idea? Email hello@madgrades.com. We read everythi
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataReport"
 msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrades.com</1>."
+
+#. Start semester label in custom timeframe range picker.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.fromTerm"
+msgstr "From"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1584,6 +1646,30 @@ msgstr "Language"
 msgid "termDetail.largestCourses"
 msgstr "Largest courses"
 
+#. Timeframe preset showing the last 10 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
+msgid "timeframe.tenYears"
+msgstr "Last 10 yrs"
+
+#. Label beside a course's average GPA when scoped to the last 10 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.last10YearsGpaStat"
+msgstr "Last 10 yrs Avg GPA"
+
+#. Timeframe preset showing the last 5 years of grades.
+#. js-lingui-explicit-id
+#: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
+msgid "timeframe.fiveYears"
+msgstr "Last 5 yrs"
+
+#. Label beside a course's average GPA when scoped to the last 5 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.last5YearsGpaStat"
+msgstr "Last 5 yrs Avg GPA"
+
 #. Row label for the most recent term the course was taught
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -1594,6 +1680,12 @@ msgstr "Last taught"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
 msgstr "Last taught {term}"
+
+#. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fallbackRetired"
+msgstr "Last taught {term} · showing all time"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -1826,6 +1918,24 @@ msgstr "No grades"
 #: src/ui/course-card/course-card.messages.ts
 msgid "courseCard.noGrades"
 msgstr "No grades"
+
+#. Quiet notice when the selected instructor has no grades in the last 10 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fallbackInstructor10y"
+msgstr "No grades for {name} in last 10 yrs · showing all time"
+
+#. Quiet notice when the selected instructor has no grades in the last 5 years.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fallbackInstructor5y"
+msgstr "No grades for {name} in last 5 yrs · showing all time"
+
+#. Quiet notice when the selected instructor has no grades in a custom semester range.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fallbackInstructorCustom"
+msgstr "No grades for {name} in selected range · showing all time"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -2872,6 +2982,22 @@ msgstr "This page doesn't exist or has moved."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
 msgstr "This policy covers madgrades.com, api.madgrades.com, and the Madgrades connector for AI assistants such as Claude, ChatGPT, Google Gemini, and Grok. Madgrades is a free, open-source project run by Keenan Thompson (\"we\" and \"us\" below). Volunteers sometimes contribute code, but they cannot see visitors' or account holders' information. Madgrades is not affiliated with or endorsed by the University of Wisconsin-Madison."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.timeframe"
+msgstr "Timeframe"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.timeframe"
+msgstr "Timeframe"
+
+#. End semester label in custom timeframe range picker.
+#. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.toTerm"
+msgstr "To"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

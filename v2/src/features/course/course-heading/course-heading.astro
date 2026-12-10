@@ -20,14 +20,29 @@ import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 interface Props {
   title: string;
   listings: HeadingListings;
-  /** The whole course's grades, which the numbers describe. */
+  /** The grades the hero numbers describe (all-time or active timeframe). */
   grades: Grades;
+  /** Label beside the GPA numeral (defaults to "All-time Avg GPA"). */
+  gpaLabel?: string | undefined;
   /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
   range?: string | undefined;
+  /** Quiet clickable note when 5-year GPA differs from all-time by >= 0.15. */
+  driftHint?: { readonly gpa: number; readonly href: string } | undefined;
+  /** Quiet one-line notice when a timeframe fell back to all-time. */
+  fallbackNotice?: string | undefined;
   /** Course code for the shortlist Save button. */
   saveCode?: string | undefined;
 }
-const { title, listings, grades, range, saveCode } = Astro.props;
+const {
+  title,
+  listings,
+  grades,
+  gpaLabel,
+  range,
+  driftHint,
+  fallbackNotice,
+  saveCode,
+} = Astro.props;
 
 /** "COMP SCI 577" as its subject and its number. */
 function parts(listing: Listing): { subject: string; number: string } {
@@ -90,7 +105,7 @@ function parts(listing: Listing): { subject: string; number: string } {
       <p class="gpa">
         <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
         <span class="gpa-text">
-          <span class="label">{t(m.allTimeGpa)}</span>
+          <span class="label">{gpaLabel ?? t(m.allTimeGpa)}</span>
           <GpaScale gpa={gpaOf(grades.counts)} tip />
         </span>
       </p>
@@ -101,8 +116,18 @@ function parts(listing: Listing): { subject: string; number: string } {
           })}
         </span>
         {range !== undefined && <span>{range}</span>}
+        {driftHint !== undefined && (
+          <a class="drift-hint" href={driftHint.href}>
+            {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
+          </a>
+        )}
       </p>
     </div>
+  )}
+  {fallbackNotice !== undefined && (
+    <p class="timeframe-notice" role="status">
+      {fallbackNotice}
+    </p>
   )}
 </header>
 
@@ -264,9 +289,39 @@ function parts(listing: Listing): { subject: string; number: string } {
   .meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: var(--space-1) var(--space-4);
     margin: 0;
     font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .drift-hint {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.5rem;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-link-accent);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: opacity var(--duration-fast);
+  }
+
+  .drift-hint:hover {
+    text-decoration: underline;
+  }
+
+  .drift-hint:active {
+    opacity: 0.72;
+  }
+
+  .timeframe-notice {
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 

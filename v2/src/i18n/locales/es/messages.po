@@ -373,11 +373,6 @@ msgid "project.badgerbase"
 msgstr "Reúne datos de calificaciones de Madgrades, matrícula en vivo y reseñas de RateMyProfessor en un solo conjunto de datos conectado para consultas avanzadas."
 
 #. js-lingui-explicit-id
-#: src/features/search/search-page/search-page.messages.ts
-msgid "search.level.all"
-msgstr "Todos"
-
-#. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.filter.all"
 msgstr "Todos"

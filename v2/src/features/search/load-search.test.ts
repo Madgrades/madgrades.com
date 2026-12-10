@@ -77,33 +77,45 @@ describe("loadSearch", () => {
     expect(requests[0]?.offeringPattern).toBe("fall");
   });
 
-  it("filters by course level across pages", async () => {
+  it("filters by single and multiple course levels across pages", async () => {
     const firstCourse = view.courses[0];
     if (firstCourse === undefined) {
       throw new Error("expected sample course");
     }
-    const results = await loadSearch(
-      {
-        searchPage: () =>
-          Promise.resolve({
-            ...view,
-            courses: [
-              firstCourse,
-              {
-                ...firstCourse,
-                id: "c2",
-                code: "efgh",
-                title: "Algorithms",
-                codes: ["COMP SCI 577"],
-              },
-            ],
-            total: 2,
-            pages: 1,
-          }),
-      },
+    const samplePage = {
+      ...view,
+      courses: [
+        firstCourse,
+        {
+          ...firstCourse,
+          id: "c2",
+          code: "efgh",
+          title: "Programming II",
+          codes: ["COMP SCI 300"],
+        },
+        {
+          ...firstCourse,
+          id: "c3",
+          code: "ijkl",
+          title: "Algorithms",
+          codes: ["COMP SCI 577"],
+        },
+      ],
+      total: 3,
+      pages: 1,
+    };
+    const single = await loadSearch(
+      { searchPage: () => Promise.resolve(samplePage) },
       searchQueryFromUrl(new URLSearchParams("level=500")),
     );
-    expect(results.total).toBe(1);
-    expect(results.courses.map((c) => c.code)).toEqual(["efgh"]);
+    expect(single.total).toBe(1);
+    expect(single.courses.map((c) => c.code)).toEqual(["ijkl"]);
+
+    const multi = await loadSearch(
+      { searchPage: () => Promise.resolve(samplePage) },
+      searchQueryFromUrl(new URLSearchParams("level=100&level=500")),
+    );
+    expect(multi.total).toBe(2);
+    expect(multi.courses.map((c) => c.code)).toEqual(["abcd", "ijkl"]);
   });
 });

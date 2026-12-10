@@ -1,4 +1,9 @@
 export const siteFooterMessages = {
+  browse: /*i18n*/ {
+    id: "footer.browse",
+    message: "Browse",
+    comment: "Heading of the footer's column of links to courses, subjects, instructors and semesters.",
+  },
   product: /*i18n*/ {
     id: "footer.product",
     message: "Madgrades",
@@ -40,7 +45,8 @@ export const siteFooterMessages = {
   },
   ai: /*i18n*/ {
     id: "footer.ai",
-    message: "Use Madgrades in ChatGPT or Claude",
+    message: "Use with AI",
+    comment: "Footer link to the page showing how to use Madgrades with AI assistants.",
   },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },

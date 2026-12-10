@@ -18,6 +18,7 @@ import {
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
+  parseShortlistViewSearch,
   shortlistLimit,
   shortlistSharePath,
   shortlistViews,
@@ -99,6 +100,7 @@ export interface ShortlistCompareProps {
   readonly locale: string;
   readonly sharedCourses?: readonly ShortlistCourse[] | undefined;
   readonly isSharedView?: boolean;
+  readonly initialView?: ShortlistView | undefined;
   readonly loadCourses?: (
     codes: readonly string[],
     signal: AbortSignal,
@@ -130,8 +132,13 @@ function offeringLabel(
   }
 }
 
-function copyShareUrl(codes: readonly string[]): Promise<boolean> {
-  return copyText(`${window.location.origin}${shortlistSharePath(codes)}`);
+function copyShareUrl(
+  codes: readonly string[],
+  view: ShortlistView,
+): Promise<boolean> {
+  return copyText(
+    `${window.location.origin}${shortlistSharePath(codes, view)}`,
+  );
 }
 
 function SmallGradeChart({
@@ -250,6 +257,7 @@ export function ShortlistCompare({
   locale,
   sharedCourses,
   isSharedView = false,
+  initialView,
   loadCourses = fetchShortlistCourses,
   suggestClient,
 }: ShortlistCompareProps) {
@@ -264,11 +272,21 @@ export function ShortlistCompare({
   const [retryToken, setRetryToken] = useState(0);
   const [copied, setCopied] = useState(false);
   const [savedShared, setSavedShared] = useState(false);
-  const [view, setView] = useState<ShortlistView>(shortlistViews.columns);
+  const [view, setView] = useState<ShortlistView>(
+    initialView ?? shortlistViews.columns,
+  );
 
   useEffect(() => {
+    const urlView = parseShortlistViewSearch(window.location.search);
+    if (urlView !== undefined) {
+      setView(urlView);
+      return;
+    }
+    if (initialView !== undefined) {
+      return;
+    }
     setView(readShortlistView());
-  }, []);
+  }, [initialView]);
 
   const handleViewChange = (next: ShortlistView) => {
     setView(writeShortlistView(next));
@@ -318,7 +336,7 @@ export function ShortlistCompare({
   const handleCopy = () => {
     const activeCodes =
       state.kind === "ready" ? state.courses.map((c) => c.code) : codes;
-    void copyShareUrl(activeCodes).then((ok) => {
+    void copyShareUrl(activeCodes, view).then((ok) => {
       if (!ok) {
         return;
       }

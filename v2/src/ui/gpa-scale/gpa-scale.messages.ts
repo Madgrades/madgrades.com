@@ -16,4 +16,10 @@ export const gpaScaleMessages = {
     message:
       "UW Madison's grade points: A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0.",
   },
+  howCalculated: /*i18n*/ {
+    id: "gpaScale.howCalculated",
+    message: "How GPA is calculated",
+    comment:
+      "Short 1-line link inside the GPA scale help popover pointing to /about#methodology.",
+  },
 };

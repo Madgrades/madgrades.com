@@ -1,0 +1,268 @@
+---
+// Quiet, zero-JS collapsible "Sources & calculation" disclosure at the bottom
+// of course pages: native HTML5 MathML weighted GPA breakdown for the active
+// view, complete list of summed Registrar PDF/CSV reports, and methodology link.
+import type { TermCitation } from "../../domain/course/term-citations.ts";
+import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
+import type { Grades } from "../../domain/grades/grades.ts";
+import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
+import { formatCount, formatShortGpa } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { sourceAttributionMessages as sm } from "../source-attribution/source-attribution.messages.ts";
+import { sourcesCalculationMessages as m } from "./sources-calculation.messages.ts";
+
+interface Props {
+  id?: string | undefined;
+  grades: Grades;
+  nonLetter?: NonLetterGrades | undefined;
+  scopeLabel?: string | undefined;
+  range?: string | undefined;
+  citations: readonly TermCitation[];
+}
+
+const {
+  id = "sources",
+  grades,
+  nonLetter,
+  scopeLabel,
+  range,
+  citations,
+} = Astro.props;
+
+const breakdown =
+  grades.kind === "graded" ? buildGpaMath(grades.counts, nonLetter) : undefined;
+
+const scopeText =
+  scopeLabel !== undefined && range !== undefined
+    ? `${scopeLabel}, ${range}`
+    : (scopeLabel ?? range);
+
+const mathMlInner =
+  breakdown === undefined
+    ? undefined
+    : [
+        "<mfrac><mrow>",
+        breakdown.terms
+          .map(
+            (term, index) =>
+              `${index > 0 ? "<mo>+</mo>" : ""}<mn>${formatCount(term.count)}</mn><mo>×</mo><mn>${term.weightLabel}</mn>`,
+          )
+          .join(""),
+        `</mrow><mn>${formatCount(breakdown.totalGraded)}</mn></mfrac>`,
+        `<mo>=</mo><mn class="sc-result">${formatShortGpa(breakdown.gpa)}</mn>`,
+      ].join("");
+const equationAria =
+  breakdown === undefined
+    ? undefined
+    : t(m.equationAria, {
+        terms: breakdown.terms
+          .map((term) => `${formatCount(term.count)} × ${term.weightLabel}`)
+          .join(" + "),
+        total: formatCount(breakdown.totalGraded),
+        gpa: formatShortGpa(breakdown.gpa),
+      });
+---
+
+{(breakdown !== undefined || citations.length > 0) && (
+  <details id={id} class="sources-calc" data-sources-disclosure>
+    <summary class="sc-summary">
+      <span class="sc-title-wrap">
+        <span class="sc-title">{t(m.heading)}</span>
+        {citations.length > 0 && (
+          <span class="sc-meta">
+            {t(m.reportCount, { count: citations.length })}
+          </span>
+        )}
+      </span>
+      <span class="sc-chevron" aria-hidden="true">
+        <Icon name="chevron-down" size={16} />
+      </span>
+    </summary>
+    <div class="sc-body">
+      {breakdown !== undefined && (
+        <div class="sc-block">
+          <h3 class="sc-subhead">
+            {scopeText === undefined
+              ? t(m.gpaHeading)
+              : t(m.gpaHeadingScoped, { scope: scopeText })}
+          </h3>
+          <div class="sc-math-scroll">
+            <math
+              display="block"
+              class="sc-math"
+              aria-label={equationAria}
+              set:html={mathMlInner}
+            />
+          </div>
+          <p class="sc-notes">
+            {breakdown.excludedNonLetter > 0 && (
+              <>
+                {t(m.excludedNonLetter, { count: breakdown.excludedNonLetter })}{" "}
+              </>
+            )}
+            {t(m.redactedNote)}
+          </p>
+        </div>
+      )}
+      {citations.length > 0 && (
+        <div class="sc-block">
+          <h3 class="sc-subhead">
+            {t(m.sourcesHeading, { count: citations.length })}
+          </h3>
+          <ul class="citations-list">
+            {citations.map((citation) => (
+              <li class="citation-row">
+                <span class="citation-term">{citation.termLabel}</span>
+                <span class="citation-links">
+                  {citation.pdfHref !== undefined && (
+                    <a
+                      href={citation.pdfHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {citation.pdfPages === undefined
+                        ? t(sm.rowPdf)
+                        : t(sm.rowPdfWithPages, { pages: citation.pdfPages })}
+                    </a>
+                  )}
+                  {citation.csvHref !== undefined && (
+                    <a
+                      href={citation.csvHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {t(sm.csv)}
+                    </a>
+                  )}
+                  {citation.reportHref !== undefined && (
+                    <a
+                      class="citation-report-btn"
+                      href={citation.reportHref}
+                      aria-label={t(sm.rowReportAria, {
+                        term: citation.termLabel,
+                      })}
+                      title={t(sm.reportIssue)}
+                    >
+                      <Icon name="flag" size={13} />
+                    </a>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p class="sc-foot">
+        <a href="/about#methodology">{t(m.methodologyLink)} &rarr;</a>
+      </p>
+    </div>
+  </details>
+)}
+
+<script>
+  const openIfSourcesHash = () => {
+    const hash = window.location.hash;
+    if (hash.length <= 1) {
+      return;
+    }
+    const target = document.getElementById(hash.slice(1));
+    if (
+      target instanceof HTMLDetailsElement &&
+      target.hasAttribute("data-sources-disclosure")
+    ) {
+      target.open = true;
+    }
+  };
+  openIfSourcesHash();
+  window.addEventListener("hashchange", openIfSourcesHash);
+  document.addEventListener("click", (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+        : null;
+    if (link === null) {
+      return;
+    }
+    const id = link.getAttribute("href")?.slice(1);
+    if (id === undefined || id === "") {
+      return;
+    }
+    const target = document.getElementById(id);
+    if (
+      target instanceof HTMLDetailsElement &&
+      target.hasAttribute("data-sources-disclosure")
+    ) {
+      target.open = true;
+    }
+  });
+</script>
+
+<style is:global>
+  .sources-calc {
+    border-top: 1px solid var(--color-divider);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+  .sources-calc > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: var(--space-3) 0;
+    list-style: none;
+    cursor: pointer;
+  }
+  .sources-calc > summary::-webkit-details-marker {
+    display: none;
+  }
+  .sc-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+  .sc-title {
+    font: 600 var(--font-size-md) / 1.3 var(--font-serif);
+    color: var(--color-heading);
+  }
+  .sc-chevron {
+    display: inline-flex;
+    transition: transform var(--duration-fast);
+  }
+  .sources-calc[open] .sc-chevron {
+    transform: rotate(180deg);
+  }
+  .sc-body,
+  .sc-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .sc-block {
+    gap: var(--space-2);
+  }
+  .sources-calc :is(h3, p) {
+    margin: 0;
+    font-size: inherit;
+  }
+  .sc-math-scroll {
+    overflow-x: auto;
+    padding: var(--space-3) var(--space-4);
+    font: 400 var(--font-size-sm) / 1.4 var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+    white-space: nowrap;
+    background: var(--color-tint);
+    border-radius: var(--radius-md);
+  }
+  .sc-result {
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+  .sc-foot a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>

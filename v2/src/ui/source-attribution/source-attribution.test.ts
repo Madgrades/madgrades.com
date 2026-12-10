@@ -153,4 +153,19 @@ describe("SourceAttribution", () => {
     expect(html).toContain("Selected");
     expect(html.indexOf("Spring 2026")).toBeLessThan(html.indexOf("Fall 2020"));
   });
+
+  it("renders Office of the Registrar credit with semester count, span, and methodology link", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        semesterCount: 56,
+        spanRange: "Fall 1996 to Spring 2026",
+        methodologyHref: "/about#methodology",
+      },
+    });
+    expect(html).toContain("UW-Madison Office of the Registrar");
+    expect(html).toContain("56 semesters (Fall 1996 to Spring 2026)");
+    expect(html).toContain('href="/about#methodology"');
+    expect(html).toContain("Methodology");
+  });
 });

@@ -38,6 +38,29 @@ export const sourceAttributionMessages = {
     comment:
       "Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.",
   },
+  officeOfRegistrar: /*i18n*/ {
+    id: "sourceAttribution.officeOfRegistrar",
+    message: "UW-Madison Office of the Registrar",
+    comment:
+      "Full source credit for subject and instructor pages. Keep 'UW-Madison' untranslated.",
+  },
+  semestersWithSpan: /*i18n*/ {
+    id: "sourceAttribution.semestersWithSpan",
+    message: "{count, plural, one {# semester} other {# semesters}} ({span})",
+    comment:
+      "Semester count with date span in source attribution, such as '56 semesters (Fall 1996 to Spring 2026)'.",
+  },
+  semestersOnly: /*i18n*/ {
+    id: "sourceAttribution.semestersOnly",
+    message: "{count, plural, one {# semester} other {# semesters}}",
+    comment:
+      "Semester count in source attribution when no date span is available.",
+  },
+  methodology: /*i18n*/ {
+    id: "sourceAttribution.methodology",
+    message: "Methodology",
+    comment: "Short link to /about#methodology in source attribution.",
+  },
   termSourcesCount: /*i18n*/ {
     id: "sourceAttribution.termSourcesCount",
     message: "{count, plural, one {# term source} other {# term sources}}",

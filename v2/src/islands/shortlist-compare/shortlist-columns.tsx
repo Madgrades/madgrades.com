@@ -4,7 +4,11 @@ import {
   type Offering,
 } from "../../domain/course/course-cues.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
-import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import {
+  shortlistCourseSourcesHref,
+  type ShortlistCourse,
+} from "../../domain/shortlist/shortlist.ts";
+import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
 import {
@@ -25,6 +29,7 @@ export interface ShortlistColumnsProps {
   readonly isSharedView: boolean;
   readonly savedCodes: ReadonlySet<string>;
   readonly isSavedFull: boolean;
+  readonly timeframe?: Timeframe | undefined;
   readonly onToggleSave: (code: string) => void;
   readonly onRemove: (code: string) => void;
 }
@@ -148,6 +153,7 @@ export function ShortlistColumnsTable({
   isSharedView,
   savedCodes,
   isSavedFull,
+  timeframe,
   onToggleSave,
   onRemove,
 }: ShortlistColumnsProps) {
@@ -233,8 +239,28 @@ export function ShortlistColumnsTable({
               <td key={course.code} className="shortlist-spec-cell">
                 {course.gpa !== undefined ? (
                   <div className="shortlist-gpa-cell">
-                    <span className="numeral shortlist-gpa-val">
-                      {formatGpa(locale, course.gpa)}
+                    <span className="shortlist-gpa-val-row">
+                      <span className="numeral shortlist-gpa-val">
+                        {formatGpa(locale, course.gpa)}
+                      </span>
+                      {labels.sourcesFootnoteAria !== undefined && (
+                        <sup className="shortlist-gpa-sup">
+                          <a
+                            className="shortlist-gpa-footnote"
+                            href={shortlistCourseSourcesHref(
+                              course.href,
+                              timeframe,
+                              course.timeframeFallback !== undefined,
+                            )}
+                            aria-label={fillCourse(
+                              labels.sourcesFootnoteAria,
+                              course.title,
+                            )}
+                          >
+                            †
+                          </a>
+                        </sup>
+                      )}
                     </span>
                     {course.gpaPlace !== undefined && (
                       <span className="shortlist-gpa-scale">

@@ -81,6 +81,12 @@ msgstr "{count, plural, other {# 门课程}}"
 msgid "filterSheet.active"
 msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 
+#. Quiet count of summed Registrar term reports shown beside the Sources & calculation trigger.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.reportCount"
+msgstr "{count, plural, other {# 份成绩报告}}"
+
 #. How many A to F grades a page's chart counts.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -119,10 +125,22 @@ msgstr "{count, plural, other {# 个非字母成绩（无 A 至 F 成绩）}}"
 msgid "nonLetterGrades.summary"
 msgstr "{count, plural, other {# 个非字母成绩}}"
 
+#. Semester count in source attribution when no date span is available.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.semestersOnly"
+msgstr "{count, plural, other {# 个学期}}"
+
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.subtitleCount"
 msgstr "{count, plural, other {# 个学期}}"
+
+#. Semester count with date span in source attribution, such as '56 semesters (Fall 1996 to Spring 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.semestersWithSpan"
+msgstr "{count, plural, other {# 个学期}}（{span}）"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1482,6 +1500,12 @@ msgstr "发邮件至 hello@madgrades.com"
 msgid "about.methodologyProvenanceHeading"
 msgstr "端到端数据溯源"
 
+#. Note under the GPA equation stating how many non-letter grades were excluded.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.excludedNonLetter"
+msgstr "不含 {count, plural, other {# 个非字母成绩}}（S、U、CR、N、P、I、NW、NR、Other）。"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.heading"
@@ -1829,6 +1853,12 @@ msgstr "高对比度"
 msgid "ai.example3"
 msgstr "CHEM 103 的成绩分布在不同教师之间差异大吗？"
 
+#. Short 1-line link inside the GPA scale help popover pointing to /about#methodology.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.howCalculated"
+msgstr "GPA 计算方式"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
@@ -2152,6 +2182,12 @@ msgstr "主导航"
 msgid "header.menu"
 msgstr "菜单"
 
+#. Short link to /about#methodology in source attribution.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.methodology"
+msgstr "计算方法"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.methodology"
@@ -2161,6 +2197,12 @@ msgstr "统计方法"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
 msgstr "统计方法"
+
+#. Link to /about#methodology at the bottom of the sources disclosure.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.methodologyLink"
+msgstr "计算方法与数据说明"
 
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
 #. js-lingui-explicit-id
@@ -2889,6 +2931,12 @@ msgstr "按课号、学科、课程名称或教师搜索 UW-Madison 课程。"
 msgid "searchBox.placeholder"
 msgstr "搜索..."
 
+#. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.redactedNote"
+msgstr "人数少于 5 人的班级由教务处隐去（***）。"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.seeAll"
@@ -3178,6 +3226,12 @@ msgstr "来源"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.label"
 msgstr "来源："
+
+#. Collapsible disclosure trigger at the bottom of a course page showing GPA math and Registrar source reports.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.heading"
+msgstr "数据来源与计算"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -3610,6 +3664,18 @@ msgstr "UW-Madison 不发布夏季学期成绩报告。"
 msgid "site.printMasthead"
 msgstr "UW-Madison 成绩分布"
 
+#. Full source credit for subject and instructor pages. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.officeOfRegistrar"
+msgstr "UW-Madison 教务处"
+
+#. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.sourcesHeading"
+msgstr "UW-Madison 教务处成绩报告（{count}）"
+
 #. Short source credit paired with an expandable term sources count. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3631,6 +3697,18 @@ msgstr "UW-Madison 学期"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.viewAllTerms"
 msgstr "查看全部学期"
+
+#. Accessible label for the superscript dagger footnote link beside the hero Avg GPA.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.sourcesFootnoteAria"
+msgstr "查看 GPA 计算方式与数据来源"
+
+#. Accessible label for the superscript dagger footnote link beside a shortlisted course's GPA
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.sourcesFootnoteAria"
+msgstr "查看 {course} 的 GPA 计算方式与数据来源"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3666,6 +3744,24 @@ msgstr "我们全程使用加密连接（HTTPS），绝不以明文形式存储 
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsTitle"
 msgstr "网站、API 和 AI 连接器请求"
+
+#. Subheading above the MathML weighted GPA calculation.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeading"
+msgstr "加权 GPA"
+
+#. Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeadingScoped"
+msgstr "加权 GPA（{scope}）"
+
+#. Screen-reader description of the MathML weighted GPA fraction equation.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.equationAria"
+msgstr "加权 GPA：({terms}) 除以 {total} 等于 {gpa}"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

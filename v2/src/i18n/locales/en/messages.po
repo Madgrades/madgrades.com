@@ -172,7 +172,7 @@ msgstr "{instructor}: Cumulative"
 msgid "explore.valueLabel"
 msgstr "{label}:"
 
-#. Short jump link label for a course level group.
+#. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.levelJump"
@@ -595,6 +595,12 @@ msgstr "Classes too small to report are left out."
 msgid "ai.claude"
 msgstr "Claude"
 
+#. Link to clear active course filters on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.clearFilters"
+msgstr "Clear"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.clear"
@@ -945,6 +951,12 @@ msgstr "Filter by instructor name"
 msgid "course.instructorsFilterLabel"
 msgstr "Filter chart by {name}"
 
+#. Accessible label for the course filter controls on a subject page.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.filterCourses"
+msgstr "Filter courses"
+
 #. js-lingui-explicit-id
 #: src/features/explore/explore-page/explore-page.messages.ts
 msgid "explore.filterInstructors"
@@ -1147,12 +1159,6 @@ msgstr "Instructors"
 msgid "ai.free"
 msgstr "It's free and needs no account. Setup takes a minute."
 
-#. Accessible label for the level jump links on a subject page.
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.levelNav"
-msgstr "Jump to course level"
-
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.jumpNav"
@@ -1315,6 +1321,12 @@ msgstr "No courses found"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.noCoursesInTerm"
 msgstr "No courses in this subject were offered in {term}."
+
+#. Shown on a subject page when active level and term filters leave no courses.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.noMatchingCourses"
+msgstr "No courses match these filters."
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

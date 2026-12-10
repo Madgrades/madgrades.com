@@ -35,12 +35,17 @@ export const subjectPageMessages = {
     id: "subject.levelJump",
     message:
       "{level, select, under100 {<100} l100 {100s} l200 {200s} l300 {300s} l400 {400s} l500 {500s} other {600+}}",
-    comment: "Short jump link label for a course level group.",
+    comment: "Short filter label for a course level group.",
   },
-  levelNav: /*i18n*/ {
-    id: "subject.levelNav",
-    message: "Jump to course level",
-    comment: "Accessible label for the level jump links on a subject page.",
+  filterCourses: /*i18n*/ {
+    id: "subject.filterCourses",
+    message: "Filter courses",
+    comment: "Accessible label for the course filter controls on a subject page.",
+  },
+  clearFilters: /*i18n*/ {
+    id: "subject.clearFilters",
+    message: "Clear",
+    comment: "Link to clear active course filters on a subject page.",
   },
   overallGrades: /*i18n*/ {
     id: "subject.overallGrades",
@@ -51,6 +56,12 @@ export const subjectPageMessages = {
   noCoursesInTerm: /*i18n*/ {
     id: "subject.noCoursesInTerm",
     message: "No courses in this subject were offered in {term}.",
+  },
+  noMatchingCourses: /*i18n*/ {
+    id: "subject.noMatchingCourses",
+    message: "No courses match these filters.",
+    comment:
+      "Shown on a subject page when active level and term filters leave no courses.",
   },
   showAllCourses: /*i18n*/ {
     id: "subject.showAllCourses",

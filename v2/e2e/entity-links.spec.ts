@@ -85,6 +85,58 @@ test.describe(
       await expect(page.locator("#overall-grades")).toBeVisible();
     });
 
+    test("subject page level pills combine with each other and the offered term filter", async ({
+      page,
+    }) => {
+      await page.goto("/subjects/266");
+      const controls = page.getByRole("group", { name: "Filter courses" });
+      const count = page.locator(".catalog-summary .count");
+      await expect(count).toHaveText("6 courses");
+
+      // Overall grades is a quiet jump link, separate from the filter chips.
+      const overallLink = page.locator(".catalog-summary a.jump-link");
+      await expect(overallLink).toHaveAttribute("href", "#overall-grades");
+      await expect(controls.getByRole("link", { name: "Clear" })).toHaveCount(
+        0,
+      );
+
+      // Toggle 200s on.
+      await controls.getByRole("link", { name: "200s", exact: true }).click();
+      await expect(page).toHaveURL("/subjects/266?levels=200");
+      await expect(count).toHaveText("2 courses");
+      await expect(
+        controls.getByRole("link", { name: "200s", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".level-group")).toHaveCount(1);
+
+      // Combine with Offered Fall 2026 without losing 200s.
+      await controls.getByRole("link", { name: /Offered Fall 2026/ }).click();
+      await expect(page).toHaveURL("/subjects/266?levels=200&term=1272");
+      await expect(count).toHaveText("1 course");
+      await expect(
+        controls.getByRole("link", { name: "200s", exact: true }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        controls.getByRole("link", { name: /Offered Fall 2026/ }),
+      ).toHaveAttribute("aria-pressed", "true");
+
+      // Combine 500s alongside 200s and term.
+      await controls.getByRole("link", { name: "500s", exact: true }).click();
+      await expect(page).toHaveURL("/subjects/266?levels=200,500&term=1272");
+      await expect(count).toHaveText("4 courses");
+      await expect(page.locator(".level-group")).toHaveCount(2);
+
+      // Toggle 200s off while keeping 500s and term.
+      await controls.getByRole("link", { name: "200s", exact: true }).click();
+      await expect(page).toHaveURL("/subjects/266?levels=500&term=1272");
+      await expect(count).toHaveText("3 courses");
+
+      // Clear resets both level and term filters.
+      await controls.getByRole("link", { name: "Clear", exact: true }).click();
+      await expect(page).toHaveURL("/subjects/266");
+      await expect(count).toHaveText("6 courses");
+    });
+
     test("an instructor page timeline cell opens the course filtered to that instructor and term", async ({
       page,
     }) => {

@@ -15,6 +15,13 @@ export const levelBuckets: readonly LevelBucket[] = [
   "600+",
 ];
 
+const levelBucketSet = new Set<string>(levelBuckets);
+
+/** True when `value` is a valid course level bucket. */
+export function isLevelBucket(value: string): value is LevelBucket {
+  return levelBucketSet.has(value);
+}
+
 /** One level section in a subject catalog. */
 export interface LevelGroup {
   readonly bucket: LevelBucket;
@@ -121,4 +128,27 @@ export function filterOfferedInTerm(
       row.cues?.lastTerm?.code === termCode ||
       (row.cues?.recentTerms.some((term) => term.code === termCode) ?? false),
   );
+}
+
+/** Distinct level buckets present in `rows`, in bulletin order. */
+export function availableLevels(
+  rows: readonly SubjectCourseRow[],
+): readonly LevelBucket[] {
+  const present = new Set<LevelBucket>();
+  for (const row of rows) {
+    present.add(levelBucketOf(row.course.number));
+  }
+  return levelBuckets.filter((bucket) => present.has(bucket));
+}
+
+/** Courses in any of `levels`; returns all `rows` when `levels` is empty. */
+export function filterByLevels(
+  rows: readonly SubjectCourseRow[],
+  levels: readonly LevelBucket[],
+): readonly SubjectCourseRow[] {
+  if (levels.length === 0) {
+    return rows;
+  }
+  const allowed = new Set(levels);
+  return rows.filter((row) => allowed.has(levelBucketOf(row.course.number)));
 }

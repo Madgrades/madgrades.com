@@ -161,6 +161,10 @@ export function instructorFromWire(instructor: WireInstructor): Instructor {
     graded: instructor.graded,
     averageGraded: average(instructor.graded, instructor.gradeReports),
     gpa: instructor.gpa,
+    grades:
+      instructor.grades === undefined
+        ? undefined
+        : gradesFromWire(instructor.grades),
   };
 }
 

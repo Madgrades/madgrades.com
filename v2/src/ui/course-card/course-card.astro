@@ -116,6 +116,7 @@ const trailingCode =
     margin-inline: calc(-1 * var(--space-3));
     padding: var(--space-4) var(--space-3);
     border-radius: var(--radius-md);
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     transition:
@@ -123,8 +124,14 @@ const trailingCode =
       box-shadow var(--duration-fast);
   }
 
-  .course-card:hover {
-    background: var(--color-tint);
+  @media (hover: hover) {
+    .course-card:hover {
+      background: var(--color-tint);
+    }
+
+    .course-card:hover .title {
+      color: var(--color-link-accent);
+    }
   }
 
   .course-card:active {
@@ -158,10 +165,6 @@ const trailingCode =
     content: "";
     position: absolute;
     inset: 0;
-  }
-
-  .course-card:hover .title {
-    color: var(--color-link-accent);
   }
 
   .codes {

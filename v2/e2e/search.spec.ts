@@ -510,4 +510,27 @@ test.describe("search", { tag: "@journey:search" }, () => {
     ).toBeVisible();
     await expect(page.locator(".shortlist-add-skel-row")).toHaveCount(0);
   });
+
+  test("a single tap on a course card cues row opens the course page", async ({
+    page,
+  }) => {
+    await page.goto("/search");
+    const firstCard = page.locator(".course-card").first();
+    const expectedHref = await firstCard
+      .locator("a.title")
+      .getAttribute("href");
+    expect(expectedHref).toMatch(/^\/courses\//);
+
+    // Click the geometric center of the cues row (pointer-events: none passes
+    // through to the stretched a.title::after link on the first tap).
+    const box = await firstCard.locator(".course-cues").boundingBox();
+    expect(box).not.toBeNull();
+    if (box === null) {
+      throw new Error("course cues row has no bounding box");
+    }
+    await Promise.all([
+      page.waitForURL((url) => url.pathname === expectedHref),
+      page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
+    ]);
+  });
 });

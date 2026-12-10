@@ -2,6 +2,7 @@ import { UPTIME_ROBOT_API_KEY } from "astro:env/server";
 import type { VisitorApi } from "../api/server/madgrades-api.ts";
 import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
+import { termPath } from "../domain/terms/term-slug.ts";
 import { t } from "../i18n/i18n.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
@@ -17,6 +18,8 @@ export interface Chrome {
     readonly labels: SearchBoxLabels;
   };
   readonly updatedTerm: string | undefined;
+  readonly updatedTermCode?: number | undefined;
+  readonly updatedTermHref?: string | undefined;
   readonly updatedYear?: number | undefined;
   readonly uptime: Uptime;
   /** The server clock, read once per request, for the footer's year. */
@@ -85,6 +88,8 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
       labels: searchBoxLabels(),
     },
     updatedTerm: updated === undefined ? undefined : termName(updated),
+    updatedTermCode: updated?.code,
+    updatedTermHref: updated === undefined ? undefined : termPath(updated),
     updatedYear: updated?.year,
     uptime,
     now,

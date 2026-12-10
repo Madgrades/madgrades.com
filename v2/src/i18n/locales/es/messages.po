@@ -101,7 +101,7 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}, {first} a {last}"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, one {# materia de la A a la Z} other {# materias de la A a la Z}}"
+msgstr "{count, plural, one {# materia} other {# materias}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

@@ -103,7 +103,7 @@ msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
-msgstr "{count, plural, other {共 # 个学科（A 至 Z）}}"
+msgstr "{count, plural, other {# 个学科}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts

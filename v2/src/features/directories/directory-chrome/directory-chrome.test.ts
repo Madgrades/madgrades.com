@@ -9,10 +9,10 @@ describe("DirectoryChrome", () => {
       props: {
         heading: "Subjects",
         subtitle: {
-          text: "212 subjects A to Z",
+          text: "212 subjects",
           dataAttr: "subjects",
           countTemplates: {
-            all: "212 subjects A to Z",
+            all: "212 subjects",
             one: "1 matching subject",
             other: "0 matching subjects",
           },
@@ -40,7 +40,7 @@ describe("DirectoryChrome", () => {
     });
 
     expect(html).toMatch(/<h1[^>]*>Subjects<\/h1>/);
-    expect(html).toContain("212 subjects A to Z");
+    expect(html).toContain("212 subjects");
     expect(html).toContain("data-subjects-count");
     expect(html).toContain('action="/subjects"');
     expect(html).toContain('id="subject-search"');

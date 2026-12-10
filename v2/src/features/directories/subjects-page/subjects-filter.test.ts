@@ -46,13 +46,13 @@ describe("subjectsFilterUrl", () => {
 
 describe("formatFilteredCount", () => {
   const templates = {
-    all: "2 subjects A to Z",
+    all: "2 subjects",
     one: "1 matching subject",
     other: "0 matching subjects",
   };
 
   it("formats unfiltered, singular and plural counts", () => {
-    expect(formatFilteredCount(2, "", templates)).toBe("2 subjects A to Z");
+    expect(formatFilteredCount(2, "", templates)).toBe("2 subjects");
     expect(formatFilteredCount(1, "comp", templates)).toBe(
       "1 matching subject",
     );
@@ -77,7 +77,7 @@ describe("watchSubjectsFilter", () => {
     window.history.replaceState(null, "", "/subjects");
     document.body.innerHTML = `
       <div class="subjects-directory">
-        <p data-subjects-count data-count-all="2 subjects A to Z" data-count-one="1 matching subject" data-count-other="0 matching subjects">2 subjects A to Z</p>
+        <p data-subjects-count data-count-all="2 subjects" data-count-one="1 matching subject" data-count-other="0 matching subjects">2 subjects</p>
         <form data-subjects-filter action="/subjects" method="get">
           <input name="q" value="" />
           <button type="submit">Search</button>
@@ -146,7 +146,7 @@ describe("watchSubjectsFilter", () => {
     expect(groupM.hidden).toBe(false);
     expect(empty.hidden).toBe(true);
     expect(clear.hidden).toBe(true);
-    expect(count.textContent).toBe("2 subjects A to Z");
+    expect(count.textContent).toBe("2 subjects");
     expect(window.location.search).toBe("");
   });
 });

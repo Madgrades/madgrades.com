@@ -297,7 +297,9 @@ export function coursePageCourseFromWire(
         instructor === ""
           ? gpaSeries
           : gpaPointsFromWire(page.cumulativeGpaSeries),
-      termSources: termSourcesFromWire(page.termSources ?? fallbackTermSources),
+      termSources: termSourcesFromWire(
+        page.termSources.length > 0 ? page.termSources : fallbackTermSources,
+      ),
     },
   };
 }

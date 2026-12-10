@@ -19,13 +19,31 @@ const colors: ChartColors = {
   serifFont: "serif",
 };
 
+interface StrokeCall {
+  readonly strokeStyle: string;
+  readonly globalAlpha: number;
+  readonly lineWidth: number;
+}
+
 function mockContext() {
   const texts: string[] = [];
   const rects: number[][] = [];
   const arcs: number[][] = [];
+  const strokes: StrokeCall[] = [];
+  const lineDashes: number[][] = [];
+  let clips = 0;
+  let closedPaths = 0;
+  const stateStack: {
+    fillStyle: string;
+    strokeStyle: string;
+    globalAlpha: number;
+    lineWidth: number;
+  }[] = [];
+
   const ctx = {
     fillStyle: "",
     strokeStyle: "",
+    globalAlpha: 1,
     lineWidth: 1,
     font: "",
     textAlign: "left" as CanvasTextAlign,
@@ -37,15 +55,60 @@ function mockContext() {
     }),
     measureText: vi.fn((text: string) => ({ width: text.length * 7 })),
     beginPath: vi.fn(),
+    closePath: vi.fn(() => {
+      closedPaths += 1;
+    }),
+    rect: vi.fn(),
+    clip: vi.fn(() => {
+      clips += 1;
+    }),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
-    stroke: vi.fn(),
+    setLineDash: vi.fn((segments: number[]) => {
+      lineDashes.push(segments);
+    }),
+    stroke: vi.fn(function (this: {
+      strokeStyle: string;
+      globalAlpha: number;
+      lineWidth: number;
+    }) {
+      strokes.push({
+        strokeStyle: this.strokeStyle,
+        globalAlpha: this.globalAlpha,
+        lineWidth: this.lineWidth,
+      });
+    }),
     arc: vi.fn((x: number, y: number, r: number) => {
       arcs.push([x, y, r]);
     }),
     fill: vi.fn(),
-    save: vi.fn(),
-    restore: vi.fn(),
+    save: vi.fn(function (this: {
+      fillStyle: string;
+      strokeStyle: string;
+      globalAlpha: number;
+      lineWidth: number;
+    }) {
+      stateStack.push({
+        fillStyle: this.fillStyle,
+        strokeStyle: this.strokeStyle,
+        globalAlpha: this.globalAlpha,
+        lineWidth: this.lineWidth,
+      });
+    }),
+    restore: vi.fn(function (this: {
+      fillStyle: string;
+      strokeStyle: string;
+      globalAlpha: number;
+      lineWidth: number;
+    }) {
+      const prev = stateStack.pop();
+      if (prev !== undefined) {
+        this.fillStyle = prev.fillStyle;
+        this.strokeStyle = prev.strokeStyle;
+        this.globalAlpha = prev.globalAlpha;
+        this.lineWidth = prev.lineWidth;
+      }
+    }),
     translate: vi.fn(),
     rotate: vi.fn(),
   };
@@ -54,12 +117,16 @@ function mockContext() {
     texts,
     rects,
     arcs,
+    strokes,
+    lineDashes,
+    getClips: () => clips,
+    getClosedPaths: () => closedPaths,
   };
 }
 
 describe("drawChart", () => {
   it("draws a grade chart with title, subtitle, and madgrades.com credit", () => {
-    const { ctx, texts, rects } = mockContext();
+    const { ctx, texts, rects, getClips } = mockContext();
     const chart: GradeChartImage = {
       kind: "grades",
       title: "Introduction to Algorithms: Cumulative",
@@ -83,6 +150,7 @@ describe("drawChart", () => {
     expect(texts).toContain("madgrades.com");
     expect(texts).toContain("45%");
     expect(rects.length).toBeGreaterThanOrEqual(4);
+    expect(getClips()).toBe(0);
   });
 
   it("omits redundant subtitle when title already contains it", () => {
@@ -103,6 +171,32 @@ describe("drawChart", () => {
     drawChart(ctx, chart, colors, 900, 520);
     expect(texts).toContain("Cumulative vs. BOYUAN ZOU (Spring 2025)");
     expect(texts).not.toContain("Spring 2025");
+  });
+
+  it("draws clipped diagonal stripes on compare bars and legend swatch in paired grade charts", () => {
+    const mock = mockContext();
+    const bars = [
+      { grade: "A", share: 0.4, percent: "40.0%", count: "40" },
+      { grade: "B", share: 0.6, percent: "60.0%", count: "60" },
+    ];
+    const chart: GradeChartImage = {
+      kind: "grades",
+      title: "Comparison",
+      series: [
+        { legend: "Cumulative", tone: "primary", bars },
+        { legend: "Fall 2024", tone: "compare", bars },
+      ],
+    };
+
+    drawChart(mock.ctx, chart, colors, 900, 520);
+
+    // 2 compare bars + 1 compare legend swatch = 3 clipped stripe regions.
+    expect(mock.getClips()).toBe(3);
+    const stripeStrokes = mock.strokes.filter(
+      (s) => s.strokeStyle === colors.background && s.globalAlpha < 1,
+    );
+    expect(stripeStrokes.length).toBeGreaterThan(6);
+    expect(mock.ctx.globalAlpha).toBe(1);
   });
 
   it("draws a GPA chart in bars mode and dots mode with gaps preserved", () => {
@@ -129,6 +223,7 @@ describe("drawChart", () => {
     // Background fill + 2 non-null bars
     expect(bars.rects).toHaveLength(3);
     expect(bars.arcs).toHaveLength(0);
+    expect(bars.getClips()).toBe(0);
 
     const dots = mockContext();
     drawChart(dots.ctx, chart, colors, 900, 520, "dots");
@@ -136,5 +231,32 @@ describe("drawChart", () => {
     expect(dots.texts).toContain("madgrades.com");
     // 2 non-null dots
     expect(dots.arcs).toHaveLength(2);
+    expect(dots.lineDashes).toHaveLength(0);
+  });
+
+  it("adds stripes in paired GPA bars mode and diamonds plus dashed hairline in dots mode", () => {
+    const chart: GpaChartImage = {
+      kind: "gpa",
+      title: "GPA comparison",
+      axisLabel: "GPA",
+      terms: ["Fall 2023", "Spring 2024"],
+      series: [
+        { legend: "Cumulative", tone: "primary", values: [3.1, 3.2] },
+        { legend: "Instructor", tone: "compare", values: [3.4, 3.5] },
+      ],
+    };
+
+    const bars = mockContext();
+    drawChart(bars.ctx, chart, colors, 900, 520, "bars");
+    // 2 compare bars + 1 compare legend swatch = 3 clipped stripe regions.
+    expect(bars.getClips()).toBe(3);
+
+    const dots = mockContext();
+    drawChart(dots.ctx, chart, colors, 900, 520, "dots");
+    expect(dots.lineDashes).toContainEqual([5, 4]);
+    // 2 primary dots + 1 primary legend circle = 3 circles.
+    expect(dots.arcs).toHaveLength(3);
+    // 2 compare diamonds + 1 compare legend diamond = 3 closed diamond paths.
+    expect(dots.getClosedPaths()).toBe(3);
   });
 });

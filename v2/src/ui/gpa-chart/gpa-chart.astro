@@ -121,6 +121,7 @@ const drawn = series.map((s, seriesIndex) => {
 });
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
+const comparePatternId = `${idPrefix}-compare-stripe`;
 const columns = terms.map((term, index) => {
   const center = slotCenterOf(index);
   const active = index === selectedIndex;
@@ -182,7 +183,23 @@ const lastTerm = terms.at(-1) ?? "";
       preserveAspectRatio="none"
       role="img"
       aria-label={t(m.summary, { first: firstTerm, last: lastTerm })}
+      style={paired ? `--compare-pattern:url(#${comparePatternId})` : undefined}
     >
+      {paired && (
+        <defs>
+          <pattern
+            id={comparePatternId}
+            class="compare-pattern"
+            width="10"
+            height="10"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(-45)"
+          >
+            <rect width="10" height="10" class="pattern-base" />
+            <rect width="10" height="4" class="pattern-stripe" />
+          </pattern>
+        </defs>
+      )}
       <g class="bars-layer">
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         {drawn.map((s) => (
@@ -341,11 +358,7 @@ const lastTerm = terms.at(-1) ?? "";
               {hasSources && (
                 <td class="source-cell">
                   {hasPdf && (
-                    <a
-                      href={pdfHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
+                    <a href={pdfHref} target="_blank" rel="noopener noreferrer">
                       {pages === undefined
                         ? t(m.sourcePdf)
                         : t(m.sourcePdfWithPages, { pages })}
@@ -443,7 +456,27 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   .swatch.compare {
-    background: var(--color-chart-bar-compare);
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 4px 7px
+    );
+  }
+
+  :global(.chart-card[data-view="dots"]) .legend .swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+  }
+
+  :global(.chart-card[data-view="dots"]) .legend .swatch.compare {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 2px;
+    background-color: var(--color-chart-bar-compare);
+    background-image: none;
+    transform: rotate(45deg);
   }
 
   .axis-title {
@@ -583,6 +616,8 @@ const lastTerm = terms.at(-1) ?? "";
 
   :global(.chart-card[data-view="dots"]) .paired .mark.compare {
     background: var(--color-chart-bar-compare);
+    border-radius: 2px;
+    transform: translate(-50%, -50%) rotate(45deg);
   }
 
   :global(.chart-card[data-view="dots"]) .column:hover .mark,
@@ -590,6 +625,15 @@ const lastTerm = terms.at(-1) ?? "";
   :global(.chart-card[data-view="dots"]) .column.active .mark {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 1;
+  }
+
+  :global(.chart-card[data-view="dots"]) .paired .column:hover .mark.compare,
+  :global(.chart-card[data-view="dots"])
+    .paired
+    .column:focus-visible
+    .mark.compare,
+  :global(.chart-card[data-view="dots"]) .paired .column.active .mark.compare {
+    transform: translate(-50%, -50%) rotate(45deg) scale(1.35);
   }
 
   :global(.chart-card[data-view="dots"]) .column.active .mark {
@@ -649,12 +693,38 @@ const lastTerm = terms.at(-1) ?? "";
     background: var(--color-chart-bar-compare);
   }
 
+  .paired .tip .swatch {
+    width: 0.8rem;
+    height: 0.6rem;
+    border-radius: 2px;
+  }
+
   .paired .tip .swatch.primary {
     background: var(--color-chart-bar);
   }
 
-  .tip .swatch.compare {
-    background: var(--color-chart-bar-compare);
+  .paired .tip .swatch.compare {
+    background-color: var(--color-chart-bar-compare);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--color-bg) 42%, transparent) 3px 5px
+    );
+  }
+
+  :global(.chart-card[data-view="dots"]) .paired .tip .swatch.primary {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+  }
+
+  :global(.chart-card[data-view="dots"]) .paired .tip .swatch.compare {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 1.5px;
+    background-color: var(--color-chart-bar-compare);
+    background-image: none;
+    transform: rotate(45deg);
   }
 
   .column:hover::before,
@@ -721,6 +791,16 @@ const lastTerm = terms.at(-1) ?? "";
 
   .paired .compare .hairline {
     stroke: var(--color-chart-bar-compare);
+    stroke-dasharray: 5 4;
+  }
+
+  .pattern-base {
+    fill: var(--color-chart-bar-compare);
+  }
+
+  .pattern-stripe {
+    fill: var(--color-bg);
+    opacity: 0.42;
   }
 
   .bar-gpa {
@@ -728,15 +808,15 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 0.88;
   }
 
-  /* Compared courses take the grade chart's colors: neutral bar, then red. */
+  /* Compared courses take the grade chart's colors: neutral bar, then striped red. */
   .paired .primary .bar-gpa {
     fill: var(--color-chart-bar);
     opacity: 0.72;
   }
 
   .paired .compare .bar-gpa {
-    fill: var(--color-chart-bar-compare);
-    opacity: 0.92;
+    fill: var(--compare-pattern, var(--color-chart-bar-compare));
+    opacity: 0.95;
   }
 
   .has-selection .bar-gpa:not(.active) {

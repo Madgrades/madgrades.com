@@ -8,7 +8,7 @@ import {
 const labels: ShortlistCompareLabels = {
   emptyTitle: "No courses saved yet",
   emptyBody:
-    "Save up to 4 courses from search results or any course page to compare them side by side.",
+    "Save courses from search results or any course page to compare them side by side.",
   browseCourses: "Browse courses",
   loading: "Loading saved courses...",
   loadError: "Could not load your saved courses.",

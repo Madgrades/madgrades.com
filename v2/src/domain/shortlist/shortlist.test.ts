@@ -23,7 +23,8 @@ describe("shortlist domain", () => {
     expect(isValidCourseCode("bad code")).toBe(false);
   });
 
-  it("normalizes, deduplicates and caps codes at 4", () => {
+  it("normalizes, deduplicates and caps codes at shortlistLimit", () => {
+    const many = Array.from({ length: shortlistLimit + 3 }, (_, i) => `c${String(i)}`);
     expect(
       normalizeShortlistCodes([
         "gxsj",
@@ -31,11 +32,9 @@ describe("shortlist domain", () => {
         "gxsj",
         "bad/id",
         123,
-        "kxsx",
-        "ixjw",
-        "extra",
+        ...many,
       ]),
-    ).toEqual(["gxsj", "gmup", "kxsx", "ixjw"]);
+    ).toEqual(["gxsj", "gmup", ...many.slice(0, shortlistLimit - 2)]);
   });
 
   it("parses and serializes versioned localStorage payloads", () => {
@@ -49,21 +48,25 @@ describe("shortlist domain", () => {
   });
 
   it("adds, removes and toggles while enforcing capacity", () => {
+    const all = Array.from({ length: shortlistLimit }, (_, i) => `c${String(i)}`);
     let list: readonly string[] = [];
-    for (const code of ["a", "b", "c", "d", "e"]) {
+    for (const code of [...all, "overflow"]) {
       list = addToShortlist(list, code);
     }
     expect(list).toHaveLength(shortlistLimit);
-    expect(list).toEqual(["a", "b", "c", "d"]);
+    expect(list).toEqual(all);
 
-    list = removeFromShortlist(list, "b");
-    expect(list).toEqual(["a", "c", "d"]);
+    list = removeFromShortlist(list, "c1");
+    expect(list).toHaveLength(shortlistLimit - 1);
+    expect(list).not.toContain("c1");
 
-    list = toggleShortlist(list, "e");
-    expect(list).toEqual(["a", "c", "d", "e"]);
+    list = toggleShortlist(list, "overflow");
+    expect(list).toHaveLength(shortlistLimit);
+    expect(list).toContain("overflow");
 
-    list = toggleShortlist(list, "a");
-    expect(list).toEqual(["c", "d", "e"]);
+    list = toggleShortlist(list, "c0");
+    expect(list).toHaveLength(shortlistLimit - 1);
+    expect(list).not.toContain("c0");
   });
 
   it("parses share query parameters and builds share paths", () => {

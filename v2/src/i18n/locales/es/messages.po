@@ -668,19 +668,19 @@ msgid "compare.title"
 msgstr "Comparar cursos"
 
 #. js-lingui-explicit-id
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
+msgstr "Compara cursos lado a lado."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "Compara mi horario planeado de otoño: COMP SCI 300, MATH 222 y STAT 302."
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
-msgstr "Compara hasta 4 cursos lado a lado."
-
-#. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.description"
-msgstr "Compara hasta 4 cursos de UW-Madison lado a lado."
+msgstr "Compara cursos de UW-Madison lado a lado."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1627,6 +1627,11 @@ msgid "shortlistSave.saveAria"
 msgstr "Guardar {course} en la lista"
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr "Guarda cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
+
+#. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "Guardar imagen"
@@ -1635,11 +1640,6 @@ msgstr "Guardar imagen"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
 msgstr "Guardar en mi lista"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.emptyBody"
-msgstr "Guarda hasta 4 cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
 
 #. Short label on a button when a course is already in the shortlist
 #. js-lingui-explicit-id
@@ -1807,11 +1807,11 @@ msgstr "Lista"
 msgid "shortlistPage.heading"
 msgstr "Lista"
 
-#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"
-msgstr "La lista admite hasta 4 cursos"
+msgstr "La lista admite hasta 20 cursos"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

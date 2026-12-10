@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import { writeShortlist } from "../../api/browser/shortlist-storage.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
-import type { ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import {
+  shortlistLimit,
+  type ShortlistCourse,
+} from "../../domain/shortlist/shortlist.ts";
 import {
   ShortlistCompare,
   type ShortlistCompareLabels,
@@ -13,7 +16,7 @@ import {
 const labels: ShortlistCompareLabels = {
   emptyTitle: "No courses saved yet",
   emptyBody:
-    "Save up to 4 courses from search results or any course page to compare them side by side.",
+    "Save courses from search results or any course page to compare them side by side.",
   browseCourses: "Browse courses",
   loading: "Loading saved courses...",
   loadError: "Could not load your saved courses.",
@@ -198,7 +201,7 @@ describe("ShortlistCompare", () => {
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
   });
 
-  it("lets visitors add courses inline and hides the picker at 4 courses", async () => {
+  it("lets visitors add courses inline and hides the picker at the limit", async () => {
     const suggestClient = fakeSuggestClient();
     const templateCourse = sampleCourses[0];
     if (templateCourse === undefined) {
@@ -247,10 +250,16 @@ describe("ShortlistCompare", () => {
     expect(addedOption).toHaveAttribute("aria-disabled", "true");
     expect(addedOption).toHaveTextContent("Added");
 
-    // Filling the shortlist to 4 hides the inline picker.
-    writeShortlist(["gxsj", "gmup", "kxsx", "abcd"]);
+    // Filling the shortlist to the limit (20) hides the inline picker.
+    const fullCodes = Array.from(
+      { length: shortlistLimit },
+      (_, i) => `c${String(i + 1)}`,
+    );
+    writeShortlist(fullCodes);
     expect(
-      await screen.findByRole("link", { name: "Course 4" }),
+      await screen.findByRole("link", {
+        name: `Course ${String(shortlistLimit)}`,
+      }),
     ).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: "Add a course" })).toBeNull();
   });

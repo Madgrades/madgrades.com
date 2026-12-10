@@ -225,7 +225,7 @@ function SmallGradeChart({
   );
 }
 
-/** Side-by-side comparison for up to 4 courses, from localStorage or a shared URL. */
+/** Side-by-side comparison for saved courses, from localStorage or a shared URL. */
 export function ShortlistCompare({
   labels,
   locale,

@@ -93,7 +93,7 @@ function toShortlistCourse(
   };
 }
 
-/** Loads up to 4 courses in parallel for the /shortlist comparison view. */
+/** Loads up to 20 courses in parallel for the /shortlist comparison view. */
 export async function loadShortlistCourses(
   api: Pick<VisitorApi, "coursePage" | "subjects">,
   rawCodes: readonly string[],

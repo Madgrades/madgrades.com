@@ -2,7 +2,7 @@ import type { Offering } from "../course/course-cues.ts";
 import type { Grades } from "../grades/grades.ts";
 
 /** Maximum number of courses kept in a shortlist. */
-export const shortlistLimit = 4;
+export const shortlistLimit = 20;
 
 /** Versioned localStorage key for the browser-local shortlist. */
 export const shortlistStorageKey = "madgrades.shortlist.v1";

@@ -3,7 +3,7 @@ import { apiForRequest } from "../../api/server/site-api.ts";
 import { parseShortlistCodesParam } from "../../domain/shortlist/shortlist.ts";
 import { loadShortlistCourses } from "./load-shortlist.ts";
 
-/** Returns comparison data for up to 4 course codes as JSON. */
+/** Returns comparison data for up to 20 course codes as JSON. */
 export const GET: APIRoute = async ({
   url,
   request,

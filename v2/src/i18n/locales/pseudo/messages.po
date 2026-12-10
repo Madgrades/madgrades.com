@@ -667,13 +667,13 @@ msgid "compare.title"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.example1"
+#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
+msgid "shortlistPage.subline"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
-msgid "shortlistPage.subline"
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.example1"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1626,6 +1626,11 @@ msgid "shortlistSave.saveAria"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.emptyBody"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr ""
@@ -1633,11 +1638,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.saveAll"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.emptyBody"
 msgstr ""
 
 #. Short label on a button when a course is already in the shortlist
@@ -1806,7 +1806,7 @@ msgstr ""
 msgid "shortlistPage.heading"
 msgstr ""
 
-#. Tooltip shown when the shortlist already holds the maximum of 4 courses
+#. Tooltip shown when the shortlist already holds the maximum of 20 courses
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.fullHint"

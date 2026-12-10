@@ -68,7 +68,10 @@ const equationAria =
   <details id={id} class="sources-calc" data-sources-disclosure>
     <summary class="sc-summary">
       <span class="sc-title-wrap">
-        <span class="sc-title">{t(m.heading)}</span>
+        <span class="sc-title">
+          {breakdown !== undefined && <span aria-hidden="true">† </span>}
+          {t(m.heading)}
+        </span>
         {citations.length > 0 && (
           <span class="sc-meta">
             {t(m.reportCount, { count: citations.length })}

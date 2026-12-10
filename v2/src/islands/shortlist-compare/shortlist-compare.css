@@ -500,6 +500,15 @@
   opacity: 0.72;
 }
 
+.shortlist-spec-row-gpa .shortlist-row-label {
+  vertical-align: top;
+  padding-top: calc(var(--space-3) + 0.25rem);
+}
+
+.shortlist-spec-row-gpa .shortlist-spec-cell {
+  vertical-align: top;
+}
+
 .shortlist-spec-row-chart .shortlist-row-label {
   vertical-align: top;
   padding-top: var(--space-4);
@@ -1177,6 +1186,7 @@
     border-bottom: 0;
   }
 
+  .shortlist-spec-row-gpa .shortlist-row-label,
   .shortlist-spec-row-chart .shortlist-row-label {
     padding-top: var(--space-2);
   }

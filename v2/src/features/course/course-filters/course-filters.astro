@@ -36,8 +36,11 @@ interface Props {
   hidden?: Readonly<Record<string, string>>;
   /** Prefix of the parameters, `course2` for the second compared course. */
   prefix?: string;
-  /** Whether to show the instructor dropdown (comparison keeps it; course page uses small multiples). */
-  showInstructors?: boolean;
+  /**
+   * Whether to show the instructor dropdown (`true` everywhere, `"phone"` inside
+   * the mobile filter sheet only while desktop uses small multiples, `false` to omit).
+   */
+  showInstructors?: boolean | "phone";
   /** Active course timeframe; when passed with `courseUrl`, shows presets + Custom range. */
   timeframe?: Timeframe | undefined;
   /** Graded terms (oldest first) for the Custom range From/To selects. */
@@ -217,11 +220,17 @@ const newestFirstTerms = [...gradedTerms].reverse();
   {Object.entries(hidden).map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
-  {!showInstructors && instructorId !== undefined && (
+  {showInstructors === false && instructorId !== undefined && (
     <input type="hidden" name={name("instructorId")} value={instructorId} />
   )}
-  {showInstructors && (
-    <div class="field" data-picker-field="instructor">
+  {showInstructors !== false && (
+    <div
+      class:list={[
+        "field",
+        { "instructor-field-phone": showInstructors === "phone" },
+      ]}
+      data-picker-field="instructor"
+    >
       <div class="field-head">
         <span class="field-label">{t(m.instructors)}</span>
         {chosenInstructor !== undefined && (
@@ -444,6 +453,16 @@ const newestFirstTerms = [...gradedTerms].reverse();
 
   .field {
     display: block;
+  }
+
+  .instructor-field-phone {
+    display: none;
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .instructor-field-phone {
+      display: block;
+    }
   }
 
   .field-head {

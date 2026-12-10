@@ -2971,7 +2971,7 @@ msgstr "Seleccionado"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.semesterAllPill"
-msgstr "Semestre: Todos"
+msgstr "Semestre"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

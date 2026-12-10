@@ -60,7 +60,7 @@ export const coursePageMessages = {
   },
   semesterAllPill: /*i18n*/ {
     id: "course.semesterAllPill",
-    message: "Semester: All",
+    message: "Semester",
   },
   clearTimeframe: /*i18n*/ {
     id: "course.clearTimeframe",

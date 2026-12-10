@@ -20,6 +20,8 @@ export interface OptionSelectProps {
   /** The field's accessible name, such as "Instructors". */
   readonly label: string;
   readonly noResults: string;
+  /** Submit the enclosing form when a choice is picked. Defaults to true. */
+  readonly autoSubmit?: boolean | undefined;
   /**
    * The native select (option-select-native.astro), rendered on the server.
    * It is the picker until the island hydrates and the island reads its
@@ -168,7 +170,9 @@ export function OptionSelect(props: OptionSelectProps) {
     setText("");
     setSuppressKeyboard(isPhoneViewport());
     if (option.value !== chosen) {
-      submitRef.current = true;
+      if (props.autoSubmit !== false) {
+        submitRef.current = true;
+      }
       setChosen(option.value);
     }
   }

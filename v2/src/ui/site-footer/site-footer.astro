@@ -14,6 +14,7 @@ import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import Logo from "../logo/logo.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
+import TimeframeToggle from "../timeframe-toggle/timeframe-toggle.astro";
 import { siteFooterMessages as m } from "./site-footer.messages.ts";
 
 interface Props {
@@ -114,6 +115,8 @@ const shortRevision = revision.slice(0, 7);
         <LanguageSwitcher place="footer" />
         <h2 class="theme-heading">{t(m.theme)}</h2>
         <ThemeToggle place="footer" />
+        <h2 class="theme-heading">{t(m.timeframe)}</h2>
+        <TimeframeToggle />
         {seasonLabel !== undefined && (
           <div class="seasonal-control">
             <button

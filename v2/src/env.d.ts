@@ -11,6 +11,8 @@ declare namespace App {
   interface Locals {
     /** The look the page renders in; only development can pick "clean". */
     look: import("./site/look.ts").Look;
+    /** The visitor's saved timeframe preset from the `mg_range` SSR cookie. */
+    timeframePreset?: import("./domain/terms/timeframe.ts").TimeframePreset;
     /** The request's API calls, for its Server-Timing header. */
     apiTiming: import("./api/server/api-timing.ts").ApiTiming;
   }

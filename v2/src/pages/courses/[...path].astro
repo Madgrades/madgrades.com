@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
@@ -87,6 +88,11 @@ const codes = [listings.main, ...listings.also, ...listings.more]
   .join(", ");
 const path = courseCanonicalPath(data.course);
 const pageTitle = coursePageTitle(data.course.title, listings);
+const resolvedTimeframe = resolveTimeframe(
+  params,
+  Astro.locals.timeframePreset,
+);
+const hasNonDefaultCookie = Astro.locals.timeframePreset !== "all";
 const classicUuidOf = (course: typeof data.course) =>
   course.legacyIds?.[0] ?? course.id;
 const classicCourse = {
@@ -122,6 +128,10 @@ const classicCourse = {
       view={data.view}
       courseGrades={data.courseGrades}
       currentYear={chrome.updatedYear}
+      latestTermCode={chrome.updatedTermCode}
+      timeframe={resolvedTimeframe.timeframe}
+      timeframeSource={resolvedTimeframe.source}
+      hasNonDefaultCookie={hasNonDefaultCookie}
     />
   )}
 </PageLayout>

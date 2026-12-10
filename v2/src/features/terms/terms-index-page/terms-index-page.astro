@@ -63,8 +63,10 @@ const yearAnchorIds = index.years.map((group) => {
                 <a class="upcoming-row" href={entry.href}>
                   <span class="term-label">{termName(entry.term)}</span>
                   <span class="row-right">
-                    <span class="status-pill upcoming">
-                      {t(m.upcomingStatus)}
+                    <span class:list={["status-pill", entry.status]}>
+                      {entry.status === "directory-only"
+                        ? t(m.directoryOnlyStatus)
+                        : t(m.upcomingStatus)}
                     </span>
                     <Icon name="chevron-right" size={16} />
                   </span>
@@ -242,6 +244,11 @@ const yearAnchorIds = index.years.map((group) => {
   .status-pill.upcoming {
     color: var(--color-accent);
     background: var(--color-accent-soft);
+  }
+
+  .status-pill.directory-only {
+    color: var(--color-text-muted);
+    background: var(--color-surface);
   }
 
   .year-row {

@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
-import { gradesFromCounts } from "../../../domain/grades/grades.ts";
+import { termReportSource } from "../../../domain/course/term-source.ts";
+import { gradesFromCounts, noGrades } from "../../../domain/grades/grades.ts";
 import { withLocale } from "../../../i18n/i18n.ts";
 import TermDetailPage from "./term-detail-page.astro";
 
@@ -15,7 +16,7 @@ const sampleGrades = gradesFromCounts({
 });
 
 describe("TermDetailPage", () => {
-  it("renders a graded semester with courses, sparklines, popular subjects, and no GPA numbers", async () => {
+  it("renders a graded semester with campus-wide grade chart, GPA lockup, source links, and course sparklines without row GPAs", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(TermDetailPage, {
@@ -29,6 +30,8 @@ describe("TermDetailPage", () => {
             },
             slug: "spring-2026",
             status: "graded",
+            grades: sampleGrades,
+            termSource: termReportSource(1264),
             totalCourses: 120,
             courses: [
               {
@@ -84,16 +87,23 @@ describe("TermDetailPage", () => {
 
     expect(html).toContain("Spring 2026");
     expect(html).toContain("Graded");
+    expect(html).toContain("3.44");
+    expect(html).toContain("Grade distribution");
+    expect(html).toContain('href="/sources/pdf/1264.pdf"');
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv",
+    );
     expect(html).toContain("120 courses offered");
     expect(html).toContain('href="/courses/gxsj?termCode=1264"');
     expect(html).toContain('href="/search?subjects=266&amp;term=1264"');
     expect(html).toContain('href="/terms/fall-2025"');
     expect(html).toContain('href="/terms/fall-2026"');
     expect(html).toContain("grade-spark");
-    expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
+    const courseListSection = html.slice(html.indexOf('<ol class="course-list"'));
+    expect(courseListSection).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
 
-  it("renders an upcoming ungraded semester cleanly", async () => {
+  it("renders an upcoming ungraded semester cleanly without a chart", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(TermDetailPage, {
@@ -107,6 +117,8 @@ describe("TermDetailPage", () => {
             },
             slug: "fall-2026",
             status: "upcoming",
+            grades: noGrades,
+            termSource: undefined,
             totalCourses: 0,
             courses: [],
             popularSubjects: [],
@@ -121,5 +133,40 @@ describe("TermDetailPage", () => {
     expect(html).toContain("Fall 2026");
     expect(html).toContain("Courses listed, grades pending");
     expect(html).toContain("No courses listed for this semester.");
+    expect(html).not.toContain("chart-card");
+  });
+
+  it("renders a summer semester as directory-only without Grades pending or an empty chart", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(TermDetailPage, {
+        props: {
+          view: {
+            term: {
+              code: 1206,
+              season: "summer",
+              year: 2020,
+              label: "Summer 2020",
+            },
+            slug: "summer-2020",
+            status: "directory-only",
+            grades: noGrades,
+            termSource: undefined,
+            totalCourses: 18,
+            courses: [],
+            popularSubjects: [],
+            searchAllHref: "/search?term=1206",
+            previous: undefined,
+            next: undefined,
+          },
+        },
+      }),
+    );
+
+    expect(html).toContain("Summer 2020");
+    expect(html).toContain("Courses only");
+    expect(html).toContain("UW-Madison does not publish summer grade reports.");
+    expect(html).not.toContain("Grades pending");
+    expect(html).not.toContain("chart-card");
   });
 });

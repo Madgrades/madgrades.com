@@ -3,7 +3,7 @@ export const aiPageMessages = {
   description: /*i18n*/ {
     id: "ai.description",
     message:
-      "Ask Claude, ChatGPT or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed.",
+      "Ask Claude, ChatGPT, Google Gemini, Grok, or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed.",
   },
   heading: /*i18n*/ {
     id: "ai.heading",
@@ -12,7 +12,7 @@ export const aiPageMessages = {
   intro: /*i18n*/ {
     id: "ai.intro",
     message:
-      "Connect Madgrades to Claude, ChatGPT or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades.",
+      "Connect Madgrades to Claude, ChatGPT, Google Gemini, Grok, or another AI assistant. Then ask it about grades at UW Madison, and it looks them up on Madgrades.",
   },
   free: /*i18n*/ {
     id: "ai.free",
@@ -91,6 +91,40 @@ export const aiPageMessages = {
     id: "ai.chatgpt4",
     message: "In a chat, pick Madgrades from the tools menu. Then ask away.",
   },
+  gemini: /*i18n*/ { id: "ai.gemini", message: "Google Gemini" },
+  gemini1: /*i18n*/ {
+    id: "ai.gemini1",
+    message:
+      "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned on.",
+  },
+  gemini2: /*i18n*/ {
+    id: "ai.gemini2",
+    message: "Go to Settings, then Connected Services.",
+  },
+  gemini3: /*i18n*/ {
+    id: "ai.gemini3",
+    message:
+      "Choose + Custom, paste the link with no authentication, and save. It also works in the Gemini mobile app.",
+  },
+  geminiCli: /*i18n*/ {
+    id: "ai.geminiCli",
+    message:
+      "Using Gemini CLI? Add the link as httpUrl in ~/.gemini/settings.json.",
+  },
+  grok: /*i18n*/ { id: "ai.grok", message: "Grok" },
+  grok1: /*i18n*/ {
+    id: "ai.grok1",
+    message: "Open <0>grok.com/connectors</0> in your browser.",
+  },
+  grok2: /*i18n*/ {
+    id: "ai.grok2",
+    message: "Choose New Connector, then Custom.",
+  },
+  grok3: /*i18n*/ {
+    id: "ai.grok3",
+    message:
+      "Name it Madgrades, paste the link, choose No authentication, and save.",
+  },
   plans: /*i18n*/ {
     id: "ai.plans",
     message:
@@ -111,6 +145,6 @@ export const aiPageMessages = {
   developersText: /*i18n*/ {
     id: "ai.developersText",
     message:
-      "The link is an MCP server. Setup for Claude Code, Cursor and VS Code, and its tools, are in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token.",
+      "The link is an MCP server. Setup for Claude Code, Gemini CLI, Cursor, VS Code, and developer APIs is in the <0>MCP docs</0>. To build your own app, use the <1>Madgrades API</1> with a free token.",
   },
 };

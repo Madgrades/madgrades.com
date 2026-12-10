@@ -44,7 +44,7 @@ Every course, instructor and subject page has a compact markdown version with it
 
 - [API docs](${apiDocsUrl}): free API keys for the course, instructor, subject and grade data, over gRPC or Connect (JSON).
 - [MCP server](${mcpDocsUrl}): \`${mcpUrl}\` (streamable HTTP) lets AI assistants search courses and read grade summaries; free, no account. Its setup for developers is in the MCP docs.
-- [Madgrades in AI assistants](${origin}/ai): step by step setup for students in Claude and ChatGPT.
+- [Madgrades in AI assistants](${origin}/ai): step by step setup for students in Claude, ChatGPT, Google Gemini, and Grok.
 
 ## Citing
 
@@ -53,6 +53,7 @@ Cite the page's canonical URL on madgrades.com (its \`<link rel="canonical">\`, 
 ## Optional
 
 - [About Madgrades](${origin}/about): the project, the data and its accuracy.
+- [Privacy Policy](${origin}/privacy): what information Madgrades collects and how it is used.
 - [Source code](https://github.com/Madgrades): the site, API and data tools.
 `;
 }

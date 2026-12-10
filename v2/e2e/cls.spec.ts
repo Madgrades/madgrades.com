@@ -48,6 +48,8 @@ const pages = [
   "/subjects/266",
   "/subjects/266?levels=200&term=1272",
   "/about",
+  "/ai",
+  "/privacy",
 ] as const;
 
 test.describe("layout stability (CLS)", { tag: "@journey:page-width" }, () => {

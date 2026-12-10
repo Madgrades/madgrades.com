@@ -973,6 +973,11 @@ msgstr "散点"
 msgid "chartCard.downloadCsv"
 msgstr "下载 CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "下载 PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1886,11 +1891,6 @@ msgstr "将 {course} 加入备选清单"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyBody"
 msgstr "可在搜索结果或课程页面收藏课程，在这里并排对比。"
-
-#. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "保存图片"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

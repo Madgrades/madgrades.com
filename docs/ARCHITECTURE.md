@@ -115,6 +115,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
 | Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
+| Open Graph preview PNGs (`/og/courses/[code].png`, `/og/subjects/[code].png`, `/og/shortlist.png`) | `src/site/og/`; fonts copied to `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts` |
 
 ## Identity and access
 

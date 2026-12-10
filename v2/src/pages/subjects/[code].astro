@@ -42,6 +42,7 @@ if (view === undefined) {
   active="subjects"
   chrome={chrome}
   markdownPath={markdownPath(subjectPath(view.subject.code))}
+  ogImagePath={`/og/subjects/${encodeURIComponent(view.subject.code)}.png`}
 >
   <SubjectPage view={view} query={query} subjects={subjects} />
 </PageLayout>

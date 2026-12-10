@@ -119,4 +119,23 @@ describe("PageLayout for crawlers and assistants", () => {
       /<link rel="preload" as="font" type="font\/woff2" href="[^"]*source-serif-4-latin-wght-normal[^"]*\.woff2" crossorigin/,
     );
   });
+
+  it("emits Open Graph and Twitter card image tags when ogImagePath is set", async () => {
+    const withoutOg = await render("en");
+    expect(withoutOg).not.toContain('property="og:image"');
+    expect(withoutOg).not.toContain('name="twitter:card"');
+
+    const withOg = await render("en", { ogImagePath: "/og/courses/gxsj.png" });
+    expect(withOg).toContain(
+      '<meta property="og:image" content="https://madgrades.com/og/courses/gxsj.png">',
+    );
+    expect(withOg).toContain('<meta property="og:image:width" content="1200">');
+    expect(withOg).toContain('<meta property="og:image:height" content="630">');
+    expect(withOg).toContain(
+      '<meta name="twitter:card" content="summary_large_image">',
+    );
+    expect(withOg).toContain(
+      '<meta name="twitter:image" content="https://madgrades.com/og/courses/gxsj.png">',
+    );
+  });
 });

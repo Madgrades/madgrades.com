@@ -1,21 +1,35 @@
 import { drawChart, type ChartColors, type ChartImage } from "./chart-image.ts";
 
+function slugifyTitle(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug === "" ? "madgrades-chart" : slug;
+}
+
 /**
- * Saves the chart described by `button`'s data as a PNG, drawn on a canvas
- * with the page's theme colors. Loaded only when the button is clicked.
+ * Saves the chart described by `button`'s data as a 2x PNG drawn on an
+ * offscreen canvas with the page's active light/dark theme colors. Loaded
+ * only when the button is clicked.
  */
 export async function saveChart(button: HTMLButtonElement): Promise<void> {
   const chart = JSON.parse(button.dataset.chart ?? "{}") as ChartImage;
+  const card = button.closest<HTMLElement>(".chart-card");
+  const mode = card?.dataset.view === "dots" ? "dots" : "bars";
   const style = getComputedStyle(document.documentElement);
   const read = (name: string) => style.getPropertyValue(name).trim();
   const colors: ChartColors = {
     background: read("--color-bg"),
     text: read("--color-text"),
     muted: read("--color-text-muted"),
+    faint: read("--color-text-faint") || read("--color-text-muted"),
     grid: read("--color-chart-grid"),
     primary: read("--color-chart-bar"),
     compare: read("--color-chart-bar-compare"),
+    accent: read("--color-accent"),
     font: read("--font-sans"),
+    serifFont: read("--font-serif") || read("--font-sans"),
   };
   const width = 900;
   const height = 520;
@@ -29,16 +43,19 @@ export async function saveChart(button: HTMLButtonElement): Promise<void> {
   }
   context.scale(scale, scale);
   await document.fonts.ready;
-  drawChart(context, chart, colors, width, height);
+  drawChart(context, chart, colors, width, height, mode);
   const blob = await new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, "image/png");
   });
   if (blob === null) {
     return;
   }
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `madgrades-${new Date().toISOString()}.png`;
+  link.href = url;
+  link.download = `${slugifyTitle(chart.title)}.png`;
   link.click();
-  URL.revokeObjectURL(link.href);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1000);
 }

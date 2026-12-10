@@ -971,6 +971,11 @@ msgstr "Puntos"
 msgid "chartCard.downloadCsv"
 msgstr "Descargar CSV"
 
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.save"
+msgstr "Descargar PNG"
+
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1884,11 +1889,6 @@ msgstr "Guardar {course} en la lista"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyBody"
 msgstr "Guarda cursos desde los resultados de búsqueda o cualquier página de curso para compararlos lado a lado."
-
-#. js-lingui-explicit-id
-#: src/ui/save-image/save-image.messages.ts
-msgid "saveImage.save"
-msgstr "Guardar imagen"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

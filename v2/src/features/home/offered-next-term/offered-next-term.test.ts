@@ -4,7 +4,7 @@ import { noGrades } from "../../../domain/grades/grades.ts";
 import OfferedNextTerm from "./offered-next-term.astro";
 
 describe("OfferedNextTerm", () => {
-  it("renders links into search filtered by subject and termCode", async () => {
+  it("renders links into search filtered by subject and term", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(OfferedNextTerm, {
       props: {
@@ -27,8 +27,8 @@ describe("OfferedNextTerm", () => {
       },
     });
     expect(html).toContain("Offered in Fall 2026");
-    expect(html).toContain("/search?termCode=1272");
-    expect(html).toContain("/search?subjects=266&amp;termCode=1272");
+    expect(html).toContain("/search?term=1272");
+    expect(html).toContain("/search?subjects=266&amp;term=1272");
     expect(html).toContain("COMP SCI");
   });
 

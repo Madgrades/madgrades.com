@@ -65,6 +65,25 @@ export function headingListings(
   };
 }
 
+/**
+ * Clean, bounded `<title>` prefix for a course page (before ` - Madgrades`):
+ * - 1 to 2 subjects: `Introduction to Algorithms (COMP SCI 577)`
+ * - 3+ cross-listed subjects (or none): the course title alone, keeping all
+ *   cross-listed codes in `<meta name="description">`.
+ */
+export function coursePageTitle(
+  title: string,
+  listings: HeadingListings,
+): string {
+  const all = [listings.main, ...listings.also, ...listings.more].filter(
+    (listing) => listing.subject !== undefined,
+  );
+  if (all.length >= 1 && all.length <= 2) {
+    return `${title} (${all.map((listing) => listing.label).join(", ")})`;
+  }
+  return title;
+}
+
 /** What the chart shows: "Cumulative", an instructor, a term, or both. */
 export function selectionLabel(view: CourseView): string {
   const instructor = view.instructorOptions.find(

@@ -2,6 +2,7 @@ import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
 import { analyticsKinds } from "./src/site/analytics.ts";
+import { copyOgFonts } from "./integrations/copy-og-fonts.ts";
 import { islandRuntimeChunk } from "./integrations/island-runtime-chunk.ts";
 import { preloadPages } from "./integrations/preload-pages.ts";
 
@@ -13,6 +14,7 @@ export default defineConfig({
   integrations: [
     preact({ include: ["**/islands/**/*.tsx"] }),
     preloadPages(),
+    copyOgFonts(),
     islandRuntimeChunk(),
   ],
   // Read at run time (secret access), so one image runs anywhere.

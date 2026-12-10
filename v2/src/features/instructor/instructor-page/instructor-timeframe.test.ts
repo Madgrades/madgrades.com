@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { nonLetterFromCounts } from "../../../domain/grades/non-letter-grades.ts";
 import type { InstructorOffering } from "../../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
@@ -154,5 +155,42 @@ describe("scopeInstructorToTimeframe", () => {
     });
     expect(scoped.courses.map((c) => c.course.id)).toEqual(["c2"]);
     expect(scoped.grades).toEqual({ kind: "graded", counts: countsB });
+  });
+
+  it("sums non-letter grades within the active timeframe window", () => {
+    const nlNew = nonLetterFromCounts({
+      S: 12,
+      U: 1,
+      CR: 0,
+      N: 0,
+      P: 0,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const nlOld = nonLetterFromCounts({
+      S: 4,
+      U: 0,
+      CR: 0,
+      N: 0,
+      P: 8,
+      I: 0,
+      NW: 0,
+      NR: 0,
+      Other: 0,
+    });
+    const offeringsWithNonLetter = offerings.map((o) => ({
+      ...o,
+      nonLetter: o.termCode === termNew.code ? nlNew : nlOld,
+    }));
+    const scoped = scopeInstructorToTimeframe(
+      view,
+      offeringsWithNonLetter,
+      terms,
+      { kind: "preset", preset: "5y" },
+      termNew.code,
+    );
+    expect(scoped.nonLetter).toEqual(nlNew);
   });
 });

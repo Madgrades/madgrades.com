@@ -682,6 +682,11 @@ msgid "course.clearInstructor"
 msgstr "清除 {name}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr "清除 {term}"
+
+#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr "全部清空"

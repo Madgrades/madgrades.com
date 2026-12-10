@@ -47,7 +47,12 @@ const fullHint = t(m.fullHint);
   <span class="icon-saved">
     <Icon name="bookmark-filled" size={16} />
   </span>
-  <span class="label">{saveText}</span>
+  <span class="label-box">
+    <span class="label">{saveText}</span>
+    <span class="label-reserve" aria-hidden="true">
+      {savedText}
+    </span>
+  </span>
 </button>
 
 <script>
@@ -179,6 +184,21 @@ const fullHint = t(m.fullHint);
     font-size: var(--font-size-xs);
   }
 
+  .label-box {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .label,
+  .label-reserve {
+    grid-area: 1 / 1;
+  }
+
+  .label-reserve {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   .icon-unsaved,
   .icon-saved {
     display: inline-flex;
@@ -209,7 +229,7 @@ const fullHint = t(m.fullHint);
       padding: 0;
     }
 
-    .shortlist-save.icon-only-mobile .label {
+    .shortlist-save.icon-only-mobile .label-box {
       display: none;
     }
   }

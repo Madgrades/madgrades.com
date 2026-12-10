@@ -2,7 +2,10 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
-import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
+import type {
+  Timeframe,
+  TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import type { SubjectQuery } from "../subject-query.ts";
 import SubjectPage from "./subject-page.astro";
 
@@ -217,15 +220,9 @@ describe("SubjectPage", () => {
     });
     // 10 in 100-level, 10 in 200-level (splits at 18), 2 in 300-level (all overflow).
     const manyRows = [
-      ...Array.from({ length: 10 }, (_, i) =>
-        makeRow(i, String(101 + i)),
-      ),
-      ...Array.from({ length: 10 }, (_, i) =>
-        makeRow(10 + i, String(201 + i)),
-      ),
-      ...Array.from({ length: 2 }, (_, i) =>
-        makeRow(20 + i, String(301 + i)),
-      ),
+      ...Array.from({ length: 10 }, (_, i) => makeRow(i, String(101 + i))),
+      ...Array.from({ length: 10 }, (_, i) => makeRow(10 + i, String(201 + i))),
+      ...Array.from({ length: 2 }, (_, i) => makeRow(20 + i, String(301 + i))),
     ];
     const html = await render({
       view: { ...view, courseRows: manyRows },
@@ -308,5 +305,81 @@ describe("SubjectPage", () => {
     });
     expect(html).toContain("All-time Avg GPA");
     expect(html).toContain("Last taught Fall 2017 · showing all time");
+  });
+
+  it("offers Compare to last 5 yrs on All time when older history exists and overlays paired series when active", async () => {
+    const oldTerm: Term = {
+      code: 1072,
+      season: "fall",
+      year: 1996,
+      label: "Fall 1996",
+    };
+    const oldCounts = { A: 1, AB: 1, B: 3, BC: 2, C: 1, D: 0, F: 0 };
+    const historicView: SubjectView = {
+      ...view,
+      grades: {
+        kind: "graded",
+        counts: { A: 4, AB: 1, B: 4, BC: 2, C: 1, D: 0, F: 0 },
+      },
+      range: { first: oldTerm, last: spring },
+      gpaSeries: [
+        { kind: "graded", term: oldTerm, counts: oldCounts },
+        { kind: "graded", term: fall, counts },
+        { kind: "graded", term: spring, counts },
+      ],
+    };
+
+    const inactive = await render({
+      view: historicView,
+      latestTermCode: 1264,
+    });
+    expect(inactive).toContain("Compare to last 5 yrs");
+    expect(inactive).toContain(
+      'href="/subjects/266/computer-sciences?baseline=5y"',
+    );
+    expect(inactive).not.toContain("All time vs. Last 5 yrs");
+
+    const active = await render({
+      view: historicView,
+      query: { ...query, baseline: "5y" },
+      latestTermCode: 1264,
+    });
+    expect(active).toContain("All time vs. Last 5 yrs");
+    expect(active).toContain("All time · ");
+    expect(active).toContain("Last 5 yrs · ");
+    expect(active).toContain('class="baseline-toggle active');
+    expect(active).toContain('aria-label="Hide last 5 years comparison"');
+    expect(active).toContain('href="/subjects/266/computer-sciences"');
+  });
+
+  it("offers Compare to all time when viewing a scoped timeframe and hides the toggle when history fits inside 5 years", async () => {
+    const shortHistory = await render({ view, latestTermCode: 1264 });
+    expect(shortHistory).not.toContain("Compare to last 5 yrs");
+
+    const oldTerm: Term = {
+      code: 1072,
+      season: "fall",
+      year: 1996,
+      label: "Fall 1996",
+    };
+    const historicView: SubjectView = {
+      ...view,
+      range: { first: oldTerm, last: spring },
+      gpaSeries: [
+        { kind: "graded", term: oldTerm, counts },
+        { kind: "graded", term: spring, counts },
+      ],
+    };
+
+    const scopedActive = await render({
+      view: historicView,
+      query: { ...query, baseline: "all" },
+      latestTermCode: 1264,
+      timeframe: { kind: "preset", preset: "5y" },
+      timeframeSource: "url",
+    });
+    expect(scopedActive).toContain("Compare to all time");
+    expect(scopedActive).toContain("All time vs. Last 5 yrs");
+    expect(scopedActive).toContain('class="baseline-toggle active');
   });
 });

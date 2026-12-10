@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
+import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type {
   Timeframe,
   TimeframeSource,
@@ -104,6 +105,7 @@ async function render(
     latestTermCode?: number;
     timeframe?: Timeframe;
     timeframeSource?: TimeframeSource;
+    subjectBaseline?: SubjectView;
   } = {},
 ) {
   const renderers = await loadRenderers([getContainerRenderer()]);
@@ -369,7 +371,9 @@ describe("CoursePage timeframe scoping", () => {
     );
 
     expect(html).toContain("All instructors vs. Marc Renault");
-    expect(html).toContain("Filtered to Last 10 yrs (Fall 2024 to Spring 2026)");
+    expect(html).toContain(
+      "Filtered to Last 10 yrs (Fall 2024 to Spring 2026)",
+    );
     expect(html).toContain("All instructors · ");
     expect(html).not.toContain("Last 10 yrs vs. Marc Renault");
     expect(html).not.toContain("Last 10 yrs · ");
@@ -517,5 +521,115 @@ describe("CoursePage source citations", () => {
 
     expect(gpaSection).toContain("3 term sources");
     expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
+  });
+});
+
+describe("CoursePage subject baseline comparison", () => {
+  const subjectCounts: GradeCounts = {
+    A: 50,
+    AB: 20,
+    B: 15,
+    BC: 5,
+    C: 5,
+    D: 3,
+    F: 2,
+  };
+  const compSciSubject: Subject = {
+    code: "266",
+    name: "Computer Sciences",
+    abbreviation: "COMP SCI",
+    graded: 1000,
+    averageGraded: 100,
+    gpa: 3.2,
+  };
+  const subjectBaseline: SubjectView = {
+    subject: compSciSubject,
+    grades: { kind: "graded", counts: subjectCounts },
+    range: { first: fall1996, last: spring2026 },
+    gpaSeries: [
+      { kind: "graded", term: fall1996, counts: subjectCounts },
+      { kind: "graded", term: fall, counts: subjectCounts },
+      { kind: "graded", term: spring2026, counts: subjectCounts },
+    ],
+    courses: { items: [], total: 0 },
+    courseRows: [],
+  };
+
+  it("shows a quiet opt-in Compare to COMP SCI toggle when unfiltered, and hides it when an instructor or term is selected", async () => {
+    const defaultHtml = await render({
+      instructorId: undefined,
+      termCode: undefined,
+    });
+    expect(defaultHtml).toContain("Compare to COMP SCI");
+    expect(defaultHtml).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?baseline=subject"',
+    );
+    expect(defaultHtml).not.toContain("COMP SCI average");
+
+    const filteredHtml = await render({
+      instructorId: "001",
+      termCode: undefined,
+    });
+    expect(filteredHtml).not.toContain("Compare to COMP SCI");
+    expect(filteredHtml).not.toContain("baseline=subject");
+  });
+
+  it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
+    const html = await render(
+      { instructorId: undefined, termCode: undefined },
+      {},
+      { subjectBaseline },
+    );
+    expect(html).toContain("COMP SCI 577 vs. COMP SCI average");
+    expect(html).toContain("COMP SCI average · ");
+    expect(html).toContain("COMP SCI 577 · ");
+    expect(html).toContain('class="baseline-toggle active');
+    expect(html).toContain('aria-label="Hide COMP SCI average"');
+    expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+  });
+
+  it("preserves active timeframe URL params in the baseline toggle link", async () => {
+    const series = [
+      { kind: "graded", term: fall1996, counts },
+      { kind: "graded", term: fall, counts },
+      { kind: "graded", term: spring2026, counts },
+    ] as const;
+
+    const inactive = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+      },
+    );
+    expect(inactive).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?range=5y&amp;baseline=subject"',
+    );
+
+    const active = await render(
+      { instructorId: undefined, termCode: undefined },
+      {
+        gpaSeries: series,
+        cumulativeGpaSeries: series,
+        range: { first: fall1996, last: spring2026 },
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+        subjectBaseline,
+      },
+    );
+    expect(active).toContain("COMP SCI 577 vs. COMP SCI average");
+    expect(active).toContain("Filtered to Last 5 yrs");
+    expect(active).toContain(
+      'href="/courses/gxsj/introduction-to-algorithms?range=5y"',
+    );
   });
 });

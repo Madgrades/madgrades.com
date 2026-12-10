@@ -18,6 +18,12 @@ msgstr "(Nombre desconocido)"
 msgid "course.unknownName"
 msgstr "(Nombre desconocido)"
 
+#. Grade chart card header on a subject page when comparing all-time grades against a recent timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cardTitleCompare"
+msgstr "{baseline} frente a {selection}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleBaselineCompare"
@@ -371,6 +377,12 @@ msgstr "{season, select, fall {Otoño {year}} spring {Primavera {year}} summer {
 msgid "instructorTimeline.shortSeason"
 msgstr "{season, select, fall {Oto} spring {Pri} summer {Ver} other {}}"
 
+#. Legend and chart title label for the parent subject baseline distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.subjectAverage"
+msgstr "Promedio de {subject}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
@@ -603,6 +615,12 @@ msgstr "Todos los semestres ({name})"
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
 msgid "timeframe.all"
+msgstr "Todo el historial"
+
+#. Baseline series label for the subject's all-time distribution when comparing against a recent timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allTime"
 msgstr "Todo el historial"
 
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
@@ -1002,6 +1020,24 @@ msgstr "Comparar cursos"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example1"
 msgstr "Compara mi horario planeado de otoño: COMP SCI 300, MATH 222 y STAT 302."
+
+#. Quiet chart toolbar toggle to overlay the parent subject's grade distribution.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.compareToSubject"
+msgstr "Comparar con {subject}"
+
+#. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToAllTime"
+msgstr "Comparar con todo el historial"
+
+#. Quiet chart toolbar toggle to overlay the subject's last 5 years against all time.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.compareToLast5Years"
+msgstr "Comparar con últimos 5 años"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -1675,6 +1711,24 @@ msgstr "Grok"
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
 msgstr "Ayuda a la comunidad universitaria a encontrar y publicar subarrendamientos disponibles."
+
+#. Accessible label for the active subject baseline toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.hideSubjectBaseline"
+msgstr "Ocultar promedio de {subject}"
+
+#. Accessible label for the active all-time toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.hideAllTime"
+msgstr "Ocultar comparación histórica"
+
+#. Accessible label for the active last-5-years toggle link when clicking it turns the overlay off.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.hideLast5Years"
+msgstr "Ocultar comparación de los últimos 5 años"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

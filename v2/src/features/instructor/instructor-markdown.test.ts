@@ -90,4 +90,22 @@ describe("instructorMarkdown", () => {
       "| [COMP SCI 699](https://madgrades.com/courses/bbbb/directed-study) | Directed Study |  | 2025-2025 |",
     );
   });
+
+  it("names the range by the terms with grades, not a scheduled one", () => {
+    const scheduled = {
+      code: 1272,
+      season: "fall",
+      year: 2026,
+      label: "Fall 2026",
+    } as const;
+    const withSchedule: InstructorView = {
+      ...view,
+      range: { first: fall, last: scheduled },
+      gpaSeries: [...view.gpaSeries, { kind: "no-grades", term: scheduled }],
+    };
+    const text = withLocale("en", () =>
+      instructorMarkdown(withSchedule, subjects),
+    );
+    expect(text).toContain("- Terms: Fall 2024 to Fall 2024\n");
+  });
 });

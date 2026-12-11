@@ -1,5 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 import { checkCookies } from "./scripts/check-identity.ts";
+import { betaWelcomeKey } from "./src/site/whats-new/whats-new-seen.ts";
 
 /**
  * End-to-end journeys and page screenshots against a running site and API.
@@ -14,6 +15,17 @@ const ci = process.env.CI !== undefined;
 // Against a deployed site, such as the beta, every browser is one of our
 // checks, so its pages never spend real visitors' API budget.
 const cookies = checkCookies(baseURL);
+// The beta opens a one-time welcome over the first page a browser loads,
+// which would cover what each test clicks; our checks have seen it.
+const origins =
+  cookies.length > 0
+    ? [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: betaWelcomeKey, value: "shown" }],
+        },
+      ]
+    : [];
 
 export default defineConfig({
   testDir: ".",
@@ -34,7 +46,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
-    ...(cookies.length > 0 ? { storageState: { cookies, origins: [] } } : {}),
+    ...(cookies.length > 0 ? { storageState: { cookies, origins } } : {}),
     launchOptions: hermetic
       ? {
           args: [

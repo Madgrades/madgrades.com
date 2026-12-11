@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { checkCookies } from "../scripts/check-identity.ts";
 
 const corner = "a[data-page-corner]";
 const peel = "dialog[data-peel]";
@@ -103,32 +104,50 @@ test.describe("what's new", { tag: "@journey:whats-new" }, () => {
     await expect(page.locator(dot)).toBeHidden();
   });
 
-  test("the beta welcome opens once on the first visit only", async ({
-    page,
-  }) => {
-    await page.goto("/courses/gxsj?beta=1");
-    const dialog = page.locator(peel);
-    await expect(dialog).toBeVisible();
-    await expect(
-      dialog.getByRole("heading", { name: "Welcome to the new Madgrades" }),
-    ).toBeVisible();
-    await expect(dialog.locator(".peel-highlights li")).toHaveCount(4);
+  test.describe("on a browser's first visit", () => {
+    // Runs against a deployed site have seen the welcome
+    // (playwright.config.ts); this browser keeps only the check cookie.
+    test.use({
+      storageState: {
+        cookies: checkCookies(process.env.BASE_URL ?? "http://localhost:4321"),
+        origins: [],
+      },
+    });
 
-    await page.keyboard.press("Escape");
-    await expect(dialog).toBeHidden();
+    test("the beta welcome opens once on the first visit only", async ({
+      page,
+    }) => {
+      await page.goto("/courses/gxsj?beta=1");
+      const dialog = page.locator(peel);
+      await expect(dialog).toBeVisible();
+      await expect(
+        dialog.getByRole("heading", { name: "Welcome to the new Madgrades" }),
+      ).toBeVisible();
+      await expect(dialog.locator(".peel-highlights li")).toHaveCount(4);
 
-    await page.goto("/?beta=1");
-    await expect(page.locator("[data-beta-banner]")).toBeVisible();
-    await expect(dialog).toBeHidden();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
 
-    // Opened by hand afterwards, it shows the latest updates, not the welcome.
-    await page.locator(corner).click();
-    await expect(
-      dialog.getByRole("heading", { name: "What's new" }),
-    ).toBeVisible();
+      await page.goto("/?beta=1");
+      await expect(page.locator("[data-beta-banner]")).toBeVisible();
+      await expect(dialog).toBeHidden();
+
+      // Opened by hand afterwards, it shows the latest updates, not the welcome.
+      await page.locator(corner).click();
+      await expect(
+        dialog.getByRole("heading", { name: "What's new" }),
+      ).toBeVisible();
+    });
   });
 
-  test("nothing opens by itself off the beta site", async ({ page }) => {
+  test("nothing opens by itself off the beta site", async ({
+    page,
+    baseURL,
+  }) => {
+    test.skip(
+      new URL(baseURL ?? "http://localhost").hostname === "beta.madgrades.com",
+      "the beta is the one site where the welcome opens",
+    );
     for (const path of ["/", "/courses/gxsj", "/whats-new"]) {
       await page.goto(path);
       await expect(page.locator(corner)).toBeVisible();

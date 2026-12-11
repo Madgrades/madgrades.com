@@ -6,6 +6,7 @@ command: course-data cut down to the courses in its `fixture/courses.txt`,
 built as a release. `course-db.sqlite.gz.sha256` is its checksum, checked
 before every run.
 
-Built from course-db's `fixture-subset` branch (Madgrades/madgrades-course-db#25)
-with course-data 6a96318, 80 courses. docs/TESTING.md ("The fixture") says
+From course-db release db-2026-12-11-78ead46 (its `course-db-fixture.sqlite.gz`),
+which has the catalog's facts, DAPIR's enrollment ranks and the Guide's
+course designations for its courses. docs/TESTING.md ("The fixture") says
 what it covers and how to refresh it.

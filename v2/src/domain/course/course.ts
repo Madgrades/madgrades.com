@@ -35,6 +35,11 @@ export interface CourseSuggestion {
   readonly lastTermLabel?: string | undefined;
   readonly offering?: Offering | undefined;
   readonly gradedPerYear?: number | undefined;
+  /**
+   * Whether the query is a subject and number, such as "bio 130", naming it;
+   * unset for suggestions that didn't come from a search.
+   */
+  readonly exactMatch?: boolean | undefined;
 }
 
 /** Combined autocomplete suggestions returned by `/suggest` in one call. */

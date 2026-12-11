@@ -82,6 +82,7 @@ const sampleCourses: CourseCardView[] = [
 ];
 
 const emptySearch: SearchView = {
+  exactMatches: [],
   courses: sampleCourses,
   total: 42,
   pages: 2,

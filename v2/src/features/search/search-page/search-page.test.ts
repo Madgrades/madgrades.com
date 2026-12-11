@@ -2,6 +2,7 @@ import { getContainerRenderer } from "@astrojs/preact/container-renderer";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
+import type { CourseCardView } from "../../../domain/listing/list-views.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { SearchResults } from "../load-search.ts";
 import type { SearchQuery } from "../search-query.ts";
@@ -34,6 +35,7 @@ function makeResults(overrides: Partial<SearchResults> = {}): SearchResults {
     total: 42,
     pages: 2,
     courses: [],
+    exactMatches: [],
     subjects: [{ id: "600", label: "Mathematics" }],
     instructors: [],
     compareCourse: undefined,
@@ -182,5 +184,64 @@ describe("SearchPage quick filters and FilterChips", () => {
     expect(html).toContain('aria-label="Remove filter Mathematics"');
     expect(html).not.toContain('aria-label="Remove filter 999999"');
     expect(html).toContain("1 filter on");
+  });
+});
+
+describe("SearchPage exact matches", () => {
+  const card = (code: string, title: string): CourseCardView => ({
+    id: `${code}-id`,
+    code,
+    title,
+    codes: [`${title.toUpperCase()} ${code}`],
+    cues: {
+      grades: { kind: "none" },
+      lastTerm: undefined,
+      recentTerms: [],
+      gradedPerYear: 0,
+    },
+  });
+
+  it("shows the course a subject and number name as the match, then the others with their count", async () => {
+    const html = await render(
+      makeQuery({ query: "bio 130" }),
+      makeResults({
+        exactMatches: [card("gbot", "General Botany")],
+        courses: [card("vhis", "Veterinary Histology")],
+        total: 855,
+      }),
+    );
+    expect(html).toContain("Exact match for “bio 130”");
+    expect(html).toContain("855 other courses");
+    expect(html).not.toContain("855 courses for");
+    expect(html.indexOf("General Botany")).toBeLessThan(
+      html.indexOf("855 other courses"),
+    );
+    expect(html.indexOf("855 other courses")).toBeLessThan(
+      html.indexOf("Veterinary Histology"),
+    );
+  });
+
+  it("keeps the usual count without an exact match", async () => {
+    const html = await render(
+      makeQuery({ query: "bio 103" }),
+      makeResults({ courses: [card("phys", "General Physics")], total: 863 }),
+    );
+    expect(html).toContain("863 courses for “bio 103”");
+    expect(html).not.toContain("Exact match");
+  });
+
+  it("shows no empty state when the exact match is the only course", async () => {
+    const html = await render(
+      makeQuery({ query: "cs 577" }),
+      makeResults({
+        exactMatches: [card("gxsj", "Introduction to Algorithms")],
+        courses: [],
+        total: 0,
+        pages: 1,
+      }),
+    );
+    expect(html).toContain("Exact match for “cs 577”");
+    expect(html).not.toContain("other courses");
+    expect(html).not.toContain('class="empty-state');
   });
 });

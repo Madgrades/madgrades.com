@@ -19,6 +19,19 @@ export const searchPageMessages = {
     message:
       "{count, plural, one {# course for “{query}”} other {# courses for “{query}”}}",
   },
+  exactFor: /*i18n*/ {
+    id: "search.exactFor",
+    comment:
+      "The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.",
+    message:
+      "{count, plural, one {Exact match for “{query}”} other {Exact matches for “{query}”}}",
+  },
+  otherCount: /*i18n*/ {
+    id: "search.otherCount",
+    comment:
+      "The heading over the rest of a search's results, below its exact match, such as: 855 other courses.",
+    message: "{count, plural, one {# other course} other {# other courses}}",
+  },
   relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },
   popular: /*i18n*/ { id: "search.sort.popular", message: "Most Graded" },
   quickFilters: /*i18n*/ {

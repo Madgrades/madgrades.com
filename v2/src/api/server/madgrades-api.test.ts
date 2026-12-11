@@ -485,6 +485,7 @@ describe("MadgradesApi page methods", () => {
       levels: [200, 700],
     });
     expect(corrected).toEqual({
+      exactMatches: [],
       courses: [
         {
           id: "c1",

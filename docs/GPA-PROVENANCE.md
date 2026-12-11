@@ -30,15 +30,15 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 | Course headline | `ui/gpa-value` in `features/course/course-heading` | Avg GPA, grade count | timeframe, instructor, semester | yes | yes | yes | |
 | Course grade chart legend | `ui/grade-chart` | series GPA (filtered and cumulative) | as above | yes | yes, one block per series | yes | |
 | Course grade chart bars | `ui/grade-chart` | share and count per grade | as above | via legend | formula inputs | yes | |
-| Course GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | instructor | no | term rows link PDF and CSV, no per-term formula | yes | #592 |
+| Course GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | instructor | table GPAs, to the term's citation row | each citation row: the GPA, its A to F counts, PDF page, CSV rows | yes | fixed in #592 |
 | Course instructor picker | `features/course/course-filters` | GPA per instructor option | timeframe, semester | no | via the page the pick opens | yes (fixed in #590) | |
 | Course semester picker | `features/course/course-filters` | GPA per semester option | instructor | no | via the page the pick opens | yes (fixed in #590) | |
 | Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page | yes | #597 |
 | Course compare mode | `ui/gpa-value` in `features/course/course-comparison` | each course's GPA | each course's instructor and semester | yes | yes, one block per course (#599) | yes | |
 | Instructor headline | `ui/gpa-value` in `features/instructor/instructor-page` | Avg GPA, grade count | timeframe | yes | yes | yes (range label fixed in #606) | |
-| Instructor GPA by term chart | `ui/gpa-chart` | GPA per term | timeframe | no | term rows | yes | #592 |
+| Instructor GPA by term chart | none | v2's instructor page shows a course timeline, not a GPA by term chart | | n/a | | | |
 | Subject headline | `ui/gpa-value` in `features/subject/subject-page` | Avg GPA, grade count | timeframe | yes | yes | yes | |
-| Subject GPA by term chart | `ui/gpa-chart` | GPA per term | timeframe | no | term rows | yes | #592 |
+| Subject GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | timeframe | table GPAs, to the term's citation row | each citation row: the GPA, its A to F counts, the term's Registrar report | yes | fixed in #592 |
 | Semester page headline | `ui/gpa-value` in `features/terms/term-detail-page` | Avg GPA, grade count | one term | yes | yes | yes | |
 | Shortlist columns and cards | `islands/shortlist-compare` | each course's GPA | timeframe | yes, to the course page's `#sources` with the same range | on the course page | yes | |
 | Home, search results | `features/home`, `features/search` | none (rows show a histogram and "~N/yr") | | n/a | | | #597 |
@@ -64,8 +64,11 @@ subjects (plain and last 5 years), and 2 semesters. The script is
   course chart legends, shortlist.
 - Missing or partial at the audit: GPA by term charts, course pickers, CSV
   downloads, saved images, OG cards, Markdown pages, MCP answers. CSV,
-  images, OG cards, Markdown and the course pickers' values are fixed; the
-  GPA by term charts (#592) remain.
+  images, OG cards, Markdown, the course pickers' values and the GPA by
+  term charts (#592) are fixed.
+- A GPA by term table's dagger links to its term's row in the chart's own
+  citation list, not the page's Sources: Sources covers the timeframe,
+  while the chart lists every term. The chart's tooltips repeat the table.
 - A picker option is native `<select>` text and cannot hold a link, so,
   like a list row (#597), it counts the page its pick opens as its citation.
 - Instructor and subject Sources rows link each term's whole Registrar

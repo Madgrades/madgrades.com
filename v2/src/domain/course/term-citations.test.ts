@@ -1,4 +1,4 @@
-import { buildTermCitations } from "./term-citations.ts";
+import { buildTermCitations, termCitationId } from "./term-citations.ts";
 import { termSourceMap, type TermSource } from "./term-source.ts";
 
 const fall2020: TermSource = {
@@ -86,5 +86,20 @@ describe("buildTermCitations", () => {
       sources: termSourceMap([empty]),
     });
     expect(citations).toEqual([]);
+  });
+
+  it("carries each term's A to F counts for its row in the chart's sources", () => {
+    const counts = { A: 12, AB: 8, B: 5, BC: 2, C: 1, D: 0, F: 1 };
+    const [citation] = buildTermCitations({
+      terms: [{ termCode: 1264, termLabel: "Spring 2026", gpa: 3.5, counts }],
+      sources: termSourceMap([spring2026]),
+    });
+    expect(citation?.counts).toEqual(counts);
+  });
+});
+
+describe("termCitationId", () => {
+  it("names a term's row in a citation list", () => {
+    expect(termCitationId("gpa-term", 1264)).toBe("gpa-term-1264");
   });
 });

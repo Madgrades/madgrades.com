@@ -34,3 +34,25 @@ test.describe("GPA provenance", { tag: "@journey:explore" }, () => {
     });
   }
 });
+
+// Each GPA in a GPA by term table links to its term's citation row, which
+// shows the same GPA with the counts it comes from (#592).
+test.describe("GPA by term citations", { tag: "@journey:explore" }, () => {
+  test("a table GPA's dagger opens its term's row with the same GPA", async ({
+    page,
+  }) => {
+    await page.goto("/subjects/266/computer-sciences");
+    const card = page.locator("#gpa-by-term");
+    await card.getByRole("button", { name: "Table", exact: true }).click();
+    const cell = card.locator("td:has(a.term-cite)").first();
+    const shown = ((await cell.textContent()) ?? "").replace("†", "").trim();
+    expect(shown).toMatch(/^[0-4]\.\d\d$/);
+    const dagger = cell.locator("a.term-cite");
+    const id = ((await dagger.getAttribute("href")) ?? "").slice(1);
+    await dagger.click();
+
+    const row = page.locator(`[id="${id}"]`);
+    await expect(row).toBeVisible();
+    await expect(row.locator(".citation-gpa")).toContainText(`${shown} GPA from A `);
+  });
+});

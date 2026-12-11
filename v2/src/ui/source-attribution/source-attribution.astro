@@ -30,6 +30,11 @@ interface Props {
   termLabel?: string | undefined;
   /** Per-term citations backing a multi-term chart, rendered in a `<details>`. */
   termCitations?: readonly TermCitation[] | undefined;
+  /**
+   * Gives each citation row an id from this prefix (`termCitationId`), so a
+   * chart's per-term GPA can link to its row, and shows the row's GPA.
+   */
+  citationIdPrefix?: string | undefined;
   /** Whether per-term provenance exists in the GPA by term table below. */
   hasTermSources?: boolean | undefined;
   /** In-page anchor to the GPA by term card, such as "#gpa-by-term". */
@@ -48,6 +53,7 @@ const {
   termSource,
   termLabel,
   termCitations,
+  citationIdPrefix,
   hasTermSources = false,
   termTableHref,
   semesterCount,
@@ -121,7 +127,7 @@ const reportLinks =
 
 const hasReportLinks = citations.some((c) => c.report !== undefined);
 const citationRows = isMultiTerm
-  ? citationRowsMarkup(citations, "card")
+  ? citationRowsMarkup(citations, "card", citationIdPrefix)
   : undefined;
 ---
 
@@ -146,7 +152,11 @@ const citationRows = isMultiTerm
       </span>
     </p>
   ) : isMultiTerm ? (
-    <details class="citations" data-print-expand>
+    <details
+      class="citations"
+      data-print-expand
+      data-sources-disclosure={citationIdPrefix === undefined ? undefined : ""}
+    >
       <summary class="citations-trigger">
         <span class="credit">
           {t(m.label)} {t(m.registrar)}
@@ -343,8 +353,13 @@ const citationRows = isMultiTerm
   .citation-row:last-child {
     border-bottom: 0;
   }
-  .citation-row.highlighted {
+  .citation-row.highlighted,
+  .citation-row:target {
     background: var(--color-accent-soft);
+  }
+  .citation-gpa {
+    flex-basis: 100%;
+    color: var(--color-text-muted);
   }
   .citation-term-wrap {
     display: inline-flex;

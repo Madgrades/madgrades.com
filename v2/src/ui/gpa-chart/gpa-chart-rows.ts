@@ -1,7 +1,10 @@
 // The GPA chart's parts that repeat for every term (up to about 60): bars,
 // columns with their tips, x-axis ticks and the table's rows, each built as
 // one string (ui/markup). gpa-chart.astro works out the geometry.
-import { termReportRow } from "../../domain/course/term-citations.ts";
+import {
+  termCitationId,
+  termReportRow,
+} from "../../domain/course/term-citations.ts";
 import {
   formatPdfPages,
   inlinePdfHref,
@@ -108,8 +111,13 @@ export function tableRowsMarkup(table: {
   readonly rowSources: readonly (TermSource | undefined)[];
   readonly hasSources: boolean;
   readonly reportable: boolean;
+  /**
+   * The chart's citation list prefix (`termCitationId`); each row's GPA then
+   * links to its term's row there, which shows its counts and report.
+   */
+  readonly citationIdPrefix?: string | undefined;
 }): Markup {
-  const { terms, series, rowSources } = table;
+  const { terms, series, rowSources, citationIdPrefix } = table;
   const noGradesLabel = t(m.noGrades);
   const csvLabel = t(m.sourceCsv);
   const reportTitle = t(m.sourceReportTitle);
@@ -120,10 +128,17 @@ export function tableRowsMarkup(table: {
     const pdfHref = source === undefined ? undefined : inlinePdfHref(source);
     const csvHref =
       source === undefined ? undefined : plainCsvHref(source.cleanCsvUrl);
-    const rowGpa =
-      series.length > 1
-        ? (series[1]?.values[index] ?? series[0]?.values[index])
-        : series[0]?.values[index];
+    // The row's GPA: a second series' (an instructor's) when it has one that
+    // term, else the first's. Its citation row holds the same term's counts.
+    const citedSeries =
+      series.length > 1 && series[1]?.values[index] !== undefined ? 1 : 0;
+    const rowGpa = series[citedSeries]?.values[index];
+    const citeHref =
+      citationIdPrefix === undefined ||
+      source === undefined ||
+      (pdfHref === undefined && csvHref === undefined)
+        ? undefined
+        : `#${termCitationId(citationIdPrefix, source.termCode)}`;
     const report =
       table.reportable &&
       source !== undefined &&
@@ -139,9 +154,13 @@ export function tableRowsMarkup(table: {
             title: reportTitle,
           }
         : undefined;
-    const cells = series.map((s) => {
+    const cells = series.map((s, seriesIndex) => {
       const value = s.values[index];
-      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}</td>`;
+      const cite =
+        value === undefined || seriesIndex !== citedSeries || citeHref === undefined
+          ? undefined
+          : markup`<a class="term-cite" href="${citeHref}" aria-label="${t(m.termCiteAria, { term: termLabel })}">†</a>`;
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td>`;
     });
     const sourceCell = table.hasSources
       ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(

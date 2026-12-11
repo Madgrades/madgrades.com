@@ -44,6 +44,11 @@ interface Props {
    * (`reportEntityAttributes`).
    */
   reportable?: boolean | undefined;
+  /**
+   * The prefix of the ids the chart's per-term citation list gives its rows
+   * (`termCitationId`); each table GPA then links to its term's row.
+   */
+  citationIdPrefix?: string | undefined;
 }
 const {
   terms,
@@ -54,6 +59,7 @@ const {
   windowBounds,
   sources,
   reportable = false,
+  citationIdPrefix,
 } = Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
@@ -203,6 +209,7 @@ const tableRowsHtml = tableRowsMarkup({
   rowSources,
   hasSources,
   reportable,
+  citationIdPrefix,
 }).html;
 ---
 
@@ -875,6 +882,22 @@ const tableRowsHtml = tableRowsMarkup({
 
   .x-ticks:is(.gpa-chart *) .thin:is(.gpa-chart *) {
     display: none;
+  }
+
+  /* A term GPA's dagger, to its row in the chart's sources. */
+  .term-cite:is(.gpa-chart *) {
+    position: relative;
+    top: -0.4em;
+    display: inline-block;
+    padding: 0.2em 0.3em;
+    font-size: 0.75em;
+    line-height: 1;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .term-cite:is(.gpa-chart *):hover {
+    color: var(--color-link-accent);
   }
 
   .source-cell-inner:is(.gpa-chart *) {

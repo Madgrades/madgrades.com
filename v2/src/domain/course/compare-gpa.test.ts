@@ -28,6 +28,10 @@ describe("alignGpa", () => {
         [0, undefined, 4],
         [undefined, 4, undefined],
       ],
+      counts: [
+        [allF, undefined, allA],
+        [undefined, allA, undefined],
+      ],
     });
   });
 
@@ -42,6 +46,7 @@ describe("alignGpa", () => {
     expect(alignGpa([points])).toEqual({
       terms: [fall, spring, nextFall],
       values: [[4, undefined, 0]],
+      counts: [[allA, undefined, allF]],
     });
   });
 
@@ -50,6 +55,7 @@ describe("alignGpa", () => {
     expect(alignGpa([points])).toEqual({
       terms: [],
       values: [[]],
+      counts: [[]],
     });
   });
 });

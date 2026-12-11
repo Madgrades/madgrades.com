@@ -723,6 +723,35 @@ describe("CoursePage source citations", () => {
     expect(gpaSection).not.toContain(">Report</a>");
   });
 
+  it("links each term's GPA in the GPA by term table to its citation row with that GPA's counts (#592)", async () => {
+    const instructorCounts: GradeCounts = { A: 10, AB: 0, B: 0, BC: 0, C: 0, D: 0, F: 0 };
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        grades: { kind: "graded", counts: instructorCounts },
+        range: { first: fall, last: fall },
+        gpaSeries: [{ kind: "graded", term: fall, counts: instructorCounts }],
+        cumulativeGpaSeries: threeTermSeries,
+        termSources: sampleSources,
+      },
+    );
+    const gpaSection = html.slice(html.indexOf('id="gpa-by-term"'));
+    // Fall 2024 is the instructor's term: their GPA is cited, with their counts.
+    expect(gpaSection).toMatch(
+      /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
+    );
+    expect(gpaSection).toMatch(
+      /<li id="gpa-term-1252"[^>]*>[\s\S]*?4\.00 GPA from A 10, AB 0, B 0, BC 0, C 0, D 0, F 0/,
+    );
+    // Fall 1996 has only the course's grades, so the course's are cited.
+    expect(gpaSection).toMatch(
+      /<th scope="row"[^>]*>Fall 1996<\/th><td[^>]*>3\.35<a class="term-cite" href="#gpa-term-1072"/,
+    );
+    expect(gpaSection).toMatch(
+      /<li id="gpa-term-1072"[^>]*>[\s\S]*?3\.35 GPA from A 4, AB 2, B 2, BC 1, C 1, D 0, F 0/,
+    );
+  });
+
   it("scopes Grade distribution multi-term citations to the active timeframe while GPA by term lists all terms", async () => {
     const html = await render(
       { instructorId: undefined, termCode: undefined },

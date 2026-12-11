@@ -601,11 +601,15 @@ const gpaDownloadName = buildDownloadStem([
   "gpa-by-term",
   spanSlug,
 ]);
+// Each term's row GPA is the instructor's when they taught it, else the
+// course's; its citation row shows the counts behind that same GPA.
 const gpaChartTerms = gpa.terms.map((term, index) => ({
   termCode: term.code,
   termLabel: termName(term),
   gpa: gpaSeries[1]?.values[index] ?? gpaSeries[0]?.values[index],
+  counts: gpa.counts[1]?.[index] ?? gpa.counts[0]?.[index],
 }));
+const gpaCitationIdPrefix = "gpa-term";
 const gpaTermCitations = buildTermCitations({
   terms: gpaChartTerms,
   sources: termSourcesByCode,
@@ -974,10 +978,12 @@ const pickerLabels: ComparePickerLabels = {
                       series={gpaSeries}
                       sources={termSourcesByCode}
                       reportable
+                      citationIdPrefix={gpaCitationIdPrefix}
                     />
                     <SourceAttribution
                       slot="footer"
                       termCitations={gpaTermCitations}
+                      citationIdPrefix={gpaCitationIdPrefix}
                       report={gpaReportContext}
                     />
                   </ChartCard>

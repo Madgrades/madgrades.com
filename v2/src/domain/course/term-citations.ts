@@ -1,3 +1,4 @@
+import type { GradeCounts } from "../grades/grades.ts";
 import { formatLineRange, type TermReportRow } from "./data-issue-report.ts";
 import {
   formatPdfPages,
@@ -11,6 +12,8 @@ export interface ChartTermEntry {
   readonly termCode: number;
   readonly termLabel: string;
   readonly gpa?: number | undefined;
+  /** The A to F counts behind `gpa`, shown beside the term's sources. */
+  readonly counts?: GradeCounts | undefined;
 }
 
 /** Resolved citation row for one term in an expandable multi-term source list. */
@@ -23,6 +26,13 @@ export interface TermCitation {
   readonly csvHref?: string | undefined;
   /** The row's report details, when the page offers per-term reports. */
   readonly report?: TermReportRow | undefined;
+  /** The A to F counts behind the term's GPA in the chart, when it shows one. */
+  readonly counts?: GradeCounts | undefined;
+}
+
+/** The in-page id of a term's row in a citation list, such as `gpa-term-1264`. */
+export function termCitationId(prefix: string, termCode: number): string {
+  return `${prefix}-${String(termCode)}`;
 }
 
 /**
@@ -68,6 +78,7 @@ export function buildTermCitations(options: {
         options.reportable === true
           ? termReportRow(entry, source, { pdfHref, pdfPages, csvHref })
           : undefined,
+      counts: entry.counts,
     });
   }
 

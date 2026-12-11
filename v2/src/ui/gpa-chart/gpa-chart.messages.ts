@@ -44,6 +44,12 @@ export const gpaChartMessages = {
     comment:
       "Tooltip title for the per-term flag icon button in the GPA by term table.",
   },
+  termCiteAria: /*i18n*/ {
+    id: "gpaChart.termCiteAria",
+    message: "View {term}'s GPA calculation and sources",
+    comment:
+      "Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.",
+  },
   sourceReportAria: /*i18n*/ {
     id: "gpaChart.sourceReportAria",
     message: "Report a data issue for {term}",

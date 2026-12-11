@@ -1,4 +1,4 @@
-import { gpaOf } from "../grades/grades.ts";
+import { gpaOf, type GradeCounts } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { GpaPoint } from "./course-view.ts";
 
@@ -7,6 +7,8 @@ export interface AlignedGpa {
   readonly terms: readonly Term[];
   /** One list per course, one value per term; undefined where it had no grades. */
   readonly values: readonly (readonly (number | undefined)[])[];
+  /** The A to F counts behind each value, parallel to `values`. */
+  readonly counts: readonly (readonly (GradeCounts | undefined)[])[];
 }
 
 /**
@@ -22,18 +24,25 @@ export function alignGpa(series: readonly (readonly GpaPoint[])[]): AlignedGpa {
     }
   }
   const ordered = [...terms.values()].sort((a, b) => a.code - b.code);
-  const rawValues = series.map((points) => {
+  const rawCounts = series.map((points) => {
     const byCode = new Map(points.map((p) => [p.term.code, p]));
     return ordered.map((term) => {
       const point = byCode.get(term.code);
-      return point?.kind === "graded" ? gpaOf(point.counts) : undefined;
+      return point?.kind === "graded" ? point.counts : undefined;
     });
   });
+  const rawValues = rawCounts.map((row) =>
+    row.map((counts) => (counts === undefined ? undefined : gpaOf(counts))),
+  );
   const hasValueAt = (index: number) =>
     rawValues.some((row) => row[index] !== undefined);
   const first = ordered.findIndex((_, index) => hasValueAt(index));
   if (first === -1) {
-    return { terms: [], values: rawValues.map(() => []) };
+    return {
+      terms: [],
+      values: rawValues.map(() => []),
+      counts: rawCounts.map(() => []),
+    };
   }
   let last = ordered.length - 1;
   while (last > first && !hasValueAt(last)) {
@@ -42,5 +51,6 @@ export function alignGpa(series: readonly (readonly GpaPoint[])[]): AlignedGpa {
   return {
     terms: ordered.slice(first, last + 1),
     values: rawValues.map((row) => row.slice(first, last + 1)),
+    counts: rawCounts.map((row) => row.slice(first, last + 1)),
   };
 }

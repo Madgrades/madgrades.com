@@ -131,6 +131,12 @@ msgstr "{count, plural, other {# 个非字母成绩（{scope}）}}"
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, other {# 个非字母成绩（无 A 至 F 成绩）}}"
 
+#. Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterNote"
+msgstr "{count, plural, other {# 个非字母成绩（S、U、CR、N、P、I、NW、NR、Other），不计入任何 GPA。}}"
+
 #. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2552,6 +2558,18 @@ msgstr "未交作业"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.NW"
 msgstr "未交作业：已选课但几乎未提交任何作业。"
+
+#. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeading"
+msgstr "非字母成绩"
+
+#. As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeadingScoped"
+msgstr "非字母成绩（{scope}）"
 
 #. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
 #. js-lingui-explicit-id

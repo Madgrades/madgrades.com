@@ -29,6 +29,25 @@ export const sourcesCalculationMessages = {
     comment:
       "Note under the GPA equation stating how many non-letter grades were excluded.",
   },
+  nonLetterHeading: /*i18n*/ {
+    id: "sourcesCalculation.nonLetterHeading",
+    message: "Non-letter grades",
+    comment:
+      "Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.",
+  },
+  nonLetterHeadingScoped: /*i18n*/ {
+    id: "sourcesCalculation.nonLetterHeadingScoped",
+    message: "Non-letter grades ({scope})",
+    comment:
+      "As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.",
+  },
+  nonLetterNote: /*i18n*/ {
+    id: "sourcesCalculation.nonLetterNote",
+    message:
+      "{count, plural, one {# non-letter grade (S, U, CR, N, P, I, NW, NR, Other); it counts toward no GPA.} other {# non-letter grades (S, U, CR, N, P, I, NW, NR, Other); they count toward no GPA.}}",
+    comment:
+      "Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.",
+  },
   redactedNote: /*i18n*/ {
     id: "sourcesCalculation.redactedNote",
     message:
@@ -45,6 +64,7 @@ export const sourcesCalculationMessages = {
   methodologyLink: /*i18n*/ {
     id: "sourcesCalculation.methodologyLink",
     message: "Methodology and data notes",
-    comment: "Link to /about#methodology at the bottom of the sources disclosure.",
+    comment:
+      "Link to /about#methodology at the bottom of the sources disclosure.",
   },
 };

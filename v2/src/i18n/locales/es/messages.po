@@ -129,6 +129,12 @@ msgstr "{count, plural, one {# calificación sin letra ({scope})} other {# calif
 msgid "nonLetterGrades.onlySummary"
 msgstr "{count, plural, one {# calificación sin letra (sin calificaciones de A a F)} other {# calificaciones sin letra (sin calificaciones de A a F)}}"
 
+#. Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterNote"
+msgstr "{count, plural, one {# calificación sin letra (S, U, CR, N, P, I, NW, NR, Other); no cuenta para ningún GPA.} other {# calificaciones sin letra (S, U, CR, N, P, I, NW, NR, Other); no cuentan para ningún GPA.}}"
+
 #. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2550,6 +2556,18 @@ msgstr "Sin trabajo"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.NW"
 msgstr "Sin trabajo: inscrito en el curso pero entregó poco o ningún trabajo."
+
+#. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeading"
+msgstr "Calificaciones sin letra"
+
+#. As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeadingScoped"
+msgstr "Calificaciones sin letra ({scope})"
 
 #. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
 #. js-lingui-explicit-id

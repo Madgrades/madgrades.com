@@ -11,14 +11,13 @@ describe("isBetaPreview", () => {
   const staging = "https://staging.madgrades.com";
   const production = "https://madgrades.com";
   // Behind the proxy Astro builds the request URL on localhost.
-  const proxied = (path: string): URL =>
-    new URL(path, "http://localhost:8080");
+  const proxied = (path: string): URL => new URL(path, "http://localhost:8080");
 
   it("enables on the deployment whose site origin is beta.madgrades.com", () => {
     expect(isBetaPreview(beta, proxied("/courses/gxsj"), false)).toBe(true);
-    expect(isBetaPreview("https://BETA.MADGRADES.COM", proxied("/"), false)).toBe(
-      true,
-    );
+    expect(
+      isBetaPreview("https://BETA.MADGRADES.COM", proxied("/"), false),
+    ).toBe(true);
   });
 
   it("ignores the request's host", () => {
@@ -48,15 +47,13 @@ describe("isBetaPreview", () => {
     expect(
       isBetaPreview(loopback, new URL("/courses/gxsj?beta=0", loopback), false),
     ).toBe(false);
-    expect(
-      isBetaPreview(staging, proxied("/?beta=1"), true),
-    ).toBe(true);
+    expect(isBetaPreview(staging, proxied("/?beta=1"), true)).toBe(true);
   });
 
   it("stays off when the site origin is not a URL", () => {
-    expect(isBetaPreview("beta.madgrades.com", proxied("/?beta=1"), false)).toBe(
-      false,
-    );
+    expect(
+      isBetaPreview("beta.madgrades.com", proxied("/?beta=1"), false),
+    ).toBe(false);
   });
 });
 
@@ -72,7 +69,7 @@ describe("classicSiteUrl", () => {
         ),
         { courseUuid },
       ),
-    ).toBe(`https://madgrades.com/courses/${courseUuid}`);
+    ).toBe(`https://madgrades.com/courses/${courseUuid}?variant=classic`);
     expect(
       classicSiteUrl(
         new URL(
@@ -81,25 +78,25 @@ describe("classicSiteUrl", () => {
         { courseUuid, compareWithUuid: compareUuid },
       ),
     ).toBe(
-      `https://madgrades.com/courses/${courseUuid}?termCode=1252&compareWith=${compareUuid}`,
+      `https://madgrades.com/courses/${courseUuid}?termCode=1252&compareWith=${compareUuid}&variant=classic`,
     );
     expect(
       classicSiteUrl(
         new URL("https://beta.madgrades.com/courses/gxsj?compareWith=gmup"),
         { courseUuid },
       ),
-    ).toBe(`https://madgrades.com/courses/${courseUuid}`);
+    ).toBe(`https://madgrades.com/courses/${courseUuid}?variant=classic`);
   });
 
   it("falls back to classic home when a course page has no legacy UUID", () => {
     expect(
       classicSiteUrl(new URL("https://beta.madgrades.com/courses/gxsj")),
-    ).toBe("https://madgrades.com/");
+    ).toBe("https://madgrades.com/?variant=classic");
     expect(
       classicSiteUrl(new URL("https://beta.madgrades.com/courses/gxsj"), {
         courseUuid: "not-a-uuid",
       }),
-    ).toBe("https://madgrades.com/");
+    ).toBe("https://madgrades.com/?variant=classic");
   });
 
   it("preserves classic-compatible routes and query params while stripping ?beta", () => {
@@ -107,15 +104,15 @@ describe("classicSiteUrl", () => {
       classicSiteUrl(
         new URL("http://127.0.0.1:4321/search?query=calculus&beta=1"),
       ),
-    ).toBe("https://madgrades.com/search?query=calculus");
+    ).toBe("https://madgrades.com/search?query=calculus&variant=classic");
     expect(
       classicSiteUrl(new URL("https://beta.madgrades.com/explore/courses")),
-    ).toBe("https://madgrades.com/explore/courses");
+    ).toBe("https://madgrades.com/explore/courses?variant=classic");
     expect(
       classicSiteUrl(new URL("https://beta.madgrades.com/about?beta=1")),
-    ).toBe("https://madgrades.com/about");
+    ).toBe("https://madgrades.com/about?variant=classic");
     expect(classicSiteUrl(new URL("http://127.0.0.1:4321/?beta=1"))).toBe(
-      "https://madgrades.com/",
+      "https://madgrades.com/?variant=classic",
     );
   });
 
@@ -131,9 +128,9 @@ describe("classicSiteUrl", () => {
       "/privacy",
       "/ai",
     ]) {
-      expect(
-        classicSiteUrl(new URL(`https://beta.madgrades.com${path}`)),
-      ).toBe("https://madgrades.com/");
+      expect(classicSiteUrl(new URL(`https://beta.madgrades.com${path}`))).toBe(
+        "https://madgrades.com/?variant=classic",
+      );
     }
   });
 

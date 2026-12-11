@@ -858,12 +858,6 @@ msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones
 msgid "searchBox.closeSearch"
 msgstr "Atrás"
 
-#. Link returning to the equivalent page on madgrades.com
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.classicSite"
-msgstr "Volver al Madgrades clásico"
-
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -1046,7 +1040,7 @@ msgstr "Citar esta página"
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.classicSiteShort"
-msgstr "Sitio clásico"
+msgstr "Clásico"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3799,6 +3793,12 @@ msgstr "Actualizaciones"
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr "Usar Madgrades clásico"
+
+#. Link to the same page on madgrades.com that switches this visitor to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
 msgstr "Usar Madgrades clásico"
 
 #. js-lingui-explicit-id

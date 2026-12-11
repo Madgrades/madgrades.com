@@ -49,7 +49,10 @@ export interface ClassicUrlOptions {
 }
 
 /**
- * The equivalent URL on classic `madgrades.com` for the current page.
+ * The equivalent URL on classic `madgrades.com` for the current page, with
+ * `variant=classic`: madgrades.com's front door would otherwise serve the
+ * new variant to a visitor who opted in, so the parameter switches their
+ * choice to classic before the page loads (docs/DEPLOYMENT.md).
  *
  * Classic v1 only serves `/`, `/search`, `/explore`, `/about`, and
  * `/courses/<uuid>`. Course pages map to the course's legacy UUID (or fall
@@ -60,6 +63,12 @@ export function classicSiteUrl(
   url: URL,
   options?: ClassicUrlOptions,
 ): string {
+  const target = new URL(classicPage(url, options));
+  target.searchParams.set("variant", "classic");
+  return target.href;
+}
+
+function classicPage(url: URL, options?: ClassicUrlOptions): string {
   const { pathname } = url;
 
   if (

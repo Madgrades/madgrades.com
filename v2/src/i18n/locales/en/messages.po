@@ -857,12 +857,6 @@ msgstr "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-
 msgid "searchBox.closeSearch"
 msgstr "Back"
 
-#. Link returning to the equivalent page on madgrades.com
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.classicSite"
-msgstr "Back to classic Madgrades"
-
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -1045,7 +1039,7 @@ msgstr "Cite this page"
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.classicSiteShort"
-msgstr "Classic site"
+msgstr "Classic"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3798,6 +3792,12 @@ msgstr "Updates"
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr "Use classic Madgrades"
+
+#. Link to the same page on madgrades.com that switches this visitor to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
 msgstr "Use classic Madgrades"
 
 #. js-lingui-explicit-id

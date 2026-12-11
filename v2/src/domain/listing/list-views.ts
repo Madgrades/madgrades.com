@@ -81,6 +81,11 @@ export interface CourseCardView {
 
 /** A page of search results, with what the page's filters and banners show. */
 export interface SearchView {
+  /**
+   * The courses a subject and number query, such as "bio 130", names, on the
+   * first page; `courses`, `total` and `pages` leave them out.
+   */
+  readonly exactMatches: readonly CourseCardView[];
   readonly courses: readonly CourseCardView[];
   /** How many courses match in all. */
   readonly total: number;

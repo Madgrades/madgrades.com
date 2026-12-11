@@ -440,6 +440,7 @@ function courseCardFromWire(course: SearchPageCourse): CourseCardView {
 
 export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
   return {
+    exactMatches: page.exactMatches.map(courseCardFromWire),
     courses: page.courses.map(courseCardFromWire),
     total: page.totalCount,
     pages: page.pageCount,
@@ -470,6 +471,7 @@ function courseSuggestionFromWire(course: SearchPageCourse): CourseSuggestion {
     lastTermLabel: card.cues.lastTerm?.label,
     offering: offeringOf(card.cues.recentTerms),
     gradedPerYear: card.cues.gradedPerYear,
+    exactMatch: course.exactMatch,
   };
 }
 

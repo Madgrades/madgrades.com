@@ -8,6 +8,7 @@ import { loadSearch } from "./load-search.ts";
 import { searchQueryFromUrl } from "./search-query.ts";
 
 const view: SearchView = {
+  exactMatches: [],
   courses: [
     {
       id: "c1",

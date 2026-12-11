@@ -137,6 +137,12 @@ msgstr "{count, plural, other {{scope}有 # 个非字母成绩（无 A 至 F 成
 msgid "nonLetterGrades.summary"
 msgstr "{count, plural, other {# 个非字母成绩}}"
 
+#. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.otherCount"
+msgstr "{count, plural, other {其他 # 门课程}}"
+
 #. Semester count in source attribution when no date span is available.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -180,6 +186,12 @@ msgstr "{count, plural, other {# 个学期}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生}}"
+
+#. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.exactFor"
+msgstr "{count, plural, other {“{query}”的精确匹配}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -817,16 +829,16 @@ msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 msgid "course.gpaTitle"
 msgstr "平均 GPA：课程 vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "平均 GPA"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr "平均 GPA"
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr "平均 GPA"
 
 #. js-lingui-explicit-id

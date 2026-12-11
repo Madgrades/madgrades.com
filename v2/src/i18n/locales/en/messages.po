@@ -134,6 +134,12 @@ msgstr "{count, plural, one {# non-letter grade for {scope} (no A to F grades)} 
 msgid "nonLetterGrades.summary"
 msgstr "{count, plural, one {# non-letter grade} other {# non-letter grades}}"
 
+#. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.otherCount"
+msgstr "{count, plural, one {# other course} other {# other courses}}"
+
 #. Semester count in source attribution when no date span is available.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -177,6 +183,12 @@ msgstr "{count, plural, one {# term} other {# terms}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
+
+#. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.exactFor"
+msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches for “{query}”}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -814,16 +826,16 @@ msgstr "Average GPA by term, from {first} to {last}."
 msgid "course.gpaTitle"
 msgstr "Average GPA: Course vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "Avg GPA"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr "Avg GPA"
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr "Avg GPA"
 
 #. js-lingui-explicit-id

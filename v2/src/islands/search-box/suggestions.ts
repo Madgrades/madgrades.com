@@ -182,6 +182,12 @@ export function isHighConfidenceMatch(
   if (top?.grades?.kind !== "graded") {
     return false;
   }
+  // The API says which courses a subject and number, such as "bio 130",
+  // name; it's sure when they name one.
+  const exact = courses.filter((course) => course.exactMatch === true);
+  if (exact.length > 0) {
+    return exact.length === 1 && top.exactMatch === true;
+  }
   if (
     courses.length === 1 &&
     subjects.length === 0 &&

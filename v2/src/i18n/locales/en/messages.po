@@ -3794,6 +3794,12 @@ msgstr "Unsatisfactory: pass-fail with no credit earned, does not affect GPA."
 msgid "whatsNewPage.entries"
 msgstr "Updates"
 
+#. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.useClassic"
+msgstr "Use classic Madgrades"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.title"

@@ -3797,6 +3797,12 @@ msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
 msgid "whatsNewPage.entries"
 msgstr "更新"
 
+#. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.useClassic"
+msgstr "使用经典版 Madgrades"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.title"

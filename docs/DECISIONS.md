@@ -657,9 +657,11 @@ a new entry, not an edit.
   Every GPA on the page carries a † to its own calculation in "Sources &
   calculation" (`#sources-selection`, `#sources-cumulative`; `#sources`
   when unfiltered).
-- **Visitor actions as GA4 events, tagged `site_version`, carried across a
-  fast page change** (2026-12-11, owner request, #615). The beta and v1
-  share one GA4 property, so v2 tags its config with `site_version: "v2"`
+- **Visitor actions as GA4 events, tagged with the variant, carried across
+  a fast page change** (2026-12-11, owner request, #615; the tag was
+  `site_version: "v2"` until #633 replaced it with `experiment` and
+  `variant`). The beta and v1 share one GA4 property, so v2 tags its config
+  with `experiment: "v2_rollout", variant: "new"`
   (GA applies config parameters to every event the tag sends) and sends
   the actions that matter for the comparison as snake_case events with a
   few enum params, listed in one union in

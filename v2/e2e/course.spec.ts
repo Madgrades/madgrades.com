@@ -567,3 +567,28 @@ test.describe("course", { tag: "@journey:course" }, () => {
     );
   });
 });
+
+test.describe("course comparison sources", { tag: "@journey:course" }, () => {
+  test("each compared course's GPA † opens its own calculation, with that course's filter", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085&compareWith=gmup",
+    );
+    const cards = page.locator(".summary-card");
+    const secondGpa = await cards.nth(1).locator(".numeral.big").innerText();
+    await cards
+      .nth(1)
+      .getByRole("link", { name: /^View the GPA calculation for / })
+      .click();
+    await expect(page).toHaveURL(/#sources-course-2$/);
+    const sources = page.locator("details#sources");
+    await expect(sources).toHaveAttribute("open", "");
+    const second = sources.locator("#sources-course-2");
+    await expect(second.locator(".sc-result")).toHaveText(secondGpa);
+    const firstGpa = await cards.nth(0).locator(".numeral.big").innerText();
+    await expect(sources.locator("#sources-course-1 .sc-result")).toHaveText(
+      firstGpa,
+    );
+  });
+});

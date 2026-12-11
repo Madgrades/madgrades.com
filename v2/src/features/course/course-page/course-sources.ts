@@ -17,10 +17,11 @@ export const sourcesAnchors = {
   disclosure: "sources",
   selection: "sources-selection",
   cumulative: "sources-cumulative",
+  compared: ["sources-course-1", "sources-course-2"],
 } as const;
 
 /** One GPA the page shows: its label, grades and per-term series. */
-interface ShownGpa {
+export interface ShownGpa {
   readonly label: string | undefined;
   readonly range: string | undefined;
   readonly grades: Grades;
@@ -53,7 +54,29 @@ export function courseSourcesBlocks(input: {
   if (selection === undefined) {
     return [cumulativeBlock];
   }
-  const selectionCitations =
+  return [
+    selectionSourcesBlock({
+      selection,
+      anchorId: sourcesAnchors.selection,
+      bounds,
+      sources,
+    }),
+    { ...cumulativeBlock, anchorId: sourcesAnchors.cumulative },
+  ];
+}
+
+/**
+ * The calculation of a filtered selection's GPA: its graded terms in the time
+ * range, or only the chosen term for a term filter, each cited with its GPA.
+ */
+export function selectionSourcesBlock(input: {
+  readonly selection: ShownGpa & { readonly term: Term | undefined };
+  readonly anchorId: string;
+  readonly bounds: TermBounds | undefined;
+  readonly sources: ReadonlyMap<number, TermSource>;
+}): SourcesBlock {
+  const { selection, anchorId, bounds, sources } = input;
+  const citations =
     selection.term === undefined
       ? seriesCitations(
           selection.series.filter((point) => point.kind === "graded"),
@@ -74,17 +97,14 @@ export function courseSourcesBlocks(input: {
           sources,
           reportable: true,
         });
-  return [
-    {
-      anchorId: sourcesAnchors.selection,
-      grades: selection.grades,
-      nonLetter: selection.nonLetter,
-      scopeLabel: selection.label,
-      range: selection.range,
-      citations: selectionCitations,
-    },
-    { ...cumulativeBlock, anchorId: sourcesAnchors.cumulative },
-  ];
+  return {
+    anchorId,
+    grades: selection.grades,
+    nonLetter: selection.nonLetter,
+    scopeLabel: selection.label,
+    range: selection.range,
+    citations,
+  };
 }
 
 /** A series' terms in the time range, each cited with its own GPA. */

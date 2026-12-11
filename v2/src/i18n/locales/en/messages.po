@@ -234,6 +234,12 @@ msgstr "{course}, {term}, {count, plural, one {# section} other {# sections}}"
 msgid "course.chartTitleBaselineCompare"
 msgstr "{course}: {baseline} vs. {selection}"
 
+#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.sourcesScope"
+msgstr "{course}: {selection}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
@@ -418,6 +424,12 @@ msgstr "{name}'s page"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.offering"
 msgstr "{offering, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
+
+#. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.credit"
+msgstr "{page} · Source: UW-Madison Registrar grade reports"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

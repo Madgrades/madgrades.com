@@ -1,21 +1,27 @@
 ---
 // The What's new page: every update, newest first, from the one list in
-// site/whats-new/whats-new-entries.ts. Each entry is an anchor (its date
-// links to it) so one update can be shared. Server-rendered, no JavaScript;
-// opening it marks the newest entry as seen for the page corner's dot.
+// site/whats-new/whats-new-entries.ts. Highlights with a screenshot get a
+// row of their own, copy beside the shot; the rest share a compact grid.
+// Server-rendered, no JavaScript; opening it marks the newest entry as seen
+// for the page corner's dot.
 import { t } from "../../../i18n/i18n.ts";
 import { showEntry } from "../../../site/whats-new/whats-new.ts";
 import { whatsNewEntries } from "../../../site/whats-new/whats-new-entries.ts";
 import ContentHero from "../../../ui/content-page/content-hero.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
+import WhatsNewShot from "./whats-new-shot.astro";
 import { whatsNewPageMessages as m } from "./whats-new-page.messages.ts";
 
-const entries = whatsNewEntries.map(showEntry);
+const entries = whatsNewEntries.map(showEntry).map((entry) => ({
+  ...entry,
+  featured: entry.highlights.filter((h) => h.shot !== undefined),
+  rest: entry.highlights.filter((h) => h.shot === undefined),
+}));
 ---
 
 <div class="container whats-new-page" data-whats-new-page>
-  <ContentHero title={t(m.title)} subtitle={t(m.intro)}>
+  <ContentHero title={t(m.title)}>
     <div class="share">
       <ShareButton title={t(m.title)} />
     </div>
@@ -25,43 +31,65 @@ const entries = whatsNewEntries.map(showEntry);
     {entries.map((entry) => (
       <li class="entry" id={entry.id}>
         <article aria-labelledby={`${entry.id}-title`}>
-          <a class="date" href={`#${entry.id}`} title={t(m.permalink)}>
-            <time datetime={entry.isoDate}>{entry.date}</time>
-          </a>
-          <div class="body">
-            <h2 class="title" id={`${entry.id}-title`}>
-              {entry.title}
-            </h2>
-            <p class="summary">{entry.summary}</p>
-            {entry.highlights.length > 0 && (
-              <ul class="highlights">
-                {entry.highlights.map((highlight) =>
-                  highlight.href === undefined ? (
-                    <li class="highlight">
-                      <span class="highlight-title">{highlight.title}</span>
-                      <span class="highlight-body">{highlight.body}</span>
-                    </li>
-                  ) : (
-                    <li>
-                      <a class="highlight" href={highlight.href}>
-                        <span class="highlight-title">
-                          {highlight.title}
-                          <Icon name="chevron-right" size={14} />
-                        </span>
-                        <span class="highlight-body">{highlight.body}</span>
+          <time class="date" datetime={entry.isoDate}>
+            {entry.date}
+          </time>
+          <h2 class="title" id={`${entry.id}-title`}>
+            {entry.title}
+          </h2>
+          <p class="summary">{entry.summary}</p>
+          {entry.featured.length > 0 && (
+            <ul class="features">
+              {entry.featured.map((highlight) => (
+                <li class="feature" id={highlight.id}>
+                  <div class="feature-copy">
+                    <h3 class="feature-title">{highlight.title}</h3>
+                    <p class="feature-body">{highlight.body}</p>
+                    {highlight.href !== undefined && (
+                      <a class="button try" href={highlight.href}>
+                        {t(m.tryIt)}
+                        <Icon name="chevron-right" size={14} />
                       </a>
-                    </li>
-                  ),
-                )}
-              </ul>
-            )}
-            {entry.href !== undefined && (
-              <a class="button try" href={entry.href}>
-                {t(m.tryIt)}
-                <Icon name="chevron-right" size={14} />
-              </a>
-            )}
-          </div>
+                    )}
+                  </div>
+                  {highlight.shot !== undefined && (
+                    <WhatsNewShot
+                      name={highlight.shot.name}
+                      alt={highlight.shot.alt}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          {entry.rest.length > 0 && (
+            <ul class="highlights">
+              {entry.rest.map((highlight) =>
+                highlight.href === undefined ? (
+                  <li class="highlight" id={highlight.id}>
+                    <span class="highlight-title">{highlight.title}</span>
+                    <span class="highlight-body">{highlight.body}</span>
+                  </li>
+                ) : (
+                  <li id={highlight.id}>
+                    <a class="highlight" href={highlight.href}>
+                      <span class="highlight-title">
+                        {highlight.title}
+                        <Icon name="chevron-right" size={14} />
+                      </span>
+                      <span class="highlight-body">{highlight.body}</span>
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
+          {entry.href !== undefined && (
+            <a class="button try" href={entry.href}>
+              {t(m.tryIt)}
+              <Icon name="chevron-right" size={14} />
+            </a>
+          )}
         </article>
       </li>
     ))}
@@ -84,34 +112,18 @@ const entries = whatsNewEntries.map(showEntry);
     list-style: none;
   }
 
-  /* An almanac's dated ledger: the date in the margin, the entry beside it,
-     a hairline between entries. */
   .entry {
     padding: var(--space-6) 0;
     border-top: 1px solid var(--color-divider);
     scroll-margin-top: var(--space-4);
   }
 
-  .entry article {
-    display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
-    gap: var(--space-2) var(--space-5);
-  }
-
-  .entry:target .title {
-    color: var(--color-link-accent);
-  }
-
   .date {
-    align-self: start;
-    padding-top: 0.35rem;
+    display: block;
+    margin-bottom: var(--space-2);
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
-  }
-
-  .date:hover {
-    color: var(--color-link-hover);
   }
 
   .title {
@@ -131,13 +143,66 @@ const entries = whatsNewEntries.map(showEntry);
     color: var(--color-text-muted);
   }
 
+  /* Each screenshot gets a row: short copy on one side, the shot on the
+     other, alternating down the page. */
+  .features {
+    display: grid;
+    gap: var(--space-8);
+    margin: var(--space-6) 0 var(--space-7);
+    padding: 0;
+    list-style: none;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+    align-items: center;
+    gap: var(--space-7);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .feature:nth-child(even) {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  }
+
+  .feature:nth-child(even) .feature-copy {
+    order: 1;
+  }
+
+  .feature-title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-heading);
+  }
+
+  .feature-body {
+    max-width: 26rem;
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-md);
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  .feature:target .feature-title,
+  .highlights > li:target .highlight-title {
+    color: var(--color-link-accent);
+  }
+
   .highlights {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2) var(--space-4);
     margin: 0;
-    padding: 0;
+    padding: var(--space-5) 0 0;
     list-style: none;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .highlights > li {
+    scroll-margin-top: var(--space-4);
   }
 
   .highlight {
@@ -180,24 +245,30 @@ const entries = whatsNewEntries.map(showEntry);
     color: var(--color-text-muted);
   }
 
-  .try {
-    margin-top: var(--space-1);
-  }
-
   @media (max-width: 767px) {
     .entry {
       padding: var(--space-5) 0;
     }
 
-    .entry article {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .date {
-      padding-top: 0;
-    }
-
     .title {
+      font-size: var(--font-size-lg);
+    }
+
+    .features {
+      gap: var(--space-7);
+    }
+
+    .feature,
+    .feature:nth-child(even) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .feature:nth-child(even) .feature-copy {
+      order: 0;
+    }
+
+    .feature-title {
       font-size: var(--font-size-lg);
     }
 

@@ -1004,7 +1004,7 @@ msgstr "Choose New Connector, then Custom."
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.title"
+msgid "whatsNew.launch.cite.title"
 msgstr "Cite or print any page"
 
 #. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
@@ -1137,6 +1137,12 @@ msgstr "Color theme"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewColumns"
 msgstr "Columns"
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.alt"
+msgstr "COMP SCI 577 on a phone: the course name, its average GPA, the semester and instructor filters, and the grade chart."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1568,6 +1574,11 @@ msgstr "Email hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenanceHeading"
 msgstr "End-to-end provenance"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.title"
+msgstr "Every grade shows its sources"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -2200,12 +2211,6 @@ msgstr "Light"
 msgid "privacy.collectRequestsText"
 msgstr "Like most websites, our servers automatically receive technical information with each request, such as your IP address and the page or lookup you asked for. We use it to keep the service running and to stop any one visitor from overloading it."
 
-#. Tooltip on an update's date, which links to that update.
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.permalink"
-msgstr "Link to this update"
-
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
@@ -2370,11 +2375,6 @@ msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "New"
-
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.intro"
-msgstr "New features and new grades on Madgrades, newest first."
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
@@ -3159,11 +3159,6 @@ msgid "whatsNew.grades.summary"
 msgstr "See how every course did in {term}."
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.title"
-msgstr "See the math behind every GPA"
-
-#. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
 msgstr "Select a course to compare with {course}."
@@ -3266,8 +3261,8 @@ msgstr "Share {title}"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.summary"
-msgstr "Share now has a ready-to-copy citation for your paper, and pages print cleanly on plain paper."
+msgid "whatsNew.launch.cite.body"
+msgstr "Share has an APA or BibTeX citation ready to copy, and pages print cleanly on plain paper."
 
 #. Optional mobile button that opens the system share sheet
 #. js-lingui-explicit-id
@@ -3638,8 +3633,8 @@ msgstr "Tap again to filter"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.summary"
-msgstr "Tap the † next to a GPA to see how it was worked out and open the registrar report it came from."
+msgid "whatsNew.launch.sources.body"
+msgstr "Tap the † for the GPA math, open the exact page of the registrar's PDF, download the CSV, or report a data issue."
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
@@ -3713,10 +3708,22 @@ msgstr "The link is an MCP server. Setup for Claude Code, Gemini CLI, Cursor, VS
 msgid "ai.link"
 msgstr "The Madgrades link"
 
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.cite.alt"
+msgstr "The Share sheet for COMP SCI 577 with a QR code, a Copy link button and Cite this page open on an APA citation."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summaryTitle"
 msgstr "The short version"
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.alt"
+msgstr "The Sources and calculation panel of COMP SCI 577: the weighted GPA formula, then each semester's registrar grade report page with its CSV and a report button."
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

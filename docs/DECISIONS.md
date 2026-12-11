@@ -602,3 +602,15 @@ a new entry, not an edit.
   `?beta=1` on a local server). Why a corner and not a nav item: it adds no
   word to the header and never covers search or content; the footer link
   is its full-size equivalent.
+- **What's new shows features with screenshots made ahead of time**
+  (2026-12-10, owner request). Highlights with a screenshot get a row of
+  their own (short copy beside a phone-width shot, alternating sides), the
+  rest share a compact grid, all under one dated launch entry. The shots
+  are real pages captured by `v2/scripts/capture-whats-new-shots.ts` in
+  light and dark and in every locale, saved as AVIF and WebP at 1x and 2x
+  of a 390px phone. They are made by the script, not astro:assets, because
+  the page renders on demand and astro:assets would resize them per
+  request. Both themes are in the HTML; CSS hides the one that does not
+  match `data-theme`, and a hidden lazy image is never fetched. Dates on
+  the page are plain text: the anchors (including `#gpa-math` and
+  `#cite-and-print` from the old entries) stay on the elements.

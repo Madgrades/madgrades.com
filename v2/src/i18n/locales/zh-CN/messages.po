@@ -1007,7 +1007,7 @@ msgstr "选择“新建连接器”，然后选择“自定义”。"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.title"
+msgid "whatsNew.launch.cite.title"
 msgstr "引用或打印任意页面"
 
 #. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
@@ -1140,6 +1140,12 @@ msgstr "颜色主题"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewColumns"
 msgstr "分栏"
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.alt"
+msgstr "手机上的 COMP SCI 577：课程名称、平均 GPA、学期和教师筛选条件，以及成绩图表。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1571,6 +1577,11 @@ msgstr "发邮件至 hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenanceHeading"
 msgstr "端到端数据溯源"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.title"
+msgstr "每个成绩都附有来源"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -2203,12 +2214,6 @@ msgstr "浅色"
 msgid "privacy.collectRequestsText"
 msgstr "与大多数网站一样，我们的服务器在每次请求时会自动接收技术信息，例如你的 IP 地址以及请求的页面或查询内容。我们使用这些信息维持服务运行，并防止单个访客造成服务过载。"
 
-#. Tooltip on an update's date, which links to that update.
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.permalink"
-msgstr "链接到此更新"
-
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
@@ -2373,11 +2378,6 @@ msgstr "命名为 Madgrades，粘贴上方链接，选择无需身份验证并�
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "新"
-
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.intro"
-msgstr "Madgrades 的新功能和新成绩，按时间从新到旧排列。"
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
@@ -3162,11 +3162,6 @@ msgid "whatsNew.grades.summary"
 msgstr "查看{term}每门课程的成绩。"
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.title"
-msgstr "查看每个 GPA 背后的计算"
-
-#. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
 msgstr "选择一门课程与 {course} 对比。"
@@ -3269,8 +3264,8 @@ msgstr "分享 {title}"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.summary"
-msgstr "分享里现在有可直接复制到论文中的引用格式，页面也能清晰地打印在普通纸上。"
+msgid "whatsNew.launch.cite.body"
+msgstr "分享里有可直接复制的 APA 或 BibTeX 引用，页面也能清晰地打印在普通纸上。"
 
 #. Optional mobile button that opens the system share sheet
 #. js-lingui-explicit-id
@@ -3641,8 +3636,8 @@ msgstr "再次点击筛选"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.summary"
-msgstr "点按 GPA 旁的 †，查看它的计算方式，并打开它所依据的注册处报告。"
+msgid "whatsNew.launch.sources.body"
+msgstr "点按 † 查看 GPA 的计算过程，打开注册处 PDF 的对应页面，下载 CSV，或报告数据问题。"
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
@@ -3716,10 +3711,22 @@ msgstr "此链接是一个 MCP 服务器。Claude Code、Gemini CLI、Cursor、V
 msgid "ai.link"
 msgstr "Madgrades 链接"
 
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.cite.alt"
+msgstr "COMP SCI 577 的分享面板：二维码、复制链接按钮，以及展开的“引用此页面”和一条 APA 引用。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summaryTitle"
 msgstr "简要说明"
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.alt"
+msgstr "COMP SCI 577 的“来源与计算”面板：加权 GPA 公式，以及每个学期注册处成绩报告的页码、对应的 CSV 和报告按钮。"
 
 #. js-lingui-explicit-id
 #: src/features/explore/explore-table/explore-table.messages.ts

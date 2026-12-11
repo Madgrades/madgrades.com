@@ -2,14 +2,17 @@ import { termPath } from "../../domain/terms/term-slug.ts";
 import { formatDay } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
-import type { WhatsNewEntry } from "./whats-new-entry.ts";
+import type { WhatsNewEntry, WhatsNewShotName } from "./whats-new-entry.ts";
 import { whatsNewMessages as m } from "./whats-new.messages.ts";
 
 /** A highlight with its copy in the request's language. */
 export interface ShownHighlight {
+  readonly id: string | undefined;
   readonly title: string;
   readonly body: string;
   readonly href: string | undefined;
+  readonly shot:
+    { readonly name: WhatsNewShotName; readonly alt: string } | undefined;
 }
 
 /** A changelog entry ready to render, in the request's language. */
@@ -40,9 +43,14 @@ export function showEntry(entry: WhatsNewEntry): ShownEntry {
         summary: t(entry.summary),
         href: undefined,
         highlights: entry.highlights.map((highlight) => ({
+          id: highlight.id,
           title: t(highlight.title),
           body: t(highlight.body),
           href: highlight.href,
+          shot:
+            highlight.shot === undefined
+              ? undefined
+              : { name: highlight.shot.name, alt: t(highlight.shot.alt) },
         })),
       };
     case "feature":

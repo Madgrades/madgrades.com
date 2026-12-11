@@ -19,11 +19,19 @@ test.describe("what's new", { tag: "@journey:whats-new" }, () => {
     await expect(page).toHaveURL(/\/whats-new$/);
     await expect(page.locator("h1")).toHaveText("What's new");
     const entries = page.locator("li.entry");
-    expect(await entries.count()).toBeGreaterThanOrEqual(3);
     await expect(entries.first().locator("h2")).toBeVisible();
     await expect(page.locator("#new-madgrades h2")).toHaveText(
       "Meet the new Madgrades",
     );
+    await expect(page.locator(".entries a[href^='#']")).toHaveCount(0);
+  });
+
+  test("links to the old entries' anchors still land on their highlights", async ({
+    page,
+  }) => {
+    await page.goto("/whats-new#gpa-math");
+    await expect(page.locator("#gpa-math h3")).toBeInViewport();
+    await expect(page.locator("#gpa-math img:visible")).toHaveCount(1);
   });
 
   test("the corner opens the peel and Escape, the close button and Back close it", async ({

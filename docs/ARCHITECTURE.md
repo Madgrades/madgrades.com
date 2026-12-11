@@ -55,6 +55,9 @@ The site stores nothing. Every page reads api-v2, which serves one
 immutable course data release; the release's data version (`GetVersion`)
 keys the response cache, so a new release replaces cached answers.
 
+How sources, editions and releases keep their history, and which view the
+API serves, is in [DATA-HISTORY.md](DATA-HISTORY.md).
+
 ### Page methods
 
 Each page gets one page method on api-v2 that returns its view model:
@@ -119,6 +122,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
 | Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice. The What's new peel follows the same contract in `src/ui/page-corner/page-corner-controller.ts` |
 | What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
+| The v2 rollout: where pages offer "Use classic Madgrades" and its link (the front door in Madgrades/dockerfiles picks each visitor's variant; this site never does) | `src/site/rollout.ts`, rendered by `src/ui/site-footer/` |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 | Open Graph preview PNGs (`/og/courses/[code].png`, `/og/subjects/[code].png`, `/og/shortlist.png`) | `src/site/og/`; fonts copied to `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts` |
 

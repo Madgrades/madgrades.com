@@ -128,3 +128,44 @@ describe("SiteFooter links", () => {
     expect(on).toMatch(/data-seasonal-toggle[^>]*aria-pressed="true"/);
   });
 });
+
+describe("SiteFooter's classic link", () => {
+  async function renderWith(
+    locale: RenderLocale,
+    classicChoiceHref: string | undefined,
+  ): Promise<string> {
+    const container = await AstroContainer.create();
+    return withLocale(locale, () =>
+      container.renderToString(SiteFooter, {
+        props: {
+          updatedTerm: "Fall 2025",
+          uptime: { kind: "up", percent: 99.9 },
+          now: new Date("2031-03-01T12:00:00Z"),
+          classicChoiceHref,
+        },
+      }),
+    );
+  }
+
+  it("links to classic Madgrades during the rollout", async () => {
+    const html = await renderWith("en", "/search?query=x&variant=classic");
+    expect(html).toMatch(
+      /<a href="\/search\?query=x&amp;variant=classic" rel="nofollow" data-classic-choice[^>]*>\s*Use classic Madgrades\s*<\/a>/,
+    );
+  });
+
+  it("is translated", async () => {
+    expect(await renderWith("zh-CN", "/?variant=classic")).toContain(
+      "使用经典版 Madgrades",
+    );
+    expect(await renderWith("es", "/?variant=classic")).toContain(
+      "Usar Madgrades clásico",
+    );
+  });
+
+  it("is absent outside the rollout", async () => {
+    expect(await renderWith("en", undefined)).not.toContain(
+      "data-classic-choice",
+    );
+  });
+});

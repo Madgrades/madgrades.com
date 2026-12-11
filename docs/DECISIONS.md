@@ -657,9 +657,11 @@ a new entry, not an edit.
   Every GPA on the page carries a † to its own calculation in "Sources &
   calculation" (`#sources-selection`, `#sources-cumulative`; `#sources`
   when unfiltered).
-- **Visitor actions as GA4 events, tagged `site_version`, carried across a
-  fast page change** (2026-12-11, owner request, #615). The beta and v1
-  share one GA4 property, so v2 tags its config with `site_version: "v2"`
+- **Visitor actions as GA4 events, tagged with the variant, carried across
+  a fast page change** (2026-12-11, owner request, #615; the tag was
+  `site_version: "v2"` until #633 replaced it with `experiment` and
+  `variant`). The beta and v1 share one GA4 property, so v2 tags its config
+  with `experiment: "v2_rollout", variant: "new"`
   (GA applies config parameters to every event the tag sends) and sends
   the actions that matter for the comparison as snake_case events with a
   few enum params, listed in one union in
@@ -709,3 +711,56 @@ a new entry, not an edit.
   a browser sends it only to the site and never to third parties, and the
   site forwards it only when it is plain visible ASCII of at most 256
   characters.
+- **The v2 rollout splits madgrades.com at Caddy, with a small decider**
+  (2026-12-11, owner request, #633). Both variants serve madgrades.com at
+  the same URLs, so links, bookmarks and search results keep working,
+  which relies on v2's parity with v1's URLs (the URL parity check,
+  docs/DEPLOYMENT.md). Caddy on the production stack already fronts the
+  site, so it fronts v1 too, and asks `madgrades-stack split`
+  (Madgrades/dockerfiles, `stack-tools/src/split.rs`) for each request's
+  variant through `forward_auth`. The bucket is SHA-256 of
+  `v2_rollout:<salt>:<mg_vid>` mod 10000, new when below the percent: a
+  hash of the experiment id keeps later experiments independent (#635),
+  and a fixed order makes every ramp step move visitors one way only.
+  Alternatives: the v2 site as the front door proxying v1 (simple, but
+  classic would fail whenever the site does), Caddy alone (its
+  expressions have no hash function), Cloudflare Workers (past the free
+  tier at the site's request volume, and outside the repo). If the
+  decider or the site fails, Caddy serves classic. The percent and a
+  force-classic switch are pinned in `compose.production.yml`; the
+  deployer rolls the decider without dropping a request. Pages are
+  `Vary: Cookie` and private, and Cloudflare caches no HTML on
+  madgrades.com, so no page is shared across variants. Per-variant
+  operational numbers come from Caddy's access log on the host
+  (`scripts/rollout/report`), behaviour from GA4 (`experiment`,
+  `variant`, `experiment_exposure`). Sources: Caddy's `forward_auth`
+  and `handle_errors` docs (caddyserver.com/docs/caddyfile/directives),
+  Cloudflare's default cache behaviour for HTML
+  (developers.cloudflare.com/cache/concepts/default-cache-behavior),
+  Google's guidance on A/B tests and search (developers.google.com/search/docs/crawling-indexing/website-testing).
+- **Keep every source edition; serve only the current view** (2026-12-11,
+  #644). New sources reuse the existing pipeline: raw files in
+  madgrades-pdf-archive, parsers in madgrades-extractor, clean tables in
+  madgrades-course-data, loading in madgrades-course-db. Every source
+  (Registrar PDFs, catalog editions, DAPIR, Scorecard, IPEDS, the
+  university's yearly files) is archived under a path that names its
+  edition, with an append-only manifest (URL, fetch time, sha256), and a
+  reissue is a new edition, never an overwrite. One `period` calendar
+  holds terms, academic years (summer goes with the year it ends, as UW
+  term codes do), federal award years and pooled cohorts; each fact keys
+  to its native grain, never faked to terms, and grains meet only through
+  written join rules. course-db facts carry valid time (the period) and
+  record time (the edition, as the manifest's `seq`, SCD type 2), with current
+  tables for api-v2 and superseded versions in a second release asset,
+  since the served file is about 30 MB under api-v2's 512 MB cap. Each
+  source is `series` (grades, enrollment and graduates by year: the time
+  series is the product) or `latest` (requisites, descriptions, federal
+  pay and debt, time to degree, yearly files); the policy is applied once,
+  in the build. History is for provenance, diffs, re-parsing and audits;
+  "what changed" notes and as-of views on the site are opt-in per feature
+  and off by default, while citations always name their edition and link
+  to the exact file the release used. Each release diffs against the last
+  and fails on unexplained changes. Alternatives: a temporal database or
+  Dolt (more than one shipped SQLite file needs), history in the served
+  file (no room, and visitors never read it). Sources and the plan:
+  [DATA-HISTORY.md](DATA-HISTORY.md).

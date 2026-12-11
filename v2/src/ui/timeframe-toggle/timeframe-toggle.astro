@@ -63,9 +63,12 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 </script>
 
 <style>
+  /* Labels stay on one line until the picker would pass its column, as
+     Spanish's three labels do on a phone; then they wrap inside it. */
   .timeframe-picker {
     display: inline-flex;
-    align-items: center;
+    align-items: stretch;
+    max-width: 100%;
     padding: 2px;
     background: var(--color-chip-bg);
     border: 1px solid var(--color-border);
@@ -86,7 +89,10 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
     background: transparent;
     border: 0;
     border-radius: calc(var(--radius-md) - 2px);
-    white-space: nowrap;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
+    text-wrap: balance;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition:

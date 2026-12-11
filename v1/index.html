@@ -46,7 +46,9 @@
         dataLayer.push(arguments);
       }
       gtag("js", new Date());
-      gtag("config", "<%= VITE_GA4_TRACKING_ID %>");
+      // AnalyticsTracker in src/App.jsx sends every page_view, including
+      // the first, so config must not send its own.
+      gtag("config", "<%= VITE_GA4_TRACKING_ID %>", { send_page_view: false });
     </script>
     <!-- AdSense client -->
     <script

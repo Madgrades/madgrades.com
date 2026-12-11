@@ -60,6 +60,9 @@ const graded = series.flatMap((s) => {
   ];
 });
 const paired = graded.length > 1;
+// The table carries the numbers for screen readers, so the legend is hidden
+// from them unless it holds † links to the GPA calculations.
+const legendLinked = graded.some((s) => s.sourcesHref !== undefined);
 const single = graded.length === 1 ? graded[0] : undefined;
 const max = axisMax(
   Math.max(0, ...graded.flatMap((s) => s.shares.map((b) => b.share))),
@@ -298,14 +301,29 @@ const nonLetterOnlyEntries =
         </div>
       </div>
       {paired && (
-        <ul class="legend" aria-hidden="true">
+        <ul class="legend" aria-hidden={legendLinked ? undefined : "true"}>
           {graded.map((s) => (
             <li>
-              <span class:list={["swatch", s.tone]} />
-              {t(m.legend, {
-                name: s.name,
-                gpa: formatShortGpa(gpaOf(s.counts)),
-              })}
+              <span class:list={["swatch", s.tone]} aria-hidden="true" />
+              <span class="legend-label">
+                <span aria-hidden="true">
+                  {t(m.legend, {
+                    name: s.name,
+                    gpa: formatShortGpa(gpaOf(s.counts)),
+                  })}
+                </span>
+                {s.sourcesHref !== undefined && (
+                  <sup class="gpa-sup">
+                    <a
+                      class="gpa-footnote"
+                      href={s.sourcesHref}
+                      aria-label={t(m.sourcesFootnoteAria, { name: s.name })}
+                    >
+                      †
+                    </a>
+                  </sup>
+                )}
+              </span>
             </li>
           ))}
         </ul>

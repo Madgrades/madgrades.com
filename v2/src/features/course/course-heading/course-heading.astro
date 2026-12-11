@@ -11,10 +11,7 @@ import {
   type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
-import {
-  formatCompactCount,
-  formatShortGpa,
-} from "../../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
@@ -35,6 +32,11 @@ interface Props {
   timeframeAvailability?: TimeframeAvailability | undefined;
   /** Label beside the GPA numeral (defaults to "All-time Avg GPA"). */
   gpaLabel?: string | undefined;
+  /**
+   * Whose grades these are when a filter narrows them, such as an
+   * instructor's name, shown above the label so the GPA says what it is.
+   */
+  scope?: string | undefined;
   /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
   range?: string | undefined;
   /** Quiet clickable note when 5-year GPA differs from all-time by >= 0.15. */
@@ -53,6 +55,7 @@ const {
   timeframe = defaultTimeframe,
   timeframeAvailability,
   gpaLabel,
+  scope,
   range,
   driftHint,
   fallbackNotice,
@@ -82,9 +85,13 @@ function parts(listing: Listing): { subject: string; number: string } {
             {listing.subject === undefined ? (
               <span>{subject}</span>
             ) : (
-              <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
-  {subject}
-</a>
+              <a
+                href={
+                  listing.subjectHref ?? subjectPath({ code: listing.subject })
+                }
+              >
+                {subject}
+              </a>
             )}{" "}
             <span class="number">{number}</span>
           </span>
@@ -103,9 +110,14 @@ function parts(listing: Listing): { subject: string; number: string } {
                   {listing.subject === undefined ? (
                     <span>{subject}</span>
                   ) : (
-                    <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
-  {subject}
-</a>
+                    <a
+                      href={
+                        listing.subjectHref ??
+                        subjectPath({ code: listing.subject })
+                      }
+                    >
+                      {subject}
+                    </a>
                   )}{" "}
                   <span class="number">{number}</span>
                 </span>
@@ -132,6 +144,7 @@ function parts(listing: Listing): { subject: string; number: string } {
       <div class="gpa">
         <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
         <span class="gpa-text">
+          {scope !== undefined && <span class="gpa-scope">{scope}</span>}
           <span class="label">
             <TimeframePopover
               label={gpaLabel ?? t(m.allTimeGpa)}
@@ -296,6 +309,10 @@ function parts(listing: Listing): { subject: string; number: string } {
     display: flex;
     flex-direction: column;
     line-height: 1.25;
+  }
+  .gpa-scope {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
   .course-heading .label {
     display: inline-flex;

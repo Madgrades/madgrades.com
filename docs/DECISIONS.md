@@ -614,3 +614,12 @@ a new entry, not an edit.
   match `data-theme`, and a hidden lazy image is never fetched. Dates on
   the page are plain text: the anchors (including `#gpa-math` and
   `#cite-and-print` from the old entries) stay on the elements.
+- **A filtered course page's headline GPA is the selection's** (2026-12-10,
+  owner request, #569). With an instructor or semester filter the heading
+  shows that selection's Avg GPA, grade count and span, with the
+  selection's name above the label; the whole course's GPA stays visible
+  as the chart's Cumulative series. This replaces #427's all-time headline
+  under a filter, which left the † beside it explaining a different number.
+  Every GPA on the page carries a † to its own calculation in "Sources &
+  calculation" (`#sources-selection`, `#sources-cumulative`; `#sources`
+  when unfiltered).

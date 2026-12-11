@@ -1,84 +1,90 @@
 ---
 // Quiet, zero-JS collapsible "Sources & calculation" disclosure at the bottom
-// of course pages: native HTML5 MathML weighted GPA breakdown for the active
-// view, complete list of summed Registrar PDF/CSV reports, and methodology link.
-import type { TermCitation } from "../../domain/course/term-citations.ts";
+// of course pages: native HTML5 MathML weighted GPA breakdown for each GPA the
+// view shows, the complete list of summed Registrar PDF/CSV reports behind
+// each, and a methodology link.
 import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
-import type { Grades } from "../../domain/grades/grades.ts";
-import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
 import { formatCount, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "../source-attribution/citation-rows.ts";
+import type { SourcesBlock } from "./sources-block.ts";
 import { sourcesCalculationMessages as m } from "./sources-calculation.messages.ts";
 
 interface Props {
   id?: string | undefined;
-  grades: Grades;
-  nonLetter?: NonLetterGrades | undefined;
-  scopeLabel?: string | undefined;
-  range?: string | undefined;
-  citations: readonly TermCitation[];
+  /** One block per GPA shown; each with an anchorId when there are several. */
+  blocks: readonly SourcesBlock[];
 }
 
-const {
-  id = "sources",
-  grades,
-  nonLetter,
-  scopeLabel,
-  range,
-  citations,
-} = Astro.props;
+const { id = "sources", blocks } = Astro.props;
 
-const hasReportLinks = citations.some((c) => c.report !== undefined);
-const citationRows = citationRowsMarkup(citations, "sources");
+const rendered = blocks.map((block) => {
+  const breakdown =
+    block.grades.kind === "graded"
+      ? buildGpaMath(block.grades.counts, block.nonLetter)
+      : undefined;
+  const scopeText =
+    block.scopeLabel !== undefined && block.range !== undefined
+      ? `${block.scopeLabel}, ${block.range}`
+      : (block.scopeLabel ?? block.range);
+  const mathMlInner =
+    breakdown === undefined
+      ? undefined
+      : [
+          "<mfrac><mrow>",
+          breakdown.terms
+            .map(
+              (term, index) =>
+                `${index > 0 ? "<mo>+</mo>" : ""}<mn>${formatCount(term.count)}</mn><mo>×</mo><mn>${term.weightLabel}</mn>`,
+            )
+            .join(""),
+          `</mrow><mn>${formatCount(breakdown.totalGraded)}</mn></mfrac>`,
+          `<mo>=</mo><mn class="sc-result">${formatShortGpa(breakdown.gpa)}</mn>`,
+        ].join("");
+  const equationAria =
+    breakdown === undefined
+      ? undefined
+      : t(m.equationAria, {
+          terms: breakdown.terms
+            .map((term) => `${formatCount(term.count)} × ${term.weightLabel}`)
+            .join(" + "),
+          total: formatCount(breakdown.totalGraded),
+          gpa: formatShortGpa(breakdown.gpa),
+        });
+  return {
+    anchorId: block.anchorId,
+    breakdown,
+    scopeText,
+    mathMlInner,
+    equationAria,
+    citations: block.citations,
+    citationRows: citationRowsMarkup(block.citations, "sources"),
+  };
+});
 
-const breakdown =
-  grades.kind === "graded" ? buildGpaMath(grades.counts, nonLetter) : undefined;
-
-const scopeText =
-  scopeLabel !== undefined && range !== undefined
-    ? `${scopeLabel}, ${range}`
-    : (scopeLabel ?? range);
-
-const mathMlInner =
-  breakdown === undefined
-    ? undefined
-    : [
-        "<mfrac><mrow>",
-        breakdown.terms
-          .map(
-            (term, index) =>
-              `${index > 0 ? "<mo>+</mo>" : ""}<mn>${formatCount(term.count)}</mn><mo>×</mo><mn>${term.weightLabel}</mn>`,
-          )
-          .join(""),
-        `</mrow><mn>${formatCount(breakdown.totalGraded)}</mn></mfrac>`,
-        `<mo>=</mo><mn class="sc-result">${formatShortGpa(breakdown.gpa)}</mn>`,
-      ].join("");
-const equationAria =
-  breakdown === undefined
-    ? undefined
-    : t(m.equationAria, {
-        terms: breakdown.terms
-          .map((term) => `${formatCount(term.count)} × ${term.weightLabel}`)
-          .join(" + "),
-        total: formatCount(breakdown.totalGraded),
-        gpa: formatShortGpa(breakdown.gpa),
-      });
+const hasBreakdown = rendered.some((block) => block.breakdown !== undefined);
+// A term both blocks cite is one Registrar report.
+const reportCount = new Set(
+  blocks.flatMap((block) => block.citations.map((c) => c.termCode)),
+).size;
+const hasReportLinks = blocks.some((block) =>
+  block.citations.some((c) => c.report !== undefined),
+);
 ---
 
-{(breakdown !== undefined || citations.length > 0) && (
+{(hasBreakdown || reportCount > 0) && (
   <details id={id} class="sources-calc" data-sources-disclosure>
     <summary class="sc-summary">
       <span class="sc-title-wrap">
         <span class="sc-title">
-          {breakdown !== undefined && <span aria-hidden="true">† </span>}
+          {hasBreakdown && <span aria-hidden="true">† </span>}
           {t(m.heading)}
         </span>
-        {citations.length > 0 && (
+        {reportCount > 0 && (
           <span class="sc-meta">
-            {t(m.reportCount, { count: citations.length })}
+            {t(m.reportCount, { count: reportCount })}
           </span>
         )}
       </span>
@@ -87,42 +93,46 @@ const equationAria =
       </span>
     </summary>
     <div class="sc-body">
-      {breakdown !== undefined && (
-        <div class="sc-block">
-          <h3 class="sc-subhead">
-            {scopeText === undefined
-              ? t(m.gpaHeading)
-              : t(m.gpaHeadingScoped, { scope: scopeText })}
-          </h3>
-          <div class="sc-math-scroll">
-            <math
-              display="block"
-              class="sc-math"
-              aria-label={equationAria}
-              set:html={mathMlInner}
-            />
-          </div>
-          <p class="sc-notes">
-            {breakdown.excludedNonLetter > 0 && (
-              <>
-                {t(m.excludedNonLetter, {
-                  count: breakdown.excludedNonLetter,
-                })}{" "}
-              </>
-            )}
-            {t(m.redactedNote)}
-          </p>
+      {rendered.map((block) => (
+        <div id={block.anchorId} class="sc-group">
+          {block.breakdown !== undefined && (
+            <div class="sc-block">
+              <h3 class="sc-subhead">
+                {block.scopeText === undefined
+                  ? t(m.gpaHeading)
+                  : t(m.gpaHeadingScoped, { scope: block.scopeText })}
+              </h3>
+              <div class="sc-math-scroll">
+                <math
+                  display="block"
+                  class="sc-math"
+                  aria-label={block.equationAria}
+                  set:html={block.mathMlInner}
+                />
+              </div>
+              <p class="sc-notes">
+                {block.breakdown.excludedNonLetter > 0 && (
+                  <>
+                    {t(m.excludedNonLetter, {
+                      count: block.breakdown.excludedNonLetter,
+                    })}{" "}
+                  </>
+                )}
+                {t(m.redactedNote)}
+              </p>
+            </div>
+          )}
+          {block.citations.length > 0 && (
+            <div class="sc-block">
+              <h3 class="sc-subhead">
+                {t(m.sourcesHeading, { count: block.citations.length })}
+              </h3>
+              <ul class="citations-list" set:html={block.citationRows.html} />
+            </div>
+          )}
         </div>
-      )}
-      {citations.length > 0 && (
-        <div class="sc-block">
-          <h3 class="sc-subhead">
-            {t(m.sourcesHeading, { count: citations.length })}
-          </h3>
-          <ul class="citations-list" set:html={citationRows.html} />
-          {hasReportLinks && <TermReportScript />}
-        </div>
-      )}
+      ))}
+      {hasReportLinks && <TermReportScript />}
       <p class="sc-foot">
         <a href="/about#methodology">{t(m.methodologyLink)} &rarr;</a>
       </p>
@@ -131,18 +141,21 @@ const equationAria =
 )}
 
 <script>
+  // A link to the disclosure, or to one calculation inside it, opens it.
+  const openDisclosureAround = (target: HTMLElement | null) => {
+    const disclosure = target?.closest<HTMLDetailsElement>(
+      "details[data-sources-disclosure]",
+    );
+    if (disclosure !== null && disclosure !== undefined) {
+      disclosure.open = true;
+    }
+  };
   const openIfSourcesHash = () => {
     const hash = window.location.hash;
     if (hash.length <= 1) {
       return;
     }
-    const target = document.getElementById(hash.slice(1));
-    if (
-      target instanceof HTMLDetailsElement &&
-      target.hasAttribute("data-sources-disclosure")
-    ) {
-      target.open = true;
-    }
+    openDisclosureAround(document.getElementById(hash.slice(1)));
   };
   openIfSourcesHash();
   window.addEventListener("hashchange", openIfSourcesHash);
@@ -158,13 +171,7 @@ const equationAria =
     if (id === undefined || id === "") {
       return;
     }
-    const target = document.getElementById(id);
-    if (
-      target instanceof HTMLDetailsElement &&
-      target.hasAttribute("data-sources-disclosure")
-    ) {
-      target.open = true;
-    }
+    openDisclosureAround(document.getElementById(id));
   });
 </script>
 
@@ -204,6 +211,7 @@ const equationAria =
     transform: rotate(180deg);
   }
   .sc-body,
+  .sc-group,
   .sc-block {
     display: flex;
     flex-direction: column;

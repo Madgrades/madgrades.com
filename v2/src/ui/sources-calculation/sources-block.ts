@@ -1,0 +1,19 @@
+import type { TermCitation } from "../../domain/course/term-citations.ts";
+import type { Grades } from "../../domain/grades/grades.ts";
+import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
+
+/**
+ * One GPA the "Sources & calculation" disclosure explains: its weighted
+ * math and the Registrar reports it sums. A filtered page has one per GPA
+ * it shows (the selection and the whole course), each with its own anchor
+ * so the † beside that GPA opens its calculation.
+ */
+export interface SourcesBlock {
+  /** In-page anchor for this block; absent when the page has one block. */
+  readonly anchorId?: string | undefined;
+  readonly grades: Grades;
+  readonly nonLetter?: NonLetterGrades | undefined;
+  readonly scopeLabel?: string | undefined;
+  readonly range?: string | undefined;
+  readonly citations: readonly TermCitation[];
+}

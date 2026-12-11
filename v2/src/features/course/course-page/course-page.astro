@@ -67,6 +67,7 @@ import {
   termRangeLabel,
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
+import { courseSourcesBlocks, sourcesAnchors } from "./course-sources.ts";
 import { scopeCourseToTimeframe } from "./course-timeframe.ts";
 import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
@@ -233,12 +234,16 @@ const series: GradeSeries[] = comparing
         tone: "primary",
         grades: scoped.cumulative,
         nonLetter: scoped.cumulativeNonLetter,
+        // The legend only shows when both are graded, so both calculations
+        // are in Sources.
+        sourcesHref: `#${sourcesAnchors.cumulative}`,
       },
       {
         name: selection,
         tone: "compare",
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
+        sourcesHref: `#${sourcesAnchors.selection}`,
       },
     ]
   : activeSubjectBaseline !== undefined
@@ -312,6 +317,9 @@ const chartTitle = comparing
     : t(m.chartTitle, { course: title, selection: baselineLabel });
 const range = termRangeLabel(scoped.selectionRange);
 const heroRange = termRangeLabel(scoped.cumulativeRange);
+const headlineIsSelection = comparing && scoped.grades.kind === "graded";
+// A term filter already names its term, so its span would repeat it.
+const selectionSpan = view.selection.termCode === undefined ? range : undefined;
 const cardSubtitle =
   (comparing || anyBaselineActive) && scopedActive
     ? heroRange !== undefined
@@ -401,7 +409,7 @@ const instructorFallback =
       })()
     : undefined;
 const driftHint =
-  scoped.driftHint === undefined
+  scoped.driftHint === undefined || headlineIsSelection
     ? undefined
     : (() => {
         const driftParams = new URLSearchParams();
@@ -606,39 +614,38 @@ const gradeTermCitations =
         reportable: true,
       })
     : undefined;
-const useSelectionForSources = comparing && scoped.grades.kind === "graded";
-const sourcesGrades = useSelectionForSources
-  ? scoped.grades
-  : scoped.cumulative;
-const sourcesNonLetter = useSelectionForSources
-  ? scoped.nonLetter
-  : scoped.cumulativeNonLetter;
-const sourcesScopeLabel = useSelectionForSources ? selection : baselineLabel;
-const sourcesRange = useSelectionForSources ? range : heroRange;
-const sourcesCitations = useSelectionForSources
-  ? view.selection.termCode !== undefined && chosenTerm !== undefined
-    ? buildTermCitations({
-        terms: [{ termCode: chosenTerm.code, termLabel: termName(chosenTerm) }],
-        sources: termSourcesByCode,
-        reportable: true,
-      })
-    : buildTermCitations({
-        terms: view.gpaSeries
-          .filter(
-            (point) =>
-              point.kind === "graded" &&
-              isTermInBounds(point.term.code, scoped.effectiveBounds),
-          )
-          .map((point) => ({
-            termCode: point.term.code,
-            termLabel: termName(point.term),
-          })),
-        sources: termSourcesByCode,
-        reportable: true,
-      })
-  : (gradeTermCitations ?? gpaTermCitations);
-const hasSourcesDisclosure =
-  sourcesGrades.kind === "graded" || sourcesCitations.length > 0;
+// With a filter, the headline is the selection's GPA (what the reader
+// filtered for), named above its label; the whole course's GPA stays in the
+// chart as the Cumulative series. Each has its own calculation in Sources.
+const sourcesBlocks = courseSourcesBlocks({
+  selection: headlineIsSelection
+    ? {
+        label: selection,
+        range: selectionSpan,
+        grades: scoped.grades,
+        nonLetter: scoped.nonLetter,
+        series: view.gpaSeries,
+        term: chosenTerm,
+      }
+    : undefined,
+  cumulative: {
+    label: headlineIsSelection ? compareBaselineLabel : baselineLabel,
+    range: heroRange,
+    grades: scoped.cumulative,
+    nonLetter: scoped.cumulativeNonLetter,
+    series:
+      view.cumulativeGpaSeries.length > 0
+        ? view.cumulativeGpaSeries
+        : view.gpaSeries,
+  },
+  bounds: scoped.effectiveBounds,
+  sources: termSourcesByCode,
+});
+const hasSourcesDisclosure = sourcesBlocks.some(
+  (block) => block.grades.kind === "graded" || block.citations.length > 0,
+);
+const sourcesHref = (anchor: string): string | undefined =>
+  hasSourcesDisclosure ? `#${anchor}` : undefined;
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -678,15 +685,24 @@ const pickerLabels: ComparePickerLabels = {
   <CourseHeading
     title={title}
     listings={courseListings}
-    grades={scoped.cumulative}
+    grades={headlineIsSelection ? scoped.grades : scoped.cumulative}
     timeframe={effectiveTimeframe}
     timeframeAvailability={scoped.availability}
-    gpaLabel={heroGpaLabel}
-    range={heroRange}
+    gpaLabel={
+      headlineIsSelection && view.selection.termCode !== undefined
+        ? t(hm.filteredGpa)
+        : heroGpaLabel
+    }
+    scope={headlineIsSelection ? selection : undefined}
+    range={headlineIsSelection ? selectionSpan : heroRange}
     driftHint={driftHint}
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
-    sourcesHref={hasSourcesDisclosure ? "#sources" : undefined}
+    sourcesHref={sourcesHref(
+      headlineIsSelection
+        ? sourcesAnchors.selection
+        : sourcesAnchors.disclosure,
+    )}
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">
@@ -1035,12 +1051,8 @@ const pickerLabels: ComparePickerLabels = {
       </div>
       {hasSourcesDisclosure && (
         <SourcesCalculation
-          id="sources"
-          grades={sourcesGrades}
-          nonLetter={sourcesNonLetter}
-          scopeLabel={sourcesScopeLabel}
-          range={sourcesRange}
-          citations={sourcesCitations}
+          id={sourcesAnchors.disclosure}
+          blocks={sourcesBlocks}
         />
       )}
     </>

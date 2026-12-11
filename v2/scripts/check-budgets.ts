@@ -26,6 +26,33 @@ const gzipped = (file: string) =>
   gzipSync(readFileSync(join(assets, file)), { level: 9 }).length;
 const kb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
 
+// A size past this share of its budget passes with a warning, so a pull
+// request sees the limit coming before the one that trips it.
+const warnShare = 0.9;
+
+/**
+ * The mark for a size check: pass, pass near the limit, or fail. On GitHub
+ * Actions a near or failed check is also an annotation on the run's summary.
+ */
+function sizeMark(name: string, size: number, budget: number): string {
+  const share = `${String(Math.round((size / budget) * 100))}% of ${kb(budget)}`;
+  if (size > budget) {
+    annotate("error", `${name} is over its budget: ${kb(size)}, ${share}`);
+    return "✘";
+  }
+  if (size > budget * warnShare) {
+    annotate("warning", `${name} is near its budget: ${kb(size)}, ${share}`);
+    return "⚠";
+  }
+  return "✓";
+}
+
+function annotate(level: "error" | "warning", message: string): void {
+  if (process.env.GITHUB_ACTIONS === "true") {
+    console.log(`::${level} title=Size budget::${message}`);
+  }
+}
+
 /** The chunks a chunk imports statically, which load with it. */
 function staticImports(file: string): string[] {
   const code = readFileSync(join(assets, file), "utf8");
@@ -82,8 +109,9 @@ for (const island of islands) {
     loaded.size <= islandFilesBudget &&
     rounds <= islandRoundsBudget;
   failed ||= !ok;
+  const mark = ok ? sizeMark(`island ${island}`, size, islandBudget) : "✘";
   console.log(
-    `${ok ? "✓" : "✘"} island ${island}: ${kb(size)} gzipped in ${String(loaded.size)} files over ${String(rounds)} rounds (budget ${kb(islandBudget)}, ${String(islandFilesBudget)} files, ${String(islandRoundsBudget)} rounds)`,
+    `${mark} island ${island}: ${kb(size)} gzipped in ${String(loaded.size)} files over ${String(rounds)} rounds (budget ${kb(islandBudget)}, ${String(islandFilesBudget)} files, ${String(islandRoundsBudget)} rounds)`,
   );
   for (const [file, round] of [...loaded].sort((a, b) => a[1] - b[1])) {
     const early = round > 1 && withPage.has(file);
@@ -173,7 +201,7 @@ for (const [route, css] of inlineCss) {
   const ok = size <= cssBudget;
   failed ||= !ok;
   console.log(
-    `${ok ? "✓" : "✘"} CSS ${route}: ${kb(size)} gzipped, inline plus ${String(cssFiles.length)} files (budget ${kb(cssBudget)})`,
+    `${sizeMark(`CSS ${route}`, size, cssBudget)} CSS ${route}: ${kb(size)} gzipped, inline plus ${String(cssFiles.length)} files (budget ${kb(cssBudget)})`,
   );
 }
 
@@ -229,8 +257,11 @@ if (site === undefined) {
     const size = gzipSync(html, { level: 9 }).length;
     const ok = response.ok && size <= page.budget * 1024;
     failed ||= !ok;
+    const mark = response.ok
+      ? sizeMark(`HTML ${page.name}`, size, page.budget * 1024)
+      : "✘";
     console.log(
-      `${ok ? "✓" : "✘"} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budget * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
+      `${mark} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budget * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
     );
     console.log(`    raw: ${htmlParts(html)}`);
   }

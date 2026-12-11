@@ -75,7 +75,7 @@ const hasReportLinks = blocks.some((block) =>
 ---
 
 {(hasBreakdown || reportCount > 0) && (
-  <details id={id} class="sources-calc" data-sources-disclosure>
+  <details id={id} class="sources-calc" data-sources-disclosure data-print-expand>
     <summary class="sc-summary">
       <span class="sc-title-wrap">
         <span class="sc-title">
@@ -88,7 +88,7 @@ const hasReportLinks = blocks.some((block) =>
           </span>
         )}
       </span>
-      <span class="sc-chevron" aria-hidden="true">
+      <span class="sc-chevron" aria-hidden="true" data-print-hide>
         <Icon name="chevron-down" size={16} />
       </span>
     </summary>

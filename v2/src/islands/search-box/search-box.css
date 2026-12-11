@@ -635,9 +635,10 @@
     overflow: hidden;
   }
 
+  /* Pinned to the visual viewport, which a keyboard can pan down the page. */
   .search-box-hero.is-focused {
     position: fixed;
-    top: 0;
+    top: var(--search-vv-top, 0px);
     right: 0;
     left: 0;
     z-index: 60;

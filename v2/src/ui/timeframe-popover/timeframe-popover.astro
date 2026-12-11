@@ -55,11 +55,16 @@ const noGradesLabel = t(m.noGrades);
 >
   <summary class="timeframe-trigger">
     <span class="trigger-label">{label}</span>
-    <span class="trigger-chevron" aria-hidden="true">
+    <span class="trigger-chevron" aria-hidden="true" data-print-hide>
       <Icon name="chevron-down" size={13} />
     </span>
   </summary>
-  <div class="popover-panel" role="group" aria-label={t(tm.groupLabel)}>
+  <div
+    class="popover-panel"
+    role="group"
+    aria-label={t(tm.groupLabel)}
+    data-print-hide
+  >
     <div class="popover-options">
       {choices.map((choice) => {
         const isCurrent = activePreset === choice.preset;
@@ -136,9 +141,8 @@ const noGradesLabel = t(m.noGrades);
   // the island to disable unavailable 5y/10y rows inside the closed popover
   // without causing any layout shift.
   window.addEventListener(timeframeAvailabilityEvent, (event) => {
-    const detail = (
-      event as CustomEvent<{ has5y?: boolean; has10y?: boolean }>
-    ).detail;
+    const detail = (event as CustomEvent<{ has5y?: boolean; has10y?: boolean }>)
+      .detail;
     if (typeof detail !== "object" || detail === null) {
       return;
     }

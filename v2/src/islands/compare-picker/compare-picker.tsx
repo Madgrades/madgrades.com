@@ -18,7 +18,7 @@ import {
   type CompareTargetCourse,
   type CourseSelectionParams,
 } from "./compare-url.ts";
-import "./compare-picker.css";
+import pickerCss from "./compare-picker.css?inline";
 
 export interface ComparePickerLabels {
   readonly searchLabel: string;
@@ -130,6 +130,18 @@ function MiniGradeSpark({
   );
 }
 
+function ensurePickerStyles(): void {
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  if (document.querySelector("style[data-compare-picker-styles]") !== null) {
+    return;
+  }
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  const style = document.createElement("style");
+  style.dataset.comparePickerStyles = "";
+  style.textContent = pickerCss;
+  document.head.append(style);
+}
+
 /**
  * Instant, keyboard-accessible course search picker for starting or updating a
  * side-by-side comparison. Renders a closed native `<dialog>` on load (0 CLS)
@@ -162,6 +174,12 @@ export function ComparePicker({
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestRef = useRef<AbortController | undefined>(undefined);
   const clientRef = useRef<BrowserApi | undefined>(client);
+
+  // The dialog is closed until a click, so its styles stay out of every
+  // course page's inline CSS (the 20 KB budget) and arrive with the island.
+  useEffect(() => {
+    ensurePickerStyles();
+  }, []);
 
   useEffect(() => {
     clientRef.current = client;

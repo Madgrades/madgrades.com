@@ -10,10 +10,15 @@ import {
   ANALYTICS,
   GA4_ID,
   SITE_ORIGIN,
+  SNOWFALL_DEFAULT_ON,
   WEB_VITALS_SAMPLE,
 } from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
-import { resolveSeason } from "../../domain/season/season.ts";
+import {
+  ambianceDefaultOn,
+  parseSeasonOverride,
+  resolveSeason,
+} from "../../domain/season/season.ts";
 import { buildShareUrl } from "../../domain/share/share-url.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import { formatCampusDate } from "../../i18n/format.ts";
@@ -89,7 +94,14 @@ const ogImage =
 // The clean look's stylesheet loads only when it's picked, so visitors on
 // the default look never download it.
 const clean = Astro.locals.look === "clean";
-const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
+const seasonParam = Astro.url.searchParams.get("season");
+const season = resolveSeason(chrome.now, seasonParam);
+// Winter snow stays off until SNOWFALL_DEFAULT_ON is set (docs/DEPLOYMENT.md);
+// a visitor's footer choice always wins.
+const seasonOn = ambianceDefaultOn(season, {
+  snowfallDefaultOn: SNOWFALL_DEFAULT_ON,
+  previewed: parseSeasonOverride(seasonParam) !== undefined,
+});
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
 // Campaign tags are for GA only; links this page renders leave them off.
 const pageUrl = withoutCampaignParams(Astro.url);
@@ -431,7 +443,7 @@ const printDate = formatCampusDate(chrome.now);
     <a class="skip-link" href="#content">
       {t(m.skip)}
     </a>
-    <SeasonalAmbiance season={season} />
+    <SeasonalAmbiance season={season} defaultOn={seasonOn} />
     {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
     <SiteHeader
       welcome={showBetaBanner}
@@ -462,16 +474,19 @@ const printDate = formatCampusDate(chrome.now);
       uptime={chrome.uptime}
       now={chrome.now}
       season={season}
+      seasonOn={seasonOn}
     />
     <script>
       import { dropCampaignParamsFromAddressBar } from "../../site/campaign-params.ts";
       import { loadOnPress } from "../../site/load-on-press.ts";
       import { trackLinkClicks } from "../../site/analytics-clicks.ts";
+      import { printExpand } from "../../site/print-expand.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       dropCampaignParamsFromAddressBar();
       reportWebVitals();
       trackLinkClicks();
       loadOnPress();
+      printExpand(window);
     </script>
   </body>
 </html>

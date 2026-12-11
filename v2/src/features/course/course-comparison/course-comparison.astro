@@ -8,10 +8,7 @@
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
-import {
-  formatCompactCount,
-  formatShortGpa,
-} from "../../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import {
@@ -219,7 +216,12 @@ const pickerLabels: ComparePickerLabels = {
                   {listing.subject === undefined ? (
                     <span>{listing.label}</span>
                   ) : (
-                    <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
+                    <a
+                      href={
+                        listing.subjectHref ??
+                        subjectPath({ code: listing.subject })
+                      }
+                    >
                       {listing.label}
                     </a>
                   )}
@@ -227,8 +229,8 @@ const pickerLabels: ComparePickerLabels = {
               ),
             )}
             {column.course.listings.more.length > 0 && (
-              <details class="more-listings">
-                <summary class="more">
+              <details class="more-listings" data-print-expand>
+                <summary class="more" data-print-hide>
                   {t(headingMessages.more, {
                     count: column.course.listings.more.length,
                   })}
@@ -239,7 +241,12 @@ const pickerLabels: ComparePickerLabels = {
                       {listing.subject === undefined ? (
                         <span>{listing.label}</span>
                       ) : (
-                        <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
+                        <a
+                          href={
+                            listing.subjectHref ??
+                            subjectPath({ code: listing.subject })
+                          }
+                        >
                           {listing.label}
                         </a>
                       )}

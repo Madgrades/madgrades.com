@@ -105,7 +105,7 @@ jobs:
         if: steps.changes.outputs.v2 == 'true'
         run: |
           for attempt in 1 2 3; do
-            if sudo apt-get update && npx playwright install-deps chromium; then
+            if sudo apt-get update && npx playwright install-deps chromium webkit; then
               exit 0
             fi
             echo "::warning title=apt::system packages failed (try $attempt of 3)"
@@ -114,7 +114,7 @@ jobs:
           exit 1
       - name: Install the browser
         if: steps.changes.outputs.v2 == 'true'
-        run: npx playwright install chromium
+        run: npx playwright install chromium webkit
       - name: Build
         if: steps.changes.outputs.v2 == 'true'
         run: npm run build

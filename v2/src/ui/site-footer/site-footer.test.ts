@@ -8,6 +8,7 @@ async function render(
   locale: RenderLocale,
   now: Date,
   season: Season = "none",
+  seasonOn = true,
 ): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
@@ -17,6 +18,7 @@ async function render(
         uptime: { kind: "up", percent: 99.9 },
         now,
         season,
+        seasonOn,
       },
     }),
   );
@@ -92,7 +94,9 @@ describe("SiteFooter links", () => {
     }
     expect(html).toContain("Use with AI");
     expect(html).toContain("Report translation");
-    expect(html).toContain("mailto:hello@madgrades.com?subject=Translation%20issue%20(en)");
+    expect(html).toContain(
+      "mailto:hello@madgrades.com?subject=Translation%20issue%20(en)",
+    );
     expect(html).toContain('data-theme-choice="system"');
     expect(html).toContain('data-theme-choice="light"');
     expect(html).toContain('data-theme-choice="dark"');
@@ -113,5 +117,14 @@ describe("SiteFooter links", () => {
 
     const newYear = await render("en", now, "new-year");
     expect(newYear).toContain("New Year confetti");
+  });
+
+  it("renders the seasonal toggle unpressed when the season starts off", async () => {
+    const now = new Date("2031-03-01T12:00:00Z");
+    const off = await render("en", now, "winter", false);
+    expect(off).toMatch(/data-seasonal-toggle[^>]*aria-pressed="false"/);
+
+    const on = await render("en", now, "spring", true);
+    expect(on).toMatch(/data-seasonal-toggle[^>]*aria-pressed="true"/);
   });
 });

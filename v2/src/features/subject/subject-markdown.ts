@@ -1,3 +1,4 @@
+import { termReportSource } from "../../domain/course/term-source.ts";
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Subject } from "../../domain/course/course.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
@@ -12,6 +13,7 @@ import {
   markdownText,
   pageIntro,
   recentTerms,
+  sourcesSection,
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
 import { coursePath, subjectPath } from "../../domain/url/entity-path.ts";
@@ -55,6 +57,12 @@ export function subjectMarkdown(
               ]
             : []),
         ].join("\n"),
+    sourcesSection({
+      path,
+      grades: view.grades,
+      series: view.gpaSeries,
+      sourceOf: termReportSource,
+    }),
   ]);
 }
 

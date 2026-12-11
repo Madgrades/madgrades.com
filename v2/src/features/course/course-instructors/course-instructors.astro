@@ -57,12 +57,13 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
         id={expandId}
         type="checkbox"
         class="visually-hidden ci-expand"
+        data-print-expand
         checked={expandInitially}
       />
     )}
     <div class="ci-grid" set:html={tiles.html} />
     {hasMore && (
-      <label class="ci-more-toggle" for={expandId}>
+      <label class="ci-more-toggle" for={expandId} data-print-hide>
         {t(m.showMore, { count: instructors.length })}
       </label>
     )}

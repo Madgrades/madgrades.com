@@ -27,13 +27,13 @@ import {
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
+import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
@@ -48,7 +48,6 @@ import {
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
-import { courseHeadingMessages } from "../../course/course-heading/course-heading.messages.ts";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
@@ -241,6 +240,7 @@ const yearsLabel = (c: InstructorCourse) =>
           id={coursesExpandId}
           type="checkbox"
           class="visually-hidden courses-expand"
+          data-print-expand
         />
       )}
       <div class="course-list">
@@ -255,7 +255,11 @@ const yearsLabel = (c: InstructorCourse) =>
         ))}
       </div>
       {hasMoreCourses && (
-        <label class="courses-more-toggle" for={coursesExpandId}>
+        <label
+          class="courses-more-toggle"
+          for={coursesExpandId}
+          data-print-hide
+        >
           <span class="courses-more-label">
             {t(m.showAllCourses, { count: scoped.courses.length })}
           </span>
@@ -268,32 +272,14 @@ const yearsLabel = (c: InstructorCourse) =>
     <section class="overall-grades" id="overall-grades">
       {scoped.grades.kind === "graded" && (
         <div class="overall-facts">
-          <div class="gpa">
-            <span class="numeral big">
-              {formatShortGpa(gpaOf(scoped.grades.counts))}
-            </span>
-            <span class="gpa-text">
-              <span class="label">
-                <TimeframePopover
-                  label={timeframeGpaLabel(scoped.effectiveTimeframe)}
-                  timeframe={scoped.effectiveTimeframe}
-                  availability={scoped.availability}
-                />
-                {hasSourcesDisclosure && (
-                  <sup class="gpa-sup">
-                    <a
-                      class="gpa-footnote"
-                      href="#sources"
-                      aria-label={t(courseHeadingMessages.sourcesFootnoteAria)}
-                    >
-                      †
-                    </a>
-                  </sup>
-                )}
-              </span>
-              <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
-            </span>
-          </div>
+          <GpaValue gpa={gpaOf(scoped.grades.counts)} sourcesHref="#sources">
+            <TimeframePopover
+              slot="label"
+              label={timeframeGpaLabel(scoped.effectiveTimeframe)}
+              timeframe={scoped.effectiveTimeframe}
+              availability={scoped.availability}
+            />
+          </GpaValue>
           <p class="grades-meta">
             <span
               title={t(stat.grades, {
@@ -566,59 +552,10 @@ const yearsLabel = (c: InstructorCourse) =>
     gap: var(--space-2) var(--space-6);
   }
 
-  .overall-facts .gpa {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
-  .overall-facts .big {
+  .overall-facts :global(.big) {
     font-size: 3rem;
     line-height: 0.85;
     color: var(--color-heading);
-  }
-
-  .overall-facts .gpa-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .overall-facts .label {
-    display: inline-flex;
-    align-items: baseline;
-    font-weight: 700;
-  }
-
-  .gpa-sup {
-    line-height: 0;
-  }
-
-  .gpa-footnote {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    margin: -6px -4px -6px -2px;
-    font-size: 0.75em;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: 999px;
-  }
-
-  .gpa-footnote:hover {
-    color: var(--color-link-accent);
-  }
-
-  .overall-facts .gpa-text :global(.gpa-scale) {
-    font-size: var(--font-size-sm);
-  }
-
-  .overall-facts .gpa-text :global(.gpa-scale > span[aria-hidden]) {
-    display: none;
   }
 
   .grades-meta {

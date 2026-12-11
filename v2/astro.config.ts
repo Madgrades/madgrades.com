@@ -33,6 +33,10 @@ export default defineConfig({
       // Share of page views, 0 to 1, that send web vitals; 0.2 by default
       // (src/site/analytics.ts).
       WEB_VITALS_SAMPLE: envField.number({ context: "server", access: "secret", optional: true, min: 0, max: 1 }),
+      // Winter snow starts on for visitors who have not chosen. Off until the
+      // first real snowfall in Madison; flip it with a site restart, no
+      // rebuild (docs/DEPLOYMENT.md). A visitor's footer choice always wins.
+      SNOWFALL_DEFAULT_ON: envField.boolean({ context: "server", access: "secret", default: false }),
       ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
       ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
     },

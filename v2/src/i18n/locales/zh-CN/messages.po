@@ -790,11 +790,6 @@ msgid "explore.apply"
 msgstr "应用筛选"
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr "除了数据提取后端，我们还重新设计了提供网页的后端和前端，有缓存时每个页面约 50 毫秒送达，无缓存时约 100 毫秒。这要归功于老派的服务器端渲染。即使校园 Wi-Fi 很慢，图表也能立刻显示。"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "向 Claude、ChatGPT、Google Gemini、Grok 或其他 AI 助手询问 UW Madison 成绩，它会自动在 Madgrades 查询。免费，无需账号。"
@@ -901,6 +896,11 @@ msgstr "公测"
 msgid "betaBanner.region"
 msgstr "公测预览"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "除了数据提取后端，我们还重新设计了提供网页的后端和前端，有缓存时每个页面约 50 毫秒送达，无缓存时约 100 毫秒。这要归功于老派的服务器端渲染。即使校园 Wi-Fi 很慢，图表也能立刻显示。"
+
 #. Heading for the BibTeX citation format block
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
@@ -987,6 +987,12 @@ msgstr "取消"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
 msgstr "卡片"
+
+#. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvChart"
+msgstr "图表"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1787,6 +1793,11 @@ msgstr "参与进来"
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "无需滚动就能快速找到所需数据；成绩图表旁就有筛选条件和其他工具。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2725,6 +2736,12 @@ msgstr "UW-Madison 教务处报告的其他非字母成绩，不计入 GPA。"
 msgid "privacy.sharingHost"
 msgstr "我们的基础设施托管服务商负责托管服务器。如法律要求，我们也可能依法披露信息。"
 
+#. Row label at the end of a downloaded chart CSV, before the page's web address.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvPage"
+msgstr "页面"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -2855,11 +2872,6 @@ msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilters"
 msgstr "快捷筛选"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
-msgstr "无需滚动就能快速找到所需数据；成绩图表旁就有筛选条件和其他工具。"
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
@@ -3468,6 +3480,12 @@ msgstr "排序方式"
 msgid "explore.sortBy"
 msgstr "按{column}排序"
 
+#. Row label at the end of a downloaded chart CSV, before where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSource"
+msgstr "来源"
+
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3962,6 +3980,12 @@ msgstr "UW-Madison 成绩分布"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "UW-Madison 教务处"
+
+#. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSourceValue"
+msgstr "UW-Madison 教务处成绩报告"
 
 #. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

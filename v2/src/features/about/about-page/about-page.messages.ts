@@ -3,7 +3,7 @@ export const aboutMessages = {
   description: /*i18n*/ {
     id: "about.description",
     message:
-      "About Madgrades, an open source project for UW Madison course grade distributions.",
+      "About Madgrades, an open-source project for UW-Madison course grade distributions.",
   },
   heading: /*i18n*/ { id: "about.heading", message: "About Madgrades" },
   aboutText: /*i18n*/ {
@@ -30,21 +30,21 @@ export const aboutMessages = {
   dataSource: /*i18n*/ {
     id: "about.dataSource",
     message:
-      "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built.",
+      "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW-Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built.",
   },
   dataNotOfficial: /*i18n*/ {
     id: "about.dataNotOfficial",
     message:
-      "Madgrades is not affiliated with or endorsed by UW Madison, and this is not official university data.",
+      "Madgrades is not affiliated with or endorsed by UW-Madison, and this is not official university data.",
   },
   dataErrors: /*i18n*/ {
     id: "about.dataErrors",
     message:
-      "Parsing, data extraction, and other processes we do can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone.",
+      "Parsing, data extraction, and our other processing steps can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone.",
   },
   dataAsIs: /*i18n*/ {
     id: "about.dataAsIs",
-    message: "The data is provided as is, without warranty of any kind.",
+    message: "The data is provided as-is, without warranty of any kind.",
   },
   dataReport: /*i18n*/ {
     id: "about.dataReport",

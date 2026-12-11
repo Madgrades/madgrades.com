@@ -95,16 +95,21 @@ export const aiPageMessages = {
   gemini1: /*i18n*/ {
     id: "ai.gemini1",
     message:
-      "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned on.",
+      "Open Gemini on the web at <0>gemini.google.com</0>. You need a personal Google account in the US with Activity turned on.",
   },
   gemini2: /*i18n*/ {
     id: "ai.gemini2",
-    message: "Go to Settings, then Connected Services.",
+    message:
+      "Go to Settings, then Connected Apps. If you don't see it, look under Personal Intelligence.",
   },
   gemini3: /*i18n*/ {
     id: "ai.gemini3",
     message:
-      "Choose + Custom, paste the link with no authentication, and save. It also works in the Gemini mobile app.",
+      "Under Custom apps, choose Add a custom app. Paste the link with no authentication, and save. It also works in the Gemini mobile app.",
+  },
+  gemini4: /*i18n*/ {
+    id: "ai.gemini4",
+    message: "In a chat, type @ and pick Madgrades. Then ask away.",
   },
   geminiCli: /*i18n*/ {
     id: "ai.geminiCli",

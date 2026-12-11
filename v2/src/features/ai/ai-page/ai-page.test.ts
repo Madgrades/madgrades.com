@@ -43,11 +43,26 @@ describe("AiPage", () => {
     expect(html).toContain('href="https://claude.ai"');
     expect(html).toContain('href="https://chatgpt.com"');
     expect(html).toContain('href="https://gemini.google.com"');
-    expect(html).toContain("Connected Services");
+    expect(html).toContain("Go to Settings, then Connected Apps.");
     expect(html).toContain("Gemini CLI");
     expect(html).toContain('href="https://grok.com/connectors"');
     expect(html).toContain("Choose New Connector, then Custom.");
     expect(html).not.toContain("Groq");
+  });
+
+  it("ends the Gemini steps by telling people to @mention Madgrades", async () => {
+    // Gemini only calls a custom app's tools reliably when the chat names it
+    // with @, so the last step before the CLI note has to say so.
+    const html = await render("en");
+    const addApp = html.indexOf("Under Custom apps, choose Add a custom app.");
+    const mention = html.indexOf(
+      "In a chat, type @ and pick Madgrades. Then ask away.</li>",
+    );
+    const cliNote = html.indexOf("Using Gemini CLI?");
+    expect(addApp).toBeGreaterThanOrEqual(0);
+    expect(mention).toBeGreaterThan(addApp);
+    expect(cliNote).toBeGreaterThan(mention);
+    expect(html.slice(mention, cliNote)).toMatch(/^[^<]*<\/li>\s*<\/ol>/);
   });
 
   it("links the developer docs and says where the data comes from", async () => {

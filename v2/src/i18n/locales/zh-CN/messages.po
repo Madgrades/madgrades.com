@@ -1048,11 +1048,6 @@ msgstr "儿童隐私与政策变更"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.gemini3"
-msgstr "点击“+ 自定义”，粘贴上方链接，选择无需身份验证并保存。网页端添加后也会同步到 Gemini 手机应用。"
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr "选择 Add custom connector（添加自定义连接器）。"
 
@@ -1767,7 +1762,7 @@ msgstr "返回首页"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini2"
-msgstr "进入“设置”，然后选择“已关联的服务”。"
+msgstr "进入“设置”（Settings），然后选择“Connected Apps”（已关联的应用）。如果没有看到，请在“Personal Intelligence”（个人智能）下查找。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2025,6 +2020,11 @@ msgstr "在对话中，从工具菜单里选择 Madgrades。然后尽管提问�
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
 msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问。"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini4"
+msgstr "在对话中输入 @ 并选择 Madgrades。然后尽管提问。"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -2745,7 +2745,7 @@ msgstr "在网页版 <0>claude.ai</0> 或桌面应用中打开 Claude。"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
-msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录）。"
+msgstr "在浏览器中打开 <0>gemini.google.com</0>。需要使用美国地区的个人 Google 账号，并开启活动记录。"
 
 #. Link that opens both compared courses in the Shortlist view.
 #. js-lingui-explicit-id
@@ -3937,6 +3937,11 @@ msgstr "输入学科、课号或课程名称以选择课程。"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.levelUnder100"
 msgstr "100 级以下"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr "在“Custom apps”（自定义应用）下，选择“Add a custom app”（添加自定义应用）。粘贴链接，选择无需身份验证，然后保存。网页端添加后也可在 Gemini 手机应用中使用。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

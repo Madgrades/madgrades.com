@@ -153,6 +153,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
           message:
             "While rebuilding we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs all the way to what you see on the site.",
         },
+        href: "https://github.com/Madgrades/madgrades-verifier",
       },
     ],
   },

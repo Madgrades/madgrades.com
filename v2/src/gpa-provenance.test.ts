@@ -38,14 +38,35 @@ const cites: Readonly<Record<string, string>> = {
     "each table GPA's dagger links to its term's citation row; tooltips repeat the table (#592)",
   "ui/source-attribution/citation-rows.ts":
     "is the citation: a term's GPA beside its counts, Registrar page and CSV rows",
-  "features/course/course-filters/course-filters.astro":
-    "a picker option can't hold a link; its note is the cited headline GPA its pick opens (#590)",
+};
+
+/**
+ * Modules cited through the page they open (#597): each row or option links
+ * to a page whose headline GPA is cited by GpaValue. List rows show grade
+ * counts and shares, never a GPA; a picker option's note is the headline GPA
+ * its pick opens (#590), since native `<select>` text can't hold a link.
+ */
+const citedByPage: Readonly<
+  Record<string, { readonly shows: "counts and shares" | "the opened GPA" }>
+> = {
+  "ui/directory-row/directory-row.astro": { shows: "counts and shares" },
+  "ui/course-card/course-card.astro": { shows: "counts and shares" },
+  "ui/course-cues/course-cues.astro": { shows: "counts and shares" },
+  "ui/grade-spark/grade-spark.astro": { shows: "counts and shares" },
+  "islands/search-box/suggestions.ts": { shows: "counts and shares" },
+  "features/course/course-instructors/course-instructors.astro": {
+    shows: "counts and shares",
+  },
+  "features/course/course-instructors/instructor-tiles.ts": {
+    shows: "counts and shares",
+  },
+  "features/course/course-filters/course-filters.astro": {
+    shows: "the opened GPA",
+  },
 };
 
 /** Known gaps, each tracked by an issue. This list only shrinks. */
-const knownGaps: Readonly<Record<string, string>> = {
-  "features/explore/explore-table/explore-table.astro": "#598",
-};
+const knownGaps: Readonly<Record<string, string>> = {};
 
 function sourceFiles(): string[] {
   return readdirSync(srcDir, { recursive: true, encoding: "utf8" })
@@ -66,7 +87,8 @@ describe("GPA provenance", () => {
 
   it("formats a GPA only in modules that cite it", () => {
     const uncited = formatting.filter(
-      (file) => !(file in cites) && !(file in knownGaps),
+      (file) =>
+        !(file in cites) && !(file in citedByPage) && !(file in knownGaps),
     );
     expect(
       uncited,
@@ -79,5 +101,26 @@ describe("GPA provenance", () => {
       (file) => !formatting.includes(file),
     );
     expect(fixed, "Remove fixed modules from knownGaps").toEqual([]);
+  });
+
+  it("keeps GPAs out of list rows cited through their page", () => {
+    const rowsWithGpa = Object.entries(citedByPage)
+      .filter(([, { shows }]) => shows === "counts and shares")
+      .map(([file]) => file)
+      .filter((file) => formatting.includes(file));
+    expect(
+      rowsWithGpa,
+      "A list row links to its page's cited GPA; it shows counts and shares, not a GPA",
+    ).toEqual([]);
+  });
+
+  it("names only modules that exist", () => {
+    const files = sourceFiles();
+    const missing = [
+      ...Object.keys(cites),
+      ...Object.keys(citedByPage),
+      ...Object.keys(knownGaps),
+    ].filter((file) => !files.includes(file));
+    expect(missing, "Remove deleted modules from these lists").toEqual([]);
   });
 });

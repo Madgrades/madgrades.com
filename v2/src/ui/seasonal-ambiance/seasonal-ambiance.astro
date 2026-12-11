@@ -1,13 +1,20 @@
 ---
 // Subtle, fixed-viewport seasonal ambiance layer (winter snow, spring petals,
-// New Year sparkles). Renders nothing outside seasonal windows, never affects
+// New Year sparkles). Renders nothing outside seasonal windows, draws
+// nothing while off (winter snow is off by default, see SNOWFALL_DEFAULT_ON), never affects
 // layout (CLS = 0), and stays strictly off under prefers-reduced-motion.
 import type { Season } from "../../domain/season/season.ts";
 
 interface Props {
   season: Season;
+  /**
+   * Whether the effect starts on for a visitor who has not chosen
+   * (`ambianceDefaultOn` in domain/season). When off, the script draws
+   * nothing until the footer toggle turns it on.
+   */
+  defaultOn?: boolean;
 }
-const { season } = Astro.props;
+const { season, defaultOn = true } = Astro.props;
 ---
 
 {season !== "none" && (
@@ -15,6 +22,7 @@ const { season } = Astro.props;
     class="seasonal-canvas"
     data-seasonal-canvas
     data-season={season}
+    data-seasonal-default={defaultOn ? "on" : "off"}
     data-seasonal-active="false"
     aria-hidden="true"
   />

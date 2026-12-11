@@ -181,6 +181,20 @@ v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
   whenever convenient. Auto-inject is off, so leaving it on
   changes no page.
 
+## Seasonal snowfall
+
+Winter snow (Dec 1 to end of Feb) is off by default: visitors see the
+footer's "Snowfall" toggle unpressed and no canvas runs until they press
+it. Spring petals and New Year confetti stay on by default. A visitor's
+footer choice is kept in `localStorage` and always wins over the default.
+`?season=winter` still previews snow.
+
+To turn snow on by default (meant for the first real snowfall in
+Madison), set `SNOWFALL_DEFAULT_ON: "true"` in the site-v2 server's
+environment and restart site-v2. It is read at run time, so no rebuild
+or new image is needed. Remove it (or set `"false"`) and restart to turn
+the default off again.
+
 ## Crawlers
 
 Checked 2026-12-08 (#249). What crawlers and AI assistants get. Changing

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { parseSeasonOverride, resolveSeason, seasonForDate } from "./season.ts";
+import {
+  ambianceActive,
+  ambianceDefaultOn,
+  parseAmbiancePreference,
+  parseSeasonOverride,
+  resolveSeason,
+  seasonForDate,
+} from "./season.ts";
 
 describe("seasonForDate", () => {
   it("returns new-year from Dec 31 through Jan 3", () => {
@@ -65,5 +72,73 @@ describe("resolveSeason", () => {
     const dec = new Date("2026-12-15T12:00:00Z");
     expect(resolveSeason(dec, null)).toBe("winter");
     expect(resolveSeason(dec, "autumn")).toBe("winter");
+  });
+});
+
+describe("ambianceDefaultOn", () => {
+  it("leaves winter snow off unless the snowfall switch is on", () => {
+    expect(
+      ambianceDefaultOn("winter", {
+        snowfallDefaultOn: false,
+        previewed: false,
+      }),
+    ).toBe(false);
+    expect(
+      ambianceDefaultOn("winter", {
+        snowfallDefaultOn: true,
+        previewed: false,
+      }),
+    ).toBe(true);
+  });
+
+  it("turns winter snow on for a ?season= preview", () => {
+    expect(
+      ambianceDefaultOn("winter", {
+        snowfallDefaultOn: false,
+        previewed: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("keeps spring petals and New Year confetti on by default", () => {
+    for (const season of ["spring", "new-year"] as const) {
+      expect(
+        ambianceDefaultOn(season, {
+          snowfallDefaultOn: false,
+          previewed: false,
+        }),
+      ).toBe(true);
+    }
+  });
+
+  it("is off when no season is active", () => {
+    expect(
+      ambianceDefaultOn("none", { snowfallDefaultOn: true, previewed: true }),
+    ).toBe(false);
+  });
+});
+
+describe("parseAmbiancePreference", () => {
+  it("reads 1 as off and 0 as on", () => {
+    expect(parseAmbiancePreference("1")).toBe("off");
+    expect(parseAmbiancePreference("0")).toBe("on");
+  });
+
+  it("reads anything else as no choice", () => {
+    expect(parseAmbiancePreference(null)).toBeNull();
+    expect(parseAmbiancePreference("")).toBeNull();
+    expect(parseAmbiancePreference("yes")).toBeNull();
+  });
+});
+
+describe("ambianceActive", () => {
+  it("follows the default when the visitor has not chosen", () => {
+    expect(ambianceActive(null, false)).toBe(false);
+    expect(ambianceActive(null, true)).toBe(true);
+  });
+
+  it("lets the visitor's choice win over the default", () => {
+    expect(ambianceActive("on", false)).toBe(true);
+    expect(ambianceActive("off", true)).toBe(false);
   });
 });

@@ -1,4 +1,9 @@
-import type { ActiveSeason } from "../../domain/season/season.ts";
+import {
+  ambianceActive,
+  parseAmbiancePreference,
+  type ActiveSeason,
+  type AmbiancePreference,
+} from "../../domain/season/season.ts";
 import {
   readSnapshot,
   restoreHeaderFlakes,
@@ -21,6 +26,10 @@ import {
   type StirredFlake,
 } from "./snow-rim.ts";
 
+/**
+ * The visitor's footer choice: "1" off, "0" on, absent for no choice
+ * (parseAmbiancePreference). The name predates the on choice.
+ */
 export const SEASON_OPT_OUT_KEY = "madgrades-season-off";
 
 interface Particle {
@@ -65,22 +74,18 @@ function isActiveSeason(value: string | undefined): value is ActiveSeason {
   return value === "winter" || value === "spring" || value === "new-year";
 }
 
-function readOptOut(): boolean {
+function readPreference(): AmbiancePreference {
   try {
-    return localStorage.getItem(SEASON_OPT_OUT_KEY) === "1";
+    return parseAmbiancePreference(localStorage.getItem(SEASON_OPT_OUT_KEY));
   } catch {
-    // Private windows may refuse storage; default to enabled.
-    return false;
+    // Private windows may refuse storage; fall back to the season's default.
+    return null;
   }
 }
 
-function writeOptOut(off: boolean): void {
+function writePreference(on: boolean): void {
   try {
-    if (off) {
-      localStorage.setItem(SEASON_OPT_OUT_KEY, "1");
-    } else {
-      localStorage.removeItem(SEASON_OPT_OUT_KEY);
-    }
+    localStorage.setItem(SEASON_OPT_OUT_KEY, on ? "0" : "1");
   } catch {
     // Private windows may refuse storage; the toggle still works for the page.
   }
@@ -379,17 +384,18 @@ export function initSeasonalAmbiance(): void {
     return;
   }
   const season: ActiveSeason = rawSeason;
-  const ctx = canvas.getContext("2d");
-  if (ctx === null) {
-    return;
-  }
+  // Taken on first use, so a season that starts off does no canvas work.
+  let ctx: CanvasRenderingContext2D | null = null;
 
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const toggles = document.querySelectorAll<HTMLButtonElement>(
     "[data-seasonal-toggle]",
   );
 
-  let optedOut = readOptOut();
+  let optedOut = !ambianceActive(
+    readPreference(),
+    canvas.dataset.seasonalDefault !== "off",
+  );
   let colors = readColors(season);
   let width = 0;
   let height = 0;
@@ -687,6 +693,10 @@ export function initSeasonalAmbiance(): void {
       stop();
       return;
     }
+    ctx ??= canvas?.getContext("2d") ?? null;
+    if (ctx === null) {
+      return;
+    }
     canvas?.setAttribute("data-seasonal-active", "true");
     if (!document.hidden && frameId === null) {
       if (width === 0 || height === 0) {
@@ -702,7 +712,7 @@ export function initSeasonalAmbiance(): void {
   toggles.forEach((button) => {
     button.addEventListener("click", () => {
       optedOut = !optedOut;
-      writeOptOut(optedOut);
+      writePreference(!optedOut);
       sync();
     });
   });

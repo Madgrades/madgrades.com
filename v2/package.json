@@ -26,6 +26,7 @@
     "budgets": "node scripts/check-budgets.ts",
     "check": "npm audit --omit=dev --audit-level=high && npm run typecheck && npm run lint && npm test && npm run build && npm run budgets",
     "check-examples": "node scripts/check-search-examples.ts",
+    "url-parity": "node --disable-warning=ExperimentalWarning scripts/url-parity.ts",
     "lighthouse": "node scripts/lighthouse.ts",
     "perf": "node --disable-warning=ExperimentalWarning scripts/perf.ts"
   },

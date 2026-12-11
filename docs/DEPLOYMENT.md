@@ -223,3 +223,27 @@ the zone's settings is the owner's call.
 
 UptimeRobot watches the site and the API; the footer shows its uptime
 badge. Server errors are logged to stdout by Astro.
+
+## URL parity check
+
+Every URL v1 visitors and search engines know must answer on v2 with the
+equivalent page before the v1-to-v2 ramp passes 0% (#633).
+`v2/scripts/url-parity.ts` checks v1's routes and query strings and a seeded
+sample of real course UUIDs (current and replaced), instructors and subjects
+from a course-db release: each must be a 200 page, or one 301/302 to the
+right course, search or directory page (course codes as course-db maps the
+UUID, v1's parameters kept) that is then a 200. Read-only GETs, about three
+a second, honouring 429 Retry-After; a run of about 580 URLs takes about
+25 minutes. Never in CI.
+
+```sh
+gh release download -R Madgrades/madgrades-course-db -p course-db.sqlite.gz -D /tmp
+gunzip /tmp/course-db.sqlite.gz
+cd v2 && npm run url-parity -- --base https://beta.madgrades.com
+```
+
+`--course-db <file>` reads the database from elsewhere; `--seed <n>` picks
+another sample. It prints pass counts per category, the pass rate and each
+failure, and exits non-zero unless every URL passes. The ramp is gated on
+100%, apart from the known exceptions and dropped parameters listed in the
+script, each with its reason.

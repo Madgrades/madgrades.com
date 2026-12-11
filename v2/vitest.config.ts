@@ -19,7 +19,7 @@ for (const [key, value] of Object.entries(testEnv)) {
 export default getViteConfig({
   test: {
     globals: true,
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "scripts/**/*.test.ts"],
     environment: "node",
     setupFiles: ["./vitest.setup.ts"],
     env: testEnv,

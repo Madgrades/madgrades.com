@@ -7,4 +7,6 @@ export interface GradeSeries {
   readonly tone: "primary" | "compare";
   readonly grades: Grades;
   readonly nonLetter?: NonLetterGrades | undefined;
+  /** In-page anchor of this series' GPA calculation, for the legend's †. */
+  readonly sourcesHref?: string | undefined;
 }

@@ -36,6 +36,35 @@ describe("GradeChart", () => {
     expect(html).not.toMatch(/<ul class="legend\b/);
   });
 
+  it("links each legend GPA that has a calculation to it with a dagger", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, {
+      props: {
+        title: "Comparison",
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            grades: gradesFromCounts(counts),
+            sourcesHref: "#sources-cumulative",
+          },
+          {
+            name: "DENISE RATTERMAN",
+            tone: "compare",
+            grades: gradesFromCounts(counts),
+            sourcesHref: "#sources-selection",
+          },
+        ],
+      },
+    });
+    expect(html).toMatch(
+      /Cumulative · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative" aria-label="View the GPA calculation for Cumulative">†<\/a><\/sup>/,
+    );
+    expect(html).toMatch(
+      /DENISE RATTERMAN · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection" aria-label="View the GPA calculation for DENISE RATTERMAN">†<\/a><\/sup>/,
+    );
+  });
+
   it("shows a legend when comparing two series", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GradeChart, {

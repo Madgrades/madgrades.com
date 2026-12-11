@@ -38,9 +38,11 @@ test.describe("course", { tag: "@journey:course" }, () => {
         .getByText("Introduction to Algorithms: Cumulative vs. Fall 2024")
         .first(),
     ).toBeVisible();
+    // The headline is the filtered semester's GPA, named for it.
     const heading = page.locator("header.course-heading");
-    await expect(heading).toContainText("All-time Avg GPA");
-    await expect(heading).toContainText(/Fall 1996 to /);
+    await expect(heading.locator(".gpa-scope")).toHaveText("Fall 2024");
+    await expect(heading).not.toContainText("All-time Avg GPA");
+    await expect(heading).not.toContainText(/Fall 1996 to /);
   });
 
   test("instructor small multiples focus on tap and link names to profiles", async ({
@@ -517,5 +519,44 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(sources).toHaveAttribute("open", "");
     await expect(sources.locator("math mfrac")).toBeVisible();
     await expect(sources.locator('a[href="/about#methodology"]')).toBeVisible();
+  });
+
+  test("with an instructor filter, the headline, each chart GPA and its † calculation agree", async ({
+    page,
+  }) => {
+    await page.goto(`${algorithmsUrl}?instructorId=0006043085`);
+    const heading = page.locator("header.course-heading");
+    await expect(heading.locator(".gpa-scope")).toHaveText("MARC RENAULT");
+    const headline = await heading.locator(".numeral.big").innerText();
+
+    const sources = page.locator("details#sources");
+    const selection = sources.locator("#sources-selection");
+    const cumulative = sources.locator("#sources-cumulative");
+    await expect(sources).not.toHaveAttribute("open", "");
+
+    // The headline's † opens the instructor's calculation, which ends in the
+    // headline's GPA.
+    await heading
+      .getByRole("link", { name: "View GPA calculation and sources" })
+      .click();
+    await expect(sources).toHaveAttribute("open", "");
+    await expect(page).toHaveURL(/#sources-selection$/);
+    await expect(selection.locator(".sc-result")).toHaveText(headline);
+    await expect(selection).toContainText("MARC RENAULT");
+
+    // Each legend GPA carries a † to its own calculation, with the same GPA.
+    const legend = page.locator(".grade-chart .legend").first();
+    await expect(legend).toContainText(`MARC RENAULT · ${headline} GPA`);
+    const cumulativeLegend = legend.locator("li").first();
+    const cumulativeGpa = /· (\d\.\d\d) GPA/.exec(
+      await cumulativeLegend.innerText(),
+    )?.[1];
+    await cumulativeLegend
+      .getByRole("link", { name: "View the GPA calculation for Cumulative" })
+      .click();
+    await expect(page).toHaveURL(/#sources-cumulative$/);
+    await expect(cumulative.locator(".sc-result")).toHaveText(
+      cumulativeGpa ?? "missing",
+    );
   });
 });

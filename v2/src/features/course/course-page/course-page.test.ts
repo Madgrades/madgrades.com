@@ -133,8 +133,16 @@ async function render(
   });
 }
 
+function headingOf(html: string): string {
+  return (
+    /<header[^>]*class="[^"]*course-heading[^"]*"[\s\S]*?<\/header>/.exec(
+      html,
+    )?.[0] ?? ""
+  );
+}
+
 describe("CoursePage heading", () => {
-  it("keeps the all-time span and label in CourseHeading when filtered to ?termCode=1252", async () => {
+  it("shows the selected term's GPA, grade count and span in CourseHeading, named for the term, when filtered to ?termCode=1252", async () => {
     const filteredCounts: GradeCounts = {
       A: 10,
       AB: 20,
@@ -159,16 +167,77 @@ describe("CoursePage heading", () => {
         cumulativeGpaSeries: series,
       },
     );
-    const headingMatch =
-      /<header[^>]*class="[^"]*course-heading[^"]*"[\s\S]*?<\/header>/.exec(
-        html,
-      );
-    expect(headingMatch).not.toBeNull();
-    const heading = headingMatch?.[0] ?? "";
-    expect(heading).toContain("All-time Avg GPA");
-    expect(heading).toContain("Fall 1996 to Spring 2026");
-    expect(heading).not.toContain(">Fall 2024<");
+    const heading = headingOf(html);
+    expect(heading).toContain('<span class="numeral big">3.00</span>');
+    expect(heading).toContain('<span class="gpa-scope">Fall 2024</span>');
+    expect(heading).toContain(">Avg GPA<");
+    expect(heading).not.toContain("All-time Avg GPA");
+    expect(heading).toContain("100 grades");
+    expect(heading).not.toContain("Fall 1996 to Spring 2026");
+    expect(heading).toContain('href="#sources-selection"');
     expect(html).toContain("Cumulative vs. Fall 2024");
+  });
+
+  it("shows the instructor's GPA in CourseHeading, matching the instructor's chart series and the first Sources calculation, with Cumulative explained second", async () => {
+    const instructorCounts: GradeCounts = {
+      A: 10,
+      AB: 0,
+      B: 0,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        grades: { kind: "graded", counts: instructorCounts },
+        range: { first: spring, last: spring },
+        gpaSeries: [
+          { kind: "no-grades", term: fall },
+          { kind: "graded", term: spring, counts: instructorCounts },
+        ],
+      },
+    );
+    const heading = headingOf(html);
+    expect(heading).toContain('<span class="numeral big">4.00</span>');
+    expect(heading).toContain('<span class="gpa-scope">Marc Renault</span>');
+    expect(heading).toContain("All-time Avg GPA");
+    expect(heading).toContain("10 grades");
+    expect(heading).toContain("Spring 2025");
+    expect(heading).toContain('href="#sources-selection"');
+    expect(html).toMatch(
+      /Marc Renault · 4\.00 GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection"/,
+    );
+    expect(html).toMatch(
+      /Cumulative · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
+    );
+    const sources =
+      /<details id="sources"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
+    const selectionBlock =
+      /id="sources-selection"[\s\S]*?(?=id="sources-cumulative")/.exec(
+        sources,
+      )?.[0] ?? "";
+    const cumulativeBlock =
+      /id="sources-cumulative"[\s\S]*$/.exec(sources)?.[0] ?? "";
+    expect(selectionBlock).toContain(
+      "Weighted GPA (Marc Renault, Spring 2025)",
+    );
+    expect(selectionBlock).toContain('<mn class="sc-result">4.00</mn>');
+    expect(cumulativeBlock).toContain(
+      "Weighted GPA (Cumulative, Fall 2024 to Spring 2025)",
+    );
+    expect(cumulativeBlock).toMatch(/<mn class="sc-result">3\.\d\d<\/mn>/);
+  });
+
+  it("keeps the all-time course GPA, its † to #sources and one calculation when nothing is filtered", async () => {
+    const html = await render({ instructorId: undefined, termCode: undefined });
+    const heading = headingOf(html);
+    expect(heading).toContain("All-time Avg GPA");
+    expect(heading).not.toContain("gpa-scope");
+    expect(heading).toContain('href="#sources"');
+    expect(html).not.toContain("sources-selection");
+    expect(html).not.toContain("sources-cumulative");
   });
 });
 
@@ -468,9 +537,7 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?range=all&amp;baseline=subject"',
     );
-    expect(html).toMatch(
-      /<input type="hidden" name="range" value="all"[^>]*>/,
-    );
+    expect(html).toMatch(/<input type="hidden" name="range" value="all"[^>]*>/);
   });
 
   it("disables unavailable 5y and 10y rows inside TimeframePopover for retired courses", async () => {

@@ -2,6 +2,7 @@
 // /labs: the experiments any visitor may turn on. A row's button posts
 // here, and the answer sends the visitor back to the page.
 import { apiForRequest } from "../api/server/site-api.ts";
+import { refusedFlagForm } from "../features/flags/flag-change.ts";
 import { saveLabsChange } from "../features/flags/flag-cookies.ts";
 import LabsPage from "../features/flags/labs-page/labs-page.astro";
 import { labsPageMessages as m } from "../features/flags/labs-page/labs-page.messages.ts";
@@ -12,8 +13,10 @@ import { loadChrome } from "../site/load-chrome.ts";
 import PageLayout from "../ui/page-layout/page-layout.astro";
 
 if (Astro.request.method === "POST") {
-  await saveLabsChange(Astro.request, Astro.cookies);
-  return Astro.redirect("/labs", 303);
+  const outcome = await saveLabsChange(Astro.request, Astro.cookies);
+  return outcome === "saved"
+    ? Astro.redirect("/labs", 303)
+    : refusedFlagForm(outcome);
 }
 const chrome = await loadChrome(
   apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),

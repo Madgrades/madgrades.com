@@ -136,6 +136,64 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
     expect(response.headers()["set-cookie"]).toBeUndefined();
   });
 
+  test("a malformed flag post is 400 or 422, never a 500", async ({
+    context,
+    baseURL,
+  }) => {
+    const origin = new URL(baseURL ?? "").origin;
+    await ownerCookie(context, baseURL ?? "", signingKey, internalNames);
+    const posts: {
+      readonly what: string;
+      readonly headers?: Record<string, string>;
+      readonly data?: string;
+      readonly status: number;
+    }[] = [
+      { what: "no body, no Content-Type", status: 400 },
+      {
+        what: "a JSON body",
+        headers: { "content-type": "application/json" },
+        data: '{"flag":"demo-flag","on":"1"}',
+        status: 400,
+      },
+      {
+        what: "a broken multipart body",
+        headers: { "content-type": "multipart/form-data; boundary=x" },
+        data: "junk",
+        status: 400,
+      },
+      {
+        what: "a form missing a field",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        data: "flag=demo-flag",
+        status: 400,
+      },
+      {
+        what: "a form naming no such flag",
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        data: "flag=no-such-flag&on=1",
+        status: 422,
+      },
+    ];
+    for (const path of ["/labs", "/flags"]) {
+      for (const post of posts) {
+        const response = await context.request.post(path, {
+          headers: { origin, ...post.headers },
+          ...(post.data === undefined ? {} : { data: post.data }),
+          maxRedirects: 0,
+        });
+        expect(response.status(), `${path}: ${post.what}`).toBe(post.status);
+        expect(response.headers()["set-cookie"]).toBeUndefined();
+      }
+    }
+    // An internal flag is not one /labs can turn on.
+    const labs = await context.request.post("/labs", {
+      headers: { origin },
+      form: { flag: "demo-flag", on: "1" },
+      maxRedirects: 0,
+    });
+    expect(labs.status()).toBe(422);
+  });
+
   test("Labs is a public page linked from the footer", async ({ page }) => {
     const response = await page.goto("/about");
     expect(response?.status()).toBe(200);

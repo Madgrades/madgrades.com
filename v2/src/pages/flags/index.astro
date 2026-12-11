@@ -4,6 +4,7 @@
 // owner's cookie; without that cookie this answers 404, so it shows nothing
 // to anyone else. Never indexed.
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { refusedFlagForm } from "../../features/flags/flag-change.ts";
 import {
   redeemOwnerLink,
   saveOwnerChange,
@@ -28,8 +29,15 @@ if (owner === undefined) {
   return Astro.rewrite("/404");
 }
 if (Astro.request.method === "POST") {
-  await saveOwnerChange(Astro.request, Astro.cookies, owner, now);
-  return Astro.redirect("/flags", 303);
+  const outcome = await saveOwnerChange(
+    Astro.request,
+    Astro.cookies,
+    owner,
+    now,
+  );
+  return outcome === "saved"
+    ? Astro.redirect("/flags", 303)
+    : refusedFlagForm(outcome);
 }
 const chrome = await loadChrome(
   apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),

@@ -72,6 +72,13 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain("event.persisted");
   });
 
+  it("hands GA the landing URL before campaign tags leave the address bar", async () => {
+    const html = await render("gtag", "G-TEST");
+    expect(html).toContain(
+      'gtag("config", ga, { page_location: location.href })',
+    );
+  });
+
   it("passes WEB_VITALS_SAMPLE to the page", async () => {
     const html = await render("gtag", "G-TEST", 0.5);
     expect(html).toContain('data-vitals-sample="0.5"');

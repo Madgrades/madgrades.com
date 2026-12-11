@@ -2905,6 +2905,12 @@ msgstr ""
 msgid "whatsNew.launch.summary"
 msgstr ""
 
+#. Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.footnoteReports"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.remove"

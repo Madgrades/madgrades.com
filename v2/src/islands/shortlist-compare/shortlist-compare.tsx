@@ -24,7 +24,6 @@ import {
 } from "../../domain/share/share-url.ts";
 import {
   parseShortlistViewSearch,
-  shortlistCourseSourcesHref,
   shortlistLimit,
   shortlistSharePath,
   shortlistTimeframeAvailability,
@@ -45,6 +44,12 @@ import {
   type ShortlistBookmarkLabels,
 } from "./shortlist-bookmark-button.tsx";
 import { ShortlistColumnsTable } from "./shortlist-columns.tsx";
+import {
+  ShortlistDagger,
+  ShortlistFootnotes,
+  shortlistFootnoteRefs,
+  type ShortlistFootnoteLabels,
+} from "./shortlist-footnotes.tsx";
 import {
   fillCount,
   fillCourse,
@@ -107,8 +112,8 @@ export interface ShortlistCompareLabels
   /** Contains `{level}` placeholder. */
   readonly levelBand: string;
   readonly levelUnder100: string;
-  /** Contains `{course}` placeholder. */
-  readonly sourcesFootnoteAria?: string | undefined;
+  /** Each GPA's dagger and the footnotes at the bottom of the list. */
+  readonly footnotes?: ShortlistFootnoteLabels | undefined;
 }
 
 export interface ShortlistCompareProps {
@@ -480,6 +485,7 @@ export function ShortlistCompare({
   const ticks = axisTicks(sharedMax);
 
   const savedSet = new Set(savedCodes);
+  const footnoteRefs = shortlistFootnoteRefs(courses);
   const isSavedFull = savedSet.size >= shortlistLimit;
   const allSaved =
     courses.length > 0 && courses.every((course) => savedSet.has(course.code));
@@ -671,7 +677,7 @@ export function ShortlistCompare({
           isSharedView={isSharedView}
           savedCodes={savedSet}
           isSavedFull={isSavedFull}
-          timeframe={timeframe}
+          footnoteRefs={footnoteRefs}
           onToggleSave={handleToggleSaved}
           onRemove={handleRemove}
         />
@@ -738,23 +744,14 @@ export function ShortlistCompare({
                         {course.timeframeFallback !== undefined
                           ? (labels.allTimeGpaLabel ?? labels.gpaLabel)
                           : labels.gpaLabel}
-                        {labels.sourcesFootnoteAria !== undefined && (
-                          <sup className="shortlist-gpa-sup">
-                            <a
-                              className="shortlist-gpa-footnote"
-                              href={shortlistCourseSourcesHref(
-                                course.href,
-                                timeframe,
-                                course.timeframeFallback !== undefined,
-                              )}
-                              aria-label={fillCourse(
-                                labels.sourcesFootnoteAria,
-                                course.title,
-                              )}
-                            >
-                              †
-                            </a>
-                          </sup>
+                        {labels.footnotes !== undefined && (
+                          <ShortlistDagger
+                            footnote={footnoteRefs.get(course.code)}
+                            ariaLabel={fillCourse(
+                              labels.footnotes.daggerAria,
+                              course.title,
+                            )}
+                          />
                         )}
                       </span>
                       {course.gpaPlace !== undefined && (
@@ -888,6 +885,15 @@ export function ShortlistCompare({
             </article>
           ))}
         </div>
+      )}
+      {labels.footnotes !== undefined && (
+        <ShortlistFootnotes
+          courses={courses}
+          refs={footnoteRefs}
+          labels={labels.footnotes}
+          locale={locale}
+          timeframe={timeframe}
+        />
       )}
     </div>
   );

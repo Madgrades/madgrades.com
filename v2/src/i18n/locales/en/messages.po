@@ -2905,6 +2905,12 @@ msgstr "Raw CSV"
 msgid "whatsNew.launch.summary"
 msgstr "Rebuilt for data accuracy and serving speed, with a fresh look that still feels like the old Madgrades."
 
+#. Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.footnoteReports"
+msgstr "Registrar grade reports for {course}"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.remove"

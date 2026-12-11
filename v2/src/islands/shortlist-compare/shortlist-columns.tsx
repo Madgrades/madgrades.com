@@ -4,11 +4,9 @@ import {
   type Offering,
 } from "../../domain/course/course-cues.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
-import {
-  shortlistCourseSourcesHref,
-  type ShortlistCourse,
-} from "../../domain/shortlist/shortlist.ts";
-import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import { type ShortlistCourse } from "../../domain/shortlist/shortlist.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
+import { ShortlistDagger } from "./shortlist-footnotes.tsx";
 import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
 import {
@@ -29,7 +27,8 @@ export interface ShortlistColumnsProps {
   readonly isSharedView: boolean;
   readonly savedCodes: ReadonlySet<string>;
   readonly isSavedFull: boolean;
-  readonly timeframe?: Timeframe | undefined;
+  /** Each graded course's dagger target among the shortlist's footnotes. */
+  readonly footnoteRefs: ReadonlyMap<string, FootnoteRef>;
   readonly onToggleSave: (code: string) => void;
   readonly onRemove: (code: string) => void;
 }
@@ -143,7 +142,8 @@ function CompactGradeChart({
   );
 }
 
-type MetricIconName = "award" | "chart" | "hash" | "users" | "calendar" | "layers";
+type MetricIconName =
+  "award" | "chart" | "hash" | "users" | "calendar" | "layers";
 
 function MetricRowIcon({ name }: { readonly name: MetricIconName }) {
   return (
@@ -203,7 +203,7 @@ export function ShortlistColumnsTable({
   isSharedView,
   savedCodes,
   isSavedFull,
-  timeframe,
+  footnoteRefs,
   onToggleSave,
   onRemove,
 }: ShortlistColumnsProps) {
@@ -294,23 +294,14 @@ export function ShortlistColumnsTable({
                       <span className="numeral shortlist-gpa-val">
                         {formatGpa(locale, course.gpa)}
                       </span>
-                      {labels.sourcesFootnoteAria !== undefined && (
-                        <sup className="shortlist-gpa-sup">
-                          <a
-                            className="shortlist-gpa-footnote"
-                            href={shortlistCourseSourcesHref(
-                              course.href,
-                              timeframe,
-                              course.timeframeFallback !== undefined,
-                            )}
-                            aria-label={fillCourse(
-                              labels.sourcesFootnoteAria,
-                              course.title,
-                            )}
-                          >
-                            †
-                          </a>
-                        </sup>
+                      {labels.footnotes !== undefined && (
+                        <ShortlistDagger
+                          footnote={footnoteRefs.get(course.code)}
+                          ariaLabel={fillCourse(
+                            labels.footnotes.daggerAria,
+                            course.title,
+                          )}
+                        />
                       )}
                     </span>
                     {course.gpaPlace !== undefined && (

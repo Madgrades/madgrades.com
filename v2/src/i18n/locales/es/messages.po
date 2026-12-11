@@ -2906,6 +2906,12 @@ msgstr "CSV sin procesar"
 msgid "whatsNew.launch.summary"
 msgstr "Rehecho para lograr datos más precisos y páginas más rápidas, con un aspecto nuevo que sigue sintiéndose como el Madgrades de siempre."
 
+#. Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.footnoteReports"
+msgstr "Informes de calificaciones de la Oficina de Registro para {course}"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.remove"

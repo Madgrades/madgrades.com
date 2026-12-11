@@ -323,7 +323,9 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await page.goto(
       `/shortlist?courses=${algorithms},${linearAlgebra},${physics104}`,
     );
-    const gpaCells = page.locator(".shortlist-spec-row-gpa .shortlist-gpa-cell");
+    const gpaCells = page.locator(
+      ".shortlist-spec-row-gpa .shortlist-gpa-cell",
+    );
     await expect(gpaCells).toHaveCount(3);
 
     // Inject a multi-line fallback notice into the middle course cell to verify
@@ -369,20 +371,25 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await expect(drawer).toBeHidden();
   });
 
-  test("shortlist † footnote links to course #sources with explicit range param and auto-opens it", async ({
+  test("shortlist dagger opens its footnote on the shortlist, which links the course's reports with the range", async ({
     page,
   }) => {
     await page.goto(
       `/shortlist?courses=${algorithms},${linearAlgebra}&range=5y`,
     );
-    const footnote = page.getByRole("link", {
+    const dagger = page.getByRole("link", {
       name: "View GPA calculation and sources for Introduction to Algorithms",
     });
-    await expect(footnote).toHaveAttribute(
-      "href",
-      "/courses/gxsj/introduction-to-algorithms?range=5y#sources",
-    );
-    await footnote.click();
+    await expect(dagger).toHaveAttribute("href", `#sources-${algorithms}`);
+    await dagger.click();
+    const footnote = page.locator(`#sources-${algorithms}`);
+    await expect(footnote).toBeFocused();
+    await expect(footnote).toContainText("Introduction to Algorithms");
+    await footnote
+      .getByRole("link", {
+        name: "Registrar grade reports for Introduction to Algorithms",
+      })
+      .click();
     await page.waitForURL(
       "**/courses/gxsj/introduction-to-algorithms?range=5y#sources",
     );

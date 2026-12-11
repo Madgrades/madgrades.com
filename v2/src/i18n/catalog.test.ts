@@ -25,7 +25,10 @@ function translated(locale: string): ReadonlySet<string> {
   // A msgstr may continue on following quoted lines; empty means untranslated.
   return new Set(
     [...po.matchAll(/^msgid "([^"]+)"\nmsgstr "(.*)"((?:\n".*")*)$/gm)]
-      .filter((match) => `${match[2] ?? ""}${match[3] ?? ""}`.replace(/\n?"/g, "") !== "")
+      .filter(
+        (match) =>
+          `${match[2] ?? ""}${match[3] ?? ""}`.replace(/\n?"/g, "") !== "",
+      )
       .map((match) => match[1] ?? ""),
   );
 }
@@ -46,4 +49,63 @@ describe("message catalogs", () => {
       ).toEqual([]);
     });
   }
+
+  it("has the English catalog in step with the source messages", async () => {
+    const english = catalogText("en");
+    const messages = await sourceMessages();
+    expect(messages.length).toBeGreaterThan(100);
+    expect(
+      messages.filter(({ id, message }) => english.get(id) !== message),
+      "Run `npm run messages`: it rewrites English from the source messages",
+    ).toEqual([]);
+  });
 });
+
+interface Descriptor {
+  readonly id: string;
+  readonly message: string;
+}
+
+// Every message descriptor the site's modules export, at any depth.
+async function sourceMessages(): Promise<Descriptor[]> {
+  const files = readdirSync(srcDir, {
+    recursive: true,
+    encoding: "utf8",
+  }).filter(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !file.includes("locales") &&
+      !/\.(test|stories)\.tsx?$/.test(file) &&
+      readFileSync(`${srcDir}${file}`, "utf8").includes("/*i18n*/"),
+  );
+  const found: Descriptor[] = [];
+  const visit = (value: unknown): void => {
+    if (typeof value !== "object" || value === null) return;
+    const record = value as Record<string, unknown>;
+    if (typeof record.id === "string" && typeof record.message === "string") {
+      found.push({ id: record.id, message: record.message });
+      return;
+    }
+    for (const child of Object.values(record)) visit(child);
+  };
+  for (const file of files) {
+    visit((await import(`${srcDir}${file}`)) as unknown);
+  }
+  return found;
+}
+
+// A locale's msgid to msgstr, with continuation lines joined and escapes read.
+function catalogText(locale: string): ReadonlyMap<string, string> {
+  const po = readFileSync(`${localesDir}${locale}/messages.po`, "utf8");
+  const unquote = (quoted: string): string => JSON.parse(quoted) as string;
+  return new Map(
+    [...po.matchAll(/^msgid ("[^\n]+")\nmsgstr (".*")((?:\n".*")*)$/gm)].map(
+      (match) => [
+        unquote(match[1] ?? '""'),
+        [match[2] ?? '""', ...(match[3] ?? "").split("\n").filter(Boolean)]
+          .map(unquote)
+          .join(""),
+      ],
+    ),
+  );
+}

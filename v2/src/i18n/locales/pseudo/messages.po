@@ -857,12 +857,6 @@ msgstr ""
 msgid "searchBox.closeSearch"
 msgstr ""
 
-#. Link returning to the equivalent page on madgrades.com
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.classicSite"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -3798,6 +3792,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr ""
+
+#. Link to the same page on madgrades.com that switches this visitor to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSite"
 msgstr ""
 
 #. js-lingui-explicit-id

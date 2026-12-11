@@ -27,12 +27,14 @@ const { classicHref } = Astro.props;
         rel="noopener noreferrer"
         data-beta-classic
       >
-        <span>{t(m.classicSite)}</span>
+        <span class="beta-long">{t(m.classicSite)}</span>
+        <span class="beta-short">{t(m.classicSiteShort)}</span>
         <Icon name="external" size={13} />
       </a>
       <a class="beta-link" href={betaFeedbackHref} data-beta-feedback>
         <Icon name="message" size={13} />
-        <span>{t(m.sendFeedback)}</span>
+        <span class="beta-long">{t(m.sendFeedback)}</span>
+        <span class="beta-short">{t(m.sendFeedbackShort)}</span>
       </a>
     </div>
   </div>
@@ -115,16 +117,31 @@ const { classicHref } = Astro.props;
     opacity: 0.7;
   }
 
+  .beta-short {
+    display: none;
+  }
+
+  /* Phones get one row: the badge plus short link labels. The sentence and
+     long labels would wrap onto a second line below 768px. */
   @media (max-width: 767px) {
     .beta-inner {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 2px;
-      padding-block: var(--space-2);
+      flex-wrap: nowrap;
+      gap: var(--space-3);
+      min-height: 44px;
+      padding-block: var(--space-1);
     }
 
     .beta-actions {
-      gap: var(--space-4);
+      gap: var(--space-3);
+    }
+
+    .beta-text,
+    .beta-long {
+      display: none;
+    }
+
+    .beta-short {
+      display: inline;
     }
 
     .beta-link {

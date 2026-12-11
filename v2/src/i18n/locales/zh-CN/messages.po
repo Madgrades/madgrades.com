@@ -1000,6 +1000,12 @@ msgstr "引用此页面"
 msgid "explore.omitted"
 msgstr "人数过少、未公布成绩的班级不计入。"
 
+#. Phone-width label for the link to the same page on classic madgrades.com; keep very short
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSiteShort"
+msgstr "旧版网站"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -1597,6 +1603,12 @@ msgstr "秋季和春季"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "仅秋季"
+
+#. Phone-width label for the beta feedback mailto link; keep very short
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedbackShort"
+msgstr "反馈"
 
 #. Short visible label before the course filter toggle chips on a subject page.
 #. js-lingui-explicit-id

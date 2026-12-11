@@ -252,8 +252,8 @@ Every new feature, and every change to copy or layout, follows these:
 Writing rules:
 
 - No internal terms. Retired: cumulative, non-letter, term source,
-  variant, parse, edition, provenance, "Read in full". Write "all
-  semesters", "grades outside A to F", "reports from 60 semesters".
+  variant, parse, edition, provenance, "Read in full". Write "whole
+  course", "grades outside A to F", "60 semester reports".
 - Say what a number counts. "~810 students graded/yr" says whose count it
   is; "~810/yr" alone doesn't. A rate in a sentence or caption is in
   words ("about 1,200 students a year") and a change over time gives its
@@ -281,17 +281,21 @@ Before and after, from the 2026-12-11 copy audit (#695):
 
 | Before | After |
 | --- | --- |
-| Cumulative (chart title) | All semesters |
+| Cumulative (chart title) | Whole course |
 | B to AB (beside the GPA) | between B and AB |
 | vs. COMP SCI | vs. COMP SCI average |
 | ~810 students/yr | ~810 students graded/yr |
 | 181 non-letter grades | 181 grades outside A to F |
-| 60 term sources | Reports from 60 semesters |
+| 60 term sources | 60 semester reports |
 | Weighted GPA (footnote heading) | GPA calculation |
 | Not offered recently · last Fall 2018 | Not offered since Fall 2018 |
 | Comparison Mode | Comparing courses |
 | Rose from about 2.7 to 3.2 (1996–2026; campus rose about 0.3) | Average GPA went from about 2.7 (1996 to 2000) to about 3.2 (2022 to 2026). |
 | Read in full, Reads as met (prerequisites design) | nothing when fine; a sentence when the student must check something |
+
+Guard: `src/i18n/catalog.test.ts` fails when an English message uses a
+retired internal term. Messages still in the owner's own words are listed
+there until the owner rewords them.
 
 ### Glossary
 
@@ -303,7 +307,7 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students (except the chart axis, as today) |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | all semesters, all time | cumulative |
+| Every semester we have | whole course (a course's chart), all courses (instructor, subject), all time (timeframe) | cumulative |
 
 ### Translations
 

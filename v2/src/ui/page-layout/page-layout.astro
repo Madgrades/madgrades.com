@@ -331,6 +331,7 @@ const printDate = formatDate(chrome.now);
     <SeasonalAmbiance season={season} />
     {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
     <SiteHeader
+      welcome={showBetaBanner}
       active={active}
       search={headerSearch ? chrome.search : undefined}
       bar={searchBar}

@@ -710,11 +710,18 @@ a new entry, not an edit.
   site forwards it only when it is plain visible ASCII of at most 256
   characters.
 - **Keep every source edition; serve only the current view** (2026-12-11,
-  #644). Every source (Registrar PDFs, catalog editions, Scorecard,
-  IPEDS, the university's yearly files) is archived by content hash with
-  an append-only manifest, and a reissue is a new edition, never an
-  overwrite. course-db facts carry valid time (term or year) and record
-  time (the edition, as the manifest's `seq`, SCD type 2), with current
+  #644). New sources reuse the existing pipeline: raw files in
+  madgrades-pdf-archive, parsers in madgrades-extractor, clean tables in
+  madgrades-course-data, loading in madgrades-course-db. Every source
+  (Registrar PDFs, catalog editions, DAPIR, Scorecard, IPEDS, the
+  university's yearly files) is archived under a path that names its
+  edition, with an append-only manifest (URL, fetch time, sha256), and a
+  reissue is a new edition, never an overwrite. One `period` calendar
+  holds terms, academic years (summer goes with the year it ends, as UW
+  term codes do), federal award years and pooled cohorts; each fact keys
+  to its native grain, never faked to terms, and grains meet only through
+  written join rules. course-db facts carry valid time (the period) and
+  record time (the edition, as the manifest's `seq`, SCD type 2), with current
   tables for api-v2 and superseded versions in a second release asset,
   since the served file is about 30 MB under api-v2's 512 MB cap. Each
   source is `series` (grades, enrollment and graduates by year: the time

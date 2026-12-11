@@ -10,9 +10,17 @@ site.
 
 The short version:
 
-- Every source file is archived once, by content hash, with a manifest
-  row saying where and when it came from. Nothing is overwritten; a
-  reissued file is a new edition.
+- New sources reuse the existing pipeline: raw files in
+  `madgrades-pdf-archive`, parsers in `madgrades-extractor`, clean tables
+  in `madgrades-course-data`, loading and "current" views in
+  `madgrades-course-db`.
+- Every source file is archived under a path that names its edition, with
+  a manifest row giving its URL, fetch time and sha256. Nothing is
+  overwritten; a reissued file is a new edition.
+- One shared calendar (`period`): each fact keys to its source's native
+  grain (term, academic year, award year, pooled cohort), never faked to
+  terms, and facts of different grains meet only through written join
+  rules.
 - Every fact in course-db carries two kinds of time: valid time (the term
   or year it describes) and record time (the source edition that told
   us).
@@ -171,23 +179,41 @@ SQLite database.
 
 ## Design
 
-### 1. One raw archive pattern for every source
+### 1. One pipeline, one archive pattern for every source
 
-Generalize `madgrades-pdf-archive` into the archive for every source. It
-keeps its name (links and the downstream jobs already point at it).
+New sources reuse the existing pipeline rather than new repos (decided
+2026-12-11):
 
-**Layout.**
+| Stage | Repo | Holds | History |
+| --- | --- | --- | --- |
+| Raw | `madgrades-pdf-archive` | Every fetched file, under a path that names its edition | Files are only ever added; a manifest row per edition |
+| Parse | `madgrades-extractor` | One parser per source | Pinned by image digest, as today |
+| Clean tables | `madgrades-course-data` | One clean table per source and edition | Every edition at `HEAD`; every re-parse in git history |
+| Load | `madgrades-course-db` | Typed fact tables, current tables and the history asset | Every release kept |
+
+The archive keeps its name, since links and the downstream jobs already
+point at it.
+
+**Layout.** The path names the edition, so a new edition is a new file
+and nothing is ever replaced:
 
 ```
-sources/<source>/<sha256>.<ext>        the file, named by its content hash
-manifest/<source>.tsv                  one row per edition, append-only
-grades/<term>-grades.pdf               legacy paths, kept during migration
-dir/<term>-dir.pdf
+grades/<term>-grades.pdf                  Registrar grade reports (edition 1, as today)
+dir/<term>-dir.pdf                        Registrar DIRs (edition 1, as today)
+reissues/<source>/<key>/<n>.<ext>         later editions of a Registrar file
+catalog/<edition>/...                     Guide editions, e.g. catalog/2025-26-fall/
+dapir/<series>/<year>/...                 DAPIR files, e.g. dapir/top-100/2024-25/
+scorecard/<release>/...                   College Scorecard releases
+ipeds/<survey>/<year>/<release>/...       IPEDS files, provisional and revised apart
+manifest/<source>.tsv                     one row per edition, append-only
+sources.textproto                         the source registry (section 2)
 ```
 
-`<source>` is a short stable id from the source registry below
-(`registrar-grades`, `registrar-dir`, `guide-catalog`, `scorecard`,
-`ipeds`, `uw-yearly-<name>`).
+`<source>` is a short stable id from the registry: `registrar-grades`,
+`registrar-dir`, `guide-catalog`, `dapir-top-100`, `scorecard`,
+`ipeds-completions` and so on. A source's folders are chosen by the
+person who adds it; what this design requires is only that the path
+carries the edition, and that the manifest describes it.
 
 **Manifest row** (`manifest/<source>.tsv`, tab-separated, one header):
 
@@ -195,25 +221,32 @@ dir/<term>-dir.pdf
 | --- | --- |
 | `seq` | Archive-wide ordinal, assigned on append, never reused. The record-time clock: a larger `seq` was learned later |
 | `edition_id` | `<source>:<key>:<n>`, for example `registrar-grades:1262:2` |
-| `key` | What the file covers, in the source's own terms: a term code, an academic year (`2024-25`), a release label (`scorecard-2026-11`) |
-| `n` | Edition number for that key, from 1 |
+| `key` | What the edition covers, as a period id (section 3), for example `term:1262`, `ay:2025-26` |
+| `n` | Edition number for that key, from 1. A Guide's fall and spring updates of one academic year are `n` 1 and 2 |
+| `path` | The file or folder in the archive |
 | `url` | Where it was fetched |
 | `fetched_at` | UTC timestamp of the fetch |
 | `published_on` | The source's own date, when it states one, else empty |
-| `sha256`, `bytes`, `media_type` | Of the stored file |
+| `sha256`, `bytes` | Of the stored file (for a folder, of its sorted file list with each file's hash) |
 | `text_sha256` | Hash of the extracted text, to tell a real reissue from a byte-only change (Box and PDF tools rewrite metadata) |
 | `supersedes` | The `edition_id` it replaces for the same key, else empty |
-| `kind` | `first` for an edition 1, `reissue` when the source published a new version, `correction` when our earlier file was never a real edition (a wrong upload). The build skips an edition a `correction` supersedes |
+| `kind` | `first` for an edition 1, `update` for a scheduled revision (a catalog's spring update, IPEDS revised data), `reissue` when the source replaced a file unannounced, `correction` when our earlier file was never a real edition (a wrong upload). The build skips an edition a `correction` supersedes |
 | `note` | Why a person added or reviewed it, else empty |
+
+The `sha256` makes the archive content-addressed without renaming
+anything: a re-fetch whose hash matches an archived edition adds nothing,
+and the build checks every file against its row.
 
 **Rules, enforced by the vetting script:**
 
-- Files under `sources/` may only be added, and a file's name must equal
-  its hash.
-- Manifest files may only gain rows at the end; no row changes.
-- A new edition of an existing key (`n` > 1) never auto-merges. It opens
-  a pull request labelled `reissue` for a person to confirm, with the
-  text diff summary attached.
+- Every change adds files; none modifies, renames or deletes one (today's
+  rule for `grades/` and `dir/`, extended to every folder).
+- Every added file has a manifest row, and manifest files only gain rows
+  at the end.
+- An edition with `n` > 1 never auto-merges. Its pull request is labelled
+  `reissue` for a person to confirm, with the text diff summary attached.
+  Scheduled updates (`update`) may auto-merge once their source's watcher
+  has run cleanly for a year.
 - Files over GitHub's 100 MB limit (the full Scorecard download, for
   example) are stored as a release asset of the archive repo named by
   their hash, and the manifest row says so. The archive keeps the whole
@@ -221,16 +254,26 @@ dir/<term>-dir.pdf
   filtering.
 
 **Watching for reissues.** `report-watch` gains a monthly pass that
-re-downloads every listed file whose key is already archived, compares
-`sha256` and then `text_sha256`, and opens a reissue pull request when the
-text changed. Each new source gets a watcher of the same shape: fetch,
-hash, append if new.
+re-downloads every listed Registrar file whose term is already archived,
+compares `sha256` and then `text_sha256`, and opens a reissue pull request
+when the text changed. Each new source gets a watcher of the same shape:
+fetch, hash, append if new.
 
-Git stores identical content once, so copying today's legacy files into
-`sources/` costs no space. The backfill reads git history: every distinct
-blob ever at a legacy path becomes an edition, with `fetched_at` from its
-commit. `1262-grades.pdf` becomes editions 1 and 2, the second a
-`correction` with the note "wrong file uploaded".
+**Backfill.** The manifest for `grades/` and `dir/` is read from git
+history: every distinct blob ever at a path becomes an edition, with
+`fetched_at` from its commit. `1262-grades.pdf` becomes editions 1 and 2,
+the second a `correction` with the note "wrong file uploaded", and the
+first one's bytes go to `reissues/registrar-grades/1262/1.pdf` so both are
+on `HEAD` (git stores identical content once).
+
+**Clean tables in course-data.** The extractor's output for each edition
+is its own file, `clean/<source>/<edition>/<table>.csv` (for the Registrar
+sources, today's `clean/grades/<term>.csv` stays the current edition and
+superseded ones go to `clean/grades/editions/<term>.<n>.csv`). So `HEAD`
+holds every edition, and git history adds every re-parse of each.
+course-db reads `HEAD` only: history that lived only in git would be lost
+to the next full regeneration's diff noise, and a build must not need to
+walk git.
 
 ### 2. Source registry and policies
 
@@ -247,10 +290,113 @@ policy.
 A source changes policy only by a decision entry. Either way, course-db
 keeps every edition.
 
-### 3. Two kinds of time on every fact
+### 3. Time model: one calendar, each fact at its native grain
 
-- **Valid time**: the term (`term_code`) or academic year the fact
-  describes. Part of the fact's key.
+The new sources don't share the grade data's grain, and forcing them onto
+terms would invent precision they don't have. So course-db gets one shared
+calendar, and every fact keys to the period its source actually describes.
+
+**Grain per source.**
+
+| Source | Native grain | Period kind | Example | Editions (record time) |
+| --- | --- | --- | --- | --- |
+| Registrar grades | Term (fall, spring; summers have no grades) | `term` | `term:1252` Fall 2024 | Reissues of a term's report |
+| Registrar DIR | Term (fall, spring, summer) | `term` | `term:1256` Summer 2025 | Reissues |
+| Guide catalog (requisites, descriptions, programs) | Academic year | `academic_year` | `ay:2025-26` | The fall edition, then the spring update of the same year |
+| DAPIR top 100 | Academic year, reported for fall and spring separately | `term` for each half; `academic_year` only for a figure DAPIR itself gives for the year | `term:1252` (Fall 2024 list) | Revised files for a year |
+| College Scorecard | Completer cohort, often pooled over award years, with earnings or debt measured later | `pooled` for the cohort, `calendar_year` or a pooled range for the measurement | cohort `pool:award:2019-20..2020-21`, measured `pool:cal:2021..2022` | Each annual release, which revises recent cohorts |
+| IPEDS completions | Award year, July 1 to June 30 | `award_year` | `award:2024-25` | Provisional, then revised/final |
+
+**UW's convention, and where summer goes.** A UW term code is the
+academic year's ending calendar year plus a season digit: Fall 2024 is
+`1252`, Spring 2025 is `1254`, Summer 2025 is `1256`
+(`report-watch`'s `term.rs`: "2026-2027 has Fall 2026 (1272), Spring 2027
+(1274) and Summer 2027 (1276)"). So in our calendar an academic year is
+fall, spring, then the summer that follows: 2024-25 holds `1252`, `1254`
+and `1256`. Summer goes with the academic year it ends, because the term
+codes already say so and every grade and DIR row is keyed by them.
+
+The federal award year is a different period, not another name for the
+academic year: July 1 to June 30. A degree conferred in August 2025
+(Summer 2025, academic year 2024-25) is in IPEDS award year 2025-26. The
+two kinds therefore never share ids (`ay:2024-25` and `award:2024-25` are
+distinct rows), and a join between them says which it uses.
+
+**The `period` table.**
+
+```sql
+CREATE TABLE period (
+  period_id   TEXT PRIMARY KEY,   -- 'term:1252', 'ay:2024-25', 'award:2024-25',
+                                  -- 'cal:2026', 'pool:award:2019-20..2020-21'
+  kind        TEXT NOT NULL CHECK (kind IN
+                ('term', 'academic_year', 'award_year', 'calendar_year', 'pooled')),
+  label       TEXT NOT NULL,      -- 'Fall 2024', '2024-25', 'July 2024 to June 2025'
+  starts_on   TEXT NOT NULL,      -- ISO dates, approximate for terms and academic years
+  ends_on     TEXT NOT NULL,
+  term_code   INTEGER UNIQUE,     -- only for kind 'term'
+  academic_year_id TEXT REFERENCES period(period_id),  -- only for kind 'term'
+  CHECK ((kind = 'term') = (term_code IS NOT NULL)),
+  CHECK ((kind = 'term') = (academic_year_id IS NOT NULL)),
+  CHECK (starts_on <= ends_on)
+) STRICT;
+
+-- The members of a pooled range, each a period of one kind.
+CREATE TABLE period_member (
+  pooled_id TEXT NOT NULL REFERENCES period(period_id),
+  member_id TEXT NOT NULL REFERENCES period(period_id),
+  PRIMARY KEY (pooled_id, member_id)
+) STRICT;
+```
+
+The build generates every row from rules (term codes, year ranges), never
+by hand, and fails if a fact names a period that is missing. The site's
+term names and the API's `term_code` fields stay as they are: a term's
+period is derived from its code.
+
+**Join rules.** A fact from one grain is shown next to another only by
+one of these rules, each written once in course-db as a view (the API
+reads the view, never re-derives it) and each with the label the site
+must show:
+
+| Shown with | Rule | Label |
+| --- | --- | --- |
+| A course page, at any term or timeframe | The current catalog's requisites and description (latest policy), not the catalog of the term being viewed | "2025-26 catalog" |
+| A term's grades | Enrollment rank for the term itself when DAPIR reports that half; else nothing. Never the other half's rank | "Fall 2024 enrollment" |
+| An academic year view | DAPIR's year figure when it gives one; otherwise each half, side by side. Never our own sum of the halves | "2024-25, fall and spring" |
+| Grades summed over an academic year | Allowed: same source, same unit. The year is the term's `academic_year_id` (summer included, though it has no grades) | "2024-25" |
+| A program's graduates (IPEDS) beside UW academic-year data | Match `award:Y` to `ay:Y` only with the award-year label, since summer degrees move a year | "Award year July 2024 to June 2025" |
+| A program's earnings or debt (Scorecard) | Only the latest release's pooled cohort, with both its cohort and measurement ranges; never mapped to a term or one year | "Graduates of 2019-20 and 2020-21, earnings in 2021 and 2022" |
+| A timeframe filter ("last 5 years") | Terms in the range, as today; for year-grain facts, the academic or award years that overlap it | the period labels |
+
+Missing periods stay missing: no carry-forward, no interpolation, and a
+value from another period is shown only under its own label.
+
+**What changes in course-db's current schema.** Today every time column
+is a Registrar term code, and several places assume it.
+
+- `grades`, `offerings`, `sections`, `meetings`, `teachings`,
+  `course_offerings` and the `mv_*_terms` tables keep `term_code` (or
+  `term`): it is their native grain. Each value must have a `term:` row in
+  `period`; the build checks it, since course-db is built fresh each time
+  and can declare the foreign key outright.
+- `source_edition.key` holds a `period_id` instead of a bare term code.
+- New fact tables key on `period_id` (or two of them for Scorecard), not
+  on `term_code`, and never get a term column they don't have.
+- Places that assume "latest term" or "term" for everything: course
+  titles and `course_listings` (latest term's offering), totals such as
+  `course_grades` (all terms), the site's `domain/terms/` (timeframes and
+  the newest graded term) and api-v2's term-based filters. They stay
+  term-based for term facts. A new feature over year-grain facts uses
+  `period` and the join rules above instead of reusing them.
+- api-v2's new messages carry a `Period` (id, kind, label, start, end)
+  rather than an `int32 term_code`; existing `term_code` fields stay
+  (additive changes only).
+
+### 4. Two kinds of time on every fact
+
+- **Valid time**: the period the fact describes, at its source's native
+  grain (section 3): a term code for Registrar facts, a `period_id` for
+  the rest. Part of the fact's key.
 - **Record time**: the source edition that told us, as the manifest's
   `seq`. Each fact version has `recorded_seq` (the first edition that
   stated this value) and `superseded_seq` (the first later edition of the
@@ -262,7 +408,7 @@ deterministic: the same archive commit gives the same history, and a
 release's knowledge is "every edition with `seq` up to N".
 
 A third axis, our own parser, is not stored per row: a release is a whole
-file, every release is kept, and the release diff (section 5) shows what
+file, every release is kept, and the release diff (section 6) shows what
 a parser change moved.
 
 **Stable entity ids.** Facts point at ids that survive renumbering and
@@ -279,7 +425,7 @@ renaming, never at display strings:
 The ledgers generalize into one `entity_alias(kind, alias, id, since_seq)`
 table; `legacy_ids` becomes its course rows.
 
-### 4. Schema in course-db
+### 5. Schema in course-db
 
 All new tables are additive. `seq` columns reference
 `source_edition(seq)`.
@@ -310,7 +456,7 @@ CREATE TABLE source_edition (
 CREATE TABLE source_file (
   source_file_id INTEGER PRIMARY KEY,
   seq            INTEGER NOT NULL REFERENCES source_edition,
-  path           TEXT NOT NULL,                 -- 'sources/registrar-grades/<sha256>.pdf'
+  path           TEXT NOT NULL,                 -- 'grades/1262-grades.pdf', 'catalog/2025-26-fall/...'
   archive_commit TEXT NOT NULL                  -- pins the citation link
 ) STRICT;
 
@@ -332,31 +478,31 @@ versions, in the SQL:2011 split. Current rows carry `recorded_seq` and
 (superseded_seq > recorded_seq)`. A view `<fact>_all` is the `UNION ALL`
 of both for as-of queries.
 
-| Fact | Current table (served) | Valid time | Key |
+| Fact | Current table (served) | Valid time (period kind) | Key |
 | --- | --- | --- | --- |
-| Grades | `grades` (exists) gains `recorded_seq`, `source_file_id` | `term_code` | term, subject, number, section, occurrence |
-| Sections, meetings, teachings | existing tables gain the same two columns | `term` | as today |
-| Requisites | `current_course_requisite(course_id, catalog_year, text, tree, recorded_seq, source_file_id)` | `catalog_year` | `course_id` |
-| Descriptions | `current_course_description(course_id, catalog_year, text, recorded_seq, source_file_id)` | `catalog_year` | `course_id` |
-| Programs | `current_program(program_id, kind, name, school, catalog_year, recorded_seq, source_file_id)` | `catalog_year` | `program_id` |
-| Enrollment ranks | `program_enrollment(program_id, academic_year, students, rank, recorded_seq, source_file_id)` | `academic_year` | program, year |
-| Graduates | `program_graduates(program_id, academic_year, level, count, recorded_seq, source_file_id)` | `academic_year` | program, year, level |
-| Federal metrics | `current_federal_metric(program_id, metric, cohort, value, suppressed, recorded_seq, source_file_id)` | `cohort` (for example `2019-20 completers`) | program, metric, cohort |
-| Time to degree | `current_time_to_degree(program_id, entry_cohort, metric, value, recorded_seq, source_file_id)` | `entry_cohort` | program, cohort, metric |
+| Grades | `grades` (exists) gains `recorded_seq`, `source_file_id` | `term_code` (term) | term, subject, number, section, occurrence |
+| Sections, meetings, teachings | existing tables gain the same two columns | `term` (term) | as today |
+| Requisites | `current_course_requisite(course_id, period_id, text, tree, recorded_seq, source_file_id)` | `period_id` (academic year of the catalog) | `course_id` |
+| Descriptions | `current_course_description(course_id, period_id, text, recorded_seq, source_file_id)` | `period_id` (academic year) | `course_id` |
+| Programs | `current_program(program_id, period_id, kind, name, school, recorded_seq, source_file_id)` | `period_id` (academic year) | `program_id` |
+| Enrollment ranks (DAPIR top 100) | `enrollment_rank(entity_kind, entity_id, period_id, students, rank, recorded_seq, source_file_id)` | `period_id` (term for each half, academic year for a year figure) | entity, period |
+| Graduates (IPEDS) | `program_graduates(program_id, period_id, level, count, recorded_seq, source_file_id)` | `period_id` (award year) | program, period, level |
+| Federal pay and debt (Scorecard) | `current_federal_metric(program_id, metric, cohort_period_id, measured_period_id, value, suppressed, recorded_seq, source_file_id)` | two periods: the pooled cohort and the measurement | program, metric, cohort |
+| Time to degree | `current_time_to_degree(program_id, entry_period_id, metric, value, recorded_seq, source_file_id)` | `entry_period_id` (entering cohort) | program, cohort, metric |
 
 The example from the brief, in full:
 
 ```sql
 CREATE TABLE course_requisite_history (
   course_id      TEXT NOT NULL REFERENCES courses,
-  catalog_year   TEXT NOT NULL,                  -- valid time: '2024-25'
+  period_id      TEXT NOT NULL REFERENCES period, -- valid time: 'ay:2024-25'
   text           TEXT NOT NULL,                  -- as printed
   tree           TEXT NOT NULL CHECK (json_valid(tree)),  -- parsed AND/OR tree
   recorded_seq   INTEGER NOT NULL REFERENCES source_edition(seq),
   superseded_seq INTEGER NOT NULL REFERENCES source_edition(seq),
   source_file_id INTEGER NOT NULL REFERENCES source_file,
   CHECK (superseded_seq > recorded_seq),
-  PRIMARY KEY (course_id, catalog_year, recorded_seq)
+  PRIMARY KEY (course_id, period_id, recorded_seq)
 ) STRICT;
 ```
 
@@ -369,7 +515,7 @@ filters by edition.
 
 **Where history lives.** The served file holds the current tables plus
 `source`, `source_edition`, `source_file`, `release_info` and
-`change_note` (section 6): a few MB. The `_history` tables go in a second
+`change_note` (section 7): a few MB. The `_history` tables go in a second
 release asset, `course-history.sqlite.gz`, built by the same run from the
 same schema. Reasons: the served file is about 30 MB under api-v2's
 512 MB cap, and visitors' paths never read history. An opt-in feature that
@@ -377,21 +523,21 @@ needs history reads it through `ATTACH` on a read-only connection, or its
 build step copies the few rows it needs into the served file.
 
 **How the build makes history.** The build is still a pure function of
-its inputs. It reads the manifest, extracts every edition (course-data
-keeps superseded editions' outputs beside the current ones), and for each
+its inputs. It reads the manifest and course-data's per-edition clean
+tables at `HEAD` (section 1), and for each
 source and key walks editions in `seq` order, comparing each edition's
 facts by natural key: a new or changed value opens a version, a changed
 or missing one closes the previous version with that `seq`. It does not
 depend on the previous release's file, so a parser fix rewrites history
 consistently.
 
-### 5. "As of" queries and the release diff
+### 6. "As of" queries and the release diff
 
 **As of an edition or release.** With `:seq` from `release_info.max_seq`
 of the release you care about, or any manifest `seq`:
 
 ```sql
-SELECT course_id, catalog_year, text
+SELECT course_id, period_id, text
 FROM course_requisite_all
 WHERE recorded_seq <= :seq
   AND (superseded_seq IS NULL OR superseded_seq > :seq);
@@ -426,7 +572,7 @@ A parser bug then shows up as a large, unexplained diff in review instead
 of on the site. `madgrades-verifier`'s canaries keep checking served pages
 against the release.
 
-### 6. API and site: what visitors see
+### 7. API and site: what visitors see
 
 The core flow does not change. Pages read current tables through the page
 methods; history is never on a hot path.
@@ -477,11 +623,15 @@ year) and are shown along valid time. An as-of view of a latest source
 Feature issue with a decision. Researchers get history from the history
 asset and Kaggle, not the site.
 
-### 7. Size and cost
+### 8. Size and cost
 
 - **Archive.** Grade and DIR PDFs grow by about 3 files a year; reissues
   are rare. The Guide is a few MB per edition; Scorecard and IPEDS full
   files go to release assets. All free on public GitHub; no new service.
+- **course-data.** Per-edition clean tables for new sources are small
+  (a Guide edition's tables are a few MB, two editions a year; DAPIR,
+  Scorecard and IPEDS for UW only are kilobytes). Superseded Registrar
+  editions add one term's CSVs each, and reissues are rare.
 - **Served database.** New provenance tables and `change_note`: under
   5 MB. New sources' current tables for UW only (a few hundred programs,
   about 10,000 courses' requisites and descriptions): about 10 to 20 MB.
@@ -499,46 +649,51 @@ asset and Kaggle, not the site.
   and api-v2 (Rust, sqlx) as today. No temporal database, no Dolt, no
   object store.
 
-### 8. Migration, in small steps
+### 9. Migration, in small steps
 
 Expand and contract: each step adds alongside what exists, readers move,
 and only then does anything old stop. No step rewrites or deletes
 production data or a published release.
 
-1. **Manifest backfill (archive).** Add `manifest/`, `sources/` and
+1. **Manifest and registry (archive).** Add `manifest/` and
    `sources.textproto` for the two Registrar sources, filled from git
-   history (`1262` gets two editions, the second a correction). Legacy
-   paths stay exactly as they are.
-2. **Archive rules (archive).** Vetting enforces add-only `sources/`,
-   append-only manifests and human review for reissues. `report-watch`
-   writes the manifest row with each new file and gains the monthly
-   reissue pass. A reissue still also updates the legacy path, so nothing
-   downstream breaks yet.
-3. **Edition-aware extraction (course-data).** Read the manifest instead
-   of the legacy paths; record each output's edition in a
-   `tables/source_files.csv`; extract superseded editions to
-   `editions/` folders beside the current outputs; add a gate that an old
-   term's files change only with a new edition or a declared input
-   change.
-4. **Provenance tables and release info (course-db).** Add `source`,
-   `source_edition`, `source_file`, `release_info` and the
-   `recorded_seq`, `source_file_id` columns. Bump `mv_schema`. Nothing
-   reads them yet.
+   history (`1262` gets two editions, the second a correction, its first
+   bytes restored under `reissues/`). Existing paths stay exactly as they
+   are. The catalog archive work under way adopts the same manifest for
+   `catalog/<edition>/` as it lands.
+2. **Archive rules (archive).** Vetting extends today's add-only rule to
+   every folder and requires a manifest row per file, with human review
+   for reissues. `report-watch` writes the manifest row with each new file
+   and gains the monthly reissue pass, filing reissues under `reissues/`.
+   Until step 3, downstream ignores them, so nothing breaks and nothing is
+   lost.
+3. **Edition-aware extraction (extractor, course-data).** Read the
+   manifest instead of listing folders; extract every edition; write
+   superseded Registrar editions to `clean/grades/editions/` and new
+   sources to `clean/<source>/<edition>/`; add a gate that an old term's
+   files change only with a new edition or a declared input change.
+4. **Calendar and provenance tables (course-db).** Add `period`,
+   `period_member`, `source`, `source_edition`, `source_file`,
+   `release_info` and the `recorded_seq`, `source_file_id` columns; check
+   every `term_code` has its period. Bump `mv_schema`. Nothing reads them
+   yet.
 5. **Release diff and gate (course-db).** The `diff` subcommand,
    `diff.json`, the release-notes summary, the CI gate and the size budget.
 6. **History asset (course-db).** Build `_history` tables and `_all`
-   views into `course-history.sqlite.gz`. Move `catalog/` snapshots into
-   the archive as `guide-catalog` and `aefis-catalog` editions.
+   views into `course-history.sqlite.gz`. Move course-db's `catalog/`
+   snapshots into the archive as `guide-catalog` and `aefis-catalog`
+   editions.
 7. **Pinned citations (api-v2).** Build source links from
-   `source_file.archive_commit` and `release_info`, add `SourceEdition` to
-   `TermSource` (additive). Old fields keep working.
+   `source_file.archive_commit`, the edition's path and `release_info`,
+   add `SourceEdition` to `TermSource` (additive). Old fields keep working.
 8. **Edition in Sources (site).** Show the edition in citation rows and
    the reissue note; update GPA-PROVENANCE.md's inventory.
 9. **New sources land in the pattern.** Catalog requisites,
-   descriptions and programs; Scorecard; IPEDS; the university's yearly
-   files. Each starts with its registry entry and policy, its watcher and
-   manifest, then its tables. Each is its own issue.
-10. **Contract.** When nothing reads the legacy paths (checked by
-    searching all repos and the live API's links), freeze them: vetting
-    rejects any change to `grades/` and `dir/`, and new editions go only to
-    `sources/`. The legacy files stay forever for old links.
+   descriptions and programs; DAPIR; Scorecard; IPEDS; the university's
+   yearly files. Each starts with its registry entry, policy and grain,
+   its watcher and manifest, its extractor parser, then its tables, join
+   views and current tables. Each is its own issue.
+10. **Contract.** When nothing builds links to `main` (checked by
+    searching all repos and the live API's answers), drop the code paths
+    that did, and course-db stops reading `catalog/` from its own repo.
+    Every archived file stays forever for old links.

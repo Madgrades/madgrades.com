@@ -332,11 +332,6 @@ msgstr "{instructor} taught this course in {term}, with no A-F letter grades rep
 msgid "instructor.chartTitle"
 msgstr "{instructor}: Cumulative"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.valueLabel"
-msgstr "{label}:"
-
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -806,11 +801,6 @@ msgid "searchFilters.apply"
 msgstr "Apply filters"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.apply"
-msgstr "Apply filters"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "Ask Claude, ChatGPT, Google Gemini, Grok, or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed."
@@ -861,16 +851,6 @@ msgstr "Avg GPA"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) are excluded from GPA. Cumulative totals cover every available term, so filtering to recent years helps when comparing courses whose grading changed over decades."
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.countAvg"
-msgstr "Avg. # Grades"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.gpa"
-msgstr "Avg. GPA"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1060,11 +1040,6 @@ msgstr "Cite or print any page"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
 msgstr "Cite this page"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.omitted"
-msgstr "Classes too small to report are left out."
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
 #. js-lingui-explicit-id
@@ -1381,16 +1356,6 @@ msgid "subject.courses"
 msgstr "Courses"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.courses"
-msgstr "Courses"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.course"
-msgstr "Courses"
-
-#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingHeading"
 msgstr "Courses listed"
@@ -1636,27 +1601,6 @@ msgid "sourcesCalculation.excludedNonLetter"
 msgstr "Excludes {count, plural, one {# non-letter grade} other {# non-letter grades}} (S, U, CR, N, P, I, NW, NR, Other)."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.heading"
-msgstr "Explore"
-
-#. The name of the tabs that switch between courses, instructors and subjects.
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entities"
-msgstr "Explore by"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.pageTitle"
-msgstr "Explore UW Madison Courses"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.description"
-msgstr "Explore UW Madison courses, instructors and subjects by GPA and grades given."
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
 msgstr "Extracted records go through periodic accuracy audits against the source Registrar PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can investigate and fix it."
@@ -1740,16 +1684,6 @@ msgstr "Filter chart by {name}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "Filter courses"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterInstructors"
-msgstr "Filter instructors"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterSubjects"
-msgstr "Filter subjects"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -2095,16 +2029,6 @@ msgstr "Instructors"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.instructors"
-msgstr "Instructors"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.instructors"
-msgstr "Instructors"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.instructor"
 msgstr "Instructors"
 
 #. js-lingui-explicit-id
@@ -2609,11 +2533,6 @@ msgid "nonLetterGrades.definition.NW"
 msgstr "No Work: enrolled in the course but submitted little or no work."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.noGpa"
-msgstr "None"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "None of the courses in this link were found."
@@ -2635,11 +2554,6 @@ msgstr "Not offered recently · last {term}"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.notTaught"
 msgstr "Not taught"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.none"
-msgstr "Nothing matches these filters."
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -3491,16 +3405,6 @@ msgstr "Something went wrong"
 msgid "searchFilters.sortBy"
 msgstr "Sort by"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.sheetSortBy"
-msgstr "Sort by"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.sortBy"
-msgstr "Sort by {column}"
-
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3601,16 +3505,6 @@ msgstr "Subjects"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.subjects"
-msgstr "Subjects"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.subjects"
-msgstr "Subjects"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.subject"
 msgstr "Subjects"
 
 #. js-lingui-explicit-id
@@ -3730,16 +3624,6 @@ msgid "gpaChart.term"
 msgstr "Term"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.gpa"
-msgstr "The average GPA given to students."
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.countAvg"
-msgstr "The average number of students per grade distribution entry. This is often equivalent to the average number of students per course section."
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr "The data is provided as is, without warranty of any kind."
@@ -3787,11 +3671,6 @@ msgid "whatsNew.launch.sources.alt"
 msgstr "The Sources and calculation panel of COMP SCI 577: the weighted GPA formula, then each semester's registrar grade report page with its CSV and a report button."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.total"
-msgstr "The total number of students with grades reported."
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
 msgstr "The website uses Google Analytics to understand how it is used, and Google AdSense to show an ad on the search page. Both use cookies."
@@ -3832,21 +3711,11 @@ msgstr "Timeframe"
 msgid "courseFilters.toTerm"
 msgstr "To"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.total"
-msgstr "Total # Grades"
-
 #. Row label for total A to F grades on record
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.totalGradesLabel"
 msgstr "Total grades"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.coverage"
-msgstr "Totals count every term since {term}, summers included."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

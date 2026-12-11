@@ -660,3 +660,22 @@ a new entry, not an edit.
   an IntersectionObserver at half visibility, no extra script. Sources:
   Google tag docs ("Configure parameters for all events", "Send events",
   enhanced measurement), MDN `pagehide` and sessionStorage.
+- **List rows cite their counts and shares through the page they open**
+  (2026-12-11, engineering lead, #597). List rows (subject and instructor
+  directories, search and home course rows, search box suggestions, a
+  course page's instructor tiles) show grade counts, shares and mini
+  histograms, not headline GPAs, and get no † of their own. Each row links
+  to its page, whose headline GPA is cited through `ui/gpa-value`; that page
+  is the row's citation, the same rule #590 set for the course pickers'
+  notes. A † per row would add clutter and pull attention to numbers in
+  lists (the no-grade-hunting rule). `gpa-provenance.test.ts` classifies
+  these modules as `citedByPage` and fails if one of the rows formats a GPA.
+  The shortlist OG card's "COMBINED GPA" stays as labelled: an image cited
+  by its credit line. Details in docs/GPA-PROVENANCE.md.
+- **Delete the unreachable explore page, table and rows** (2026-12-11,
+  engineering lead, #598). `/explore/*` redirects to search, so no route,
+  import or story rendered `features/explore`'s page, table, row or
+  `loadExplore`; the table was the only list UI that printed a GPA per row,
+  without a †. Deleting it empties the convention test's known gaps.
+  `explore-query.ts` and `explore-redirect.ts` stay: the redirect and the
+  subject page use them.

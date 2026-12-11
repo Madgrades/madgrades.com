@@ -64,7 +64,7 @@ describe("WhatsNewPage", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Meet the new Madgrades");
     expect(html).toContain('href="/shortlist"');
-    expect(html).toContain("Every grade shows its sources");
+    expect(html).toContain("Every piece of data shows its sources");
     expect(html).not.toContain('href="/search"');
     expect(html).not.toContain("—");
   });

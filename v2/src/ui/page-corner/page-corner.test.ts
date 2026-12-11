@@ -48,7 +48,7 @@ describe("PageCorner", () => {
     const beta = await render(true);
     expect(beta).toContain("data-welcome");
     expect(beta).toContain("Welcome to the new Madgrades");
-    expect(beta).toContain("Every grade shows its sources");
+    expect(beta).toContain("Every piece of data shows its sources");
   });
 
   it("is translated", async () => {

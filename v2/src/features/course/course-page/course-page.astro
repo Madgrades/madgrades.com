@@ -652,8 +652,6 @@ const sourcesBlocks = courseSourcesBlocks({
 const hasSourcesDisclosure = sourcesBlocks.some(
   (block) => block.grades.kind === "graded" || block.citations.length > 0,
 );
-const sourcesHref = (anchor: string): string | undefined =>
-  hasSourcesDisclosure ? `#${anchor}` : undefined;
 const gpaTermHrefs = gpa.terms.map((term) => {
   const params = new URLSearchParams();
   if (view.selection.instructorId !== undefined) {
@@ -690,6 +688,8 @@ const pickerLabels: ComparePickerLabels = {
   class="container course-page"
   {...reportEntityAttributes(entityReportBase)}
 >
+  {/* The heading shows a GPA only for graded grades, and those always get a
+      Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
     title={title}
     listings={courseListings}
@@ -706,11 +706,11 @@ const pickerLabels: ComparePickerLabels = {
     driftHint={driftHint}
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
-    sourcesHref={sourcesHref(
+    sourcesHref={`#${
       headlineIsSelection
         ? sourcesAnchors.selection
-        : sourcesAnchors.disclosure,
-    )}
+        : sourcesAnchors.disclosure
+    }`}
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">

@@ -54,7 +54,9 @@ describe("SourcesCalculation", () => {
     expect(html).toContain('<details id="sources"');
     expect(html).not.toContain('id="sources" open');
     // With one GPA, the whole disclosure is its dagger's footnote.
-    expect(html).toMatch(/<details id="sources"[^>]*data-footnote[^>]*tabindex="-1"/);
+    expect(html).toMatch(
+      /<details id="sources"[^>]*data-footnote[^>]*tabindex="-1"/,
+    );
     expect(html).toMatch(/data-footnote-mark>†<\/span> Weighted GPA/);
     expect(html).toContain("Sources &amp; calculation");
     expect(html).toContain("1 grade report");
@@ -164,5 +166,51 @@ describe("SourcesCalculation", () => {
     expect(selection).toMatch(
       /<div class="sc-reports"><h4[^>]*>UW-Madison Office of the Registrar grade reports \(1\)<\/h4>/,
     );
+  });
+
+  it("cites each term of a scope with only non-letter grades, without a GPA", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourcesCalculation, {
+      props: {
+        id: "sources",
+        blocks: [
+          {
+            mark: "†",
+            grades: { kind: "none" },
+            nonLetter: nonLetterFromCounts({
+              S: 0,
+              U: 0,
+              CR: 300,
+              N: 13,
+              P: 0,
+              I: 0,
+              NW: 0,
+              NR: 0,
+              Other: 0,
+            }),
+            scopeLabel: "Cumulative",
+            range: "Fall 2014 to Spring 2026",
+            citations: [1264, 1262].map((termCode) => ({
+              termCode,
+              termLabel: termCode === 1264 ? "Spring 2026" : "Fall 2025",
+              highlighted: false,
+              pdfHref: `/sources/pdf/${String(termCode)}.pdf#page=241`,
+              pdfPages: "p. 241",
+              csvHref: `https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/${String(termCode)}.csv?plain=1#L5399`,
+              report: { termLabel: "Fall 2025" },
+            })),
+          },
+        ],
+      },
+    });
+    expect(html).toContain(
+      "Non-letter grades (Cumulative, Fall 2014 to Spring 2026)",
+    );
+    expect(html).toContain("313 non-letter grades");
+    expect(html).toContain("they count toward no GPA");
+    expect(html).not.toContain("Weighted GPA");
+    expect(html).toContain("/sources/pdf/1262.pdf#page=241");
+    expect(html).toContain("1262.csv?plain=1#L5399");
+    expect(html).toContain("2 grade reports");
   });
 });

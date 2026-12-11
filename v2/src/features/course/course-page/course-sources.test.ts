@@ -163,4 +163,46 @@ describe("courseSourcesBlocks", () => {
       1264, 1252, 1192,
     ]);
   });
+
+  it("cites terms with only non-letter grades beside the GPA's terms", () => {
+    const spring2009 = {
+      code: 1094,
+      season: "spring",
+      year: 2009,
+      label: "Spring 2009",
+    } as const;
+    const withNonLetter = new Map([
+      ...sources,
+      [spring2009.code, source(spring2009.code)],
+    ]);
+    const blocks = courseSourcesBlocks({
+      selection: undefined,
+      cumulative: { ...cumulative, nonLetterTerms: [spring2009, fall2024] },
+      bounds: undefined,
+      sources: withNonLetter,
+    });
+    const citations = blocks[0]?.citations ?? [];
+    expect(citations.map((c) => c.termCode)).toEqual([1264, 1252, 1192, 1094]);
+    const nonLetterRow = citations.find((c) => c.termCode === 1094);
+    expect(nonLetterRow?.pdfHref).toContain("1094.pdf");
+    expect(nonLetterRow?.csvHref).toContain("1094.csv");
+    expect(nonLetterRow?.report?.gpa).toBeUndefined();
+  });
+
+  it("cites a course with only non-letter grades, which has no GPA", () => {
+    const blocks = courseSourcesBlocks({
+      selection: undefined,
+      cumulative: {
+        label: "Cumulative",
+        range: undefined,
+        grades: { kind: "none" },
+        series: [],
+        nonLetterTerms: [fall2018, spring2026],
+      },
+      bounds: { minCode: 1200, maxCode: 1264 },
+      sources,
+    });
+    expect(blocks[0]?.grades).toEqual({ kind: "none" });
+    expect(blocks[0]?.citations.map((c) => c.termCode)).toEqual([1264]);
+  });
 });

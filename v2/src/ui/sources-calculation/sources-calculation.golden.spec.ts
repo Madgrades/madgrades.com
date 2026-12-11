@@ -11,3 +11,10 @@ defineGolden({
   path: "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085#sources",
   selector: "#sources",
 });
+
+// ESL 114 has only CR/N grades: no GPA, each term's report cited.
+defineGolden({
+  name: "sources-calculation-non-letter",
+  path: "/courses/udbv#sources",
+  selector: "#sources",
+});

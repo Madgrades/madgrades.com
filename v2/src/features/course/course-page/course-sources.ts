@@ -45,6 +45,11 @@ export interface ShownGpa {
   readonly grades: Grades;
   readonly nonLetter?: NonLetterGrades | undefined;
   readonly series: readonly GpaPoint[];
+  /**
+   * Terms in scope with only non-letter grades, cited beside the GPA's terms
+   * so every count on the page has its report; absent where unknown.
+   */
+  readonly nonLetterTerms?: readonly Term[] | undefined;
 }
 
 /**
@@ -68,7 +73,12 @@ export function courseSourcesBlocks(input: {
     nonLetter: cumulative.nonLetter,
     scopeLabel: cumulative.label,
     range: cumulative.range,
-    citations: seriesCitations(cumulative.series, bounds, sources),
+    citations: seriesCitations(
+      cumulative.series,
+      cumulative.nonLetterTerms,
+      bounds,
+      sources,
+    ),
   };
   if (selection === undefined) {
     return [cumulativeBlock];
@@ -105,6 +115,7 @@ export function selectionSourcesBlock(input: {
     selection.term === undefined
       ? seriesCitations(
           selection.series.filter((point) => point.kind === "graded"),
+          selection.nonLetterTerms,
           bounds,
           sources,
         )
@@ -133,23 +144,27 @@ export function selectionSourcesBlock(input: {
   };
 }
 
-/** A series' terms in the time range, each cited with its own GPA. */
+/**
+ * A series' terms in the time range, each cited with its own GPA, and the
+ * terms with only non-letter grades, cited without one.
+ */
 function seriesCitations(
   series: readonly GpaPoint[],
+  nonLetterTerms: readonly Term[] | undefined,
   bounds: TermBounds | undefined,
   sources: ReadonlyMap<number, TermSource>,
 ) {
   const aligned = alignGpa([series]);
   return buildTermCitations({
-    terms: aligned.terms.flatMap((term, index) =>
+    terms: [
+      ...aligned.terms.map((term, index) => ({
+        term,
+        gpa: aligned.values[0]?.[index],
+      })),
+      ...(nonLetterTerms ?? []).map((term) => ({ term, gpa: undefined })),
+    ].flatMap(({ term, gpa }) =>
       isTermInBounds(term.code, bounds)
-        ? [
-            {
-              termCode: term.code,
-              termLabel: termName(term),
-              gpa: aligned.values[0]?.[index],
-            },
-          ]
+        ? [{ termCode: term.code, termLabel: termName(term), gpa }]
         : [],
     ),
     sources,

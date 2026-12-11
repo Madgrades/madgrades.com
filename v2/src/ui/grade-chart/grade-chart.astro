@@ -679,6 +679,11 @@ const notes = [...layout.notes, ...modeSpans];
       --label-space: 2.35rem;
     }
 
+    /* A non-letter chart can reach 100%, a tick wider than A to F's. */
+    .non-letter .chart {
+      grid-template-columns: 2.6rem minmax(0, 1fr);
+    }
+
     .axis-title {
       display: none;
     }

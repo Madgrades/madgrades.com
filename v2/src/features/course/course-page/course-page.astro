@@ -25,7 +25,7 @@ import {
   findTermSource,
   termSourceMap,
 } from "../../../domain/course/term-source.ts";
-import { termFromCode } from "../../../domain/terms/term.ts";
+import { termFromCode, type Term } from "../../../domain/terms/term.ts";
 import {
   applyTimeframeParams,
   defaultTimeframe,
@@ -647,12 +647,35 @@ const gpaTermCitations = buildTermCitations({
   selectedTermCode: view.selection.termCode,
   reportable: true,
 });
+// Terms in scope with only non-letter grades have no GPA, but their counts
+// are on the page, so they are cited too; unknown without per-term grades.
+function nonLetterOnlyTerms(
+  scope: Pick<CourseSelection, "instructorId" | "termCode">,
+): readonly Term[] | undefined {
+  if (courseGrades === undefined) {
+    return undefined;
+  }
+  return selectionTermGradeKinds(
+    scope,
+    courseGrades,
+    scoped.effectiveBounds,
+  ).flatMap((kinds) =>
+    kinds.letters === 0 ? (termFromCode(kinds.termCode) ?? []) : [],
+  );
+}
+const courseNonLetterTerms = nonLetterOnlyTerms(wholeCourse);
 const gradeTermCitations =
   view.selection.termCode === undefined
     ? buildTermCitations({
-        terms: gpaChartTerms.filter((entry) =>
-          isTermInBounds(entry.termCode, scoped.effectiveBounds),
-        ),
+        terms: [
+          ...gpaChartTerms.filter((entry) =>
+            isTermInBounds(entry.termCode, scoped.effectiveBounds),
+          ),
+          ...(courseNonLetterTerms ?? []).map((term) => ({
+            termCode: term.code,
+            termLabel: termName(term),
+          })),
+        ],
         sources: termSourcesByCode,
         reportable: true,
       })
@@ -668,6 +691,7 @@ const sourcesBlocks = courseSourcesBlocks({
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
         series: view.gpaSeries,
+        nonLetterTerms: nonLetterOnlyTerms(view.selection),
         term: chosenTerm,
       }
     : undefined,
@@ -680,6 +704,7 @@ const sourcesBlocks = courseSourcesBlocks({
       view.cumulativeGpaSeries.length > 0
         ? view.cumulativeGpaSeries
         : view.gpaSeries,
+    nonLetterTerms: courseNonLetterTerms,
   },
   bounds: scoped.effectiveBounds,
   sources: termSourcesByCode,

@@ -5,6 +5,7 @@
 // each, and a methodology link.
 import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
 import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
+import { nonLetterTotal } from "../../domain/grades/non-letter-grades.ts";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import { serverEquationText } from "../gpa-equation/server-equation-text.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -36,9 +37,16 @@ const rendered = blocks.map((block) => {
     breakdown === undefined
       ? undefined
       : gpaEquationHtml(breakdown, "block", serverEquationText);
+  // A scope with no A to F grades has no GPA to explain, only the reports
+  // its non-letter grades come from.
+  const nonLetterCount =
+    breakdown === undefined && block.nonLetter?.kind === "some"
+      ? nonLetterTotal(block.nonLetter.counts)
+      : undefined;
   return {
     anchorId: block.anchorId,
     mark: block.mark,
+    nonLetterCount,
     reportAttributes:
       block.reportEntity === undefined
         ? {}
@@ -158,6 +166,19 @@ const hasReportLinks = blocks.some((block) =>
                     })}{" "}
                   </>
                 )}
+                {t(m.redactedNote)}
+              </p>
+            </>
+          )}
+          {block.nonLetterCount !== undefined && (
+            <>
+              <h3 class="sc-subhead">
+                {block.scopeText === undefined
+                  ? t(m.nonLetterHeading)
+                  : t(m.nonLetterHeadingScoped, { scope: block.scopeText })}
+              </h3>
+              <p class="sc-notes">
+                {t(m.nonLetterNote, { count: block.nonLetterCount })}{" "}
                 {t(m.redactedNote)}
               </p>
             </>

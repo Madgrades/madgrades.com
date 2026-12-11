@@ -33,7 +33,12 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 ];
 ---
 
-<div class="timeframe-picker" role="group" aria-label={t(m.groupLabel)}>
+<div
+  class="timeframe-picker"
+  role="group"
+  aria-label={t(m.groupLabel)}
+  data-segmented
+>
   {choices.map((choice) =>
     choice.preset === current ? (
       <span
@@ -63,12 +68,11 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 </script>
 
 <style>
-  /* Labels may wrap: an inline-flex picker then stays within its column,
-     which Spanish's three labels pass on a phone. Kept small, as the course
-     page's CSS is at its budget. */
+  /* Labels may wrap to balanced lines: an inline-flex picker then stays
+     within its column, and stretch keeps the segments one height. Kept
+     small, as the course page's CSS is at its budget. */
   .timeframe-picker {
     display: inline-flex;
-    align-items: center;
     padding: 2px;
     background: var(--color-chip-bg);
     border: 1px solid var(--color-border);
@@ -78,6 +82,8 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
   .timeframe-option {
     display: inline-flex;
     align-items: center;
+    text-align: center;
+    text-wrap: balance;
     min-height: 30px;
     padding: 0.25rem 0.65rem;
     font: inherit;

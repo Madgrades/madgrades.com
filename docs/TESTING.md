@@ -37,13 +37,13 @@ runs, and it runs the same way locally (needs Docker):
   UptimeRobot key, whatever the shell or `v2/.env` has.
 - Chromium resolves no host but 127.0.0.1 and localhost
   (`--host-resolver-rules`), so a request to anything else fails at once.
-  Staging and production are never called.
+  The beta and production are never called.
 
 Arguments go to Playwright: `npm run e2e:hermetic -- --project=phone
 course`. The run stops only the container it started.
 
 `npm run e2e` alone reuses a dev server (`npm run dev` with a local api-v2,
-see docs/DEPLOYMENT.md, Local) or `BASE_URL`, such as staging after a
+see docs/DEPLOYMENT.md, Local) or `BASE_URL`, such as the beta after a
 deploy.
 
 - Each checkout runs its own stack on its own ports. Never stop a stack you
@@ -133,6 +133,6 @@ accounts or data in production.
   "Server render check").
 
 Screenshots and Lighthouse run locally before merge. `npm run
-check-examples` checks the home page's search examples against staging
+check-examples` checks the home page's search examples against the beta
 only, since their ranking needs the whole catalogue. Read a failed run with
 `gh run view <id> --log-failed`.

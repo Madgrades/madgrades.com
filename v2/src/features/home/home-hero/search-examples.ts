@@ -8,7 +8,7 @@
  * the API names it), so the examples can be rechecked against the live
  * search:
  *
- *     npm run check-examples                          # staging.madgrades.com
+ *     npm run check-examples                          # beta.madgrades.com
  *     npm run check-examples -- http://localhost:4321 # any site, such as local dev
  *
  * The check asks the site's own suggestion route (what the box itself asks)

@@ -3,6 +3,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import type { SuggestionKind } from "../../api/browser/analytics-events.ts";
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 
 /** The search box's suggestions for what was typed. */
@@ -17,6 +18,23 @@ export type Suggestions =
       readonly instructors: readonly Instructor[];
     }
   | { readonly kind: "failed"; readonly query: string };
+
+/**
+ * What kind of page the option at `index` opens, in the order the list draws
+ * them: courses, then subjects from `subjectStart`, then instructors from
+ * `instructorStart`.
+ */
+export function suggestionKindAt(
+  index: number,
+  subjectStart: number,
+  instructorStart: number,
+): SuggestionKind {
+  return index < subjectStart
+    ? "course"
+    : index < instructorStart
+      ? "subject"
+      : "instructor";
+}
 
 /** How many subjects and instructors the box suggests beside courses. */
 export const entitySuggestionCount = 3;

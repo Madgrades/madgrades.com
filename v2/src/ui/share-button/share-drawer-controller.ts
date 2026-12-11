@@ -1,3 +1,4 @@
+import { track } from "../../api/browser/analytics-events.ts";
 import {
   formatCitations,
   type CitationTarget,
@@ -215,6 +216,7 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
         if (!ok) {
           return;
         }
+        track({ name: "citation_copy", params: { citation_format: format } });
         setCiteCopiedState(dialog, format, true);
         const existing = citeResetTimers.get(format);
         if (existing !== undefined) {
@@ -315,6 +317,7 @@ export function openShareDrawer(options: OpenShareOptions): void {
   resetCiteCopiedStates(dialog);
   document.documentElement.classList.add("share-drawer-open");
   if (!dialog.open) {
+    track({ name: "share_open" });
     dialog.showModal();
   }
 }

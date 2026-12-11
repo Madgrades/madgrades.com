@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shortlistStorageKey } from "../../domain/shortlist/shortlist.ts";
 import {
+  addStoredShortlist,
   clearStoredShortlist,
   readShortlist,
   removeStoredShortlist,
@@ -43,5 +44,22 @@ describe("shortlist browser storage", () => {
     listener.mockClear();
     clearStoredShortlist();
     expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("sends shortlist_add and shortlist_remove once per real change", () => {
+    const analyticsEvent = vi.fn();
+    window.analyticsEvent = analyticsEvent;
+    try {
+      toggleStoredShortlist("gxsj");
+      addStoredShortlist("gxsj");
+      toggleStoredShortlist("gxsj");
+      removeStoredShortlist("gxsj");
+      expect(analyticsEvent.mock.calls).toEqual([
+        ["shortlist_add", {}],
+        ["shortlist_remove", {}],
+      ]);
+    } finally {
+      delete window.analyticsEvent;
+    }
   });
 });

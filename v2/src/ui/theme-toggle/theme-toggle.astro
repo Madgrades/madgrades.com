@@ -70,6 +70,8 @@ const choices = [
 )}
 
 <script>
+  import { track } from "../../api/browser/analytics-events.ts";
+
   const key = "madgrades-theme";
   const contrastKey = "madgrades-contrast";
   const root = document.documentElement;
@@ -101,6 +103,9 @@ const choices = [
   }
 
   function setMode(mode: "system" | "light" | "dark"): void {
+    if (mode !== readPref()) {
+      track({ name: "theme_change", params: { chosen_theme: mode } });
+    }
     try {
       if (mode === "system") {
         localStorage.removeItem(key);

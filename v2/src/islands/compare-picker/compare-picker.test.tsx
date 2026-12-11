@@ -184,4 +184,34 @@ describe("ComparePicker", () => {
     expect(container.querySelector(".compare-picker-spinner")).toBeNull();
     expect(container.querySelector(".compare-picker-skel-row")).toBeNull();
   });
+
+  it("sends compare_open once with the mode when a trigger opens it", () => {
+    const analyticsEvent = vi.fn();
+    window.analyticsEvent = analyticsEvent;
+    const trigger = document.createElement("a");
+    trigger.href = "/search?compareWith=gxsj&replacing=2";
+    trigger.dataset.comparePicker = "";
+    trigger.dataset.compareMode = "replace-second";
+    document.body.append(trigger);
+    try {
+      render(
+        <ComparePicker
+          firstCourse={{ code: "gxsj", title: "Introduction to Algorithms" }}
+          excludeCodes={["gxsj"]}
+          defaultHeading="Compare with COMP SCI 577"
+          defaultFallbackHref="/search?compareWith=gxsj"
+          labels={labels}
+          client={mockClient(suggestions)}
+        />,
+      );
+      fireEvent.click(trigger);
+      expect(analyticsEvent).toHaveBeenCalledOnce();
+      expect(analyticsEvent).toHaveBeenCalledWith("compare_open", {
+        compare_mode: "replace-second",
+      });
+    } finally {
+      trigger.remove();
+      delete window.analyticsEvent;
+    }
+  });
 });

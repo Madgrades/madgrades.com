@@ -1,5 +1,9 @@
 // @vitest-environment jsdom
-import { changeOutcome, watchFilterForms } from "./filter-loading.ts";
+import {
+  changedCourseFilters,
+  changeOutcome,
+  watchFilterForms,
+} from "./filter-loading.ts";
 
 const offlineText = "You're offline. Couldn't load that selection.";
 
@@ -108,5 +112,46 @@ describe("watchFilterForms", () => {
     expect(select.value).toBe("1224");
     expect(chart).not.toHaveAttribute("aria-busy");
     expect(status).toHaveTextContent("");
+  });
+});
+
+describe("changedCourseFilters", () => {
+  it("names the instructor and term pickers that differ from the URL", () => {
+    const current = new URLSearchParams("instructorId=7&termCode=1224");
+    expect(
+      changedCourseFilters(current, [
+        ["instructorId", "7"],
+        ["termCode", ""],
+      ]),
+    ).toEqual(["term"]);
+    expect(
+      changedCourseFilters(new URLSearchParams(), [
+        ["firstInstructorId", "9"],
+        ["firstTermCode", ""],
+        ["compareWith", "gmup"],
+      ]),
+    ).toEqual(["instructor"]);
+  });
+});
+
+describe("course_filter_change", () => {
+  afterEach(() => {
+    delete window.analyticsEvent;
+    window.history.replaceState(null, "", "/");
+    vi.restoreAllMocks();
+  });
+
+  it("is sent once with the picker that changed", () => {
+    setOnline(true);
+    window.history.replaceState(null, "", "/?termCode=1224");
+    const analyticsEvent = vi.fn();
+    window.analyticsEvent = analyticsEvent;
+    const { select } = renderPage();
+    watchFilterForms();
+    choose(select, "");
+    expect(analyticsEvent).toHaveBeenCalledOnce();
+    expect(analyticsEvent).toHaveBeenCalledWith("course_filter_change", {
+      filter_name: "term",
+    });
   });
 });

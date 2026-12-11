@@ -210,13 +210,18 @@ const citationRows = isMultiTerm
         <span>{t(m.reportIssue)}</span>
       </summary>
       <div class="report-panel">
-        <a class="report-action" href={reportLinks.mailtoUrl}>
+        <a
+          class="report-action"
+          href={reportLinks.mailtoUrl}
+          data-issue-report="email"
+        >
           <Icon name="message" size={13} />
           <span>{t(m.reportEmail)}</span>
         </a>
         <a
           class="report-action"
           href={reportLinks.githubUrl}
+          data-issue-report="github"
           target="_blank"
           rel="noopener noreferrer"
         >

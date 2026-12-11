@@ -273,14 +273,106 @@ const printDate = formatCampusDate(chrome.now);
           // eslint-disable-next-line prefer-rest-params
           dataLayer.push(arguments);
         };
-        gtag("js", new Date());
-        // config sends this page's one page_view when gtag.js runs it. It
-        // gets the landing URL now, as campaign tags (utm_*) leave the
+        // The landing URL, taken now, as campaign tags (utm_*) leave the
         // address bar before gtag.js loads (site/campaign-params.ts).
-        gtag("config", ga, { page_location: location.href });
-        window.analyticsEvent = (name, params) => {
+        const landing = location.href;
+        // site_version rides on every event this tag sends, so reports can
+        // split v1 and v2 without relying on the hostname.
+        const settings = { page_location: landing, site_version: "v2" };
+        // gtag.js waits about 3 s after load (below), so a page left sooner
+        // would send nothing. Its page_view and events go to sessionStorage
+        // on pagehide instead, and the next page sends them first, each
+        // with its own page's URL (docs/DECISIONS.md).
+        const carryKey = "mg_ga_carry";
+        // gtag.js ran (so it sends on its own), or failed (blocked).
+        let loaded = false;
+        let blocked = false;
+        let begun = false;
+        const early = [];
+        // What reached this page from the one before, then what this page
+        // sent, both unsent while gtag.js has not run.
+        let inherited = [];
+        const pending = [];
+        const send = (name, params) => {
           gtag("event", name, params);
+          if (!loaded) {
+            pending.push([name, { ...params, page_location: landing }]);
+          }
         };
+        window.analyticsEvent = (name, params) => {
+          if (begun) {
+            send(name, params);
+          } else {
+            early.push([name, params]);
+          }
+        };
+        // A page prerendered on press begins once shown, so it reads what
+        // the page before it carried only after that page has left.
+        const begin = () => {
+          begun = true;
+          let carried = [];
+          try {
+            const raw = JSON.parse(sessionStorage.getItem(carryKey) ?? "[]");
+            sessionStorage.removeItem(carryKey);
+            carried = Array.isArray(raw) ? raw : [];
+          } catch {
+            // Storage refused (a private window) or garbled: nothing carried.
+          }
+          gtag("js", new Date());
+          // config sends this page's one page_view when gtag.js runs it,
+          // unless something was carried, which goes first.
+          gtag("config", ga, {
+            ...settings,
+            send_page_view: carried.length === 0,
+          });
+          if (carried.length > 0) {
+            for (const [name, params] of carried) {
+              gtag("event", name, params);
+            }
+            inherited = carried;
+            gtag("event", "page_view");
+          }
+          for (const [name, params] of early) {
+            send(name, params);
+          }
+        };
+        if (document.prerendering) {
+          document.addEventListener("prerenderingchange", begin, {
+            once: true,
+          });
+        } else {
+          begin();
+        }
+        addEventListener("pagehide", () => {
+          if (loaded || blocked || !begun) {
+            return;
+          }
+          const view = {
+            page_location: landing,
+            page_title: document.title,
+            page_referrer: document.referrer,
+          };
+          try {
+            sessionStorage.setItem(
+              carryKey,
+              // Capped, for a visitor who never stays long enough.
+              JSON.stringify(
+                [...inherited, ["page_view", view], ...pending].slice(-50),
+              ),
+            );
+          } catch {
+            // Storage refused (a private window): the page goes uncounted,
+            // as it would have without carrying.
+          }
+          // Kept in the back-forward cache, the page may come back and load
+          // gtag.js; its queue then holds only the setup, so nothing
+          // carried is sent twice, and pageshow counts the return.
+          dataLayer.length = 0;
+          inherited = [];
+          pending.length = 0;
+          gtag("js", new Date());
+          gtag("config", ga, { ...settings, send_page_view: false });
+        });
         // The share of page views that report web vitals
         // (src/site/web-vitals.ts decides once per page view).
         window.webVitalsSample = Number(vitalsSample);
@@ -305,6 +397,12 @@ const printDate = formatCampusDate(chrome.now);
           started = true;
           const script = document.createElement("script");
           script.async = true;
+          script.onload = () => {
+            loaded = true;
+          };
+          script.onerror = () => {
+            blocked = true;
+          };
           script.src = `https://www.googletagmanager.com/gtag/js?id=${ga}`;
           document.head.append(script);
         };
@@ -368,9 +466,11 @@ const printDate = formatCampusDate(chrome.now);
     <script>
       import { dropCampaignParamsFromAddressBar } from "../../site/campaign-params.ts";
       import { loadOnPress } from "../../site/load-on-press.ts";
+      import { trackLinkClicks } from "../../site/analytics-clicks.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       dropCampaignParamsFromAddressBar();
       reportWebVitals();
+      trackLinkClicks();
       loadOnPress();
     </script>
   </body>

@@ -319,8 +319,18 @@ const customToOptions: readonly SelectOption[] = [
     timeframeCookie,
     timeframeCookieMaxAge,
   } from "../../../domain/terms/timeframe.ts";
+  import { track } from "../../../api/browser/analytics-events.ts";
   import { watchFilterForms } from "./filter-loading.ts";
   watchFilterForms();
+
+  for (const form of document.querySelectorAll(".custom-range-form")) {
+    form.addEventListener("submit", () => {
+      track({
+        name: "course_filter_change",
+        params: { filter_name: "term_range" },
+      });
+    });
+  }
 
   // Clicking a preset persists the visitor's preference cookie; opening a
   // shared URL with ?range=... never touches the cookie.
@@ -328,6 +338,10 @@ const customToOptions: readonly SelectOption[] = [
     "a[data-course-timeframe]",
   )) {
     link.addEventListener("click", () => {
+      track({
+        name: "course_filter_change",
+        params: { filter_name: "timeframe" },
+      });
       const preset = parseTimeframePreset(link.dataset.courseTimeframe);
       if (preset !== undefined) {
         const secure = location.protocol === "https:" ? "; Secure" : "";

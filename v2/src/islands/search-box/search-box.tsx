@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { track } from "../../api/browser/analytics-events.ts";
 import {
   createBrowserApi,
   type BrowserApi,
@@ -45,6 +46,7 @@ import {
   moveActive,
   quickPickQueries,
   setCachedSuggestions,
+  suggestionKindAt,
   wrapTabFocus,
   wrapTabInSheet,
   type Suggestions,
@@ -545,13 +547,28 @@ export function SearchBox(props: SearchBoxProps) {
         const href = hrefs[active];
         if (href !== undefined) {
           event.preventDefault();
+          trackChoice(active);
           window.location.assign(href);
         }
       } else if (highConfidence && courses[0] !== undefined) {
         event.preventDefault();
+        track({
+          name: "search_submit",
+          params: { search_box: variant, search_target: "top_match" },
+        });
         window.location.assign(hrefOf(courses[0]));
       }
     }
+  }
+
+  function trackChoice(index: number) {
+    track({
+      name: "suggestion_choose",
+      params: {
+        search_box: variant,
+        suggestion_kind: suggestionKindAt(index, subjectStart, instructorStart),
+      },
+    });
   }
 
   return (
@@ -568,6 +585,12 @@ export function SearchBox(props: SearchBoxProps) {
       method="get"
       role="search"
       aria-busy={suggestions.kind === "loading"}
+      onSubmit={() => {
+        track({
+          name: "search_submit",
+          params: { search_box: variant, search_target: "results" },
+        });
+      }}
     >
       <div className="search-box-bar">
         {variant === "hero" && (
@@ -794,6 +817,8 @@ export function SearchBox(props: SearchBoxProps) {
           value={value}
         />
       ))}
+      {/* Clicks only count choices; the keyboard picks in onKeyDown. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
       <div
         className={[
           "search-box-results",
@@ -815,6 +840,17 @@ export function SearchBox(props: SearchBoxProps) {
         }}
         onMouseUp={() => {
           resultsPointerRef.current = false;
+        }}
+        onClick={(event) => {
+          // An option's id ends in its index in the list.
+          const option =
+            event.target instanceof Element
+              ? event.target.closest('a[role="option"]')
+              : null;
+          const index = Number(option?.id.slice(`${id}-option-`.length));
+          if (option !== null && Number.isInteger(index)) {
+            trackChoice(index);
+          }
         }}
       >
         {showQuickPicks && (

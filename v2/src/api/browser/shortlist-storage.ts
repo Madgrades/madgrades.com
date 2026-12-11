@@ -1,3 +1,4 @@
+import { track } from "./analytics-events.ts";
 import {
   addToShortlist,
   normalizeShortlistCodes,
@@ -40,19 +41,37 @@ export function writeShortlist(codes: readonly string[]): readonly string[] {
   return normalized;
 }
 
+/**
+ * Writes one course's change and reports it to analytics, but only when the
+ * course went in or out (a full shortlist refuses an add).
+ */
+function changeOne(
+  code: string,
+  change: (codes: readonly string[]) => readonly string[],
+): readonly string[] {
+  const before = readShortlist();
+  const next = writeShortlist(change(before));
+  const had = before.includes(code.trim());
+  const has = next.includes(code.trim());
+  if (had !== has) {
+    track({ name: has ? "shortlist_add" : "shortlist_remove" });
+  }
+  return next;
+}
+
 /** Adds one course to localStorage if not present and under the limit. */
 export function addStoredShortlist(code: string): readonly string[] {
-  return writeShortlist(addToShortlist(readShortlist(), code));
+  return changeOne(code, (codes) => addToShortlist(codes, code));
 }
 
 /** Toggles one course in localStorage and returns the updated shortlist. */
 export function toggleStoredShortlist(code: string): readonly string[] {
-  return writeShortlist(toggleShortlist(readShortlist(), code));
+  return changeOne(code, (codes) => toggleShortlist(codes, code));
 }
 
 /** Removes one course from localStorage and returns the updated shortlist. */
 export function removeStoredShortlist(code: string): readonly string[] {
-  return writeShortlist(removeFromShortlist(readShortlist(), code));
+  return changeOne(code, (codes) => removeFromShortlist(codes, code));
 }
 
 /** Clears all saved courses from localStorage. */

@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { track } from "../../api/browser/analytics-events.ts";
 import {
   createBrowserApi,
   type BrowserApi,
@@ -211,6 +212,7 @@ export function ComparePicker({
     setState({ kind: "idle" });
     setActive(-1);
     setOpen(true);
+    track({ name: "compare_open", params: { compare_mode: options.nextMode } });
 
     const dialog = dialogRef.current;
     if (dialog !== null && !dialog.open) {

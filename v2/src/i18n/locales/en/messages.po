@@ -603,7 +603,7 @@ msgstr "About Madgrades"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.description"
-msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
+msgstr "About Madgrades, an open-source project for UW-Madison course grade distributions."
 
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -918,7 +918,7 @@ msgstr "Beta preview"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.body"
-msgstr "Aside from the extraction backend, we've also rearchitected the backend and frontend serving stack to serve all pages within ~50ms cached, or ~100ms cold. For this we have good old fashioned server-side-rendering to thank. Charts show up right away, even on slow campus wifi."
+msgstr "Beyond the extraction pipeline, we've also rearchitected the backend and frontend serving stack, so every page is served in about 50 ms when cached and about 100 ms when not. For that, we have good old-fashioned server-side rendering to thank. Charts show up right away, even on slow campus Wi-Fi."
 
 #. Heading for the BibTeX citation format block
 #. js-lingui-explicit-id
@@ -1770,7 +1770,7 @@ msgstr "Get notified instantly when seats open up in your courses. Real-time upd
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.phone.body"
-msgstr "Quickly get the data you need without scrolling; the grade chart comes with filters and other tools readily available."
+msgstr "Get the data you need quickly, without scrolling: the grade chart has its filters and other tools right there."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2281,7 +2281,7 @@ msgstr "Madgrades is made for university students. It is not intended for childr
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataNotOfficial"
-msgstr "Madgrades is not affiliated with or endorsed by UW Madison, and this is not official university data."
+msgstr "Madgrades is not affiliated with or endorsed by UW-Madison, and this is not official university data."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2296,7 +2296,7 @@ msgstr "Madgrades makes UW-Madison's public grade reports searchable by course, 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
-msgstr "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built."
+msgstr "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW-Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2747,12 +2747,12 @@ msgstr "Pages"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.title"
-msgstr "Pages load fast... like really fast"
+msgstr "Pages load fast. Like, really fast."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
-msgstr "Parsing, data extraction, and other processes we do can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
+msgstr "Parsing, data extraction, and our other processing steps can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
 
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
@@ -3674,7 +3674,7 @@ msgstr "Term"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
-msgstr "The data is provided as is, without warranty of any kind."
+msgstr "The data is provided as-is, without warranty of any kind."
 
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
@@ -4047,7 +4047,7 @@ msgstr "We do not sell your personal information. We share it only with the prov
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.body"
-msgstr "We improved the dark mode, but we also introduce accessibility features: a high contrast mode, striped bars for comparing courses. Additionally the website is translated to Spanish and Chinese if you prefer to read in those languages."
+msgstr "We improved dark mode and added accessibility features: a high-contrast mode and striped bars for comparing courses. The site is also available in Spanish and Chinese, if you prefer to read in those languages."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4057,7 +4057,7 @@ msgstr "We use encrypted connections (HTTPS) for everything, never store API key
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.body"
-msgstr "We've rearchitected the data parsing and extracting stack for improved accuracy, provenance, and maintainability. We propagate the source of every number and calculation we get from the PDF archives onto the website itself. You can tap the † beside GPAs for the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue."
+msgstr "We've rearchitected the stack that parses and extracts the data, for better accuracy, provenance, and maintainability. Every number and calculation now carries its source from the registrar's PDFs all the way onto the website. Tap the † beside a GPA to see the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4177,7 +4177,7 @@ msgstr "Where the data comes from"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.corrections.body"
-msgstr "While rebuilding we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs all the way to what you see on the site."
+msgstr "While rebuilding, we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs, all the way through to what you see on the site."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

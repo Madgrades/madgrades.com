@@ -225,6 +225,66 @@ never numbers and operators in plain text.
 - Keep the school name "UW-Madison" untranslated in localized catalogs (such as `zh-CN`).
 - Errors say what happened and what to do.
 
+### Designing new features for students (owner, 2026-12-11)
+
+Readers are UW-Madison students on a phone, often first-years who have
+never seen Madgrades and don't know our words. Every new feature, and
+every change to copy or layout, follows these:
+
+1. **Picture first, words second.** Build from the site's components
+   (course and instructor cards with mini grade bars, chips, chart
+   cards). If a section needs a paragraph to explain itself, redesign it.
+2. **No status labels when things are fine.** Say something only when
+   the student needs to act or be careful, in a plain sentence: "We
+   couldn't fully understand this requirement, so we can't check it for
+   you", not "Partly read".
+3. **Details behind "Show...".** Exact source wording, method notes and
+   change history start collapsed.
+4. **Disclaimers are explicit and visible,** once per place they matter,
+   not repeated under every block.
+5. **Every label passes the first-year test:** a student who has never
+   seen Madgrades understands it on first read, without a tooltip.
+6. **Extras never crowd out grades.** New features sit below the grade
+   content, or behind a flag or Labs, until they earn their place.
+
+Writing rules:
+
+- Say what a number counts and where it comes from: "About 810 students a
+  year", not "~810/yr".
+- Use the reader's words, not ours. Retired: cumulative, non-letter,
+  term source, variant, parse, edition, provenance, Avg, yrs, `/yr`, `~`
+  before a number. Write "grades outside A to F", "all semesters",
+  "average GPA", "years", "about".
+- Keep the subject and the verb. A button says what it does ("Show COMP
+  SCI average"); a status is a sentence ("Not offered since Fall 2018").
+- No unexplained symbols. A † always has its footnote below (see
+  Footnotes); `~`, `·` and `<` are not words.
+- Explain an unavoidable term once, nearby or linked: GPA's letter scale
+  sits in the GPA help tip; "Degree Audit (DARS)" names what it is the
+  first time it appears.
+- Sentence case for labels and buttons; title case only for page titles
+  kept for v1 parity.
+- Plain is not wordy. Short beats complete; one line under a title. No
+  stacked noun phrases ("offering cadence data notes"), vague hedges or
+  filler ("robust", "seamless", "leverage").
+- Check the longest translation at a phone width (375px): labels may
+  wrap to two lines, never truncate.
+
+Before and after, from the 2026-12-11 copy audit (#695):
+
+| Before | After |
+| --- | --- |
+| Cumulative (chart title) | All semesters |
+| B to AB, ~B (beside the GPA) | between B and AB, close to B |
+| All-time Avg GPA | Average GPA, all time |
+| ~810 students/yr | About 810 students a year |
+| vs. COMP SCI, vs. Last 5 yrs | Show COMP SCI average, Show last 5 years |
+| 181 non-letter grades | 181 grades outside A to F |
+| 60 term sources | Reports from 60 semesters |
+| Not offered recently · last Fall 2018 | Not offered since Fall 2018 |
+| Comparison Mode | Comparing courses |
+| Read in full, Reads as met (prerequisites design) | nothing when fine; "Based on what you ticked, you have the courses the Guide lists." |
+
 ### Glossary
 
 One word per meaning, on every screen and in every language.
@@ -233,7 +293,9 @@ One word per meaning, on every screen and in every language.
 | --- | --- | --- |
 | A term (Fall 2024) | semester in pickers, term in data | session |
 | A to F grades given | grades | students (except the chart axis, as today) |
-| Average GPA | GPA | grade point |
+| Average GPA | GPA, average GPA | grade point, Avg |
+| S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
+| Every semester we have | all semesters, all time | cumulative |
 
 ### Translations
 

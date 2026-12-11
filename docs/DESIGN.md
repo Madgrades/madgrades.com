@@ -201,6 +201,22 @@ same page. So:
   (same-page fragment, target below, same mark, one footnote per mark) and
   clicks each on the compare page and the shortlist.
 
+### Formulas (owner, 2026-12-11)
+
+Every formula or calculation shown to people is typeset in one style:
+native MathML from `gpaEquationHtml` (`v2/src/domain/grades/gpa-equation.ts`),
+never numbers and operators in plain text.
+
+- A footnote's full GPA sum is a displayed fraction (`"block"`); a row or
+  a sentence uses the inline form, `(… ) / n = gpa` (`"inline"`).
+- Each equation has a translated screen-reader label
+  (`gpaEquation.aria`).
+- A long sum wraps between its `count × weight +` groups on a phone; the
+  page never scrolls sideways.
+- Guard: `e2e/math-style.spec.ts` fails when a page kind's text, outside
+  `<math>`, has a number beside ×, ÷ or =, a Σ, a `(…) / n` or a list of
+  grade counts.
+
 ## 6. Copy voice
 
 - Plain words that say what the tap does. Sentence case.
@@ -251,6 +267,7 @@ text uses CJK system fonts listed after the Latin web fonts in
 | No color literals | review; literals live only in `v2/src/theme/` |
 | Back lands where expected | back-contract e2e spec |
 | Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
+| Every calculation is typeset as MathML | `e2e/math-style.spec.ts` |
 | Every island has stories; every server component a Container API test or page screenshot | `*.stories.tsx` beside each island; `e2e/screenshots.spec.ts` |
 | Light and dark look right | screenshot tests |
 | Every string translated | i18n lint and catalog test |

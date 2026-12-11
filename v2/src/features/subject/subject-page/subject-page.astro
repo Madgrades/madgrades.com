@@ -696,11 +696,15 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   {hasSourcesDisclosure && (
     <SourcesCalculation
       id="sources"
-      grades={scoped.grades}
-      nonLetter={scoped.nonLetter}
-      scopeLabel={baselineLabel}
-      range={range}
-      citations={sourcesCitations}
+      blocks={[
+        {
+          grades: scoped.grades,
+          nonLetter: scoped.nonLetter,
+          scopeLabel: baselineLabel,
+          range,
+          citations: sourcesCitations,
+        },
+      ]}
     />
   )}
 </div>

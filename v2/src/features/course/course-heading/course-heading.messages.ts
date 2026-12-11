@@ -23,6 +23,12 @@ export const courseHeadingMessages = {
     comment:
       "Label beside a course's average GPA when scoped to a custom semester range.",
   },
+  filteredGpa: /*i18n*/ {
+    id: "course.filteredGpaStat",
+    message: "Avg GPA",
+    comment:
+      "Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.",
+  },
   driftHint: /*i18n*/ {
     id: "course.driftHint",
     message: "{gpa} last 5 yrs",

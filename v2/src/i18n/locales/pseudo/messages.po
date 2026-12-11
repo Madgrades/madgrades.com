@@ -787,6 +787,11 @@ msgid "explore.apply"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr ""
@@ -819,6 +824,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.gpaTitle"
+msgstr ""
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr ""
 
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
@@ -982,11 +993,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1505,11 +1511,6 @@ msgstr ""
 msgid "theme.dark"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.everyone.body"
-msgstr ""
-
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1746,6 +1747,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.title"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2847,10 +2853,20 @@ msgstr ""
 msgid "search.quickFilters"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr ""
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2962,11 +2978,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use1"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3649,11 +3660,6 @@ msgstr ""
 msgid "gpaChart.tapAgainFilter"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.sources.body"
-msgstr ""
-
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -3699,11 +3705,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4004,6 +4005,12 @@ msgstr ""
 msgid "shortlist.viewMine"
 msgstr ""
 
+#. Accessible label for the superscript dagger beside a chart legend's GPA, such as 'Cumulative · 2.88 GPA †'; it opens that GPA's calculation in Sources & calculation.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.sourcesFootnoteAria"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedNotice"
@@ -4049,8 +4056,18 @@ msgid "privacy.sharingIntro"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.body"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.body"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4166,6 +4183,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.body"
 msgstr ""
 
 #. js-lingui-explicit-id

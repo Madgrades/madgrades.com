@@ -140,7 +140,9 @@ function candidateCodesOf(
 ): readonly string[] {
   return course.codes !== undefined && course.codes.length > 0
     ? course.codes
-    : course.subjectCodes.map((s) => `${abbreviations[s] ?? s} ${course.number}`);
+    : course.subjectCodes.map(
+        (s) => `${abbreviations[s] ?? s} ${course.number}`,
+      );
 }
 
 /**
@@ -300,6 +302,66 @@ export function bindMobileSearchViewport(
     document.documentElement.style.removeProperty(heightVar);
     document.documentElement.classList.remove(lockClass);
   };
+}
+
+/** The elements Tab stops on inside a container, in order, if drawn. */
+function tabStops(container: HTMLElement): HTMLElement[] {
+  return [
+    ...container.querySelectorAll<HTMLElement>(
+      "a[href], button, input, select, textarea, [tabindex]",
+    ),
+  ].filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.matches(":disabled, [type='hidden']") &&
+      el.getClientRects().length > 0 &&
+      getComputedStyle(el).visibility !== "hidden",
+  );
+}
+
+/**
+ * Keeps Tab and Shift+Tab inside a full-screen search (the header's search
+ * sheet or the home box's focus mode) while `active` says it covers the
+ * page, wrapping from the last stop to the first and back. A native modal
+ * dialog would let focus leave for the browser's own controls.
+ */
+export function wrapTabFocus(
+  container: HTMLElement,
+  active: () => boolean,
+): () => void {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Tab" || event.defaultPrevented || !active()) {
+      return;
+    }
+    const stops = tabStops(container);
+    const first = stops[0];
+    const last = stops.at(-1);
+    if (first === undefined || last === undefined) {
+      return;
+    }
+    const at = document.activeElement;
+    if (event.shiftKey && (at === first || !container.contains(at))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (at === last || !container.contains(at))) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  container.addEventListener("keydown", onKeyDown);
+  return () => {
+    container.removeEventListener("keydown", onKeyDown);
+  };
+}
+
+/** Wraps Tab inside the dialog around the form while it is open as a modal. */
+export function wrapTabInSheet(
+  form: HTMLFormElement,
+): (() => void) | undefined {
+  const sheet = form.closest("dialog");
+  return sheet === null
+    ? undefined
+    : wrapTabFocus(sheet, () => sheet.matches(":modal"));
 }
 
 /** The option a key press moves to, wrapping around; -1 is the input. */

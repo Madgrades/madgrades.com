@@ -333,7 +333,7 @@ in the edge cache.
 
 The handshake to Cloudflare is about 50 ms either way, so a HIT saves the
 origin round trip and render, about 55 ms here and more for visitors
-farther from Virginia.
+farther from the origin.
 
 Cloudflare raises the browser `max-age=0` to `max-age=3600` (the Cache
 Rule leaves browser TTL at the zone default), so a browser can reuse an

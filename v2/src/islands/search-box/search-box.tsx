@@ -45,6 +45,8 @@ import {
   moveActive,
   quickPickQueries,
   setCachedSuggestions,
+  wrapTabFocus,
+  wrapTabInSheet,
   type Suggestions,
   type TryChip,
 } from "./suggestions.ts";
@@ -110,6 +112,12 @@ export interface SearchBoxProps {
 
 const debounceMs = 80;
 
+/**
+ * How long the result count waits before it is announced, so a fast typist
+ * hears one count when they pause instead of one per letter.
+ */
+const announceDelayMs = 500;
+
 function offeringLabel(offering: Offering, labels: SearchBoxLabels): string {
   switch (offering) {
     case "every-term":
@@ -152,6 +160,10 @@ export function SearchBox(props: SearchBoxProps) {
     kind: "closed",
   });
   const [active, setActive] = useState(-1);
+  // Whether the arrow keys (not the mouse) moved the highlight last; only
+  // they draw a focus ring on it.
+  const [keyboardActive, setKeyboardActive] = useState(true);
+  const [announcement, setAnnouncement] = useState("");
   const [focused, setFocused] = useState(false);
   const [previewId, setPreviewId] = useState<string | undefined>(undefined);
   const [hoverPreviewId, setHoverPreviewId] = useState<string | undefined>(
@@ -164,6 +176,8 @@ export function SearchBox(props: SearchBoxProps) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const resultsPointerRef = useRef(false);
+  // Set while focus is put back in the box, so it doesn't reopen the list.
+  const restoringFocusRef = useRef(false);
   const placeholder = useTypedExample(props.examplesUrl) ?? labels.placeholder;
 
   const mobileFocused = variant === "hero" && focused;
@@ -235,6 +249,23 @@ export function SearchBox(props: SearchBoxProps) {
           : undefined,
     });
   }, [mobileFocused, open, variant]);
+
+  useEffect(() => {
+    // The home box's focus mode covers the page on phones, so Tab stays in it.
+    const form = formRef.current;
+    if (variant !== "hero" || !mobileFocused || form === null) {
+      return undefined;
+    }
+    return wrapTabFocus(form, isPhoneViewport);
+  }, [variant, mobileFocused]);
+
+  useEffect(() => {
+    // So does the header's search sheet, the dialog the box sits in on phones.
+    const form = formRef.current;
+    return variant === "header" && form !== null
+      ? wrapTabInSheet(form)
+      : undefined;
+  }, [variant]);
 
   function search(text: string, delay = debounceMs) {
     clearTimeout(timerRef.current);
@@ -334,10 +365,28 @@ export function SearchBox(props: SearchBoxProps) {
     }
   }
 
-  function closeFocus() {
-    setFocused(false);
+  /** Closes the list, dropping any lookup still on its way. */
+  function close() {
+    clearTimeout(timerRef.current);
+    requestRef.current?.abort();
     setSuggestions({ kind: "closed" });
-    inputRef.current?.blur();
+    setActive(-1);
+  }
+
+  /**
+   * Leaves the hero's phone focus mode. From the keyboard, focus goes back
+   * to the box so it isn't lost on the page; a tap drops it, so the phone's
+   * keyboard doesn't open again.
+   */
+  function closeFocus(fromKeyboard: boolean) {
+    setFocused(false);
+    close();
+    if (fromKeyboard) {
+      restoringFocusRef.current = true;
+      inputRef.current?.focus();
+    } else {
+      inputRef.current?.blur();
+    }
   }
 
   const hrefOf = (course: CourseSuggestion) =>
@@ -367,15 +416,17 @@ export function SearchBox(props: SearchBoxProps) {
     instructorOptions,
     subjects,
   );
-  // One list for the arrow keys: subjects, instructors, live preview card (when shown), then other matches.
+  // One list for the arrow keys, in the order the options are drawn: the
+  // live preview card (when shown), other matches, subjects, instructors.
   const hrefs = [
-    ...subjectOptions.map((subject) => subjectPath(subject)),
-    ...instructorOptions.map((instructor) => instructorPath(instructor)),
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
+    ...subjectOptions.map((subject) => subjectPath(subject)),
+    ...instructorOptions.map((instructor) => instructorPath(instructor)),
   ];
-  const courseStart = subjectOptions.length + instructorOptions.length;
-  const otherStart = courseStart + (hasLive ? 1 : 0);
+  const otherStart = hasLive ? 1 : 0;
+  const subjectStart = otherStart + otherCourses.length;
+  const instructorStart = subjectStart + subjectOptions.length;
   const hasList =
     otherCourses.length > 0 ||
     subjectOptions.length > 0 ||
@@ -384,8 +435,48 @@ export function SearchBox(props: SearchBoxProps) {
   const grouped = subjectOptions.length + instructorOptions.length > 0;
   const showQuickPicks =
     inModalDialog && suggestions.kind === "closed" && query.trim() === "";
+  // The list is a listbox only while it has options to choose (or they are
+  // loading); a message alone is announced through the live region instead.
+  const expanded = loading || (ready !== undefined && !empty);
+  const activeId = expanded && active >= 0 ? optionId(active) : undefined;
   const listId = `${id}-list`;
-  const optionId = (index: number) => `${id}-option-${String(index)}`;
+  function optionId(index: number): string {
+    return `${id}-option-${String(index)}`;
+  }
+
+  const spoken =
+    suggestions.kind === "failed"
+      ? labels.unavailable
+      : ready === undefined
+        ? ""
+        : empty
+          ? labels.noResults
+          : hrefs.length === 1
+            ? labels.oneResult
+            : fillCount(labels.resultsCount, String(hrefs.length));
+  useEffect(() => {
+    // Cleared at once, so the same count is announced again next time.
+    if (spoken === "") {
+      setAnnouncement("");
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setAnnouncement(spoken);
+    }, announceDelayMs);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [spoken]);
+
+  /** Highlights an option by index, as the mouse does on hover. */
+  function hover(index: number) {
+    return (event: PointerEvent) => {
+      if (event.pointerType === "mouse" && index !== active) {
+        setActive(index);
+        setKeyboardActive(false);
+      }
+    };
+  }
 
   function pickSample(event: { preventDefault: () => void }, sample: string) {
     event.preventDefault();
@@ -398,31 +489,57 @@ export function SearchBox(props: SearchBoxProps) {
   }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
+    // Keys typed into an input method (such as pinyin) pick its candidates.
+    // Safari sends the Enter that ends one as keyCode 229 after
+    // compositionend, so isComposing alone misses it.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
+      if (!expanded) {
+        // Down opens the list again after Escape closed it.
+        if (event.key === "ArrowDown" && query.trim() !== "") {
+          search(query, 0);
+        }
+        return;
+      }
       const next = moveActive(active, hrefs.length, event.key);
       setActive(next);
+      setKeyboardActive(true);
       setHoverPreviewId(undefined);
-      if (next >= otherStart) {
+      if (next >= otherStart && next < subjectStart) {
         const pickedCourse = otherCourses[next - otherStart];
         if (pickedCourse !== undefined) {
           setPreviewId(pickedCourse.id);
         }
-      } else if (
-        next === courseStart &&
-        topHasLive &&
-        courses[0] !== undefined
-      ) {
-        setPreviewId(courses[0].id);
+      } else if (next === 0 && hasLive && topHasLive) {
+        setPreviewId(courses[0]?.id);
+      }
+      const option = document.getElementById(optionId(next));
+      if (option !== null && "scrollIntoView" in option) {
+        option.scrollIntoView({ block: "nearest" });
       }
     } else if (event.key === "Escape") {
-      clearTimeout(timerRef.current);
-      requestRef.current?.abort();
-      if (variant === "hero") {
-        setFocused(false);
+      // First Escape closes the list (and the hero's phone focus mode), the
+      // next clears the text; after that it is the page's, as in a dialog.
+      if (suggestions.kind !== "closed" || mobileFocused) {
+        event.preventDefault();
+        if (variant === "hero") {
+          setFocused(false);
+        }
+        close();
+      } else if (query !== "") {
+        event.preventDefault();
+        setQuery("");
+        setPreviewId(undefined);
+        setHoverPreviewId(undefined);
       }
-      setSuggestions({ kind: "closed" });
-      setActive(-1);
+    } else if (event.key === "Tab") {
+      // Tab moves on without choosing: the options are links to pages, so
+      // Tab never navigates, as on most search boxes.
+      close();
     } else if (event.key === "Enter") {
       if (active >= 0) {
         const href = hrefs[active];
@@ -458,7 +575,10 @@ export function SearchBox(props: SearchBoxProps) {
             type="button"
             className="search-box-back"
             aria-label={labels.closeSearch}
-            onClick={closeFocus}
+            onClick={(event) => {
+              // A click from Enter or Space has no pointer detail.
+              closeFocus(event.detail === 0);
+            }}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -490,10 +610,10 @@ export function SearchBox(props: SearchBoxProps) {
             placeholder={placeholder}
             value={query}
             role="combobox"
-            aria-expanded={open}
+            aria-expanded={expanded}
             aria-controls={listId}
             aria-autocomplete="list"
-            aria-activedescendant={active >= 0 ? optionId(active) : undefined}
+            aria-activedescendant={activeId}
             onClick={() => {
               if (variant === "hero") {
                 setFocused(true);
@@ -507,11 +627,22 @@ export function SearchBox(props: SearchBoxProps) {
                 setFocused(true);
               }
               setQuery(event.currentTarget.value);
+              // An input method's half-typed text (such as pinyin) is not a
+              // query yet; compositionend searches for what it produced.
+              if (!(event as InputEvent).isComposing) {
+                search(event.currentTarget.value);
+              }
+            }}
+            onCompositionEnd={(event) => {
               search(event.currentTarget.value);
             }}
             onKeyDown={onKeyDown}
             onFocus={() => {
               resultsPointerRef.current = false;
+              if (restoringFocusRef.current) {
+                restoringFocusRef.current = false;
+                return;
+              }
               if (variant === "header") {
                 setFocused(true);
               }
@@ -550,7 +681,7 @@ export function SearchBox(props: SearchBoxProps) {
                 return;
               }
               setFocused(false);
-              setSuggestions({ kind: "closed" });
+              close();
             }}
           />
           {query !== "" && (
@@ -562,7 +693,7 @@ export function SearchBox(props: SearchBoxProps) {
                 setQuery("");
                 setPreviewId(undefined);
                 setHoverPreviewId(undefined);
-                setSuggestions({ kind: "closed" });
+                close();
                 inputRef.current?.focus();
               }}
             >
@@ -673,7 +804,10 @@ export function SearchBox(props: SearchBoxProps) {
           .filter(Boolean)
           .join(" ")}
         id={listId}
-        role="listbox"
+        role={expanded ? "listbox" : undefined}
+        aria-label={expanded ? labels.label : undefined}
+        aria-busy={loading || undefined}
+        data-keyboard={keyboardActive || undefined}
         tabIndex={-1}
         hidden={!open}
         onMouseDown={() => {
@@ -703,12 +837,10 @@ export function SearchBox(props: SearchBoxProps) {
           </div>
         )}
         {suggestions.kind === "failed" && (
-          <p className="search-box-message" role="status" aria-live="polite">
-            {labels.unavailable}
-          </p>
+          <p className="search-box-message">{labels.unavailable}</p>
         )}
         {suggestions.kind === "ready" && empty && (
-          <div className="search-box-message" role="status" aria-live="polite">
+          <div className="search-box-message">
             <strong>{labels.noResults}</strong>
             <span>{labels.noResultsHint}</span>
           </div>
@@ -717,8 +849,9 @@ export function SearchBox(props: SearchBoxProps) {
         {previewCourse !== undefined &&
           previewCourse.grades?.kind === "graded" && (
             <LiveCourseChart
-              id={optionId(courseStart)}
-              selected={courseStart === active}
+              id={optionId(0)}
+              selected={active === 0}
+              onPointerMove={hover(0)}
               confident={highConfidence && previewCourse.id === courses[0]?.id}
               course={previewCourse}
               href={hrefOf(previewCourse)}
@@ -746,15 +879,20 @@ export function SearchBox(props: SearchBoxProps) {
                       id={optionId(optionIndex)}
                       role="option"
                       aria-selected={optionIndex === active}
+                      lang="en"
+                      tabIndex={-1}
                       className="search-box-option search-box-option-course"
                       href={hrefOf(course)}
+                      onPointerMove={hover(optionIndex)}
                     >
+                      {/* The spaces between the flex items aren't drawn, but
+                          keep the words apart in the option's name. */}
                       <span className="search-box-option-main">
-                        <span className="search-box-title">{course.title}</span>
+                        <span className="search-box-title">{course.title}</span>{" "}
                         <span className="search-box-meta">
                           <span className="search-box-code">
                             {courseCode(course, subjects)}
-                          </span>
+                          </span>{" "}
                           {course.lastTermLabel !== undefined && (
                             <span className="search-box-level">
                               {course.lastTermLabel}
@@ -797,17 +935,20 @@ export function SearchBox(props: SearchBoxProps) {
                 {labels.subjects}
               </div>
               {subjectOptions.map((subject, index) => {
-                const at = index;
+                const at = subjectStart + index;
                 return (
                   <a
                     key={subject.code}
                     id={optionId(at)}
                     role="option"
                     aria-selected={at === active}
+                    lang="en"
+                    tabIndex={-1}
                     className="search-box-option"
                     href={subjectPath(subject)}
+                    onPointerMove={hover(at)}
                   >
-                    <span className="search-box-title">{subject.name}</span>
+                    <span className="search-box-title">{subject.name}</span>{" "}
                     <span className="search-box-code">
                       {subject.abbreviation}
                     </span>
@@ -826,15 +967,18 @@ export function SearchBox(props: SearchBoxProps) {
                 {labels.instructors}
               </div>
               {instructorOptions.map((instructor, index) => {
-                const at = subjectOptions.length + index;
+                const at = instructorStart + index;
                 return (
                   <a
                     key={instructor.id}
                     id={optionId(at)}
                     role="option"
                     aria-selected={at === active}
+                    lang="en"
+                    tabIndex={-1}
                     className="search-box-option"
                     href={instructorPath(instructor)}
+                    onPointerMove={hover(at)}
                   >
                     <span className="search-box-title">{instructor.name}</span>
                   </a>
@@ -850,11 +994,7 @@ export function SearchBox(props: SearchBoxProps) {
         aria-live="polite"
         aria-atomic="true"
       >
-        {suggestions.kind === "ready" && hrefs.length > 0
-          ? hrefs.length === 1
-            ? labels.oneResult
-            : fillCount(labels.resultsCount, String(hrefs.length))
-          : ""}
+        {announcement}
       </div>
     </form>
   );
@@ -930,13 +1070,16 @@ function SearchBoxSkeleton() {
 function LiveCourseChart(props: {
   readonly id: string;
   readonly selected: boolean;
+  readonly onPointerMove: (event: PointerEvent) => void;
   readonly confident: boolean;
   readonly course: CourseSuggestion;
   readonly href: string;
   readonly subjects: SubjectNames;
   readonly labels: SearchBoxLabels;
 }) {
-  const { id, selected, confident, course, href, subjects, labels } = props;
+  const { id, selected, onPointerMove, confident, course, href, subjects } =
+    props;
+  const { labels } = props;
   if (course.grades?.kind !== "graded") {
     return null;
   }
@@ -960,12 +1103,18 @@ function LiveCourseChart(props: {
         .filter(Boolean)
         .join(" ")}
       href={href}
-      aria-label={course.title}
+      tabIndex={-1}
+      onPointerMove={onPointerMove}
+      // Named by its text, code and title first; the bars are drawing only.
     >
       <div className="search-box-live-head">
         <div className="search-box-live-titles">
-          <span className="search-box-live-code">{code}</span>
-          <span className="search-box-live-title">{course.title}</span>
+          <span className="search-box-live-code" lang="en">
+            {code}
+          </span>{" "}
+          <span className="search-box-live-title" lang="en">
+            {course.title}
+          </span>
         </div>
         <svg
           className="search-box-live-chevron"
@@ -1007,9 +1156,12 @@ function LiveCourseChart(props: {
             </span>
           )}
           {course.offering !== undefined && perYear > 0 && (
-            <span className="search-box-live-sep" aria-hidden="true">
-              ·
-            </span>
+            <>
+              {" "}
+              <span className="search-box-live-sep" aria-hidden="true">
+                ·
+              </span>{" "}
+            </>
           )}
           {perYear > 0 && (
             <span className="search-box-live-cue">
@@ -1065,12 +1217,12 @@ function LiveCourseChart(props: {
       </div>
       <div className="search-box-live-foot">
         <span className="search-box-live-scope">
-          <span>{timeframeLabel(course.gradesTimeframe, labels)}</span>
+          <span>{timeframeLabel(course.gradesTimeframe, labels)}</span>{" "}
           <span className="search-box-live-sep" aria-hidden="true">
             ·
-          </span>
+          </span>{" "}
           <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
-        </span>
+        </span>{" "}
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>
         )}
@@ -1154,11 +1306,16 @@ function SuggestionSpark(props: {
     return null;
   }
   return (
+    // A pointer shortcut for what the arrow keys already do (they move the
+    // preview), kept out of the tab order and the listbox's children, which
+    // may only be options.
     <button
       type="button"
       className="search-box-spark-btn"
       aria-label={label}
       aria-pressed={pressed}
+      aria-hidden="true"
+      tabIndex={-1}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") {
           onHoverStart();

@@ -30,7 +30,7 @@ export const aboutMessages = {
   dataSource: /*i18n*/ {
     id: "about.dataSource",
     message:
-      "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically.",
+      "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built.",
   },
   dataNotOfficial: /*i18n*/ {
     id: "about.dataNotOfficial",
@@ -40,7 +40,7 @@ export const aboutMessages = {
   dataErrors: /*i18n*/ {
     id: "about.dataErrors",
     message:
-      "Parsing and matching can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone.",
+      "Parsing, data extraction, and other processes we do can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone.",
   },
   dataAsIs: /*i18n*/ {
     id: "about.dataAsIs",

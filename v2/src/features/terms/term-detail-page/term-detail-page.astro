@@ -219,9 +219,13 @@ const hasSourcesDisclosure =
     <div class="section">
       <SourcesCalculation
         id="sources"
-        grades={view.grades}
-        scopeLabel={label}
-        citations={sourcesCitations}
+        blocks={[
+          {
+            grades: view.grades,
+            scopeLabel: label,
+            citations: sourcesCitations,
+          },
+        ]}
       />
     </div>
   )}

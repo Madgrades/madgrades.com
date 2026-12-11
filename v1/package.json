@@ -39,6 +39,7 @@
     "build-js": "vite build",
     "build": "npm-run-all git-info build-css build-js",
     "preview": "vite preview",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"src/**/*.test.js\"",
     "deploy": "npm run build && mv build/index.html build/200.html && surge build",
     "deploy-prod": "npm run build && mv build/index.html build/200.html && surge build madgrades.com"
   },

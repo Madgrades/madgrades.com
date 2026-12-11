@@ -192,7 +192,7 @@ a new entry, not an edit.
   (staging.madgrades.com then, beta.madgrades.com now) makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
   any `zh` in `Accept-Language` (docs/DEPLOYMENT.md, "Edge cache"). Why:
   repeat loads then come from the nearest Cloudflare location (about 10 to
-  20 ms) instead of the origin in Virginia. The origin's `private` on
+  20 ms) instead of the origin. The origin's `private` on
   Chinese pages means a rule that drifts can at worst serve an English page
   to a Chinese reader, never the reverse. No API token, so no purge on
   deploy: the edge TTL is 5 minutes, browsers revalidate every time
@@ -320,7 +320,7 @@ a new entry, not an edit.
   GitHub-hosted runners, against a hermetic stack** (2026-12-08). A spec
   broken on main had passed review because the suite only ran by hand. The
   bootstrap rule "Hosted runners cost money ... Run CI on a self-hosted
-  runner on the dev machine" and "the full suite runs with a `ci` label or
+  runner" and "the full suite runs with a `ci` label or
   on main" exist to save paid minutes; this repository is public, so
   standard GitHub-hosted runners are free and the reason does not apply.
   The suite takes well under a minute on a fixture, so it runs on every PR
@@ -614,3 +614,12 @@ a new entry, not an edit.
   match `data-theme`, and a hidden lazy image is never fetched. Dates on
   the page are plain text: the anchors (including `#gpa-math` and
   `#cite-and-print` from the old entries) stay on the elements.
+- **A filtered course page's headline GPA is the selection's** (2026-12-10,
+  owner request, #569). With an instructor or semester filter the heading
+  shows that selection's Avg GPA, grade count and span, with the
+  selection's name above the label; the whole course's GPA stays visible
+  as the chart's Cumulative series. This replaces #427's all-time headline
+  under a filter, which left the † beside it explaining a different number.
+  Every GPA on the page carries a † to its own calculation in "Sources &
+  calculation" (`#sources-selection`, `#sources-cumulative`; `#sources`
+  when unfiltered).

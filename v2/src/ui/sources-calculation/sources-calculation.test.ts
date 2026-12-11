@@ -10,38 +10,42 @@ describe("SourcesCalculation", () => {
     const html = await container.renderToString(SourcesCalculation, {
       props: {
         id: "sources",
-        grades: gradesFromCounts({
-          A: 120,
-          AB: 80,
-          B: 60,
-          BC: 20,
-          C: 15,
-          D: 3,
-          F: 2,
-        }),
-        nonLetter: nonLetterFromCounts({
-          S: 10,
-          U: 2,
-          CR: 0,
-          N: 0,
-          P: 0,
-          I: 1,
-          NW: 0,
-          NR: 0,
-          Other: 0,
-        }),
-        scopeLabel: "All time",
-        range: "Fall 2020 to Spring 2026",
-        citations: [
+        blocks: [
           {
-            termCode: 1264,
-            termLabel: "Spring 2026",
-            highlighted: false,
-            pdfHref: "/sources/pdf/1264.pdf#page=110",
-            pdfPages: "p. 110",
-            csvHref:
-              "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
-            report: { termLabel: "Spring 2026", gpa: "3.10" },
+            grades: gradesFromCounts({
+              A: 120,
+              AB: 80,
+              B: 60,
+              BC: 20,
+              C: 15,
+              D: 3,
+              F: 2,
+            }),
+            nonLetter: nonLetterFromCounts({
+              S: 10,
+              U: 2,
+              CR: 0,
+              N: 0,
+              P: 0,
+              I: 1,
+              NW: 0,
+              NR: 0,
+              Other: 0,
+            }),
+            scopeLabel: "All time",
+            range: "Fall 2020 to Spring 2026",
+            citations: [
+              {
+                termCode: 1264,
+                termLabel: "Spring 2026",
+                highlighted: false,
+                pdfHref: "/sources/pdf/1264.pdf#page=110",
+                pdfPages: "p. 110",
+                csvHref:
+                  "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
+                report: { termLabel: "Spring 2026", gpa: "3.10" },
+              },
+            ],
           },
         ],
       },
@@ -67,10 +71,78 @@ describe("SourcesCalculation", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourcesCalculation, {
       props: {
-        grades: { kind: "none" },
-        citations: [],
+        blocks: [{ grades: { kind: "none" }, citations: [] }],
       },
     });
     expect(html).not.toContain("<details");
+  });
+
+  it("renders one labelled calculation per block, each under its own anchor with its own reports", async () => {
+    const container = await AstroContainer.create();
+    const citation = (termCode: number, termLabel: string) => ({
+      termCode,
+      termLabel,
+      highlighted: false,
+      pdfHref: `/sources/pdf/${String(termCode)}.pdf#page=10`,
+      pdfPages: "p. 10",
+    });
+    const html = await container.renderToString(SourcesCalculation, {
+      props: {
+        id: "sources",
+        blocks: [
+          {
+            anchorId: "sources-selection",
+            grades: gradesFromCounts({
+              A: 10,
+              AB: 0,
+              B: 0,
+              BC: 0,
+              C: 0,
+              D: 0,
+              F: 0,
+            }),
+            scopeLabel: "DENISE RATTERMAN",
+            range: "Spring 2026",
+            citations: [citation(1264, "Spring 2026")],
+          },
+          {
+            anchorId: "sources-cumulative",
+            grades: gradesFromCounts({
+              A: 0,
+              AB: 0,
+              B: 10,
+              BC: 0,
+              C: 0,
+              D: 0,
+              F: 0,
+            }),
+            scopeLabel: "Cumulative",
+            range: "Fall 2024 to Spring 2026",
+            citations: [
+              citation(1264, "Spring 2026"),
+              citation(1252, "Fall 2024"),
+            ],
+          },
+        ],
+      },
+    });
+    expect(html).toContain('<details id="sources"');
+    // The summary counts each Registrar report once across both blocks.
+    expect(html).toContain("2 grade reports");
+    const selection =
+      /id="sources-selection"[\s\S]*?(?=id="sources-cumulative")/.exec(
+        html,
+      )?.[0] ?? "";
+    const cumulative = /id="sources-cumulative"[\s\S]*$/.exec(html)?.[0] ?? "";
+    expect(selection).toContain("Weighted GPA (DENISE RATTERMAN, Spring 2026)");
+    expect(selection).toContain('<mn class="sc-result">4.00</mn>');
+    expect(selection).toContain("grade reports (1)");
+    expect(selection).not.toContain("1252.pdf");
+    expect(cumulative).toContain(
+      "Weighted GPA (Cumulative, Fall 2024 to Spring 2026)",
+    );
+    expect(cumulative).toContain('<mn class="sc-result">3.00</mn>');
+    expect(cumulative).toContain("grade reports (2)");
+    expect(cumulative).toContain("1252.pdf");
   });
 });

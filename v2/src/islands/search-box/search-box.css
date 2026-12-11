@@ -245,10 +245,18 @@
   gap: 0.75rem;
 }
 
-.search-box-option:hover,
+/* The mouse moves the highlight too (see hover() in search-box.tsx), so
+   one row is lit at a time and :hover never shows a second one. */
 .search-box-option[aria-selected="true"] {
   color: var(--color-text);
   background: var(--color-surface-hover);
+}
+
+/* The arrow keys also draw the focus ring: the tint alone is under 3:1
+   against the list in every theme, and forced colors drop it. */
+.search-box-results[data-keyboard] [aria-selected="true"] {
+  outline: var(--focus-width, 2px) solid var(--color-focus);
+  outline-offset: calc(-1 * var(--focus-width, 2px));
 }
 
 .search-box-option-main {
@@ -406,13 +414,11 @@
   box-shadow: inset 3px 0 0 var(--color-accent);
 }
 
-.search-box-live:hover,
 .search-box-live[aria-selected="true"] {
   color: inherit;
   background: var(--color-surface-hover);
 }
 
-.search-box-live.is-confident:hover,
 .search-box-live.is-confident[aria-selected="true"] {
   background: var(--color-accent-soft);
 }

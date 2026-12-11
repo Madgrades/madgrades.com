@@ -390,10 +390,10 @@ const tableRowsHtml = tableRowsMarkup({
 
 <style is:global>
   /* Global, since the bars, columns, ticks and table rows are built as one
-     string without Astro's scope class: each compound's
-     :is(.gpa-chart, .gpa-chart *) stands in for it, with the same
-     specificity. */
-  .gpa-chart:is(.gpa-chart, .gpa-chart *) {
+     string without Astro's scope class. Each compound ends in
+     :is(.gpa-chart *), or .gpa-chart on the chart itself, standing in for
+     the scope class with the same specificity. */
+  .gpa-chart.gpa-chart {
     display: grid;
     grid-template-columns: 1.5rem 2.25rem 1fr;
     grid-template-rows: auto 250px 5.5rem;
@@ -404,7 +404,7 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   /* Legend sits cleanly above the plot so rotated x-axis labels can never collide with it. */
-  .legend:is(.gpa-chart, .gpa-chart *) {
+  .legend:is(.gpa-chart *) {
     grid-row: 1;
     grid-column: 1 / -1;
     display: flex;
@@ -417,13 +417,13 @@ const tableRowsHtml = tableRowsMarkup({
     color: var(--color-text);
   }
 
-  .legend:is(.gpa-chart, .gpa-chart *) li:is(.gpa-chart, .gpa-chart *) {
+  .legend:is(.gpa-chart *) li:is(.gpa-chart *) {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .swatch:is(.gpa-chart, .gpa-chart *) {
+  .swatch:is(.gpa-chart *) {
     display: inline-block;
     width: 1.8rem;
     height: 0.9rem;
@@ -431,7 +431,7 @@ const tableRowsHtml = tableRowsMarkup({
     background: var(--color-chart-bar);
   }
 
-  .swatch.compare:is(.gpa-chart, .gpa-chart *) {
+  .swatch.compare:is(.gpa-chart *) {
     background-color: var(--color-chart-bar-compare);
     background-image: repeating-linear-gradient(
       -45deg,
@@ -441,16 +441,16 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   .chart-card[data-view="dots"]
-    .legend:is(.gpa-chart, .gpa-chart *)
-    .swatch:is(.gpa-chart, .gpa-chart *) {
+    .legend:is(.gpa-chart *)
+    .swatch:is(.gpa-chart *) {
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 50%;
   }
 
   .chart-card[data-view="dots"]
-    .legend:is(.gpa-chart, .gpa-chart *)
-    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
+    .legend:is(.gpa-chart *)
+    .swatch.compare:is(.gpa-chart *) {
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 2px;
@@ -459,7 +459,7 @@ const tableRowsHtml = tableRowsMarkup({
     transform: rotate(45deg);
   }
 
-  .axis-title:is(.gpa-chart, .gpa-chart *) {
+  .axis-title:is(.gpa-chart *) {
     grid-row: 2;
     grid-column: 1;
     writing-mode: vertical-rl;
@@ -467,50 +467,50 @@ const tableRowsHtml = tableRowsMarkup({
     text-align: center;
   }
 
-  .y-ticks:is(.gpa-chart, .gpa-chart *) {
+  .y-ticks:is(.gpa-chart *) {
     position: relative;
     grid-row: 2;
     grid-column: 2;
     font-variant-numeric: tabular-nums;
   }
 
-  .dots-ticks:is(.gpa-chart, .gpa-chart *),
-  .dots-layer:is(.gpa-chart, .gpa-chart *) {
+  .dots-ticks:is(.gpa-chart *),
+  .dots-layer:is(.gpa-chart *) {
     display: none;
   }
 
-  .chart-card[data-view="dots"] .bars-ticks:is(.gpa-chart, .gpa-chart *),
-  .chart-card[data-view="dots"] .bars-layer:is(.gpa-chart, .gpa-chart *) {
+  .chart-card[data-view="dots"] .bars-ticks:is(.gpa-chart *),
+  .chart-card[data-view="dots"] .bars-layer:is(.gpa-chart *) {
     display: none;
   }
 
-  .chart-card[data-view="dots"] .dots-ticks:is(.gpa-chart, .gpa-chart *) {
+  .chart-card[data-view="dots"] .dots-ticks:is(.gpa-chart *) {
     display: block;
   }
 
-  .chart-card[data-view="dots"] .dots-layer:is(.gpa-chart, .gpa-chart *) {
+  .chart-card[data-view="dots"] .dots-layer:is(.gpa-chart *) {
     display: inline;
   }
 
-  .y-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
+  .y-ticks:is(.gpa-chart *) span:is(.gpa-chart *) {
     position: absolute;
     right: var(--space-3);
     transform: translateY(-50%);
   }
 
-  .plot:is(.gpa-chart, .gpa-chart *) {
+  .plot:is(.gpa-chart *) {
     position: relative;
     grid-row: 2;
     grid-column: 3;
     min-width: 0;
   }
 
-  .columns:is(.gpa-chart, .gpa-chart *) {
+  .columns:is(.gpa-chart *) {
     position: absolute;
     inset: 0;
   }
 
-  .column:is(.gpa-chart, .gpa-chart *) {
+  .column:is(.gpa-chart *) {
     --at: 50%;
     position: absolute;
     top: 0;
@@ -519,7 +519,7 @@ const tableRowsHtml = tableRowsMarkup({
     outline: none;
   }
 
-  .column.clickable:is(.gpa-chart, .gpa-chart *) {
+  .column.clickable:is(.gpa-chart *) {
     display: block;
     color: inherit;
     text-decoration: none;
@@ -530,22 +530,22 @@ const tableRowsHtml = tableRowsMarkup({
       opacity var(--duration-fast);
   }
 
-  .column.clickable:hover:is(.gpa-chart, .gpa-chart *),
-  .column.clickable[data-tip-open="true"]:is(.gpa-chart, .gpa-chart *) {
+  .column.clickable:hover:is(.gpa-chart *),
+  .column.clickable[data-tip-open="true"]:is(.gpa-chart *) {
     background: color-mix(in srgb, var(--color-text) 8%, transparent);
   }
 
-  .column.clickable:active:is(.gpa-chart, .gpa-chart *) {
+  .column.clickable:active:is(.gpa-chart *) {
     opacity: 0.8;
   }
 
-  .column.clickable:focus-visible:is(.gpa-chart, .gpa-chart *) {
+  .column.clickable:focus-visible:is(.gpa-chart *) {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
     border-radius: var(--radius-sm);
   }
 
-  .column:is(.gpa-chart, .gpa-chart *)::before {
+  .column:is(.gpa-chart *)::before {
     content: "";
     position: absolute;
     top: 0;
@@ -555,12 +555,12 @@ const tableRowsHtml = tableRowsMarkup({
     opacity: 0;
   }
 
-  .column.active:is(.gpa-chart, .gpa-chart *)::before {
+  .column.active:is(.gpa-chart *)::before {
     border-left: 1.5px solid var(--color-accent);
     opacity: 0.7;
   }
 
-  .mark:is(.gpa-chart, .gpa-chart *) {
+  .mark:is(.gpa-chart *) {
     position: absolute;
     top: var(--y-bars);
     left: var(--at);
@@ -574,16 +574,15 @@ const tableRowsHtml = tableRowsMarkup({
     transition: transform var(--duration-fast);
   }
 
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .mark.primary:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .mark.primary:is(.gpa-chart *) {
     border-color: var(--color-chart-bar);
   }
 
-  .mark.compare:is(.gpa-chart, .gpa-chart *) {
+  .mark.compare:is(.gpa-chart *) {
     border-color: var(--color-chart-bar-compare);
   }
 
-  .chart-card[data-view="dots"] .mark:is(.gpa-chart, .gpa-chart *) {
+  .chart-card[data-view="dots"] .mark:is(.gpa-chart *) {
     top: var(--y-dots);
     width: 0.65rem;
     height: 0.65rem;
@@ -593,14 +592,14 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   .chart-card[data-view="dots"]
-    .paired:is(.gpa-chart, .gpa-chart *)
-    .mark.primary:is(.gpa-chart, .gpa-chart *) {
+    .paired.gpa-chart
+    .mark.primary:is(.gpa-chart *) {
     background: var(--color-chart-bar);
   }
 
   .chart-card[data-view="dots"]
-    .paired:is(.gpa-chart, .gpa-chart *)
-    .mark.compare:is(.gpa-chart, .gpa-chart *) {
+    .paired.gpa-chart
+    .mark.compare:is(.gpa-chart *) {
     background: var(--color-chart-bar-compare);
     border-radius: 2px;
     transform: translate(-50%, -50%) rotate(45deg);
@@ -611,42 +610,42 @@ const tableRowsHtml = tableRowsMarkup({
       .gpa-chart,
       .gpa-chart *
     )
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .mark:is(.gpa-chart *) {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 1;
   }
 
   .chart-card[data-view="dots"]
-    .paired:is(.gpa-chart, .gpa-chart *)
-    .column:is(:hover, :focus-visible, .active):is(.gpa-chart, .gpa-chart *)
-    .mark.compare:is(.gpa-chart, .gpa-chart *) {
+    .paired.gpa-chart
+    .column:is(:hover, :focus-visible, .active):is(.gpa-chart *)
+    .mark.compare:is(.gpa-chart *) {
     transform: translate(-50%, -50%) rotate(45deg) scale(1.35);
   }
 
   .chart-card[data-view="dots"]
-    .column.active:is(.gpa-chart, .gpa-chart *)
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .column.active:is(.gpa-chart *)
+    .mark:is(.gpa-chart *) {
     box-shadow: 0 0 0 2px var(--color-accent);
   }
 
   .chart-card[data-view="dots"]
-    .has-selection:is(.gpa-chart, .gpa-chart *)
-    .column:not(.active):is(.gpa-chart, .gpa-chart *)
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .has-selection.gpa-chart
+    .column:not(.active):is(.gpa-chart *)
+    .mark:is(.gpa-chart *) {
     opacity: 0.45;
   }
 
   .chart-card[data-view="dots"]
-    .has-selection:is(.gpa-chart, .gpa-chart *)
+    .has-selection.gpa-chart
     .column:is(:hover, :focus-visible, [data-tip-open="true"]):is(
       .gpa-chart,
       .gpa-chart *
     )
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .mark:is(.gpa-chart *) {
     opacity: 1;
   }
 
-  .tip:is(.gpa-chart, .gpa-chart *) {
+  .tip:is(.gpa-chart *) {
     position: absolute;
     top: 0;
     z-index: 2;
@@ -663,44 +662,38 @@ const tableRowsHtml = tableRowsMarkup({
     pointer-events: none;
   }
 
-  .start:is(.gpa-chart, .gpa-chart *) .tip:is(.gpa-chart, .gpa-chart *) {
+  .start:is(.gpa-chart *) .tip:is(.gpa-chart *) {
     left: calc(var(--at) + var(--space-3));
   }
 
-  .end:is(.gpa-chart, .gpa-chart *) .tip:is(.gpa-chart, .gpa-chart *) {
+  .end:is(.gpa-chart *) .tip:is(.gpa-chart *) {
     right: calc(100% - var(--at) + var(--space-3));
   }
 
-  .tip-row:is(.gpa-chart, .gpa-chart *) {
+  .tip-row:is(.gpa-chart *) {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .tip:is(.gpa-chart, .gpa-chart *) .swatch:is(.gpa-chart, .gpa-chart *) {
+  .tip:is(.gpa-chart *) .swatch:is(.gpa-chart *) {
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
     background: var(--color-chart-bar-compare);
   }
 
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *)
-    .swatch:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .tip:is(.gpa-chart *) .swatch:is(.gpa-chart *) {
     width: 0.8rem;
     height: 0.6rem;
     border-radius: 2px;
   }
 
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *)
-    .swatch.primary:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .tip:is(.gpa-chart *) .swatch.primary:is(.gpa-chart *) {
     background: var(--color-chart-bar);
   }
 
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *)
-    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .tip:is(.gpa-chart *) .swatch.compare:is(.gpa-chart *) {
     background-color: var(--color-chart-bar-compare);
     background-image: repeating-linear-gradient(
       -45deg,
@@ -710,18 +703,18 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   .chart-card[data-view="dots"]
-    .paired:is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *)
-    .swatch.primary:is(.gpa-chart, .gpa-chart *) {
+    .paired.gpa-chart
+    .tip:is(.gpa-chart *)
+    .swatch.primary:is(.gpa-chart *) {
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
   }
 
   .chart-card[data-view="dots"]
-    .paired:is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *)
-    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
+    .paired.gpa-chart
+    .tip:is(.gpa-chart *)
+    .swatch.compare:is(.gpa-chart *) {
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 1.5px;
@@ -730,15 +723,14 @@ const tableRowsHtml = tableRowsMarkup({
     transform: rotate(45deg);
   }
 
-  .tip-hint:is(.gpa-chart, .gpa-chart *) {
+  .tip-hint:is(.gpa-chart *) {
     display: none;
     margin-top: 2px;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 
-  .column[data-tip-open="true"]:is(.gpa-chart, .gpa-chart *)
-    .tip-hint:is(.gpa-chart, .gpa-chart *) {
+  .column[data-tip-open="true"]:is(.gpa-chart *) .tip-hint:is(.gpa-chart *) {
     display: block;
   }
 
@@ -750,7 +742,7 @@ const tableRowsHtml = tableRowsMarkup({
       .gpa-chart,
       .gpa-chart *
     )
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .mark:is(.gpa-chart *) {
     opacity: 1;
   }
 
@@ -758,119 +750,112 @@ const tableRowsHtml = tableRowsMarkup({
       .gpa-chart,
       .gpa-chart *
     )
-    .tip:is(.gpa-chart, .gpa-chart *) {
+    .tip:is(.gpa-chart *) {
     display: flex;
   }
 
   /* The pointer wins over a column left focused by the keyboard. */
-  .columns:hover:is(.gpa-chart, .gpa-chart *)
+  .columns:hover:is(.gpa-chart *)
     .column:not(:hover):not(.active):not([data-tip-open="true"]):is(
       .gpa-chart,
       .gpa-chart *
     )::before,
-  .columns:hover:is(.gpa-chart, .gpa-chart *)
-    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart, .gpa-chart *)
-    .mark:is(.gpa-chart, .gpa-chart *) {
+  .columns:hover:is(.gpa-chart *)
+    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart *)
+    .mark:is(.gpa-chart *) {
     opacity: 0;
   }
 
   .chart-card[data-view="dots"]
-    .columns:hover:is(.gpa-chart, .gpa-chart *)
-    .column:not(:hover):is(.gpa-chart, .gpa-chart *)
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .columns:hover:is(.gpa-chart *)
+    .column:not(:hover):is(.gpa-chart *)
+    .mark:is(.gpa-chart *) {
     opacity: 1;
   }
 
   .chart-card[data-view="dots"]
-    .has-selection:is(.gpa-chart, .gpa-chart *)
-    .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .has-selection.gpa-chart
+    .columns:hover:is(.gpa-chart *)
     .column:not(:hover):not(.active):not([data-tip-open="true"]):is(
       .gpa-chart,
       .gpa-chart *
     )
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .mark:is(.gpa-chart *) {
     opacity: 0.45;
   }
 
-  .columns:hover:is(.gpa-chart, .gpa-chart *)
-    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart, .gpa-chart *)
-    .tip:is(.gpa-chart, .gpa-chart *) {
+  .columns:hover:is(.gpa-chart *)
+    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart *)
+    .tip:is(.gpa-chart *) {
     display: none;
   }
 
-  svg:is(.gpa-chart, .gpa-chart *) {
+  svg:is(.gpa-chart *) {
     display: block;
     width: 100%;
     height: 250px;
     overflow: visible;
   }
 
-  .grid:is(.gpa-chart, .gpa-chart *) {
+  .grid:is(.gpa-chart *) {
     stroke: var(--color-chart-grid);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
 
-  .pattern-base:is(.gpa-chart, .gpa-chart *) {
+  .pattern-base:is(.gpa-chart *) {
     fill: var(--color-chart-bar-compare);
   }
 
-  .pattern-stripe:is(.gpa-chart, .gpa-chart *) {
+  .pattern-stripe:is(.gpa-chart *) {
     fill: var(--color-bg);
     opacity: 0.42;
   }
 
-  .bar-gpa:is(.gpa-chart, .gpa-chart *) {
+  .bar-gpa:is(.gpa-chart *) {
     fill: var(--color-chart-bar-compare);
     opacity: var(--chart-opacity, 0.88);
   }
 
   /* Compared courses take the grade chart's colors: neutral bar, then striped red. */
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .primary:is(.gpa-chart, .gpa-chart *)
-    .bar-gpa:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .primary:is(.gpa-chart *) .bar-gpa:is(.gpa-chart *) {
     fill: var(--color-chart-bar);
     opacity: var(--chart-opacity, 0.72);
   }
 
-  .paired:is(.gpa-chart, .gpa-chart *)
-    .compare:is(.gpa-chart, .gpa-chart *)
-    .bar-gpa:is(.gpa-chart, .gpa-chart *) {
+  .paired.gpa-chart .compare:is(.gpa-chart *) .bar-gpa:is(.gpa-chart *) {
     fill: var(--compare-pattern, var(--color-chart-bar-compare));
     opacity: 0.95;
   }
 
-  .window-band:is(.gpa-chart, .gpa-chart *) {
+  .window-band:is(.gpa-chart *) {
     fill: var(--color-accent-soft);
     opacity: 0.6;
   }
 
-  .has-selection:is(.gpa-chart, .gpa-chart *)
-    .bar-gpa:not(.active):is(.gpa-chart, .gpa-chart *),
-  .bar-gpa.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *) {
+  .has-selection.gpa-chart .bar-gpa:not(.active):is(.gpa-chart *),
+  .bar-gpa.out-of-window:not(.active):is(.gpa-chart *) {
     opacity: 0.35;
   }
 
   [data-theme="dark"]
-    .has-selection:is(.gpa-chart, .gpa-chart *)
-    .bar-gpa:not(.active):is(.gpa-chart, .gpa-chart *),
-  [data-theme="dark"]
-    .bar-gpa.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *) {
+    .has-selection.gpa-chart
+    .bar-gpa:not(.active):is(.gpa-chart *),
+  [data-theme="dark"] .bar-gpa.out-of-window:not(.active):is(.gpa-chart *) {
     opacity: 0.42;
   }
 
-  .has-selection:is(.gpa-chart, .gpa-chart *)
-    .bar-gpa.active:is(.gpa-chart, .gpa-chart *) {
+  .has-selection.gpa-chart .bar-gpa.active:is(.gpa-chart *) {
     opacity: 1;
   }
 
   .chart-card[data-view="dots"]
-    .column.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *)
-    .mark:is(.gpa-chart, .gpa-chart *) {
+    .column.out-of-window:not(.active):is(.gpa-chart *)
+    .mark:is(.gpa-chart *) {
     opacity: 0.38;
   }
 
-  .x-ticks:is(.gpa-chart, .gpa-chart *) {
+  .x-ticks:is(.gpa-chart *) {
     position: relative;
     grid-row: 3;
     grid-column: 3;
@@ -879,7 +864,7 @@ const tableRowsHtml = tableRowsMarkup({
   /* Each term ends at its tick and slants down to the left, into the space
      under the axis title, so the last term never runs past the chart's
      right edge and widens the page on a phone. */
-  .x-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
+  .x-ticks:is(.gpa-chart *) span:is(.gpa-chart *) {
     position: absolute;
     top: 0.6rem;
     white-space: nowrap;
@@ -887,11 +872,11 @@ const tableRowsHtml = tableRowsMarkup({
     transform: translateX(-100%) rotate(-45deg);
   }
 
-  .x-ticks:is(.gpa-chart, .gpa-chart *) .thin:is(.gpa-chart, .gpa-chart *) {
+  .x-ticks:is(.gpa-chart *) .thin:is(.gpa-chart *) {
     display: none;
   }
 
-  .source-cell-inner:is(.gpa-chart, .gpa-chart *) {
+  .source-cell-inner:is(.gpa-chart *) {
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
@@ -899,21 +884,19 @@ const tableRowsHtml = tableRowsMarkup({
     color: var(--color-text-muted);
   }
 
-  .source-cell:is(.gpa-chart, .gpa-chart *) a:is(.gpa-chart, .gpa-chart *) {
+  .source-cell:is(.gpa-chart *) a:is(.gpa-chart *) {
     color: var(--color-text-muted);
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 2px;
   }
 
-  .source-cell:is(.gpa-chart, .gpa-chart *)
-    a:hover:is(.gpa-chart, .gpa-chart *) {
+  .source-cell:is(.gpa-chart *) a:hover:is(.gpa-chart *) {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
 
-  .source-cell:is(.gpa-chart, .gpa-chart *)
-    .source-report-btn:is(.gpa-chart, .gpa-chart *) {
+  .source-cell:is(.gpa-chart *) .source-report-btn:is(.gpa-chart *) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -924,76 +907,75 @@ const tableRowsHtml = tableRowsMarkup({
     border-radius: var(--radius-sm);
   }
 
-  .source-cell:is(.gpa-chart, .gpa-chart *)
-    .source-report-btn:hover:is(.gpa-chart, .gpa-chart *) {
+  .source-cell:is(.gpa-chart *) .source-report-btn:hover:is(.gpa-chart *) {
     background: var(--color-tint);
   }
 
   @media (max-width: 767px) {
-    .source-cell:is(.gpa-chart, .gpa-chart *) {
+    .source-cell:is(.gpa-chart *) {
       white-space: normal;
     }
 
-    .source-cell-inner:is(.gpa-chart, .gpa-chart *) {
+    .source-cell-inner:is(.gpa-chart *) {
       flex-wrap: wrap;
       gap: 0.15rem 0.25rem;
     }
 
-    .gpa-chart:is(.gpa-chart, .gpa-chart *) {
+    .gpa-chart.gpa-chart {
       grid-template-columns: 2rem 1fr;
       grid-template-rows: auto 132px 5.25rem;
       margin: var(--space-1) 0 0;
       padding-right: 0.75rem;
     }
 
-    .legend:is(.gpa-chart, .gpa-chart *) {
+    .legend:is(.gpa-chart *) {
       margin: 0 0 var(--space-3);
     }
 
-    .axis-title:is(.gpa-chart, .gpa-chart *) {
+    .axis-title:is(.gpa-chart *) {
       display: none;
     }
 
-    .y-ticks:is(.gpa-chart, .gpa-chart *) {
+    .y-ticks:is(.gpa-chart *) {
       grid-column: 1;
     }
 
-    .dots-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
+    .dots-ticks:is(.gpa-chart *) span:is(.gpa-chart *) {
       right: var(--space-2);
     }
 
-    .chart-card[data-view="dots"] .mark:is(.gpa-chart, .gpa-chart *) {
+    .chart-card[data-view="dots"] .mark:is(.gpa-chart *) {
       width: 0.48rem;
       height: 0.48rem;
       border-width: 1.5px;
     }
 
-    .plot:is(.gpa-chart, .gpa-chart *),
-    .x-ticks:is(.gpa-chart, .gpa-chart *) {
+    .plot:is(.gpa-chart *),
+    .x-ticks:is(.gpa-chart *) {
       grid-column: 2;
     }
 
-    .plot:is(.gpa-chart, .gpa-chart *) svg:is(.gpa-chart, .gpa-chart *) {
+    .plot:is(.gpa-chart *) svg:is(.gpa-chart *) {
       height: 132px;
     }
 
-    .x-ticks:is(.gpa-chart, .gpa-chart *) .thin:is(.gpa-chart, .gpa-chart *) {
+    .x-ticks:is(.gpa-chart *) .thin:is(.gpa-chart *) {
       display: inline;
     }
 
-    .x-ticks:is(.gpa-chart, .gpa-chart *) .minor:is(.gpa-chart, .gpa-chart *) {
+    .x-ticks:is(.gpa-chart *) .minor:is(.gpa-chart *) {
       display: none;
     }
   }
 
   @media (forced-colors: active) {
-    .bar-gpa:is(.gpa-chart, .gpa-chart *),
-    .mark:is(.gpa-chart, .gpa-chart *),
-    .tip:is(.gpa-chart, .gpa-chart *) .swatch:is(.gpa-chart, .gpa-chart *) {
+    .bar-gpa:is(.gpa-chart *),
+    .mark:is(.gpa-chart *),
+    .tip:is(.gpa-chart *) .swatch:is(.gpa-chart *) {
       forced-color-adjust: none;
     }
 
-    .pattern-stripe:is(.gpa-chart, .gpa-chart *) {
+    .pattern-stripe:is(.gpa-chart *) {
       fill: Canvas;
     }
   }

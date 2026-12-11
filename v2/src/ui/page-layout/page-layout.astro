@@ -19,6 +19,7 @@ import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import { formatCampusDate } from "../../i18n/format.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
+import { withoutCampaignParams } from "../../site/campaign-params.ts";
 import {
   jsonLdText,
   webSiteData,
@@ -90,13 +91,15 @@ const ogImage =
 const clean = Astro.locals.look === "clean";
 const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
+// Campaign tags are for GA only; links this page renders leave them off.
+const pageUrl = withoutCampaignParams(Astro.url);
 const showBetaBanner = isBetaPreview(
   SITE_ORIGIN,
   Astro.url,
   import.meta.env.DEV,
 );
 const classicHref = showBetaBanner
-  ? classicSiteUrl(Astro.url, classicCourse)
+  ? classicSiteUrl(pageUrl, classicCourse)
   : undefined;
 // A preview of the new site stays out of search results; madgrades.com is
 // the page search engines should index.
@@ -107,7 +110,7 @@ const cookieTimeframe: Timeframe | undefined =
     ? { kind: "preset", preset: Astro.locals.timeframePreset }
     : undefined;
 const printUrl = buildShareUrl(
-  `${canonical}${Astro.url.search}`,
+  `${canonical}${pageUrl.search}`,
   cookieTimeframe,
 );
 const printDate = formatCampusDate(chrome.now);
@@ -271,8 +274,10 @@ const printDate = formatCampusDate(chrome.now);
           dataLayer.push(arguments);
         };
         gtag("js", new Date());
-        // config sends this page's one page_view when gtag.js runs it.
-        gtag("config", ga);
+        // config sends this page's one page_view when gtag.js runs it. It
+        // gets the landing URL now, as campaign tags (utm_*) leave the
+        // address bar before gtag.js loads (site/campaign-params.ts).
+        gtag("config", ga, { page_location: location.href });
         window.analyticsEvent = (name, params) => {
           gtag("event", name, params);
         };
@@ -361,8 +366,10 @@ const printDate = formatCampusDate(chrome.now);
       season={season}
     />
     <script>
+      import { dropCampaignParamsFromAddressBar } from "../../site/campaign-params.ts";
       import { loadOnPress } from "../../site/load-on-press.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
+      dropCampaignParamsFromAddressBar();
       reportWebVitals();
       loadOnPress();
     </script>

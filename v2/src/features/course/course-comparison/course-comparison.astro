@@ -24,9 +24,12 @@ import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
 import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
+import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
+import { termSourceMap } from "../../../domain/course/term-source.ts";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import { courseHeadingMessages as headingMessages } from "../course-heading/course-heading.messages.ts";
@@ -35,6 +38,10 @@ import {
   selectionLabel,
 } from "../course-page/course-labels.ts";
 import { coursePageMessages } from "../course-page/course-page.messages.ts";
+import {
+  selectionSourcesBlock,
+  sourcesAnchors,
+} from "../course-page/course-sources.ts";
 import type { CoursePageData } from "../load-course.ts";
 import { courseComparisonMessages as m } from "./course-comparison.messages.ts";
 
@@ -64,9 +71,40 @@ const courses = [first, second].map((data, index) => {
             first: termName(data.view.range.first),
             last: termName(data.view.range.last),
           });
+  const anchorId = sourcesAnchors.compared[index] ?? sourcesAnchors.disclosure;
+  const { instructorId, termCode } = data.view.selection;
+  const ownQuery = new URLSearchParams(
+    Object.entries({ instructorId, termCode }).flatMap(([key, value]) =>
+      value === undefined ? [] : [[key, String(value)]],
+    ),
+  ).toString();
+  // Each course's GPA is explained by its own grades and reports, with its
+  // own filters, so the reader can check either number on its own.
+  const sourcesBlock = {
+    ...selectionSourcesBlock({
+      selection: {
+        label: t(m.sourcesScope, { course: title, selection }),
+        // A term filter already names its term.
+        range: termCode === undefined ? range : undefined,
+        grades: data.view.grades,
+        series: data.view.gpaSeries,
+        term: data.view.termOptions.find((term) => term.code === termCode),
+      },
+      anchorId,
+      bounds: undefined,
+      sources: termSourceMap(data.view.termSources),
+    }),
+    reportEntity: {
+      entityName: `${listings.main.label}: ${title}`,
+      entityCode: data.course.code,
+      pagePath: `${coursePath(data.course)}${ownQuery === "" ? "" : `?${ownQuery}`}`,
+    },
+  };
   return {
     data,
     title,
+    sourcesHref: `#${anchorId}`,
+    sourcesBlock,
     href: coursePath(data.course),
     selection,
     range,
@@ -81,6 +119,7 @@ const series: GradeSeries[] = courses.map((c) => ({
   name: c.legend,
   tone: c.tone,
   grades: c.data.view.grades,
+  sourcesHref: c.sourcesHref,
 }));
 const gradeTitle = t(m.gradeTitle, { first: one.legend, second: two.legend });
 const comparisonPrefix = `${one.listings.main.label} vs ${two.listings.main.label}`;
@@ -280,7 +319,20 @@ const pickerLabels: ComparePickerLabels = {
                   {formatShortGpa(gpaOf(column.course.data.view.grades.counts))}
                 </span>
                 <span class="gpa-text">
-                  <span class="label">{t(stat.gpa)}</span>
+                  <span class="label">
+                    {t(stat.gpa)}
+                    <sup class="gpa-sup">
+                      <a
+                        class="gpa-footnote"
+                        href={column.course.sourcesHref}
+                        aria-label={t(gradeChartMessages.sourcesFootnoteAria, {
+                          name: column.course.legend,
+                        })}
+                      >
+                        †
+                      </a>
+                    </sup>
+                  </span>
                   <GpaScale
                     gpa={gpaOf(column.course.data.view.grades.counts)}
                     tip
@@ -393,6 +445,10 @@ const pickerLabels: ComparePickerLabels = {
     </ChartCard>
   )}
 
+  <SourcesCalculation
+    id={sourcesAnchors.disclosure}
+    blocks={courses.map((c) => c.sourcesBlock)}
+  />
   <section class="filters-section">
     <FilterSheet id="compare-filters" active={activeFilters} bar={false}>
       <div class="filter-columns">

@@ -12,7 +12,10 @@ const pages = [
   {
     name: "course PSYCH 202",
     path: "/courses/ngri/introduction-to-psychology",
-    maxRawKb: 480,
+    // 641 KB since the fixture carries each term's PDF page and CSV lines,
+    // as a release does, so every term has a citation row (684 KB on the
+    // beta).
+    maxRawKb: 680,
     maxRenderMs: 25,
   },
   {

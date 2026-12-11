@@ -111,12 +111,26 @@ is marked `fixme` with a reason and an issue.
 
 ## Checks against the beta
 
+The beta sends its visitors to madgrades.com: every request answers 302 to
+the same page there with `variant=new`, which opts them in to the new
+variant (Madgrades/dockerfiles, `moved_site` in `caddy/Caddyfile`). It
+still serves, as before, any request with either cookie:
+
+- `mg_staging=1`, the staging cookie. People set it by visiting
+  `https://beta.madgrades.com/?staging=1` once (it lasts a year) and clear
+  it with `https://beta.madgrades.com/?staging=0`.
+- `madgrades_check`, the check cookie below, with any value.
+
+`/robots.txt` and `/healthz` always answer on the beta itself. Since the
+answer depends on cookies, beta pages are no longer kept by Cloudflare.
+
 Every automated run against a deployed site (Playwright with `BASE_URL`,
-`npm run check-examples`, `npm run lighthouse`, a load or parity script)
-sends the check key, so its pages never spend real visitors' API budget.
-The API limits the site key per network, and our machines share theirs
-with people: on 2026-12-11 a check at 3 pages a second from a home network
-gave a person on the same network "Slow down" on the beta.
+`npm run check-examples`, `npm run lighthouse`, `npm run url-parity`, a
+load script) sends the staging cookie, so it tests the beta and not
+madgrades.com, and the check key, so its pages never spend real visitors'
+API budget. The API limits the site key per network, and our machines
+share theirs with people: on 2026-12-11 a check at 3 pages a second from a
+home network gave a person on the same network "Slow down" on the beta.
 
 - The key is `MADGRADES_CHECK_KEY` in the beta's `.env`, read by api-v2.
   Agents keep a copy in `~/.config/madgrades/check-key` (mode 600), or set
@@ -125,15 +139,17 @@ gave a person on the same network "Slow down" on the beta.
   as `madgrades-check`, and the API counts the run's calls in one bucket
   for all checks, the size of one network's. A wrong or missing key is an
   ordinary visitor.
-- `scripts/check-identity.ts` does it: `checkHeaders()` for `fetch`,
-  `checkCookies(baseUrl)` for a browser. `playwright.config.ts` and the
-  scripts above use it; a new script that loads a deployed site's pages
-  must too.
+- `scripts/check-identity.ts` does both: `checkHeaders()` for `fetch`,
+  `checkCookies(baseUrl)` for a browser, and `stagingCookieHeader` alone
+  for a tool that sends its headers to every host (Lighthouse).
+  `playwright.config.ts` and the scripts above use it; a new script that
+  loads a deployed site's pages must too. Without a check key a run still
+  sends the staging cookie.
 - A run that tests the visitors' limit itself (how fast one visitor may
   go) leaves the cookie off on purpose, keeps it short, and says so.
-- Cloudflare may answer a page from its cache, which reaches neither the
-  site nor the API; add a query parameter the site ignores (`?fresh=...`)
-  to make each URL new.
+- Cloudflare may answer a static file from its cache, which reaches
+  neither the site nor the API; add a query parameter the site ignores
+  (`?fresh=...`) to make each URL new.
 
 ## Production checks
 

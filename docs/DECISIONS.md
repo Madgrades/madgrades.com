@@ -452,6 +452,18 @@ a new entry, not an edit.
   and Astro's middleware and `astro:env` docs
   (docs.astro.build/en/guides/middleware, docs.astro.build/en/guides/environment-variables).
 
+- **Form posts are checked against SITE_ORIGIN, not Astro's
+  `checkOrigin`** (2026-12-11, #694). The `/labs` and `/flags` forms are
+  the site's first POSTs, and on the beta every one got 403: Astro's
+  check compares Origin with the request URL, which behind the proxy is
+  `localhost:<port>` (see "The deployment, not the request, says which
+  site it is"). The middleware now refuses any request other than GET,
+  HEAD or OPTIONS whose Origin isn't SITE_ORIGIN's
+  (`src/site/same-origin-post.ts`), which keeps the CSRF protection
+  without trusting a forwarded host header. Source: OWASP's CSRF
+  prevention cheat sheet, "Verifying Origin with standard headers"
+  (cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
+
 ## Product
 
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,

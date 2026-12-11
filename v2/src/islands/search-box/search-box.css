@@ -656,12 +656,6 @@
     padding-inline: var(--space-4);
   }
 
-  /* With suggestions showing, the Try row leaves the sheet instead of
-     holding an empty band between the box and the suggestions. */
-  .search-box-hero.is-focused .search-box-try[aria-hidden="true"] {
-    display: none;
-  }
-
   .search-box-hero.is-focused .search-box-back {
     display: inline-flex;
   }

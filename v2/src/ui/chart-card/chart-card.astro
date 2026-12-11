@@ -42,6 +42,10 @@ const csvFilename = buildDownloadStem(
 );
 
 const trimmedSubtitle = subtitle?.trim();
+const csvChart =
+  trimmedSubtitle === undefined || trimmedSubtitle === ""
+    ? title
+    : `${title}, ${trimmedSubtitle}`;
 const displaySubtitle =
   trimmedSubtitle === undefined ||
   trimmedSubtitle === "" ||
@@ -118,6 +122,13 @@ const hasToolbar =
             class="download-csv"
             data-download-csv
             data-csv-filename={csvFilename}
+            data-csv-chart={csvChart}
+            data-csv-labels={JSON.stringify([
+              t(m.csvChart),
+              t(m.csvPage),
+              t(m.csvSource),
+              t(m.csvSourceValue),
+            ])}
             aria-label={t(m.downloadCsv)}
             title={t(m.downloadCsv)}
           >
@@ -132,13 +143,7 @@ const hasToolbar =
 </section>
 
 <script>
-  function escapeCsv(value: string): string {
-    const cleaned = value.trim();
-    if (/[",\r\n]/.test(cleaned)) {
-      return `"${cleaned.replaceAll('"', '""')}"`;
-    }
-    return cleaned;
-  }
+  import { tableCsv, type CsvCell } from "./table-csv.ts";
 
   document.querySelectorAll<HTMLElement>(".chart-card").forEach((card) => {
     const buttons =
@@ -219,23 +224,45 @@ const hasToolbar =
         "[data-download-csv]",
       );
       csvBtn?.addEventListener("click", () => {
-        const rows: string[] = [];
-        const headCells = Array.from(
-          table.querySelectorAll<HTMLElement>("thead tr > *"),
-        );
-        if (headCells.length > 0) {
-          rows.push(
-            headCells.map((c) => escapeCsv(c.textContent ?? "")).join(","),
-          );
+        const cellOf = (cell: Element): CsvCell => ({
+          text: cell.textContent ?? "",
+          links: Array.from(
+            cell.querySelectorAll<HTMLAnchorElement>(
+              "a[href]:not([data-term-report])",
+            ),
+            (link) => link.href,
+          ),
+        });
+        const labels: unknown = JSON.parse(csvBtn.dataset.csvLabels ?? "[]");
+        const [chartLabel, pageLabel, sourceLabel, sourceValue] = Array.isArray(
+          labels,
+        )
+          ? labels.map(String)
+          : [];
+        const provenance: [string, string][] = [];
+        if (chartLabel !== undefined && csvBtn.dataset.csvChart !== undefined) {
+          provenance.push([chartLabel, csvBtn.dataset.csvChart]);
         }
-        const bodyRows = Array.from(
-          table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
-        );
-        for (const row of bodyRows) {
-          const cells = Array.from(row.cells);
-          rows.push(cells.map((c) => escapeCsv(c.textContent ?? "")).join(","));
+        if (pageLabel !== undefined) {
+          provenance.push([pageLabel, window.location.href]);
         }
-        const blob = new Blob([`${rows.join("\r\n")}\r\n`], {
+        if (sourceLabel !== undefined && sourceValue !== undefined) {
+          provenance.push([sourceLabel, sourceValue]);
+        }
+        const csv = tableCsv(
+          {
+            head: Array.from(
+              table.querySelectorAll("thead tr > *"),
+              (cell) => cell.textContent ?? "",
+            ),
+            rows: Array.from(
+              table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
+              (row) => Array.from(row.cells, cellOf),
+            ),
+          },
+          { rows: provenance },
+        );
+        const blob = new Blob([csv], {
           type: "text/csv;charset=utf-8",
         });
         const url = URL.createObjectURL(blob);

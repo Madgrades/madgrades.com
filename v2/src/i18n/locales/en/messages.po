@@ -814,16 +814,16 @@ msgstr "Average GPA by term, from {first} to {last}."
 msgid "course.gpaTitle"
 msgstr "Average GPA: Course vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "Avg GPA"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr "Avg GPA"
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr "Avg GPA"
 
 #. js-lingui-explicit-id
@@ -972,6 +972,12 @@ msgstr "Cancel"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
 msgstr "Cards"
+
+#. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvChart"
+msgstr "Chart"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -2710,6 +2716,12 @@ msgstr "Other non-letter marks reported by the UW-Madison Registrar that do not 
 msgid "privacy.sharingHost"
 msgstr "Our infrastructure hosting provider hosts our servers. We may also disclose information if the law requires it."
 
+#. Row label at the end of a downloaded chart CSV, before the page's web address.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvPage"
+msgstr "Page"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -3453,6 +3465,12 @@ msgstr "Sort by"
 msgid "explore.sortBy"
 msgstr "Sort by {column}"
 
+#. Row label at the end of a downloaded chart CSV, before where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSource"
+msgstr "Source"
+
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3947,6 +3965,12 @@ msgstr "UW-Madison Grade Distributions"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "UW-Madison Office of the Registrar"
+
+#. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSourceValue"
+msgstr "UW-Madison Office of the Registrar grade reports"
 
 #. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

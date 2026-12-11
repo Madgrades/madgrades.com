@@ -104,7 +104,14 @@ test.describe("home", { tag: "@journey:home" }, () => {
 
   test("the rollout bar leaves the mobile scroll cue above the fold", async ({
     page,
+    baseURL,
   }) => {
+    test.skip(
+      !["localhost", "127.0.0.1"].includes(
+        new URL(baseURL ?? "http://localhost").hostname,
+      ),
+      "?rollout=1 shows the bar only on a local site (offersClassic)",
+    );
     for (const [width, height] of [
       [375, 812],
       [390, 844],

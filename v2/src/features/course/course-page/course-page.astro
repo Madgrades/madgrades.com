@@ -683,8 +683,21 @@ const gradeTermCitations =
 // With a filter, the headline is the selection's GPA (what the reader
 // filtered for), named above its label; the whole course's GPA stays in the
 // chart as the Cumulative series. Each has its own calculation in Sources.
+// A selection with only non-letter grades has no GPA to headline but still
+// cites its own terms, beside the whole course's.
+const sourcesShowSelection =
+  headlineIsSelection || (comparing && scoped.nonLetter.kind === "some");
+// With no A to F grades, the whole course's range is its non-letter terms'.
+const firstNonLetterTerm = courseNonLetterTerms?.[0];
+const lastNonLetterTerm = courseNonLetterTerms?.at(-1);
+const cumulativeSourcesRange =
+  scoped.cumulative.kind === "none" &&
+  firstNonLetterTerm !== undefined &&
+  lastNonLetterTerm !== undefined
+    ? termRangeLabel({ first: firstNonLetterTerm, last: lastNonLetterTerm })
+    : heroRange;
 const sourcesBlocks = courseSourcesBlocks({
-  selection: headlineIsSelection
+  selection: sourcesShowSelection
     ? {
         label: selection,
         range: selectionSpan,
@@ -696,8 +709,8 @@ const sourcesBlocks = courseSourcesBlocks({
       }
     : undefined,
   cumulative: {
-    label: headlineIsSelection ? compareBaselineLabel : baselineLabel,
-    range: heroRange,
+    label: sourcesShowSelection ? compareBaselineLabel : baselineLabel,
+    range: cumulativeSourcesRange,
     grades: scoped.cumulative,
     nonLetter: scoped.cumulativeNonLetter,
     series:

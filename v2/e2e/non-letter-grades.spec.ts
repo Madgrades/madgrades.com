@@ -63,6 +63,25 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     );
   });
 
+  test("a term filter cites that term's non-letter grades beside the whole course's", async ({
+    page,
+  }) => {
+    await page.goto(`${esl114}?termCode=1242`);
+    const sources = page.locator("details#sources");
+    await sources.locator("summary").click();
+    const headings = sources.locator("h3");
+    // The term's own block, then the whole course's over its own terms,
+    // never the whole course's count named for the filtered term.
+    await expect(headings).toHaveText([
+      "Non-letter grades (Fall 2023)",
+      /^Non-letter grades \(Cumulative, \w+ \d{4} to Fall 2023\)$/,
+    ]);
+    const blocks = sources.locator(".sc-group");
+    await expect(blocks.nth(0).locator(".citation-row")).toHaveCount(1);
+    await expect(blocks.nth(0)).toContainText("Fall 2023");
+    await expect(blocks.nth(1).locator(".citation-row")).toHaveCount(6);
+  });
+
   test("a course that switched grading mode says which terms each kind is from", async ({
     page,
   }) => {

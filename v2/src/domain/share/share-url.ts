@@ -51,7 +51,7 @@ export interface DisplayUrlParts {
 }
 
 /** How many characters at the end of a link always stay visible. */
-const displayTailLength = 10;
+const displayTailLength = 8;
 
 /**
  * Splits a link for display without its scheme, the way browsers show

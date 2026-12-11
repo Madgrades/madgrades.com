@@ -71,4 +71,15 @@ describe("PageLayout's beta preview", () => {
     expect(html).toMatch(bannerPattern);
     expect(html).toMatch(noindexPattern);
   });
+
+  it("keeps the beta invite's campaign tags out of the classic and print links", async () => {
+    const html = await render(
+      "https://beta.madgrades.com",
+      "/about?utm_source=madgrades.com&utm_medium=beta_invite",
+    );
+    expect(html).toContain('href="https://madgrades.com/about"');
+    expect(html).toMatch(
+      /class="print-url"[^>]*>https:\/\/madgrades\.com\/about</,
+    );
+  });
 });

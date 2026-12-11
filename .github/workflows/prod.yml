@@ -28,6 +28,8 @@ jobs:
           echo "${{ secrets.ENV_FILE }}" > .env
       - name: Install dependencies
         run: npm install --verbose
+      - name: Test
+        run: npm test
       - if: github.event_name == 'push'
         name: Deploy
         env:

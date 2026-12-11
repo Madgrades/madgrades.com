@@ -286,6 +286,21 @@ const headlineWords = t(m.headline)
     display: none;
   }
 
+  /* This wrapper's stacking context would hold the full-screen sheet under
+     the page's snowfall canvas; while the sheet is open it sits above it. */
+  .search:has(:global(.search-box-hero.is-focused)) {
+    z-index: 60;
+  }
+
+  /* With suggestions showing, the sheet's Try row leaves instead of
+     holding an empty band between the box and the suggestions. Here, not
+     in the island's CSS, so only the home page carries it. */
+  @media (max-width: 767px) {
+    .search :global(.search-box-hero.is-focused .search-box-try[aria-hidden]) {
+      display: none;
+    }
+  }
+
   /* The specimen: a big, quiet version of every chart on the site. */
   .specimen {
     display: flex;

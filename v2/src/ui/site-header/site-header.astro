@@ -591,22 +591,6 @@ const links: readonly {
       box-shadow: none;
     }
 
-    .search-bar .search-view:not([open]) :global(.search-box-results) {
-      position: fixed;
-      top: var(--header-height-phone);
-      right: 0;
-      left: 0;
-      width: auto;
-      max-height: calc(
-        var(--search-vv-height, 100dvh) - var(--header-height-phone)
-      );
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      border-right: 0;
-      border-left: 0;
-      border-radius: 0;
-    }
-
     .site-header:has(.menu[open]) {
       position: relative;
       z-index: 30;

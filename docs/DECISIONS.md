@@ -736,3 +736,29 @@ a new entry, not an edit.
   Cloudflare's default cache behaviour for HTML
   (developers.cloudflare.com/cache/concepts/default-cache-behavior),
   Google's guidance on A/B tests and search (developers.google.com/search/docs/crawling-indexing/website-testing).
+- **Keep every source edition; serve only the current view** (2026-12-11,
+  #644). New sources reuse the existing pipeline: raw files in
+  madgrades-pdf-archive, parsers in madgrades-extractor, clean tables in
+  madgrades-course-data, loading in madgrades-course-db. Every source
+  (Registrar PDFs, catalog editions, DAPIR, Scorecard, IPEDS, the
+  university's yearly files) is archived under a path that names its
+  edition, with an append-only manifest (URL, fetch time, sha256), and a
+  reissue is a new edition, never an overwrite. One `period` calendar
+  holds terms, academic years (summer goes with the year it ends, as UW
+  term codes do), federal award years and pooled cohorts; each fact keys
+  to its native grain, never faked to terms, and grains meet only through
+  written join rules. course-db facts carry valid time (the period) and
+  record time (the edition, as the manifest's `seq`, SCD type 2), with current
+  tables for api-v2 and superseded versions in a second release asset,
+  since the served file is about 30 MB under api-v2's 512 MB cap. Each
+  source is `series` (grades, enrollment and graduates by year: the time
+  series is the product) or `latest` (requisites, descriptions, federal
+  pay and debt, time to degree, yearly files); the policy is applied once,
+  in the build. History is for provenance, diffs, re-parsing and audits;
+  "what changed" notes and as-of views on the site are opt-in per feature
+  and off by default, while citations always name their edition and link
+  to the exact file the release used. Each release diffs against the last
+  and fails on unexplained changes. Alternatives: a temporal database or
+  Dolt (more than one shipped SQLite file needs), history in the served
+  file (no room, and visitors never read it). Sources and the plan:
+  [DATA-HISTORY.md](DATA-HISTORY.md).

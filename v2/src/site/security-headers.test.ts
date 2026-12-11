@@ -6,6 +6,29 @@ import {
   securityHeadersFor,
 } from "./security-headers.ts";
 
+describe("htmlContentSecurityPolicy Cloudflare Web Analytics", () => {
+  // Cloudflare injects its beacon into proxied HTML at the edge; the CSP
+  // must allow loading it and sending its reports.
+  const directive = (name: string): string[] =>
+    htmlContentSecurityPolicy
+      .split("; ")
+      .find((d) => d.startsWith(`${name} `))
+      ?.split(" ")
+      .slice(1) ?? [];
+
+  it("allows the beacon script", () => {
+    expect(directive("script-src")).toContain(
+      "https://static.cloudflareinsights.com",
+    );
+  });
+
+  it("allows the beacon to report", () => {
+    expect(directive("connect-src")).toContain(
+      "https://cloudflareinsights.com",
+    );
+  });
+});
+
 describe("securityHeadersFor", () => {
   it("returns the full HTML CSP and baseline headers for HTML responses", () => {
     const headers = new Headers(
@@ -41,9 +64,10 @@ describe("securityHeadersFor", () => {
       null,
     ]) {
       const headers = new Headers(
-        securityHeadersFor(contentType).map(
-          ([k, v]): [string, string] => [k, v],
-        ),
+        securityHeadersFor(contentType).map(([k, v]): [string, string] => [
+          k,
+          v,
+        ]),
       );
       expect(headers.get("x-content-type-options")).toBe("nosniff");
       expect(headers.get("x-frame-options")).toBe("DENY");

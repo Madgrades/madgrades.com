@@ -2822,6 +2822,12 @@ msgstr "原始 CSV"
 msgid "whatsNew.launch.summary"
 msgstr "为了更准确的数据和更快的页面而重新打造，换了新面貌，但还是熟悉的 Madgrades。"
 
+#. Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.footnoteReports"
+msgstr "{course} 的教务处成绩报告"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.remove"

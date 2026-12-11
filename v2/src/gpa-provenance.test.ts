@@ -16,11 +16,13 @@ const cites: Readonly<Record<string, string>> = {
   "ui/sources-calculation/sources-calculation.astro": "is the citation",
   "ui/grade-chart/grade-chart.astro": "legend GPAs link to their Sources block",
   "islands/shortlist-compare/shortlist-format.ts":
-    "island formatter; callers add the course page's #sources link",
+    "island formatter; callers add each GPA's dagger to its footnote",
   "islands/shortlist-compare/shortlist-columns.tsx":
-    "links each GPA to its course page's #sources",
+    "each GPA's dagger links to its footnote at the bottom of the shortlist",
   "islands/shortlist-compare/shortlist-compare.tsx":
-    "links each GPA to its course page's #sources",
+    "each GPA's dagger links to its footnote at the bottom of the shortlist",
+  "islands/shortlist-compare/shortlist-footnotes.tsx":
+    "is the citation: each GPA's calculation and a link to its Registrar reports",
   "domain/course/term-citations.ts": "the report prefill for a cited term row",
   "site/machine-readable/markdown-grades.ts":
     "ends each Markdown copy with its formula and Registrar sources",
@@ -35,7 +37,7 @@ const cites: Readonly<Record<string, string>> = {
   "features/course/course-heading/course-heading.astro":
     "headline GPA through GpaValue; the drift hint's 5-year GPA links to the Last 5 yrs page, whose headline cites it",
   "ui/gpa-chart/gpa-chart-rows.ts":
-    "each table GPA's dagger links to its term's citation row; tooltips repeat the table (#592)",
+    "each table GPA's § links to its term's citation row; tooltips repeat the table (#592)",
   "ui/source-attribution/citation-rows.ts":
     "is the citation: a term's GPA beside its counts, Registrar page and CSV rows",
 };

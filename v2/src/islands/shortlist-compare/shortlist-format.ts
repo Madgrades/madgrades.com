@@ -43,6 +43,10 @@ export function fillCourse(template: string, course: string): string {
   return template.replace("{course}", course);
 }
 
+export function fillScope(template: string, scope: string): string {
+  return template.replace("{scope}", scope);
+}
+
 export function fillLevel(template: string, level: number): string {
   return template.replace("{level}", String(level));
 }

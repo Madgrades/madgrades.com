@@ -470,7 +470,9 @@ const printDate = formatCampusDate(chrome.now);
     <div class="print-masthead" aria-hidden="true">
       <div class="container print-masthead-inner">
         <span class="print-brand">{t(m.siteName)}</span>
-        <span class="print-sep" aria-hidden="true">·</span>
+        <span class="print-sep" aria-hidden="true">
+          ·
+        </span>
         <span class="print-tagline">{t(m.printMasthead)}</span>
       </div>
     </div>
@@ -480,7 +482,9 @@ const printDate = formatCampusDate(chrome.now);
     <div class="print-colophon" aria-hidden="true">
       <div class="container print-colophon-inner">
         <span class="print-url">{printUrl}</span>
-        <span class="print-date">{t(m.printRetrieved, { date: printDate })}</span>
+        <span class="print-date">
+          {t(m.printRetrieved, { date: printDate })}
+        </span>
       </div>
     </div>
     <SiteFooter
@@ -497,12 +501,14 @@ const printDate = formatCampusDate(chrome.now);
       import { loadOnPress } from "../../site/load-on-press.ts";
       import { trackLinkClicks } from "../../site/analytics-clicks.ts";
       import { printExpand } from "../../site/print-expand.ts";
+      import { footnoteLinks } from "../../site/footnote-links.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       dropCampaignParamsFromAddressBar();
       reportWebVitals();
       trackLinkClicks();
       loadOnPress();
       printExpand(window);
+      footnoteLinks(window);
     </script>
   </body>
 </html>

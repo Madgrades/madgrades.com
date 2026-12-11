@@ -1,5 +1,6 @@
 import type { Grades } from "../../domain/grades/grades.ts";
 import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 
 /** One distribution on a grade chart: a course, or the second compared one. */
 export interface GradeSeries {
@@ -7,6 +8,6 @@ export interface GradeSeries {
   readonly tone: "primary" | "compare";
   readonly grades: Grades;
   readonly nonLetter?: NonLetterGrades | undefined;
-  /** In-page anchor of this series' GPA calculation, for the legend's †. */
-  readonly sourcesHref?: string | undefined;
+  /** This series' GPA calculation further down the page, for the legend's dagger. */
+  readonly footnote?: FootnoteRef | undefined;
 }

@@ -5,7 +5,8 @@ percentage or grade count the site shows must:
 
 1. be correct for exactly the filters in effect (instructor, terms,
    timeframe, compared course);
-2. carry the † marker, linked to its calculation;
+2. carry the † marker, linked to its calculation in a footnote below it
+   on the same page that shows the same mark (rule of 2026-12-11, below);
 3. have that calculation show the formula with its inputs, the per-term
    rows, the exact Registrar PDF page links, the CSV row links and a
    pre-filled report link;
@@ -53,13 +54,13 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 | Course instructor picker | `features/course/course-filters` | GPA per instructor option | timeframe, semester | no | via the page the pick opens | yes (fixed in #590) | |
 | Course semester picker | `features/course/course-filters` | GPA per semester option | instructor | no | via the page the pick opens | yes (fixed in #590) | |
 | Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page (#597) | yes | |
-| Course compare mode | `ui/gpa-value` in `features/course/course-comparison` | each course's GPA | each course's instructor and semester | yes | yes, one block per course (#599) | yes | |
+| Course compare mode | `ui/gpa-value` in `features/course/course-comparison` | each course's GPA | each course's instructor and semester | † and ‡, cards and legend, each to its course's footnote at the bottom of the page (#636) | yes, one block per course (#599) | yes | |
 | Instructor headline | `ui/gpa-value` in `features/instructor/instructor-page` | Avg GPA, grade count | timeframe | yes | yes | yes (range label fixed in #606) | |
 | Instructor GPA by term chart | none | v2's instructor page shows a course timeline, not a GPA by term chart | | n/a | | | |
 | Subject headline | `ui/gpa-value` in `features/subject/subject-page` | Avg GPA, grade count | timeframe | yes | yes | yes | |
 | Subject GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | timeframe | table GPAs, to the term's citation row | each citation row: the GPA, its A to F counts, the term's Registrar report | yes | fixed in #592 |
 | Semester page headline | `ui/gpa-value` in `features/terms/term-detail-page` | Avg GPA, grade count | one term | yes | yes | yes | |
-| Shortlist columns and cards | `islands/shortlist-compare` | each course's GPA | timeframe | yes, to the course page's `#sources` with the same range | on the course page | yes | |
+| Shortlist columns and cards | `islands/shortlist-compare` | each course's GPA | timeframe | yes, †1, †2 and on, to its footnote at the bottom of the shortlist (#636) | the footnote's calculation, then the course page's `#sources` with the same range | yes | |
 | Home, search results | `features/home`, `features/search` | none (rows show a histogram and "~N/yr") | | n/a | via the row's page (#597) | | |
 | Subject and instructor directories | `ui/directory-row` | grade count per row | | no | via the row's page (#597) | yes | |
 | Chart CSV download | `ui/chart-card` | the chart's table | page filters | n/a | source URLs per term, then chart, page and source rows | yes | fixed in #609 |
@@ -95,6 +96,25 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 - Instructor and subject Sources rows link each term's whole Registrar
   report, not exact pages: their GPAs sum many courses across many pages.
 
+## Daggers are footnotes (owner, 2026-12-11)
+
+A † is a footnote mark: every dagger links to a footnote on the same page,
+below it, that starts with the same mark, names the GPA it explains and
+shows its calculation and sources. Never a dagger that navigates to another
+page. Two footnotes on one page get distinct marks: † and ‡, then †1, †2
+and on; a GPA by term table uses §, to its term's row (#636, docs/DESIGN.md,
+Footnotes).
+
+Audit of 2026-12-11 (#636), before and after:
+
+| Dagger | Before | After |
+| --- | --- | --- |
+| Course, instructor, subject, semester headline | † to `#sources`, below; summary "† Sources & calculation" | same, and the calculation's heading starts "†" |
+| Filtered course headline and legend | † and † to `#sources-selection` and `#sources-cumulative`; headings without a mark | † (selection) and ‡ (whole course), each heading starts with its mark |
+| GPA by term table GPAs | † to `#gpa-term-<code>`; row starts with the term | § to the same row, which starts "§" and the term |
+| Compare cards and legend | † and † to `#sources-course-1` and `-2`, above the filters; headings without a mark | † and ‡, footnotes at the bottom of the page, each heading starts with its mark |
+| Shortlist cards and columns | † to the course page's `#sources`, another page | †1, †2 and on to `#sources-<code>` footnotes at the bottom of the shortlist |
+
 ## Keeping it this way
 
 - GPAs render through `ui/gpa-value`, which requires a sources target (#596):
@@ -104,5 +124,10 @@ subjects (plain and last 5 years), and 2 semesters. The script is
   module that no longer exists.
 - `e2e/gpa-provenance.spec.ts` checks each instructor, subject and
   semester page's † opens Sources and ends in the number shown.
+- `e2e/footnotes.spec.ts` checks every dagger on course, filtered course,
+  compare, instructor, subject, semester and shortlist pages: a same-page
+  fragment, a target below it, the same mark there, and one footnote per
+  mark. It clicks each compare and shortlist dagger to its footnote and
+  back.
 - `madgrades-verifier`'s live canaries check course, instructor, subject
   and semester pages against `course-db.sqlite`, including the † link.

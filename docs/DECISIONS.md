@@ -592,7 +592,8 @@ a new entry, not an edit.
   entry from `v2/src/site/whats-new/whats-new-entries.ts`, newest first,
   each with its own anchor; a semester's new grades are one
   `{ kind: "grades" }` entry whose copy is shared. A dog-ear in the
-  header's top right links to the page and, with JavaScript, peels back
+  header's top right (a link to the page, shown and styled by its script,
+  since the course page's CSS has under 0.1 KB of budget left) peels back
   (a transform-only diagonal mask, skipped under reduced motion) to the
   three newest entries in a modal dialog with one history entry. A dot
   marks an entry the browser has not opened; the newest seen id and the

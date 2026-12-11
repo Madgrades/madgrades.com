@@ -6,6 +6,7 @@ import {
   shouldWelcome,
   writeStored,
 } from "../../site/whats-new/whats-new-seen.ts";
+import cornerCss from "./page-corner.css?inline";
 
 /** Which content the peel shows: the latest entries, or the beta welcome. */
 type PeelMode = "latest" | "welcome";
@@ -49,6 +50,10 @@ export function watchPageCorner(): void {
   ) {
     return;
   }
+  const style = document.createElement("style");
+  style.textContent = cornerCss;
+  document.head.append(style);
+  corner.hidden = false;
   const latest = corner.dataset.latest ?? "";
   const dot = corner.querySelector<HTMLElement>("[data-page-corner-dot]");
 

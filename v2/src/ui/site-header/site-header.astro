@@ -238,19 +238,16 @@ const links: readonly {
      (text-box), so no font's ascent or descent moves it; browsers without
      text-box fall back to line-height 1 in a flex box, at most a pixel off. */
   .site-header {
-    --page-corner-size: 32px;
-    position: relative;
     background: var(--color-header-bg);
     color: var(--color-header-text);
   }
 
-  /* The page corner owns the header's top-right corner. Where the bar runs
-     to the edge of the window, its last control steps in to leave it
-     clear. */
-  @media (min-width: 768px) and (max-width: 1239px) {
-    .menu-utilities {
-      margin-right: var(--space-4);
-    }
+  /* The page corner (page-corner.css) owns the header's top-right corner,
+     so on phones the bar's last control steps in to leave it clear. On
+     wider screens the theme toggle's own padding keeps its icon clear. */
+  .phone-actions,
+  .search-bar .menu {
+    margin-right: var(--space-4);
   }
 
   .bar {
@@ -421,10 +418,6 @@ const links: readonly {
      each in a column, so the logo is centred on the page. The menu opens
      below as a second row. */
   @media (max-width: 767px) {
-    .site-header {
-      --page-corner-size: 28px;
-    }
-
     .bar {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -488,7 +481,6 @@ const links: readonly {
       justify-self: end;
       align-items: center;
       gap: 2px;
-      margin-right: var(--space-3);
     }
 
     .shortlist-phone {
@@ -736,7 +728,6 @@ const links: readonly {
     .search-bar .menu {
       grid-column: 3;
       justify-self: end;
-      margin-right: var(--space-3);
     }
   }
 </style>

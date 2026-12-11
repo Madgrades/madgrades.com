@@ -9,6 +9,7 @@ import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "../source-attribution/citation-rows.ts";
+import { reportEntityAttributes } from "../term-report-link/report-entity-attributes.ts";
 import type { SourcesBlock } from "./sources-block.ts";
 import { sourcesCalculationMessages as m } from "./sources-calculation.messages.ts";
 
@@ -55,6 +56,10 @@ const rendered = blocks.map((block) => {
         });
   return {
     anchorId: block.anchorId,
+    reportAttributes:
+      block.reportEntity === undefined
+        ? {}
+        : reportEntityAttributes(block.reportEntity),
     breakdown,
     scopeText,
     mathMlInner,
@@ -94,7 +99,7 @@ const hasReportLinks = blocks.some((block) =>
     </summary>
     <div class="sc-body">
       {rendered.map((block) => (
-        <div id={block.anchorId} class="sc-group">
+        <div id={block.anchorId} class="sc-group" {...block.reportAttributes}>
           {block.breakdown !== undefined && (
             <div class="sc-block">
               <h3 class="sc-subhead">

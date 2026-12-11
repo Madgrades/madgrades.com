@@ -222,6 +222,12 @@ msgstr ""
 msgid "course.chartTitleBaselineCompare"
 msgstr ""
 
+#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.sourcesScope"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
@@ -814,16 +820,16 @@ msgstr ""
 msgid "course.gpaTitle"
 msgstr ""
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr ""
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr ""
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr ""
 
 #. js-lingui-explicit-id

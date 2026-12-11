@@ -1,3 +1,4 @@
+import type { TermReportEntity } from "../../domain/course/data-issue-report.ts";
 import type { TermCitation } from "../../domain/course/term-citations.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
 import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
@@ -16,4 +17,9 @@ export interface SourcesBlock {
   readonly scopeLabel?: string | undefined;
   readonly range?: string | undefined;
   readonly citations: readonly TermCitation[];
+  /**
+   * Whose reports these are, when it differs from the page's own (a compared
+   * course), so each row's "Report a data issue" names the right course.
+   */
+  readonly reportEntity?: TermReportEntity | undefined;
 }

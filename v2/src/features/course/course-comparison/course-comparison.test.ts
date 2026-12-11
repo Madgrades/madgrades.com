@@ -172,6 +172,57 @@ describe("CourseComparison", () => {
     expect(html).toContain("Reset");
   });
 
+  it("gives each course's GPA a † to its own labelled calculation and reports, the second with its term filter", async () => {
+    const source = (termCode: number) => ({
+      termCode,
+      pdfPageStart: 10,
+      pdfPageEnd: 10,
+      cleanCsvLineStart: 2,
+      cleanCsvLineEnd: 3,
+      rawCsvLineStart: 4,
+      rawCsvLineEnd: 5,
+      pdfUrl: `https://example.test/${String(termCode)}.pdf`,
+      cleanCsvUrl: `https://example.test/${String(termCode)}.csv#L2-L3`,
+      rawCsvUrl: `https://example.test/raw/${String(termCode)}.csv`,
+    });
+    const html = await render(
+      {
+        ...first,
+        view: { ...first.view, termSources: [source(1252), source(1254)] },
+      },
+      {
+        ...second,
+        view: { ...second.view, termSources: [source(1252), source(1254)] },
+      },
+    );
+    // Both summary card GPAs and both legend GPAs link to their calculation.
+    expect(html.match(/href="#sources-course-1"/g)).toHaveLength(2);
+    expect(html.match(/href="#sources-course-2"/g)).toHaveLength(2);
+    expect(html).toContain('data-report-code="gxsj"');
+    expect(html).toContain('data-report-code="gmup"');
+
+    const sources =
+      /<details id="sources"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
+    const firstBlock =
+      /id="sources-course-1"[\s\S]*?(?=id="sources-course-2")/.exec(
+        sources,
+      )?.[0] ?? "";
+    const secondBlock =
+      /id="sources-course-2"[\s\S]*$/.exec(sources)?.[0] ?? "";
+    expect(firstBlock).toContain(
+      "Weighted GPA (Introduction to Algorithms: Cumulative, Fall 2024 to Spring 2025)",
+    );
+    expect(firstBlock).toContain('<mn class="sc-result">3.35</mn>');
+    expect(firstBlock).toContain("/sources/pdf/1252.pdf");
+    expect(firstBlock).toContain("/sources/pdf/1254.pdf");
+    expect(secondBlock).toContain(
+      "Weighted GPA (Elementary Matrix and Linear Algebra: Fall 2024",
+    );
+    expect(secondBlock).toContain('<mn class="sc-result">3.15</mn>');
+    expect(secondBlock).toContain("/sources/pdf/1252.pdf");
+    expect(secondBlock).not.toContain("/sources/pdf/1254.pdf");
+  });
+
   it("handles a selection with no grades without throwing", async () => {
     const ungraded: Ready = {
       ...second,

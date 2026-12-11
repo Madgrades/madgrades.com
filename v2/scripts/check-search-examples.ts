@@ -6,6 +6,7 @@
 //
 // Usage: npm run check-examples [-- <site origin>]
 import { searchExampleCourses } from "../src/features/home/home-hero/search-examples.ts";
+import { checkHeaders } from "./check-identity.ts";
 
 const site = process.argv[2] ?? "https://beta.madgrades.com";
 const recentYear = new Date().getFullYear() - 2;
@@ -21,7 +22,9 @@ interface Found {
 
 async function get(path: string): Promise<Response> {
   for (let attempt = 1; ; attempt++) {
-    const response = await fetch(new URL(path, site));
+    const response = await fetch(new URL(path, site), {
+      headers: checkHeaders(),
+    });
     if (response.ok || attempt === 4) {
       return response;
     }

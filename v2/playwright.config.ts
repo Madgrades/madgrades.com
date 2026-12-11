@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { checkCookies } from "./scripts/check-identity.ts";
 
 /**
  * End-to-end journeys and page screenshots against a running site and API.
@@ -10,6 +11,9 @@ import { defineConfig, devices } from "@playwright/test";
 const baseURL = process.env.BASE_URL ?? "http://localhost:4321";
 const hermetic = process.env.E2E_HERMETIC === "true";
 const ci = process.env.CI !== undefined;
+// Against a deployed site, such as the beta, every browser is one of our
+// checks, so its pages never spend real visitors' API budget.
+const cookies = checkCookies(baseURL);
 
 export default defineConfig({
   testDir: ".",
@@ -30,6 +34,7 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    ...(cookies.length > 0 ? { storageState: { cookies, origins: [] } } : {}),
     launchOptions: hermetic
       ? {
           args: [

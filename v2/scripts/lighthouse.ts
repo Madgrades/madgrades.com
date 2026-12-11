@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
+import { checkHeaders } from "./check-identity.ts";
 
 const base = process.env.BASE_URL ?? "http://localhost:4321";
 const pages: Record<string, string> = {
@@ -71,8 +72,10 @@ let failed = false;
 try {
   for (const [name, path] of Object.entries(pages)) {
     // The first load fills the server's response cache; budgets are for
-    // the second, as Cloudflare and the cache serve almost every visit.
-    await fetch(`${base}${path}`);
+    // the second, as Cloudflare and the cache serve almost every visit. It
+    // is the run's only load that calls the API, so only it sends the
+    // check key; Lighthouse would send it to every third-party host too.
+    await fetch(`${base}${path}`, { headers: checkHeaders() });
     // Three runs, judged by the one with the median LCP, so one noisy run
     // neither fails nor passes the budget.
     const runs = [];

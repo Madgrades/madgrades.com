@@ -696,3 +696,16 @@ a new entry, not an edit.
   without a †. Deleting it empties the convention test's known gaps.
   `explore-query.ts` and `explore-redirect.ts` stay: the redirect and the
   subject page use them.
+- **Retry a 1 s rate limit once, and give checks their own identity**
+  (2026-12-11, api.madgrades.com#269). A person on the beta got "Slow
+  down" after a check on the same network drained their shared API budget.
+  The API now sizes the site key's limit for shared campus and carrier NAT
+  addresses and counts calls carrying the check key in a bucket of their
+  own (its docs/DECISIONS.md has the sizing and sources). The site retries
+  a call the API rejects with `retry-after: 1` once, after a second, since
+  such a burst clears by then and a person would rather wait a second than
+  see an error page; a longer wait fails at once, so an overload doesn't
+  hold renders. Checks send the key in a cookie rather than a header, so
+  a browser sends it only to the site and never to third parties, and the
+  site forwards it only when it is plain visible ASCII of at most 256
+  characters.

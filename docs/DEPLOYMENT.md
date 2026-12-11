@@ -101,6 +101,8 @@ checks against `env-schema.txt` there before every deploy.
 | `ANALYTICS` | Optional (`gtag`) | stack |
 | `WEB_VITALS_SAMPLE` | Optional (0.2) | stack |
 | `SNOWFALL_DEFAULT_ON` | Optional (`false`) | .env |
+| `MADGRADES_FLAG_KEY` | Feature: signs the owner's feature-flag cookie and links, 32 characters or more (docs/FEATURE-FLAGS.md) | .env |
+| `MADGRADES_FLAGS_OFF` | Optional: the feature-flag kill switch, flag names or `*` | .env |
 | `HOST`, `PORT`, `NODE_ENV` | Optional | `v2/Dockerfile` |
 | `PUBLIC_GIT_REV` | Optional, at build time | the `v2` workflow |
 | `E2E_HERMETIC` | Tests only | `v2/scripts/e2e.ts` |
@@ -149,6 +151,7 @@ or logs, or keep the only copy in a file.
 | --- | --- | --- |
 | `SITE_KEY` | api-v2 site key bound to the site's origin | v2 server (environment) |
 | `UPTIME_ROBOT_API_KEY` | read-only monitor key for the footer badge | v2 server (feature: required on beta and production) |
+| `MADGRADES_FLAG_KEY` | signs the owner's feature-flag cookie and `/flags` links (docs/FEATURE-FLAGS.md); made on the host with `openssl rand -base64 48` straight into `.env` | v2 server (feature: required on beta and production) |
 | `UPTIME_ROBOT_MONITOR_ID` | the API monitor the footer badge reads (not secret; defaults to the production API monitor) | v2 server (optional) |
 | `ENV_FILE`, `SURGE_LOGIN`, `SURGE_TOKEN` | v1 build settings and Surge deploy | `prod.yml` |
 | `PUBLISHING_GITHUB_USERNAME`, `PUBLISHING_GITHUB_TOKEN` | GHCR push | `build-and-publish.yml` |
@@ -266,6 +269,14 @@ v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
   the owner can turn Zaraz off for the zone (zone, Zaraz, Settings)
   whenever convenient. Auto-inject is off, so leaving it on
   changes no page.
+
+## Feature flags
+
+New features ship turned off and the owner turns them on in their own
+browser on the live site; any visitor can turn on what `/labs` lists, and
+`MADGRADES_FLAGS_OFF` turns any of them off for everyone with a restart.
+The owner's steps, the kill switch and how to ship a feature behind a
+flag: [FEATURE-FLAGS.md](FEATURE-FLAGS.md).
 
 ## Seasonal snowfall
 

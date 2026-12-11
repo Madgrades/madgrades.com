@@ -375,6 +375,60 @@ a new entry, not an edit.
     `send_page_view: false`, and another on each history change, so count
     hits against the production ID only.
 
+- **Features ship behind server-side flags** (2026-12-11, owner request,
+  #694). New features (the prerequisites page, GPA trend lines,
+  enrollment history) ship to madgrades.com turned off; the owner turns
+  them on in their own browser to try and improve them on the live site,
+  with no separate preview site. One typed registry in code
+  (`v2/src/site/flags/flag-registry.ts`) gives each flag a name,
+  description, owner, date added, removal note and a stage: `internal`
+  (the owner only), `labs` (any visitor who opts in on the public,
+  indexable `/labs` page, linked from the footer) or `launched` (everyone).
+  The middleware evaluates flags once per request into
+  `Astro.locals.flags`, so an off flag renders no markup and ships no
+  island or CSS. Details:
+  - `internal` flags need a cookie signed with HMAC-SHA256 under
+    `MADGRADES_FLAG_KEY`, a server secret (a feature setting: beta and
+    production refuse to start without it; an empty or short key counts
+    as none). The owner gets the cookie from `/flags?token=`, a token
+    that works once per server and for at most 10 minutes, made inside
+    the site container by `scripts/flags-link.ts`, so the key never leaves
+    the container's environment. Without the cookie `/flags` is a 404. No
+    query parameter turns any flag on, so a shared link can't open
+    unfinished work to others.
+  - `labs` uses a plain cookie: a forged one only turns on what any
+    visitor may turn on anyway. Visitor copy is plain words for students
+    (owner rule, 2026-12-11), with an optional picture per experiment.
+  - Crawlers (the user agents the rollout split already lists) get
+    launched flags only. A visitor with any flag of their own on gets
+    `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`,
+    `Vary: Cookie` and a noindex meta on every answer, and flagged routes
+    are 404 when off and never in the sitemap. This sits under Caddy's
+    split, which already makes madgrades.com pages private and
+    `Vary: Cookie` and decides the variant from its own cookies only, and
+    Cloudflare, which caches no HTML there.
+  - `MADGRADES_FLAGS_OFF` (names or `*`) forces flags off with a restart,
+    no deploy; unknown names are logged, not fatal, since it is for
+    emergencies.
+  - A launched flag must be removed within 30 days: a unit test fails
+    after that, measured from the launch date (not the date added, since
+    a flag may rightly spend months in `internal`).
+  - GA4 gets `flags` (the visitor's own flags) beside `experiment` and
+    `variant`; the bar above the header says "2 experiments on".
+  Alternatives: a hosted service (LaunchDarkly, Unleash, PostHog; money,
+  a network call or a client SDK per page, and the site stores nothing),
+  Cloudflare Workers splitting by cookie (outside the repo, and the edge
+  doesn't cache these pages anyway), a query parameter (anyone with the
+  link gets the feature), a separate preview host (the owner wanted the
+  real site). Sources: OWASP's session management cheat sheet on signed,
+  HttpOnly, SameSite cookies
+  (cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html),
+  Martin Fowler's "Feature Toggles" on keeping release toggles short-lived
+  (martinfowler.com/articles/feature-toggles.html), Google on noindex
+  (developers.google.com/search/docs/crawling-indexing/block-indexing),
+  and Astro's middleware and `astro:env` docs
+  (docs.astro.build/en/guides/middleware, docs.astro.build/en/guides/environment-variables).
+
 ## Product
 
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,

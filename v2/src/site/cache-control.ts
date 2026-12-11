@@ -12,7 +12,10 @@ import type { RenderLocale } from "../i18n/i18n.ts";
 export const sharedPageCacheControl =
   "public, max-age=0, s-maxage=300, stale-while-revalidate=60";
 
-/** Never stored anywhere: errors, cookies, Chinese pages, /lang. */
+/**
+ * Never stored anywhere: errors, cookies, Chinese pages, /lang, and every
+ * answer to a visitor with a feature flag of their own on.
+ */
 export const noStoreCacheControl = "private, no-store";
 
 /** What a response's Cache-Control depends on. */
@@ -27,6 +30,11 @@ export interface CacheInput {
   timeframe?: TimeframePreset;
   /** True when the response sets a cookie. */
   setsCookie: boolean;
+  /**
+   * True when the visitor has an internal or labs flag on, so the answer is
+   * theirs alone (src/site/flags/), whatever its type or status.
+   */
+  flagged: boolean;
 }
 
 /** Preference-switching routes that set a cookie and redirect back. */
@@ -47,7 +55,7 @@ function isPreferenceSwitch(path: string): boolean {
 export function cacheControlFor(
   input: CacheInput,
 ): { value: string; force: boolean } | undefined {
-  if (input.setsCookie || isPreferenceSwitch(input.path)) {
+  if (input.setsCookie || input.flagged || isPreferenceSwitch(input.path)) {
     return { value: noStoreCacheControl, force: true };
   }
   if (input.contentType?.startsWith("text/html") !== true) {

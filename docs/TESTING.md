@@ -35,6 +35,10 @@ runs, and it runs the same way locally (needs Docker):
 - The production build (`node dist/server/start.mjs`), started by
   Playwright, with `ANALYTICS=off` and no `GA4_ID`, AdSense client or
   UptimeRobot key, whatever the shell or `v2/.env` has.
+- A feature-flag key made for the run (`MADGRADES_FLAG_KEY`), which
+  `e2e/flags.spec.ts` signs owner cookies and links with, and no kill
+  switch. That spec also loads the key pages with every flag off and
+  every flag on; it skips against a deployed site, whose key it never has.
 - Chromium resolves no host but 127.0.0.1 and localhost
   (`--host-resolver-rules`), so a request to anything else fails at once.
   The beta and production are never called.
@@ -98,7 +102,7 @@ tests.
 
 Every e2e test names the user journey it protects, from one registry
 (the `@journey:<name>` tags on `test.describe` in `v2/e2e/`: search,
-course, explore, language, page-width, ai, home). A check fails on an untagged test or a journey with no
+course, explore, language, page-width, ai, home, flags). A check fails on an untagged test or a journey with no
 test.
 
 ## Flakes

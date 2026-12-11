@@ -5,6 +5,7 @@ import { ApiTiming } from "../../api/server/api-timing.ts";
 import type { AnalyticsKind } from "../../site/analytics.ts";
 import { termName } from "../../i18n/term-name.ts";
 import PageLayout from "./page-layout.astro";
+import { noFlags } from "../../site/flags/flag-evaluation.ts";
 
 const env = vi.hoisted(
   (): {
@@ -43,7 +44,7 @@ async function render(
   return container.renderToString(PageLayout, {
     partial: false,
     request: new Request("http://localhost:4321/"),
-    locals: { look: "parity", apiTiming: new ApiTiming() },
+    locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
     props: {
       title: "Home",
       description: "",
@@ -124,6 +125,17 @@ describe("PageLayout's analytics", () => {
       beta: false,
     });
     expect(second.queue().map((args) => args[0])).toEqual(["js", "config"]);
+  });
+
+  it("names the visitor's own feature flags on every event", async () => {
+    const page = await openPage({ flags: "demo-flag,gpa-trends" });
+    const config = page.queue()[1]?.[2] as Record<string, unknown>;
+    expect(config.flags).toBe("demo-flag,gpa-trends");
+    expect(config.user_properties).toEqual({
+      experiment: "v2_rollout",
+      variant: "new",
+      flags: "demo-flag,gpa-trends",
+    });
   });
 
   it("sends no exposure on the beta, which is outside the experiment", async () => {
@@ -242,6 +254,8 @@ async function openPage(
     prerendering?: boolean;
     /** The beta (the default here), or madgrades.com in the rollout. */
     beta?: boolean;
+    /** The visitor's own feature flags, as the layout writes them. */
+    flags?: string;
   } = {},
 ) {
   const html = await render("gtag", "G-TEST");
@@ -262,6 +276,7 @@ async function openPage(
         ga: "G-TEST",
         vitalsSample: "0.2",
         ...((options.beta ?? true) ? { beta: "" } : {}),
+        ...(options.flags === undefined ? {} : { flags: options.flags }),
       },
     },
     prerendering: options.prerendering ?? false,

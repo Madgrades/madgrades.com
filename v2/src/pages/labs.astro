@@ -1,0 +1,34 @@
+---
+// /labs: the experiments any visitor may turn on. A row's button posts
+// here, and the answer sends the visitor back to the page.
+import { apiForRequest } from "../api/server/site-api.ts";
+import { saveLabsChange } from "../features/flags/flag-cookies.ts";
+import LabsPage from "../features/flags/labs-page/labs-page.astro";
+import { labsPageMessages as m } from "../features/flags/labs-page/labs-page.messages.ts";
+import { t } from "../i18n/i18n.ts";
+import { flagRegistry } from "../site/flags/flag-registry.ts";
+import { flagSettings } from "../site/flags/flag-settings.ts";
+import { loadChrome } from "../site/load-chrome.ts";
+import PageLayout from "../ui/page-layout/page-layout.astro";
+
+if (Astro.request.method === "POST") {
+  await saveLabsChange(Astro.request, Astro.cookies);
+  return Astro.redirect("/labs", 303);
+}
+const chrome = await loadChrome(
+  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
+);
+---
+
+<PageLayout
+  title={t(m.title)}
+  description={t(m.description)}
+  active={undefined}
+  chrome={chrome}
+>
+  <LabsPage
+    registry={flagRegistry}
+    flags={Astro.locals.flags}
+    killSwitch={flagSettings.killSwitch}
+  />
+</PageLayout>

@@ -1,0 +1,85 @@
+---
+// The owner's flags page: every flag in the "internal" stage, each with a
+// button that turns it on or off in this browser, through the signed owner
+// cookie (src/site/flags/). Only a browser with that cookie gets here; the
+// route answers 404 to everyone else.
+import { t } from "../../../i18n/i18n.ts";
+import {
+  isKilled,
+  type FlagState,
+  type KillSwitch,
+} from "../../../site/flags/flag-evaluation.ts";
+import type { FlagDefinition } from "../../../site/flags/flag-registry.ts";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
+import FlagRow from "../flag-row/flag-row.astro";
+import { flagsPageMessages as m } from "./flags-page.messages.ts";
+
+interface Props {
+  registry: readonly FlagDefinition[];
+  flags: FlagState;
+  killSwitch: KillSwitch;
+}
+const { registry, flags, killSwitch } = Astro.props;
+const internal = registry.filter((flag) => flag.stage.kind === "internal");
+---
+
+<div class="container flags-page" data-flags-page>
+  <ContentHero title={t(m.title)} subtitle={t(m.subtitle)} />
+  {internal.length === 0 ? (
+    <p class="none">{t(m.none)}</p>
+  ) : (
+    <ul class="flags" aria-label={t(m.flags)}>
+      {internal.map((flag) => (
+        <FlagRow
+          name={flag.name}
+          title={flag.name}
+          summary={flag.description}
+          stage="internal"
+          on={flags.on.has(flag.name)}
+          paused={isKilled(killSwitch, flag.name)}
+          action="/flags"
+        />
+      ))}
+    </ul>
+  )}
+  <div class="actions">
+    <a class="button" href="/labs">
+      {t(m.labs)}
+    </a>
+    <form method="post" action="/flags">
+      <input type="hidden" name="forget" value="1" />
+      <button class="button" type="submit" data-flags-forget>
+        {t(m.forget)}
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .flags-page {
+    max-width: 48rem;
+    padding-bottom: var(--space-8);
+  }
+
+  .flags {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .none {
+    color: var(--color-text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .actions .button {
+    min-height: 44px;
+  }
+</style>

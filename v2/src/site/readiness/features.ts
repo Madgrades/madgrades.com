@@ -20,9 +20,10 @@ export interface FeatureSettings {
   readonly GA4_ID: string | undefined;
   readonly ADSENSE_CLIENT: string | undefined;
   readonly ADSENSE_SEARCH_SLOT: string | undefined;
+  readonly MADGRADES_FLAG_KEY: string | undefined;
 }
 
-export type FeatureName = "uptime" | "analytics" | "ads";
+export type FeatureName = "uptime" | "analytics" | "ads" | "flags";
 
 export type FeatureState =
   | { readonly kind: "configured" }
@@ -54,6 +55,8 @@ export function featureStates(
         ? { kind: "off" }
         : needs(settings, ["GA4_ID"]),
     ads: needs(settings, ["ADSENSE_CLIENT", "ADSENSE_SEARCH_SLOT"]),
+    // Internal feature flags: without the key nobody can turn one on.
+    flags: needs(settings, ["MADGRADES_FLAG_KEY"]),
   };
 }
 

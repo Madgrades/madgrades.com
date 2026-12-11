@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiTiming } from "../../api/server/api-timing.ts";
 import { termName } from "../../i18n/term-name.ts";
 import PageLayout from "./page-layout.astro";
+import { noFlags } from "../../site/flags/flag-evaluation.ts";
 
 const env = vi.hoisted((): { snowfallDefaultOn: boolean } => ({
   snowfallDefaultOn: false,
@@ -25,7 +26,7 @@ async function render(
   return container.renderToString(PageLayout, {
     partial: false,
     request: new Request(new URL(path, "http://localhost:8080")),
-    locals: { look: "parity", apiTiming: new ApiTiming() },
+    locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
     props: {
       title: "Home",
       description: "",

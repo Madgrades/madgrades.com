@@ -7,6 +7,8 @@ const testEnv = {
   API_URL: "http://localhost:1",
   SITE_KEY: "test",
   SITE_ORIGIN: "http://localhost:4321",
+  // vitest.setup.ts unmounts inside act instead; see the comment there.
+  PTL_SKIP_AUTO_CLEANUP: "true",
 };
 for (const [key, value] of Object.entries(testEnv)) {
   process.env[key] ??= value;

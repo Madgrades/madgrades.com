@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/preact";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, waitFor } from "@testing-library/preact";
+import { describe, expect, it, vi } from "vitest";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import { ComparePicker, type ComparePickerLabels } from "./compare-picker.tsx";
@@ -56,10 +56,6 @@ function mockClient(courses: readonly CourseSuggestion[]): BrowserApi {
     searchSubjects: vi.fn(),
   };
 }
-
-afterEach(() => {
-  cleanup();
-});
 
 describe("ComparePicker", () => {
   it("opens from a trigger link, searches /suggest, shows mini grade preview, and navigates on pick", async () => {
@@ -163,7 +159,7 @@ describe("ComparePicker", () => {
       searchInstructors: vi.fn(),
       searchSubjects: vi.fn(),
     };
-    const { container, getByRole, unmount } = render(
+    const { container, getByRole } = render(
       <ComparePicker
         firstCourse={{ code: "gxsj", title: "Introduction to Algorithms" }}
         excludeCodes={["gxsj"]}
@@ -187,6 +183,5 @@ describe("ComparePicker", () => {
     fireEvent.input(input, { target: { value: "" } });
     expect(container.querySelector(".compare-picker-spinner")).toBeNull();
     expect(container.querySelector(".compare-picker-skel-row")).toBeNull();
-    unmount();
   });
 });

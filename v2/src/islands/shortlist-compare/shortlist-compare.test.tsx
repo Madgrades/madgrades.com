@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/preact";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   shareDrawerEvent,
   type ShareDrawerDetail,
@@ -155,10 +155,6 @@ describe("ShortlistCompare", () => {
   beforeEach(() => {
     localStorage.clear();
     window.history.replaceState(null, "", "/shortlist");
-  });
-
-  afterEach(() => {
-    cleanup();
   });
 
   it("shows empty state when no courses are saved", () => {

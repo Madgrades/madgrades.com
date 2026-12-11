@@ -227,9 +227,10 @@ never numbers and operators in plain text.
 
 ### Designing new features for students (owner, 2026-12-11)
 
-Readers are UW-Madison students on a phone, often first-years who have
-never seen Madgrades and don't know our words. Every new feature, and
-every change to copy or layout, follows these:
+Readers are UW-Madison students, usually on a phone, and many land on a
+page from a search without knowing how Madgrades works inside. A label
+that only makes sense with our context is our fault, not the reader's.
+Every new feature, and every change to copy or layout, follows these:
 
 1. **Picture first, words second.** Build from the site's components
    (course and instructor cards with mini grade bars, chips, chart
@@ -242,31 +243,37 @@ every change to copy or layout, follows these:
    change history start collapsed.
 4. **Disclaimers are explicit and visible,** once per place they matter,
    not repeated under every block.
-5. **Every label passes the first-year test:** a student who has never
-   seen Madgrades understands it on first read, without a tooltip.
+5. **Every label passes the new-visitor test:** someone landing on this
+   page for the first time can read every label at a glance, without a
+   tooltip.
 6. **Extras never crowd out grades.** New features sit below the grade
    content, or behind a flag or Labs, until they earn their place.
 
 Writing rules:
 
-- Say what a number counts and where it comes from: "About 810 students a
-  year", not "~810/yr".
-- Use the reader's words, not ours. Retired: cumulative, non-letter,
-  term source, variant, parse, edition, provenance, Avg, yrs, `/yr`, `~`
-  before a number. Write "grades outside A to F", "all semesters",
-  "average GPA", "years", "about".
-- Keep the subject and the verb. A button says what it does ("Show COMP
-  SCI average"); a status is a sentence ("Not offered since Fall 2018").
-- No unexplained symbols. A † always has its footnote below (see
-  Footnotes); `~`, `·` and `<` are not words.
+- No internal terms. Retired: cumulative, non-letter, term source,
+  variant, parse, edition, provenance, "Read in full". Write "all
+  semesters", "grades outside A to F", "reports from 60 semesters".
+- Say what a number counts. "~810 students graded/yr" says whose count it
+  is; "~810/yr" alone doesn't. A rate in a sentence or caption is in
+  words ("about 1,200 students a year") and a change over time gives its
+  endpoint years, not a rate per decade.
+- Common shorthand is fine where space is tight (buttons, chips, chart
+  labels, card stats): "vs.", "~", "/yr", "yrs", "Avg", "%", "#". Spell
+  things out in sentences and captions. "vs. MATH" is fine when it is
+  clear it compares against all MATH courses: "vs. MATH average".
+- A status is a sentence with its subject and verb: "Not offered since
+  Fall 2018", not "Not offered recently · last Fall 2018".
+- A † always has its footnote below (see Footnotes), and the footnote's
+  heading says what it explains ("GPA calculation").
 - Explain an unavoidable term once, nearby or linked: GPA's letter scale
-  sits in the GPA help tip; "Degree Audit (DARS)" names what it is the
+  sits in the GPA help tip; "Degree Audit (DARS)" says what it is the
   first time it appears.
 - Sentence case for labels and buttons; title case only for page titles
   kept for v1 parity.
-- Plain is not wordy. Short beats complete; one line under a title. No
-  stacked noun phrases ("offering cadence data notes"), vague hedges or
-  filler ("robust", "seamless", "leverage").
+- Short beats complete; one line under a title. No stacked noun phrases
+  ("offering cadence data notes"), vague hedges or filler ("robust",
+  "seamless", "leverage").
 - Check the longest translation at a phone width (375px): labels may
   wrap to two lines, never truncate.
 
@@ -275,15 +282,16 @@ Before and after, from the 2026-12-11 copy audit (#695):
 | Before | After |
 | --- | --- |
 | Cumulative (chart title) | All semesters |
-| B to AB, ~B (beside the GPA) | between B and AB, close to B |
-| All-time Avg GPA | Average GPA, all time |
-| ~810 students/yr | About 810 students a year |
-| vs. COMP SCI, vs. Last 5 yrs | Show COMP SCI average, Show last 5 years |
+| B to AB (beside the GPA) | between B and AB |
+| vs. COMP SCI | vs. COMP SCI average |
+| ~810 students/yr | ~810 students graded/yr |
 | 181 non-letter grades | 181 grades outside A to F |
 | 60 term sources | Reports from 60 semesters |
+| Weighted GPA (footnote heading) | GPA calculation |
 | Not offered recently · last Fall 2018 | Not offered since Fall 2018 |
 | Comparison Mode | Comparing courses |
-| Read in full, Reads as met (prerequisites design) | nothing when fine; "Based on what you ticked, you have the courses the Guide lists." |
+| Rose from about 2.7 to 3.2 (1996–2026; campus rose about 0.3) | Average GPA went from about 2.7 (1996 to 2000) to about 3.2 (2022 to 2026). |
+| Read in full, Reads as met (prerequisites design) | nothing when fine; a sentence when the student must check something |
 
 ### Glossary
 
@@ -293,7 +301,7 @@ One word per meaning, on every screen and in every language.
 | --- | --- | --- |
 | A term (Fall 2024) | semester in pickers, term in data | session |
 | A to F grades given | grades | students (except the chart axis, as today) |
-| Average GPA | GPA, average GPA | grade point, Avg |
+| Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
 | Every semester we have | all semesters, all time | cumulative |
 

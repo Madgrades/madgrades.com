@@ -31,8 +31,8 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 | Course grade chart legend | `ui/grade-chart` | series GPA (filtered and cumulative) | as above | yes | yes, one block per series | yes | |
 | Course grade chart bars | `ui/grade-chart` | share and count per grade | as above | via legend | formula inputs | yes | |
 | Course GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | instructor | no | term rows link PDF and CSV, no per-term formula | yes | #592 |
-| Course instructor picker | `features/course/course-filters` | GPA per instructor option | ignores timeframe | no | no | **no** | #590 |
-| Course semester picker | `features/course/course-filters` | GPA per semester option | ignores instructor | no | no | **no** | #590 |
+| Course instructor picker | `features/course/course-filters` | GPA per instructor option | timeframe, semester | no | via the page the pick opens | yes (fixed in #590) | |
+| Course semester picker | `features/course/course-filters` | GPA per semester option | instructor | no | via the page the pick opens | yes (fixed in #590) | |
 | Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page | yes | #597 |
 | Course compare mode | `features/course/course-comparison` | each course's GPA | timeframe | no | no | yes | in progress elsewhere |
 | Instructor headline | `ui/gpa-value` in `features/instructor/instructor-page` | Avg GPA, grade count | timeframe | yes | yes | yes (range label fixed in #606) | |
@@ -57,14 +57,17 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 ## Summary
 
 - 26 surfaces; 15 show a GPA or grade-derived number to visitors.
-- Correct: all values checked except the two course pickers (#590) and the
-  instructor range label (#591).
+- Correct: all values checked except the instructor range label (#591).
+  The course pickers' notes (#590) now show the GPA the page shows once
+  that option is picked, from the same grades as its headline.
 - Cited to the standard: course, instructor, subject and semester headlines,
   course chart legends, shortlist.
 - Missing or partial at the audit: GPA by term charts, course pickers, CSV
   downloads, saved images, OG cards, Markdown pages, MCP answers. CSV,
-  images, OG cards and Markdown are fixed; the GPA by term charts (#592)
-  and course pickers (#590) remain.
+  images, OG cards, Markdown and the course pickers' values are fixed; the
+  GPA by term charts (#592) remain.
+- A picker option is native `<select>` text and cannot hold a link, so,
+  like a list row (#597), it counts the page its pick opens as its citation.
 - Instructor and subject Sources rows link each term's whole Registrar
   report, not exact pages: their GPAs sum many courses across many pages.
 

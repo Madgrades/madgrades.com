@@ -68,7 +68,10 @@ import {
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 import { courseSourcesBlocks, sourcesAnchors } from "./course-sources.ts";
-import { scopeCourseToTimeframe } from "./course-timeframe.ts";
+import {
+  scopeCourseToTimeframe,
+  scopePickerOptions,
+} from "./course-timeframe.ts";
 import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 
@@ -105,6 +108,11 @@ const scoped = scopeCourseToTimeframe(
   latestTermCode,
 );
 const effectiveTimeframe = scoped.effectiveTimeframe;
+const pickerOptions = scopePickerOptions(
+  view,
+  courseGrades,
+  scoped.effectiveBounds,
+);
 const scopedActive = isScopedTimeframe(effectiveTimeframe);
 const hasSelectionFilter =
   view.selection.instructorId !== undefined ||
@@ -1009,8 +1017,8 @@ const pickerLabels: ComparePickerLabels = {
                 bar={false}
               >
                 <CourseFilters
-                  instructors={view.instructorOptions}
-                  terms={view.termOptions}
+                  instructors={pickerOptions.instructors}
+                  terms={pickerOptions.terms}
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   hidden={extraTimeframeParams}

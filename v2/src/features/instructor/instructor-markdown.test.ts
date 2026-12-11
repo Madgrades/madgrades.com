@@ -90,4 +90,12 @@ describe("instructorMarkdown", () => {
       "| [COMP SCI 699](https://madgrades.com/courses/bbbb/directed-study) | Directed Study |  | 2025-2025 |",
     );
   });
+
+  it("ends with its sources: the formula and the page's Sources", () => {
+    const sources = markdown.slice(markdown.indexOf("## Sources"));
+    expect(sources).toMatch(
+      /^## Sources\n\n- Calculation: \(.+\) \/ [\d,]+ = \d\.\d{3}\n/,
+    );
+    expect(sources).toContain("#sources\n");
+  });
 });

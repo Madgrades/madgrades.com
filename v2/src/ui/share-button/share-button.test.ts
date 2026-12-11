@@ -13,7 +13,8 @@ describe("ShareButton", () => {
     expect(html).toContain("data-share-drawer");
     expect(html).toContain("data-share-copy");
     expect(html).toContain("Copy link");
-    expect(html).toContain("Share via...");
+    expect(html).toContain("Share link");
+    expect(html).toContain("data-share-link-bar");
   });
 
   it("serializes scoped preset and custom timeframe attributes onto the trigger", async () => {

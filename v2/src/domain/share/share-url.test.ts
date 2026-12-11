@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shortlistSharePath } from "../shortlist/shortlist.ts";
-import { buildShareUrl } from "./share-url.ts";
+import { buildShareUrl, displayUrlParts } from "./share-url.ts";
 
 describe("buildShareUrl", () => {
   it("preserves entity path and active course filters", () => {
@@ -84,5 +84,35 @@ describe("buildShareUrl", () => {
     expect(buildShareUrl(`https://madgrades.com${path}`)).toBe(
       "https://madgrades.com/shortlist?courses=gxsj,gmup&view=cards&range=5y",
     );
+  });
+});
+
+describe("displayUrlParts", () => {
+  it("drops the scheme and keeps the last characters of the path whole", () => {
+    expect(
+      displayUrlParts(
+        "https://madgrades.com/courses/kxsx/general-physics?termCode=1224",
+      ),
+    ).toEqual({
+      host: "madgrades.com",
+      head: "/courses/kxsx/general-physics?ter",
+      tail: "mCode=1224",
+    });
+  });
+
+  it("shows a bare host on its own", () => {
+    expect(displayUrlParts("https://madgrades.com/")).toEqual({
+      host: "madgrades.com",
+      head: "",
+      tail: "",
+    });
+  });
+
+  it("splits a short path in half", () => {
+    expect(displayUrlParts("http://localhost:4321/ab")).toEqual({
+      host: "localhost:4321",
+      head: "/a",
+      tail: "b",
+    });
   });
 });

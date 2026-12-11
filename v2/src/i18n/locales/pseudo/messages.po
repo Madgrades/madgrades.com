@@ -1239,6 +1239,12 @@ msgstr ""
 msgid "ai.copied"
 msgstr ""
 
+#. Short button at the end of the link bar in the Share drawer that copies the link
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copy"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
@@ -1262,7 +1268,7 @@ msgstr ""
 msgid "compare.copyLinkAria"
 msgstr ""
 
-#. Primary button inside the Share drawer that copies the URL
+#. Accessible label for the link bar's Copy button in the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.copyLink"
@@ -3264,10 +3270,10 @@ msgstr ""
 msgid "whatsNew.launch.cite.body"
 msgstr ""
 
-#. Optional mobile button that opens the system share sheet
+#. Primary button in the Share drawer that opens the system share sheet, where the browser has one
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
-msgid "share.shareVia"
+msgid "share.shareLink"
 msgstr ""
 
 #. js-lingui-explicit-id

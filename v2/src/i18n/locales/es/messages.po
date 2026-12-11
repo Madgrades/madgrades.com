@@ -1240,6 +1240,12 @@ msgstr "Copiado"
 msgid "ai.copied"
 msgstr "Copiado"
 
+#. Short button at the end of the link bar in the Share drawer that copies the link
+#. js-lingui-explicit-id
+#: src/ui/share-button/share-button.messages.ts
+msgid "share.copy"
+msgstr "Copiar"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.copy"
@@ -1263,7 +1269,7 @@ msgstr "Copiar BibTeX"
 msgid "compare.copyLinkAria"
 msgstr "Copiar enlace de comparación"
 
-#. Primary button inside the Share drawer that copies the URL
+#. Accessible label for the link bar's Copy button in the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.copyLink"
@@ -3265,11 +3271,11 @@ msgstr "Compartir {title}"
 msgid "whatsNew.launch.cite.body"
 msgstr "Compartir tiene una cita APA o BibTeX lista para copiar, y las páginas se imprimen bien en papel normal."
 
-#. Optional mobile button that opens the system share sheet
+#. Primary button in the Share drawer that opens the system share sheet, where the browser has one
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
-msgid "share.shareVia"
-msgstr "Compartir con..."
+msgid "share.shareLink"
+msgstr "Compartir enlace"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

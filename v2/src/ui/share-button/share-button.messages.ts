@@ -25,20 +25,25 @@ export const shareButtonMessages = {
     message: "QR code for this link",
     comment: "Accessible label for the generated QR code SVG",
   },
+  copy: /*i18n*/ {
+    id: "share.copy",
+    message: "Copy",
+    comment: "Short button at the end of the link bar in the Share drawer that copies the link",
+  },
   copyLink: /*i18n*/ {
     id: "share.copyLink",
     message: "Copy link",
-    comment: "Primary button inside the Share drawer that copies the URL",
+    comment: "Accessible label for the link bar's Copy button in the Share drawer",
   },
   copied: /*i18n*/ {
     id: "share.copied",
     message: "Copied",
     comment: "Confirmation text shown on the Copy link button after copying",
   },
-  shareVia: /*i18n*/ {
-    id: "share.shareVia",
-    message: "Share via...",
-    comment: "Optional mobile button that opens the system share sheet",
+  shareLink: /*i18n*/ {
+    id: "share.shareLink",
+    message: "Share link",
+    comment: "Primary button in the Share drawer that opens the system share sheet, where the browser has one",
   },
   citeThisPage: /*i18n*/ {
     id: "share.citeThisPage",

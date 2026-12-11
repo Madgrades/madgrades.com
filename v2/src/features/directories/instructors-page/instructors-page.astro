@@ -28,16 +28,26 @@ const urlFor = (changes: Partial<InstructorsDirectoryQuery>) => {
     query: next.query,
     letter: next.letter,
     subjects: next.subjects,
+    instructors: next.instructors,
     page: next.page === 1 ? undefined : next.page,
   })}`;
 };
-const chips = directory.subjects.map((subject) => ({
-  label: subject.label,
-  removeHref: urlFor({
-    subjects: query.subjects.filter((code) => code !== subject.id),
-    page: 1,
-  }),
-}));
+const chips = [
+  ...directory.subjects.map((subject) => ({
+    label: subject.label,
+    removeHref: urlFor({
+      subjects: query.subjects.filter((code) => code !== subject.id),
+      page: 1,
+    }),
+  })),
+  ...directory.instructors.map((instructor) => ({
+    label: instructor.label,
+    removeHref: urlFor({
+      instructors: query.instructors.filter((id) => id !== instructor.id),
+      page: 1,
+    }),
+  })),
+];
 
 let subtitleText: string;
 if (query.letter !== undefined) {
@@ -68,7 +78,7 @@ const letterItems: DirectoryLetterItem[] = [
   },
   ...alphabet.map((letter: Letter) => ({
     label: letter,
-    href: urlFor({ query: "", letter, subjects: [], page: 1 }),
+    href: urlFor({ query: "", letter, subjects: [], instructors: [], page: 1 }),
     current: query.letter === letter,
   })),
 ];

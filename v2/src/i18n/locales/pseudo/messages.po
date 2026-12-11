@@ -402,15 +402,16 @@ msgstr ""
 msgid "gpaChart.tipValue"
 msgstr ""
 
+#. Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartShares"
+msgstr ""
+
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.modeSpansScoped"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsChartLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1855,15 +1856,21 @@ msgstr ""
 msgid "compare.gradeCardTitle"
 msgstr ""
 
+#. Accessible label on a search result's mini grade distribution: 7 bars, A to F, none singled out.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.gradeDistribution"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gradeTitle"
 msgstr ""
 
-#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. A tiny bar chart of a course's grades; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
-msgid "gradeSpark.label"
+msgid "gradeSpark.shares"
 msgstr ""
 
 #. Compact Grade Report source link in an expanded term citation row without a page number.
@@ -2339,12 +2346,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.moreBelow"
-msgstr ""
-
-#. Accessible label on the mini grade distribution preview bars.
-#. js-lingui-explicit-id
-#: src/islands/compare-picker/compare-picker.messages.ts
-msgid "comparePicker.mostCommonGrade"
 msgstr ""
 
 #. js-lingui-explicit-id

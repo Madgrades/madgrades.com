@@ -1,5 +1,5 @@
-import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
 import { sharesOf } from "../../../domain/grades/grades.ts";
+import { formatList, formatWholePercent } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
@@ -41,26 +41,26 @@ function miniChart(instructor: InstructorSummary): Markup | undefined {
     instructor.grades.kind === "graded"
       ? sharesOf(instructor.grades.counts)
       : [];
-  const top = mostCommonGrade(instructor.grades);
-  if (shares.length === 0 || top === undefined) {
+  if (shares.length === 0) {
     return undefined;
   }
-  const topShare = shares.find((s) => s.grade === top)?.share ?? 0;
-  const label = t(m.chartLabel, {
+  // No bar is singled out: on a scale whose half steps (AB, BC) split what
+  // would be one bin, the most common grade misleads.
+  const label = t(m.chartShares, {
     name: instructor.name,
-    grade: top,
-    percent: Math.round(topShare * 100),
+    shares: formatList(
+      shares.map((s) => `${s.grade} ${formatWholePercent(s.share)}`),
+    ),
   });
   const marks = shares.map((s, index) => {
     const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-    const isTop = s.grade === top ? " top" : "";
     const bar =
       h > 0
-        ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2" class="ci-bar${isTop}"/>`
+        ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2" class="ci-bar"/>`
         : undefined;
-    return markup`${bar}<text x="${coordinate(index * slotWidth + slotWidth / 2)}" y="${labelY}" class="ci-grade${isTop}">${s.grade}</text>`;
+    return markup`${bar}<text x="${coordinate(index * slotWidth + slotWidth / 2)}" y="${labelY}" class="ci-grade">${s.grade}</text>`;
   });
-  return markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
+  return markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
 }
 
 /**

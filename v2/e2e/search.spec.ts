@@ -243,7 +243,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(card.getByText(/students\/yr$/)).toBeVisible();
     await expect(
       card.getByRole("img", {
-        name: /^Grade distribution: most common grade /,
+        name: /^Grade distribution: A \d+%/,
       }),
     ).toBeVisible();
     await expect(card).not.toContainText("GPA");
@@ -309,7 +309,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(firstCard).toBeVisible();
     await expect(
       firstCard.getByRole("img", {
-        name: /^Grade distribution: most common grade /,
+        name: /^Grade distribution: A \d+%/,
       }),
     ).toBeVisible();
     await expect(page.locator(".cards")).not.toContainText(/\b[0-4]\.\d\d\b/);

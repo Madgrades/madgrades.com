@@ -302,10 +302,6 @@
   fill: var(--color-chart-hist-bar);
 }
 
-.search-box-spark rect.top {
-  fill: var(--color-chart-hist-bar-peak);
-}
-
 .search-box-spark-base {
   stroke: var(--color-divider);
   stroke-width: 1;
@@ -505,11 +501,6 @@
   color: var(--color-text-muted);
 }
 
-.search-box-live-pct.top {
-  font-weight: 800;
-  color: var(--color-chart-hist-label-peak);
-}
-
 .search-box-live-track {
   display: flex;
   align-items: flex-end;
@@ -526,22 +517,10 @@
   border-radius: 2px 2px 0 0;
 }
 
-.search-box-live-bar.top {
-  background: var(--color-chart-hist-bar-peak);
-}
-
 .search-box-live-grade {
   font-size: 0.72rem;
   font-weight: 500;
   color: var(--color-text);
-}
-
-.search-box-live-grade.top {
-  font-weight: 800;
-  color: var(--color-chart-hist-label-peak);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
 }
 
 .search-box-live-foot {

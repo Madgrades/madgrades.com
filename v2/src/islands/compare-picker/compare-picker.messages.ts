@@ -43,9 +43,10 @@ export const comparePickerMessages = {
     message: "Browse all courses",
     comment: "Fallback link to full search page with comparison mode active.",
   },
-  mostCommonGrade: /*i18n*/ {
-    id: "comparePicker.mostCommonGrade",
-    message: "Most common: {grade}",
-    comment: "Accessible label on the mini grade distribution preview bars.",
+  gradeDistribution: /*i18n*/ {
+    id: "comparePicker.gradeDistribution",
+    message: "Grade distribution, A to F",
+    comment:
+      "Accessible label on a search result's mini grade distribution: 7 bars, A to F, none singled out.",
   },
 };

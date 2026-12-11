@@ -1,6 +1,6 @@
 ---
 // A grade distribution with an honest Y-axis percentage scale, rounded-top
-// tracked bars highlighting each series' dominant grade, percentages and
+// tracked bars, all alike (no grade singled out), percentages and
 // compact counts visible at both desktop and phone widths, and a screen-reader
 // table carrying full exact counts.
 import { gradedTotal } from "../../domain/grades/grades.ts";
@@ -186,13 +186,7 @@ const notes = [...layout.notes, ...modeSpans];
                           style={`bottom:${String(column.pairMaxHeightPct)}%`}
                         >
                           {column.entries.map((entry) => (
-                            <span
-                              class:list={[
-                                "pair-pct",
-                                entry.tone,
-                                { top: entry.isPeak },
-                              ]}
-                            >
+                            <span class:list={["pair-pct", entry.tone]}>
                               {formatWholePercent(entry.share)}
                             </span>
                           ))}
@@ -200,22 +194,14 @@ const notes = [...layout.notes, ...modeSpans];
                         {column.entries.map((entry) => (
                           <div class="bar-slot">
                             <span
-                              class:list={[
-                                "bar-label",
-                                entry.tone,
-                                { top: entry.isPeak },
-                              ]}
+                              class:list={["bar-label", entry.tone]}
                               style={`bottom:${String(entry.heightPct)}%`}
                             >
                               <strong>{formatPercent(entry.share)}</strong>
                               <small>{formatCompactCount(entry.count)}</small>
                             </span>
                             <div
-                              class:list={[
-                                "bar",
-                                entry.tone,
-                                { top: entry.isPeak },
-                              ]}
+                              class:list={["bar", entry.tone]}
                               style={`height:${String(entry.heightPct)}%`}
                               title={entry.title}
                             />
@@ -226,10 +212,7 @@ const notes = [...layout.notes, ...modeSpans];
                       column.entries[0] !== undefined && (
                         <>
                           <span
-                            class:list={[
-                              "col-label",
-                              { top: column.isSinglePeak },
-                            ]}
+                            class="col-label"
                             style={`bottom:${String(column.entries[0].heightPct)}%`}
                           >
                             <strong>
@@ -240,11 +223,7 @@ const notes = [...layout.notes, ...modeSpans];
                             </small>
                           </span>
                           <div
-                            class:list={[
-                              "bar",
-                              column.entries[0].tone,
-                              { top: column.entries[0].isPeak },
-                            ]}
+                            class:list={["bar", column.entries[0].tone]}
                             style={`height:${String(column.entries[0].heightPct)}%`}
                             title={column.entries[0].title}
                           />
@@ -253,9 +232,7 @@ const notes = [...layout.notes, ...modeSpans];
                     )}
                   </div>
                 </div>
-                <span class:list={["grade", { top: column.isSinglePeak }]}>
-                  {column.grade}
-                </span>
+                <span class="grade">{column.grade}</span>
               </div>
             ))}
           </div>
@@ -499,17 +476,6 @@ const notes = [...layout.notes, ...modeSpans];
     color: var(--color-text-muted);
   }
 
-  .col-label.top strong {
-    font-weight: 800;
-    color: var(--color-chart-hist-label-peak);
-  }
-
-  .col-label.top small {
-    font-weight: 600;
-    color: var(--color-chart-hist-label-peak);
-    opacity: 0.9;
-  }
-
   .col-pair-labels {
     display: none;
   }
@@ -580,18 +546,9 @@ const notes = [...layout.notes, ...modeSpans];
     box-shadow: none;
   }
 
-  .bar.top {
-    background: var(--color-chart-hist-bar-peak);
-  }
-
   .paired .bar.primary {
     background: var(--color-chart-bar);
     opacity: var(--chart-opacity, 0.74);
-    box-shadow: none;
-  }
-
-  .paired .bar.primary.top {
-    opacity: 1;
     box-shadow: none;
   }
 
@@ -606,11 +563,6 @@ const notes = [...layout.notes, ...modeSpans];
     box-shadow: none;
   }
 
-  .paired .bar.compare.top {
-    opacity: 1;
-    box-shadow: none;
-  }
-
   .grade {
     display: flex;
     align-items: center;
@@ -622,14 +574,6 @@ const notes = [...layout.notes, ...modeSpans];
 
   .paired .grade {
     font-weight: 700;
-  }
-
-  .grade.top {
-    font-weight: 800;
-    color: var(--color-chart-hist-label-peak);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 3px;
   }
 
   .legend {

@@ -114,4 +114,13 @@ describe("NonLetterGrades", () => {
       "154 non-letter grades for Fall 2025 (no A to F grades)",
     );
   });
+
+  it("draws every expanded bar alike, singling out no grade", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(NonLetterGrades, {
+      props: { nonLetter: sample, afTotal: 0, mode: "expanded" },
+    });
+    expect(html).toMatch(/class="bar-fill\b/);
+    expect(html).not.toMatch(/class="[^"]*\btop\b/);
+  });
 });

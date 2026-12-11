@@ -405,16 +405,17 @@ msgstr "{name}没有可比较的非字母成绩。"
 msgid "gpaChart.tipValue"
 msgstr "{name}：{gpa}"
 
+#. Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartShares"
+msgstr "{name}：{shares}"
+
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}：A 至 F 成绩来自{letter}；非字母成绩来自{nonLetter}。"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsChartLabel"
-msgstr "{name}：最常见成绩 {grade}，占 {percent}%"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -1858,16 +1859,22 @@ msgstr "成绩分布"
 msgid "compare.gradeCardTitle"
 msgstr "成绩分布"
 
+#. Accessible label on a search result's mini grade distribution: 7 bars, A to F, none singled out.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.gradeDistribution"
+msgstr "成绩分布，A 至 F"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.gradeTitle"
 msgstr "成绩分布：{first} vs {second}"
 
-#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. A tiny bar chart of a course's grades; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
-msgid "gradeSpark.label"
-msgstr "成绩分布：最常见的成绩为 {grade}"
+msgid "gradeSpark.shares"
+msgstr "成绩分布：{shares}"
 
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
@@ -2343,12 +2350,6 @@ msgstr "计算方法与数据说明"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.moreBelow"
 msgstr "下方更多内容"
-
-#. Accessible label on the mini grade distribution preview bars.
-#. js-lingui-explicit-id
-#: src/islands/compare-picker/compare-picker.messages.ts
-msgid "comparePicker.mostCommonGrade"
-msgstr "最常见成绩：{grade}"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts

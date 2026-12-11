@@ -18,8 +18,6 @@ const colors: ChartColors = {
   primary: "#a39a8b",
   compare: "#c5050c",
   histBar: "#c95f5e",
-  histBarPeak: "#c5050c",
-  histLabelPeak: "#b00a10",
   accent: "#c5050c",
   font: "sans-serif",
   serifFont: "serif",
@@ -166,8 +164,12 @@ describe("drawChart", () => {
     expect(texts).toContain(CREDIT);
     expect(texts).toContain("45%");
     expect(rects.length).toBeGreaterThanOrEqual(4);
-    expect(rectFills).toContain(colors.histBar);
-    expect(rectFills).toContain(colors.histBarPeak);
+    // Every bar alike: no grade singled out.
+    expect(
+      new Set(
+        rectFills.filter((f) => f !== colors.background && f !== colors.grid),
+      ),
+    ).toEqual(new Set([colors.histBar]));
     expect(rectFills).not.toContain(colors.primary);
     expect(getClips()).toBe(0);
   });

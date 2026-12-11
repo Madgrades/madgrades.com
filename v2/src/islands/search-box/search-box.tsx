@@ -21,11 +21,7 @@ import {
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import {
-  mostCommonGrade,
-  roughly,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { roughly, type Offering } from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -1125,7 +1121,6 @@ function LiveCourseChart(props: {
     return null;
   }
   const peak = Math.max(...gpaGrades.map((grade) => counts[grade]), 1);
-  const topGrade = mostCommonGrade(course.grades);
   const perYear =
     course.gradedPerYear !== undefined ? roughly(course.gradedPerYear) : 0;
   const code = courseCode(course, subjects);
@@ -1232,21 +1227,16 @@ function LiveCourseChart(props: {
           const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
-          const isTop = grade === topGrade;
           return (
             <div key={grade} className="search-box-live-col">
-              <span className={`search-box-live-pct${isTop ? " top" : ""}`}>
-                {sharePct}%
-              </span>
+              <span className="search-box-live-pct">{sharePct}%</span>
               <div className="search-box-live-track">
                 <div
-                  className={`search-box-live-bar${isTop ? " top" : ""}`}
+                  className="search-box-live-bar"
                   style={{ height: `${String(barPct)}%` }}
                 />
               </div>
-              <span className={`search-box-live-grade${isTop ? " top" : ""}`}>
-                {grade}
-              </span>
+              <span className="search-box-live-grade">{grade}</span>
             </div>
           );
         })}
@@ -1336,9 +1326,8 @@ function SuggestionSpark(props: {
   const height = 22;
   const slot = width / gpaGrades.length;
   const bar = 6;
-  const top = mostCommonGrade(grades);
   const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-  if (top === undefined || peak === 0) {
+  if (peak === 0) {
     return null;
   }
   return (
@@ -1390,7 +1379,6 @@ function SuggestionSpark(props: {
               width={bar}
               height={h}
               rx="1"
-              className={grade === top ? "top" : undefined}
             />
           );
         })}

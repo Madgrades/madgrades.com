@@ -24,6 +24,54 @@ const nonLetter = nonLetterFromCounts({
   Other: 1,
 });
 
+describe("GradeChart's bars", () => {
+  const single = {
+    title: "Cumulative",
+    series: [
+      {
+        name: "Cumulative",
+        tone: "primary" as const,
+        grades: gradesFromCounts(counts),
+      },
+    ],
+  };
+
+  // The mode misleads on a scale whose half steps (AB, BC) split what
+  // would be one bin, so every bar looks alike.
+  it("draws every bar alike, singling out no grade", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, { props: single });
+    expect(html).not.toMatch(/class="[^"]*\btop\b/);
+    expect(html).not.toContain("Most common");
+  });
+
+  it("does not underline the grade on the axis", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, { props: single });
+    expect(html).not.toMatch(/class="grade top/);
+    expect(html).not.toMatch(/text-decoration:\s*underline/);
+  });
+
+  it("marks no grade when comparing two series", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, {
+      props: {
+        title: "Comparison",
+        series: [
+          single.series[0],
+          {
+            name: "DENISE RATTERMAN",
+            tone: "compare",
+            grades: gradesFromCounts({ ...counts, B: 40 }),
+          },
+        ],
+      },
+    });
+    expect(html).not.toContain("Most common");
+    expect(html).not.toMatch(/class="[^"]*\btop\b/);
+  });
+});
+
 describe("GradeChart", () => {
   it("labels each bar with its share and count, and carries a table", async () => {
     const container = await AstroContainer.create();

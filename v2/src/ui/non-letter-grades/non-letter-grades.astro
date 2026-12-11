@@ -53,10 +53,6 @@ const entries =
   nonLetter.kind === "some" ? nonLetterEntries(nonLetter.counts, afTotal) : [];
 const total = nonLetter.kind === "some" ? nonLetterTotal(nonLetter.counts) : 0;
 const maxCount = Math.max(0, ...entries.map((entry) => entry.count));
-const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
-  (best, entry) => (best === undefined || entry.count > best.count ? entry : best),
-  undefined,
-)?.grade;
 
 const comparisonEntries =
   comparison?.nonLetter.kind === "some"
@@ -109,12 +105,11 @@ const onlySummaryText =
             maxCount === 0
               ? 0
               : Math.max(2, Math.round((entry.count / maxCount) * 1000) / 10);
-          const isTop = entry.grade === topGrade;
           const meaning = t(nonLetterNameMessage[entry.grade]);
           const definition = t(nonLetterDefinitionMessage[entry.grade]);
           const tipId = `${tipPrefix}-exp-${entry.grade}`;
           return (
-            <li class:list={["bar-row", { top: isTop }]}>
+            <li class="bar-row">
               <div class="row-label">
                 <button
                   type="button"
@@ -132,10 +127,7 @@ const onlySummaryText =
                 </span>
               </div>
               <div class="bar-track" aria-hidden="true">
-                <span
-                  class:list={["bar-fill", { top: isTop }]}
-                  style={`width:${String(widthPct)}%`}
-                />
+                <span class="bar-fill" style={`width:${String(widthPct)}%`} />
               </div>
               <div class="row-value">
                 <strong>{formatPercent(entry.shareOfAll)}</strong>
@@ -163,7 +155,10 @@ const onlySummaryText =
             {group.label !== undefined && (
               <div class="breakdown-scope">
                 {group.tone !== undefined && (
-                  <span class:list={["scope-swatch", group.tone]} aria-hidden="true" />
+                  <span
+                    class:list={["scope-swatch", group.tone]}
+                    aria-hidden="true"
+                  />
                 )}
                 <span class="scope-name">{group.label}</span>
               </div>
@@ -541,10 +536,6 @@ const onlySummaryText =
     min-width: 0;
   }
 
-  .bar-row.top .code {
-    color: var(--color-chart-hist-label-peak);
-  }
-
   .bar-track {
     height: 1.125rem;
     background: var(--color-tint);
@@ -559,10 +550,6 @@ const onlySummaryText =
     border-radius: var(--radius-sm);
   }
 
-  .bar-fill.top {
-    background: var(--color-chart-hist-bar-peak);
-  }
-
   .row-value {
     display: flex;
     align-items: baseline;
@@ -570,10 +557,6 @@ const onlySummaryText =
     gap: var(--space-2);
     min-width: 6.25rem;
     white-space: nowrap;
-  }
-
-  .bar-row.top .row-value strong {
-    color: var(--color-chart-hist-label-peak);
   }
 
   .row-value .count {

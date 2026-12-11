@@ -1,10 +1,15 @@
 ---
 // A course's grades as 7 tiny bars, A to F, each as tall as its share
 // against the biggest: the shape at a glance, without a GPA. Too small for
-// letter labels, so it carries a label naming the most common grade. No
-// grades draws nothing, never empty bars.
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
-import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
+// letter labels, so it carries a label giving each grade's share. No grade
+// is singled out: on a scale whose half steps (AB, BC) split what would be
+// one bin, the most common grade misleads. No grades draws nothing.
+import {
+  gpaGrades,
+  sharesOf,
+  type Grades,
+} from "../../domain/grades/grades.ts";
+import { formatList, formatWholePercent } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
@@ -16,7 +21,6 @@ const width = 60;
 const height = 28;
 const slot = width / gpaGrades.length;
 const bar = 6;
-const top = mostCommonGrade(grades);
 const peak =
   grades.kind === "none"
     ? 0
@@ -35,28 +39,31 @@ const bars =
           h,
         };
       });
+const label =
+  grades.kind === "none"
+    ? undefined
+    : t(m.shares, {
+        shares: formatList(
+          sharesOf(grades.counts).map(
+            (s) => `${s.grade} ${formatWholePercent(s.share)}`,
+          ),
+        ),
+      });
 ---
 
-{top !== undefined && bars.length > 0 && (
+{label !== undefined && bars.length > 0 && (
   <svg
     class="grade-spark"
     width={width}
     height={height}
     viewBox={`0 0 ${String(width)} ${String(height)}`}
     role="img"
-    aria-label={t(m.label, { grade: top })}
+    aria-label={label}
   >
-    <title>{t(m.label, { grade: top })}</title>
+    <title>{label}</title>
     <line class="base" x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} />
     {bars.map((b) => (
-      <rect
-        x={b.x}
-        y={b.y}
-        width={bar}
-        height={b.h}
-        rx="1"
-        class:list={{ top: b.grade === top }}
-      />
+      <rect x={b.x} y={b.y} width={bar} height={b.h} rx="1" />
     ))}
   </svg>
 )}
@@ -69,10 +76,6 @@ const bars =
 
   rect {
     fill: var(--color-chart-hist-bar);
-  }
-
-  rect.top {
-    fill: var(--color-chart-hist-bar-peak);
   }
 
   .base {

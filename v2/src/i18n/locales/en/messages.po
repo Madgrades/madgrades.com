@@ -787,11 +787,6 @@ msgid "explore.apply"
 msgstr "Apply filters"
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr "Aside from the extraction backend, we've also rearchitected the backend and frontend serving stack to serve all pages within ~50ms cached, or ~100ms cold. For this we have good old fashioned server-side-rendering to thank. Charts show up right away, even on slow campus wifi."
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "Ask Claude, ChatGPT, Google Gemini, Grok, or another AI assistant about UW Madison grades, and it looks them up on Madgrades. Free, no account needed."
@@ -897,6 +892,11 @@ msgstr "Beta"
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
 msgstr "Beta preview"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "Aside from the extraction backend, we've also rearchitected the backend and frontend serving stack to serve all pages within ~50ms cached, or ~100ms cold. For this we have good old fashioned server-side-rendering to thank. Charts show up right away, even on slow campus wifi."
 
 #. Heading for the BibTeX citation format block
 #. js-lingui-explicit-id
@@ -1790,6 +1790,11 @@ msgstr "Get involved"
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "Quickly get the data you need without scrolling; the grade chart comes with filters and other tools readily available."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2864,11 +2869,6 @@ msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilters"
 msgstr "Quick filters"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
-msgstr "Quickly get the data you need without scrolling; the grade chart comes with filters and other tools readily available."
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id

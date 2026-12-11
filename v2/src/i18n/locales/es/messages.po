@@ -788,11 +788,6 @@ msgid "explore.apply"
 msgstr "Aplicar filtros"
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr "Además del sistema de extracción, también rehicimos el backend y el frontend que sirven el sitio para entregar cada página en unos 50 ms desde caché, o unos 100 ms sin caché. Todo gracias al renderizado en el servidor de toda la vida. Los gráficos aparecen al instante, incluso con el wifi lento del campus."
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "Pregunta a Claude, ChatGPT, Google Gemini, Grok u otro asistente de IA sobre las calificaciones de UW Madison y las consultará en Madgrades. Gratis, sin cuenta."
@@ -898,6 +893,11 @@ msgstr "Beta"
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
 msgstr "Vista previa beta"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "Además del sistema de extracción, también rehicimos el backend y el frontend que sirven el sitio para entregar cada página en unos 50 ms desde caché, o unos 100 ms sin caché. Todo gracias al renderizado en el servidor de toda la vida. Los gráficos aparecen al instante, incluso con el wifi lento del campus."
 
 #. Heading for the BibTeX citation format block
 #. js-lingui-explicit-id
@@ -1791,6 +1791,11 @@ msgstr "Participa"
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
 msgstr "Recibe notificaciones al instante cuando se abren cupos en tus cursos. Actualizaciones en tiempo real sincronizadas con UW Course Search & Enroll."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "Encuentra rápido los datos que necesitas sin desplazarte: el gráfico de calificaciones viene con los filtros y otras herramientas a mano."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2865,11 +2870,6 @@ msgstr "Preguntas o solicitudes de privacidad: <0>hello@madgrades.com</0>."
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilters"
 msgstr "Filtros rápidos"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
-msgstr "Encuentra rápido los datos que necesitas sin desplazarte: el gráfico de calificaciones viene con los filtros y otras herramientas a mano."
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id

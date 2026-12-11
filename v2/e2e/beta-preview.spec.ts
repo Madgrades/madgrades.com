@@ -10,6 +10,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     const response = await page.goto("/courses/gxsj");
     expect(response?.status()).toBe(200);
     await expect(page.locator("[data-beta-banner]")).toHaveCount(0);
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   });
 
   test("renders quiet beta bar with path parity and feedback link on ?beta=1", async ({
@@ -22,6 +23,10 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     await expect(banner).toBeVisible();
     await expect(banner).toContainText("Beta");
     await expect(banner).toContainText("Previewing the new Madgrades");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex",
+    );
 
     const classic = banner.locator("[data-beta-classic]");
     await expect(classic).toHaveAttribute(

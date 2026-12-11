@@ -1,9 +1,10 @@
 /**
  * Public beta preview routing for `beta.madgrades.com`.
  *
- * The beta bar shows only on `beta.madgrades.com` (and locally with `?beta=1`
- * for development and tests). Production (`madgrades.com`) and internal
- * staging (`staging.madgrades.com`) never show beta chrome.
+ * The beta bar shows only on the deployment whose `SITE_ORIGIN` is
+ * `https://beta.madgrades.com` (and locally with `?beta=1` for development
+ * and tests). Production (`madgrades.com`) and internal staging
+ * (`staging.madgrades.com`) never show beta chrome.
  */
 
 export const betaHostname = "beta.madgrades.com";
@@ -16,16 +17,22 @@ const localPreviewHosts = new Set(["localhost", "127.0.0.1"]);
 /**
  * Whether this request should render the public beta preview bar.
  *
- * Only `beta.madgrades.com` enables it unconditionally. Local hosts and dev
- * builds also accept `?beta=1` so developers and hermetic e2e specs can
- * inspect and test the beta bar without touching production or staging.
+ * The deployment's own origin decides, not the request: behind the proxy
+ * Astro builds `url` from a server-controlled `localhost` host, as no
+ * `security.allowedDomains` are configured, so the request's hostname never
+ * says which site served it. A local server or a dev build also accepts
+ * `?beta=1` so developers and hermetic e2e specs can see the bar.
  */
-export function isBetaPreview(url: URL, isDev: boolean): boolean {
-  const host = url.hostname.toLowerCase();
-  if (host === betaHostname) {
+export function isBetaPreview(
+  siteOrigin: string,
+  url: URL,
+  isDev: boolean,
+): boolean {
+  const siteHost = URL.parse(siteOrigin)?.hostname.toLowerCase();
+  if (siteHost === betaHostname) {
     return true;
   }
-  if (isDev || localPreviewHosts.has(host)) {
+  if (isDev || (siteHost !== undefined && localPreviewHosts.has(siteHost))) {
     return url.searchParams.get("beta") === "1";
   }
   return false;

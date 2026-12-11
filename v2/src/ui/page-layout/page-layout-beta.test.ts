@@ -1,0 +1,72 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it, vi } from "vitest";
+import { ApiTiming } from "../../api/server/api-timing.ts";
+import { termName } from "../../i18n/term-name.ts";
+import PageLayout from "./page-layout.astro";
+
+const env = vi.hoisted((): { siteOrigin: string } => ({
+  siteOrigin: "https://beta.madgrades.com",
+}));
+
+vi.mock("astro:env/server", async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  get SITE_ORIGIN() {
+    return env.siteOrigin;
+  },
+}));
+
+const bannerPattern =
+  /<aside[^>]*class="[^"]*beta-banner[^"]*"[^>]*data-beta-banner/;
+const noindexPattern = /<meta name="robots" content="noindex"/;
+
+// Behind the proxy the request reaches Astro on localhost, so the request
+// URL here is what production sees; the Host header must not matter.
+async function render(siteOrigin: string, path = "/"): Promise<string> {
+  env.siteOrigin = siteOrigin;
+  const container = await AstroContainer.create();
+  return container.renderToString(PageLayout, {
+    partial: false,
+    request: new Request(new URL(path, "http://localhost:8080"), {
+      headers: { host: "beta.madgrades.com" },
+    }),
+    locals: { look: "parity", apiTiming: new ApiTiming() },
+    props: {
+      title: "Home",
+      description: "",
+      active: undefined,
+      headerSearch: false,
+      chrome: {
+        search: { subjects: {}, labels: {} as never },
+        updatedTerm: termName({ season: "fall", year: 2025 }),
+        uptime: { kind: "up", percent: 99.9 },
+        now: new Date("2026-06-15T12:00:00Z"),
+      },
+    },
+  });
+}
+
+describe("PageLayout's beta preview", () => {
+  it("shows the beta bar and noindex when the site origin is beta.madgrades.com", async () => {
+    const html = await render("https://beta.madgrades.com", "/about");
+    expect(html).toMatch(bannerPattern);
+    expect(html).toMatch(noindexPattern);
+    expect(html).toContain('href="https://madgrades.com/about"');
+  });
+
+  it("shows neither on staging or production", async () => {
+    for (const origin of [
+      "https://staging.madgrades.com",
+      "https://madgrades.com",
+    ]) {
+      const html = await render(origin);
+      expect(html).not.toContain("data-beta-banner");
+      expect(html).not.toMatch(noindexPattern);
+    }
+  });
+
+  it("shows both for ?beta=1 on a local server", async () => {
+    const html = await render("http://localhost:4321", "/?beta=1");
+    expect(html).toMatch(bannerPattern);
+    expect(html).toMatch(noindexPattern);
+  });
+});

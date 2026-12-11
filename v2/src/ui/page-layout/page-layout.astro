@@ -6,7 +6,12 @@ import serifFontUrl from "@fontsource-variable/source-serif-4/files/source-serif
 import "../../theme/global.css";
 import type { Chrome } from "../../site/load-chrome.ts";
 import cleanLook from "../../theme/clean.css?url";
-import { ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE } from "astro:env/server";
+import {
+  ANALYTICS,
+  GA4_ID,
+  SITE_ORIGIN,
+  WEB_VITALS_SAMPLE,
+} from "astro:env/server";
 import { analytics } from "../../site/analytics.ts";
 import { resolveSeason } from "../../domain/season/season.ts";
 import { buildShareUrl } from "../../domain/share/share-url.ts";
@@ -20,7 +25,6 @@ import {
   type StructuredData,
 } from "../../site/machine-readable/structured-data.ts";
 import {
-  betaHostname,
   classicSiteUrl,
   isBetaPreview,
   type ClassicUrlOptions,
@@ -86,12 +90,17 @@ const ogImage =
 const clean = Astro.locals.look === "clean";
 const season = resolveSeason(chrome.now, Astro.url.searchParams.get("season"));
 const tracking = analytics(ANALYTICS, GA4_ID, WEB_VITALS_SAMPLE);
-const showBetaBanner = isBetaPreview(Astro.url, import.meta.env.DEV);
+const showBetaBanner = isBetaPreview(
+  SITE_ORIGIN,
+  Astro.url,
+  import.meta.env.DEV,
+);
 const classicHref = showBetaBanner
   ? classicSiteUrl(Astro.url, classicCourse)
   : undefined;
-const effectiveNoindex =
-  noindex || Astro.url.hostname.toLowerCase() === betaHostname;
+// A preview of the new site stays out of search results; madgrades.com is
+// the page search engines should index.
+const effectiveNoindex = noindex || showBetaBanner;
 const cookieTimeframe: Timeframe | undefined =
   Astro.locals.timeframePreset === "5y" ||
   Astro.locals.timeframePreset === "10y"

@@ -578,3 +578,12 @@ a new entry, not an edit.
   the same three destinations and URLs, and copy is plainer in English
   and Chinese. The browser bar (`theme-color`) now matches the page color
   instead of the old dark header.
+- **The deployment, not the request, says which site it is** (2026-12-10).
+  Server code that depends on which site is serving (the beta bar and its
+  noindex) reads `SITE_ORIGIN`, never `Astro.url`'s host. Why: with no
+  `security.allowedDomains`, Astro 7 with @astrojs/node builds the request
+  URL on `localhost:<port>` whatever the Host header says, so the host never
+  matched beta.madgrades.com. Allowing the domains would trust a header the
+  proxy controls for one bit the deployment already knows. Canonical,
+  og:url, structured data and print links stay on the fixed
+  `https://madgrades.com`, and share links use the browser's address.

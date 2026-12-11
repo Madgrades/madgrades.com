@@ -342,12 +342,18 @@
   container-type: inline-size;
 }
 
+/* The actions wrap onto their own row when the column is too narrow for
+   the codes beside them, so they never run into the next column (#634).
+   It is the container Save's compact query reads: containment does not
+   apply to the table cell around it. */
 .shortlist-col-head-top {
+  container-type: inline-size;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
 }
 
 .shortlist-col-head-top .shortlist-codes {
@@ -358,7 +364,17 @@
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
+  margin-inline-start: auto;
+}
+
+/* A 48px target around each 32px chip: a transparent border, unpainted,
+   taken back by the margin so the layout keeps the chip's size. */
+.shortlist-col-head-actions > button {
+  box-sizing: content-box;
+  margin: -8px;
+  border: 8px solid transparent;
+  background-clip: padding-box;
 }
 
 .shortlist-bookmark-btn {
@@ -389,7 +405,7 @@
 }
 
 .shortlist-bookmark-btn.is-compact {
-  min-height: 28px;
+  min-height: 32px;
   padding: 0 0.55rem;
 }
 
@@ -425,10 +441,10 @@
 
 @container (max-width: 185px) {
   .shortlist-bookmark-btn.is-compact {
-    width: 28px;
-    min-width: 28px;
-    height: 28px;
-    min-height: 28px;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
     padding: 0;
   }
 
@@ -442,8 +458,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   font: inherit;
   font-size: 1.05rem;
@@ -576,7 +592,9 @@
   color: var(--color-text-muted);
   text-decoration: none;
   border-radius: 999px;
-  transition: color var(--duration-fast), opacity var(--duration-fast);
+  transition:
+    color var(--duration-fast),
+    opacity var(--duration-fast);
 }
 
 .shortlist-gpa-footnote:hover {

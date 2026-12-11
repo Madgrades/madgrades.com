@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+/** Whether the site pins the hero's random picks (scripts/e2e.ts). */
+const hermetic = process.env.E2E_HERMETIC === "true";
+
 test.describe("home", { tag: "@journey:home" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
@@ -10,12 +13,16 @@ test.describe("home", { tag: "@journey:home" }, () => {
       await page.setViewportSize({ width, height });
       await page.goto("/");
 
+      // The chips are picked at random off a hermetic run, so take the 3
+      // the page shows.
+      const tryChips = page.locator(".search-box-try-chip");
+      await expect(tryChips).toHaveCount(3);
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
         page.getByRole("combobox"),
-        page.getByRole("link", { name: "COMP SCI 300", exact: true }),
-        page.getByRole("link", { name: "Mathematics", exact: true }),
-        page.getByRole("link", { name: "Fall 2026", exact: true }),
+        tryChips.nth(0),
+        tryChips.nth(1),
+        tryChips.nth(2),
       ]) {
         const box = await locator.boundingBox();
         expect(box).not.toBeNull();
@@ -28,8 +35,6 @@ test.describe("home", { tag: "@journey:home" }, () => {
       }
 
       // All 3 Try chips sit on one row without wrapping or clipping.
-      const tryChips = page.locator(".search-box-try-chip");
-      await expect(tryChips).toHaveCount(3);
       const chipBoxes = await Promise.all([
         tryChips.nth(0).boundingBox(),
         tryChips.nth(1).boundingBox(),
@@ -80,10 +85,14 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await page.goto("/");
     const specimen = page.locator(".home-hero .specimen");
     await expect(specimen).toBeVisible();
-    await expect(specimen.locator(".caption-name")).toHaveText("Mathematics");
     const raw = await specimen.getAttribute("data-specimens");
     expect(raw).not.toBeNull();
     const frames = JSON.parse(raw ?? "[]") as { href: string; name: string }[];
+    // It starts on the first specimen, Mathematics in a hermetic run and
+    // picked at random elsewhere.
+    await expect(specimen.locator(".caption-name")).toHaveText(
+      hermetic ? "Mathematics" : (frames[0]?.name ?? ""),
+    );
     expect(frames.some((f) => f.href.startsWith("/subjects/"))).toBe(true);
     expect(frames.some((f) => f.href.startsWith("/courses/"))).toBe(true);
     expect(frames.some((f) => f.href.startsWith("/terms/"))).toBe(true);
@@ -107,9 +116,14 @@ test.describe("home", { tag: "@journey:home" }, () => {
     page,
   }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Mathematics", exact: true }).click();
+    // The second chip is always a search (Mathematics in a hermetic run);
+    // the third may link to a term.
+    const chip = page.locator(".search-box-try-chip").nth(1);
+    const label = (await chip.textContent())?.trim() ?? "";
+    expect(label).not.toBe("");
+    await chip.click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("combobox")).toHaveValue("Mathematics");
+    await expect(page.getByRole("combobox")).toHaveValue(label);
     await expect(page.locator(".search-box-results")).toBeVisible();
   });
 

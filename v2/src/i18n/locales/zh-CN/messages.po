@@ -237,15 +237,15 @@ msgstr "{course}，{term}，{count, plural, other {# 个班次}}"
 msgid "course.chartTitleBaselineCompare"
 msgstr "{course}: {baseline} 对比 {selection}"
 
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.chartTitle"
+msgstr "{course}：{selection}"
+
 #. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
-msgstr "{course}：{selection}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.chartTitle"
 msgstr "{course}：{selection}"
 
 #. js-lingui-explicit-id
@@ -290,11 +290,23 @@ msgstr "{first} 至 {last}"
 msgid "courseFilters.yearsTaught"
 msgstr "{first}–{last}"
 
+#. A term's GPA and the A to F grade counts it is computed from, in a chart's term citation row, such as '3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, F 1'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowGpa"
+msgstr "GPA {gpa}，依据 {counts}"
+
 #. Quiet clickable note beside the all-time GPA when the 5-year GPA differs noticeably, such as '3.35 last 5 yrs'.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.driftHint"
 msgstr "近 5 年 {gpa}"
+
+#. One letter grade and how many students got it, such as 'AB 8'. Keep the letter grade untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.gradeCount"
+msgstr "{grade} {count}"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1000,15 +1012,15 @@ msgstr "取消"
 msgid "shortlist.viewCards"
 msgstr "卡片"
 
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.chart"
+msgstr "图表"
+
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.csvChart"
-msgstr "图表"
-
-#. js-lingui-explicit-id
-#: src/ui/chart-card/chart-card.messages.ts
-msgid "chartCard.chart"
 msgstr "图表"
 
 #. js-lingui-explicit-id
@@ -3492,16 +3504,16 @@ msgstr "排序方式"
 msgid "explore.sortBy"
 msgstr "按{column}排序"
 
-#. Row label at the end of a downloaded chart CSV, before where the grades come from.
-#. js-lingui-explicit-id
-#: src/ui/chart-card/chart-card.messages.ts
-msgid "chartCard.csvSource"
-msgstr "来源"
-
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.source"
+msgstr "来源"
+
+#. Row label at the end of a downloaded chart CSV, before where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSource"
 msgstr "来源"
 
 #. Label introducing the grade data source line under a chart.
@@ -4022,6 +4034,12 @@ msgstr "UW-Madison 注册处成绩报告"
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison 学期"
 
+#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.termCiteAria"
+msgstr "查看 {term} 的 GPA 计算方式和来源"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.viewAllTerms"
@@ -4029,7 +4047,7 @@ msgstr "查看全部学期"
 
 #. Accessible label for the superscript dagger footnote link beside the hero Avg GPA.
 #. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
+#: src/ui/gpa-value/gpa-value.messages.ts
 msgid "course.sourcesFootnoteAria"
 msgstr "查看 GPA 计算方式与数据来源"
 

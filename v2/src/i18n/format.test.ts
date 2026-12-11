@@ -1,13 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   formatAverage,
+  formatCampusDate,
   formatCompactCount,
   formatCount,
+  formatDay,
   formatGpa,
   formatPercent,
   formatShortGpa,
   formatWholePercent,
 } from "./format.ts";
+import { withLocale } from "./i18n.ts";
 
 describe("format", () => {
   it("formats counts, compact counts, and whole averages", () => {
@@ -25,5 +28,37 @@ describe("format", () => {
     expect(formatShortGpa(3.0943)).toBe("3.09");
     expect(formatPercent(0.27354)).toBe("27.4%");
     expect(formatWholePercent(0.44)).toBe("44%");
+  });
+});
+
+describe("dates", () => {
+  const hostZone = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = hostZone;
+  });
+
+  // A day stored as midnight UTC and shown in a US zone read as the day
+  // before: December 10 showed as December 9.
+  it.each(["UTC", "America/Chicago", "America/Los_Angeles", "Asia/Shanghai"])(
+    "shows a plain day as that day with the host in %s",
+    (zone) => {
+      process.env.TZ = zone;
+      expect(formatDay("2026-12-10")).toBe("December 10, 2026");
+      expect(withLocale("es", () => formatDay("2026-12-10"))).toBe(
+        "10 de diciembre de 2026",
+      );
+      expect(withLocale("zh-CN", () => formatDay("2026-12-10"))).toBe(
+        "2026年12月10日",
+      );
+    },
+  );
+
+  it("shows an instant as the day it is in Madison", () => {
+    // 8:30 pm on December 10 in Madison is already December 11 in UTC.
+    const evening = new Date("2026-12-11T02:30:00Z");
+    expect(formatCampusDate(evening)).toBe("December 10, 2026");
+    expect(formatCampusDate(new Date("2026-12-10T15:00:00Z"))).toBe(
+      "December 10, 2026",
+    );
   });
 });

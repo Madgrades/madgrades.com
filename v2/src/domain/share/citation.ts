@@ -31,7 +31,11 @@ export type CitationTarget =
 export interface CitationInput {
   readonly target: CitationTarget;
   readonly url: string;
-  readonly accessedAt: Date;
+  /**
+   * The reader's own calendar day, `YYYY-MM-DD`. A plain day, not an
+   * instant: an instant read in UTC is tomorrow for US readers after 6 pm.
+   */
+  readonly accessedOn: string;
 }
 
 export interface FormattedCitations {
@@ -62,18 +66,10 @@ function cleanText(value: string): string {
   return value.trim().replace(/\s+/g, " ");
 }
 
-function formatApaDate(date: Date): string {
-  const month = englishMonths[date.getUTCMonth()] ?? "January";
-  const day = date.getUTCDate();
-  const year = date.getUTCFullYear();
-  return `${month} ${String(day)}, ${String(year)}`;
-}
-
-function formatIsoDate(date: Date): string {
-  const year = String(date.getUTCFullYear());
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+function formatApaDate(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  const monthName = englishMonths[(month ?? 1) - 1] ?? "January";
+  return `${monthName} ${String(date)}, ${String(year)}`;
 }
 
 function escapeBibtexText(value: string): string {
@@ -160,9 +156,9 @@ function describeTarget(target: CitationTarget): {
 /** Formats APA (7th ed.) and BibTeX citations for a Madgrades entity page. */
 export function formatCitations(input: CitationInput): FormattedCitations {
   const url = input.url.trim();
-  const year = String(input.accessedAt.getUTCFullYear());
-  const apaDate = formatApaDate(input.accessedAt);
-  const isoDate = formatIsoDate(input.accessedAt);
+  const year = input.accessedOn.slice(0, 4);
+  const apaDate = formatApaDate(input.accessedOn);
+  const isoDate = input.accessedOn;
   const { apaTitle, bibTitle, keyBase } = describeTarget(input.target);
   const key = `madgrades_${slugPart(keyBase)}_${year}`;
 

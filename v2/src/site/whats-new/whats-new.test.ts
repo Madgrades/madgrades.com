@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { withLocale } from "../../i18n/i18n.ts";
 import { whatsNewEntries } from "./whats-new-entries.ts";
 import type { WhatsNewEntry } from "./whats-new-entry.ts";
-import { entryDay, launchHighlights, showEntry } from "./whats-new.ts";
+import { launchHighlights, showEntry } from "./whats-new.ts";
 
 describe("whatsNewEntries", () => {
   it("has unique, anchor-safe ids", () => {
@@ -17,7 +17,7 @@ describe("whatsNewEntries", () => {
     const days = whatsNewEntries.map((entry) => entry.date);
     for (const day of days) {
       expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(entryDay(day).toISOString().slice(0, 10)).toBe(day);
+      expect(new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10)).toBe(day);
     }
     expect([...days].sort().reverse()).toEqual(days);
   });

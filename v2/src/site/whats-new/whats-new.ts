@@ -1,5 +1,5 @@
 import { termPath } from "../../domain/terms/term-slug.ts";
-import { formatDate } from "../../i18n/format.ts";
+import { formatDay } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
 import type { WhatsNewEntry } from "./whats-new-entry.ts";
@@ -25,17 +25,12 @@ export interface ShownEntry {
   readonly highlights: readonly ShownHighlight[];
 }
 
-/** The calendar day an entry shipped, at midnight UTC. */
-export function entryDay(date: string): Date {
-  return new Date(`${date}T00:00:00Z`);
-}
-
 /** Turns an entry into the text and links a page shows. */
 export function showEntry(entry: WhatsNewEntry): ShownEntry {
   const base = {
     id: entry.id,
     isoDate: entry.date,
-    date: formatDate(entryDay(entry.date)),
+    date: formatDay(entry.date),
   };
   switch (entry.kind) {
     case "launch":

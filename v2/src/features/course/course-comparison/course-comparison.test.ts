@@ -143,7 +143,7 @@ describe("CourseComparison", () => {
     expect(html).toContain(
       'href="/courses/gmup/elementary-matrix-and-linear-algebra?termCode=1252&amp;compareWith=gxsj"',
     );
-    expect(html).toContain("Open in Shortlist");
+    expect(html).toContain("Open in shortlist");
     expect(html).toContain('href="/shortlist?courses=gxsj%2Cgmup"');
     expect(html).toContain("Copy link");
     expect(html).toContain("Remove comparison");

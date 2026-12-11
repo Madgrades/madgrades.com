@@ -31,7 +31,7 @@ describe("CourseCues", () => {
     expect(html).not.toContain("500-level");
     expect(html).toContain("Fall &amp; Spring");
     expect(html).toContain("Last taught Fall 2026");
-    expect(html).toContain("~810 students/yr");
+    expect(html).toContain("~810 students graded/yr");
   });
 
   it("shows Not offered recently with last term for dormant courses and Offered occasionally for irregular ones", async () => {
@@ -46,7 +46,7 @@ describe("CourseCues", () => {
         },
       },
     });
-    expect(dormantHtml).toContain("Not offered recently · last Fall 2017");
+    expect(dormantHtml).toContain("Not offered since Fall 2017");
 
     const irregularHtml = await container.renderToString(CourseCues, {
       props: {

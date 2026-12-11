@@ -73,7 +73,7 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain("event.persisted");
   });
 
-  it("tags config with site_version, a user property and content group", async () => {
+  it("tags the beta's config with the experiment, its variant and the beta content group", async () => {
     const page = await openPage({ href: "https://beta.example/?utm_source=x" });
     expect(page.queue()).toEqual([
       ["js", "(date)"],
@@ -82,13 +82,55 @@ describe("PageLayout's analytics", () => {
         "G-TEST",
         {
           page_location: "https://beta.example/?utm_source=x",
-          site_version: "v2",
-          user_properties: { site_version: "v2" },
+          experiment: "v2_rollout",
+          variant: "new",
+          user_properties: { experiment: "v2_rollout", variant: "new" },
           content_group: "beta",
           send_page_view: true,
         },
       ],
     ]);
+  });
+
+  it("on madgrades.com, drops the content group and sends one exposure per session", async () => {
+    const storage = new Map<string, string>();
+    const first = await openPage({
+      href: "https://madgrades.example/",
+      storage,
+      beta: false,
+    });
+    expect(first.queue()).toEqual([
+      ["js", "(date)"],
+      [
+        "config",
+        "G-TEST",
+        {
+          page_location: "https://madgrades.example/",
+          experiment: "v2_rollout",
+          variant: "new",
+          user_properties: { experiment: "v2_rollout", variant: "new" },
+          send_page_view: true,
+        },
+      ],
+      [
+        "event",
+        "experiment_exposure",
+        { experiment_id: "v2_rollout", variant: "new" },
+      ],
+    ]);
+    const second = await openPage({
+      href: "https://madgrades.example/search",
+      storage,
+      beta: false,
+    });
+    expect(second.queue().map((args) => args[0])).toEqual(["js", "config"]);
+  });
+
+  it("sends no exposure on the beta, which is outside the experiment", async () => {
+    const page = await openPage();
+    expect(page.queue().map((args) => args[1])).not.toContain(
+      "experiment_exposure",
+    );
   });
 
   it("sends each event once through analyticsEvent", async () => {
@@ -119,8 +161,9 @@ describe("PageLayout's analytics", () => {
         "G-TEST",
         {
           page_location: "https://beta.example/courses/gxsj",
-          site_version: "v2",
-          user_properties: { site_version: "v2" },
+          experiment: "v2_rollout",
+          variant: "new",
+          user_properties: { experiment: "v2_rollout", variant: "new" },
           content_group: "beta",
           send_page_view: false,
         },
@@ -197,6 +240,8 @@ async function openPage(
     href?: string;
     storage?: Map<string, string>;
     prerendering?: boolean;
+    /** The beta (the default here), or madgrades.com in the rollout. */
+    beta?: boolean;
   } = {},
 ) {
   const html = await render("gtag", "G-TEST");
@@ -212,7 +257,13 @@ async function openPage(
   const timers: (() => void)[] = [];
   const scripts: { onload?: () => void }[] = [];
   const document = {
-    currentScript: { dataset: { ga: "G-TEST", vitalsSample: "0.2" } },
+    currentScript: {
+      dataset: {
+        ga: "G-TEST",
+        vitalsSample: "0.2",
+        ...((options.beta ?? true) ? { beta: "" } : {}),
+      },
+    },
     prerendering: options.prerendering ?? false,
     title: "Home",
     referrer: "",

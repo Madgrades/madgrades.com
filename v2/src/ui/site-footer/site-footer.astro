@@ -29,6 +29,12 @@ interface Props {
   season?: Season;
   /** Whether the season's effect starts on, so the toggle renders pressed. */
   seasonOn?: boolean;
+  /**
+   * During the v2 rollout on madgrades.com, this page with
+   * `variant=classic`, which switches the visitor to classic Madgrades
+   * (site/rollout.ts).
+   */
+  classicChoiceHref?: string | undefined;
 }
 const {
   updatedTerm,
@@ -37,6 +43,7 @@ const {
   now,
   season = "none",
   seasonOn = true,
+  classicChoiceHref,
 } = Astro.props;
 const seasonLabel =
   season === "winter"
@@ -109,6 +116,13 @@ const shortRevision = revision.slice(0, 7);
           <li>
             <a href="/privacy">{t(m.privacy)}</a>
           </li>
+          {classicChoiceHref !== undefined && (
+            <li>
+              <a href={classicChoiceHref} rel="nofollow" data-classic-choice>
+                {t(m.useClassic)}
+              </a>
+            </li>
+          )}
         </ul>
       </nav>
       <section class="column info-column" aria-labelledby="footer-data">
@@ -226,10 +240,9 @@ const shortRevision = revision.slice(0, 7);
 
   .columns {
     display: grid;
-    grid-template-columns: minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(
-        0,
-        1.35fr
-      ) minmax(0, 1.15fr);
+    grid-template-columns:
+      minmax(0, 0.75fr) minmax(0, 0.75fr) minmax(0, 1.35fr)
+      minmax(0, 1.15fr);
     gap: var(--space-6);
   }
 

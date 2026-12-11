@@ -12,9 +12,9 @@ revenue figures go in this repo.
 | `page_view` per full page load | **2** (gtag `config`, then the router's own `page_view` 500 ms later) | 1 |
 | `page_view` per in-app page change | 1 (the router's) | every page is a full load |
 | `view_search_results` | only when a visit lands on `/search?query=...`; a search typed in the box changes the route and sends none | every `/search?query=...` load; also `/subjects?q=` and `/instructors?q=` filters, which change the URL as you type |
-| `site_version` param | none | `v2` on every event |
-| `site_version` user property | none | `v2` |
-| Content group | none | `beta` |
+| `experiment`, `variant` params and user properties | none | `v2_rollout`, `new` on every event |
+| `experiment_exposure` | none | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
+| Content group | none | `beta` on the beta only |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
 | Ad request | on load of `/search` | when the slot comes near the screen; `ad_slot_view` at half visible |
 | AdSense ad unit | `9736279986` | the same `9736279986` |
@@ -51,19 +51,22 @@ launch.
 
 Event parameters and user properties are not in reports until they are
 custom dimensions (Admin, Data display, Custom definitions, Create custom
-dimension). First the user-scoped one, which splits Realtime ("Active
+dimension). First the user-scoped ones, which split Realtime ("Active
 users by User property"):
 
 | Dimension name | Scope | User property |
 | --- | --- | --- |
-| Site version | User | `site_version` |
+| Experiment | User | `experiment` |
+| Variant | User | `variant` |
 
 Then the event-scoped ones. GA does not allow the same name twice, so the
-event one is "Site version (event)":
+event ones are "Experiment (event)" and "Variant (event)":
 
 | Dimension name | Scope | Event parameter |
 | --- | --- | --- |
-| Site version (event) | Event | `site_version` |
+| Experiment (event) | Event | `experiment` |
+| Variant (event) | Event | `variant` |
+| Experiment ID | Event | `experiment_id` |
 | Search box | Event | `search_box` |
 | Search target | Event | `search_target` |
 | Suggestion kind | Event | `suggestion_kind` |
@@ -77,7 +80,9 @@ event one is "Site version (event)":
 | Ad placement | Event | `ad_placement` |
 
 Custom dimensions only fill from the day they are created; register them
-before reading anything.
+before reading anything. "Site version" and "Site version (event)" were
+registered for `site_version`, which v2 sent from #618 to #633; they get no
+new data and can be archived.
 
 Key events (Admin, Data display, Events, mark as key event):
 `suggestion_choose`, `search_submit`, `compare_open`, `shortlist_add` and
@@ -91,8 +96,11 @@ engagement rate.
 Compare by **Hostname** (`madgrades.com` against `beta.madgrades.com`),
 added as a comparison on any standard report. "/" and "/search" have the
 same path on both sites, so also use **Content group** (built in: `beta`
-for v2, `(not set)` for v1), which needs no registration, or the
-**Site version** user dimension, which also works in Realtime.
+for the beta, `(not set)` elsewhere), which needs no registration. Once
+madgrades.com serves both variants at the same host (the v2 rollout,
+docs/DEPLOYMENT.md), Hostname no longer splits them: use the **Variant**
+user dimension, which also works in Realtime, with **Experiment** =
+`v2_rollout`.
 
 **Ad clicks and the ad's placement.**
 - Reports, Monetization, Publisher ads: publisher ad impressions, clicks

@@ -35,6 +35,7 @@ import {
   isBetaPreview,
   type ClassicUrlOptions,
 } from "../../site/beta-preview.ts";
+import { classicChoiceHref, offersClassic } from "../../site/rollout.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import BetaBanner from "../beta-banner/beta-banner.astro";
 import SeasonalAmbiance from "../seasonal-ambiance/seasonal-ambiance.astro";
@@ -112,6 +113,9 @@ const showBetaBanner = isBetaPreview(
 );
 const classicHref = showBetaBanner
   ? classicSiteUrl(pageUrl, classicCourse)
+  : undefined;
+const classicChoice = offersClassic(SITE_ORIGIN, Astro.url, import.meta.env.DEV)
+  ? classicChoiceHref(pageUrl)
   : undefined;
 // A preview of the new site stays out of search results; madgrades.com is
 // the page search engines should index.
@@ -282,9 +286,10 @@ const printDate = formatCampusDate(chrome.now);
       is:inline
       data-ga={tracking.ga4Id}
       data-vitals-sample={tracking.vitalsSample}
+      data-beta={showBetaBanner ? "" : undefined}
     >
       (() => {
-        const { ga, vitalsSample } = document.currentScript.dataset;
+        const { ga, vitalsSample, beta } = document.currentScript.dataset;
         // Calls queue in dataLayer until gtag.js loads and replays them.
         // gtag reads an Arguments object, not an array.
         window.dataLayer = window.dataLayer || [];
@@ -295,17 +300,23 @@ const printDate = formatCampusDate(chrome.now);
         // The landing URL, taken now, as campaign tags (utm_*) leave the
         // address bar before gtag.js loads (site/campaign-params.ts).
         const landing = location.href;
-        // site_version rides on every event this tag sends, so reports can
-        // split v1 and v2 without relying on the hostname. As a user
-        // property it also splits Realtime, and the content group splits
-        // standard reports with no registration; "/" and "/search" have the
-        // same path on both sites. The page title stays as it is.
+        // madgrades.com serves v1 (the classic variant) and v2 (the new
+        // one) at the same URLs during the rollout (docs/DEPLOYMENT.md), so
+        // every event names the experiment and this page's variant, as
+        // params and as user properties, which also split Realtime. v1 sends
+        // the same with "classic". The beta, outside the experiment, is
+        // also the new variant, with the "beta" content group as before.
+        // The page title stays as it is.
+        const experiment = { experiment: "v2_rollout", variant: "new" };
         const settings = {
           page_location: landing,
-          site_version: "v2",
-          user_properties: { site_version: "v2" },
-          content_group: "beta",
+          ...experiment,
+          user_properties: experiment,
+          ...(beta === undefined ? {} : { content_group: "beta" }),
         };
+        // Once per session on madgrades.com: the visitor saw the new
+        // variant. Experiment reports count exposed visitors from this.
+        const exposureKey = "mg_exposed_v2_rollout";
         // gtag.js waits about 3 s after load (below), so a page left sooner
         // would send nothing. Its page_view and events go to sessionStorage
         // on pagehide instead, and the next page sends them first, each
@@ -361,6 +372,21 @@ const printDate = formatCampusDate(chrome.now);
           }
           for (const [name, params] of early) {
             send(name, params);
+          }
+          if (beta === undefined) {
+            let exposed = false;
+            try {
+              exposed = sessionStorage.getItem(exposureKey) !== null;
+              sessionStorage.setItem(exposureKey, "1");
+            } catch {
+              // Storage refused (a private window): send it each page.
+            }
+            if (!exposed) {
+              send("experiment_exposure", {
+                experiment_id: "v2_rollout",
+                variant: "new",
+              });
+            }
           }
         };
         if (document.prerendering) {
@@ -494,6 +520,7 @@ const printDate = formatCampusDate(chrome.now);
       now={chrome.now}
       season={season}
       seasonOn={seasonOn}
+      classicChoiceHref={classicChoice}
     />
     <span id="page-end" hidden></span>
     <script>

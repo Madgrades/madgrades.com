@@ -2,7 +2,8 @@ export const siteFooterMessages = {
   browse: /*i18n*/ {
     id: "footer.browse",
     message: "Browse",
-    comment: "Heading of the footer's column of links to courses, subjects, instructors and semesters.",
+    comment:
+      "Heading of the footer's column of links to courses, subjects, instructors and semesters.",
   },
   product: /*i18n*/ {
     id: "footer.product",
@@ -16,6 +17,12 @@ export const siteFooterMessages = {
   about: /*i18n*/ { id: "footer.about", message: "About" },
   whatsNew: /*i18n*/ { id: "footer.whatsNew", message: "What's new" },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
+  useClassic: /*i18n*/ {
+    id: "footer.useClassic",
+    message: "Use classic Madgrades",
+    comment:
+      'Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design\'s name.',
+  },
   data: /*i18n*/ {
     id: "footer.data",
     message: "Data",
@@ -48,7 +55,8 @@ export const siteFooterMessages = {
   ai: /*i18n*/ {
     id: "footer.ai",
     message: "Use with AI",
-    comment: "Footer link to the page showing how to use Madgrades with AI assistants.",
+    comment:
+      "Footer link to the page showing how to use Madgrades with AI assistants.",
   },
   api: /*i18n*/ { id: "footer.api", message: "API" },
   revision: /*i18n*/ { id: "footer.revision", message: "rev {revision}" },

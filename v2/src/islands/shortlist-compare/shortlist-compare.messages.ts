@@ -106,7 +106,7 @@ export const shortlistCompareMessages = {
   },
   perYear: /*i18n*/ {
     id: "shortlist.perYear",
-    message: "~{count} students a year",
+    message: "~{count} students graded a year",
   },
   everyTerm: /*i18n*/ {
     id: "shortlist.everyTerm",
@@ -203,7 +203,7 @@ export const shortlistCompareMessages = {
   studentsPerYearLabel: /*i18n*/ {
     id: "shortlist.studentsPerYearLabel",
     comment: "Row label for approximate students per year",
-    message: "Students / yr",
+    message: "Students graded / yr",
   },
   perYearCompact: /*i18n*/ {
     id: "shortlist.perYearCompact",

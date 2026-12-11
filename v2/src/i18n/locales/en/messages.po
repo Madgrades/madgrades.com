@@ -200,7 +200,7 @@ msgstr "{count, plural, one {# term} other {# terms}}"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
-msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
+msgstr "{count, plural, one {~# student graded/yr} other {~# students graded/yr}}"
 
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
@@ -537,17 +537,17 @@ msgstr "+{count} more"
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYear"
-msgstr "~{count} students a year"
+msgstr "~{count} students graded a year"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr "~{count} students graded/yr"
 
 #. Compact approximate students per year, e.g. ~1.6K/yr
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYearCompact"
-msgstr "~{count}/yr"
-
-#. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.perYear"
 msgstr "~{count}/yr"
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
@@ -905,7 +905,7 @@ msgstr "Based on the last 3 academic years of course schedules."
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.relevance"
-msgstr "Best Match"
+msgstr "Best match"
 
 #. Short pill badge shown on beta.madgrades.com
 #. js-lingui-explicit-id
@@ -1232,16 +1232,16 @@ msgstr "Compare with another course"
 msgid "courseCard.compare"
 msgstr "Compare with this course"
 
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr "Comparing courses"
+
 #. Accessible label for the Columns | Cards view toggle
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewLabel"
 msgstr "Comparison layout"
-
-#. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.mode"
-msgstr "Comparison Mode"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1391,16 +1391,6 @@ msgstr "Courses listed, grades pending"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "Courses offered"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr "Courses only"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
-msgstr "Courses only"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2224,11 +2214,6 @@ msgstr "Last taught {term}, so this shows all years."
 msgid "privacy.updated"
 msgstr "Last updated: December 10, 2026"
 
-#. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.leave"
-msgstr "Leave Comparison Mode"
-
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2393,17 +2378,17 @@ msgstr "Most common: {grade}"
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
-msgstr "Most Graded"
+msgstr "Most graded"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.pageTitle"
-msgstr "My Shortlist"
+msgstr "My shortlist"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.heading"
-msgstr "My Shortlist"
+msgstr "My shortlist"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2564,6 +2549,16 @@ msgid "shortlist.noGrades"
 msgstr "No grades on record."
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "No grades published"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "No grades published"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "No instructors match."
@@ -2632,7 +2627,7 @@ msgstr "None of the courses in this link were found."
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.notOfferedRecently"
-msgstr "Not offered recently · last {term}"
+msgstr "Not offered since {term}"
 
 #. Cadence label when a course has no offerings in the last 3 academic years.
 #. js-lingui-explicit-id
@@ -2655,12 +2650,12 @@ msgstr "Nothing to try right now. Check back soon."
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.numberDesc"
-msgstr "Number (Highest First)"
+msgstr "Number (highest first)"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.number"
-msgstr "Number (Lowest First)"
+msgstr "Number (lowest first)"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2753,7 +2748,7 @@ msgstr "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned 
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.openShortlist"
-msgstr "Open in Shortlist"
+msgstr "Open in shortlist"
 
 #. Link from the owner's flags page to the public Labs page
 #. js-lingui-explicit-id
@@ -3385,12 +3380,12 @@ msgstr "Share link"
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
-msgstr "Shared Shortlist"
+msgstr "Shared shortlist"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedHeading"
-msgstr "Shared Shortlist"
+msgstr "Shared shortlist"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -3600,6 +3595,11 @@ msgid "entitySelect.startTyping"
 msgstr "Start typing to see results."
 
 #. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr "Stop comparing"
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countSingle"
 msgstr "Students"
@@ -3613,7 +3613,7 @@ msgstr "Students (%)"
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
-msgstr "Students / yr"
+msgstr "Students graded / yr"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

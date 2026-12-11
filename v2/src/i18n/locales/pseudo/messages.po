@@ -539,15 +539,15 @@ msgstr ""
 msgid "shortlist.perYear"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr ""
+
 #. Compact approximate students per year, e.g. ~1.6K/yr
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYearCompact"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.perYear"
 msgstr ""
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
@@ -1232,15 +1232,15 @@ msgstr ""
 msgid "courseCard.compare"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr ""
+
 #. Accessible label for the Columns | Cards view toggle
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewLabel"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.mode"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1390,16 +1390,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2224,11 +2214,6 @@ msgstr ""
 msgid "privacy.updated"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.leave"
-msgstr ""
-
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2561,6 +2546,16 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3597,6 +3592,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
 msgstr ""
 
 #. js-lingui-explicit-id

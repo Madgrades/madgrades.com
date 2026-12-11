@@ -14,10 +14,10 @@ describe("SearchFilters", () => {
       props: {
         query: "calculus",
         sorts: [
-          { label: "Best Match", value: "relevance", selected: false },
-          { label: "Number (Lowest First)", value: "number", selected: true },
+          { label: "Best match", value: "relevance", selected: false },
+          { label: "Number (lowest first)", value: "number", selected: true },
           {
-            label: "Number (Highest First)",
+            label: "Number (highest first)",
             value: "number_desc",
             selected: false,
           },

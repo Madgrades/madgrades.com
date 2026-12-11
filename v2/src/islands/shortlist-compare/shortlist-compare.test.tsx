@@ -30,7 +30,7 @@ const labels: ShortlistCompareLabels = {
   loadError: "Could not load your saved courses.",
   retry: "Try again",
   share: "Share",
-  shareTitle: "My Shortlist",
+  shareTitle: "My shortlist",
   clearAll: "Clear all",
   saveAll: "Save all to my shortlist",
   savedAll: "All saved",
@@ -47,7 +47,7 @@ const labels: ShortlistCompareLabels = {
   gpaLabel: "All-time Avg GPA",
   gradesCompact: "{count} grades",
   noGrades: "No grades on record.",
-  perYear: "~{count} students a year",
+  perYear: "~{count} students graded a year",
   everyTerm: "Every term",
   fallOnly: "Fall only",
   springOnly: "Spring only",
@@ -69,7 +69,7 @@ const labels: ShortlistCompareLabels = {
   viewCards: "Cards",
   gradesRowLabel: "Grades",
   totalGradesLabel: "Total grades",
-  studentsPerYearLabel: "Students / yr",
+  studentsPerYearLabel: "Students graded / yr",
   perYearCompact: "~{count}/yr",
   whenOfferedLabel: "When offered",
   lastTaughtLabel: "Last taught",
@@ -228,14 +228,14 @@ describe("ShortlistCompare", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.queryByText("~1,200 students a year")).toBeNull();
+    expect(screen.queryByText("~1,200 students graded a year")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(screen.getByRole("button", { name: "Cards" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+    expect(screen.getByText("~1,200 students graded a year")).toBeTruthy();
     expect(screen.getAllByText("50%").length).toBeGreaterThanOrEqual(1);
 
     cleanup();
@@ -251,7 +251,7 @@ describe("ShortlistCompare", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+    expect(screen.getByText("~1,200 students graded a year")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
     expect(screen.getByRole("button", { name: "Columns" })).toHaveAttribute(
@@ -441,7 +441,7 @@ describe("ShortlistCompare", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByText("~1,200 students a year")).toBeTruthy();
+    expect(screen.getByText("~1,200 students graded a year")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Share" }));
     expect(shared.at(-1)?.url).toBe(

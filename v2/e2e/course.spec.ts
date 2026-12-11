@@ -169,7 +169,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: "Swap courses" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open in Shortlist" }),
+      page.getByRole("link", { name: "Open in shortlist" }),
     ).toHaveAttribute(
       "href",
       `/shortlist?courses=${algorithms}%2C${linearAlgebra}`,

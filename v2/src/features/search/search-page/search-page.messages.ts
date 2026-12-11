@@ -32,8 +32,8 @@ export const searchPageMessages = {
       "The heading over the rest of a search's results, below its exact match, such as: 855 other courses.",
     message: "{count, plural, one {# other course} other {# other courses}}",
   },
-  relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best Match" },
-  popular: /*i18n*/ { id: "search.sort.popular", message: "Most Graded" },
+  relevance: /*i18n*/ { id: "search.sort.relevance", message: "Best match" },
+  popular: /*i18n*/ { id: "search.sort.popular", message: "Most graded" },
   quickFilters: /*i18n*/ {
     id: "search.quickFilters",
     comment: "Accessible label for the one-tap quick filter strip.",
@@ -46,11 +46,11 @@ export const searchPageMessages = {
   },
   number: /*i18n*/ {
     id: "search.sort.number",
-    message: "Number (Lowest First)",
+    message: "Number (lowest first)",
   },
   numberDesc: /*i18n*/ {
     id: "search.sort.numberDesc",
-    message: "Number (Highest First)",
+    message: "Number (highest first)",
   },
   levelBand: /*i18n*/ {
     id: "search.level.band",

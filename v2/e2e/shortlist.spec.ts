@@ -31,7 +31,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await page.goto("/shortlist");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "My Shortlist",
+      "My shortlist",
     );
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
     await expect(page.getByRole("button", { name: "Columns" })).toHaveAttribute(
@@ -53,7 +53,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       "true",
     );
     await expect(page.locator(".shortlist-chart")).toHaveCount(2);
-    await expect(page.getByText(/students a year/).first()).toBeVisible();
+    await expect(page.getByText(/students graded a year/).first()).toBeVisible();
 
     await page.reload();
     await expect(page.getByRole("button", { name: "Cards" })).toHaveAttribute(
@@ -121,7 +121,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
       `/shortlist?courses=${algorithms},${linearAlgebra},${physics104}`,
     );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Shared Shortlist",
+      "Shared shortlist",
     );
     await expect(page.getByText("Viewing a shared list")).toBeVisible();
     await expect(page.locator(".shortlist-col")).toHaveCount(3);
@@ -175,7 +175,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
 
     await page.getByRole("link", { name: "View my shortlist" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "My Shortlist",
+      "My shortlist",
     );
     await expect(page.locator(".shortlist-col")).toHaveCount(2);
   });

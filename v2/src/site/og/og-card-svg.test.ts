@@ -50,9 +50,13 @@ describe("renderGradeOgSvg", () => {
     expect(svg).toContain("COMP SCI 577");
     expect(svg).toContain("Introduction to Algorithms");
     expect(svg).toContain("600 grades");
-    // Peak bar (AB) uses Badger red #c5050c; other bars use muted crimson #c95f5e.
-    expect(svg).toContain('fill="#c5050c"');
-    expect(svg).toContain('fill="#c95f5e"');
+    // Every bar alike: no grade singled out by colour, weight or underline.
+    const barFills = [...svg.matchAll(/rx="6" fill="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(barFills).toHaveLength(7);
+    expect(new Set(barFills)).toEqual(new Set(["#c95f5e"]));
+    expect(svg).not.toContain('font-weight="800"');
     expect(svg).toContain("42%");
   });
 

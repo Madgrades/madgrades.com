@@ -22,10 +22,6 @@ export function parseCompareMode(raw: string | undefined): ComparePickerMode {
   return defaultCompareMode;
 }
 
-export function formatGradeLabel(template: string, grade: string): string {
-  return template.replace("{grade}", grade);
-}
-
 function appendSelection(
   params: URLSearchParams,
   selection: CourseSelectionParams | undefined,

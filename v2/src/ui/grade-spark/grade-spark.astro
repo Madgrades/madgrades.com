@@ -1,17 +1,19 @@
 ---
 // A course's grades as 7 tiny bars, A to F, each as tall as its share
 // against the biggest: the shape at a glance, without a GPA. Too small for
-// letter labels, so it carries a label naming the most common grade. No
-// grades draws nothing, never empty bars. Under `fewGradesBelow` grades the
-// bars are faded, as GPA by term fades a term's bar (#720), with no grade
-// singled out, and the label says how few (#724).
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
+// letter labels, so it carries a label giving each grade's share. No grade
+// is singled out: the most common grade reads as the typical one and
+// conflicts with the average. No grades draws nothing, never empty bars.
+// Under `fewGradesBelow` grades the bars are faded, as GPA by term fades a
+// term's bar (#720), and the label says how few (#724).
 import {
   fewGradesBelow,
   gpaGrades,
   gradedTotal,
+  sharesOf,
   type Grades,
 } from "../../domain/grades/grades.ts";
+import { formatList, formatWholePercent } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
@@ -23,15 +25,8 @@ const width = 60;
 const height = 28;
 const slot = width / gpaGrades.length;
 const bar = 6;
-const top = mostCommonGrade(grades);
 const total = grades.kind === "none" ? 0 : gradedTotal(grades.counts);
 const few = total < fewGradesBelow;
-const label =
-  top === undefined
-    ? ""
-    : few
-      ? t(m.labelFew, { grade: top, count: total })
-      : t(m.label, { grade: top });
 const peak =
   grades.kind === "none"
     ? 0
@@ -50,9 +45,23 @@ const bars =
           h,
         };
       });
+const shares =
+  grades.kind === "none"
+    ? undefined
+    : formatList(
+        sharesOf(grades.counts).map(
+          (s) => `${s.grade} ${formatWholePercent(s.share)}`,
+        ),
+      );
+const label =
+  shares === undefined
+    ? undefined
+    : few
+      ? t(m.labelFew, { shares, count: total })
+      : t(m.shares, { shares });
 ---
 
-{top !== undefined && bars.length > 0 && (
+{label !== undefined && bars.length > 0 && (
   <svg
     class:list={["grade-spark", { few }]}
     width={width}
@@ -64,14 +73,7 @@ const bars =
     <title>{label}</title>
     <line class="base" x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} />
     {bars.map((b) => (
-      <rect
-        x={b.x}
-        y={b.y}
-        width={bar}
-        height={b.h}
-        rx="1"
-        class:list={{ top: b.grade === top && !few }}
-      />
+      <rect x={b.x} y={b.y} width={bar} height={b.h} rx="1" />
     ))}
   </svg>
 )}
@@ -84,10 +86,6 @@ const bars =
 
   rect {
     fill: var(--color-chart-hist-bar);
-  }
-
-  rect.top {
-    fill: var(--color-chart-hist-bar-peak);
   }
 
   .few rect {

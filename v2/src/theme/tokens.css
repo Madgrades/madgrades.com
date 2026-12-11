@@ -42,8 +42,6 @@
   --color-chart-bar: #a39a8b;
   --color-chart-bar-compare: #c5050c;
   --color-chart-hist-bar: #c95f5e;
-  --color-chart-hist-bar-peak: #c5050c;
-  --color-chart-hist-label-peak: #b00a10;
   --color-chart-grid: #e6e1d6;
   --color-chart-axis: var(--color-text-muted);
   --color-chart-line: var(--color-chart-bar-compare);
@@ -144,8 +142,6 @@
   --color-chart-bar: #7d7568;
   --color-chart-bar-compare: #e8484d;
   --color-chart-hist-bar: #ab585b;
-  --color-chart-hist-bar-peak: #e8484d;
-  --color-chart-hist-label-peak: #f47b7e;
   --color-chart-grid: #2c2823;
   --color-chart-area: rgba(232, 72, 77, 0.08);
   --color-info-bg: #16241f;
@@ -185,8 +181,6 @@
   --color-chart-bar: #333;
   --color-chart-bar-compare: #8f0005;
   --color-chart-hist-bar: var(--color-chart-bar);
-  --color-chart-hist-bar-peak: var(--color-accent);
-  --color-chart-hist-label-peak: var(--color-link-hover);
   --color-chart-grid: #666;
   --color-chart-area: rgba(143, 0, 5, 0.14);
   --color-badge-api: #005a55;
@@ -250,8 +244,6 @@
     --color-chart-bar: #333;
     --color-chart-bar-compare: #8f0005;
     --color-chart-hist-bar: var(--color-chart-bar);
-    --color-chart-hist-bar-peak: var(--color-accent);
-    --color-chart-hist-label-peak: var(--color-link-hover);
     --color-chart-grid: #666;
     --color-chart-area: rgba(143, 0, 5, 0.14);
     --color-badge-api: #005a55;
@@ -306,7 +298,6 @@
     --color-chart-bar: CanvasText;
     --color-chart-hist-bar: CanvasText;
     --color-chart-bar-compare: Highlight;
-    --color-chart-hist-bar-peak: Highlight;
     --chart-opacity: 1;
   }
 }

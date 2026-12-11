@@ -228,10 +228,6 @@
   opacity: 0.45;
 }
 
-.compare-picker-spark rect.top {
-  opacity: 1;
-}
-
 .compare-picker-spark .base {
   stroke: var(--color-divider);
   stroke-width: 1;

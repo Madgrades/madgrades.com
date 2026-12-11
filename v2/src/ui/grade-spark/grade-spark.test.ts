@@ -3,7 +3,7 @@ import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
 import GradeSpark from "./grade-spark.astro";
 
 describe("GradeSpark", () => {
-  it("draws 7 bars labelled with the most common grade", async () => {
+  it("draws 7 alike bars labelled with each grade's share", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GradeSpark, {
       props: {
@@ -19,9 +19,13 @@ describe("GradeSpark", () => {
       },
     });
     expect(html.match(/<rect/g)).toHaveLength(7);
+    // The mode misleads on a scale whose half steps split one bin, so no
+    // bar is singled out and the label gives every share.
     expect(html).toContain(
-      'aria-label="Grade distribution: most common grade A"',
+      'aria-label="Grade distribution: A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%"',
     );
+    expect(html).not.toMatch(/class="top/);
+    expect(html).not.toContain("most common");
     expect(html).not.toMatch(/\d\.\d{2,}\s*GPA/);
   });
 

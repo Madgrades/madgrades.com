@@ -1,4 +1,3 @@
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
 import {
   gpaGrades,
   gpaOf,
@@ -37,7 +36,6 @@ export interface BarEntry {
   readonly share: number;
   readonly count: number;
   readonly heightPct: number;
-  readonly isPeak: boolean;
   /** The bar's tooltip, naming the grade, share and count. */
   readonly title: string;
 }
@@ -48,7 +46,6 @@ export interface BarColumn {
   readonly grade: string;
   /** The grade as the table and tooltips name it, such as "CR (Credit)". */
   readonly label: string;
-  readonly isSinglePeak: boolean;
   readonly pairMaxHeightPct: number;
   readonly entries: readonly BarEntry[];
 }
@@ -127,10 +124,8 @@ interface ColumnInput {
 function barsOf(
   kind: Bars["kind"],
   series: readonly BarSeries[],
-  peaks: readonly (string | undefined)[],
   inputs: readonly ColumnInput[],
 ): Bars {
-  const paired = series.length > 1;
   const max = axisMax(
     Math.max(0, ...inputs.flatMap((c) => c.values.map((v) => v.share))),
   );
@@ -142,7 +137,6 @@ function barsOf(
         share: value.share,
         count: value.count,
         heightPct,
-        isPeak: value.count > 0 && input.grade === peaks[index],
         title: t(m.bar, {
           grade: input.label,
           share: formatPercent(value.share),
@@ -153,7 +147,6 @@ function barsOf(
     return {
       grade: input.grade,
       label: input.label,
-      isSinglePeak: !paired && input.grade === peaks[0],
       pairMaxHeightPct: Math.max(0, ...entries.map((e) => e.heightPct)),
       entries,
     };
@@ -174,7 +167,6 @@ function letterBars(letters: readonly LetterSeries[]): Bars {
       }),
       footnote: s.footnote,
     })),
-    letters.map((s) => mostCommonGrade({ kind: "graded", counts: s.counts })),
     gpaGrades.map((grade, index) => ({
       grade,
       label: grade,
@@ -190,15 +182,6 @@ function nonLetterBars(pair: readonly NonLetterSeries[]): Bars {
   const grades = nonLetterGrades.filter((grade) =>
     pair.some((s) => s.nonLetterCounts[grade] > 0),
   );
-  const peaks = pair.map((s) =>
-    grades.reduce<NonLetterGrade | undefined>(
-      (best, grade) =>
-        best === undefined || s.nonLetterCounts[grade] > s.nonLetterCounts[best]
-          ? grade
-          : best,
-      undefined,
-    ),
-  );
   return barsOf(
     "non-letter",
     pair.map((s, index) => ({
@@ -208,7 +191,6 @@ function nonLetterBars(pair: readonly NonLetterSeries[]): Bars {
       // A non-letter count has no GPA calculation to link to.
       footnote: undefined,
     })),
-    peaks,
     grades.map((grade) => ({
       grade: grade === "Other" ? nonLetterLabel(grade) : grade,
       label: nonLetterLabel(grade),

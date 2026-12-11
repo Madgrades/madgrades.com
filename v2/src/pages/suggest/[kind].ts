@@ -4,13 +4,13 @@ import {
   type SuggestionKind,
 } from "../../api/browser/browser-api.ts";
 import { apiForRequest } from "../../api/server/site-api.ts";
-import { offeringOf } from "../../domain/course/course-cues.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
+import { courseSuggestions } from "../../features/search/course-suggestions.ts";
 import { noStoreCacheControl } from "../../site/cache-control.ts";
 
 const kinds: readonly SuggestionKind[] = ["courses", "instructors", "subjects"];
 
-async function courseSuggestions(
+async function searchSuggestions(
   api: ReturnType<typeof apiForRequest>,
   query: string,
 ): Promise<readonly CourseSuggestion[]> {
@@ -22,18 +22,7 @@ async function courseSuggestions(
     page: 1,
     compareWith: undefined,
   });
-  return view.courses.slice(0, suggestionCount).map((card) => ({
-    id: card.id,
-    code: card.code,
-    number: /(\d+)\s*$/.exec(card.codes[0] ?? "")?.[1] ?? "",
-    subjectCodes: [],
-    codes: card.codes,
-    title: card.title,
-    grades: card.cues.grades,
-    lastTermLabel: card.cues.lastTerm?.label,
-    offering: offeringOf(card.cues.recentTerms),
-    gradedPerYear: card.cues.gradedPerYear,
-  }));
+  return courseSuggestions(view, suggestionCount);
 }
 
 /**
@@ -60,7 +49,7 @@ export const GET: APIRoute = async ({
     query === ""
       ? []
       : kind === "courses"
-        ? await courseSuggestions(api, query)
+        ? await searchSuggestions(api, query)
         : kind === "instructors"
           ? await api.searchInstructors(query, suggestionCount)
           : await api.searchSubjects(query, suggestionCount);

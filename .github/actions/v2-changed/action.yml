@@ -1,0 +1,38 @@
+# Whether a change touches v2: anything under v2/ or the v2 workflow. Each
+# required job runs it after a full-history, blob-less checkout and skips
+# its other steps when nothing changed, so the job still reports a result.
+#
+# It compares with the base the change lands on: the pull request merge
+# commit's first parent, the merge queue's base, or main's previous tip.
+# When that base is missing (a force push), it says yes rather than guess.
+name: v2 changed
+description: Says whether the change being checked touches v2.
+outputs:
+  v2:
+    description: "'true' when the change touches v2, else 'false'."
+    value: ${{ steps.diff.outputs.v2 }}
+runs:
+  using: composite
+  steps:
+    - id: diff
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        QUEUE_BASE: ${{ github.event.merge_group.base_sha }}
+        PUSH_BEFORE: ${{ github.event.before }}
+      run: |
+        case "$EVENT" in
+          pull_request) base=HEAD^1 ;;
+          merge_group) base=$QUEUE_BASE ;;
+          *) base=$PUSH_BEFORE ;;
+        esac
+        if ! files=$(git diff --name-only "$base" HEAD --); then
+          echo "No base commit $base to compare with; checking everything."
+          echo "v2=true" >> "$GITHUB_OUTPUT"
+        elif grep -qE '^(v2/|\.github/workflows/v2\.yml$|\.github/actions/v2-changed/)' <<<"$files"; then
+          echo "v2=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "Nothing under v2/ changed:"
+          echo "$files"
+          echo "v2=false" >> "$GITHUB_OUTPUT"
+        fi

@@ -194,10 +194,14 @@ fix forward if it goes red. How to run each kind of test is in
   "deployed".
 
 ## Merging and branches
-- Work in your own worktree and branch. Merge your own PR once the local
-  checks pass: rebase onto the latest `origin/main`, rerun the checks for
-  every area touched, `gh pr merge --squash --delete-branch`. Do not wait for
-  hosted CI.
+- Work in your own worktree and branch. Before pushing, run `npm run check`
+  in `v2/`: it is exactly CI's `check` job (audit, typecheck, lint, unit
+  tests, build, size budgets), plus the e2e specs you touched.
+- Main is protected (2026-12-11): `check`, `End-to-end` and `Docker image`
+  must pass, up to date with main, before a PR merges. Merge your own PR
+  with `gh pr merge --auto --squash --delete-branch`; it merges when green.
+  A red check is a real problem in your PR or a CI bug to fix, never
+  something to rerun until green (docs/TESTING.md, "CI health").
 - On a conflict, merge `origin/main` into the branch, fix it, rerun the
   checks. Never merge a PR that is not yours, never push to main directly.
 - When everything is done the repo has 1 branch (`main`) and 0 open PRs. A
@@ -215,8 +219,9 @@ fix forward if it goes red. How to run each kind of test is in
 ## CI minutes
 - Hosted runners cost money. CI runs on the self-hosted runner. Hosted
   runners only for jobs that cannot run there, by hand, never automatically.
-- Docs-only changes run no CI. To skip CI for another change, end the commit
-  message with the trailer `skip-checks: true` and run the checks locally.
+- Every PR runs the required checks; a change with nothing under `v2/`
+  skips their steps and passes in seconds. Never use the `skip-checks: true`
+  trailer: a required check that never runs leaves the PR unmergeable.
 
 ## Commits
 - Follow [CONTRIBUTING.md](CONTRIBUTING.md): imperative summary line, a body

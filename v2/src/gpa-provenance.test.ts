@@ -1,0 +1,77 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+// Every GPA the site shows must link its calculation and Registrar sources
+// (docs/GPA-PROVENANCE.md). Pages print a headline GPA through
+// ui/gpa-value, which requires a sources link; only the modules below may
+// format a GPA themselves, each because it carries its own citation.
+const srcDir = fileURLToPath(new URL(".", import.meta.url));
+const formatsGpa = /\bformat(?:Short)?Gpa\(|\b\w*gpa\w*(?:\.\w+)*\.toFixed\(/i;
+
+/** Modules that format a GPA and cite it themselves, and how. */
+const cites: Readonly<Record<string, string>> = {
+  "i18n/format.ts": "defines the formatters",
+  "ui/gpa-value/gpa-value.astro": "the cited GPA figure",
+  "ui/sources-calculation/sources-calculation.astro": "is the citation",
+  "ui/grade-chart/grade-chart.astro": "legend GPAs link to their Sources block",
+  "islands/shortlist-compare/shortlist-format.ts":
+    "island formatter; callers add the course page's #sources link",
+  "islands/shortlist-compare/shortlist-columns.tsx":
+    "links each GPA to its course page's #sources",
+  "islands/shortlist-compare/shortlist-compare.tsx":
+    "links each GPA to its course page's #sources",
+  "domain/course/term-citations.ts": "the report prefill for a cited term row",
+};
+
+/** Known gaps, each tracked by an issue. This list only shrinks. */
+const knownGaps: Readonly<Record<string, string>> = {
+  "ui/gpa-chart/gpa-chart-rows.ts": "#592",
+  "features/course/course-filters/course-filters.astro": "#590",
+  "features/course/course-heading/course-heading.astro":
+    "#596, moves to GpaValue with the course-page Sources work",
+  "features/course/course-comparison/course-comparison.astro":
+    "#596, compare-mode Sources",
+  "features/explore/explore-table/explore-table.astro": "#598",
+  "site/machine-readable/markdown-grades.ts": "#594",
+  "features/course/course-markdown.ts": "#594",
+  "features/instructor/instructor-markdown.ts": "#594",
+  "features/subject/subject-markdown.ts": "#594",
+  "site/og/og-card-svg.ts": "#595",
+  "ui/save-image/save-image.astro": "#595",
+};
+
+function sourceFiles(): string[] {
+  return readdirSync(srcDir, { recursive: true, encoding: "utf8" })
+    .map((file) => file.split("\\").join("/"))
+    .filter(
+      (file) =>
+        /\.(astro|ts|tsx)$/.test(file) &&
+        !/\.(test|spec|stories)\.[^/]+$/.test(file) &&
+        !file.startsWith("gen/") &&
+        !file.startsWith("i18n/locales/"),
+    );
+}
+
+describe("GPA provenance", () => {
+  const formatting = sourceFiles().filter((file) =>
+    formatsGpa.test(readFileSync(`${srcDir}${file}`, "utf8")),
+  );
+
+  it("formats a GPA only in modules that cite it", () => {
+    const uncited = formatting.filter(
+      (file) => !(file in cites) && !(file in knownGaps),
+    );
+    expect(
+      uncited,
+      "Render a GPA with ui/gpa-value/gpa-value.astro, or list the module in cites with how it links its sources",
+    ).toEqual([]);
+  });
+
+  it("drops a known gap once it is fixed", () => {
+    const fixed = Object.keys(knownGaps).filter(
+      (file) => !formatting.includes(file),
+    );
+    expect(fixed, "Remove fixed modules from knownGaps").toEqual([]);
+  });
+});

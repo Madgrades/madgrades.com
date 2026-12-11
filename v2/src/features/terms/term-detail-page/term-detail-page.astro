@@ -7,13 +7,13 @@ import { reportEntityAttributes } from "../../../ui/term-report-link/report-enti
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
+import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
@@ -22,7 +22,6 @@ import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
-import { courseHeadingMessages } from "../../course/course-heading/course-heading.messages.ts";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
 
@@ -90,28 +89,14 @@ const hasSourcesDisclosure =
     </div>
     {view.grades.kind === "graded" && (
       <div class="facts">
-        <p class="gpa">
-          <span class="numeral big">
-            {formatShortGpa(gpaOf(view.grades.counts))}
-          </span>
-          <span class="gpa-text">
-            <span class="gpa-label">
-              {t(stat.gpa)}
-              {hasSourcesDisclosure && (
-                <sup class="gpa-sup">
-                  <a
-                    class="gpa-footnote"
-                    href="#sources"
-                    aria-label={t(courseHeadingMessages.sourcesFootnoteAria)}
-                  >
-                    †
-                  </a>
-                </sup>
-              )}
-            </span>
-            <GpaScale gpa={gpaOf(view.grades.counts)} tip />
-          </span>
-        </p>
+        <GpaValue
+          gpa={gpaOf(view.grades.counts)}
+          sourcesHref="#sources"
+          labelStyle="eyebrow"
+          as="p"
+        >
+          <Fragment slot="label">{t(stat.gpa)}</Fragment>
+        </GpaValue>
         <p class="grades-count">
           <span
             title={t(stat.grades, { count: gradedTotal(view.grades.counts) })}
@@ -340,55 +325,10 @@ const hasSourcesDisclosure =
     margin: var(--space-3) 0 var(--space-2);
   }
 
-  .gpa {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
-  .big {
+  .facts :global(.big) {
     font-size: 3rem;
     line-height: 0.85;
     color: var(--color-heading);
-  }
-
-  .gpa-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .gpa-label {
-    display: inline-flex;
-    align-items: baseline;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .gpa-sup {
-    line-height: 0;
-  }
-
-  .gpa-footnote {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    margin: -6px -4px -6px -2px;
-    font-size: 0.9em;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: 999px;
-  }
-
-  .gpa-footnote:hover {
-    color: var(--color-link-accent);
   }
 
   .grades-count {
@@ -601,7 +541,7 @@ const hasSourcesDisclosure =
       margin-bottom: var(--space-5);
     }
 
-    .big {
+    .facts :global(.big) {
       font-size: 2.5rem;
     }
 

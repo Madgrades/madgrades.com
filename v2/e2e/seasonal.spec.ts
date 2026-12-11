@@ -82,7 +82,7 @@ test.describe("seasonal ambiance modes", () => {
     await expect(page.locator("[data-seasonal-toggle]")).toHaveCount(0);
   });
 
-  test("footer opt-out toggle persists in localStorage with CLS = 0", async ({
+  test("footer toggle persists in localStorage with CLS = 0", async ({
     page,
   }) => {
     await page.goto("/?season=winter");
@@ -109,13 +109,14 @@ test.describe("seasonal ambiance modes", () => {
     expect(cls).toBeLessThan(0.001);
     expect(unfiltered).toBeLessThan(0.001);
 
-    // Clicking again re-enables the effect.
+    // Clicking again re-enables the effect and remembers the explicit "on",
+    // which wins over a default that starts winter snow off.
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
     expect(
       await page.evaluate(() => localStorage.getItem("madgrades-season-off")),
-    ).toBeNull();
+    ).toBe("0");
   });
 
   test("winter snow mounts hero drift on a child canvas inside .home-hero .search-box with CLS = 0", async ({

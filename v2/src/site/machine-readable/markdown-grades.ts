@@ -5,6 +5,12 @@ import {
   sharesOf,
   type Grades,
 } from "../../domain/grades/grades.ts";
+import {
+  inlinePdfHref,
+  plainCsvHref,
+  type TermSource,
+} from "../../domain/course/term-source.ts";
+import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { formatCount, formatGpa, formatPercent } from "../../i18n/format.ts";
 import { canonicalUrl } from "./canonical-url.ts";
@@ -102,6 +108,53 @@ export function recentTerms(series: readonly GpaPoint[]): string {
         formatCount(gradedTotal(p.counts)),
       ]),
     ),
+  ].join("\n");
+}
+
+/**
+ * The page's citation: the weighted GPA formula with its inputs, a link to
+ * the page's Sources, and each summed term's Registrar PDF and CSV rows, so
+ * a tool quoting the Markdown can cite the Registrar as the page does.
+ */
+export function sourcesSection(options: {
+  readonly path: string;
+  readonly grades: Grades;
+  readonly series: readonly GpaPoint[];
+  readonly sourceOf: (termCode: number) => TermSource | undefined;
+}): string {
+  const { grades, series, sourceOf } = options;
+  if (grades.kind === "none") {
+    return "";
+  }
+  const math = buildGpaMath(grades.counts);
+  const formula = math.terms
+    .map((term) => `${formatCount(term.count)} × ${term.weightLabel}`)
+    .join(" + ");
+  const rows = series
+    .flatMap((point) => {
+      const source =
+        point.kind === "graded" ? sourceOf(point.term.code) : undefined;
+      if (source === undefined) {
+        return [];
+      }
+      const pdf = inlinePdfHref(source);
+      return [
+        [
+          point.term.label,
+          pdf === undefined ? "" : canonicalUrl(pdf),
+          plainCsvHref(source.cleanCsvUrl) ?? "",
+        ],
+      ];
+    })
+    .reverse();
+  return [
+    "## Sources",
+    "",
+    `- Calculation: (${formula}) / ${formatCount(math.totalGraded)} = ${formatGpa(math.gpa)}`,
+    `- Sources and calculation: ${canonicalUrl(`${options.path}#sources`)}`,
+    ...(rows.length === 0
+      ? []
+      : ["", markdownTable(["Term", "Registrar PDF", "CSV rows"], rows)]),
   ].join("\n");
 }
 

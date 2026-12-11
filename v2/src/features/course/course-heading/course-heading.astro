@@ -98,8 +98,8 @@ function parts(listing: Listing): { subject: string; number: string } {
         );
       })}
       {listings.more.length > 0 && (
-        <details class="more-listings">
-          <summary class="more">
+        <details class="more-listings" data-print-expand>
+          <summary class="more" data-print-hide>
             {t(m.more, { count: listings.more.length })}
           </summary>
           <span class="more-panel">
@@ -127,7 +127,7 @@ function parts(listing: Listing): { subject: string; number: string } {
         </details>
       )}
     </div>
-    <div class="heading-actions">
+    <div class="heading-actions" data-print-hide>
       <ShareButton
         title={title}
         timeframe={timeframe}
@@ -181,7 +181,7 @@ function parts(listing: Listing): { subject: string; number: string } {
           </>
         )}
         {driftHint !== undefined && (
-          <a class="drift-hint" href={driftHint.href}>
+          <a class="drift-hint" href={driftHint.href} data-print-hide>
             {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
           </a>
         )}

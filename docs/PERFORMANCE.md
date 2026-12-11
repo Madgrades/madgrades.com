@@ -22,6 +22,13 @@ production build, on home, search, a course page and explore.
 | HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
 | Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job) |
 
+`npm run budgets` marks any size past 90% of its budget with a warning
+(`⚠`, and a GitHub annotation in CI) and still passes, so a pull request
+sees a limit coming before the one that trips it. Popups that open only on
+a click load their styles with their script, not in the page's inline CSS:
+the share drawer and the course compare picker (2026-12-11, which took the
+course page from 20.0 KB to 19.3 KB).
+
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
 50 ms typical. Every page's API calls fit inside that, so a page makes one

@@ -265,7 +265,13 @@ export function isInOpenDialog(form: HTMLFormElement | null): boolean {
   return form?.closest("dialog[open]") !== null && form !== null;
 }
 
-/** Keeps mobile search overlays sized to the visual viewport above any keyboard. */
+/**
+ * Keeps mobile search overlays inside the visual viewport above any keyboard:
+ * its height and its top (a keyboard can pan the visual viewport down the
+ * page), and the bottom of the header the header box's suggestions hang
+ * from, which moves while the beta bar above it scrolls away. All three are
+ * read again on every resize and scroll, never kept from the first open.
+ */
 export function bindMobileSearchViewport(
   form: HTMLFormElement,
   options: {
@@ -274,25 +280,37 @@ export function bindMobileSearchViewport(
   },
 ): () => void {
   const heightVar = "--search-vv-height";
+  const topVar = "--search-vv-top";
+  const headerVar = "--search-header-bottom";
+  const vars = [heightVar, topVar, headerVar];
   const lockClass = "search-focus-lock";
+  const header = form.closest("header");
   const mq =
     typeof window.matchMedia === "function"
       ? window.matchMedia("(max-width: 767px)")
       : undefined;
   const apply = () => {
+    const root = document.documentElement;
     if (mq !== undefined && !mq.matches) {
-      document.documentElement.style.removeProperty(heightVar);
-      document.documentElement.classList.remove(lockClass);
+      for (const name of vars) {
+        root.style.removeProperty(name);
+      }
+      root.classList.remove(lockClass);
       return;
     }
     if (options.lockScroll) {
-      document.documentElement.classList.add(lockClass);
+      root.classList.add(lockClass);
     }
-    const height = window.visualViewport?.height ?? window.innerHeight;
-    document.documentElement.style.setProperty(
-      heightVar,
-      `${String(Math.round(height))}px`,
-    );
+    const vv = window.visualViewport;
+    const px = (n: number) => `${String(Math.round(n))}px`;
+    root.style.setProperty(heightVar, px(vv?.height ?? window.innerHeight));
+    root.style.setProperty(topVar, px(vv?.offsetTop ?? 0));
+    if (header !== null) {
+      root.style.setProperty(
+        headerVar,
+        px(Math.max(0, header.getBoundingClientRect().bottom)),
+      );
+    }
   };
   const onPointerDown = (event: PointerEvent) => {
     if (
@@ -306,6 +324,7 @@ export function bindMobileSearchViewport(
   apply();
   window.visualViewport?.addEventListener("resize", apply);
   window.visualViewport?.addEventListener("scroll", apply);
+  window.addEventListener("scroll", apply, { passive: true });
   mq?.addEventListener("change", apply);
   if (options.onOutsidePointer !== undefined) {
     document.addEventListener("pointerdown", onPointerDown);
@@ -313,11 +332,14 @@ export function bindMobileSearchViewport(
   return () => {
     window.visualViewport?.removeEventListener("resize", apply);
     window.visualViewport?.removeEventListener("scroll", apply);
+    window.removeEventListener("scroll", apply);
     mq?.removeEventListener("change", apply);
     if (options.onOutsidePointer !== undefined) {
       document.removeEventListener("pointerdown", onPointerDown);
     }
-    document.documentElement.style.removeProperty(heightVar);
+    for (const name of vars) {
+      document.documentElement.style.removeProperty(name);
+    }
     document.documentElement.classList.remove(lockClass);
   };
 }

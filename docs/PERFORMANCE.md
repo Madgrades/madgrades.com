@@ -183,6 +183,28 @@ search get page methods").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
 
+## Long lists render as one string
+
+Astro writes every expression, attribute and component of a template to
+the response as its own chunk, and each chunk costs about as much as a
+hundred bytes of HTML. A course page with 60 terms and 50 instructors made
+over 20,000 of them, most of its render. Rows that repeat are built as one
+string with `markup` from `src/ui/markup/markup.ts`, which escapes every
+value, and rendered with `set:html`:
+
+- per-term citation lists (`src/ui/source-attribution/citation-rows.ts`).
+
+Elements built that way carry no scoped style class, so their styles are
+global or `:global()` under a scoped parent. Icons come from `iconMarkup`
+(`src/ui/icon/icon-markup.ts`), so rows built as strings draw the same
+icons as `Icon`.
+
+A per-term "Report a data issue" link carries its term, GPA, PDF pages and
+CSV lines as data attributes; the page's entity is on its root
+(`reportEntityAttributes`) and the prefilled `mailto:` is built on click
+(`src/ui/term-report-link/`). Each was a 1 KB `mailto:` before, 240 of them
+on a course page.
+
 ## Measured
 
 2026-12-08, production build (`npm run preview`) on the development

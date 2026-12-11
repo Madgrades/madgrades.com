@@ -9,7 +9,8 @@ import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
 import { formatCount, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
-import { sourceAttributionMessages as sm } from "../source-attribution/source-attribution.messages.ts";
+import TermReportScript from "../term-report-link/term-report-script.astro";
+import { citationRowsMarkup } from "../source-attribution/citation-rows.ts";
 import { sourcesCalculationMessages as m } from "./sources-calculation.messages.ts";
 
 interface Props {
@@ -29,6 +30,9 @@ const {
   range,
   citations,
 } = Astro.props;
+
+const hasReportLinks = citations.some((c) => c.report !== undefined);
+const citationRows = citationRowsMarkup(citations, "sources");
 
 const breakdown =
   grades.kind === "graded" ? buildGpaMath(grades.counts, nonLetter) : undefined;
@@ -101,7 +105,9 @@ const equationAria =
           <p class="sc-notes">
             {breakdown.excludedNonLetter > 0 && (
               <>
-                {t(m.excludedNonLetter, { count: breakdown.excludedNonLetter })}{" "}
+                {t(m.excludedNonLetter, {
+                  count: breakdown.excludedNonLetter,
+                })}{" "}
               </>
             )}
             {t(m.redactedNote)}
@@ -113,47 +119,8 @@ const equationAria =
           <h3 class="sc-subhead">
             {t(m.sourcesHeading, { count: citations.length })}
           </h3>
-          <ul class="citations-list">
-            {citations.map((citation) => (
-              <li class="citation-row">
-                <span class="citation-term">{citation.termLabel}</span>
-                <span class="citation-links">
-                  {citation.pdfHref !== undefined && (
-                    <a
-                      href={citation.pdfHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {citation.pdfPages === undefined
-                        ? t(sm.rowPdf)
-                        : t(sm.rowPdfWithPages, { pages: citation.pdfPages })}
-                    </a>
-                  )}
-                  {citation.csvHref !== undefined && (
-                    <a
-                      href={citation.csvHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t(sm.csv)}
-                    </a>
-                  )}
-                  {citation.reportHref !== undefined && (
-                    <a
-                      class="citation-report-btn"
-                      href={citation.reportHref}
-                      aria-label={t(sm.rowReportAria, {
-                        term: citation.termLabel,
-                      })}
-                      title={t(sm.reportIssue)}
-                    >
-                      <Icon name="flag" size={13} />
-                    </a>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ul class="citations-list" set:html={citationRows.html} />
+          {hasReportLinks && <TermReportScript />}
         </div>
       )}
       <p class="sc-foot">

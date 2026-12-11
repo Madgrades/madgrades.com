@@ -1,9 +1,4 @@
-import {
-  formatPdfPages,
-  inlinePdfHref,
-  plainCsvHref,
-  type TermSource,
-} from "./term-source.ts";
+import { formatPdfPages, type TermSource } from "./term-source.ts";
 
 export const REPORT_EMAIL = "hello@madgrades.com";
 export const EXTRACTOR_ISSUES_URL =
@@ -30,19 +25,37 @@ export interface TermReportEntity {
   readonly pagePath: string;
 }
 
-/** Context for a compact per-term `mailto:` data issue report link. */
-export interface TermReportContext extends TermReportEntity {
+/**
+ * One term row's report details. The server renders them as data attributes
+ * and the browser builds the `mailto:` on click (`ui/term-report-link`), so a
+ * page with hundreds of rows carries a few bytes each instead of a 1 KB link.
+ */
+export interface TermReportRow {
   readonly termLabel: string;
-  readonly gpa?: number | undefined;
-  readonly termSource: TermSource;
+  /** The row's GPA with two decimals, such as "3.31". */
+  readonly gpa?: string | undefined;
+  /** The row's PDF link, same-origin path or absolute. */
+  readonly pdfHref?: string | undefined;
+  /** "p. 110" or "pp. 110–111". */
+  readonly pdfPages?: string | undefined;
+  /** The row's plain-text CSV link. */
+  readonly csvHref?: string | undefined;
+  /** "L421-L424". */
+  readonly csvLines?: string | undefined;
 }
+
+/** The mailto a row's report link opens when there is no script to fill it. */
+export const TERM_REPORT_FALLBACK_MAILTO = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent("Data issue")}`;
 
 export interface DataIssueLinks {
   readonly mailtoUrl: string;
   readonly githubUrl: string;
 }
 
-function formatLineRange(start: number, end: number): string | undefined {
+export function formatLineRange(
+  start: number,
+  end: number,
+): string | undefined {
   if (!Number.isInteger(start) || start <= 0) {
     return undefined;
   }
@@ -118,45 +131,36 @@ export function buildDataIssueLinks(context: DataIssueContext): DataIssueLinks {
  * Builds a pre-filled `mailto:` link for reporting a data issue on one term row
  * (in the expandable multi-term citations list or the GPA by term table).
  */
-export function buildTermReportMailto(context: TermReportContext): string {
-  const subject = `Data issue: ${context.entityName} (${context.termLabel})`;
+export function termReportMailto(
+  entity: TermReportEntity,
+  row: TermReportRow,
+): string {
+  const subject = `Data issue: ${entity.entityName} (${row.termLabel})`;
   const lines: string[] = [
-    `Course: ${context.entityName} (${context.entityCode})`,
-    `Page: ${SITE_ORIGIN}${context.pagePath}`,
-    `Term: ${context.termLabel}`,
+    `Course: ${entity.entityName} (${entity.entityCode})`,
+    `Page: ${SITE_ORIGIN}${entity.pagePath}`,
+    `Term: ${row.termLabel}`,
   ];
-
-  if (context.gpa !== undefined && Number.isFinite(context.gpa)) {
-    lines.push(`GPA: ${context.gpa.toFixed(2)}`);
+  if (row.gpa !== undefined) {
+    lines.push(`GPA: ${row.gpa}`);
   }
-
-  const source = context.termSource;
-  const pdfPath = inlinePdfHref(source);
-  if (pdfPath !== undefined) {
-    const pdfFullUrl = pdfPath.startsWith("/")
-      ? `${SITE_ORIGIN}${pdfPath}`
-      : pdfPath;
-    const pages = formatPdfPages(source);
+  if (row.pdfHref !== undefined) {
+    const pdfFullUrl = row.pdfHref.startsWith("/")
+      ? `${SITE_ORIGIN}${row.pdfHref}`
+      : row.pdfHref;
     lines.push(
-      pages === undefined
+      row.pdfPages === undefined
         ? `PDF: ${pdfFullUrl}`
-        : `PDF (${pages}): ${pdfFullUrl}`,
+        : `PDF (${row.pdfPages}): ${pdfFullUrl}`,
     );
   }
-
-  const cleanCsv = plainCsvHref(source.cleanCsvUrl);
-  if (cleanCsv !== undefined) {
-    const cleanLines = formatLineRange(
-      source.cleanCsvLineStart,
-      source.cleanCsvLineEnd,
-    );
+  if (row.csvHref !== undefined) {
     lines.push(
-      cleanLines === undefined
-        ? `CSV: ${cleanCsv}`
-        : `CSV (${cleanLines}): ${cleanCsv}`,
+      row.csvLines === undefined
+        ? `CSV: ${row.csvHref}`
+        : `CSV (${row.csvLines}): ${row.csvHref}`,
     );
   }
-
   lines.push("", "What looks wrong:", "");
   const body = lines.join("\n");
   return `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

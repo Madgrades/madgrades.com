@@ -2,6 +2,7 @@
 // The subject page: heading with key numbers, overall grade distribution chart
 // right under the header, filterable and collapsible course catalog grouped by
 // level (100s through 600+), and GPA over time below.
+import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type { Subject } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
@@ -229,9 +230,7 @@ const filteringByTerm =
   query.termCode !== undefined && query.termCode === latestTerm?.code;
 const nextSeason = nextRegularSeason(latestTerm);
 const filteringBySeason =
-  !filteringByTerm &&
-  query.season !== undefined &&
-  query.season === nextSeason;
+  !filteringByTerm && query.season !== undefined && query.season === nextSeason;
 const levelOptions = availableLevels(allRows);
 const showLevelFilters = levelOptions.length > 1;
 const availableLevelSet = new Set(levelOptions);
@@ -303,14 +302,14 @@ const gpaChartTerms = gpa.terms.map((term, index) => ({
 const gpaTermCitations = buildTermCitations({
   terms: gpaChartTerms,
   sources: termSourcesByCode,
-  report: entityReportBase,
+  reportable: true,
 });
 const sourcesCitations = buildTermCitations({
   terms: gpaChartTerms.filter((entry) =>
     isTermInBounds(entry.termCode, scoped.effectiveBounds),
   ),
   sources: termSourcesByCode,
-  report: entityReportBase,
+  reportable: true,
 });
 const hasSourcesDisclosure =
   scoped.grades.kind === "graded" || sourcesCitations.length > 0;
@@ -360,7 +359,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 };
 ---
 
-<div class="container subject-page">
+<div
+  class="container subject-page"
+  {...reportEntityAttributes(entityReportBase)}
+>
   <header class="heading">
     <div class="top-row">
       <nav aria-label={t(m.breadcrumb)} class="eyebrow">
@@ -510,7 +512,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 aria-current={filteringByTerm ? "true" : undefined}
               >
                 <Icon name="calendar" size={14} />
-                <span>{t(m.offeredFilter, { term: termName(latestTerm) })}</span>
+                <span>
+                  {t(m.offeredFilter, { term: termName(latestTerm) })}
+                </span>
               </a>
             )}
             {showSeasonChip && (
@@ -669,7 +673,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           termCodes={gpa.terms.map((term) => term.code)}
           windowBounds={scoped.effectiveBounds}
           sources={termSourcesByCode}
-          report={entityReportBase}
+          reportable
           series={[
             {
               name: baselineLabel,

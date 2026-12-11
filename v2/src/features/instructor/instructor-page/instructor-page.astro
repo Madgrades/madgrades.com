@@ -2,6 +2,7 @@
 // The instructor page: a short heading (name, terms, link to search), the
 // term-by-course teaching timeline grid, and the courses they taught as
 // shared course rows linking to the course page narrowed to them.
+import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type { Subject } from "../../../domain/course/course.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
@@ -26,10 +27,7 @@ import {
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath, instructorPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import {
-  formatCompactCount,
-  formatShortGpa,
-} from "../../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -170,7 +168,7 @@ const sourcesCitations = buildTermCitations({
     termLabel: termName(term),
   })),
   sources: termSourcesByCode,
-  report: entityReportBase,
+  reportable: true,
 });
 const hasSourcesDisclosure =
   scoped.grades.kind === "graded" || sourcesCitations.length > 0;
@@ -183,12 +181,17 @@ const yearsLabel = (c: InstructorCourse) =>
       });
 ---
 
-<div class="container instructor-page">
+<div
+  class="container instructor-page"
+  {...reportEntityAttributes(entityReportBase)}
+>
   <header class="heading">
     <div class="top-row">
       <nav aria-label={t(m.breadcrumb)} class="eyebrow">
         <a href="/instructors">{t(header.instructors)}</a>{" "}
-        <span class="eyebrow-sep" aria-hidden="true">/</span>
+        <span class="eyebrow-sep" aria-hidden="true">
+          /
+        </span>
       </nav>
       <ShareButton
         title={name}

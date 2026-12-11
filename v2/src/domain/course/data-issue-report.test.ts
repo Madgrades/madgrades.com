@@ -1,6 +1,6 @@
 import {
   buildDataIssueLinks,
-  buildTermReportMailto,
+  termReportMailto,
 } from "./data-issue-report.ts";
 import type { TermSource } from "./term-source.ts";
 
@@ -76,15 +76,22 @@ describe("buildDataIssueLinks", () => {
   });
 });
 
-describe("buildTermReportMailto", () => {
+describe("termReportMailto", () => {
+  const entity = {
+    entityName: "COMP SCI 577: Introduction to Algorithms",
+    entityCode: "gxsj",
+    pagePath: "/courses/gxsj/introduction-to-algorithms",
+  };
+
   it("pre-fills course code, term, GPA, same-origin PDF URL, and plain CSV URL", () => {
-    const mailto = buildTermReportMailto({
-      entityName: "COMP SCI 577: Introduction to Algorithms",
-      entityCode: "gxsj",
-      pagePath: "/courses/gxsj/introduction-to-algorithms",
+    const mailto = termReportMailto(entity, {
       termLabel: "Spring 2026",
-      gpa: 3.314,
-      termSource: spring2026,
+      gpa: "3.31",
+      pdfHref: "/sources/pdf/1264.pdf#page=110",
+      pdfPages: "pp. 110\u2013111",
+      csvHref:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
+      csvLines: "L421-L424",
     });
 
     expect(mailto.startsWith("mailto:hello@madgrades.com?subject=")).toBe(true);
@@ -94,32 +101,29 @@ describe("buildTermReportMailto", () => {
     expect(parsed.searchParams.get("subject")).toBe(
       "Data issue: COMP SCI 577: Introduction to Algorithms (Spring 2026)",
     );
-    const body = parsed.searchParams.get("body") ?? "";
-    expect(body).toContain(
-      "Course: COMP SCI 577: Introduction to Algorithms (gxsj)",
-    );
-    expect(body).toContain(
-      "Page: https://madgrades.com/courses/gxsj/introduction-to-algorithms",
-    );
-    expect(body).toContain("Term: Spring 2026");
-    expect(body).toContain("GPA: 3.31");
-    expect(body).toContain(
-      "PDF (pp. 110\u2013111): https://madgrades.com/sources/pdf/1264.pdf#page=110",
-    );
-    expect(body).toContain(
-      "CSV (L421-L424): https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
+    expect(parsed.searchParams.get("body")).toBe(
+      [
+        "Course: COMP SCI 577: Introduction to Algorithms (gxsj)",
+        "Page: https://madgrades.com/courses/gxsj/introduction-to-algorithms",
+        "Term: Spring 2026",
+        "GPA: 3.31",
+        "PDF (pp. 110\u2013111): https://madgrades.com/sources/pdf/1264.pdf#page=110",
+        "CSV (L421-L424): https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
+        "",
+        "What looks wrong:",
+        "",
+      ].join("\n"),
     );
   });
 
-  it("omits GPA when unavailable", () => {
-    const mailto = buildTermReportMailto({
-      entityName: "COMP SCI 577: Introduction to Algorithms",
-      entityCode: "gxsj",
-      pagePath: "/courses/gxsj/introduction-to-algorithms",
+  it("omits GPA and missing links", () => {
+    const mailto = termReportMailto(entity, {
       termLabel: "Spring 2026",
-      termSource: spring2026,
+      csvHref: "https://github.com/x.csv",
     });
     const body = new URL(mailto).searchParams.get("body") ?? "";
     expect(body).not.toContain("GPA:");
+    expect(body).not.toContain("PDF");
+    expect(body).toContain("CSV: https://github.com/x.csv");
   });
 });

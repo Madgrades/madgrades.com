@@ -3,10 +3,7 @@
 // on a full 0 to 4 scale, rendered on the server so partial comparisons and
 // gaps stay honest. Each term column shows a hover/focus tooltip with every
 // series's GPA.
-import {
-  buildTermReportMailto,
-  type TermReportEntity,
-} from "../../domain/course/data-issue-report.ts";
+import { termReportRow } from "../../domain/course/term-citations.ts";
 import {
   formatPdfPages,
   inlinePdfHref,
@@ -24,7 +21,8 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
-import Icon from "../icon/icon.astro";
+import TermReportScript from "../term-report-link/term-report-script.astro";
+import { termReportLinkMarkup } from "../term-report-link/term-report-link.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
@@ -42,8 +40,11 @@ interface Props {
   windowBounds?: TermBounds | undefined;
   /** Optional per-term provenance map; adds a Source column in Table view. */
   sources?: ReadonlyMap<number, TermSource> | undefined;
-  /** Optional entity identity for per-row Report mailto links in Table view. */
-  report?: TermReportEntity | undefined;
+  /**
+   * Per-row Report links in Table view; the page's entity is on an ancestor
+   * (`reportEntityAttributes`).
+   */
+  reportable?: boolean | undefined;
 }
 const {
   terms,
@@ -53,7 +54,7 @@ const {
   selectedTermCode,
   windowBounds,
   sources,
-  report,
+  reportable = false,
 } = Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
@@ -400,14 +401,17 @@ const lastTerm = terms.at(-1) ?? "";
             series.length > 1
               ? (series[1]?.values[index] ?? series[0]?.values[index])
               : series[0]?.values[index];
-          const reportHref =
-            report !== undefined && source !== undefined && (hasPdf || hasCsv)
-              ? buildTermReportMailto({
-                  ...report,
-                  termLabel,
-                  gpa: rowGpa,
-                  termSource: source,
-                })
+          const reportRow =
+            reportable && source !== undefined && (hasPdf || hasCsv)
+              ? termReportRow(
+                  { termCode: source.termCode, termLabel, gpa: rowGpa },
+                  source,
+                  {
+                    pdfHref,
+                    pdfPages: pages,
+                    csvHref,
+                  },
+                )
               : undefined;
           return (
             <tr>
@@ -460,15 +464,17 @@ const lastTerm = terms.at(-1) ?? "";
                           {t(m.sourceCsv)}
                         </a>
                       ))}
-                    {reportHref !== undefined && (
-                      <a
-                        class="source-report-btn"
-                        href={reportHref}
-                        aria-label={t(m.sourceReportAria, { term: termLabel })}
-                        title={t(m.sourceReportTitle)}
-                      >
-                        <Icon name="flag" size={13} />
-                      </a>
+                    {reportRow !== undefined && (
+                      <Fragment
+                        set:html={
+                          termReportLinkMarkup({
+                            className: "source-report-btn",
+                            row: reportRow,
+                            label: t(m.sourceReportAria, { term: termLabel }),
+                            title: t(m.sourceReportTitle),
+                          }).html
+                        }
+                      />
                     )}
                   </span>
                 </td>
@@ -478,6 +484,7 @@ const lastTerm = terms.at(-1) ?? "";
         })}
       </tbody>
     </table>
+    {reportable && <TermReportScript />}
   </div>
 </figure>
 
@@ -1013,19 +1020,21 @@ const lastTerm = terms.at(-1) ?? "";
     color: var(--color-text-muted);
   }
 
-  .source-cell a {
+  .source-cell :global(a) {
     color: var(--color-text-muted);
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 2px;
   }
 
-  .source-cell a:hover {
+  .source-cell :global(a:hover) {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
 
-  .source-cell .source-report-btn {
+  /* The report link is built as a string (ui/term-report-link), without
+     this component's scope class. */
+  .source-cell :global(.source-report-btn) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1036,7 +1045,7 @@ const lastTerm = terms.at(-1) ?? "";
     border-radius: var(--radius-sm);
   }
 
-  .source-cell .source-report-btn:hover {
+  .source-cell :global(.source-report-btn:hover) {
     background: var(--color-tint);
   }
 

@@ -3,13 +3,11 @@
 // courses-listed status, popular subjects in that term, largest courses offered
 // (with identity chips and mini grade histograms, never GPA numbers), and
 // previous/next semester navigation.
+import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import {
-  formatCompactCount,
-  formatShortGpa,
-} from "../../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -67,13 +65,16 @@ const sourcesCitations =
           },
         ],
         sources: new Map([[view.term.code, view.termSource]]),
-        report: entityReportBase,
+        reportable: true,
       });
 const hasSourcesDisclosure =
   view.grades.kind === "graded" || sourcesCitations.length > 0;
 ---
 
-<div class="container term-detail">
+<div
+  class="container term-detail"
+  {...reportEntityAttributes(entityReportBase)}
+>
   <div class="crumb">
     <a class="back-link" href="/terms">
       <Icon name="chevron-left" size={16} />
@@ -85,9 +86,7 @@ const hasSourcesDisclosure =
   <header class="head">
     <div class="title-row">
       <h1>{label}</h1>
-      <span class:list={["status-pill", view.status]}>
-        {statusLabel}
-      </span>
+      <span class:list={["status-pill", view.status]}>{statusLabel}</span>
     </div>
     {view.grades.kind === "graded" && (
       <div class="facts">

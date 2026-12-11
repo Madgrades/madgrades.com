@@ -1,0 +1,11 @@
+---
+// Fills a clicked term report link (`termReportLinkMarkup`) with its full
+// mailto. Render it once beside any list of those links.
+---
+
+<script>
+  import { fillTermReport } from "./term-report-click.ts";
+
+  // Capture, so the href is set before the link's default action reads it.
+  document.addEventListener("click", fillTermReport, { capture: true });
+</script>

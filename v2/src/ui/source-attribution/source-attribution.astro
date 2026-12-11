@@ -19,6 +19,8 @@ import {
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import TermReportScript from "../term-report-link/term-report-script.astro";
+import { citationRowsMarkup } from "./citation-rows.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -116,6 +118,11 @@ const semesterScopeLabel = hasSemesterScope
 
 const reportLinks =
   report === undefined ? undefined : buildDataIssueLinks(report);
+
+const hasReportLinks = citations.some((c) => c.report !== undefined);
+const citationRows = isMultiTerm
+  ? citationRowsMarkup(citations, "card")
+  : undefined;
 ---
 
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
@@ -154,76 +161,8 @@ const reportLinks =
           </span>
         </span>
       </summary>
-      <ul class="citations-list">
-        {citations.map((citation) => {
-          const hasPdf = citation.pdfHref !== undefined;
-          const hasCsv = citation.csvHref !== undefined;
-          const hasReport = citation.reportHref !== undefined;
-          return (
-            <li
-              class:list={[
-                "citation-row",
-                { highlighted: citation.highlighted },
-              ]}
-              aria-current={citation.highlighted ? "true" : undefined}
-            >
-              <span class="citation-term-wrap">
-                <span class="citation-term">{citation.termLabel}</span>
-                {citation.highlighted && (
-                  <span class="citation-selected">{t(m.selectedTerm)}</span>
-                )}
-              </span>
-              <span class="citation-links">
-                {hasPdf && (
-                  <a
-                    href={citation.pdfHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {citation.pdfPages === undefined
-                      ? t(m.rowPdf)
-                      : t(m.rowPdfWithPages, { pages: citation.pdfPages })}
-                  </a>
-                )}
-                {hasCsv &&
-                  (hasPdf ? (
-                    <span class="citation-csv-wrap">
-                      (
-                      <a
-                        href={citation.csvHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {t(m.csv)}
-                      </a>
-                      )
-                    </span>
-                  ) : (
-                    <a
-                      href={citation.csvHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {t(m.csv)}
-                    </a>
-                  ))}
-                {hasReport && (
-                  <a
-                    class="citation-report-btn"
-                    href={citation.reportHref}
-                    aria-label={t(m.rowReportAria, {
-                      term: citation.termLabel,
-                    })}
-                    title={t(m.reportIssue)}
-                  >
-                    <Icon name="flag" size={13} />
-                  </a>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <ul class="citations-list" set:html={citationRows?.html} />
+      {hasReportLinks && <TermReportScript />}
     </details>
   ) : (
     <p class="source-line">
@@ -333,7 +272,12 @@ const reportLinks =
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
-  :is(.source-line a, .report-trigger, .citation-links a, .citations-trigger):active {
+  :is(
+    .source-line a,
+    .report-trigger,
+    .citation-links a,
+    .citations-trigger
+  ):active {
     opacity: 0.7;
   }
   .source-attribution .citations {

@@ -623,6 +623,11 @@ export function SearchBox(props: SearchBoxProps) {
             ref={inputRef}
             id={`${id}-input`}
             className="search-box-input"
+            // type=search, so Chrome on Android offers no saved passwords,
+            // addresses or cards here (#684). Preact types a search combobox
+            // as having a list; it has none.
+            type="search"
+            list={undefined}
             name="query"
             enterKeyHint="search"
             autoComplete="off"

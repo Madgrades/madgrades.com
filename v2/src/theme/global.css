@@ -12,6 +12,18 @@
   box-sizing: border-box;
 }
 
+/* Search and lookup fields are type="search", the one signal that stops
+   Chrome on Android offering saved passwords, addresses and cards. Each
+   draws its own frame and clear button, so the browser's are dropped. */
+input[type="search"] {
+  appearance: none;
+}
+
+::-webkit-search-cancel-button,
+::-webkit-search-decoration {
+  display: none;
+}
+
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;

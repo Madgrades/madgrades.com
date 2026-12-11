@@ -374,6 +374,29 @@ a new entry, not an edit.
   - The test property (G-NYF11M3ZPW) sends a `page_view` on load even with
     `send_page_view: false`, and another on each history change, so count
     hits against the production ID only.
+- **Every field a visitor types a search or lookup into is
+  `type="search"` with `autocomplete="off"`** (2026-12-11, #684). This
+  covers the search box, compare picker, shortlist add-course box, subject
+  and instructor filters, course pickers and directory filters. Chrome on
+  Android shows saved passwords, addresses and cards over any other text
+  field whenever the user has saved some, and only a search field is spared
+  that. `autocomplete="off"` does not stop it, but it still keeps typed
+  history out. `e2e/search-fields.spec.ts` checks every text field on the
+  main pages.
+  - Sources: `ManualFillingControllerImpl::ShouldShowAccessoryForLastFocusedFieldType`
+    (`chrome/browser/keyboard_accessory/android/manual_filling_controller_impl.cc`),
+    `PasswordAutofillAgent::FocusStateNotifier::GetFieldType`
+    (`components/autofill/content/renderer/password_autofill_agent.cc`) and
+    `ShouldIgnoreAutocompleteAttribute`
+    (`components/autofill/core/common/autocomplete_parsing_util.cc`).
+  - The fields keep `role="combobox"`. ARIA in HTML lists no roles but
+    `searchbox` for a search field without `list`, so the attribute pairing
+    is off-spec there. We accept that because the APG combobox behaviour
+    is what screen readers need here, and axe accepts it.
+  - Preact's types follow that table, so each field sets
+    `list={undefined}`.
+  - The global stylesheet hides WebKit's cancel button and decoration,
+    since each field draws its own.
 
 ## Product
 

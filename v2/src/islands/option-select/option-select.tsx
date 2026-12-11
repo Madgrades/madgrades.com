@@ -211,6 +211,11 @@ export function OptionSelect(props: OptionSelectProps) {
         <input
           id={`${id}-input`}
           className="entity-select-input option-select-input"
+          // type=search, so Chrome on Android offers no saved passwords,
+          // addresses or cards here (#684). Preact types a search combobox
+          // as having a list; it has none.
+          type="search"
+          list={undefined}
           aria-label={props.label}
           role="combobox"
           aria-expanded={open}

@@ -5,13 +5,20 @@ html.share-drawer-open body {
   overflow: hidden;
 }
 
-.share-drawer[open] {
+/* The sheet rises in on an ease-out curve and falls away faster on close
+   (display and overlay transition discretely so the exit can play). The
+   global reduced-motion rule zeroes these durations. */
+.share-drawer {
+  --drawer-in: 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  --drawer-out: 180ms cubic-bezier(0.4, 0, 1, 1);
+  /* Presses sink fast and spring back with a slight overshoot. */
+  --press-release: 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
   position: fixed;
   inset: 0;
   margin: auto;
-  display: flex;
   flex-direction: column;
-  width: min(24rem, calc(100vw - 2rem));
+  width: min(26rem, calc(100vw - 2rem));
   max-width: 100%;
   max-height: calc(100dvh - 2rem);
   padding: 0;
@@ -21,14 +28,41 @@ html.share-drawer-open body {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-raised);
   overflow: hidden;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
   transition:
-    opacity var(--duration-fast) ease-out,
-    transform var(--duration-fast) ease-out;
+    opacity var(--drawer-out),
+    transform var(--drawer-out),
+    display var(--drawer-out) allow-discrete,
+    overlay var(--drawer-out) allow-discrete;
+}
+
+.share-drawer[open] {
+  display: flex;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--drawer-in),
+    transform var(--drawer-in),
+    display var(--drawer-in) allow-discrete,
+    overlay var(--drawer-in) allow-discrete;
 }
 
 .share-drawer::backdrop {
   background: var(--color-backdrop);
-  transition: opacity var(--duration-fast) ease-out;
+  opacity: 0;
+  transition:
+    opacity var(--drawer-out),
+    display var(--drawer-out) allow-discrete,
+    overlay var(--drawer-out) allow-discrete;
+}
+
+.share-drawer[open]::backdrop {
+  opacity: 1;
+  transition:
+    opacity var(--drawer-in),
+    display var(--drawer-in) allow-discrete,
+    overlay var(--drawer-in) allow-discrete;
 }
 
 @starting-style {
@@ -87,21 +121,11 @@ html.share-drawer-open body {
   border: 0;
   border-radius: 999px;
   cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    color var(--duration-fast),
-    background-color var(--duration-fast),
-    opacity var(--duration-fast);
 }
 
 .share-drawer .drawer-close:hover {
   color: var(--color-text);
   background: var(--color-surface-hover);
-}
-
-.share-drawer .drawer-close:active {
-  opacity: 0.7;
 }
 
 .share-drawer .drawer-body {
@@ -113,9 +137,9 @@ html.share-drawer-open body {
   overflow-y: auto;
 }
 
-/* The body scrolls instead of squeezing its children. Without this, the URL
-   preview (a horizontal scroller, so its flex min-height is 0) shrinks and
-   scrolls vertically once the citation panel makes the body overflow. */
+/* The body scrolls instead of squeezing its children. Without this, the
+   link bar shrinks and clips once the citation panel makes the body
+   overflow (#544). */
 .share-drawer .drawer-body > * {
   flex-shrink: 0;
 }
@@ -138,100 +162,149 @@ html.share-drawer-open body {
   height: 200px;
 }
 
-.share-drawer .url-preview,
+/* The link on one tonal bar, Copy at its end. The host reads in full ink,
+   the path muted and cut in the middle, so a long link still shows where it
+   goes and how it ends. */
+.share-drawer .link-bar {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--color-tint);
+  border-radius: var(--radius-lg);
+  box-sizing: border-box;
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition:
+    background-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+
+.share-drawer .link-bar[data-copied="true"] {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 1.5px var(--color-link-accent);
+}
+
+.share-drawer .link-text {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  user-select: all;
+}
+
+.share-drawer .link-host {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.share-drawer .link-head {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.share-drawer .link-tail {
+  flex-shrink: 0;
+}
+
+.share-drawer .link-copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-link-accent);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.share-drawer .link-copy:hover {
+  background: var(--color-button-hover);
+}
+
+.share-drawer .link-bar[data-copied="true"] .link-copy:hover {
+  background: transparent;
+}
+
 .share-drawer .cite-code {
   width: 100%;
   margin: 0;
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
+  font-size: 0.72rem;
   line-height: 1.4;
-  color: var(--color-text-muted);
+  color: var(--color-text);
   background: var(--color-tint);
   border-radius: var(--radius-sm);
   user-select: all;
   box-sizing: border-box;
-}
-
-.share-drawer .url-preview {
-  overflow-x: auto;
-  white-space: nowrap;
-}
-
-.share-drawer .cite-code {
-  font-size: 0.72rem;
-  color: var(--color-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.share-drawer .drawer-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  width: 100%;
-}
-
-.share-drawer .action-primary,
-.share-drawer .action-secondary {
+.share-drawer .action-primary {
   display: inline-flex;
-  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
+  width: 100%;
+  min-height: 48px;
   padding: 0 var(--space-4);
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 600;
+  color: var(--color-accent-text);
+  background: var(--color-accent);
   border: 0;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    color var(--duration-fast),
-    opacity var(--duration-fast),
-    transform var(--duration-fast);
-}
-
-.share-drawer .action-primary {
-  color: var(--color-accent-text);
-  background: var(--color-accent);
 }
 
 .share-drawer .action-primary:hover {
   opacity: 0.92;
 }
 
-.share-drawer .action-primary:active,
-.share-drawer .action-secondary:active,
-.share-drawer .cite-copy:active {
-  opacity: 0.8;
-  transform: scale(0.98);
-}
-
-.share-drawer .action-primary[data-copied="true"],
-.share-drawer .cite-copy[data-copied="true"] {
-  color: var(--color-accent-text);
-  background: var(--color-badge-ok);
-}
-
-.share-drawer .action-secondary {
-  color: var(--color-button-text);
-  background: var(--color-button-bg);
-}
-
-.share-drawer .action-secondary:hover,
-.share-drawer .cite-copy:hover {
-  background: var(--color-button-hover);
-}
-
-.share-drawer .action-secondary[hidden],
+.share-drawer .action-primary[hidden],
 .share-drawer .cite-section[hidden] {
   display: none;
+}
+
+/* Shared press feedback for the drawer's buttons. */
+.share-drawer .link-copy,
+.share-drawer .action-primary,
+.share-drawer .cite-copy,
+.share-drawer .drawer-close {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--press-release),
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.share-drawer .link-copy:active,
+.share-drawer .action-primary:active,
+.share-drawer .cite-copy:active,
+.share-drawer .drawer-close:active {
+  transform: scale(0.95);
+  transition-duration:
+    100ms, var(--duration-fast), var(--duration-fast), var(--duration-fast);
 }
 
 .share-drawer .icon-copy,
@@ -241,14 +314,35 @@ html.share-drawer-open body {
 }
 
 .share-drawer .icon-check,
-.share-drawer .action-primary[data-copied="true"] .icon-copy,
-.share-drawer .cite-copy[data-copied="true"] .icon-copy {
+.share-drawer [data-copied="true"] > .icon-copy {
   display: none;
 }
 
-.share-drawer .action-primary[data-copied="true"] .icon-check,
-.share-drawer .cite-copy[data-copied="true"] .icon-check {
+/* Copied: the tick pops in where the copy icon was. */
+.share-drawer [data-copied="true"] > .icon-check {
   display: inline-flex;
+  animation: share-tick-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes share-tick-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.share-drawer .cite-copy:hover {
+  background: var(--color-button-hover);
+}
+
+.share-drawer .cite-copy[data-copied="true"] {
+  color: var(--color-link-accent);
+  background: var(--color-accent-soft);
 }
 
 .share-drawer .cite-section {
@@ -327,12 +421,10 @@ html.share-drawer-open body {
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
 @media (max-width: 767px) {
-  .share-drawer[open] {
+  .share-drawer {
     inset: auto 0 0;
     margin: 0;
     width: 100%;
@@ -342,6 +434,12 @@ html.share-drawer-open body {
     border-left: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  .share-drawer[open] {
+    transform: none;
   }
 
   @starting-style {
@@ -349,15 +447,5 @@ html.share-drawer-open body {
       opacity: 1;
       transform: translateY(100%);
     }
-  }
-
-  .share-drawer .drawer-actions {
-    flex-direction: column;
-  }
-
-  .share-drawer .action-primary,
-  .share-drawer .action-secondary {
-    width: 100%;
-    min-height: 48px;
   }
 }

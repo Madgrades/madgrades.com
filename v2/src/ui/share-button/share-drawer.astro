@@ -1,6 +1,7 @@
 ---
-// Shared native <dialog> for sharing the current view with a Madgrades-themed
-// QR code, visible URL preview, 1-click Copy link, and optional mobile share.
+// Shared native <dialog> for sharing the current view: a Madgrades-themed QR
+// code, the link on one bar with its own Copy, and Share link for the system
+// share sheet where the browser has one.
 // The QR encoder and controller load lazily on first click so initial JS stays
 // minimal and CLS stays 0.
 import { t } from "../../i18n/i18n.ts";
@@ -34,16 +35,20 @@ const titleId = "share-drawer-title";
   <div class="drawer-body">
     <div class="qr-card" data-share-qr data-qr-alt={t(m.qrAlt)}></div>
 
-    <div class="url-preview" data-share-url-preview tabindex="0"></div>
-
-    <div class="drawer-actions">
+    <div class="link-bar" data-share-link-bar data-copied="false">
+      <span class="link-text" data-share-url-preview>
+        <span class="link-host" data-share-url-host></span>
+        <span class="link-head" data-share-url-head></span>
+        <span class="link-tail" data-share-url-tail></span>
+      </span>
       <button
         type="button"
-        class="action-primary"
+        class="link-copy"
         data-share-copy
         data-copied="false"
-        data-text-copy={t(m.copyLink)}
+        data-text-copy={t(m.copy)}
         data-text-copied={t(m.copied)}
+        aria-label={t(m.copyLink)}
       >
         <span class="icon-copy" aria-hidden="true">
           <Icon name="copy" size={16} />
@@ -51,18 +56,19 @@ const titleId = "share-drawer-title";
         <span class="icon-check" aria-hidden="true">
           <Icon name="check" size={16} />
         </span>
-        <span data-share-copy-label>{t(m.copyLink)}</span>
-      </button>
-      <button
-        type="button"
-        class="action-secondary"
-        data-share-native
-        hidden
-      >
-        <Icon name="share" size={16} />
-        <span>{t(m.shareVia)}</span>
+        <span data-share-copy-label>{t(m.copy)}</span>
       </button>
     </div>
+
+    <button
+      type="button"
+      class="action-primary"
+      data-share-native
+      hidden
+    >
+      <Icon name="share" size={18} />
+      <span>{t(m.shareLink)}</span>
+    </button>
 
     <details class="cite-section" data-share-cite hidden>
       <summary class="cite-trigger">

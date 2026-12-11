@@ -3,7 +3,10 @@ import {
   type CitationTarget,
 } from "../../domain/share/citation.ts";
 import { renderMadgradesQrSvg } from "../../domain/share/qr-code.ts";
-import { buildShareUrl } from "../../domain/share/share-url.ts";
+import {
+  buildShareUrl,
+  displayUrlParts,
+} from "../../domain/share/share-url.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
 import drawerCss from "./share-drawer.css?inline";
 
@@ -37,13 +40,6 @@ function readerDay(now: Date): string {
   return `${String(now.getFullYear())}-${month}-${day}`;
 }
 
-function isCoarsePointer(): boolean {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(pointer: coarse)").matches
-  );
-}
-
 async function copyToClipboard(text: string): Promise<boolean> {
   const clipboard = navigator.clipboard as Clipboard | undefined;
   if (clipboard === undefined || typeof clipboard.writeText !== "function") {
@@ -66,8 +62,12 @@ function setCopiedState(dialog: HTMLDialogElement, copied: boolean): void {
   }
   const text = copied
     ? (copyBtn.dataset.textCopied ?? "Copied")
-    : (copyBtn.dataset.textCopy ?? "Copy link");
+    : (copyBtn.dataset.textCopy ?? "Copy");
   copyBtn.dataset.copied = copied ? "true" : "false";
+  const bar = dialog.querySelector<HTMLElement>("[data-share-link-bar]");
+  if (bar !== null) {
+    bar.dataset.copied = copyBtn.dataset.copied;
+  }
   labelEl.textContent = text;
   if (liveEl !== null) {
     liveEl.textContent = copied ? text : "";
@@ -106,6 +106,46 @@ function resetCiteCopiedStates(dialog: HTMLDialogElement): void {
   setCiteCopiedState(dialog, "bibtex", false);
 }
 
+/** Copies the drawer's link and shows Copied on the link bar for a moment. */
+function copyShareUrl(dialog: HTMLDialogElement): void {
+  const url = dialog.dataset.currentUrl ?? "";
+  if (url === "") {
+    return;
+  }
+  void copyToClipboard(url).then((ok) => {
+    if (!ok) {
+      return;
+    }
+    setCopiedState(dialog, true);
+    if (copyResetTimer !== undefined) {
+      window.clearTimeout(copyResetTimer);
+    }
+    copyResetTimer = window.setTimeout(() => {
+      setCopiedState(dialog, false);
+      copyResetTimer = undefined;
+    }, 2000);
+  });
+}
+
+/** Fills the link bar: the host stands out, and a long path is cut in the
+ *  middle so its start and its last few characters both stay visible. */
+function showUrl(dialog: HTMLDialogElement, shareUrl: string): void {
+  const parts = displayUrlParts(shareUrl);
+  const fill = (selector: string, text: string): void => {
+    const el = dialog.querySelector<HTMLElement>(selector);
+    if (el !== null) {
+      el.textContent = text;
+    }
+  };
+  fill("[data-share-url-host]", parts.host);
+  fill("[data-share-url-head]", parts.head);
+  fill("[data-share-url-tail]", parts.tail);
+  const preview = dialog.querySelector<HTMLElement>("[data-share-url-preview]");
+  if (preview !== null) {
+    preview.title = shareUrl;
+  }
+}
+
 function wireDialogOnce(dialog: HTMLDialogElement): void {
   if (wiredDialog === dialog) {
     return;
@@ -139,23 +179,7 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
 
   const copyBtn = dialog.querySelector<HTMLButtonElement>("[data-share-copy]");
   copyBtn?.addEventListener("click", () => {
-    const url = dialog.dataset.currentUrl ?? "";
-    if (url === "") {
-      return;
-    }
-    void copyToClipboard(url).then((ok) => {
-      if (!ok) {
-        return;
-      }
-      setCopiedState(dialog, true);
-      if (copyResetTimer !== undefined) {
-        window.clearTimeout(copyResetTimer);
-      }
-      copyResetTimer = window.setTimeout(() => {
-        setCopiedState(dialog, false);
-        copyResetTimer = undefined;
-      }, 2000);
-    });
+    copyShareUrl(dialog);
   });
 
   const nativeBtn =
@@ -166,8 +190,12 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
     if (url === "" || typeof navigator.share !== "function") {
       return;
     }
-    void navigator.share({ title, url }).catch(() => {
-      // User dismissed the system share sheet; keep the drawer open.
+    void navigator.share({ title, url }).catch((error: unknown) => {
+      // Dismissing the system sheet keeps the drawer as it was. A browser
+      // that lists share but cannot use it here copies instead.
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        copyShareUrl(dialog);
+      }
     });
   });
 
@@ -246,17 +274,12 @@ export function openShareDrawer(options: OpenShareOptions): void {
     });
   }
 
-  const previewEl =
-    dialog.querySelector<HTMLElement>("[data-share-url-preview]");
-  if (previewEl !== null) {
-    previewEl.textContent = shareUrl;
-  }
+  showUrl(dialog, shareUrl);
 
   const nativeBtn =
     dialog.querySelector<HTMLButtonElement>("[data-share-native]");
   if (nativeBtn !== null) {
-    nativeBtn.hidden =
-      !isCoarsePointer() || typeof navigator.share !== "function";
+    nativeBtn.hidden = typeof navigator.share !== "function";
   }
 
   const citeSection =

@@ -30,6 +30,12 @@ WORKDIR /app
 COPY --from=build --chown=nonroot:nonroot /app/dist ./dist
 COPY --from=build --chown=nonroot:nonroot /app/node_modules ./node_modules
 COPY --from=build --chown=nonroot:nonroot /app/package.json ./
+# The owner's link for internal feature flags, run on the host with
+# `docker compose exec site /nodejs/bin/node scripts/flags-link.ts`, so the
+# key never leaves the container's environment (docs/DEPLOYMENT.md).
+COPY --chown=nonroot:nonroot scripts/flags-link.ts ./scripts/
+COPY --chown=nonroot:nonroot src/site/rollout.ts ./src/site/
+COPY --chown=nonroot:nonroot src/site/flags/flag-signing.ts ./src/site/flags/
 ENV HOST=0.0.0.0 PORT=8080 NODE_ENV=production
 EXPOSE 8080
 USER nonroot

@@ -12,6 +12,7 @@ const everything: FeatureSettings = {
   GA4_ID: "G-TEST",
   ADSENSE_CLIENT: "ca-pub-1",
   ADSENSE_SEARCH_SLOT: "1",
+  MADGRADES_FLAG_KEY: "flag-key",
 };
 
 const nothing: FeatureSettings = {
@@ -20,6 +21,7 @@ const nothing: FeatureSettings = {
   GA4_ID: undefined,
   ADSENSE_CLIENT: undefined,
   ADSENSE_SEARCH_SLOT: undefined,
+  MADGRADES_FLAG_KEY: undefined,
 };
 
 describe("features", () => {
@@ -28,6 +30,7 @@ describe("features", () => {
       uptime: { kind: "configured" },
       analytics: { kind: "configured" },
       ads: { kind: "configured" },
+      flags: { kind: "configured" },
     });
   });
 
@@ -38,6 +41,7 @@ describe("features", () => {
       uptime: { kind: "missing", variables: ["UPTIME_ROBOT_API_KEY"] },
       analytics: { kind: "configured" },
       ads: { kind: "configured" },
+      flags: { kind: "configured" },
     });
     expect(
       featureStates({ ...everything, ADSENSE_SEARCH_SLOT: "" }).ads,
@@ -57,6 +61,7 @@ describe("features", () => {
       "GA4_ID",
       "ADSENSE_CLIENT",
       "ADSENSE_SEARCH_SLOT",
+      "MADGRADES_FLAG_KEY",
     ];
     expect(missingVariables("beta", nothing)).toEqual(all);
     expect(missingVariables("production", nothing)).toEqual(all);

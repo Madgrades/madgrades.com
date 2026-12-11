@@ -117,9 +117,19 @@ const classicHref = showBetaBanner
 const classicChoice = offersClassic(SITE_ORIGIN, Astro.url, import.meta.env.DEV)
   ? classicChoiceHref(pageUrl)
   : undefined;
+// The visitor's own feature flags (src/site/flags/): their pages stay out
+// of search results, and the bar says how many are on.
+const flags = Astro.locals.flags;
+const experiments =
+  flags.optedIn.length === 0
+    ? undefined
+    : {
+        count: flags.optedIn.length,
+        href: flags.owner === undefined ? "/labs" : "/flags",
+      };
 // A preview of the new site stays out of search results; madgrades.com is
 // the page search engines should index.
-const effectiveNoindex = noindex || showBetaBanner;
+const effectiveNoindex = noindex || showBetaBanner || experiments !== undefined;
 const cookieTimeframe: Timeframe | undefined =
   Astro.locals.timeframePreset === "5y" ||
   Astro.locals.timeframePreset === "10y"
@@ -287,9 +297,13 @@ const printDate = formatCampusDate(chrome.now);
       data-ga={tracking.ga4Id}
       data-vitals-sample={tracking.vitalsSample}
       data-beta={showBetaBanner ? "" : undefined}
+      data-flags={
+        experiments === undefined ? undefined : flags.optedIn.join(",")
+      }
     >
       (() => {
-        const { ga, vitalsSample, beta } = document.currentScript.dataset;
+        const { ga, vitalsSample, beta, flags } =
+          document.currentScript.dataset;
         // Calls queue in dataLayer until gtag.js loads and replays them.
         // gtag reads an Arguments object, not an array.
         window.dataLayer = window.dataLayer || [];
@@ -307,7 +321,13 @@ const printDate = formatCampusDate(chrome.now);
         // the same with "classic". The beta, outside the experiment, is
         // also the new variant, with the "beta" content group as before.
         // The page title stays as it is.
-        const experiment = { experiment: "v2_rollout", variant: "new" };
+        // A visitor's own feature flags, such as "demo-flag,gpa-trends",
+        // ride along the same way, so their events can be told apart.
+        const experiment = {
+          experiment: "v2_rollout",
+          variant: "new",
+          ...(flags === undefined ? {} : { flags }),
+        };
         const settings = {
           page_location: landing,
           ...experiment,
@@ -485,10 +505,21 @@ const printDate = formatCampusDate(chrome.now);
       {t(m.skip)}
     </a>
     <SeasonalAmbiance season={season} defaultOn={seasonOn} />
-    {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
-    {classicHref === undefined && classicChoice !== undefined && (
-      <BetaBanner kind="rollout" classicHref={classicChoice} />
+    {classicHref !== undefined && (
+      <BetaBanner classicHref={classicHref} experiments={experiments} />
     )}
+    {classicHref === undefined && classicChoice !== undefined && (
+      <BetaBanner
+        kind="rollout"
+        classicHref={classicChoice}
+        experiments={experiments}
+      />
+    )}
+    {classicHref === undefined &&
+      classicChoice === undefined &&
+      experiments !== undefined && (
+        <BetaBanner kind="flags" experiments={experiments} />
+      )}
     <SiteHeader
       welcome={showBetaBanner}
       active={active}

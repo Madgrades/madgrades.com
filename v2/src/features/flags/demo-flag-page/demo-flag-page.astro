@@ -1,0 +1,12 @@
+---
+// The demo flag's page: it exists only while `demo-flag` is on, to prove a
+// flagged route answers 404 to everyone else (e2e/flags.spec.ts). Removed
+// with the flag (src/site/flags/flag-registry.ts).
+import { t } from "../../../i18n/i18n.ts";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
+import { demoFlagPageMessages as m } from "./demo-flag-page.messages.ts";
+---
+
+<div class="container" data-demo-flag-page>
+  <ContentHero title={t(m.title)} subtitle={t(m.body)} />
+</div>

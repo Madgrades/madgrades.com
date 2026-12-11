@@ -1,0 +1,81 @@
+---
+// The Labs page: every experiment in the "labs" stage, each with a button
+// that turns it on or off in this browser (a cookie, src/site/flags/).
+// Server-rendered, no JavaScript; public and indexable.
+import { t } from "../../../i18n/i18n.ts";
+import {
+  isKilled,
+  type FlagState,
+  type KillSwitch,
+} from "../../../site/flags/flag-evaluation.ts";
+import type { FlagDefinition } from "../../../site/flags/flag-registry.ts";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
+import FlagRow from "../flag-row/flag-row.astro";
+import { labsPageMessages as m } from "./labs-page.messages.ts";
+
+interface Props {
+  registry: readonly FlagDefinition[];
+  flags: FlagState;
+  killSwitch: KillSwitch;
+}
+const { registry, flags, killSwitch } = Astro.props;
+const experiments = registry.flatMap((flag) =>
+  flag.stage.kind === "labs"
+    ? [
+        {
+          name: flag.name,
+          title: t(flag.stage.title),
+          summary: t(flag.stage.summary),
+          picture:
+            flag.stage.picture === undefined
+              ? undefined
+              : { ...flag.stage.picture, alt: t(flag.stage.picture.alt) },
+          on: flags.on.has(flag.name),
+          paused: isKilled(killSwitch, flag.name),
+        },
+      ]
+    : [],
+);
+---
+
+<div class="container labs-page" data-labs-page>
+  <ContentHero title={t(m.title)} subtitle={t(m.description)} />
+  {experiments.length === 0 ? (
+    <p class="none" data-labs-none>
+      {t(m.none)}
+    </p>
+  ) : (
+    <>
+      <ul class="experiments" aria-label={t(m.experiments)}>
+        {experiments.map((experiment) => (
+          <FlagRow {...experiment} stage="labs" action="/labs" />
+        ))}
+      </ul>
+      <p class="note">{t(m.browserOnly)}</p>
+    </>
+  )}
+</div>
+
+<style>
+  .labs-page {
+    max-width: 48rem;
+    padding-bottom: var(--space-8);
+  }
+
+  .experiments {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .none,
+  .note {
+    color: var(--color-text-muted);
+  }
+
+  .note {
+    margin-top: var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+</style>

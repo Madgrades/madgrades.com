@@ -6,6 +6,7 @@ import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
 import { withLocale, type RenderLocale } from "../i18n/i18n.ts";
 import ErrorPage from "../pages/500.astro";
+import { noFlags } from "./flags/flag-evaluation.ts";
 
 // The error page, src/pages/500.astro, is tested here: a test under
 // src/pages would ship in the server as a route (route-files.test.ts).
@@ -17,7 +18,7 @@ async function render(error: unknown, locale: RenderLocale = "en") {
     container.renderToResponse(ErrorPage, {
       partial: false,
       request: new Request("http://localhost:4321/courses/c1"),
-      locals: { look: "parity", apiTiming: new ApiTiming() },
+      locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
       props: { error },
     }),
   );

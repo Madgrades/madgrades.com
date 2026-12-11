@@ -1,0 +1,27 @@
+---
+// /flags/demo: exists only while `demo-flag` is on (404 otherwise), the
+// pattern for any route behind a flag.
+import { apiForRequest } from "../../api/server/site-api.ts";
+import DemoFlagPage from "../../features/flags/demo-flag-page/demo-flag-page.astro";
+import { demoFlagPageMessages as m } from "../../features/flags/demo-flag-page/demo-flag-page.messages.ts";
+import { t } from "../../i18n/i18n.ts";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+if (!isFlagOn(Astro.locals.flags, "demo-flag")) {
+  return Astro.rewrite("/404");
+}
+const chrome = await loadChrome(
+  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
+);
+---
+
+<PageLayout
+  title={t(m.title)}
+  description={t(m.body)}
+  active={undefined}
+  chrome={chrome}
+>
+  <DemoFlagPage />
+</PageLayout>

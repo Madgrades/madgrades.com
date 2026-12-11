@@ -180,6 +180,7 @@ class CourseChartViewer extends Component {
                 fluid
                 selection
                 search
+                searchInput={{ type: "search" }}
                 options={instructorOptions}
                 onChange={this.onInstructorChange}
                 value={instructorChosen}

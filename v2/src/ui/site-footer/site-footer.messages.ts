@@ -16,6 +16,11 @@ export const siteFooterMessages = {
   semesters: /*i18n*/ { id: "footer.semesters", message: "Semesters" },
   about: /*i18n*/ { id: "footer.about", message: "About" },
   whatsNew: /*i18n*/ { id: "footer.whatsNew", message: "What's new" },
+  labs: /*i18n*/ {
+    id: "footer.labs",
+    message: "Labs",
+    comment: "Footer link to the page of experimental features visitors can turn on",
+  },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
   useClassic: /*i18n*/ {
     id: "footer.useClassic",

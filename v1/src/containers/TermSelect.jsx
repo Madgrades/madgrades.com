@@ -56,6 +56,7 @@ class TermSelect extends Component {
             fluid
             selection
             search
+            searchInput={{ type: "search" }}
             value={value || options[0].value}
             options={options}
             onChange={this.onChange}/>

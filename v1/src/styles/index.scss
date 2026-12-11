@@ -27,6 +27,19 @@ html {
   touch-action: manipulation;
 }
 
+/* Search and lookup fields are type="search" so Chrome on Android offers
+   no saved passwords, addresses or cards (#684). They keep the look they
+   had as text fields: no native frame, clear button or decoration. */
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  display: none;
+}
+
 .ui.horizontal.divider.divider-small {
   color: var(--divider-color);
   font-size: 80%;

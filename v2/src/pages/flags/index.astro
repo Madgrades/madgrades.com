@@ -1,0 +1,51 @@
+---
+// /flags: the owner's internal flags. `/flags?token=...` (a short-lived
+// link made from MADGRADES_FLAG_KEY, docs/DEPLOYMENT.md) gives a browser the
+// owner's cookie; without that cookie this answers 404, so it shows nothing
+// to anyone else. Never indexed.
+import { apiForRequest } from "../../api/server/site-api.ts";
+import {
+  redeemOwnerLink,
+  saveOwnerChange,
+} from "../../features/flags/flag-cookies.ts";
+import FlagsPage from "../../features/flags/flags-page/flags-page.astro";
+import { flagsPageMessages as m } from "../../features/flags/flags-page/flags-page.messages.ts";
+import { t } from "../../i18n/i18n.ts";
+import { flagRegistry } from "../../site/flags/flag-registry.ts";
+import { flagSettings } from "../../site/flags/flag-settings.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+const now = new Date();
+const owner = Astro.locals.flags.owner;
+const token = Astro.url.searchParams.get("token");
+if (token !== null) {
+  return redeemOwnerLink(token, Astro.cookies, owner, now)
+    ? Astro.redirect("/flags", 303)
+    : Astro.rewrite("/404");
+}
+if (owner === undefined) {
+  return Astro.rewrite("/404");
+}
+if (Astro.request.method === "POST") {
+  await saveOwnerChange(Astro.request, Astro.cookies, owner, now);
+  return Astro.redirect("/flags", 303);
+}
+const chrome = await loadChrome(
+  apiForRequest(Astro.request, Astro.clientAddress, Astro.locals.apiTiming),
+);
+---
+
+<PageLayout
+  title={t(m.title)}
+  description={t(m.subtitle)}
+  active={undefined}
+  chrome={chrome}
+  noindex
+>
+  <FlagsPage
+    registry={flagRegistry}
+    flags={Astro.locals.flags}
+    killSwitch={flagSettings.killSwitch}
+  />
+</PageLayout>

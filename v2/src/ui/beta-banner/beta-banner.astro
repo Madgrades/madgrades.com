@@ -44,7 +44,7 @@ const rollout = props.kind === "rollout";
           rel="nofollow"
           data-rollout-classic
         >
-          <span class="beta-long">{t(m.rolloutClassic)}</span>
+          <span class="beta-long">{t(m.classicSite)}</span>
           <span class="beta-short">{t(m.classicSiteShort)}</span>
         </a>
       ) : (
@@ -68,53 +68,6 @@ const rollout = props.kind === "rollout";
     </div>
   </div>
 </aside>
-    data-rollout-banner
-  >
-    <div class="container beta-inner">
-      <div class="beta-label">
-        <span class="beta-text">{t(m.rolloutSummary)}</span>
-        <span class="beta-text-short">{t(m.rolloutSummaryShort)}</span>
-      </div>
-      <div class="beta-actions">
-        <a
-          class="beta-link"
-          href={props.classicHref}
-          rel="nofollow"
-          data-rollout-classic
-        >
-          {t(m.rolloutClassic)}
-        </a>
-      </div>
-    </div>
-  </aside>
-) : (
-  <aside class="beta-banner" aria-label={t(m.region)} data-beta-banner>
-    <div class="container beta-inner">
-      <div class="beta-label">
-        <span class="beta-pill">{t(m.badge)}</span>
-        <span class="beta-text">{t(m.summary)}</span>
-      </div>
-      <div class="beta-actions">
-        <a
-          class="beta-link"
-          href={props.classicHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-beta-classic
-        >
-          <span class="beta-long">{t(m.classicSite)}</span>
-          <span class="beta-short">{t(m.classicSiteShort)}</span>
-          <Icon name="external" size={13} />
-        </a>
-        <a class="beta-link" href={betaFeedbackHref} data-beta-feedback>
-          <Icon name="message" size={13} />
-          <span class="beta-long">{t(m.sendFeedback)}</span>
-          <span class="beta-short">{t(m.sendFeedbackShort)}</span>
-        </a>
-      </div>
-    </div>
-  </aside>
-)}
 
 <style>
   .beta-banner {

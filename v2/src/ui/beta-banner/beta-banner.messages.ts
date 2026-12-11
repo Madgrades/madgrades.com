@@ -55,10 +55,4 @@ export const betaBannerMessages = {
     comment:
       "Short pill badge in the bar on madgrades.com for visitors who get the new design",
   },
-  rolloutClassic: /*i18n*/ {
-    id: "betaBanner.rolloutClassic",
-    message: "Use classic Madgrades",
-    comment:
-      'Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design\'s name.',
-  },
 };

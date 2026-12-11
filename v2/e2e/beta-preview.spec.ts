@@ -86,7 +86,10 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
 
     await expect(
       page.locator("[data-beta-banner] [data-beta-classic]"),
-    ).toHaveAttribute("href", "https://madgrades.com/search?query=calculus&variant=classic");
+    ).toHaveAttribute(
+      "href",
+      "https://madgrades.com/search?query=calculus&variant=classic",
+    );
   });
 
   test("causes zero layout shift on cold load", async ({ page }) => {
@@ -129,9 +132,15 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
       "href",
       "/search?query=calc&variant=classic",
     );
-    await expect(bar.locator("[data-rollout-classic]")).toHaveText(
+    await expect(bar).toContainText("You're trying the new Madgrades");
+    await expect(bar.locator("[data-rollout-classic]")).toContainText(
       "Use classic Madgrades",
     );
+    await expect(bar.locator("[data-rollout-classic]")).not.toHaveAttribute(
+      "target",
+      /.*/,
+    );
+    await expect(bar.locator("[data-beta-feedback]")).toBeVisible();
     // The footer keeps its own link back.
     await expect(page.locator("[data-classic-choice]")).toHaveAttribute(
       "href",
@@ -152,10 +161,16 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/courses/gxsj?rollout=1");
       const bar = page.locator("[data-rollout-banner]");
-      await expect(bar).toHaveJSProperty(
-        "innerText",
-        "New Madgrades\nUse classic Madgrades",
-      );
+      await expect(bar).toHaveJSProperty("innerText", "NEW\nClassic\nFeedback");
+      const centers = await bar
+        .locator(".beta-pill, .beta-link")
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const box = item.getBoundingClientRect();
+            return Math.round(box.top + box.height / 2);
+          }),
+        );
+      expect(new Set(centers).size).toBe(1);
       const box = await bar.boundingBox();
       expect(box?.height).toBeLessThan(48);
     }

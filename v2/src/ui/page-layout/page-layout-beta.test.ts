@@ -95,6 +95,6 @@ describe("PageLayout's beta preview", () => {
 
   it("never shows the rollout bar on the beta", async () => {
     const html = await render("https://beta.madgrades.com", "/about");
-    expect(html).not.toContain("data-rollout-banner");
+    expect(html).not.toMatch(/<aside[^>]*data-rollout-banner/);
   });
 });

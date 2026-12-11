@@ -3800,12 +3800,6 @@ msgstr "Unsatisfactory: pass-fail with no credit earned, does not affect GPA."
 msgid "whatsNewPage.entries"
 msgstr "Updates"
 
-#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.rolloutClassic"
-msgstr "Use classic Madgrades"
-
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

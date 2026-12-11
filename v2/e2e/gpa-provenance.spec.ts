@@ -45,7 +45,7 @@ test.describe("GPA by term citations", { tag: "@journey:explore" }, () => {
     const card = page.locator("#gpa-by-term");
     await card.getByRole("button", { name: "Table", exact: true }).click();
     const cell = card.locator("td:has(a.term-cite)").first();
-    const shown = ((await cell.textContent()) ?? "").replace("†", "").trim();
+    const shown = ((await cell.textContent()) ?? "").replace("§", "").trim();
     expect(shown).toMatch(/^[0-4]\.\d\d$/);
     const dagger = cell.locator("a.term-cite");
     const id = ((await dagger.getAttribute("href")) ?? "").slice(1);

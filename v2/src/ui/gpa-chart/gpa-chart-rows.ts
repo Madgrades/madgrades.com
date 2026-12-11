@@ -1,6 +1,7 @@
 // The GPA chart's parts that repeat for every term (up to about 60): bars,
 // columns with their tips, x-axis ticks and the table's rows, each built as
 // one string (ui/markup). gpa-chart.astro works out the geometry.
+import { termFootnoteMark } from "../../domain/share/footnote-mark.ts";
 import {
   termCitationId,
   termReportRow,
@@ -157,9 +158,11 @@ export function tableRowsMarkup(table: {
     const cells = series.map((s, seriesIndex) => {
       const value = s.values[index];
       const cite =
-        value === undefined || seriesIndex !== citedSeries || citeHref === undefined
+        value === undefined ||
+        seriesIndex !== citedSeries ||
+        citeHref === undefined
           ? undefined
-          : markup`<a class="term-cite" href="${citeHref}" aria-label="${t(m.termCiteAria, { term: termLabel })}">†</a>`;
+          : markup`<a class="term-cite" href="${citeHref}" aria-label="${t(m.termCiteAria, { term: termLabel })}">${termFootnoteMark}</a>`;
       return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td>`;
     });
     const sourceCell = table.hasSources

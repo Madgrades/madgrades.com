@@ -67,7 +67,11 @@ import {
   termRangeLabel,
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
-import { courseSourcesBlocks, sourcesAnchors } from "./course-sources.ts";
+import {
+  courseSourcesBlocks,
+  sourcesAnchors,
+  sourcesFootnotes,
+} from "./course-sources.ts";
 import {
   scopeCourseToTimeframe,
   scopePickerOptions,
@@ -244,14 +248,14 @@ const series: GradeSeries[] = comparing
         nonLetter: scoped.cumulativeNonLetter,
         // The legend only shows when both are graded, so both calculations
         // are in Sources.
-        sourcesHref: `#${sourcesAnchors.cumulative}`,
+        footnote: sourcesFootnotes.cumulative,
       },
       {
         name: selection,
         tone: "compare",
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
-        sourcesHref: `#${sourcesAnchors.selection}`,
+        footnote: sourcesFootnotes.selection,
       },
     ]
   : activeSubjectBaseline !== undefined
@@ -710,11 +714,11 @@ const pickerLabels: ComparePickerLabels = {
     driftHint={driftHint}
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
-    sourcesHref={`#${
+    footnote={
       headlineIsSelection
-        ? sourcesAnchors.selection
-        : sourcesAnchors.disclosure
-    }`}
+        ? sourcesFootnotes.selection
+        : sourcesFootnotes.disclosure
+    }
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">

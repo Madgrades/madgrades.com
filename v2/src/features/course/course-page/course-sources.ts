@@ -10,6 +10,10 @@ import {
   type TermBounds,
 } from "../../../domain/terms/timeframe.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import type {
+  FootnoteMark,
+  FootnoteRef,
+} from "../../../domain/share/footnote-mark.ts";
 import type { SourcesBlock } from "../../../ui/sources-calculation/sources-block.ts";
 
 /** Where each † on the course page leads in "Sources & calculation". */
@@ -19,6 +23,20 @@ export const sourcesAnchors = {
   cumulative: "sources-cumulative",
   compared: ["sources-course-1", "sources-course-2"],
 } as const;
+
+/**
+ * Each course page dagger's footnote: a filtered GPA (or the first compared
+ * course) is †, the whole course's beside it (or the second course) is ‡.
+ */
+export const sourcesFootnotes = {
+  disclosure: { href: `#${sourcesAnchors.disclosure}`, mark: "†" },
+  selection: { href: `#${sourcesAnchors.selection}`, mark: "†" },
+  cumulative: { href: `#${sourcesAnchors.cumulative}`, mark: "‡" },
+  compared: [
+    { href: `#${sourcesAnchors.compared[0]}`, mark: "†" },
+    { href: `#${sourcesAnchors.compared[1]}`, mark: "‡" },
+  ],
+} as const satisfies Record<string, FootnoteRef | readonly FootnoteRef[]>;
 
 /** One GPA the page shows: its label, grades and per-term series. */
 export interface ShownGpa {
@@ -45,6 +63,7 @@ export function courseSourcesBlocks(input: {
 }): readonly SourcesBlock[] {
   const { selection, cumulative, bounds, sources } = input;
   const cumulativeBlock: SourcesBlock = {
+    mark: sourcesFootnotes.disclosure.mark,
     grades: cumulative.grades,
     nonLetter: cumulative.nonLetter,
     scopeLabel: cumulative.label,
@@ -58,10 +77,15 @@ export function courseSourcesBlocks(input: {
     selectionSourcesBlock({
       selection,
       anchorId: sourcesAnchors.selection,
+      mark: sourcesFootnotes.selection.mark,
       bounds,
       sources,
     }),
-    { ...cumulativeBlock, anchorId: sourcesAnchors.cumulative },
+    {
+      ...cumulativeBlock,
+      anchorId: sourcesAnchors.cumulative,
+      mark: sourcesFootnotes.cumulative.mark,
+    },
   ];
 }
 
@@ -72,10 +96,11 @@ export function courseSourcesBlocks(input: {
 export function selectionSourcesBlock(input: {
   readonly selection: ShownGpa & { readonly term: Term | undefined };
   readonly anchorId: string;
+  readonly mark: FootnoteMark;
   readonly bounds: TermBounds | undefined;
   readonly sources: ReadonlyMap<number, TermSource>;
 }): SourcesBlock {
-  const { selection, anchorId, bounds, sources } = input;
+  const { selection, anchorId, mark, bounds, sources } = input;
   const citations =
     selection.term === undefined
       ? seriesCitations(
@@ -99,6 +124,7 @@ export function selectionSourcesBlock(input: {
         });
   return {
     anchorId,
+    mark,
     grades: selection.grades,
     nonLetter: selection.nonLetter,
     scopeLabel: selection.label,

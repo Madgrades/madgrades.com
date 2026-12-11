@@ -91,7 +91,7 @@ const hasSourcesDisclosure =
       <div class="facts">
         <GpaValue
           gpa={gpaOf(view.grades.counts)}
-          sourcesHref="#sources"
+          footnote={{ href: "#sources", mark: "†" }}
           labelStyle="eyebrow"
           as="p"
         >
@@ -206,6 +206,7 @@ const hasSourcesDisclosure =
         id="sources"
         blocks={[
           {
+            mark: "†",
             grades: view.grades,
             scopeLabel: label,
             citations: sourcesCitations,

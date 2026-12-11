@@ -56,6 +56,7 @@ const rendered = blocks.map((block) => {
         });
   return {
     anchorId: block.anchorId,
+    mark: block.mark,
     reportAttributes:
       block.reportEntity === undefined
         ? {}
@@ -117,7 +118,14 @@ const bodyCss = `
     text-decoration: underline;
   }
 `;
-const hasBreakdown = rendered.some((block) => block.breakdown !== undefined);
+// The summary repeats every mark its footnotes carry, so a reader scanning
+// the folded page bottom still finds the dagger's match.
+const marks = rendered
+  .filter((block) => block.breakdown !== undefined)
+  .map((block) => block.mark)
+  .join(" ");
+// With one GPA, its daggers link to the whole disclosure (`#sources`).
+const singleFootnote = rendered.every((block) => block.anchorId === undefined);
 // A term both blocks cite is one Registrar report.
 const reportCount = new Set(
   blocks.flatMap((block) => block.citations.map((c) => c.termCode)),
@@ -127,12 +135,19 @@ const hasReportLinks = blocks.some((block) =>
 );
 ---
 
-{(hasBreakdown || reportCount > 0) && (
-  <details id={id} class="sources-calc" data-sources-disclosure data-print-expand>
+{(marks !== "" || reportCount > 0) && (
+  <details
+    id={id}
+    class="sources-calc"
+    data-sources-disclosure
+    data-print-expand
+    data-footnote={singleFootnote ? "" : undefined}
+    tabindex={singleFootnote ? "-1" : undefined}
+  >
     <summary class="sc-summary">
       <span class="sc-title-wrap">
         <span class="sc-title">
-          {hasBreakdown && <span aria-hidden="true">† </span>}
+          {marks !== "" && <span aria-hidden="true">{marks} </span>}
           {t(m.heading)}
         </span>
         {reportCount > 0 && (
@@ -153,11 +168,16 @@ const hasReportLinks = blocks.some((block) =>
         <section
           id={block.anchorId}
           class="sc-group"
+          data-footnote={block.anchorId === undefined ? undefined : ""}
+          tabindex={block.anchorId === undefined ? undefined : "-1"}
           {...block.reportAttributes}
         >
           {block.breakdown !== undefined && (
             <>
               <h3 class="sc-subhead">
+                <span class="sc-mark" data-footnote-mark>
+                  {block.mark}
+                </span>{" "}
                 {block.scopeText === undefined
                   ? t(m.gpaHeading)
                   : t(m.gpaHeadingScoped, { scope: block.scopeText })}
@@ -199,41 +219,6 @@ const hasReportLinks = blocks.some((block) =>
     </div>
   </details>
 )}
-
-<script>
-  // A link to the disclosure, or to one calculation inside it, opens it.
-  const openDisclosureAround = (target: HTMLElement | null) => {
-    const disclosure = target?.closest<HTMLDetailsElement>(
-      "details[data-sources-disclosure]",
-    );
-    if (disclosure !== null && disclosure !== undefined) {
-      disclosure.open = true;
-    }
-  };
-  const openIfSourcesHash = () => {
-    const hash = window.location.hash;
-    if (hash.length <= 1) {
-      return;
-    }
-    openDisclosureAround(document.getElementById(hash.slice(1)));
-  };
-  openIfSourcesHash();
-  window.addEventListener("hashchange", openIfSourcesHash);
-  document.addEventListener("click", (event) => {
-    const link =
-      event.target instanceof Element
-        ? event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-        : null;
-    if (link === null) {
-      return;
-    }
-    const id = link.getAttribute("href")?.slice(1);
-    if (id === undefined || id === "") {
-      return;
-    }
-    openDisclosureAround(document.getElementById(id));
-  });
-</script>
 
 <style is:global>
   .sources-calc {

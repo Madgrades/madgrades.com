@@ -272,7 +272,10 @@ const yearsLabel = (c: InstructorCourse) =>
     <section class="overall-grades" id="overall-grades">
       {scoped.grades.kind === "graded" && (
         <div class="overall-facts">
-          <GpaValue gpa={gpaOf(scoped.grades.counts)} sourcesHref="#sources">
+          <GpaValue
+            gpa={gpaOf(scoped.grades.counts)}
+            footnote={{ href: "#sources", mark: "†" }}
+          >
             <TimeframePopover
               slot="label"
               label={timeframeGpaLabel(scoped.effectiveTimeframe)}
@@ -351,6 +354,7 @@ const yearsLabel = (c: InstructorCourse) =>
       id="sources"
       blocks={[
         {
+          mark: "†",
           grades: scoped.grades,
           nonLetter: scoped.nonLetter,
           scopeLabel: baselineLabel,

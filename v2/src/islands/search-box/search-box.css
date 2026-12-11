@@ -112,10 +112,6 @@
   color: var(--color-text-faint);
 }
 
-.search-box-input::-webkit-search-cancel-button {
-  display: none;
-}
-
 .search-box-submit,
 .search-box-clear {
   position: absolute;

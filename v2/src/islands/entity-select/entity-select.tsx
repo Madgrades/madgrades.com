@@ -229,6 +229,11 @@ export function EntitySelect(props: EntitySelectProps) {
         <input
           id={`${id}-input`}
           className="entity-select-input"
+          // type=search, so Chrome on Android offers no saved passwords,
+          // addresses or cards here (#684). Preact types a search combobox
+          // as having a list; it has none.
+          type="search"
+          list={undefined}
           aria-label={labels.label}
           role="combobox"
           aria-expanded={open}

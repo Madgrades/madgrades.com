@@ -1,0 +1,383 @@
+// @vitest-environment jsdom
+// The search box's combobox contract (WAI-ARIA APG, list autocomplete):
+// what the arrow keys, Enter, Escape and Tab do, and what assistive
+// technology is told, with focus staying in the input throughout.
+import { beforeEach } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/preact";
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import type {
+  CourseSuggestion,
+  Instructor,
+  Subject,
+} from "../../domain/course/course.ts";
+import {
+  algorithmsWithGrades,
+  compSciNames,
+  searchBoxLabels,
+} from "./search-box.fixtures.ts";
+import { SearchBox } from "./search-box.tsx";
+import { clearSuggestionCache } from "./suggestions.ts";
+
+const linearAlgebra: CourseSuggestion = {
+  ...algorithmsWithGrades,
+  id: "math-340",
+  code: "gmup",
+  number: "340",
+  subjectCodes: ["600"],
+  codes: ["MATH 340"],
+  title: "Elementary Matrix and Linear Algebra",
+};
+
+const compSci: Subject = {
+  code: "266",
+  name: "Computer Sciences",
+  abbreviation: "COMP SCI",
+  graded: 1,
+  averageGraded: 1,
+  gpa: undefined,
+};
+
+const renault: Instructor = {
+  id: "i1",
+  code: "vzghw",
+  name: "MARC RENAULT",
+  graded: 1,
+  averageGraded: 1,
+  gpa: undefined,
+};
+
+/** Answers every query with these suggestions, and counts the calls. */
+function api(
+  courses: readonly CourseSuggestion[],
+  subjects: readonly Subject[] = [],
+  instructors: readonly Instructor[] = [],
+): BrowserApi & { readonly queries: string[] } {
+  const queries: string[] = [];
+  return {
+    queries,
+    suggest: (query: string) => {
+      queries.push(query);
+      return Promise.resolve({ courses, subjects, instructors });
+    },
+    searchCourses: () => Promise.resolve(courses),
+    searchInstructors: () => Promise.resolve([]),
+    searchSubjects: () => Promise.resolve([]),
+  };
+}
+
+function renderBox(client: BrowserApi, variant: "header" | "hero" = "header") {
+  return render(
+    <SearchBox
+      variant={variant}
+      subjectNamesUrl={compSciNames}
+      labels={searchBoxLabels}
+      client={client}
+    />,
+  );
+}
+
+async function typeQuery(text: string): Promise<HTMLInputElement> {
+  const input = screen.getByRole<HTMLInputElement>("combobox");
+  input.focus();
+  fireEvent.input(input, { target: { value: text } });
+  await screen.findAllByRole("option");
+  return input;
+}
+
+function activeOption(input: HTMLElement): HTMLElement | null {
+  const id = input.getAttribute("aria-activedescendant");
+  return id === null ? null : document.getElementById(id);
+}
+
+describe("SearchBox keyboard and ARIA", () => {
+  beforeEach(() => {
+    clearSuggestionCache();
+  });
+
+  it("is a list autocomplete combobox that controls its listbox", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra]));
+    const input = screen.getByRole("combobox", { name: "Search courses" });
+    expect(input).toHaveAttribute("aria-autocomplete", "list");
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    await typeQuery("alg");
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    const listbox = screen.getByRole("listbox");
+    expect(input).toHaveAttribute("aria-controls", listbox.id);
+  });
+
+  it("moves through the options in the order they are drawn, wrapping through the input", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra], [compSci], [renault]));
+    const input = await typeQuery("re");
+    const drawn = screen.getAllByRole("option");
+    const seen = drawn.map(() => {
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      return activeOption(input);
+    });
+    expect(seen).toEqual(drawn);
+    // One more goes back to the text; Up from the text goes to the last.
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(activeOption(input)).toBe(drawn.at(-1));
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("marks only the active option selected", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    const selected = screen
+      .getAllByRole("option")
+      .filter((option) => option.getAttribute("aria-selected") === "true");
+    expect(selected).toEqual([activeOption(input)]);
+  });
+
+  it("keeps the options out of the tab order", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra], [compSci]));
+    await typeQuery("alg");
+    const listbox = screen.getByRole("listbox");
+    const tabbable = [
+      ...listbox.querySelectorAll<HTMLElement>("a, button, input"),
+    ].filter((el) => el.tabIndex >= 0);
+    expect(tabbable).toEqual([]);
+  });
+
+  it("puts only options and groups in the listbox", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra], [compSci]));
+    await typeQuery("alg");
+    const listbox = screen.getByRole("listbox");
+    const exposedButtons = [...listbox.querySelectorAll("button")].filter(
+      (button) => button.closest("[aria-hidden='true']") === null,
+    );
+    expect(exposedButtons).toEqual([]);
+    expect(listbox.querySelector("[role='status']")).toBeNull();
+  });
+
+  it("names course options by their code, title and last term, not the drawing", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra]));
+    await typeQuery("alg");
+    // The preview card: code and title first, then its totals; no bars.
+    expect(
+      await screen.findByRole("option", {
+        name: "COMP SCI 577 Introduction to Algorithms All time 100 grades Fall 2025",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", {
+        name: "Elementary Matrix and Linear Algebra MATH 340 Fall 2025",
+      }),
+    ).toHaveAttribute("lang", "en");
+  });
+
+  it("names subject and instructor options and marks their text as English", async () => {
+    renderBox(api([], [compSci], [renault]));
+    await typeQuery("comp");
+    const subject = screen.getByRole("option", {
+      name: "Computer Sciences COMP SCI",
+    });
+    const instructor = screen.getByRole("option", { name: "MARC RENAULT" });
+    expect(subject).toHaveAttribute("lang", "en");
+    expect(instructor).toHaveAttribute("lang", "en");
+    expect(screen.getByRole("group", { name: "Subjects" })).toContainElement(
+      subject,
+    );
+    expect(screen.getByRole("group", { name: "Instructors" })).toContainElement(
+      instructor,
+    );
+  });
+
+  it("opens the active option on Enter and searches when none is active", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { href: "http://localhost/", assign });
+    try {
+      renderBox(api([algorithmsWithGrades, linearAlgebra]));
+      const input = await typeQuery("alg");
+      const enter = () =>
+        fireEvent.keyDown(input, { key: "Enter", cancelable: true });
+      // No active option: the form submits, as a search.
+      expect(enter()).toBe(true);
+      expect(assign).not.toHaveBeenCalled();
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(enter()).toBe(false);
+      expect(assign).toHaveBeenCalledWith(
+        "/courses/gmup/elementary-matrix-and-linear-algebra",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("closes on the first Escape and clears the text on the second", async () => {
+    renderBox(api([algorithmsWithGrades]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(fireEvent.keyDown(input, { key: "Escape", cancelable: true })).toBe(
+      false,
+    );
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    expect(input.value).toBe("alg");
+    expect(fireEvent.keyDown(input, { key: "Escape", cancelable: true })).toBe(
+      false,
+    );
+    expect(input.value).toBe("");
+    expect(document.activeElement).toBe(input);
+    // With nothing left to close or clear, Escape is the page's (a dialog's).
+    expect(fireEvent.keyDown(input, { key: "Escape", cancelable: true })).toBe(
+      true,
+    );
+  });
+
+  it("reopens the list on Down after Escape", async () => {
+    renderBox(api([algorithmsWithGrades]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    await vi.waitFor(() => {
+      expect(input).toHaveAttribute("aria-expanded", "true");
+    });
+  });
+
+  it("leaves Home, End and the side arrows to the text", async () => {
+    renderBox(api([algorithmsWithGrades]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    for (const key of ["Home", "End", "ArrowLeft", "ArrowRight"]) {
+      expect(fireEvent.keyDown(input, { key, cancelable: true })).toBe(true);
+    }
+  });
+
+  it("closes the list on Tab and Shift+Tab without choosing an option", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { href: "http://localhost/", assign });
+    try {
+      renderBox(api([algorithmsWithGrades]));
+      for (const shiftKey of [false, true]) {
+        const input = await typeQuery(shiftKey ? "algo" : "alg");
+        fireEvent.keyDown(input, { key: "ArrowDown" });
+        // Tab is never prevented: focus moves on as usual.
+        expect(
+          fireEvent.keyDown(input, { key: "Tab", shiftKey, cancelable: true }),
+        ).toBe(true);
+        expect(input).toHaveAttribute("aria-expanded", "false");
+        expect(input).not.toHaveAttribute("aria-activedescendant");
+      }
+      expect(assign).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("follows the mouse so one option is highlighted, without moving the preview", async () => {
+    renderBox(api([algorithmsWithGrades, linearAlgebra]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    const other = screen.getByRole("option", {
+      name: "Elementary Matrix and Linear Algebra MATH 340 Fall 2025",
+    });
+    fireEvent.pointerMove(other, { pointerType: "mouse" });
+    expect(activeOption(input)).toBe(other);
+    const selected = screen
+      .getAllByRole("option")
+      .filter((option) => option.getAttribute("aria-selected") === "true");
+    expect(selected).toEqual([other]);
+    // The preview card still shows the top match.
+    expect(
+      screen.getByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("does not search while an input method is composing", async () => {
+    const client = api([algorithmsWithGrades]);
+    renderBox(client);
+    const input = screen.getByRole<HTMLInputElement>("combobox");
+    input.focus();
+    fireEvent.compositionStart(input);
+    fireEvent.input(input, { target: { value: "j" }, isComposing: true });
+    fireEvent.input(input, { target: { value: "ji s" }, isComposing: true });
+    // Enter picks the candidate: it must not open or submit anything.
+    expect(
+      fireEvent.keyDown(input, {
+        key: "Enter",
+        isComposing: true,
+        cancelable: true,
+      }),
+    ).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(client.queries).toEqual([]);
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    fireEvent.input(input, { target: { value: "计算" }, isComposing: true });
+    fireEvent.compositionEnd(input, { data: "计算" });
+    await vi.waitFor(() => {
+      expect(client.queries).toEqual(["计算"]);
+    });
+  });
+
+  it("ignores arrow keys and Escape while composing", async () => {
+    renderBox(api([algorithmsWithGrades]));
+    const input = await typeQuery("alg");
+    fireEvent.keyDown(input, { key: "ArrowDown", isComposing: true });
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(input).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("announces the count once typing settles, and when nothing matches", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const client = api([algorithmsWithGrades, linearAlgebra]);
+      renderBox(client);
+      const status = screen.getByRole("status");
+      const input = screen.getByRole<HTMLInputElement>("combobox");
+      input.focus();
+      fireEvent.input(input, { target: { value: "alg" } });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120);
+      });
+      expect(screen.getAllByRole("option").length).toBeGreaterThan(0);
+      // Not yet: a fast typist would hear a count per letter.
+      expect(status).toHaveTextContent("");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+      });
+      expect(status).toHaveTextContent("2 suggestions available");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("announces no results through the same live region, outside any listbox", async () => {
+    renderBox(api([]));
+    const status = screen.getByRole("status");
+    const input = screen.getByRole<HTMLInputElement>("combobox");
+    input.focus();
+    fireEvent.input(input, { target: { value: "zzzz" } });
+    await vi.waitFor(() => {
+      expect(status).toHaveTextContent("No results found.");
+    });
+    expect(screen.getAllByRole("status")).toEqual([status]);
+    // Nothing to choose: the combobox says so instead of pointing at an
+    // empty listbox.
+    expect(input).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("returns focus to the input when the hero's Back is pressed from the keyboard", async () => {
+    renderBox(api([algorithmsWithGrades]), "hero");
+    const input = screen.getByRole<HTMLInputElement>("combobox");
+    fireEvent.click(input);
+    fireEvent.input(input, { target: { value: "alg" } });
+    await screen.findAllByRole("option");
+    const back = screen.getByRole("button", { name: "Back" });
+    back.focus();
+    // A keyboard press is a click with no pointer detail.
+    fireEvent.click(back, { detail: 0 });
+    expect(document.activeElement).toBe(input);
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+});

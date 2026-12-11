@@ -82,4 +82,19 @@ describe("PageLayout's beta preview", () => {
       /class="print-url"[^>]*>https:\/\/madgrades\.com\/about</,
     );
   });
+
+  it("shows the rollout bar instead on madgrades.com, linking to the same page as classic", async () => {
+    const html = await render("https://madgrades.com", "/search?query=calc");
+    expect(html).toMatch(/<aside[^>]*data-rollout-banner/);
+    expect(html).not.toContain("data-beta-banner");
+    expect(html).toMatch(
+      /<a[^>]*href="\/search\?query=calc&amp;variant=classic"[^>]*data-rollout-classic/,
+    );
+    expect(html).not.toMatch(noindexPattern);
+  });
+
+  it("never shows the rollout bar on the beta", async () => {
+    const html = await render("https://beta.madgrades.com", "/about");
+    expect(html).not.toContain("data-rollout-banner");
+  });
 });

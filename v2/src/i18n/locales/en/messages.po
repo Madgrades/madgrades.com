@@ -2354,6 +2354,12 @@ msgstr "Name it Madgrades, paste the link and choose Add."
 msgid "ai.grok3"
 msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
 
+#. Short pill badge in the bar on madgrades.com for visitors who get the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutBadge"
+msgstr "New"
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
@@ -3659,6 +3665,12 @@ msgstr "The link is an MCP server. Setup for Claude Code, Gemini CLI, Cursor, VS
 msgid "ai.link"
 msgstr "The Madgrades link"
 
+#. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutRegion"
+msgstr "The new Madgrades"
+
 #. Description of a screenshot.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3798,6 +3810,12 @@ msgstr "Updates"
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr "Use classic Madgrades"
+
+#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutClassic"
 msgstr "Use classic Madgrades"
 
 #. js-lingui-explicit-id
@@ -4154,6 +4172,12 @@ msgstr "You're loading pages too quickly. Try again in a few seconds."
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
 msgstr "You're offline. Couldn't load that selection."
+
+#. Bar above the header on madgrades.com for visitors who get the new design while it rolls out
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutSummary"
+msgstr "You're trying the new Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

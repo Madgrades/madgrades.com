@@ -2357,6 +2357,12 @@ msgstr "命名为 Madgrades，粘贴链接，然后选择 Add（添加）。"
 msgid "ai.grok3"
 msgstr "命名为 Madgrades，粘贴上方链接，选择无需身份验证并保存。"
 
+#. Short pill badge in the bar on madgrades.com for visitors who get the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutBadge"
+msgstr "新版"
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
@@ -3662,6 +3668,12 @@ msgstr "此链接是一个 MCP 服务器。Claude Code、Gemini CLI、Cursor、V
 msgid "ai.link"
 msgstr "Madgrades 链接"
 
+#. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutRegion"
+msgstr "新版 Madgrades"
+
 #. Description of a screenshot.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3801,6 +3813,12 @@ msgstr "更新"
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr "使用经典版 Madgrades"
+
+#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutClassic"
 msgstr "使用经典版 Madgrades"
 
 #. js-lingui-explicit-id
@@ -4157,6 +4175,12 @@ msgstr "页面加载过快，请几秒后再试。"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
 msgstr "你已离线，无法加载所选内容。"
+
+#. Bar above the header on madgrades.com for visitors who get the new design while it rolls out
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutSummary"
+msgstr "你正在试用新版 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

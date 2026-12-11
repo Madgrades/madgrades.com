@@ -2354,6 +2354,12 @@ msgstr ""
 msgid "ai.grok3"
 msgstr ""
 
+#. Short pill badge in the bar on madgrades.com for visitors who get the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutBadge"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
@@ -3659,6 +3665,12 @@ msgstr ""
 msgid "ai.link"
 msgstr ""
 
+#. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutRegion"
+msgstr ""
+
 #. Description of a screenshot.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3798,6 +3810,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr ""
+
+#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutClassic"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4153,6 +4171,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
+msgstr ""
+
+#. Bar above the header on madgrades.com for visitors who get the new design while it rolls out
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutSummary"
 msgstr ""
 
 #. js-lingui-explicit-id

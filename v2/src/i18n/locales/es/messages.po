@@ -2355,6 +2355,12 @@ msgstr "Llámalo Madgrades, pega el enlace y elige Agregar."
 msgid "ai.grok3"
 msgstr "Nómbralo Madgrades, pega el enlace, elige Sin autenticación y guarda."
 
+#. Short pill badge in the bar on madgrades.com for visitors who get the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutBadge"
+msgstr "Nuevo"
+
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
@@ -3660,6 +3666,12 @@ msgstr "El enlace es un servidor MCP. La configuración para Claude Code, Gemini
 msgid "ai.link"
 msgstr "El enlace de Madgrades"
 
+#. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutRegion"
+msgstr "El nuevo Madgrades"
+
 #. Description of a screenshot.
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3799,6 +3811,12 @@ msgstr "Actualizaciones"
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
+msgstr "Usar Madgrades clásico"
+
+#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutClassic"
 msgstr "Usar Madgrades clásico"
 
 #. js-lingui-explicit-id
@@ -4155,6 +4173,12 @@ msgstr "Estás cargando páginas demasiado rápido. Inténtalo de nuevo en unos 
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.offline"
 msgstr "Sin conexión. No se pudo cargar esa selección."
+
+#. Bar above the header on madgrades.com for visitors who get the new design while it rolls out
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutSummary"
+msgstr "Estás probando el nuevo Madgrades"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

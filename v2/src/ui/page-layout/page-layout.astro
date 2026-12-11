@@ -486,6 +486,9 @@ const printDate = formatCampusDate(chrome.now);
     </a>
     <SeasonalAmbiance season={season} defaultOn={seasonOn} />
     {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
+    {classicHref === undefined && classicChoice !== undefined && (
+      <BetaBanner kind="rollout" classicHref={classicChoice} />
+    )}
     <SiteHeader
       welcome={showBetaBanner}
       active={active}

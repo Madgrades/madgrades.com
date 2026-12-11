@@ -115,3 +115,49 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     expect(cls).toBeLessThan(0.001);
   });
 });
+
+test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
+  test("offers classic on the same page for the new variant", async ({
+    page,
+  }) => {
+    const response = await page.goto("/search?query=calc&rollout=1");
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("[data-beta-banner]")).toHaveCount(0);
+    const bar = page.locator("[data-rollout-banner]");
+    await expect(bar).toBeVisible();
+    await expect(bar.locator("[data-rollout-classic]")).toHaveAttribute(
+      "href",
+      "/search?query=calc&variant=classic",
+    );
+    await expect(bar.locator("[data-rollout-classic]")).toHaveText(
+      "Use classic Madgrades",
+    );
+    // The footer keeps its own link back.
+    await expect(page.locator("[data-classic-choice]")).toHaveAttribute(
+      "href",
+      "/search?query=calc&variant=classic",
+    );
+  });
+
+  test("stays off without the rollout and on the beta", async ({ page }) => {
+    await page.goto("/courses/gxsj");
+    await expect(page.locator("[data-rollout-banner]")).toHaveCount(0);
+    await page.goto("/courses/gxsj?beta=1&rollout=1");
+    await expect(page.locator("[data-rollout-banner]")).toHaveCount(0);
+    await expect(page.locator("[data-beta-banner]")).toBeVisible();
+  });
+
+  test("fits on one line at phone widths", async ({ page }) => {
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/courses/gxsj?rollout=1");
+      const bar = page.locator("[data-rollout-banner]");
+      await expect(bar).toHaveJSProperty(
+        "innerText",
+        "New Madgrades\nUse classic Madgrades",
+      );
+      const box = await bar.boundingBox();
+      expect(box?.height).toBeLessThan(48);
+    }
+  });
+});

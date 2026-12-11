@@ -13,8 +13,8 @@ import {
   tokenSeconds,
 } from "../src/site/flags/flag-signing.ts";
 
-const key = process.env["MADGRADES_FLAG_KEY"];
-const origin = process.env["SITE_ORIGIN"];
+const key = process.env.MADGRADES_FLAG_KEY;
+const origin = process.env.SITE_ORIGIN;
 if (key === undefined || key === "" || origin === undefined || origin === "") {
   console.error("flags-link needs MADGRADES_FLAG_KEY and SITE_ORIGIN set");
   process.exit(1);

@@ -12,7 +12,7 @@ defineGolden({
   path: "/courses/gxsj?rollout=1",
   selector: "[data-rollout-banner]",
   prepare: async (page) => {
-    const key = process.env["MADGRADES_FLAG_KEY"];
+    const key = process.env.MADGRADES_FLAG_KEY;
     test.skip(key === undefined, "needs the hermetic run's MADGRADES_FLAG_KEY");
     await page.context().addCookies([
       {

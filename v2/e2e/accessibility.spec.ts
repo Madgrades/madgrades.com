@@ -9,6 +9,7 @@ const pages = [
   "/instructors/vzghw",
   "/explore/course",
   "/about",
+  "/whats-new",
 ] as const;
 
 async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {

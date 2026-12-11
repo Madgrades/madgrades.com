@@ -1,0 +1,82 @@
+import { describe, expect, it } from "vitest";
+import { withLocale } from "../../i18n/i18n.ts";
+import { whatsNewEntries } from "./whats-new-entries.ts";
+import type { WhatsNewEntry } from "./whats-new-entry.ts";
+import { entryDay, launchHighlights, showEntry } from "./whats-new.ts";
+
+describe("whatsNewEntries", () => {
+  it("has unique, anchor-safe ids", () => {
+    const ids = whatsNewEntries.map((entry) => entry.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+    }
+  });
+
+  it("lists real calendar days, newest first", () => {
+    const days = whatsNewEntries.map((entry) => entry.date);
+    for (const day of days) {
+      expect(day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entryDay(day).toISOString().slice(0, 10)).toBe(day);
+    }
+    expect([...days].sort().reverse()).toEqual(days);
+  });
+
+  it("has one launch with at least four highlights for the beta welcome", () => {
+    const launches = whatsNewEntries.filter((entry) => entry.kind === "launch");
+    expect(launches).toHaveLength(1);
+    expect(launchHighlights(whatsNewEntries, 4)).toHaveLength(4);
+  });
+
+  it("reads as plain student copy: no em-dashes", () => {
+    for (const entry of whatsNewEntries) {
+      const shown = showEntry(entry);
+      const text = [
+        shown.title,
+        shown.summary,
+        ...shown.highlights.flatMap((h) => [h.title, h.body]),
+      ].join(" ");
+      expect(text).not.toContain("—");
+    }
+  });
+
+  it("links only to site paths", () => {
+    for (const entry of whatsNewEntries.map(showEntry)) {
+      for (const href of [entry.href, ...entry.highlights.map((h) => h.href)]) {
+        if (href !== undefined) {
+          expect(href).toMatch(/^\/[a-z]/);
+        }
+      }
+    }
+  });
+});
+
+describe("showEntry", () => {
+  const grades: WhatsNewEntry = {
+    kind: "grades",
+    id: "grades-fall-2026",
+    date: "2027-01-20",
+    term: { season: "fall", year: 2026 },
+  };
+
+  it("announces a semester's new grades from its term alone", () => {
+    const shown = withLocale("en", () => showEntry(grades));
+    expect(shown).toEqual({
+      id: "grades-fall-2026",
+      isoDate: "2027-01-20",
+      date: "January 20, 2027",
+      title: "Fall 2026 grades are in",
+      summary: "See how every course did in Fall 2026.",
+      href: "/terms/fall-2026",
+      highlights: [],
+    });
+  });
+
+  it("translates the copy and the date", () => {
+    const es = withLocale("es", () => showEntry(grades));
+    expect(es.title).toBe("Ya están las calificaciones de Otoño 2026");
+    const zh = withLocale("zh-CN", () => showEntry(grades));
+    expect(zh.title).toContain("2026");
+    expect(zh.date).toContain("2027");
+  });
+});

@@ -464,6 +464,12 @@ msgstr "Informe de calificaciones de {term}"
 msgid "sourceAttribution.termPdfWithPages"
 msgstr "Informe de calificaciones de {term} ({pages})"
 
+#. Changelog entry when a semester's grades are added. {term} is a semester such as Fall 2026.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new.messages.ts
+msgid "whatsNew.grades.title"
+msgstr "Ya están las calificaciones de {term}"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
@@ -921,6 +927,11 @@ msgid "shortlist.browseCourses"
 msgstr "Explorar cursos"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.browse.body"
+msgstr "Explora cada departamento, mira quién enseñó qué y cuándo, y vuelve hasta el otoño de 1996."
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
 msgstr "Explorar profesores por letra"
@@ -963,6 +974,11 @@ msgid "chartCard.viewLabel"
 msgstr "Vista de gráfica"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "Los gráficos aparecen al instante, incluso con el wifi lento del campus."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
@@ -986,6 +1002,11 @@ msgstr "Elige Agregar conector personalizado."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "Elige Nuevo conector y luego Personalizado."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.citeAndPrint.title"
+msgstr "Cita o imprime cualquier página"
 
 #. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
 #. js-lingui-explicit-id
@@ -1075,6 +1096,11 @@ msgstr "Quitar periodo"
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.close"
+msgstr "Cerrar"
+
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.close"
 msgstr "Cerrar"
 
 #. js-lingui-explicit-id
@@ -1456,6 +1482,11 @@ msgstr "Rango personalizado..."
 msgid "theme.dark"
 msgstr "Oscuro"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.body"
+msgstr "Modo oscuro, modo de alto contraste y el sitio en español y chino. Encuéntralos en el pie de página."
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1517,6 +1548,11 @@ msgstr "Descargar PNG"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
 msgstr "Cada semestre de un curso se rastrea desde su número de página en el PDF del Registro, pasando por el rango de líneas del CSV extraído, hasta la base de datos y cada gráfico y tabla. Los gráficos y tablas por semestre enlazan directamente a la página del PDF archivado, a las filas del CSV fuente y a un reporte de error precargado."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.title"
+msgstr "Más fácil de leer para todos"
 
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
@@ -2033,6 +2069,11 @@ msgid "subjectsDir.jumpNav"
 msgstr "Ir a la letra"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.shortlist.body"
+msgstr "Guarda los cursos entre los que dudas y compáralos lado a lado. Sin cuenta."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesivo."
@@ -2160,10 +2201,21 @@ msgstr "Claro"
 msgid "privacy.collectRequestsText"
 msgstr "Como la mayoría de los sitios web, nuestros servidores reciben automáticamente información técnica con cada solicitud, como tu dirección IP y la página o consulta que pediste. La usamos para mantener el servicio en funcionamiento y evitar que un solo visitante lo sobrecargue."
 
+#. Tooltip on an update's date, which links to that update.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.permalink"
+msgstr "Enlace a esta actualización"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
 msgstr "Cargando cursos guardados..."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.timeframe.title"
+msgstr "Mira los años recientes"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2184,6 +2236,11 @@ msgstr "Hecho por"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.title"
 msgstr "Hecho por otros estudiantes"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.title"
+msgstr "Hecho para tu teléfono"
 
 #. Heading of the footer's column of links about the site.
 #. js-lingui-explicit-id
@@ -2240,6 +2297,11 @@ msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
 msgstr "Principal"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.title"
+msgstr "Conoce el nuevo Madgrades"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2309,6 +2371,11 @@ msgstr "Nómbralo Madgrades, pega el enlace, elige Sin autenticación y guarda."
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "Nuevo"
+
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.intro"
+msgstr "Nuevas funciones y nuevas calificaciones en Madgrades, de la más reciente a la más antigua."
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
@@ -2658,6 +2725,11 @@ msgid "pagination.label"
 msgstr "Páginas"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.title"
+msgstr "Las páginas cargan más rápido"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
 msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
@@ -2875,6 +2947,16 @@ msgstr "rev {revision}"
 msgid "privacy.use1"
 msgstr "Operar Madgrades y responder tus solicitudes."
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.summary"
+msgstr "Las mismas calificaciones y los mismos enlaces de siempre, rehechos para ser más rápidos y fáciles de leer en tu teléfono."
+
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.welcomeIntro"
+msgstr "Las mismas calificaciones, un nuevo aspecto. Tus enlaces de siempre siguen funcionando."
+
 #. UW-Madison S grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2910,6 +2992,11 @@ msgstr "Guardar {course} en mi lista"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "Guardar {course} en la lista"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.shortlist.title"
+msgstr "Guarda una lista corta"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3060,6 +3147,23 @@ msgstr "Las secciones con menos de 5 estudiantes son censuradas (***) por la Ofi
 msgid "searchBox.seeAll"
 msgstr "Ver todos los resultados"
 
+#. Button that opens the full list of site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.seeAll"
+msgstr "Ver todas las novedades"
+
+#. {term} is a semester such as Fall 2026.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new.messages.ts
+msgid "whatsNew.grades.summary"
+msgstr "Mira cómo le fue a cada curso en {term}."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.gpaMath.title"
+msgstr "Mira el cálculo detrás de cada GPA"
+
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
@@ -3160,6 +3264,11 @@ msgstr "Proporción"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.buttonAria"
 msgstr "Compartir {title}"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.citeAndPrint.summary"
+msgstr "Compartir ahora incluye una cita lista para copiar en tu trabajo, y las páginas se imprimen bien en papel normal."
 
 #. Optional mobile button that opens the system share sheet
 #. js-lingui-explicit-id
@@ -3445,6 +3554,11 @@ msgid "subjectsDir.heading"
 msgstr "Materias"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.browse.title"
+msgstr "Materias, profesores y semestres"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.unavailable"
 msgstr "Las sugerencias no están disponibles en este momento."
@@ -3487,6 +3601,11 @@ msgid "compare.swap"
 msgstr "Intercambiar cursos"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.timeframe.body"
+msgstr "Cambia cualquier página a los últimos 5 o 10 años cuando todo el historial es demasiado."
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
 msgstr "Cambiar a modo oscuro"
@@ -3517,6 +3636,11 @@ msgstr "Toca de nuevo para quitar"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tapAgainFilter"
 msgstr "Toca de nuevo para filtrar"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.gpaMath.summary"
+msgstr "Toca la † junto a un GPA para ver cómo se calculó y abrir el informe del registro del que viene."
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
@@ -3564,6 +3688,11 @@ msgstr "Los datos se proporcionan tal cual, sin garantía de ningún tipo."
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
 msgstr "Los departamentos con más calificaciones registradas."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "El gráfico de calificaciones va primero, y los filtros caben en una sola hoja."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3678,6 +3807,12 @@ msgstr "Prueba un número de curso, materia o título."
 msgid "shortlist.retry"
 msgstr "Intentar de nuevo"
 
+#. Link from an update to the page where it can be used.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.tryIt"
+msgstr "Pruébalo"
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
@@ -3710,6 +3845,12 @@ msgstr "Insatisfactorio"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.U"
 msgstr "Insatisfactorio: sin crédito en modalidad aprobado/reprobado, sin impacto en el GPA."
+
+#. Accessible name of the list of updates.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.entries"
+msgstr "Actualizaciones"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3911,6 +4052,12 @@ msgstr "GPA ponderado ({scope})"
 msgid "sourcesCalculation.equationAria"
 msgstr "GPA ponderado: ({terms}) dividido entre {total} es igual a {gpa}"
 
+#. Heading of the one-time welcome on the beta site.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.welcomeTitle"
+msgstr "Bienvenido al nuevo Madgrades"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
@@ -3935,6 +4082,41 @@ msgstr "Qué información recopila Madgrades cuando usas el sitio web, la API o 
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
 msgstr "Lo que preguntas mediante un asistente de IA no se almacena."
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.whatsNew"
+msgstr "Novedades"
+
+#. Label of the folded page corner in the top right that opens the latest site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.open"
+msgstr "Novedades"
+
+#. Heading of the panel listing the latest site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.title"
+msgstr "Novedades"
+
+#. Page title and heading of the list of site updates.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.title"
+msgstr "Novedades"
+
+#. Search engine description of the What's new page.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.description"
+msgstr "Novedades de Madgrades: nuevas funciones y las calificaciones de cada semestre, de la más reciente a la más antigua."
+
+#. Label of the folded page corner when it shows a dot for updates the visitor has not opened yet.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.openUnseen"
+msgstr "Novedades, con actualizaciones que aún no has visto"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts

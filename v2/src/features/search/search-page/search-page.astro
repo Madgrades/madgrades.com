@@ -186,21 +186,17 @@ const clearHref =
       });
 const kept: Record<string, string> =
   query.compareWith === undefined ? {} : { compareWith: query.compareWith };
-// Prefer matchingInstructors from ShowSearchPage (PR #244) when populated,
-// falling back to loadMatches for older API builds.
+// The instructors come with the courses, from ShowSearchPage.
 const resolvedMatches: Matches = {
   subjects: matches.subjects,
-  instructors:
-    (results.matchingInstructors?.length ?? 0) > 0
-      ? (results.matchingInstructors ?? []).map((i) => ({
-          id: i.id,
-          code: i.code,
-          name: i.name,
-          graded: 0,
-          averageGraded: 0,
-          gpa: undefined,
-        }))
-      : matches.instructors,
+  instructors: (results.matchingInstructors ?? []).map((i) => ({
+    id: i.id,
+    code: i.code,
+    name: i.name,
+    graded: 0,
+    averageGraded: 0,
+    gpa: undefined,
+  })),
 };
 const adAfter =
   resolvedMatches.subjects.length + resolvedMatches.instructors.length > 0

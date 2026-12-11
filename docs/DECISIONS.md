@@ -709,6 +709,33 @@ a new entry, not an edit.
   a browser sends it only to the site and never to third parties, and the
   site forwards it only when it is plain visible ASCII of at most 256
   characters.
+- **The v2 rollout splits madgrades.com at Caddy, with a small decider**
+  (2026-12-11, owner request, #633). Both variants serve madgrades.com at
+  the same URLs, so links, bookmarks and search results keep working,
+  which relies on v2's parity with v1's URLs (the URL parity check,
+  docs/DEPLOYMENT.md). Caddy on the production stack already fronts the
+  site, so it fronts v1 too, and asks `madgrades-stack split`
+  (Madgrades/dockerfiles, `stack-tools/src/split.rs`) for each request's
+  variant through `forward_auth`. The bucket is SHA-256 of
+  `v2_rollout:<salt>:<mg_vid>` mod 10000, new when below the percent: a
+  hash of the experiment id keeps later experiments independent (#635),
+  and a fixed order makes every ramp step move visitors one way only.
+  Alternatives: the v2 site as the front door proxying v1 (simple, but
+  classic would fail whenever the site does), Caddy alone (its
+  expressions have no hash function), Cloudflare Workers (past the free
+  tier at the site's request volume, and outside the repo). If the
+  decider or the site fails, Caddy serves classic. The percent and a
+  force-classic switch are pinned in `compose.production.yml`; the
+  deployer rolls the decider without dropping a request. Pages are
+  `Vary: Cookie` and private, and Cloudflare caches no HTML on
+  madgrades.com, so no page is shared across variants. Per-variant
+  operational numbers come from Caddy's access log on the host
+  (`scripts/rollout/report`), behaviour from GA4 (`experiment`,
+  `variant`, `experiment_exposure`). Sources: Caddy's `forward_auth`
+  and `handle_errors` docs (caddyserver.com/docs/caddyfile/directives),
+  Cloudflare's default cache behaviour for HTML
+  (developers.cloudflare.com/cache/concepts/default-cache-behavior),
+  Google's guidance on A/B tests and search (developers.google.com/search/docs/crawling-indexing/website-testing).
 - **Keep every source edition; serve only the current view** (2026-12-11,
   #644). New sources reuse the existing pipeline: raw files in
   madgrades-pdf-archive, parsers in madgrades-extractor, clean tables in

@@ -1,0 +1,14 @@
+---
+// The equations' rules, written into the HTML beside them, so a page pays for
+// them only where an equation renders and not in every route's CSS (the
+// course page's CSS is near its budget, docs/PERFORMANCE.md).
+import { gpaEquationCss } from "./gpa-equation-css.ts";
+
+const minified = gpaEquationCss
+  .replace(/\s+/g, " ")
+  .replace(/ ?([{}:;,>]) ?/g, "$1")
+  .replaceAll(";}", "}")
+  .trim();
+---
+
+<style is:inline set:html={minified} />

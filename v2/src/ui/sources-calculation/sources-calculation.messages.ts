@@ -22,12 +22,6 @@ export const sourcesCalculationMessages = {
     comment:
       "Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.",
   },
-  equationAria: /*i18n*/ {
-    id: "sourcesCalculation.equationAria",
-    message: "Weighted GPA: ({terms}) divided by {total} equals {gpa}",
-    comment:
-      "Screen-reader description of the MathML weighted GPA fraction equation.",
-  },
   excludedNonLetter: /*i18n*/ {
     id: "sourcesCalculation.excludedNonLetter",
     message:

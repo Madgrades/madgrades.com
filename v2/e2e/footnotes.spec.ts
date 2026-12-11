@@ -102,7 +102,7 @@ test.describe("footnotes", { tag: "@journey:course" }, () => {
         mark,
       );
       const shown = await cards.nth(index).locator(".numeral.big").innerText();
-      await expect(footnote.locator(".sc-result")).toHaveText(shown);
+      await expect(footnote.locator(".math-result")).toHaveText(shown);
 
       await page.goBack();
       await expect(page).not.toHaveURL(/#/);

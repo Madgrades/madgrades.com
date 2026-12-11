@@ -21,10 +21,12 @@ import {
   timeframeGpaLabel,
   timeframeShortLabel,
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import GpaEquationStyle from "../../../ui/gpa-equation/gpa-equation-style.astro";
 import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import { sourcesCalculationMessages as sc } from "../../../ui/sources-calculation/sources-calculation.messages.ts";
+import { gpaEquationMessages as em } from "../../../ui/gpa-equation/gpa-equation.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 
 interface Props {
@@ -101,6 +103,11 @@ const labels: ShortlistCompareLabels = {
     heading: t(sc.heading),
     gpaHeading: t(sc.gpaHeadingScoped, { scope: "{scope}" }),
     reports: t(cm.footnoteReports, { course: "{course}" }),
+    equationAria: t(em.aria, {
+      terms: "{terms}",
+      total: "{total}",
+      gpa: "{gpa}",
+    }),
   },
 };
 ---
@@ -136,6 +143,8 @@ const labels: ShortlistCompareLabels = {
     timeframe={timeframe}
   />
 
+  {/* The island's footnotes show GPA equations (domain/grades/gpa-equation). */}
+  <GpaEquationStyle />
   <ShareDrawer />
 </div>
 

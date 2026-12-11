@@ -220,13 +220,13 @@ describe("CourseComparison", () => {
     expect(firstBlock).toContain(
       "Weighted GPA (Introduction to Algorithms: Cumulative, Fall 2024 to Spring 2025)",
     );
-    expect(firstBlock).toContain('<mn class="sc-result">3.35</mn>');
+    expect(firstBlock).toContain('<mn class="math-result">3.35</mn>');
     expect(firstBlock).toContain("/sources/pdf/1252.pdf");
     expect(firstBlock).toContain("/sources/pdf/1254.pdf");
     expect(secondBlock).toContain(
       "Weighted GPA (Elementary Matrix and Linear Algebra: Fall 2024",
     );
-    expect(secondBlock).toContain('<mn class="sc-result">3.15</mn>');
+    expect(secondBlock).toContain('<mn class="math-result">3.15</mn>');
     expect(secondBlock).toContain("/sources/pdf/1252.pdf");
     expect(secondBlock).not.toContain("/sources/pdf/1254.pdf");
   });

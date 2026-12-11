@@ -18,7 +18,9 @@ const pages = [
   {
     name: "subject COMP SCI",
     path: "/subjects/266/computer-sciences",
-    maxRawKb: 430,
+    // 444 KB on 2026-12-11, once each of its 59 term rows typeset its GPA
+    // calculation as MathML (#671); gzipped, that added about 2 KB.
+    maxRawKb: 490,
     maxRenderMs: 16,
   },
   {

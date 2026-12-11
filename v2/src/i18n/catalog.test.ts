@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // The production build reads compiled catalogs, so a message missing from
-// them renders as its raw ICU text, such as "{gpa} GPA from {counts}". Run
+// them renders as its raw ICU text, such as "{gpa} GPA". Run
 // `npm run messages` after adding one and translate it in each locale.
 const srcDir = fileURLToPath(new URL("..", import.meta.url));
 const localesDir = fileURLToPath(new URL("./locales/", import.meta.url));
@@ -44,15 +44,6 @@ describe("message catalogs", () => {
         ids.filter((id) => !have.has(id)),
         "Run `npm run messages` and translate the new entries",
       ).toEqual([]);
-    });
-  }
-
-  // A grade and its count stay on one line on phones, such as "D 8" (#592).
-  for (const locale of ["en", "es", "zh-CN"]) {
-    it(`keeps each grade beside its count in ${locale}`, () => {
-      const po = readFileSync(`${localesDir}${locale}/messages.po`, "utf8");
-      const entry = /^msgid "sourceAttribution\.gradeCount"\nmsgstr "(.*)"$/m.exec(po);
-      expect(entry?.[1]).toBe("{grade}\u00a0{count}");
     });
   }
 });

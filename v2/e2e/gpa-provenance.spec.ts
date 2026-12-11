@@ -24,7 +24,7 @@ test.describe("GPA provenance", { tag: "@journey:explore" }, () => {
 
       const sources = page.locator("details#sources");
       await expect(sources).toHaveAttribute("open", "");
-      await expect(sources.locator(".sc-result").first()).toHaveText(shown);
+      await expect(sources.locator(".math-result").first()).toHaveText(shown);
       await expect(
         sources.locator('.citations-list a[href*=".pdf"]').first(),
       ).toBeVisible();
@@ -36,7 +36,7 @@ test.describe("GPA provenance", { tag: "@journey:explore" }, () => {
 });
 
 // Each GPA in a GPA by term table links to its term's citation row, which
-// shows the same GPA with the counts it comes from (#592).
+// shows the same GPA's calculation from its counts (#592, #671).
 test.describe("GPA by term citations", { tag: "@journey:explore" }, () => {
   test("a table GPA's dagger opens its term's row with the same GPA", async ({
     page,
@@ -53,6 +53,7 @@ test.describe("GPA by term citations", { tag: "@journey:explore" }, () => {
 
     const row = page.locator(`[id="${id}"]`);
     await expect(row).toBeVisible();
-    await expect(row.locator(".citation-gpa")).toContainText(`${shown} GPA from A\u00a0`);
+    const math = row.locator(".citation-gpa math");
+    await expect(math.locator(".math-result")).toHaveText(shown);
   });
 });

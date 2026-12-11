@@ -167,7 +167,7 @@ describe("SourceAttribution", () => {
     expect(html).toContain("Methodology");
   });
 
-  it("shows each cited term's GPA and A to F counts in a row the chart can link to (#592)", async () => {
+  it("shows each cited term's GPA calculation in a row the chart can link to (#592)", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourceAttribution, {
       props: {
@@ -186,16 +186,14 @@ describe("SourceAttribution", () => {
     });
     expect(html).toMatch(/<li id="gpa-term-1264" class="citation-row/);
     // (12×4 + 8×3.5 + 5×3 + 2×2.5 + 1×2 + 0×1 + 1×0) / 29 = 3.38
-    expect(html).toContain([
-        "3.38 GPA from A",
-        "12, AB",
-        "8, B",
-        "5, BC",
-        "2, C",
-        "1, D",
-        "0, F",
-        "1",
-      ].join("\u00a0"));
+    // Typeset inline, as MathML like every calculation (#671).
+    expect(html).toContain(
+      '<math class="math math-inline" aria-label="Weighted GPA: (12 × 4.0 + 8 × 3.5 + 5 × 3.0 + 2 × 2.5 + 1 × 2.0 + 0 × 1.0 + 1 × 0) divided by 29 equals 3.38">',
+    );
+    expect(html).toContain("<mrow><mo>/</mo><mn>29</mn></mrow>");
+    expect(html).toContain('<mn class="math-result">3.38</mn>');
+    // The equations' rules ride with the list.
+    expect(html).toContain(".math-inline{display:inline}");
     // A link to a row opens the collapsed list, as Sources does.
     expect(html).toMatch(/<details class="citations[^"]*"[^>]*data-sources-disclosure/);
   });
@@ -215,6 +213,6 @@ describe("SourceAttribution", () => {
       },
     });
     expect(html).not.toContain('id="gpa-term-1264"');
-    expect(html).not.toContain(" GPA from ");
+    expect(html).not.toContain("<math");
   });
 });

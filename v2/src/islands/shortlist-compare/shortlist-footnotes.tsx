@@ -11,8 +11,7 @@ import {
 import {
   fillCourse,
   fillScope,
-  formatGpa,
-  formatNumber,
+  footnoteEquationHtml,
 } from "./shortlist-format.ts";
 import "./shortlist-footnotes.css";
 
@@ -24,6 +23,8 @@ export interface ShortlistFootnoteLabels {
   readonly gpaHeading: string;
   /** The link to the course page's per-term reports, with `{course}`. */
   readonly reports: string;
+  /** The equation's screen-reader description, with `{terms}`, `{total}` and `{gpa}`. */
+  readonly equationAria: string;
 }
 
 /**
@@ -92,7 +93,17 @@ export function ShortlistFootnotes({
     const ref = refs.get(course.code);
     return ref === undefined || course.grades.kind !== "graded"
       ? []
-      : [{ course, ref, math: buildGpaMath(course.grades.counts) }];
+      : [
+          {
+            course,
+            ref,
+            equation: footnoteEquationHtml(
+              buildGpaMath(course.grades.counts),
+              locale,
+              labels.equationAria,
+            ),
+          },
+        ];
   });
   if (entries.length === 0) {
     return null;
@@ -106,19 +117,11 @@ export function ShortlistFootnotes({
         {labels.heading}
       </h2>
       <ol className="shortlist-footnotes-list">
-        {entries.map(({ course, ref, math }) => {
+        {entries.map(({ course, ref, equation }) => {
           const scope =
             course.range === undefined
               ? course.title
               : `${course.title}, ${course.range}`;
-          const products = math.terms
-            .filter((term) => term.count > 0)
-            .map(
-              (term) =>
-                `${formatNumber(locale, term.count)} × ${term.weightLabel}`,
-            )
-            .join(" + ");
-          const equation = `(${products}) / ${formatNumber(locale, math.totalGraded)} = ${formatGpa(locale, math.gpa)}`;
           return (
             <li
               key={course.code}
@@ -131,7 +134,11 @@ export function ShortlistFootnotes({
                 <span data-footnote-mark>{ref.mark}</span>{" "}
                 {fillScope(labels.gpaHeading, scope)}
               </h3>
-              <p className="shortlist-footnote-math numeral">{equation}</p>
+              <div
+                className="shortlist-footnote-math"
+                // The shared MathML equation (ui/gpa-equation), escaped there.
+                dangerouslySetInnerHTML={{ __html: equation }}
+              />
               <a
                 className="shortlist-footnote-reports"
                 href={shortlistCourseSourcesHref(

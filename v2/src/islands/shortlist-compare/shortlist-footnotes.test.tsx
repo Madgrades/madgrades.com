@@ -13,6 +13,7 @@ const labels: ShortlistFootnoteLabels = {
   heading: "Sources & calculation",
   gpaHeading: "Weighted GPA ({scope})",
   reports: "Registrar grade reports for {course}",
+  equationAria: "Weighted GPA: ({terms}) divided by {total} equals {gpa}",
 };
 
 function course(
@@ -85,7 +86,13 @@ describe("ShortlistFootnotes", () => {
     expect(first?.textContent).toContain(
       "Weighted GPA (Algorithms, Fall 2021 to Spring 2026)",
     );
-    expect(first?.textContent).toContain("(3 × 4.0 + 1 × 3.0) / 4 = 3.75");
+    // The same MathML equation as a page's "Sources & calculation".
+    const math = first?.querySelector("math.math[display=block]");
+    expect(math?.querySelector("mfrac")).not.toBeNull();
+    expect(math?.querySelector(".math-result")?.textContent).toBe("3.75");
+    expect(math?.getAttribute("aria-label")).toBe(
+      "Weighted GPA: (3 × 4.0 + 0 × 3.5 + 1 × 3.0 + 0 × 2.5 + 0 × 2.0 + 0 × 1.0 + 0 × 0) divided by 4 equals 3.75",
+    );
     expect(
       screen
         .getByRole("link", { name: "Registrar grade reports for Algorithms" })

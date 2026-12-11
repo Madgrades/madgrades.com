@@ -19,6 +19,7 @@ import {
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "./citation-rows.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
@@ -126,6 +127,10 @@ const reportLinks =
   report === undefined ? undefined : buildDataIssueLinks(report);
 
 const hasReportLinks = citations.some((c) => c.report !== undefined);
+// Rows with an id show their GPA's calculation (citationRowsMarkup).
+const hasEquations =
+  citationIdPrefix !== undefined &&
+  citations.some((c) => c.counts !== undefined);
 const citationRows = isMultiTerm
   ? citationRowsMarkup(citations, "card", citationIdPrefix)
   : undefined;
@@ -173,6 +178,7 @@ const citationRows = isMultiTerm
       </summary>
       <ul class="citations-list" set:html={citationRows?.html} />
       {hasReportLinks && <TermReportScript />}
+      {hasEquations && <GpaEquationStyle />}
     </details>
   ) : (
     <p class="source-line">

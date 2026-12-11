@@ -79,18 +79,6 @@ export const sourceAttributionMessages = {
     comment:
       "Compact Grade Report source link in an expanded term citation row without a page number.",
   },
-  rowGpa: /*i18n*/ {
-    id: "sourceAttribution.rowGpa",
-    message: "{gpa} GPA from {counts}",
-    comment:
-      "A term's GPA and the A to F grade counts it is computed from, in a chart's term citation row, such as '3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, F 1'.",
-  },
-  gradeCount: /*i18n*/ {
-    id: "sourceAttribution.gradeCount",
-    message: "{grade}\u00a0{count}",
-    comment:
-      "One letter grade and how many students got it, such as 'AB 8'. Keep the letter grade untranslated and the non-breaking space between them, so they never wrap apart.",
-  },
   rowReportAria: /*i18n*/ {
     id: "sourceAttribution.rowReportAria",
     message: "Report a data issue for {term}",

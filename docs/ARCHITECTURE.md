@@ -111,6 +111,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Errors shown to users | `src/pages/500.astro` and `404.astro`, copy in `src/site/not-found.messages.ts`; loaders return `not-found` instead of throwing; the API's rate limit (`src/api/server/rate-limit.ts`) is a 429 with `Retry-After`, set in `src/middleware.ts` |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
+| Visitor action events (GA4) | `track` in `src/api/browser/analytics-events.ts`, the one list of event names and params, sent through the layout's `window.analyticsEvent`; plain links (sources, reports, language) are read by `src/site/analytics-clicks.ts`; the plan for reading them is docs/ANALYTICS.md |
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |

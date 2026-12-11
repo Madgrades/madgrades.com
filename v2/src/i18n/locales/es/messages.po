@@ -776,6 +776,11 @@ msgid "explore.apply"
 msgstr "Aplicar filtros"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "Además del sistema de extracción, también rehicimos el backend y el frontend que sirven el sitio para entregar cada página en unos 50 ms desde caché, o unos 100 ms sin caché. Todo gracias al renderizado en el servidor de toda la vida. Los gráficos aparecen al instante, incluso con el wifi lento del campus."
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "Pregunta a Claude, ChatGPT, Google Gemini, Grok u otro asistente de IA sobre las calificaciones de UW Madison y las consultará en Madgrades. Gratis, sin cuenta."
@@ -972,11 +977,6 @@ msgstr "Gráfica"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
 msgstr "Vista de gráfica"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr "Los gráficos aparecen al instante, incluso con el wifi lento del campus."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1494,11 +1494,6 @@ msgstr "Rango personalizado..."
 msgid "theme.dark"
 msgstr "Oscuro"
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.everyone.body"
-msgstr "Modo oscuro, modo de alto contraste y el sitio en español y chino. Encuéntralos en el pie de página."
-
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1585,7 +1580,7 @@ msgstr "Trazabilidad de origen"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.title"
-msgstr "Cada calificación muestra sus fuentes"
+msgstr "Cada dato muestra sus fuentes"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -1736,6 +1731,11 @@ msgstr "Filtros"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
 msgstr "Filtros"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.title"
+msgstr "Corregimos datos por el camino"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2088,7 +2088,7 @@ msgstr "Ir a la letra"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.shortlist.body"
-msgstr "Guarda los cursos entre los que dudas y compáralos lado a lado. Sin cuenta."
+msgstr "Guarda los cursos entre los que dudas y compáralos lado a lado, o comparte la lista con un amigo. Sin cuenta."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2302,7 +2302,7 @@ msgstr "Madgrades hace que los informes públicos de calificaciones de UW-Madiso
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
-msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos abiertos</0>. Las calificaciones provienen de los <1>informes públicos de distribución de calificaciones</1> de la Oficina de Registro de UW-Madison, procesados automáticamente."
+msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos abiertos</0>. Las calificaciones provienen de los <1>informes públicos de distribución de calificaciones</1> de la Oficina de Registro de UW-Madison, procesados automáticamente con herramientas que hemos creado."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2733,12 +2733,12 @@ msgstr "Páginas"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.title"
-msgstr "Las páginas cargan más rápido"
+msgstr "Las páginas cargan rápido... pero muy rápido"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
-msgstr "El análisis y la asociación de datos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
+msgstr "El análisis, la extracción de datos y otros procesos que hacemos pueden fallar. Algunos registros tienen vacíos y cursos o profesores pueden estar mal vinculados. Consulta los informes oficiales de la oficina de registro para cualquier decisión importante y no te bases únicamente en Madgrades."
 
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
@@ -2836,11 +2836,21 @@ msgstr "Preguntas o solicitudes de privacidad: <0>hello@madgrades.com</0>."
 msgid "search.quickFilters"
 msgstr "Filtros rápidos"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "Encuentra rápido los datos que necesitas sin desplazarte: el gráfico de calificaciones viene con los filtros y otras herramientas a mano."
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "CSV sin procesar"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.summary"
+msgstr "Rehecho para lograr datos más precisos y páginas más rápidas, con un aspecto nuevo que sigue sintiéndose como el Madgrades de siempre."
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2952,11 +2962,6 @@ msgstr "rev {revision}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use1"
 msgstr "Operar Madgrades y responder tus solicitudes."
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.summary"
-msgstr "Las mismas calificaciones y los mismos enlaces de siempre, rehechos para ser más rápidos y fáciles de leer en tu teléfono."
 
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
@@ -3638,11 +3643,6 @@ msgstr "Toca de nuevo para quitar"
 msgid "gpaChart.tapAgainFilter"
 msgstr "Toca de nuevo para filtrar"
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.sources.body"
-msgstr "Toca la † para ver el cálculo del GPA, abre la página exacta del PDF del Registro, descarga el CSV o reporta un error en los datos."
-
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -3689,11 +3689,6 @@ msgstr "Los datos se proporcionan tal cual, sin garantía de ningún tipo."
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
 msgstr "Los departamentos con más calificaciones registradas."
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
-msgstr "El gráfico de calificaciones va primero, y los filtros caben en una sola hoja."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4038,9 +4033,19 @@ msgid "privacy.sharingIntro"
 msgstr "No vendemos tu información personal. Solo la compartimos con los proveedores que nos ayudan a operar Madgrades y únicamente con ese fin:"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.body"
+msgstr "Mejoramos el modo oscuro y también añadimos funciones de accesibilidad: un modo de alto contraste y barras con rayas para comparar cursos. Además, el sitio está traducido al español y al chino si prefieres leer en esos idiomas."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
 msgstr "Usamos conexiones cifradas (HTTPS) para todo, nunca almacenamos claves de API en formato legible y mantenemos el acceso al servidor y a la base de datos limitado a la persona que administra Madgrades. Ningún método de almacenamiento o transmisión es completamente seguro, pero trabajamos para proteger lo que guardamos."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.body"
+msgstr "Rehicimos desde cero el sistema que analiza y extrae los datos para ganar precisión, trazabilidad y facilidad de mantenimiento. Llevamos la fuente de cada número y cada cálculo que sacamos de los PDF archivados hasta el propio sitio web. Puedes tocar la † junto a los GPA para ver el cálculo, abrir la página exacta del PDF del Registro, descargar el CSV o reportar un error en los datos."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4156,6 +4161,11 @@ msgstr "Cuando haces una pregunta a un asistente de IA que usa Madgrades, el asi
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "De dónde vienen los datos"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.body"
+msgstr "Al rehacer el sitio revisamos de nuevo cada informe de calificaciones y corregimos lo que encontramos, como 2.250 nombres de profesores guardados con el apellido primero y títulos de cursos en francés con los acentos rotos. También creamos un verificador que comprueba los números contra los PDF del Registro hasta lo que ves en el sitio."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

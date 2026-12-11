@@ -778,6 +778,11 @@ msgid "explore.apply"
 msgstr "应用筛选"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "除了数据提取后端，我们还重新设计了提供网页的后端和前端，有缓存时每个页面约 50 毫秒送达，无缓存时约 100 毫秒。这要归功于老派的服务器端渲染。即使校园 Wi-Fi 很慢，图表也能立刻显示。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "向 Claude、ChatGPT、Google Gemini、Grok 或其他 AI 助手询问 UW Madison 成绩，它会自动在 Madgrades 查询。免费，无需账号。"
@@ -974,11 +979,6 @@ msgstr "图表"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
 msgstr "图表视图"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr "即使校园 Wi-Fi 很慢，图表也能立刻显示。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1496,11 +1496,6 @@ msgstr "自定义范围..."
 msgid "theme.dark"
 msgstr "深色"
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.everyone.body"
-msgstr "深色模式、高对比度模式，以及西班牙语和中文版本。可在页脚找到。"
-
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1587,7 +1582,7 @@ msgstr "端到端数据溯源"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.title"
-msgstr "每个成绩都附有来源"
+msgstr "每一项数据都附有来源"
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
 #. js-lingui-explicit-id
@@ -1738,6 +1733,11 @@ msgstr "筛选"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.title"
 msgstr "筛选"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.title"
+msgstr "顺手修正了数据"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2090,7 +2090,7 @@ msgstr "跳转到字母"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.shortlist.body"
-msgstr "保存你正在考虑的课程并并排比较。无需账户。"
+msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋友。无需账户。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2304,7 +2304,7 @@ msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科�
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
-msgstr "Madgrades 本着<0>开放数据</0>的精神重新发布公开记录。成绩数据来自 UW-Madison 注册处公开的<1>成绩分布报告</1>，经自动解析得到。"
+msgstr "Madgrades 本着<0>开放数据</0>的精神重新发布公开记录。成绩数据来自 UW-Madison 注册处公开的<1>成绩分布报告</1>，由我们自己开发的工具自动解析得到。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2735,12 +2735,12 @@ msgstr "分页"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.title"
-msgstr "页面加载更快"
+msgstr "页面加载很快……真的很快"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
-msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
+msgstr "解析、数据提取以及我们所做的其他处理都可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
 
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
@@ -2838,11 +2838,21 @@ msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
 msgid "search.quickFilters"
 msgstr "快捷筛选"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "无需滚动就能快速找到所需数据；成绩图表旁就有筛选条件和其他工具。"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rawCsv"
 msgstr "原始 CSV"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.summary"
+msgstr "为了更准确的数据和更快的页面而重新打造，换了新面貌，但还是熟悉的 Madgrades。"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2954,11 +2964,6 @@ msgstr "版本 {revision}"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use1"
 msgstr "运行 Madgrades 并响应你的请求。"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.summary"
-msgstr "还是你熟悉的成绩和链接，重新打造后更快，在手机上也更易读。"
 
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
@@ -3640,11 +3645,6 @@ msgstr "再次点击清除"
 msgid "gpaChart.tapAgainFilter"
 msgstr "再次点击筛选"
 
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.sources.body"
-msgstr "点按 † 查看 GPA 的计算过程，打开注册处 PDF 的对应页面，下载 CSV，或报告数据问题。"
-
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -3691,11 +3691,6 @@ msgstr "数据按“原样”提供，不作任何形式的保证。"
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
 msgstr "成绩记录最多的院系。"
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
-msgstr "成绩图表放在最前面，筛选条件收进一个面板。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4040,9 +4035,19 @@ msgid "privacy.sharingIntro"
 msgstr "我们不会出售你的个人信息。我们仅与协助运行 Madgrades 的服务商共享必要信息，且仅用于该目的："
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.body"
+msgstr "我们改进了深色模式，还加入了无障碍功能：高对比度模式，以及比较课程时带条纹的柱形。此外，网站已翻译成西班牙语和中文，方便你用这两种语言阅读。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
 msgstr "我们全程使用加密连接（HTTPS），绝不以明文形式存储 API 密钥，并将服务器和数据库访问权限仅限于 Madgrades 的维护者。虽然没有任何存储或传输方式能保证绝对安全，但我们会尽力保护所持有的信息。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.body"
+msgstr "我们重新设计了解析和提取数据的整套系统，让数据更准确、来源可追溯，也更易于维护。我们从 PDF 存档中得到的每个数字和每项计算，都会把来源一路带到网站上。你可以点按 GPA 旁的 † 查看计算过程，打开注册处 PDF 的对应页面，下载 CSV，或报告数据问题。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4158,6 +4163,11 @@ msgstr "当你向使用 Madgrades 的 AI 助手提问时，助手只会向我们
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.corrections.body"
+msgstr "重建时我们把每份成绩报告重新过了一遍，修正了发现的问题，比如 2,250 个姓在前、名在后的教师姓名，以及重音符号损坏的法语课程名。我们还做了一个校验工具，把数字和注册处的 PDF 一路核对到你在网站上看到的内容。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

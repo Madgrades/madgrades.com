@@ -59,11 +59,11 @@ describe("whatsNewEntries", () => {
     );
   });
 
-  it("links only to site paths", () => {
+  it("links only to site paths and Madgrades' own repos", () => {
     for (const entry of whatsNewEntries.map(showEntry)) {
       for (const href of [entry.href, ...entry.highlights.map((h) => h.href)]) {
         if (href !== undefined) {
-          expect(href).toMatch(/^\/[a-z]/);
+          expect(href).toMatch(/^(\/[a-z]|https:\/\/github\.com\/Madgrades\/)/);
         }
       }
     }

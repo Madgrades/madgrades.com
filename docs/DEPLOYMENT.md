@@ -9,11 +9,10 @@
 - Production today: v1, built by `.github/workflows/prod.yml` and published
   to Surge, behind Cloudflare at madgrades.com. `build-and-publish.yml`
   also publishes a v1 image to GHCR.
-- Production for v2: not deployed yet. The plan is the `v2/Dockerfile`
-  image (Astro's Node server, distroless, non-root, port 8080) beside
-  api-v2, behind Cloudflare, which caches pages per their Cache-Control.
-  Where it runs is an owner decision (needs an issue before the first
-  deploy).
+- Production for v2: the `v2/Dockerfile` image (Astro's Node server,
+  distroless, non-root, port 8080) on the production stack beside api-v2,
+  serving madgrades.com's new variant during the rollout ("The v2 rollout
+  on madgrades.com" below).
 - Public beta for v2: https://beta.madgrades.com, a separately pinned v2
   release (site-v2 beside its own api-v2) for public testing before
   madgrades.com moves to v2. Search engines are asked not to index it.
@@ -223,6 +222,143 @@ the zone's settings is the owner's call.
 
 UptimeRobot watches the site and the API; the footer shows its uptime
 badge. Server errors are logged to stdout by Astro.
+
+## The v2 rollout on madgrades.com
+
+madgrades.com moves from v1 (the classic variant) to v2 (the new variant)
+step by step, at the same URLs (#633). Design: docs/DECISIONS.md, "The v2
+rollout splits madgrades.com at Caddy".
+
+**How it works.** Caddy on the production stack (Madgrades/dockerfiles)
+serves madgrades.com. Each variant's own paths (`/_astro/`, `/og/`,
+`/assets/` and the like) go straight to it; every other request asks the
+`split` service, which answers with the variant, and Caddy proxies to
+classic (v1's static build, from its existing host) or new (the site
+service). Neither site knows about the rollout.
+
+- A visitor's first page sets `mg_vid`, a random id kept a year. Their
+  bucket is SHA-256(`v2_rollout:<salt>:<mg_vid>`) mod 10000; they get the
+  new variant when the bucket is below `ROLLOUT_NEW_PERCENT` x 100. Raising
+  the percent only moves classic visitors to new; lowering it only moves
+  new ones back.
+- `?variant=new` or `?variant=classic` on any URL sets `mg_variant`, which
+  beats the bucket and the force switch, and reloads the URL without the
+  parameter; `?variant=` clears it. The new variant's footer links "Use
+  classic Madgrades" this way; classic shows "Try the new Madgrades" to
+  visitors who chose classic.
+- `ROLLOUT_FORCE: classic` sends everyone without an explicit choice to
+  classic, whatever their bucket.
+- Crawlers (search engines, link previews, AI crawlers) get classic until
+  the percent is 100, so search engines see one variant. Both variants'
+  canonical URLs are madgrades.com's.
+- If the split service or the site doesn't answer, Caddy serves classic.
+- Pages answer `Vary: Cookie` and a private Cache-Control, so neither the
+  browser's shared caches nor Cloudflare share a page across variants.
+  Cloudflare caches no HTML on madgrades.com; keep it that way while both
+  variants serve it.
+- Every hit in GA4 carries `experiment: v2_rollout` and `variant`
+  (`classic` or `new`), as params and user properties, and each variant
+  sends one `experiment_exposure` per session (docs/ANALYTICS.md). Caddy
+  logs each request with its variant, the reason, the visitor id and the
+  upstream's time, on the host only, for up to 90 days.
+
+**Changing the percent** is one value, `ROLLOUT_NEW_PERCENT` under `split`
+in Madgrades/dockerfiles' `compose.production.yml`. Merging the change is
+the deploy: the deployer rolls the split service within 5 minutes without
+dropping a request (`docker compose restart deployer` on the host applies
+it at once). From a checkout of Madgrades/dockerfiles, with `P` the new
+percent:
+
+```sh
+P=10; git switch main && git pull --ff-only && git switch -c rollout-$P \
+  && sed -i "s/ROLLOUT_NEW_PERCENT: \".*\"/ROLLOUT_NEW_PERCENT: \"$P\"/" compose.production.yml \
+  && git commit -qam "Serve the new variant to $P% of madgrades.com" \
+  && git push -u origin HEAD && gh pr create --fill \
+  && gh pr merge --auto --squash --delete-branch
+```
+
+**Rolling back** is the same with `ROLLOUT_FORCE: "classic"` (everyone
+without an explicit choice gets classic at once, and the percent stays
+where it was for when the cause is fixed), or a lower `P`. Revert the
+force switch to resume.
+
+```sh
+git switch main && git pull --ff-only && git switch -c rollout-force-classic \
+  && sed -i 's/ROLLOUT_FORCE: ".*"/ROLLOUT_FORCE: "classic"/' compose.production.yml \
+  && git commit -qam "Send every madgrades.com visitor to the classic variant" \
+  && git push -u origin HEAD && gh pr create --fill \
+  && gh pr merge --auto --squash --delete-branch
+```
+
+### Before the first step
+
+- The URL parity check (below) passes at 100%, apart from its listed
+  exceptions.
+- The site runs on the production stack and the front door serves
+  madgrades.com at 0%: `https://madgrades.com/?variant=new` shows the new
+  variant (the response header `X-Madgrades-Variant: new`), and without the
+  cookie every page is classic.
+- The GA4 custom dimensions in docs/ANALYTICS.md are registered.
+- AdSense is linked to the GA4 property (Admin, Product links), or revenue
+  per variant comes from AdSense's own reports instead (below).
+- v1's beta invite (`BETA_INVITE_ENABLED`) is off, so classic visitors
+  aren't sent to beta.madgrades.com while the rollout decides who sees
+  the new variant.
+
+### Schedule
+
+The owner's plan; each step needs the owner's go and the previous step's
+gates passing.
+
+| Step | When | Percent |
+| --- | --- | --- |
+| Dark | now | 0: `?variant=new` only |
+| 1 | 1 to 2 days during finals week | 1 |
+| 2 | through winter break | 10 |
+| 3 | around Jan 5 | 50 |
+| 4 | around Jan 12, if the gates pass; otherwise hold at 50 until after add/drop | 100 |
+
+- No percent changes from Jan 15 through the end of add/drop, except a
+  rollback.
+- At 100, crawlers get the new variant. Classic stays available through
+  `?variant=classic` and the footer link until the end of February.
+
+### Gates for each step
+
+Treatment (visitors bucketed into new) against control (visitors bucketed
+into classic), over the same days, so seasonality cancels out. Explicit
+choices and crawlers are left out of both.
+
+| Gate | Pass | Where to read it |
+| --- | --- | --- |
+| Sample ratio | no mismatch (p of 0.001 or more) | `scripts/rollout/report` on the host |
+| 5xx rate | under 0.1% | `scripts/rollout/report` |
+| 404 rate | no higher than control's | `scripts/rollout/report` |
+| TTFB | p75 under 200 ms | `scripts/rollout/report` (upstream p75) plus Cloudflare's edge time; `npm run perf` from v2/ |
+| LCP | p75 under 1.5 s | GA4 web vitals (the new variant sends them; docs/PERFORMANCE.md) |
+| Engagement time per user | at least 95% of control | GA4, Engagement overview, compared by Variant |
+| Search to course view | at least 95% of control | GA4 Explore funnel: `/search` view, then a `/courses/` view, by Variant |
+| Ad revenue per 1,000 sessions | at least 90% of control | GA4 Publisher ads by Variant if AdSense is linked; otherwise ad slot views per session by Variant as the proxy |
+| Opt-out rate | under 3% of the new variant's visitors | `scripts/rollout/report` (opt-outs) |
+
+The report on the host, with the range of the step and its percent:
+
+```sh
+cd ~/madgrades && docker compose exec -T caddy sh -c 'cat /data/logs/split*.log' \
+  | scripts/rollout/report --since 2026-12-14T00:00 --until 2026-12-16T00:00 --new-percent 1
+```
+
+### Rollback triggers
+
+Force classic at once (above) on any of:
+
+- 5xx over 1% for 5 minutes;
+- any wrong data reported on the new variant;
+- revenue per 1,000 sessions more than 15% below control over 3 days;
+- opt-out rate over 5%.
+
+Then find the cause, fix it on the beta, and resume at the step that
+failed.
 
 ## URL parity check
 

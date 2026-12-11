@@ -455,9 +455,10 @@ const headlineWords = t(m.headline)
       padding-block: var(--space-5) var(--space-8);
     }
 
-    /* The beta banner sits above the header, so the hero leaves room for
-       it too and still ends, with its scroll cue, at the screen's bottom. */
-    :global(body:has([data-beta-banner])) .home-hero {
+    /* The beta and rollout bars sit above the header, so the hero leaves
+       room for them too and still ends, with its scroll cue, at the screen's
+       bottom. */
+    :global(body:has([data-beta-banner], [data-rollout-banner])) .home-hero {
       min-height: calc(
         100svh - var(--header-height-phone) - var(--beta-banner-height-phone)
       );

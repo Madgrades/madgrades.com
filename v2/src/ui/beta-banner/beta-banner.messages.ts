@@ -37,4 +37,22 @@ export const betaBannerMessages = {
     comment:
       "Phone-width label for the beta feedback mailto link; keep very short",
   },
+  rolloutRegion: /*i18n*/ {
+    id: "betaBanner.rolloutRegion",
+    message: "The new Madgrades",
+    comment:
+      "Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design",
+  },
+  rolloutSummary: /*i18n*/ {
+    id: "betaBanner.rolloutSummary",
+    message: "You're trying the new Madgrades",
+    comment:
+      "Bar above the header on madgrades.com for visitors who get the new design while it rolls out",
+  },
+  rolloutBadge: /*i18n*/ {
+    id: "betaBanner.rolloutBadge",
+    message: "New",
+    comment:
+      "Short pill badge in the bar on madgrades.com for visitors who get the new design",
+  },
 };

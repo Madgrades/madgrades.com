@@ -86,7 +86,10 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
 
     await expect(
       page.locator("[data-beta-banner] [data-beta-classic]"),
-    ).toHaveAttribute("href", "https://madgrades.com/search?query=calculus&variant=classic");
+    ).toHaveAttribute(
+      "href",
+      "https://madgrades.com/search?query=calculus&variant=classic",
+    );
   });
 
   test("causes zero layout shift on cold load", async ({ page }) => {
@@ -113,5 +116,63 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
       () => (window as unknown as { __betaCls?: number }).__betaCls ?? 0,
     );
     expect(cls).toBeLessThan(0.001);
+  });
+});
+
+test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
+  test("offers classic on the same page for the new variant", async ({
+    page,
+  }) => {
+    const response = await page.goto("/search?query=calc&rollout=1");
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("[data-beta-banner]")).toHaveCount(0);
+    const bar = page.locator("[data-rollout-banner]");
+    await expect(bar).toBeVisible();
+    await expect(bar.locator("[data-rollout-classic]")).toHaveAttribute(
+      "href",
+      "/search?query=calc&variant=classic",
+    );
+    await expect(bar).toContainText("You're trying the new Madgrades");
+    await expect(bar.locator("[data-rollout-classic]")).toContainText(
+      "Use classic Madgrades",
+    );
+    await expect(bar.locator("[data-rollout-classic]")).not.toHaveAttribute(
+      "target",
+      /.*/,
+    );
+    await expect(bar.locator("[data-beta-feedback]")).toBeVisible();
+    // The footer keeps its own link back.
+    await expect(page.locator("[data-classic-choice]")).toHaveAttribute(
+      "href",
+      "/search?query=calc&variant=classic",
+    );
+  });
+
+  test("stays off without the rollout and on the beta", async ({ page }) => {
+    await page.goto("/courses/gxsj");
+    await expect(page.locator("[data-rollout-banner]")).toHaveCount(0);
+    await page.goto("/courses/gxsj?beta=1&rollout=1");
+    await expect(page.locator("[data-rollout-banner]")).toHaveCount(0);
+    await expect(page.locator("[data-beta-banner]")).toBeVisible();
+  });
+
+  test("fits on one line at phone widths", async ({ page }) => {
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/courses/gxsj?rollout=1");
+      const bar = page.locator("[data-rollout-banner]");
+      await expect(bar).toHaveJSProperty("innerText", "NEW\nClassic\nFeedback");
+      const centers = await bar
+        .locator(".beta-pill, .beta-link")
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const box = item.getBoundingClientRect();
+            return Math.round(box.top + box.height / 2);
+          }),
+        );
+      expect(new Set(centers).size).toBe(1);
+      const box = await bar.boundingBox();
+      expect(box?.height).toBeLessThan(48);
+    }
   });
 });

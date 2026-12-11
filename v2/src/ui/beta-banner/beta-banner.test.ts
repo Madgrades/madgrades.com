@@ -49,3 +49,48 @@ describe("BetaBanner", () => {
     expect(zh).toContain("经典版");
   });
 });
+
+describe("BetaBanner for the rollout", () => {
+  async function renderRollout(
+    locale: RenderLocale,
+    classicHref: string,
+  ): Promise<string> {
+    const container = await AstroContainer.create();
+    return withLocale(locale, () =>
+      container.renderToString(BetaBanner, {
+        props: { kind: "rollout", classicHref },
+      }),
+    );
+  }
+
+  it("is the beta bar with a same-tab classic link that switches the visitor", async () => {
+    const html = await renderRollout("en", "/courses/gxsj?variant=classic");
+    expect(html).toMatch(/<aside[^>]*data-rollout-banner/);
+    expect(html).not.toContain("data-beta-banner");
+    expect(html).toMatch(/class="beta-pill[^"]*"[^>]*>New</);
+    expect(html).toMatch(/You(?:'|&#39;)re trying the new Madgrades/);
+    const classic =
+      /<a[^>]*href="\/courses\/gxsj\?variant=classic"[^>]*>([\s\S]*?)<\/a>/.exec(
+        html,
+      );
+    expect(classic?.[0]).toContain("data-rollout-classic");
+    expect(classic?.[0]).not.toContain("target=");
+    expect(classic?.[1]).toMatch(
+      /class="beta-long[^"]*"[^>]*>Use classic Madgrades</,
+    );
+    expect(classic?.[1]).toMatch(/class="beta-short[^"]*"[^>]*>Classic</);
+    expect(classic?.[1]).not.toContain("<svg");
+    expect(html).toContain('href="mailto:hello@madgrades.com?subject=');
+    expect(html).toContain("Send feedback");
+  });
+
+  it("renders translated copy for Spanish and Simplified Chinese", async () => {
+    const es = await renderRollout("es", "/?variant=classic");
+    expect(es).toContain("Estás probando el nuevo Madgrades");
+    expect(es).toContain("Usar Madgrades clásico");
+    expect(es).toContain("Nuevo");
+    const zh = await renderRollout("zh-CN", "/?variant=classic");
+    expect(zh).toContain("你正在试用新版 Madgrades");
+    expect(zh).toContain("使用经典版 Madgrades");
+  });
+});

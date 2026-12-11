@@ -42,9 +42,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
       ]);
       for (const chipBox of chipBoxes) {
         expect(chipBox).not.toBeNull();
-        expect(Math.abs((chipBox?.y ?? 0) - (chipBoxes[0]?.y ?? 0))).toBeLessThan(
-          4,
-        );
+        expect(
+          Math.abs((chipBox?.y ?? 0) - (chipBoxes[0]?.y ?? 0)),
+        ).toBeLessThan(4);
       }
 
       if (width < 768) {
@@ -52,9 +52,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
         await expect(cue).toBeVisible();
         const cueBox = await cue.boundingBox();
         expect(cueBox).not.toBeNull();
-        expect((cueBox?.y ?? 0) + (cueBox?.height ?? Infinity)).toBeLessThanOrEqual(
-          height,
-        );
+        expect(
+          (cueBox?.y ?? 0) + (cueBox?.height ?? Infinity),
+        ).toBeLessThanOrEqual(height);
 
         const offeredBox = await page
           .locator(".offered-next-term")
@@ -92,6 +92,26 @@ test.describe("home", { tag: "@journey:home" }, () => {
       await page.setViewportSize({ width, height });
       await page.goto("/?beta=1");
       await expect(page.locator("[data-beta-banner]")).toBeVisible();
+      const cue = page.getByRole("link", { name: "More below" });
+      await expect(cue).toBeVisible();
+      const box = await cue.boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+        height,
+      );
+    }
+  });
+
+  test("the rollout bar leaves the mobile scroll cue above the fold", async ({
+    page,
+  }) => {
+    for (const [width, height] of [
+      [375, 812],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/?rollout=1");
+      await expect(page.locator("[data-rollout-banner]")).toBeVisible();
       const cue = page.getByRole("link", { name: "More below" });
       await expect(cue).toBeVisible();
       const box = await cue.boundingBox();
@@ -167,9 +187,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
     const cue = page.getByRole("link", { name: "More below" });
     await expect(cue).toBeVisible();
     await cue.click();
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(
-      200,
-    );
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY))
+      .toBeGreaterThan(200);
     await expect(page.locator(".scroll-cue")).toHaveClass(/is-hidden/);
   });
 
@@ -189,9 +209,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
     expect(inputBox).not.toBeNull();
     expect(resultsBox).not.toBeNull();
     expect(resultsBox?.x ?? -1).toBeGreaterThanOrEqual((inputBox?.x ?? 0) - 1);
-    expect((resultsBox?.x ?? 0) + (resultsBox?.width ?? Infinity)).toBeLessThanOrEqual(
-      1024,
-    );
+    expect(
+      (resultsBox?.x ?? 0) + (resultsBox?.width ?? Infinity),
+    ).toBeLessThanOrEqual(1024);
   });
 
   test("offered in next term lists subjects linking into search filtered to that term", async ({
@@ -236,7 +256,9 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(page.locator(".search-box-hero.is-focused")).toBeVisible();
     const tryRow = page.locator(".search-box-hero.is-focused .search-box-try");
     await expect(tryRow).toBeVisible();
-    const labelBox = await tryRow.locator(".search-box-try-label").boundingBox();
+    const labelBox = await tryRow
+      .locator(".search-box-try-label")
+      .boundingBox();
     expect(labelBox).not.toBeNull();
     expect(labelBox?.x ?? 0).toBeGreaterThanOrEqual(12);
   });

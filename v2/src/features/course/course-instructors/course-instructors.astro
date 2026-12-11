@@ -1,9 +1,8 @@
 ---
-import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { sharesOf } from "../../../domain/grades/grades.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
+import { instructorTilesMarkup } from "./instructor-tiles.ts";
 
 interface Props {
   instructors: readonly InstructorSummary[];
@@ -24,30 +23,6 @@ const selectedIndex =
     : instructors.findIndex((i) => i.id === selectedId);
 const expandInitially = selectedIndex >= initialVisible;
 
-// Every mini bar chart shares the same 0 to 100% vertical scale so tiles
-// compare honestly side by side.
-const chartWidth = 182;
-const chartHeight = 80;
-const plotTop = 4;
-const plotHeight = 60;
-const baselineY = plotTop + plotHeight;
-const midY = plotTop + plotHeight / 2;
-const labelY = 77;
-const slotWidth = chartWidth / 7;
-const barWidth = 18;
-
-function yearsLabel(instructor: InstructorSummary): string | undefined {
-  if (instructor.years === undefined) {
-    return undefined;
-  }
-  return instructor.years.first === instructor.years.last
-    ? String(instructor.years.first)
-    : t(m.years, {
-        first: String(instructor.years.first),
-        last: String(instructor.years.last),
-      });
-}
-
 function filterHref(instructor: InstructorSummary): string {
   const params = new URLSearchParams();
   if (selectedId !== instructor.id) {
@@ -64,6 +39,11 @@ function filterHref(instructor: InstructorSummary): string {
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
 }
+const tiles = instructorTilesMarkup(instructors, selectedId, {
+  filterHref,
+  profileHref: (instructor) =>
+    `/instructors/${encodeURIComponent(instructor.id)}`,
+});
 ---
 
 {instructors.length > 0 && (
@@ -80,115 +60,7 @@ function filterHref(instructor: InstructorSummary): string {
         checked={expandInitially}
       />
     )}
-    <div class="ci-grid">
-      {instructors.map((instructor) => {
-        const active = selectedId === instructor.id;
-        const years = yearsLabel(instructor);
-        const shares =
-          instructor.grades.kind === "graded"
-            ? sharesOf(instructor.grades.counts)
-            : [];
-        const top = mostCommonGrade(instructor.grades);
-        const topShare = shares.find((s) => s.grade === top)?.share ?? 0;
-        const topPercent = Math.round(topShare * 100);
-        return (
-          <article class:list={["ci-tile", { active }]}>
-            <a
-              class="ci-focus"
-              href={filterHref(instructor)}
-              aria-label={
-                active
-                  ? t(m.showingLabel, { name: instructor.name })
-                  : t(m.filterLabel, { name: instructor.name })
-              }
-              aria-current={active ? "true" : undefined}
-            />
-            <div class="ci-top">
-              <a
-                class="ci-profile"
-                href={`/instructors/${encodeURIComponent(instructor.id)}`}
-              >
-                {instructor.name}
-              </a>
-              {active && <span class="ci-badge">{t(m.showing)}</span>}
-            </div>
-            {(years !== undefined || instructor.termCount !== undefined) && (
-              <div class="ci-meta">
-                {years !== undefined && <span>{years}</span>}
-                {instructor.termCount !== undefined && (
-                  <span>{t(m.terms, { count: instructor.termCount })}</span>
-                )}
-              </div>
-            )}
-            {shares.length > 0 && top !== undefined && (
-              <svg
-                class="ci-chart"
-                viewBox={`0 0 ${String(chartWidth)} ${String(chartHeight)}`}
-                role="img"
-                aria-label={t(m.chartLabel, {
-                  name: instructor.name,
-                  grade: top,
-                  percent: topPercent,
-                })}
-              >
-                <title>
-                  {t(m.chartLabel, {
-                    name: instructor.name,
-                    grade: top,
-                    percent: topPercent,
-                  })}
-                </title>
-                <line
-                  class="ci-mid"
-                  x1="0"
-                  x2={chartWidth}
-                  y1={midY}
-                  y2={midY}
-                />
-                <line
-                  class="ci-base"
-                  x1="0"
-                  x2={chartWidth}
-                  y1={baselineY}
-                  y2={baselineY}
-                />
-                {shares.map((s, index) => {
-                  const h =
-                    s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-                  const x = index * slotWidth + (slotWidth - barWidth) / 2;
-                  const y = baselineY - h;
-                  const isTop = s.grade === top;
-                  return (
-                    <>
-                      {h > 0 && (
-                        <>
-                          <rect
-                            x={x}
-                            y={y}
-                            width={barWidth}
-                            height={h}
-                            rx="2"
-                            class:list={["ci-bar", { top: isTop }]}
-                          />
-                        </>
-                      )}
-                      <text
-                        x={index * slotWidth + slotWidth / 2}
-                        y={labelY}
-                        text-anchor="middle"
-                        class:list={["ci-grade", { top: isTop }]}
-                      >
-                        {s.grade}
-                      </text>
-                    </>
-                  );
-                })}
-              </svg>
-            )}
-          </article>
-        );
-      })}
-    </div>
+    <div class="ci-grid" set:html={tiles.html} />
     {hasMore && (
       <label class="ci-more-toggle" for={expandId}>
         {t(m.showMore, { count: instructors.length })}
@@ -197,7 +69,9 @@ function filterHref(instructor: InstructorSummary): string {
   </section>
 )}
 
-<style>
+<style is:global>
+  /* Global, since the tiles are built as one string without Astro's scope
+     class; every class here is this component's own. */
   .course-instructors {
     display: flex;
     flex-direction: column;
@@ -212,7 +86,7 @@ function filterHref(instructor: InstructorSummary): string {
     gap: var(--space-1) var(--space-3);
   }
 
-  h2 {
+  .ci-head h2 {
     margin: 0;
     font-family: var(--font-serif);
     font-size: var(--font-size-lg);
@@ -377,6 +251,7 @@ function filterHref(instructor: InstructorSummary): string {
   }
 
   .ci-grade {
+    text-anchor: middle;
     font-size: 9px;
     font-weight: 500;
     fill: var(--color-chart-axis);

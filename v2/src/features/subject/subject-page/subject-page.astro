@@ -30,11 +30,7 @@ import {
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
-import {
-  formatCompactCount,
-  formatCount,
-  formatShortGpa,
-} from "../../../i18n/format.ts";
+import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
@@ -43,7 +39,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
@@ -51,7 +47,6 @@ import SaveImage from "../../../ui/save-image/save-image.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
-import { courseHeadingMessages } from "../../course/course-heading/course-heading.messages.ts";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
@@ -385,32 +380,14 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     <h1>{displayName}</h1>
     <div class="facts">
       {scoped.grades.kind === "graded" && (
-        <div class="gpa">
-          <span class="numeral big">
-            {formatShortGpa(gpaOf(scoped.grades.counts))}
-          </span>
-          <span class="gpa-text">
-            <span class="label">
-              <TimeframePopover
-                label={heroGpaLabel}
-                timeframe={effectiveTimeframe}
-                availability={scoped.availability}
-              />
-              {hasSourcesDisclosure && (
-                <sup class="gpa-sup">
-                  <a
-                    class="gpa-footnote"
-                    href="#sources"
-                    aria-label={t(courseHeadingMessages.sourcesFootnoteAria)}
-                  >
-                    †
-                  </a>
-                </sup>
-              )}
-            </span>
-            <GpaScale gpa={gpaOf(scoped.grades.counts)} tip />
-          </span>
-        </div>
+        <GpaValue gpa={gpaOf(scoped.grades.counts)} sourcesHref="#sources">
+          <TimeframePopover
+            slot="label"
+            label={heroGpaLabel}
+            timeframe={effectiveTimeframe}
+            availability={scoped.availability}
+          />
+        </GpaValue>
       )}
       <p class="meta">
         {scoped.grades.kind === "graded" && (
@@ -790,59 +767,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     margin-top: var(--space-3);
   }
 
-  .gpa {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
-  .big {
+  .facts :global(.big) {
     font-size: 3.25rem;
     line-height: 0.85;
     color: var(--color-heading);
-  }
-
-  .gpa-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-
-  .label {
-    display: inline-flex;
-    align-items: baseline;
-    font-weight: 700;
-  }
-
-  .gpa-sup {
-    line-height: 0;
-  }
-
-  .gpa-footnote {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    margin: -6px -4px -6px -2px;
-    font-size: 0.75em;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: 999px;
-  }
-
-  .gpa-footnote:hover {
-    color: var(--color-link-accent);
-  }
-
-  .gpa-text :global(.gpa-scale) {
-    font-size: var(--font-size-sm);
-  }
-
-  .gpa-text :global(.gpa-scale > span[aria-hidden]) {
-    display: none;
   }
 
   .meta {
@@ -1134,7 +1062,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       font-size: 2.1rem;
     }
 
-    .big {
+    .facts :global(.big) {
       font-size: 2.75rem;
     }
 

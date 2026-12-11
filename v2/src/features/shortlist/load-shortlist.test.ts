@@ -211,7 +211,7 @@ describe("loadShortlistCourses", () => {
     expect(courses[0]?.timeframeFallback).toBeUndefined();
     expect(courses[1]?.range).toBe("Fall 2017");
     expect(courses[1]?.timeframeFallback).toBe(
-      "Last taught Fall 2017 · showing all time",
+      "Last taught Fall 2017, so this shows all years.",
     );
   });
 });

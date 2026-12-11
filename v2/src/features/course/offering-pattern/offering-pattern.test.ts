@@ -67,7 +67,7 @@ describe("summarizeOfferings", () => {
       },
     });
     expect(html).toContain('class="op-cadence ');
-    expect(html).toContain("Not offered recently · last Spring 2023");
+    expect(html).toContain("Not offered since Spring 2023");
     expect(html).toContain(
       "Based on the last 3 academic years of course schedules.",
     );

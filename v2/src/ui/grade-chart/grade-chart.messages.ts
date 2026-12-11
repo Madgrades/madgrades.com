@@ -13,13 +13,13 @@ export const gradeChartMessages = {
   legendNonLetter: /*i18n*/ {
     id: "gradeChart.legendNonLetter",
     message:
-      "{count, plural, one {{name} · # non-letter grade} other {{name} · # non-letter grades}}",
+      "{count, plural, one {{name}: # grade outside A to F} other {{name}: # grades outside A to F}}",
     comment:
       "Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.",
   },
   axisNonLetter: /*i18n*/ {
     id: "gradeChart.axisNonLetter",
-    message: "Non-letter grades (%)",
+    message: "Grades outside A to F (%)",
     comment:
       "Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.",
   },
@@ -31,20 +31,21 @@ export const gradeChartMessages = {
   },
   noNonLetterToCompare: /*i18n*/ {
     id: "gradeChart.noNonLetterToCompare",
-    message: "{name} has no non-letter grades to compare.",
+    message: "{name} has no grades outside A to F to compare.",
     comment:
       "Note under a chart of a selection's non-letter grades when the series it is compared with has none.",
   },
   modeSpans: /*i18n*/ {
     id: "gradeChart.modeSpans",
-    message: "A to F grades from {letter}; non-letter grades from {nonLetter}.",
+    message:
+      "A to F grades are from {letter}. Grades outside A to F are from {nonLetter}.",
     comment:
       "Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'",
   },
   modeSpansScoped: /*i18n*/ {
     id: "gradeChart.modeSpansScoped",
     message:
-      "{name}: A to F grades from {letter}; non-letter grades from {nonLetter}.",
+      "{name}: A to F grades are from {letter}. Grades outside A to F are from {nonLetter}.",
     comment:
       "As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'",
   },

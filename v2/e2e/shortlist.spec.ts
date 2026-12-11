@@ -333,7 +333,7 @@ test.describe("shortlist", { tag: "@journey:course" }, () => {
     await gpaCells.nth(1).evaluate((el) => {
       const notice = document.createElement("span");
       notice.className = "shortlist-fallback-notice";
-      notice.textContent = "Last taught Spring 2000 · showing all time";
+      notice.textContent = "Last taught Spring 2000, so this shows all years.";
       el.appendChild(notice);
     });
 

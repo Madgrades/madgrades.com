@@ -22,8 +22,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await expect(chart.locator(".bar.compare")).toHaveCount(3);
     const legend = chart.locator(".legend li");
     await expect(legend).toHaveText([
-      "Cumulative · 78 non-letter grades",
-      "LUDMILA RAO · 14 non-letter grades",
+      "Whole course: 78 grades outside A to F",
+      "LUDMILA RAO: 14 grades outside A to F",
     ]);
     await expect(legend.nth(1).locator(".swatch.compare")).toBeVisible();
     await expect(chart.locator(".bar.compare").first()).toHaveAttribute(
@@ -34,8 +34,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     const table = chart.locator("table");
     await expect(table.locator("thead th")).toHaveText([
       "Grade",
-      "Cumulative: share",
-      "Cumulative: students",
+      "Whole course: share",
+      "Whole course: students",
       "LUDMILA RAO: share",
       "LUDMILA RAO: students",
     ]);
@@ -50,7 +50,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(esl114);
     const sources = page.locator("details#sources");
     await sources.locator("summary").click();
-    await expect(sources).toContainText("Non-letter grades (Cumulative");
+    await expect(sources).toContainText("Grades outside A to F (Whole course");
     const rows = sources.locator(".citation-row");
     await expect(rows).toHaveCount(6);
     const fall2023 = rows.filter({ hasText: "Fall 2023" });
@@ -73,8 +73,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     // The term's own block, then the whole course's over its own terms,
     // never the whole course's count named for the filtered term.
     await expect(headings).toHaveText([
-      "Non-letter grades (Fall 2023)",
-      /^Non-letter grades \(Cumulative, \w+ \d{4} to Fall 2023\)$/,
+      "Grades outside A to F (Fall 2023)",
+      /^Grades outside A to F \(Whole course, \w+ \d{4} to Fall 2023\)$/,
     ]);
     const blocks = sources.locator(".sc-group");
     await expect(blocks.nth(0).locator(".citation-row")).toHaveCount(1);
@@ -87,15 +87,15 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
   }) => {
     await page.goto(popHealth717);
     await expect(page.locator("#grade-chart")).toContainText(
-      "A to F grades from Spring 2006 to Spring 2008; non-letter grades from Spring 2007 to Fall 2014.",
+      "A to F grades are from Spring 2006 to Spring 2008. Grades outside A to F are from Spring 2007 to Fall 2014.",
     );
 
     // A term with only S/U grades is compared like with like.
     await page.goto(`${popHealth717}?termCode=1102`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      "Cumulative · 1,000 non-letter grades",
-      "Fall 2009 · 161 non-letter grades",
+      "Whole course: 1,000 grades outside A to F",
+      "Fall 2009: 161 grades outside A to F",
     ]);
     await expect(chart).toContainText(
       "Fall 2009 has no A to F grades to compare.",
@@ -111,11 +111,11 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(`${artHistory115}?termCode=1264`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      /^Cumulative · \d\.\d\d GPA/,
+      /^Whole course · \d\.\d\d GPA/,
       /^Spring 2026 · \d\.\d\d GPA/,
     ]);
     await expect(chart.locator(".non-letter-disclosure summary")).toHaveText(
-      "37 non-letter grades (Spring 2026)",
+      "37 grades outside A to F (Spring 2026)",
     );
   });
 });

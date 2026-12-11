@@ -19,7 +19,7 @@ const sample = nonLetterFromCounts({
 });
 
 describe("NonLetterGrades", () => {
-  it("renders nothing when there are no non-letter grades", async () => {
+  it("renders nothing when there are no grades outside A to F", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NonLetterGrades, {
       props: { nonLetter: noNonLetterGrades },
@@ -34,7 +34,7 @@ describe("NonLetterGrades", () => {
       props: { nonLetter: sample, afTotal: 1000, mode: "disclosure" },
     });
     expect(html).toContain("<details");
-    expect(html).toContain("154 non-letter grades");
+    expect(html).toContain("154 grades outside A to F");
     expect(html).toContain("Satisfactory");
     expect(html).toContain("Unsatisfactory");
     expect(html).toContain("Progress");
@@ -80,7 +80,7 @@ describe("NonLetterGrades", () => {
         },
       },
     });
-    expect(html).toContain("12 non-letter grades (Fall 2025)");
+    expect(html).toContain("12 grades outside A to F (Fall 2025)");
     expect(html).toMatch(/class="scope-name[^"]*">Fall 2025<\/span>/);
     expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
     expect(html).toContain(
@@ -94,7 +94,7 @@ describe("NonLetterGrades", () => {
       props: { nonLetter: sample, afTotal: 0, mode: "expanded" },
     });
     expect(html).toContain("non-letter-expanded");
-    expect(html).toContain("154 non-letter grades (no A to F grades)");
+    expect(html).toContain("154 grades, all outside A to F");
     expect(html).toContain("50.0%");
     expect(html).toContain('role="tooltip"');
     expect(html).not.toContain("<details");
@@ -111,7 +111,7 @@ describe("NonLetterGrades", () => {
       },
     });
     expect(html).toContain(
-      "154 non-letter grades for Fall 2025 (no A to F grades)",
+      "154 grades for Fall 2025, all outside A to F",
     );
   });
 });

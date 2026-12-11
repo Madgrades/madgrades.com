@@ -31,14 +31,16 @@ export function citationRowsMarkup(
   const selectedLabel = t(m.selectedTerm);
   const csvLabel = t(m.csv);
   const reportTitle = t(m.reportIssue);
+  // A row a table GPA's § links to is that GPA's footnote: focusable, it
+  // starts with the same mark, then names its term. Built once per list.
+  const mark =
+    idPrefix === undefined
+      ? undefined
+      : markup`<span class="citation-mark" data-footnote-mark>${termFootnoteMark}</span> `;
+  const footnote =
+    idPrefix === undefined ? undefined : markup` data-footnote tabindex="-1"`;
   return markup`${citations.map((citation) => {
     const marked = card && citation.highlighted;
-    // A row a table GPA's § links to is that GPA's footnote: it starts with
-    // the same mark, then names its term.
-    const mark =
-      idPrefix === undefined
-        ? undefined
-        : markup`<span class="citation-mark" data-footnote-mark>${termFootnoteMark}</span> `;
     const term = markup`<span class="citation-term">${mark}${citation.termLabel}</span>`;
     const links = termSourceLinksMarkup({
       pdfHref: citation.pdfHref,
@@ -70,7 +72,7 @@ export function citationRowsMarkup(
       id === undefined || citation.counts === undefined
         ? undefined
         : markup`<span class="citation-gpa">${gpaLine(citation.counts)}</span>`;
-    return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}${attr("data-footnote", id === undefined ? undefined : "")}${attr("tabindex", id === undefined ? undefined : "-1")}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
+    return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}${footnote}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
   })}`;
 }
 

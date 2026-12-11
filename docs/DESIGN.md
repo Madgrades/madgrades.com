@@ -177,6 +177,30 @@ reference, not a dashboard.
   404 page.
 - No sign-in: the site has no accounts.
 
+### Footnotes (owner, 2026-12-11)
+
+A † is a footnote mark, and readers expect its footnote further down the
+same page. So:
+
+- Every dagger links to a footnote on the same page, below it: an in-page
+  fragment (`FootnoteRef`, whose `href` is typed `#...`). A dagger never
+  navigates to another page. A footnote may link to more sources elsewhere.
+- The footnote starts with the same mark and names what it explains, such
+  as "† Weighted GPA (PSYCH 202: Cumulative, Fall 1996 to Spring 2026)",
+  then shows the calculation and its sources. Its mark carries
+  `data-footnote-mark`.
+- One mark, one footnote. Two footnotes on a page get † and ‡ (a compared
+  pair, or a filtered GPA and the whole course's); more get †1, †2 and on
+  (a shortlist). `footnoteMarks` in `v2/src/domain/share/footnote-mark.ts`
+  hands them out. A GPA by term table's GPAs use §, and each links to its
+  term's row, which starts "§" and the term.
+- Clicking a dagger opens a folded footnote, scrolls to it and focuses it
+  (the footnote has `data-footnote` and `tabindex="-1"`); Back returns to
+  the dagger with focus on it. `v2/src/site/footnote-links.ts` does both.
+- Guards: `e2e/footnotes.spec.ts` checks every dagger on each page kind
+  (same-page fragment, target below, same mark, one footnote per mark) and
+  clicks each on the compare page and the shortlist.
+
 ## 6. Copy voice
 
 - Plain words that say what the tap does. Sentence case.
@@ -226,6 +250,7 @@ text uses CJK system fonts listed after the Latin web fonts in
 | Press feedback on every tappable | `.button:active` and link hover styles in `global.css`; reviewed |
 | No color literals | review; literals live only in `v2/src/theme/` |
 | Back lands where expected | back-contract e2e spec |
+| Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
 | Every island has stories; every server component a Container API test or page screenshot | `*.stories.tsx` beside each island; `e2e/screenshots.spec.ts` |
 | Light and dark look right | screenshot tests |
 | Every string translated | i18n lint and catalog test |

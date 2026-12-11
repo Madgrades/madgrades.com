@@ -78,6 +78,30 @@ test.describe("home", { tag: "@journey:home" }, () => {
     });
   }
 
+  test("the beta banner leaves the mobile scroll cue above the fold", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      // The beta's one-time welcome would cover the page.
+      localStorage.setItem("madgrades.betaWelcome.v1", "shown");
+    });
+    for (const [width, height] of [
+      [375, 812],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/?beta=1");
+      await expect(page.locator("[data-beta-banner]")).toBeVisible();
+      const cue = page.getByRole("link", { name: "More below" });
+      await expect(cue).toBeVisible();
+      const box = await cue.boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+        height,
+      );
+    }
+  });
+
   test("hero specimen starts deterministically on Mathematics and mixes entity types", async ({
     page,
   }, info) => {

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { betaInviteTracker } from "../utils/betaInviteEvents";
-import { buildBetaUrl } from "../utils/betaUrl";
+import { choseNew, newInviteHref } from "../utils/rolloutChoice";
 import "../styles/containers/BetaPreviewSeam.scss";
 
 const STORAGE_KEY = "madgrades.betaSeam.dismissed.v1";
@@ -9,7 +9,11 @@ const STORAGE_KEY = "madgrades.betaSeam.dismissed.v1";
 // One tracker per page load, so the view counts once across route changes.
 const tracker = betaInviteTracker(() => window.gtag);
 
+// A visitor who already chose the new variant has no use for the invite.
 function readDismissed() {
+  if (choseNew(document.cookie)) {
+    return true;
+  }
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "true";
   } catch {
@@ -43,7 +47,7 @@ const BetaPreviewSeam = () => {
     return null;
   }
 
-  const betaHref = buildBetaUrl(
+  const newHref = newInviteHref(
     location.pathname,
     location.search,
     location.hash,
@@ -52,22 +56,22 @@ const BetaPreviewSeam = () => {
   return (
     <aside
       className="BetaPreviewSeam"
-      aria-label="New Madgrades beta preview"
+      aria-label="The new Madgrades"
       data-beta-preview-seam
     >
       <div className="beta-seam-surface">
         <div className="beta-seam-inner">
           <div className="beta-seam-copy">
-            <span className="beta-seam-pill">Beta</span>
+            <span className="beta-seam-pill">New</span>
             <span className="beta-seam-headline">
               There&apos;s a new Madgrades.
             </span>
             <a
               className="beta-seam-cta"
-              href={betaHref}
+              href={newHref}
               onClick={() => tracker.click(pagePath)}
             >
-              <span>Try the beta</span>
+              <span>Try the new Madgrades</span>
               <svg
                 className="beta-seam-arrow"
                 width="14"
@@ -90,7 +94,7 @@ const BetaPreviewSeam = () => {
             type="button"
             className="beta-seam-dismiss"
             onClick={dismiss}
-            aria-label="Dismiss beta preview banner"
+            aria-label="Dismiss the new Madgrades invite"
           >
             ×
           </button>

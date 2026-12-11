@@ -2,24 +2,33 @@
 # production build and its size budgets, the Playwright suite against a
 # hermetic stack, and server render times against the API. Screenshots and
 # Lighthouse run locally (docs/TESTING.md).
+#
+# `check`, `End-to-end` and `Docker image` are required checks on main, so
+# they run on every pull request and merge queue entry. A change with
+# nothing under v2/ (docs, v1) skips their steps and passes in seconds: a
+# workflow-level path filter would leave a required check pending forever,
+# and a skipped job could hide a failed one it depends on.
 name: v2
 
 on:
   pull_request:
-    paths: ["v2/**", ".github/workflows/v2.yml"]
+  merge_group:
   push:
     branches: [main]
-    paths: ["v2/**", ".github/workflows/v2.yml"]
 
 permissions:
   contents: read
 
+# A newer push to a pull request cancels its older run. Runs on main and in
+# the merge queue never cancel each other, so every commit on main gets a
+# full result.
 concurrency:
-  group: v2-${{ github.ref }}
-  cancel-in-progress: true
+  group: v2-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
+    # Exactly `npm run check`, which agents run before pushing.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -29,20 +38,24 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          fetch-depth: 0
+          filter: blob:none
+      - id: changes
+        uses: ./.github/actions/v2-changed
+      - if: steps.changes.outputs.v2 == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: v2/.nvmrc
           cache: npm
           cache-dependency-path: v2/package-lock.json
-      - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm run typecheck
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
+      - name: Install
+        if: steps.changes.outputs.v2 == 'true'
+        run: npm ci
+      - name: Check
+        if: steps.changes.outputs.v2 == 'true'
+        run: npm run check
         env:
           PUBLIC_GIT_REV: ${{ github.sha }}
-      - run: npm run budgets
 
   e2e:
     name: End-to-end
@@ -61,27 +74,57 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          fetch-depth: 0
+          filter: blob:none
+      - id: changes
+        uses: ./.github/actions/v2-changed
+      - if: steps.changes.outputs.v2 == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: v2/.nvmrc
           cache: npm
           cache-dependency-path: v2/package-lock.json
-      - run: npm ci
+      - name: Install
+        if: steps.changes.outputs.v2 == 'true'
+        run: npm ci
       - name: Find the Playwright version
+        if: steps.changes.outputs.v2 == 'true'
         id: playwright
         run: echo "version=$(npx playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright's browsers
+        if: steps.changes.outputs.v2 == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
+      # The runner image's apt mirror sometimes lists no Ubuntu packages
+      # ("Unable to locate package fonts-unifont"), which fails the install
+      # before any test runs. That is the runner, not the change, so the
+      # system packages get three tries on a fresh package list.
+      - name: Install the browser's system packages
+        if: steps.changes.outputs.v2 == 'true'
+        run: |
+          for attempt in 1 2 3; do
+            if sudo apt-get update && npx playwright install-deps chromium; then
+              exit 0
+            fi
+            echo "::warning title=apt::system packages failed (try $attempt of 3)"
+            sleep 15
+          done
+          exit 1
+      - name: Install the browser
+        if: steps.changes.outputs.v2 == 'true'
+        run: npx playwright install chromium
+      - name: Build
+        if: steps.changes.outputs.v2 == 'true'
+        run: npm run build
         env:
           PUBLIC_GIT_REV: ${{ github.sha }}
-      - run: npm run e2e:hermetic
+      - name: Run the suite on the hermetic stack
+        if: steps.changes.outputs.v2 == 'true'
+        run: npm run e2e:hermetic
       - name: Keep the report and traces of a failed run
-        if: failure()
+        if: failure() && steps.changes.outputs.v2 == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
@@ -96,7 +139,8 @@ jobs:
     # and the latest course-db release (docs/PERFORMANCE.md). It needs
     # Docker and steady timings, so it runs on the self-hosted runner, and
     # only once one is registered (the PERF_RUNNER variable); never for a
-    # fork's pull request, since this repository is public.
+    # fork's pull request, since this repository is public. Not required,
+    # so it may skip whole.
     if: >-
       vars.PERF_RUNNER == 'true' &&
       (github.event_name == 'push' ||
@@ -110,14 +154,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          fetch-depth: 0
+          filter: blob:none
+      - id: changes
+        uses: ./.github/actions/v2-changed
+      - if: steps.changes.outputs.v2 == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: v2/.nvmrc
           cache: npm
           cache-dependency-path: v2/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - run: npm run perf
+      - if: steps.changes.outputs.v2 == 'true'
+        run: npm ci
+      - if: steps.changes.outputs.v2 == 'true'
+        run: npm run build
+      - if: steps.changes.outputs.v2 == 'true'
+        run: npm run perf
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
@@ -126,7 +178,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Main publishes the image the Compose stack pins by digest, only after
-    # it boots; pull requests build and boot it without pushing.
+    # it boots; pull requests and the merge queue build and boot it without
+    # pushing.
     permissions:
       contents: read
       packages: write
@@ -135,16 +188,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - id: changes
+        uses: ./.github/actions/v2-changed
       - name: Set up Buildx
+        if: steps.changes.outputs.v2 == 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Log in to GitHub Container Registry
-        if: github.event_name == 'push'
+        if: steps.changes.outputs.v2 == 'true' && github.event_name == 'push'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build image
+        if: steps.changes.outputs.v2 == 'true'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: v2
@@ -158,6 +217,7 @@ jobs:
       # image with dummy settings and check it answers /lang, which needs
       # no API, before anything is pushed.
       - name: Boot the image and check it serves a page
+        if: steps.changes.outputs.v2 == 'true'
         run: |
           docker run -d --name site-smoke -p 8080:8080 \
             -e API_URL=http://127.0.0.1:1 -e SITE_KEY=smoke \
@@ -175,8 +235,16 @@ jobs:
           # exit cleanly on it, not wait for Docker's SIGKILL (#220).
           docker stop -t 20 site-smoke
           test "$(docker inspect -f '{{.State.ExitCode}}' site-smoke)" = 0
+      # Main's runs no longer cancel each other, so an older run can finish
+      # after a newer one. Every commit's sha tag is pushed; `latest` moves
+      # only while this commit is still main's tip, so it never goes back.
       - name: Push the checked image from main
-        if: github.event_name == 'push'
+        if: steps.changes.outputs.v2 == 'true' && github.event_name == 'push'
         run: |
           docker push ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
-          docker push ghcr.io/madgrades/site-v2:latest
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" = "${{ github.sha }}" ]; then
+            docker push ghcr.io/madgrades/site-v2:latest
+          else
+            echo "main moved on to $tip; leaving latest to its run"
+          fi

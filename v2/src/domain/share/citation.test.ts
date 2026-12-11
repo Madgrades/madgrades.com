@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatCitations } from "./citation.ts";
 
-const fixedDate = new Date("2026-12-10T15:30:00.000Z");
+const fixedDay = "2026-12-10";
 
 describe("formatCitations", () => {
   it("formats APA and BibTeX citations for a course page with listing", () => {
@@ -12,7 +12,7 @@ describe("formatCitations", () => {
         listing: "COMP SCI 577",
       },
       url: "https://madgrades.com/courses/gxsj/introduction-to-algorithms?range=5y",
-      accessedAt: fixedDate,
+      accessedOn: fixedDay,
     });
 
     expect(result.key).toBe("madgrades_comp_sci_577_2026");
@@ -40,7 +40,7 @@ describe("formatCitations", () => {
         abbreviation: "COMP SCI",
       },
       url: "https://madgrades.com/subjects/266/computer-sciences",
-      accessedAt: fixedDate,
+      accessedOn: fixedDay,
     });
 
     expect(result.key).toBe("madgrades_comp_sci_2026");
@@ -62,11 +62,13 @@ describe("formatCitations", () => {
         name: "Marc Renault",
       },
       url: "https://madgrades.com/instructors/kvme/marc-renault",
-      accessedAt: fixedDate,
+      accessedOn: fixedDay,
     });
 
     expect(result.key).toBe("madgrades_marc_renault_2026");
-    expect(result.apa).toContain("Marc Renault grade distributions [Data set].");
+    expect(result.apa).toContain(
+      "Marc Renault grade distributions [Data set].",
+    );
     expect(result.bibtex).toContain(
       "title = {{Marc Renault Grade Distributions}},",
     );
@@ -79,7 +81,7 @@ describe("formatCitations", () => {
         term: "Spring 2026",
       },
       url: "https://madgrades.com/terms/spring-2026",
-      accessedAt: fixedDate,
+      accessedOn: fixedDay,
     });
 
     expect(result.key).toBe("madgrades_spring_2026_2026");
@@ -97,7 +99,7 @@ describe("formatCitations", () => {
         listing: "COMP SCI 368",
       },
       url: "https://madgrades.com/courses/abcd",
-      accessedAt: new Date("2026-01-05T00:00:00.000Z"),
+      accessedOn: "2026-01-05",
     });
 
     expect(result.apa).toContain("Retrieved January 5, 2026");
@@ -115,7 +117,7 @@ describe("formatCitations", () => {
         listing: "COMP SCI 577",
       },
       url: "https://madgrades.com/courses/gxsj",
-      accessedAt: fixedDate,
+      accessedOn: fixedDay,
     });
 
     expect(result.apa).not.toContain("\u2014");

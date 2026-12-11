@@ -30,6 +30,13 @@ let copyResetTimer: number | undefined;
 const citeResetTimers = new Map<string, number>();
 let wiredDialog: HTMLDialogElement | null = null;
 
+/** Today as the reader's calendar shows it, `YYYY-MM-DD`. */
+function readerDay(now: Date): string {
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${String(now.getFullYear())}-${month}-${day}`;
+}
+
 function isCoarsePointer(): boolean {
   return (
     typeof window.matchMedia === "function" &&
@@ -259,7 +266,7 @@ export function openShareDrawer(options: OpenShareOptions): void {
       const formatted = formatCitations({
         target: options.citation,
         url: shareUrl,
-        accessedAt: new Date(),
+        accessedOn: readerDay(new Date()),
       });
       dialog.dataset.citeApa = formatted.apa;
       dialog.dataset.citeBibtex = formatted.bibtex;

@@ -21,7 +21,8 @@ interface Formats {
   wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
   list: Intl.ListFormat;
-  date: Intl.DateTimeFormat;
+  day: Intl.DateTimeFormat;
+  campusDate: Intl.DateTimeFormat;
 }
 
 function formatsFor(locale: FormatLocale): Formats {
@@ -50,9 +51,17 @@ function formatsFor(locale: FormatLocale): Formats {
     }),
     uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
     list: new Intl.ListFormat(locale, { type: "unit", style: "short" }),
-    date: new Intl.DateTimeFormat(locale, {
+    // A plain calendar day is stored as midnight UTC, so it is read back in
+    // UTC; any other zone shows the day before west of Greenwich.
+    day: new Intl.DateTimeFormat(locale, {
       dateStyle: "long",
       timeZone: "UTC",
+    }),
+    // An instant is shown as the day it is on campus, not in UTC, which is
+    // already tomorrow for Madison after 6 pm.
+    campusDate: new Intl.DateTimeFormat(locale, {
+      dateStyle: "long",
+      timeZone: "America/Chicago",
     }),
   };
 }
@@ -118,7 +127,15 @@ export function formatList(items: readonly string[]): string {
   return formats().list.format(items);
 }
 
-/** A calendar date in UTC, such as `December 10, 2026`. */
-export function formatDate(value: Date): string {
-  return formats().date.format(value);
+/**
+ * A plain calendar day, `YYYY-MM-DD`, such as `December 10, 2026`: the same
+ * day in every time zone, on the server and in the browser.
+ */
+export function formatDay(day: string): string {
+  return formats().day.format(new Date(`${day}T00:00:00Z`));
+}
+
+/** The day an instant falls on in Madison, such as `December 10, 2026`. */
+export function formatCampusDate(value: Date): string {
+  return formats().campusDate.format(value);
 }

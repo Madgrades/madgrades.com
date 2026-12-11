@@ -16,7 +16,7 @@ import { analytics } from "../../site/analytics.ts";
 import { resolveSeason } from "../../domain/season/season.ts";
 import { buildShareUrl } from "../../domain/share/share-url.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
-import { formatDate } from "../../i18n/format.ts";
+import { formatCampusDate } from "../../i18n/format.ts";
 import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import {
@@ -110,7 +110,7 @@ const printUrl = buildShareUrl(
   `${canonical}${Astro.url.search}`,
   cookieTimeframe,
 );
-const printDate = formatDate(chrome.now);
+const printDate = formatCampusDate(chrome.now);
 ---
 
 <!doctype html>

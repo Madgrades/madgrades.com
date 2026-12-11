@@ -159,7 +159,7 @@ describe("SearchBox", () => {
       target: { value: "alg" },
     });
     const preview = await screen.findByRole("option", {
-      name: "Introduction to Algorithms",
+      name: /^COMP SCI 577 Introduction to Algorithms/,
     });
     expect(preview).toHaveAttribute(
       "href",
@@ -175,21 +175,23 @@ describe("SearchBox", () => {
     expect(container.querySelectorAll(".search-box-live-bar")).toHaveLength(7);
 
     expect(container.querySelector(".search-box-preview-btn")).toBeNull();
-    const sparkBtn = screen.getByRole("button", {
-      name: "Preview grade distribution: Elementary Matrix and Linear Algebra",
-    });
+    // A pointer-only shortcut, hidden from assistive technology.
+    const sparkBtn = screen.getByLabelText(
+      "Preview grade distribution: Elementary Matrix and Linear Algebra",
+    );
     expect(sparkBtn).toHaveAttribute("aria-pressed", "false");
     fireEvent.click(sparkBtn);
-    expect(
-      await screen.findByRole("option", {
-        name: "Elementary Matrix and Linear Algebra",
-      }),
-    ).toHaveTextContent("MATH 340");
+    // The preview card, the first option, now shows the second course.
+    await vi.waitFor(() => {
+      expect(screen.getAllByRole("option")[0]).toHaveAccessibleName(
+        /^MATH 340 Elementary Matrix and Linear Algebra/,
+      );
+    });
     expect(sparkBtn).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(sparkBtn);
     expect(
       await screen.findByRole("option", {
-        name: "Introduction to Algorithms",
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       }),
     ).toHaveTextContent("COMP SCI 577");
     expect(sparkBtn).toHaveAttribute("aria-pressed", "false");
@@ -218,7 +220,7 @@ describe("SearchBox", () => {
       const input = screen.getByRole("combobox");
       fireEvent.input(input, { target: { value: "COMP SCI 577" } });
       const preview = await screen.findByRole("option", {
-        name: "Introduction to Algorithms",
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       });
       expect(preview).toHaveClass("is-confident");
       fireEvent.keyDown(input, { key: "Enter" });
@@ -243,7 +245,9 @@ describe("SearchBox", () => {
     fireEvent.click(chip);
     expect(screen.getByRole("combobox")).toHaveValue("COMP SCI 300");
     expect(
-      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+      await screen.findByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -268,7 +272,9 @@ describe("SearchBox", () => {
     fireEvent.click(screen.getByRole("link", { name: "Mathematics" }));
     expect(screen.getByRole("combobox")).toHaveValue("Mathematics");
     expect(
-      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+      await screen.findByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -330,7 +336,9 @@ describe("SearchBox", () => {
     const input = screen.getByRole("combobox");
     fireEvent.input(input, { target: { value: "alg" } });
     expect(
-      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+      await screen.findByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
+      }),
     ).toBeInTheDocument();
 
     fireEvent.input(input, { target: { value: "algo" } });
@@ -351,7 +359,9 @@ describe("SearchBox", () => {
       instructors: [],
     });
     expect(
-      await screen.findByRole("option", { name: "Introduction to Algorithms" }),
+      await screen.findByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -376,7 +386,7 @@ describe("SearchBox", () => {
     fireEvent.input(input, { target: { value: "alg" } });
     expect(
       await screen.findByRole("option", {
-        name: "Introduction to Algorithms",
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       }),
     ).toHaveTextContent("COMP SCI 577");
 
@@ -386,38 +396,41 @@ describe("SearchBox", () => {
     fireEvent.pointerEnter(secondary, { pointerType: "mouse" });
     fireEvent.focus(secondary);
     expect(
-      screen.getByRole("option", { name: "Introduction to Algorithms" }),
-    ).toBeInTheDocument();
-
-    const sparkBtn = screen.getByRole("button", {
-      name: "Preview grade distribution: Elementary Matrix and Linear Algebra",
-    });
-    fireEvent.pointerEnter(sparkBtn, { pointerType: "mouse" });
-    expect(
-      await screen.findByRole("option", {
-        name: "Elementary Matrix and Linear Algebra",
+      screen.getByRole("option", {
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       }),
     ).toBeInTheDocument();
+
+    // A pointer-only shortcut, hidden from assistive technology.
+    const sparkBtn = screen.getByLabelText(
+      "Preview grade distribution: Elementary Matrix and Linear Algebra",
+    );
+    fireEvent.pointerEnter(sparkBtn, { pointerType: "mouse" });
+    await vi.waitFor(() => {
+      expect(screen.getAllByRole("option")[0]).toHaveAccessibleName(
+        /^MATH 340 Elementary Matrix and Linear Algebra/,
+      );
+    });
 
     fireEvent.pointerLeave(sparkBtn, { pointerType: "mouse" });
     expect(
       await screen.findByRole("option", {
-        name: "Introduction to Algorithms",
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       }),
     ).toBeInTheDocument();
 
     fireEvent.keyDown(input, { key: "ArrowDown" });
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    expect(
-      await screen.findByRole("option", {
-        name: "Elementary Matrix and Linear Algebra",
-      }),
-    ).toBeInTheDocument();
+    await vi.waitFor(() => {
+      expect(screen.getAllByRole("option")[0]).toHaveAccessibleName(
+        /^MATH 340 Elementary Matrix and Linear Algebra/,
+      );
+    });
 
     fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(
       await screen.findByRole("option", {
-        name: "Introduction to Algorithms",
+        name: /^COMP SCI 577 Introduction to Algorithms/,
       }),
     ).toBeInTheDocument();
   });
@@ -441,13 +454,15 @@ describe("SearchBox", () => {
       fireEvent.input(input, { target: { value: "alg" } });
       expect(
         await screen.findByRole("option", {
-          name: "Introduction to Algorithms",
+          name: /^COMP SCI 577 Introduction to Algorithms/,
         }),
       ).toBeInTheDocument();
 
       fireEvent.blur(input, { relatedTarget: null });
       expect(
-        screen.getByRole("option", { name: "Introduction to Algorithms" }),
+        screen.getByRole("option", {
+          name: /^COMP SCI 577 Introduction to Algorithms/,
+        }),
       ).toBeVisible();
     } finally {
       dialog.remove();
@@ -560,7 +575,9 @@ describe("SearchBox", () => {
     fireEvent.input(screen.getByRole("combobox"), {
       target: { value: "algorithms" },
     });
-    await screen.findByRole("option", { name: "Introduction to Algorithms" });
+    await screen.findByRole("option", {
+      name: /^COMP SCI 577 Introduction to Algorithms/,
+    });
 
     expect(suggest).toHaveBeenCalledTimes(1);
     expect(searchCourses).not.toHaveBeenCalled();
@@ -582,9 +599,12 @@ describe("SearchBox", () => {
     fireEvent.input(input, { target: { value: "algo" } });
     await screen.findByRole("option", { name: /Introduction to Algorithms/ });
 
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "1 suggestion available",
-    );
+    // The count waits for typing to settle before it is announced.
+    await vi.waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "1 suggestion available",
+      );
+    });
 
     fireEvent.keyDown(input, { key: "Escape" });
     expect(input).toHaveAttribute("aria-expanded", "false");
@@ -649,7 +669,7 @@ describe("SearchBox", () => {
       target: { value: "cs 577" },
     });
     const preview = await screen.findByRole("option", {
-      name: "Introduction to Algorithms",
+      name: /^COMP SCI 577 Introduction to Algorithms/,
     });
     expect(suggest).toHaveBeenCalledWith(
       "cs 577",

@@ -156,6 +156,13 @@ describe("CourseComparison", () => {
     expect(html).toContain('<option value="1254" data-note="3.35">');
     expect(html).toContain("3.15");
     expect(html).toContain("Avg GPA");
+    // Each course's GPA goes through ui/gpa-value with its own Sources block.
+    expect(html).toMatch(
+      /<span class="numeral big[^"]*" data-sources="#sources-course-1">3\.35<\/span>/,
+    );
+    expect(html).toMatch(
+      /<span class="numeral big[^"]*" data-sources="#sources-course-2">3\.15<\/span>/,
+    );
     expect(html).toContain("B to AB");
     expect(html).toContain("10 grades");
     expect(html).toContain('href="/search?compareWith=gmup&amp;replacing=1"');

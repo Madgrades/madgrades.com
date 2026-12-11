@@ -168,13 +168,17 @@ describe("CoursePage heading", () => {
       },
     );
     const heading = headingOf(html);
-    expect(heading).toContain('<span class="numeral big">3.00</span>');
-    expect(heading).toContain('<span class="gpa-scope">Fall 2024</span>');
+    expect(heading).toMatch(/<span class="numeral big[^"]*"[^>]*>3\.00<\/span>/);
     expect(heading).toContain(">Avg GPA<");
     expect(heading).not.toContain("All-time Avg GPA");
     expect(heading).toContain("100 grades");
     expect(heading).not.toContain("Fall 1996 to Spring 2026");
     expect(heading).toContain('href="#sources-selection"');
+    // Rendered through ui/gpa-value, which marks the number for the canaries.
+    expect(heading).toMatch(
+      /<span class="numeral big[^"]*" data-sources="#sources-selection">3\.00<\/span>/,
+    );
+    expect(heading).toMatch(/<span class="gpa-scope[^"]*">Fall 2024<\/span>/);
     expect(html).toContain("Cumulative vs. Fall 2024");
   });
 
@@ -200,8 +204,8 @@ describe("CoursePage heading", () => {
       },
     );
     const heading = headingOf(html);
-    expect(heading).toContain('<span class="numeral big">4.00</span>');
-    expect(heading).toContain('<span class="gpa-scope">Marc Renault</span>');
+    expect(heading).toMatch(/<span class="numeral big[^"]*"[^>]*>4\.00<\/span>/);
+    expect(heading).toMatch(/<span class="gpa-scope[^"]*">Marc Renault<\/span>/);
     expect(heading).toContain("All-time Avg GPA");
     expect(heading).toContain("10 grades");
     expect(heading).toContain("Spring 2025");
@@ -234,7 +238,7 @@ describe("CoursePage heading", () => {
     const html = await render({ instructorId: undefined, termCode: undefined });
     const heading = headingOf(html);
     expect(heading).toContain("All-time Avg GPA");
-    expect(heading).not.toContain("gpa-scope");
+    expect(heading).not.toMatch(/<span class="gpa-scope/);
     expect(heading).toContain('href="#sources"');
     expect(html).not.toContain("sources-selection");
     expect(html).not.toContain("sources-cumulative");
@@ -406,7 +410,7 @@ describe("CoursePage timeframe scoping", () => {
     );
     const note = (value: string) =>
       new RegExp(`<option value="${value}"[^>]*data-note="([^"]*)"`).exec(html)?.[1];
-    expect(headingOf(html)).toContain('<span class="numeral big">3.80</span>');
+    expect(headingOf(html)).toMatch(/<span class="numeral big[^"]*"[^>]*>3\.80<\/span>/);
     expect(note("001")).toBe("3.80");
     expect(note("002")).toBe("2.85");
     expect(note(String(fall.code))).toBe("3.80");

@@ -27,14 +27,14 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 
 | Surface | Component | Number shown | Filters | † | Sources | Correct | Gap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Course headline | `features/course/course-heading` | Avg GPA, grade count | timeframe, instructor, semester | yes | yes | yes | |
+| Course headline | `ui/gpa-value` in `features/course/course-heading` | Avg GPA, grade count | timeframe, instructor, semester | yes | yes | yes | |
 | Course grade chart legend | `ui/grade-chart` | series GPA (filtered and cumulative) | as above | yes | yes, one block per series | yes | |
 | Course grade chart bars | `ui/grade-chart` | share and count per grade | as above | via legend | formula inputs | yes | |
 | Course GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | instructor | no | term rows link PDF and CSV, no per-term formula | yes | #592 |
 | Course instructor picker | `features/course/course-filters` | GPA per instructor option | timeframe, semester | no | via the page the pick opens | yes (fixed in #590) | |
 | Course semester picker | `features/course/course-filters` | GPA per semester option | instructor | no | via the page the pick opens | yes (fixed in #590) | |
 | Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page | yes | #597 |
-| Course compare mode | `features/course/course-comparison` | each course's GPA | timeframe | no | no | yes | in progress elsewhere |
+| Course compare mode | `ui/gpa-value` in `features/course/course-comparison` | each course's GPA | each course's instructor and semester | yes | yes, one block per course (#599) | yes | |
 | Instructor headline | `ui/gpa-value` in `features/instructor/instructor-page` | Avg GPA, grade count | timeframe | yes | yes | yes (range label fixed in #606) | |
 | Instructor GPA by term chart | `ui/gpa-chart` | GPA per term | timeframe | no | term rows | yes | #592 |
 | Subject headline | `ui/gpa-value` in `features/subject/subject-page` | Avg GPA, grade count | timeframe | yes | yes | yes | |
@@ -73,7 +73,8 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 
 ## Keeping it this way
 
-- GPAs render through `ui/gpa-value`, which requires a sources target (#596).
+- GPAs render through `ui/gpa-value`, which requires a sources target (#596):
+  every headline, including the course page's and each compared course's.
 - A convention test fails on GPA formatting outside the allowed modules.
 - `e2e/gpa-provenance.spec.ts` checks each instructor, subject and
   semester page's † opens Sources and ends in the number shown.

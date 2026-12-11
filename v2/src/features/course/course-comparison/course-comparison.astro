@@ -8,7 +8,7 @@
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
-import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
+import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import {
@@ -22,7 +22,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
@@ -317,31 +317,17 @@ const pickerLabels: ComparePickerLabels = {
         <div class="facts">
           {column.course.data.view.grades.kind === "graded" ? (
             <>
-              <p class="gpa">
-                <span class="numeral big">
-                  {formatShortGpa(gpaOf(column.course.data.view.grades.counts))}
-                </span>
-                <span class="gpa-text">
-                  <span class="label">
-                    {t(stat.gpa)}
-                    <sup class="gpa-sup">
-                      <a
-                        class="gpa-footnote"
-                        href={column.course.sourcesHref}
-                        aria-label={t(gradeChartMessages.sourcesFootnoteAria, {
-                          name: column.course.legend,
-                        })}
-                      >
-                        †
-                      </a>
-                    </sup>
-                  </span>
-                  <GpaScale
-                    gpa={gpaOf(column.course.data.view.grades.counts)}
-                    tip
-                  />
-                </span>
-              </p>
+              <GpaValue
+                gpa={gpaOf(column.course.data.view.grades.counts)}
+                sourcesHref={column.course.sourcesHref}
+                size="compact"
+                footnoteLabel={t(gradeChartMessages.sourcesFootnoteAria, {
+                  name: column.course.legend,
+                })}
+                as="p"
+              >
+                <Fragment slot="label">{t(stat.gpa)}</Fragment>
+              </GpaValue>
               <p class="meta">
                 <span
                   title={t(stat.grades, {
@@ -696,33 +682,6 @@ const pickerLabels: ComparePickerLabels = {
     align-items: baseline;
     gap: var(--space-2) var(--space-4);
     margin-top: auto;
-  }
-
-  .gpa {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .big {
-    font-size: 2rem;
-    line-height: 1;
-    color: var(--color-heading);
-  }
-
-  .gpa-text {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-2);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .gpa-text .label {
-    font-weight: 600;
-    color: var(--color-text);
   }
 
   .quick-pills {

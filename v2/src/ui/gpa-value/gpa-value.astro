@@ -13,24 +13,41 @@ interface Props {
   sourcesHref: string;
   /** "eyebrow" sets the label small and uppercase, as on semester pages. */
   labelStyle?: "title" | "eyebrow";
+  /** "compact" sets the number inline with a smaller label, as in a card. */
+  size?: "hero" | "compact";
+  /** The dagger's label, naming the GPA when a page shows several. */
+  footnoteLabel?: string;
   as?: "div" | "p";
 }
 
-const { gpa, sourcesHref, labelStyle = "title", as: Tag = "div" } = Astro.props;
+const {
+  gpa,
+  sourcesHref,
+  labelStyle = "title",
+  size = "hero",
+  footnoteLabel = t(m.sourcesFootnoteAria),
+  as: Tag = "div",
+} = Astro.props;
+// Whose grades these are when a filter narrows them, such as an instructor.
+// Rendered first so a slot whose content is conditional and empty adds no line.
+const scope = Astro.slots.has("scope")
+  ? (await Astro.slots.render("scope")).trim()
+  : "";
 ---
 
-<Tag class="gpa-value gpa">
+<Tag class={size === "compact" ? "gpa-value gpa compact" : "gpa-value gpa"}>
   <span class="numeral big" data-sources={sourcesHref}>
     {formatShortGpa(gpa)}
   </span>
   <span class="gpa-text">
+    {scope !== "" && <span class="gpa-scope" set:html={scope} />}
     <span class:list={["label", labelStyle]}>
       <slot name="label" />
       <sup class="gpa-sup">
         <a
           class="gpa-footnote"
           href={sourcesHref}
-          aria-label={t(m.sourcesFootnoteAria)}
+          aria-label={footnoteLabel}
         >
           †
         </a>
@@ -51,6 +68,10 @@ const { gpa, sourcesHref, labelStyle = "title", as: Tag = "div" } = Astro.props;
     display: flex;
     flex-direction: column;
     line-height: 1.25;
+  }
+  .gpa-scope {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
   .label {
     display: inline-flex;
@@ -90,5 +111,35 @@ const { gpa, sourcesHref, labelStyle = "title", as: Tag = "div" } = Astro.props;
   }
   .gpa-text :global(.gpa-scale > span[aria-hidden]) {
     display: none;
+  }
+  .compact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+  .compact .big {
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--color-heading);
+  }
+  .compact .gpa-text {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm);
+    line-height: inherit;
+    color: var(--color-text-muted);
+  }
+  .compact .gpa-text :global(.gpa-scale) {
+    font-size: 0.85em;
+  }
+  .compact .label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .compact .gpa-text :global(.gpa-scale > span[aria-hidden]) {
+    display: inline;
   }
 </style>

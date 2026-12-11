@@ -13,7 +13,7 @@ import {
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
-import GpaScale from "../../../ui/gpa-scale/gpa-scale.astro";
+import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
@@ -45,8 +45,8 @@ interface Props {
   fallbackNotice?: string | undefined;
   /** Course code for the shortlist Save button. */
   saveCode?: string | undefined;
-  /** In-page anchor (e.g. "#sources") for the superscript GPA footnote link. */
-  sourcesHref?: string | undefined;
+  /** In-page anchor (e.g. "#sources") for the GPA's calculation. */
+  sourcesHref: string;
 }
 const {
   title,
@@ -141,31 +141,15 @@ function parts(listing: Listing): { subject: string; number: string } {
   <h1>{title}</h1>
   {grades.kind === "graded" && (
     <div class="facts">
-      <div class="gpa">
-        <span class="numeral big">{formatShortGpa(gpaOf(grades.counts))}</span>
-        <span class="gpa-text">
-          {scope !== undefined && <span class="gpa-scope">{scope}</span>}
-          <span class="label">
-            <TimeframePopover
-              label={gpaLabel ?? t(m.allTimeGpa)}
-              timeframe={timeframe}
-              availability={timeframeAvailability}
-            />
-            {sourcesHref !== undefined && (
-              <sup class="gpa-sup">
-                <a
-                  class="gpa-footnote"
-                  href={sourcesHref}
-                  aria-label={t(m.sourcesFootnoteAria)}
-                >
-                  †
-                </a>
-              </sup>
-            )}
-          </span>
-          <GpaScale gpa={gpaOf(grades.counts)} tip />
-        </span>
-      </div>
+      <GpaValue gpa={gpaOf(grades.counts)} sourcesHref={sourcesHref}>
+        {scope !== undefined && <Fragment slot="scope">{scope}</Fragment>}
+        <TimeframePopover
+          slot="label"
+          label={gpaLabel ?? t(m.allTimeGpa)}
+          timeframe={timeframe}
+          availability={timeframeAvailability}
+        />
+      </GpaValue>
       <p class="meta">
         <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
           {t(stat.gradesCompact, {
@@ -294,31 +278,12 @@ function parts(listing: Listing): { subject: string; number: string } {
     gap: var(--space-2) var(--space-6);
     margin-top: var(--space-3);
   }
-  .course-heading .gpa {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--space-3);
-    margin: 0;
-  }
   .course-heading .big {
     font-size: 3.25rem;
     line-height: 0.85;
     color: var(--color-heading);
   }
-  .course-heading .gpa-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-  }
-  .gpa-scope {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-  .course-heading .label {
-    display: inline-flex;
-    align-items: baseline;
-    font-weight: 700;
-  }
+  /* The grade chart legend's daggers on this page use these too. */
   .gpa-sup {
     line-height: 0;
   }
@@ -337,12 +302,6 @@ function parts(listing: Listing): { subject: string; number: string } {
   }
   .gpa-footnote:hover {
     color: var(--color-link-accent);
-  }
-  .course-heading .gpa-text .gpa-scale {
-    font-size: var(--font-size-sm);
-  }
-  .course-heading .gpa-text .gpa-scale > span[aria-hidden] {
-    display: none;
   }
   .course-heading .meta {
     display: flex;

@@ -32,6 +32,8 @@ const cites: Readonly<Record<string, string>> = {
   "site/og/og-card-svg.ts": "image; its credit line names the range and source",
   "ui/save-image/save-image.astro":
     "image; its credit names the page and the Registrar",
+  "features/course/course-heading/course-heading.astro":
+    "headline GPA through GpaValue; the drift hint's 5-year GPA links to the Last 5 yrs page, whose headline cites it",
   "features/course/course-filters/course-filters.astro":
     "a picker option can't hold a link; its note is the cited headline GPA its pick opens (#590)",
 };
@@ -39,10 +41,6 @@ const cites: Readonly<Record<string, string>> = {
 /** Known gaps, each tracked by an issue. This list only shrinks. */
 const knownGaps: Readonly<Record<string, string>> = {
   "ui/gpa-chart/gpa-chart-rows.ts": "#592",
-  "features/course/course-heading/course-heading.astro":
-    "#596, moves to GpaValue with the course-page Sources work",
-  "features/course/course-comparison/course-comparison.astro":
-    "#596, compare-mode Sources",
   "features/explore/explore-table/explore-table.astro": "#598",
 };
 

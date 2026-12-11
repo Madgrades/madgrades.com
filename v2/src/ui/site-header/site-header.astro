@@ -14,6 +14,7 @@ import Logo from "../logo/logo.astro";
 import Wordmark from "../logo/wordmark.astro";
 import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
+import PageCorner from "../page-corner/page-corner.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
 import type { NavItem } from "./nav-item.ts";
 import type { SearchBar } from "./search-bar.ts";
@@ -25,8 +26,10 @@ interface Props {
   search: Chrome["search"] | undefined;
   /** On the search page: the box is the bar, with the page's search. */
   bar?: SearchBar | undefined;
+  /** The beta site: the page corner opens once with a welcome. */
+  welcome?: boolean;
 }
-const { active, search, bar } = Astro.props;
+const { active, search, bar, welcome = false } = Astro.props;
 
 const links: readonly {
   item: NavItem;
@@ -150,6 +153,7 @@ const links: readonly {
       </div>
     </div>
   </div>
+  <PageCorner welcome={welcome} />
 </header>
 
 <script is:inline>
@@ -236,6 +240,14 @@ const links: readonly {
   .site-header {
     background: var(--color-header-bg);
     color: var(--color-header-text);
+  }
+
+  /* The page corner (page-corner.css) owns the header's top-right corner,
+     so on phones the bar's last control steps in to leave it clear. On
+     wider screens the theme toggle's own padding keeps its icon clear. */
+  .phone-actions,
+  .search-bar .menu {
+    margin-right: var(--space-4);
   }
 
   .bar {

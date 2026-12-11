@@ -14,6 +14,7 @@ export const siteFooterMessages = {
   instructors: /*i18n*/ { id: "footer.instructors", message: "Instructors" },
   semesters: /*i18n*/ { id: "footer.semesters", message: "Semesters" },
   about: /*i18n*/ { id: "footer.about", message: "About" },
+  whatsNew: /*i18n*/ { id: "footer.whatsNew", message: "What's new" },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
   data: /*i18n*/ {
     id: "footer.data",

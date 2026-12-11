@@ -1004,7 +1004,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.title"
+msgid "whatsNew.launch.cite.title"
 msgstr ""
 
 #. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
@@ -1136,6 +1136,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewColumns"
+msgstr ""
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.alt"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1567,6 +1573,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenanceHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.title"
 msgstr ""
 
 #. Note under the GPA equation stating how many non-letter grades were excluded.
@@ -2200,12 +2211,6 @@ msgstr ""
 msgid "privacy.collectRequestsText"
 msgstr ""
 
-#. Tooltip on an update's date, which links to that update.
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.permalink"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
@@ -2369,11 +2374,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
-msgid "whatsNewPage.intro"
 msgstr ""
 
 #. Footer toggle label to turn New Year confetti animation on or off.
@@ -3159,11 +3159,6 @@ msgid "whatsNew.grades.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.title"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
 msgstr ""
@@ -3266,7 +3261,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.citeAndPrint.summary"
+msgid "whatsNew.launch.cite.body"
 msgstr ""
 
 #. Optional mobile button that opens the system share sheet
@@ -3638,7 +3633,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.gpaMath.summary"
+msgid "whatsNew.launch.sources.body"
 msgstr ""
 
 #. Detail line on a course card that matched via an instructor.
@@ -3713,9 +3708,21 @@ msgstr ""
 msgid "ai.link"
 msgstr ""
 
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.cite.alt"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summaryTitle"
+msgstr ""
+
+#. Description of a screenshot.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.sources.alt"
 msgstr ""
 
 #. js-lingui-explicit-id

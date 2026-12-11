@@ -1,12 +1,24 @@
 import type { MessageDescriptor } from "@lingui/core";
 import type { Season } from "../../domain/terms/term.ts";
 
+/** A product screenshot in the shots folder, captured in every locale. */
+export type WhatsNewShotName = "sources" | "cite" | "phone";
+
+/** A screenshot that shows a highlight, with its description. */
+export interface WhatsNewShot {
+  readonly name: WhatsNewShotName;
+  readonly alt: MessageDescriptor;
+}
+
 /** One thing to try from a launch entry, with the page that shows it. */
 export interface WhatsNewHighlight {
+  /** The page's `#anchor` for this highlight, kept for links to it. */
+  readonly id?: string;
   readonly title: MessageDescriptor;
   readonly body: MessageDescriptor;
-  /** Where to try it; absent for site-wide settings such as the theme. */
+  /** Only when it is about one page a reader would want to open. */
   readonly href?: string;
+  readonly shot?: WhatsNewShot;
 }
 
 interface EntryBase {

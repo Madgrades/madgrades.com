@@ -7,39 +7,9 @@ import type { WhatsNewEntry } from "./whats-new-entry.ts";
  */
 export const whatsNewEntries: readonly WhatsNewEntry[] = [
   {
-    kind: "feature",
-    id: "gpa-math",
-    date: "2026-12-10",
-    title: /*i18n*/ {
-      id: "whatsNew.gpaMath.title",
-      message: "See the math behind every GPA",
-    },
-    summary: /*i18n*/ {
-      id: "whatsNew.gpaMath.summary",
-      message:
-        "Tap the † next to a GPA to see how it was worked out and open the registrar report it came from.",
-    },
-    href: "/courses/gxsj#sources",
-  },
-  {
-    kind: "feature",
-    id: "cite-and-print",
-    date: "2026-12-10",
-    title: /*i18n*/ {
-      id: "whatsNew.citeAndPrint.title",
-      message: "Cite or print any page",
-    },
-    summary: /*i18n*/ {
-      id: "whatsNew.citeAndPrint.summary",
-      message:
-        "Share now has a ready-to-copy citation for your paper, and pages print cleanly on plain paper.",
-    },
-    href: "/courses/gxsj",
-  },
-  {
     kind: "launch",
     id: "new-madgrades",
-    date: "2026-12-09",
+    date: "2026-12-10",
     title: /*i18n*/ {
       id: "whatsNew.launch.title",
       message: "Meet the new Madgrades",
@@ -49,17 +19,72 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
       message:
         "Same grades and the same links you know, rebuilt to be faster and easier to read on your phone.",
     },
+    // The first four open the beta welcome. The ids keep links to the
+    // entries these used to be working.
     highlights: [
       {
+        id: "gpa-math",
         title: /*i18n*/ {
-          id: "whatsNew.launch.fast.title",
-          message: "Pages load faster",
+          id: "whatsNew.launch.sources.title",
+          message: "Every grade shows its sources",
         },
         body: /*i18n*/ {
-          id: "whatsNew.launch.fast.body",
-          message: "Charts show up right away, even on slow campus Wi-Fi.",
+          id: "whatsNew.launch.sources.body",
+          message:
+            "Tap the † for the GPA math, open the exact page of the registrar's PDF, download the CSV, or report a data issue.",
         },
-        href: "/search",
+        href: "/courses/gxsj#sources",
+        shot: {
+          name: "sources",
+          alt: /*i18n*/ {
+            id: "whatsNew.launch.sources.alt",
+            comment: "Description of a screenshot.",
+            message:
+              "The Sources and calculation panel of COMP SCI 577: the weighted GPA formula, then each semester's registrar grade report page with its CSV and a report button.",
+          },
+        },
+      },
+      {
+        id: "cite-and-print",
+        title: /*i18n*/ {
+          id: "whatsNew.launch.cite.title",
+          message: "Cite or print any page",
+        },
+        body: /*i18n*/ {
+          id: "whatsNew.launch.cite.body",
+          message:
+            "Share has an APA or BibTeX citation ready to copy, and pages print cleanly on plain paper.",
+        },
+        href: "/courses/gxsj",
+        shot: {
+          name: "cite",
+          alt: /*i18n*/ {
+            id: "whatsNew.launch.cite.alt",
+            comment: "Description of a screenshot.",
+            message:
+              "The Share sheet for COMP SCI 577 with a QR code, a Copy link button and Cite this page open on an APA citation.",
+          },
+        },
+      },
+      {
+        title: /*i18n*/ {
+          id: "whatsNew.launch.phone.title",
+          message: "Made for your phone",
+        },
+        body: /*i18n*/ {
+          id: "whatsNew.launch.phone.body",
+          message:
+            "The grade chart comes first, and filters fold into one sheet.",
+        },
+        shot: {
+          name: "phone",
+          alt: /*i18n*/ {
+            id: "whatsNew.launch.phone.alt",
+            comment: "Description of a screenshot.",
+            message:
+              "COMP SCI 577 on a phone: the course name, its average GPA, the semester and instructor filters, and the grade chart.",
+          },
+        },
       },
       {
         title: /*i18n*/ {
@@ -75,6 +100,16 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
       },
       {
         title: /*i18n*/ {
+          id: "whatsNew.launch.fast.title",
+          message: "Pages load faster",
+        },
+        body: /*i18n*/ {
+          id: "whatsNew.launch.fast.body",
+          message: "Charts show up right away, even on slow campus Wi-Fi.",
+        },
+      },
+      {
+        title: /*i18n*/ {
           id: "whatsNew.launch.timeframe.title",
           message: "Look at recent years",
         },
@@ -83,7 +118,6 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
           message:
             "Switch any page to the last 5 or 10 years when all time is too much.",
         },
-        href: "/subjects",
       },
       {
         title: /*i18n*/ {
@@ -96,18 +130,6 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
             "Browse every department, see who taught what and when, and go back to Fall 1996.",
         },
         href: "/terms",
-      },
-      {
-        title: /*i18n*/ {
-          id: "whatsNew.launch.phone.title",
-          message: "Made for your phone",
-        },
-        body: /*i18n*/ {
-          id: "whatsNew.launch.phone.body",
-          message:
-            "The grade chart comes first, and filters fold into one sheet.",
-        },
-        href: "/courses/gxsj",
       },
       {
         title: /*i18n*/ {

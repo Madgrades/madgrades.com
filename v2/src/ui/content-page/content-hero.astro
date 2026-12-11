@@ -1,16 +1,17 @@
 ---
-// The centered opening of a text page (About, AI): the page's h1, one
-// subline and an optional slot for the page's main action under them.
+// The centered opening of a text page (About, AI): the page's h1, an
+// optional subline and an optional slot for the page's main action under
+// them.
 interface Props {
   title: string;
-  subtitle: string;
+  subtitle?: string;
 }
 const { title, subtitle } = Astro.props;
 ---
 
 <header class="content-hero">
   <h1>{title}</h1>
-  <p class="subtitle">{subtitle}</p>
+  {subtitle !== undefined && <p class="subtitle">{subtitle}</p>}
   <slot />
 </header>
 

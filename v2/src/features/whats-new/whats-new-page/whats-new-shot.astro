@@ -1,0 +1,95 @@
+---
+// One product screenshot on the What's new page, in the reader's language,
+// framed like a phone's screen. Both themes are in the page; CSS shows the
+// one that matches, and a lazy image that is not shown is never fetched.
+// The files come from scripts/capture-whats-new-shots.ts: AVIF and WebP at
+// 1x and 2x of a 390px-wide phone, with width and height so nothing shifts.
+import type { ImageMetadata } from "astro";
+import { htmlLang } from "../../../i18n/i18n.ts";
+import type { WhatsNewShotName } from "../../../site/whats-new/whats-new-entry.ts";
+
+interface Props {
+  name: WhatsNewShotName;
+  alt: string;
+}
+const { name, alt } = Astro.props;
+
+const files = import.meta.glob<ImageMetadata>("./shots/*.{avif,webp}", {
+  eager: true,
+  import: "default",
+});
+
+function file(theme: string, width: number, format: string): ImageMetadata {
+  const path = `./shots/${name}-${theme}-${htmlLang()}-${String(width)}.${format}`;
+  const found = files[path];
+  if (found === undefined) {
+    throw new Error(`missing What's new screenshot ${path}`);
+  }
+  return found;
+}
+
+// The frame is at most 21rem (336px) wide, the full column on a phone.
+const sizes = "(max-width: 400px) calc(100vw - 2rem), 336px";
+const themes = ["light", "dark"].map((theme) => {
+  const small = file(theme, 390, "webp");
+  return {
+    theme,
+    avif: `${file(theme, 390, "avif").src} 390w, ${file(theme, 780, "avif").src} 780w`,
+    webp: `${small.src} 390w, ${file(theme, 780, "webp").src} 780w`,
+    src: small.src,
+    width: small.width,
+    height: small.height,
+  };
+});
+---
+
+<figure class="shot">
+  {themes.map((shot) => (
+    <picture class={`shot-${shot.theme}`}>
+      <source type="image/avif" srcset={shot.avif} sizes={sizes} />
+      <img
+        src={shot.src}
+        srcset={shot.webp}
+        sizes={sizes}
+        width={shot.width}
+        height={shot.height}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  ))}
+</figure>
+
+<style>
+  .shot {
+    justify-self: center;
+    width: 100%;
+    max-width: 21rem;
+    margin: 0;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-raised);
+  }
+
+  picture,
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .shot-light {
+    display: none;
+  }
+
+  :global(:root[data-theme="dark"]) .shot-dark {
+    display: block;
+  }
+</style>

@@ -18,9 +18,41 @@ describe("WhatsNewPage", () => {
       .map((tag) => /\bid="([^"]+)"/.exec(tag)?.[1]);
     expect(ids).toEqual(whatsNewEntries.map((entry) => entry.id));
     for (const entry of whatsNewEntries) {
-      expect(html).toContain(`href="#${entry.id}"`);
       expect(html).toContain(`datetime="${entry.date}"`);
     }
+  });
+
+  it("shows dates as text, not as links to the entry", async () => {
+    const html = await render();
+    expect(html).not.toMatch(/<a\b[^>]*href="#/);
+  });
+
+  it("keeps the anchors older links point to", async () => {
+    const html = await render();
+    expect(html).toContain('id="gpa-math"');
+    expect(html).toContain('id="cite-and-print"');
+  });
+
+  it("has no intro line under the heading", async () => {
+    const html = await render();
+    expect(html).not.toContain('class="subtitle');
+    expect(html).not.toContain("newest first");
+  });
+
+  it("shows each screenshot lazily, sized, in both themes and the reader's language", async () => {
+    const html = await render("es");
+    const images = [...html.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+    expect(images.length).toBeGreaterThanOrEqual(6);
+    for (const image of images) {
+      expect(image).toContain('loading="lazy"');
+      expect(image).toMatch(/width="\d+"/);
+      expect(image).toMatch(/height="\d+"/);
+      expect(image).toMatch(/alt="[^"]{20,}"/);
+      expect(image).toMatch(/-es-390[^"]*\.webp/);
+    }
+    expect(html).toContain('type="image/avif"');
+    expect(html).toContain("shot-light");
+    expect(html).toContain("shot-dark");
   });
 
   it("marks itself so opening it clears the page corner's dot", async () => {
@@ -32,6 +64,8 @@ describe("WhatsNewPage", () => {
     expect(html).toContain("<h1");
     expect(html).toContain("Meet the new Madgrades");
     expect(html).toContain('href="/shortlist"');
+    expect(html).toContain("Every grade shows its sources");
+    expect(html).not.toContain('href="/search"');
     expect(html).not.toContain("—");
   });
 

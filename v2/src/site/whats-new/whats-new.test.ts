@@ -40,6 +40,25 @@ describe("whatsNewEntries", () => {
     }
   });
 
+  it("dates today's launch on its own day in every language", () => {
+    const launch = whatsNewEntries.find(
+      (entry) => entry.id === "new-madgrades",
+    );
+    expect(launch?.date).toBe("2026-12-10");
+    if (launch === undefined) {
+      return;
+    }
+    expect(withLocale("en", () => showEntry(launch).date)).toBe(
+      "December 10, 2026",
+    );
+    expect(withLocale("es", () => showEntry(launch).date)).toBe(
+      "10 de diciembre de 2026",
+    );
+    expect(withLocale("zh-CN", () => showEntry(launch).date)).toBe(
+      "2026年12月10日",
+    );
+  });
+
   it("links only to site paths", () => {
     for (const entry of whatsNewEntries.map(showEntry)) {
       for (const href of [entry.href, ...entry.highlights.map((h) => h.href)]) {

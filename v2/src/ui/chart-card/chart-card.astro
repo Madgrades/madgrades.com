@@ -71,7 +71,12 @@ const hasToolbar =
     <div class="toolbar">
       <div class="toolbar-primary">
         {tableToggle && (
-          <div class="view-toggle" role="group" aria-label={t(m.viewLabel)}>
+          <div
+            class="view-toggle"
+            role="group"
+            aria-label={t(m.viewLabel)}
+            data-segmented
+          >
             {dotsToggle ? (
               <>
                 <button
@@ -300,7 +305,6 @@ const hasToolbar =
     font-size: var(--font-size-lg);
     font-weight: 600;
     line-height: 1.25;
-    text-wrap: balance;
   }
 
   .subtitle {
@@ -362,7 +366,6 @@ const hasToolbar =
 
   .view-toggle {
     display: inline-flex;
-    align-items: center;
     padding: 2px;
     background: var(--color-chip-bg);
     border: 1px solid var(--color-border);
@@ -385,7 +388,6 @@ const hasToolbar =
     border: 0;
     border-radius: calc(var(--radius-md) - 2px);
     cursor: pointer;
-    white-space: nowrap;
     transition:
       background-color var(--duration-fast),
       color var(--duration-fast),

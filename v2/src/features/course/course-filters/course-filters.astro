@@ -155,11 +155,16 @@ const customToOptions: readonly SelectOption[] = [
 {showTimeframe && (
   <div class="timeframe-field">
     <span class="field-label">{t(m.timeframe)}</span>
-    <div class="timeframe-presets" role="group" aria-label={t(m.timeframe)}>
+    <div
+      class="timeframe-presets"
+      role="group"
+      aria-label={t(m.timeframe)}
+      data-segmented
+    >
       {presetChoices.map((choice) =>
         choice.preset === activePreset ? (
           <span
-            class="timeframe-preset active"
+            class="timeframe-option current"
             data-course-timeframe={choice.preset}
             aria-current="true"
           >
@@ -167,7 +172,7 @@ const customToOptions: readonly SelectOption[] = [
           </span>
         ) : (
           <a
-            class="timeframe-preset"
+            class="timeframe-option"
             href={presetHref(choice.preset)}
             data-course-timeframe={choice.preset}
           >
@@ -346,6 +351,8 @@ const customToOptions: readonly SelectOption[] = [
     gap: var(--space-2);
   }
 
+  /* A long label wraps to balanced lines inside its segment; the grid
+     row keeps the three segments the same height. */
   .timeframe-presets {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -355,18 +362,18 @@ const customToOptions: readonly SelectOption[] = [
     border-radius: var(--radius-md);
   }
 
-  .timeframe-preset {
+  .timeframe-option {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    text-align: center;
+    text-wrap: balance;
     min-height: 34px;
     padding: 0.25rem 0.4rem;
     font-size: var(--font-size-xs);
     font-weight: 600;
     color: var(--color-text-muted);
     text-decoration: none;
-    text-align: center;
-    white-space: nowrap;
     border-radius: calc(var(--radius-md) - 2px);
     transition:
       background-color var(--duration-fast),
@@ -374,15 +381,15 @@ const customToOptions: readonly SelectOption[] = [
       opacity var(--duration-fast);
   }
 
-  a.timeframe-preset:hover {
+  a.timeframe-option:hover {
     color: var(--color-text);
   }
 
-  a.timeframe-preset:active {
-    opacity: 0.72;
+  a.timeframe-option:active {
+    opacity: 0.75;
   }
 
-  .timeframe-preset.active {
+  .timeframe-option.current {
     color: var(--color-text);
     background: var(--color-surface);
     box-shadow: var(--shadow-subtle);
@@ -445,7 +452,7 @@ const customToOptions: readonly SelectOption[] = [
   }
 
   @media (max-width: 767px) {
-    .timeframe-preset {
+    .timeframe-option {
       min-height: 40px;
     }
 

@@ -243,8 +243,6 @@
 
 .shortlist-view-toggle {
   display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
   padding: 2px;
   background: var(--color-chip-bg);
   border: 1px solid var(--color-border);
@@ -267,7 +265,7 @@
   border: 0;
   border-radius: calc(var(--radius-md) - 2px);
   cursor: pointer;
-  white-space: nowrap;
+  text-wrap: balance;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:

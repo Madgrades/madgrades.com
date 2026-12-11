@@ -41,27 +41,48 @@ describe("currentUptime", () => {
   });
 
   it("is unknown without a key, and asks UptimeRobot again soon after a failure", async () => {
-    expect(await currentUptime(undefined, 0)).toEqual({ kind: "unknown" });
+    expect(await currentUptime(undefined, 804988197, 0)).toEqual({
+      kind: "unknown",
+    });
     const fetch = vi.fn<typeof globalThis.fetch>(() =>
       Promise.reject(new Error("timed out")),
     );
     vi.stubGlobal("fetch", fetch);
-    expect(await currentUptime("key", 1_000_000)).toEqual({ kind: "unknown" });
-    await currentUptime("key", 1_000_000 + 30_000);
+    expect(await currentUptime("key", 804988197, 1_000_000)).toEqual({
+      kind: "unknown",
+    });
+    await currentUptime("key", 804988197, 1_000_000 + 30_000);
     expect(fetch).toHaveBeenCalledTimes(1);
     fetch.mockResolvedValue(
       Response.json({
         monitors: [{ status: 2, custom_uptime_ranges: "100.000" }],
       }),
     );
-    expect(await currentUptime("key", 1_000_000 + 61_000)).toEqual({
+    expect(await currentUptime("key", 804988197, 1_000_000 + 61_000)).toEqual({
       kind: "up",
       percent: 100,
     });
-    expect(await currentUptime("key", 1_000_000 + 10 * 60_000)).toEqual({
+    expect(
+      await currentUptime("key", 804988197, 1_000_000 + 10 * 60_000),
+    ).toEqual({
       kind: "up",
       percent: 100,
     });
     expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for the API's monitor only, not the account's first", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(() =>
+      Promise.resolve(
+        Response.json({
+          monitors: [{ status: 2, custom_uptime_ranges: "99.500" }],
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetch);
+    await currentUptime("key", 804988197, 50_000_000);
+    const body = fetch.mock.calls[0]?.[1]?.body;
+    expect(body).toBeInstanceOf(URLSearchParams);
+    expect((body as URLSearchParams).get("monitors")).toBe("804988197");
   });
 });

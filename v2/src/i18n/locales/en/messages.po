@@ -1045,11 +1045,6 @@ msgstr "Children and policy changes"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.gemini3"
-msgstr "Choose + Custom, paste the link with no authentication, and save. It also works in the Gemini mobile app."
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr "Choose Add custom connector."
 
@@ -1764,7 +1759,7 @@ msgstr "Go home"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini2"
-msgstr "Go to Settings, then Connected Services."
+msgstr "Go to Settings, then Connected Apps. If you don't see it, look under Personal Intelligence."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2022,6 +2017,11 @@ msgstr "In a chat, pick Madgrades from the tools menu. Then ask away."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
 msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini4"
+msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -2742,7 +2742,7 @@ msgstr "Open Claude on the web at <0>claude.ai</0> or in the desktop app."
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
-msgstr "Open Gemini on the web at <0>gemini.google.com</0> with Activity turned on."
+msgstr "Open Gemini on the web at <0>gemini.google.com</0>. You need a personal Google account in the US with Activity turned on."
 
 #. Link that opens both compared courses in the Shortlist view.
 #. js-lingui-explicit-id
@@ -3934,6 +3934,11 @@ msgstr "Type a subject, number, or title to pick a course."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.levelUnder100"
 msgstr "Under 100-level"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr "Under Custom apps, choose Add a custom app. Paste the link with no authentication, and save. It also works in the Gemini mobile app."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

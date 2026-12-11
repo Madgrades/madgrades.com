@@ -1048,11 +1048,6 @@ msgstr "Menores y cambios en esta política"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.gemini3"
-msgstr "Elige + Personalizado, pega el enlace sin autenticación y guarda. También funciona en la aplicación móvil de Gemini."
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr "Elige Agregar conector personalizado."
 
@@ -1767,7 +1762,7 @@ msgstr "Ir al inicio"
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini2"
-msgstr "Ve a Configuración y luego a Servicios conectados."
+msgstr "Ve a Configuración (Settings) y luego a Connected Apps (Apps conectadas). Si no lo ves, búscalo en Personal Intelligence (Inteligencia personal)."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2025,6 +2020,11 @@ msgstr "En un chat, selecciona Madgrades en el menú de herramientas y pregunta 
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
 msgstr "En un chat, activa Madgrades desde el menú de herramientas y pregunta lo que quieras."
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini4"
+msgstr "En un chat, escribe @, elige Madgrades y pregunta lo que quieras."
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -2745,7 +2745,7 @@ msgstr "Abre Claude en la web en <0>claude.ai</0> o en la aplicación de escrito
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.gemini1"
-msgstr "Abre Gemini en la web en <0>gemini.google.com</0> con la actividad activada."
+msgstr "Abre Gemini en la web en <0>gemini.google.com</0>. Necesitas una cuenta personal de Google en EE. UU. con la actividad activada."
 
 #. Link that opens both compared courses in the Shortlist view.
 #. js-lingui-explicit-id
@@ -3937,6 +3937,11 @@ msgstr "Escribe una materia, número o título para elegir un curso."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.levelUnder100"
 msgstr "Nivel menor a 100"
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
+msgstr "En Custom apps (Apps personalizadas), elige Add a custom app (Agregar una app personalizada). Pega el enlace sin autenticación y guarda. También funciona en la aplicación móvil de Gemini."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

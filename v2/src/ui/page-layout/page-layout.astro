@@ -136,6 +136,13 @@ const printDate = formatCampusDate(chrome.now);
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
+    {/*
+      No first paint until the page is parsed, footer included. On a busy or slow
+      CPU, Chromium otherwise paints a half-parsed page (a chart with three
+      of its columns, a header with one of its buttons) and shifts it when
+      the rest arrives (#608). Browsers without it ignore the hint.
+    */}
+    <link rel="expect" href="#page-end" blocking="render" />
     <link
       rel="preload"
       as="font"
@@ -378,6 +385,7 @@ const printDate = formatCampusDate(chrome.now);
       season={season}
       seasonOn={seasonOn}
     />
+    <span id="page-end" hidden></span>
     <script>
       import { dropCampaignParamsFromAddressBar } from "../../site/campaign-params.ts";
       import { loadOnPress } from "../../site/load-on-press.ts";

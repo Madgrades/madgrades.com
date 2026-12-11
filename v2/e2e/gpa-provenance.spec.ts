@@ -53,6 +53,6 @@ test.describe("GPA by term citations", { tag: "@journey:explore" }, () => {
 
     const row = page.locator(`[id="${id}"]`);
     await expect(row).toBeVisible();
-    await expect(row.locator(".citation-gpa")).toContainText(`${shown} GPA from A `);
+    await expect(row.locator(".citation-gpa")).toContainText(`${shown} GPA from A\u00a0`);
   });
 });

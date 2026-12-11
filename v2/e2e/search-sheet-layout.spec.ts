@@ -158,6 +158,10 @@ for (const { browserName, device } of browsers) {
               });
             }
             const box = page.locator(".search-box-hero .search-box-input");
+            // Typed before the island hydrates, the text gets no suggestions.
+            await expect(
+              page.locator("astro-island:not([ssr]) .search-box-hero"),
+            ).toBeAttached();
             await box.tap();
             await box.pressSequentially("algorithms");
             await expect(page.getByRole("option").first()).toBeVisible();
@@ -224,6 +228,11 @@ for (const { browserName, device } of browsers) {
             }
             const header = ".site-header";
             const box = page.locator(`${header} .search-box-input`);
+            await expect(
+              page.locator(
+                `${header} astro-island:not([ssr]) .search-box-input`,
+              ),
+            ).toBeAttached();
             await box.tap();
             await box.fill("");
             await box.pressSequentially("algorithms");

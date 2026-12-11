@@ -187,8 +187,11 @@ const yearAnchorIds = index.years.map((group) => {
     gap: var(--space-2);
   }
 
+  /* The status drops below the term when both do not fit, as Spanish's
+     "Calificaciones pendientes" does not on a narrow phone. */
   .upcoming-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);

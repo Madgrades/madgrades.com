@@ -11,7 +11,10 @@ import type {
   Subject,
 } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
-import type { CourseView } from "../../../domain/course/course-view.ts";
+import type {
+  CourseSelection,
+  CourseView,
+} from "../../../domain/course/course-view.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type {
   DataIssueContext,
@@ -76,6 +79,7 @@ import {
   scopeCourseToTimeframe,
   scopePickerOptions,
 } from "./course-timeframe.ts";
+import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 
@@ -157,8 +161,10 @@ const filteredNoGrades =
   comparing &&
   (scoped.grades.kind !== "graded" || view.range === undefined) &&
   scoped.nonLetter.kind !== "some";
+// A comparison draws A to F grades only when both sides have them
+// (ui/grade-chart/grade-chart-layout.ts), and so does its saved image.
 const hasAfGrades = comparing
-  ? scoped.cumulative.kind === "graded" || scoped.grades.kind === "graded"
+  ? scoped.cumulative.kind === "graded" && scoped.grades.kind === "graded"
   : scoped.grades.kind === "graded";
 const compareBaselineLabel =
   comparing && scopedActive && view.selection.instructorId !== undefined
@@ -234,6 +240,24 @@ const activeFiveYearBaseline =
 const fiveYearBaselineActive = activeFiveYearBaseline !== undefined;
 const anyBaselineActive = subjectBaselineActive || fiveYearBaselineActive;
 const allTimeLabel = t(m.allTime);
+// For a course that switched grading mode, which terms each kind of grade
+// in a series comes from.
+function modeSpansOf(
+  selection: Pick<CourseSelection, "instructorId" | "termCode">,
+): GradeSeries["modeSpans"] {
+  if (courseGrades === undefined) {
+    return undefined;
+  }
+  const spans = gradingModeSpans(
+    selectionTermGradeKinds(selection, courseGrades, scoped.effectiveBounds),
+  );
+  const letter = termRangeLabel(spans?.letter);
+  const nonLetter = termRangeLabel(spans?.nonLetter);
+  return letter === undefined || nonLetter === undefined
+    ? undefined
+    : { letter, nonLetter };
+}
+const wholeCourse = { instructorId: undefined, termCode: undefined };
 // As v1: a selection is drawn beside the course baseline, red against grey.
 // With a subject baseline overlay, the parent subject sits as the muted
 // baseline (grey) and this course is highlighted (red + diagonal stripes).
@@ -249,6 +273,7 @@ const series: GradeSeries[] = comparing
         // The legend only shows when both are graded, so both calculations
         // are in Sources.
         footnote: sourcesFootnotes.cumulative,
+        modeSpans: modeSpansOf(wholeCourse),
       },
       {
         name: selection,
@@ -256,6 +281,7 @@ const series: GradeSeries[] = comparing
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
         footnote: sourcesFootnotes.selection,
+        modeSpans: modeSpansOf(view.selection),
       },
     ]
   : activeSubjectBaseline !== undefined
@@ -294,6 +320,7 @@ const series: GradeSeries[] = comparing
             tone: "primary",
             grades: scoped.grades,
             nonLetter: scoped.nonLetter,
+            modeSpans: modeSpansOf(view.selection),
           },
         ];
 // The card's header: the selection alone, since the page title names the

@@ -14,7 +14,8 @@ const cites: Readonly<Record<string, string>> = {
   "i18n/format.ts": "defines the formatters",
   "ui/gpa-value/gpa-value.astro": "the cited GPA figure",
   "ui/sources-calculation/sources-calculation.astro": "is the citation",
-  "ui/grade-chart/grade-chart.astro": "legend GPAs link to their Sources block",
+  "ui/grade-chart/grade-chart-layout.ts":
+    "legend GPAs link to their Sources block",
   "islands/shortlist-compare/shortlist-format.ts":
     "island formatter; callers add each GPA's dagger to its footnote",
   "islands/shortlist-compare/shortlist-columns.tsx":

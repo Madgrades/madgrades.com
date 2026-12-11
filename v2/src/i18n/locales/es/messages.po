@@ -51,6 +51,12 @@ msgstr "{code}: {selection}"
 msgid "course.description"
 msgstr "{codes} Distribución de calificaciones y GPA promedio de UW-Madison a lo largo del tiempo o por profesor."
 
+#. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legendNonLetter"
+msgstr "{count, plural, one {{name} · # calificación sin letra} other {{name} · # calificaciones sin letra}}"
+
 #. The results heading for a search, such as: 583 courses for “psych”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -356,6 +362,12 @@ msgstr "{lower} a {upper}"
 msgid "gradeChart.legend"
 msgstr "{name} · {gpa} GPA"
 
+#. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.noLettersToCompare"
+msgstr "{name} no tiene calificaciones de A a F para comparar."
+
 #. Callout notice when the selected instructor has no grades in the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -374,10 +386,22 @@ msgstr "{name} no tiene calificaciones en los últimos 5 años. Se muestra todo 
 msgid "course.fallbackInstructorCustom"
 msgstr "{name} no tiene calificaciones en el rango seleccionado. Se muestra todo el historial."
 
+#. Note under a chart of a selection's non-letter grades when the series it is compared with has none.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.noNonLetterToCompare"
+msgstr "{name} no tiene calificaciones sin letra para comparar."
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
 msgstr "{name}: {gpa}"
+
+#. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.modeSpansScoped"
+msgstr "{name}: calificaciones de A a F de {letter}; calificaciones sin letra de {nonLetter}."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -544,6 +568,12 @@ msgstr "1 sugerencia disponible"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.level.grad"
 msgstr "700+"
+
+#. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.modeSpans"
+msgstr "Calificaciones de A a F de {letter}; calificaciones sin letra de {nonLetter}."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2520,6 +2550,12 @@ msgstr "Sin trabajo"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.NW"
 msgstr "Sin trabajo: inscrito en el curso pero entregó poco o ningún trabajo."
+
+#. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisNonLetter"
+msgstr "Calificaciones sin letra (%)"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts

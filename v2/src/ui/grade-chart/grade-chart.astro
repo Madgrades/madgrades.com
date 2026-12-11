@@ -3,33 +3,18 @@
 // tracked bars highlighting each series' dominant grade, percentages and
 // compact counts visible at both desktop and phone widths, and a screen-reader
 // table carrying full exact counts.
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
-import {
-  gpaGrades,
-  gpaOf,
-  gradedTotal,
-  sharesOf,
-} from "../../domain/grades/grades.ts";
-import {
-  nonLetterEntries,
-  nonLetterGrades,
-  type NonLetterGrade,
-} from "../../domain/grades/non-letter-grades.ts";
+import { gradedTotal } from "../../domain/grades/grades.ts";
+import { nonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
 import {
   formatCompactCount,
   formatCount,
   formatPercent,
-  formatShortGpa,
   formatWholePercent,
 } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { percent } from "../chart-geometry/chart-geometry.ts";
 import NonLetterGrades from "../non-letter-grades/non-letter-grades.astro";
-import {
-  nonLetterGradesMessages as nlm,
-  nonLetterNameMessage,
-} from "../non-letter-grades/non-letter-grades.messages.ts";
-import { axisMax, axisTicks } from "./grade-axis.ts";
+import { gradeChartLayout, nonLetterLabel } from "./grade-chart-layout.ts";
 import { gradeChartMessages as m } from "./grade-chart.messages.ts";
 import type { GradeSeries } from "./grade-series.ts";
 
@@ -46,69 +31,20 @@ interface Props {
 }
 const { title, series, id, caption = "shown" } = Astro.props;
 
-const graded = series.flatMap((s) => {
-  if (s.grades.kind !== "graded") {
-    return [];
-  }
-  return [
-    {
-      ...s,
-      counts: s.grades.counts,
-      shares: sharesOf(s.grades.counts),
-      topGrade: mostCommonGrade({ kind: "graded", counts: s.grades.counts }),
-    },
-  ];
-});
-const paired = graded.length > 1;
+const layout = gradeChartLayout(series);
+const graded = layout.letters;
+const bars = layout.bars;
+const paired = bars !== undefined && bars.series.length > 1;
 // The table carries the numbers for screen readers, so the legend is hidden
 // from them unless it holds † links to the GPA calculations.
-const legendLinked = graded.some((s) => s.footnote !== undefined);
-const single = graded.length === 1 ? graded[0] : undefined;
-const max = axisMax(
-  Math.max(0, ...graded.flatMap((s) => s.shares.map((b) => b.share))),
-);
-const ticks = axisTicks(max);
-
-const columns = gpaGrades.map((grade, index) => {
-  const entries = graded.map((s) => {
-    const share = s.shares[index] ?? { grade, count: 0, share: 0 };
-    const heightPct =
-      share.count === 0
-        ? 0
-        : Math.max(2, Math.round(((share.share * 100) / max) * 1000) / 10);
-    const isPeak = share.count > 0 && grade === s.topGrade;
-    return {
-      tone: s.tone,
-      share: share.share,
-      count: share.count,
-      heightPct,
-      isPeak,
-      title: t(m.bar, {
-        grade,
-        share: formatPercent(share.share),
-        count: formatCount(share.count),
-      }),
-    };
-  });
-  return {
-    grade,
-    isSinglePeak: !paired && grade === single?.topGrade,
-    pairMaxHeightPct: Math.max(...entries.map((entry) => entry.heightPct), 0),
-    entries,
-  };
-});
-
-function nonLetterTableLabel(grade: NonLetterGrade): string {
-  const meaning = t(nonLetterNameMessage[grade]);
-  return grade === "Other"
-    ? meaning
-    : t(nlm.codeLabel, { code: grade, name: meaning });
-}
+const legendLinked =
+  bars?.series.some((s) => s.footnote !== undefined) ?? false;
+const lettersPaired = graded.length > 1;
 
 // Active series for the quiet disclosure below an A-F chart: when comparing
 // two series, prefer the active selection (graded[1]) and fall back to the
 // baseline (graded[0]) when only the baseline has non-letter grades.
-const disclosureSeries = paired
+const disclosureSeries = lettersPaired
   ? graded[1]?.nonLetter?.kind === "some"
     ? graded[1]
     : graded[0]?.nonLetter?.kind === "some"
@@ -119,7 +55,7 @@ const disclosureNonLetter = disclosureSeries?.nonLetter;
 const disclosureAfTotal =
   disclosureSeries === undefined ? 0 : gradedTotal(disclosureSeries.counts);
 const disclosureComparisonSeries =
-  paired &&
+  lettersPaired &&
   disclosureSeries === graded[1] &&
   graded[0]?.nonLetter?.kind === "some"
     ? graded[0]
@@ -141,32 +77,52 @@ const tableNonLetterGrades = nonLetterGrades.filter((grade) =>
   ),
 );
 
-// Non-letter-only fallback when there are zero A-F grades in any series.
-const nonLetterOnlySeries =
-  graded.length === 0
-    ? series.length > 1 && series[1]?.nonLetter?.kind === "some"
-      ? series[1]
-      : series.find((s) => s.nonLetter?.kind === "some")
-    : undefined;
+const nonLetterOnly = layout.nonLetterOnly;
 const nonLetterOnlyEntries =
-  nonLetterOnlySeries?.nonLetter?.kind === "some"
-    ? nonLetterEntries(nonLetterOnlySeries.nonLetter.counts, 0)
-    : [];
+  nonLetterOnly === undefined
+    ? []
+    : nonLetterGrades.flatMap((grade) =>
+        nonLetterOnly.nonLetterCounts[grade] > 0
+          ? [{ grade, count: nonLetterOnly.nonLetterCounts[grade] }]
+          : [],
+      );
+const nonLetterOnlyTotal = nonLetterOnlyEntries.reduce(
+  (sum, entry) => sum + entry.count,
+  0,
+);
+// Which terms each kind of grade comes from, for a series that switched
+// grading mode; named when the chart compares two.
+const modeSpans = series.flatMap((s) =>
+  s.modeSpans === undefined
+    ? []
+    : [
+        series.length > 1
+          ? t(m.modeSpansScoped, { name: s.name, ...s.modeSpans })
+          : t(m.modeSpans, s.modeSpans),
+      ],
+);
+const notes = [...layout.notes, ...modeSpans];
 ---
 
-<figure class:list={["grade-chart", { paired }]} id={id}>
+<figure
+  class:list={[
+    "grade-chart",
+    { paired, "non-letter": bars?.kind === "non-letter" },
+  ]}
+  id={id}
+>
   <figcaption
     class:list={["title", { "visually-hidden": caption === "hidden" }]}
   >
     {title}
   </figcaption>
-  {graded.length === 0 && nonLetterOnlySeries?.nonLetter?.kind === "some" ? (
+  {nonLetterOnly?.nonLetter !== undefined ? (
     <>
       <NonLetterGrades
-        nonLetter={nonLetterOnlySeries.nonLetter}
+        nonLetter={nonLetterOnly.nonLetter}
         afTotal={0}
         mode="expanded"
-        scopeLabel={series.length > 1 ? nonLetterOnlySeries.name : undefined}
+        scopeLabel={series.length > 1 ? nonLetterOnly.name : undefined}
       />
       <div class="visually-hidden">
         <table>
@@ -182,10 +138,10 @@ const nonLetterOnlyEntries =
             {nonLetterOnlyEntries.map((entry, index) => (
               <tr>
                 <th scope="row" data-sort={String(index)}>
-                  {nonLetterTableLabel(entry.grade)}
+                  {nonLetterLabel(entry.grade)}
                 </th>
-                <td data-sort={String(entry.shareOfAll)}>
-                  {formatPercent(entry.shareOfAll)}
+                <td data-sort={String(entry.count / nonLetterOnlyTotal)}>
+                  {formatPercent(entry.count / nonLetterOnlyTotal)}
                 </td>
                 <td data-sort={String(entry.count)}>
                   {formatCount(entry.count)}
@@ -196,25 +152,30 @@ const nonLetterOnlyEntries =
         </table>
       </div>
     </>
-  ) : graded.length === 0 ? (
+  ) : bars === undefined ? (
     <p class="empty">{t(m.empty)}</p>
   ) : (
     <>
       <div class="chart" aria-hidden="true">
-        <div class="axis-title">{t(m.axis)}</div>
+        <div class="axis-title">
+          {bars.kind === "letters" ? t(m.axis) : t(m.axisNonLetter)}
+        </div>
         <div class="y-ticks">
-          {ticks.map((tick) => (
-            <span style={`bottom:${percent(tick / max)}`}>{tick}%</span>
+          {bars.ticks.map((tick) => (
+            <span style={`bottom:${percent(tick / bars.max)}`}>{tick}%</span>
           ))}
         </div>
         <div class="plot-area">
           <div class="grid-lines">
-            {ticks.map((tick) => (
-              <span class="grid-line" style={`bottom:${percent(tick / max)}`} />
+            {bars.ticks.map((tick) => (
+              <span
+                class="grid-line"
+                style={`bottom:${percent(tick / bars.max)}`}
+              />
             ))}
           </div>
           <div class="columns">
-            {columns.map((column) => (
+            {bars.columns.map((column) => (
               <div class="col">
                 <div class="track-wrap">
                   <div class="track">
@@ -302,16 +263,11 @@ const nonLetterOnlyEntries =
       </div>
       {paired && (
         <ul class="legend" aria-hidden={legendLinked ? undefined : "true"}>
-          {graded.map((s) => (
+          {bars.series.map((s) => (
             <li>
               <span class:list={["swatch", s.tone]} aria-hidden="true" />
               <span class="legend-label">
-                <span aria-hidden="true">
-                  {t(m.legend, {
-                    name: s.name,
-                    gpa: formatShortGpa(gpaOf(s.counts)),
-                  })}
-                </span>
+                <span aria-hidden="true">{s.legend}</span>
                 {s.footnote !== undefined && (
                   <sup class="gpa-sup">
                     <a
@@ -333,8 +289,8 @@ const nonLetterOnlyEntries =
           nonLetter={disclosureNonLetter}
           afTotal={disclosureAfTotal}
           mode="disclosure"
-          scopeLabel={paired ? disclosureSeries?.name : undefined}
-          scopeTone={paired ? disclosureSeries?.tone : undefined}
+          scopeLabel={lettersPaired ? disclosureSeries?.name : undefined}
+          scopeTone={lettersPaired ? disclosureSeries?.tone : undefined}
           comparison={disclosureComparison}
         />
       )}
@@ -344,55 +300,40 @@ const nonLetterOnlyEntries =
           <thead>
             <tr>
               <th scope="col">{t(m.grade)}</th>
-              {graded.map((s) => (
+              {bars.series.map((s) => (
                 <>
                   <th scope="col">
-                    {graded.length === 1
-                      ? t(m.shareSingle)
-                      : t(m.share, { name: s.name })}
+                    {paired ? t(m.share, { name: s.name }) : t(m.shareSingle)}
                   </th>
                   <th scope="col">
-                    {graded.length === 1
-                      ? t(m.countSingle)
-                      : t(m.count, { name: s.name })}
+                    {paired ? t(m.count, { name: s.name }) : t(m.countSingle)}
                   </th>
                 </>
               ))}
             </tr>
           </thead>
           <tbody>
-            {gpaGrades.map((grade, index) => (
+            {bars.columns.map((column, index) => (
               <tr>
                 <th scope="row" data-sort={String(index)}>
-                  {grade}
+                  {column.label}
                 </th>
-                {graded.map((s) => {
-                  const share = s.shares[index];
-                  return (
-                    <>
-                      <td
-                        data-sort={
-                          share === undefined ? "" : String(share.share)
-                        }
-                      >
-                        {share === undefined ? "" : formatPercent(share.share)}
-                      </td>
-                      <td
-                        data-sort={
-                          share === undefined ? "" : String(share.count)
-                        }
-                      >
-                        {share === undefined ? "" : formatCount(share.count)}
-                      </td>
-                    </>
-                  );
-                })}
+                {column.entries.map((entry) => (
+                  <>
+                    <td data-sort={String(entry.share)}>
+                      {formatPercent(entry.share)}
+                    </td>
+                    <td data-sort={String(entry.count)}>
+                      {formatCount(entry.count)}
+                    </td>
+                  </>
+                ))}
               </tr>
             ))}
             {tableNonLetterGrades.map((grade, index) => (
               <tr>
-                <th scope="row" data-sort={String(gpaGrades.length + index)}>
-                  {nonLetterTableLabel(grade)}
+                <th scope="row" data-sort={String(bars.columns.length + index)}>
+                  {nonLetterLabel(grade)}
                 </th>
                 {graded.map((s) => {
                   const count =
@@ -413,6 +354,9 @@ const nonLetterOnlyEntries =
       </div>
     </>
   )}
+  {notes.map((note) => (
+    <p class="note">{note}</p>
+  ))}
 </figure>
 
 <style>
@@ -427,6 +371,13 @@ const nonLetterOnlyEntries =
     text-align: center;
     font-size: var(--font-size-md);
     color: var(--color-text);
+  }
+
+  .note {
+    margin: var(--space-3) 0 0;
+    text-align: center;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
   .empty {

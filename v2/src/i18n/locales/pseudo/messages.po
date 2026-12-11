@@ -50,6 +50,12 @@ msgstr ""
 msgid "course.description"
 msgstr ""
 
+#. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.legendNonLetter"
+msgstr ""
+
 #. The results heading for a search, such as: 583 courses for “psych”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -355,6 +361,12 @@ msgstr ""
 msgid "gradeChart.legend"
 msgstr ""
 
+#. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.noLettersToCompare"
+msgstr ""
+
 #. Callout notice when the selected instructor has no grades in the last 10 years.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -373,9 +385,21 @@ msgstr ""
 msgid "course.fallbackInstructorCustom"
 msgstr ""
 
+#. Note under a chart of a selection's non-letter grades when the series it is compared with has none.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.noNonLetterToCompare"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
+msgstr ""
+
+#. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.modeSpansScoped"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -542,6 +566,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.level.grad"
+msgstr ""
+
+#. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.modeSpans"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2518,6 +2548,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.NW"
+msgstr ""
+
+#. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisNonLetter"
 msgstr ""
 
 #. js-lingui-explicit-id

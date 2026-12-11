@@ -10,4 +10,11 @@ export interface GradeSeries {
   readonly nonLetter?: NonLetterGrades | undefined;
   /** This series' GPA calculation further down the page, for the legend's dagger. */
   readonly footnote?: FootnoteRef | undefined;
+  /**
+   * When the series switched grading mode (some terms only non-letter
+   * grades): the terms its A to F and its non-letter grades come from, such
+   * as "Spring 1997 to Spring 2009".
+   */
+  readonly modeSpans?:
+    { readonly letter: string; readonly nonLetter: string } | undefined;
 }

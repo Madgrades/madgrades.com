@@ -83,7 +83,7 @@ export const sourceAttributionMessages = {
     id: "sourceAttribution.rowGpa",
     message: "{gpa} GPA from {counts}",
     comment:
-      "A term's GPA and the A to F grade counts it is computed from, in a chart's term citation row, such as '3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, and F 1'.",
+      "A term's GPA and the A to F grade counts it is computed from, in a chart's term citation row, such as '3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, F 1'.",
   },
   gradeCount: /*i18n*/ {
     id: "sourceAttribution.gradeCount",

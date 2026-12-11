@@ -2,6 +2,7 @@ import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
 import { analyticsKinds } from "./src/site/analytics.ts";
+import { siteEnvironments } from "./src/site/readiness/features.ts";
 import { copyOgFonts } from "./integrations/copy-og-fonts.ts";
 import { islandRuntimeChunk } from "./integrations/island-runtime-chunk.ts";
 import { preloadPages } from "./integrations/preload-pages.ts";
@@ -20,6 +21,12 @@ export default defineConfig({
   // Read at run time (secret access), so one image runs anywhere.
   env: {
     schema: {
+      // dev, beta or production. Beta and production refuse to start
+      // without the feature settings below (UPTIME_ROBOT_API_KEY, GA4_ID,
+      // ADSENSE_*), which stay optional in dev and tests
+      // (src/site/readiness/features.ts). Madgrades/dockerfiles pins it per
+      // environment.
+      MADGRADES_ENV: envField.enum({ context: "server", access: "secret", values: [...siteEnvironments], default: "dev" }),
       API_URL: envField.string({ context: "server", access: "secret" }),
       SITE_KEY: envField.string({ context: "server", access: "secret" }),
       SITE_ORIGIN: envField.string({ context: "server", access: "secret" }),

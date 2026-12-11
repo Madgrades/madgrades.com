@@ -55,6 +55,78 @@ merging a change to it on `main` redeploys v1.
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
 | v2 beta | site-v2 and api-v2, pinned by digest | Madgrades/dockerfiles |
 
+## Configuration
+
+Every variable site-v2 and api-v2 read, by class (#670). Values never go
+in this repo, a chat or a log; this lists names only.
+
+- **Required:** the service refuses to start without it and names it.
+- **Feature:** optional in dev and tests, required where `MADGRADES_ENV`
+  is `beta` or `production`: site-v2 exits at startup naming each missing
+  one (`v2/src/site/readiness/features.ts`). Without one, a page quietly
+  degrades, such as the uptime badge reading Unknown.
+- **Optional:** has a default or is off on purpose.
+
+`MADGRADES_ENV` is pinned per environment in Madgrades/dockerfiles
+(`compose.beta.yml`, `compose.production.yml`), not in a host's `.env`, so
+no host can leave it out. "Stack" below means the value comes from that
+repo's `compose.yml`; ".env" means the host's `.env`, which the deployer
+checks against `env-schema.txt` there before every deploy.
+
+### site-v2
+
+| Variable | Class | Where it lives |
+| --- | --- | --- |
+| `MADGRADES_ENV` | Optional (`dev`; the stack pins `beta` or `production`) | stack, per environment |
+| `API_URL` | Required | stack (from `MADGRADES_API_HOST`) |
+| `SITE_KEY` | Required | .env |
+| `SITE_ORIGIN` | Required | stack (from `MADGRADES_SITE_HOST` or `MADGRADES_SPLIT_HOST`) |
+| `UPTIME_ROBOT_API_KEY` | Feature | .env |
+| `GA4_ID` | Feature (unless `ANALYTICS=off`) | stack (production's ID by default; .env may override) |
+| `ADSENSE_CLIENT`, `ADSENSE_SEARCH_SLOT` | Feature | stack |
+| `TRUSTED_PROXY` | Optional (`false`; the stack sets `true`) | stack |
+| `UPTIME_ROBOT_MONITOR_ID` | Optional (the API monitor) | default |
+| `ANALYTICS` | Optional (`gtag`) | stack |
+| `WEB_VITALS_SAMPLE` | Optional (0.2) | stack |
+| `SNOWFALL_DEFAULT_ON` | Optional (`false`) | .env |
+| `HOST`, `PORT`, `NODE_ENV` | Optional | `v2/Dockerfile` |
+| `PUBLIC_GIT_REV` | Optional, at build time | the `v2` workflow |
+| `E2E_HERMETIC` | Tests only | `v2/scripts/e2e.ts` |
+
+### api-v2
+
+api-v2 reads its settings from a textproto file and only its secrets from
+the environment (Madgrades/api.madgrades.com, `v2/src/config.rs`). Its own
+production switch is the file's `base_uri`: over https it refuses to start
+without the GitHub app and the cookie key.
+
+| Variable | Class | Where it lives |
+| --- | --- | --- |
+| `MADGRADES_CONFIG` | Required in a stack (without it, local defaults) | stack |
+| `MADGRADES_GITHUB_CLIENT_SECRET` | Required with `github_app` (the public config) | .env |
+| `MADGRADES_COOKIE_KEY` | Required when `base_uri` is https (the public config) | .env |
+| `MADGRADES_CHECK_KEY` | Optional: our checks' own rate-limit bucket | .env (beta) |
+| `MADGRADES_GITHUB_TOKEN` | Optional: a higher GitHub rate limit for data checks | .env |
+| `MADGRADES_ADDR` and the other retired variables | Refused: setting one stops the server | none |
+| `MADGRADES_BUDGET_DB` | Tests only | none |
+
+### Checks around a deploy
+
+- Before: the deployer checks the host's `.env` against
+  `env-schema.txt` in Madgrades/dockerfiles: every required and feature
+  variable its profiles need is set, and every name in `.env` is listed
+  there. Both environments are checked against the same list, so a key
+  added to one and not the other fails the deploy until it is listed, and
+  the differences allowed between them are the list's optional entries and
+  its per-profile conditions. A failed check keeps the old containers and
+  names the variables, never their values.
+- Startup: a beta or production site-v2 missing a feature exits, so its
+  container never turns healthy and the old one keeps serving.
+- After: on beta and production the deployer reads the site's `/readyz`
+  (each feature as configured, off, missing or degraded, 503 unless ready)
+  and the home page, and fails loudly on a degraded state such as the
+  Unknown uptime badge.
+
 ## Secrets
 
 v1's secrets live in GitHub Actions secrets. v2's are kept outside this
@@ -64,7 +136,7 @@ or logs, or keep the only copy in a file.
 | Secret | Becomes | Read by |
 | --- | --- | --- |
 | `SITE_KEY` | api-v2 site key bound to the site's origin | v2 server (environment) |
-| `UPTIME_ROBOT_API_KEY` | read-only monitor key for the footer badge | v2 server (optional) |
+| `UPTIME_ROBOT_API_KEY` | read-only monitor key for the footer badge | v2 server (feature: required on beta and production) |
 | `UPTIME_ROBOT_MONITOR_ID` | the API monitor the footer badge reads (not secret; defaults to the production API monitor) | v2 server (optional) |
 | `ENV_FILE`, `SURGE_LOGIN`, `SURGE_TOKEN` | v1 build settings and Surge deploy | `prod.yml` |
 | `PUBLISHING_GITHUB_USERNAME`, `PUBLISHING_GITHUB_TOKEN` | GHCR push | `build-and-publish.yml` |

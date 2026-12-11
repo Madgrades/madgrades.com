@@ -554,6 +554,7 @@ export function ShortlistCompare({
           <div
             className="shortlist-view-toggle"
             role="group"
+            data-segmented
             aria-label={labels.viewLabel}
           >
             <button

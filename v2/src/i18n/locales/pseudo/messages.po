@@ -1055,11 +1055,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
-msgid "ai.gemini3"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude3"
 msgstr ""
 
@@ -2021,6 +2016,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude5"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini4"
 msgstr ""
 
 #. UW-Madison I grade meaning.
@@ -3923,6 +3923,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.levelUnder100"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/ai/ai-page/ai-page.messages.ts
+msgid "ai.gemini3"
 msgstr ""
 
 #. js-lingui-explicit-id

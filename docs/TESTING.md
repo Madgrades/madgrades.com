@@ -116,11 +116,17 @@ accounts or data in production.
 
 ## CI
 
-`.github/workflows/v2.yml` runs on every PR and push to main that touches
-`v2/`:
+`.github/workflows/v2.yml` runs on every pull request, every merge queue
+entry and every push to main. `check`, `End-to-end` and `Docker image` are
+required checks on main, so each runs on every change and reports a
+result: a change with nothing under `v2/` (docs, v1) skips their steps
+through `.github/actions/v2-changed` and passes in seconds. A path filter
+on the whole workflow, or the `skip-checks: true` trailer, leaves a
+required check pending and the pull request unmergeable.
 
-- `check`: `npm ci`, `npm audit` (production, high and up), typecheck,
-  lint, `npm test`, build, `npm run budgets`.
+- `check`: `npm ci`, then `npm run check`: `npm audit` (production, high
+  and up), typecheck, lint, `npm test`, build, `npm run budgets`. Run
+  `npm run check` in `v2/` before pushing; it is exactly the CI job.
 - `e2e`: the whole Playwright suite, desktop and Pixel 7, on the hermetic
   stack (`npm run e2e:hermetic`), on a GitHub-hosted runner (free for this
   public repository; docs/DECISIONS.md). Playwright's browsers are cached
@@ -128,9 +134,38 @@ accounts or data in production.
   `playwright-report` artifact: download it and run `npx playwright
   show-report` or `npx playwright show-trace <trace.zip>`. The job takes
   about 3 minutes, the suite itself under a minute, so it is not sharded.
-- `docker`: builds and boots the image; main pushes it.
+- `docker`: builds and boots the image; main pushes it, and moves `latest`
+  only while the commit is still main's tip.
 - `perf`: `npm run perf` on the self-hosted runner (docs/PERFORMANCE.md,
-  "Server render check").
+  "Server render check"). Not required.
+
+A newer push to a pull request cancels its older run. Main and merge queue
+runs are never cancelled, so every commit on main gets a full result.
+
+### CI health
+
+A red check means the change is wrong, nothing else. When one is red for
+any other reason, that is a bug in CI: fix it at the cause (a Bug issue
+labelled `area: testing` if not now), never by rerunning until
+green. Sort each failure into one of these:
+
+| Kind | How it shows | What to do |
+| --- | --- | --- |
+| Real bug | fails the same way on every run of the commit; the diff explains it | fix the change |
+| Flaky test | passes on a rerun of the same commit, or fails in a test the diff does not touch | reproduce with `--repeat-each=20`, wait on the real condition (an island's ready mark, not hydration), file an issue |
+| Infrastructure | fails before any test (apt, npm registry, GHCR, the runner) | retry inside that step only, with a warning annotation, as the apt install does |
+| Budget | `✘` in `npm run budgets` | split or trim (docs/PERFORMANCE.md); `⚠` at 90% is the warning to act on before it trips |
+| Stale on main | a golden or budget fails on main and on every open pull request alike | fix main first; the merge queue keeps it from happening |
+
+Spot flaky tests: `gh run list -w v2 --json databaseId,attempt,conclusion,headSha`
+shows runs that needed a second attempt (`attempt` over 1); `gh run view
+<id> --attempt 1 --log-failed` shows what failed the first time. The same
+test failing across unrelated pull requests is flaky, not broken.
+
+Known flakes on 2026-12-11: the compare picker test clicked before the
+island listened (fixed: it waits for `dialog[data-ready]`); CLS cold loads
+fail about 1 run in 100 (CLS failures now name each shifted element and
+its time, which points at the product shift to fix).
 
 Screenshots and Lighthouse run locally before merge. `npm run
 check-examples` checks the home page's search examples against the beta

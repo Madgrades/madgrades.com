@@ -317,7 +317,16 @@ export function ComparePicker({
     dialog?.addEventListener("click", onDialogClick);
     window.addEventListener("popstate", onPopState);
     window.addEventListener("pageshow", onPopState);
+    // Until this runs, a trigger is a plain link to the search page. Tests
+    // wait on this mark before clicking, not on hydration, which comes
+    // before effects.
+    if (dialog !== null) {
+      dialog.dataset.ready = "";
+    }
     return () => {
+      if (dialog !== null) {
+        delete dialog.dataset.ready;
+      }
       document.removeEventListener("click", onDocumentClick);
       dialog?.removeEventListener("click", onDialogClick);
       window.removeEventListener("popstate", onPopState);

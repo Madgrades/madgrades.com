@@ -168,7 +168,11 @@ export function ShortlistAddCourse({
         <input
           ref={inputRef}
           id={`${id}-input`}
-          type="text"
+          // type=search, so Chrome on Android offers no saved passwords,
+          // addresses or cards here (#684). Preact types a search combobox
+          // as having a list; it has none.
+          type="search"
+          list={undefined}
           className="shortlist-add-input"
           value={query}
           placeholder={labels.addCoursePlaceholder}

@@ -137,7 +137,7 @@ describe("SourceAttribution", () => {
       },
     });
     expect(html).toContain("UW-Madison Registrar");
-    expect(html).toContain("Reports from 2 semesters");
+    expect(html).toContain("2 semester reports");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain("Grade Report p. 110");
     expect(html).toContain(">CSV</a>)");

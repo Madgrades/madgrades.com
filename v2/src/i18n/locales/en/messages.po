@@ -152,6 +152,12 @@ msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
 msgid "search.otherCount"
 msgstr "{count, plural, one {# other course} other {# other courses}}"
 
+#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termSourcesCount"
+msgstr "{count, plural, one {# semester report} other {# semester reports}}"
+
 #. Semester count in source attribution when no date span is available.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -195,12 +201,6 @@ msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches for “{query}”}}"
-
-#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.termSourcesCount"
-msgstr "{count, plural, one {Report from # semester} other {Reports from # semesters}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -711,11 +711,6 @@ msgstr "All saved"
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.allSemesters"
-msgstr "All semesters"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
 msgstr "All semesters"
 
 #. js-lingui-explicit-id
@@ -4166,6 +4161,11 @@ msgstr "Where the data comes from"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.corrections.body"
 msgstr "While rebuilding, we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs, all the way through to what you see on the site."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr "Whole course"
 
 #. The whole course's line on the GPA chart, beside an instructor's.
 #. js-lingui-explicit-id

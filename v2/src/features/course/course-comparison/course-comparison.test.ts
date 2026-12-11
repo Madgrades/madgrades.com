@@ -218,7 +218,7 @@ describe("CourseComparison", () => {
     const secondBlock =
       /id="sources-course-2"[\s\S]*$/.exec(sources)?.[0] ?? "";
     expect(firstBlock).toContain(
-      "GPA calculation (Introduction to Algorithms: All semesters, Fall 2024 to Spring 2025)",
+      "GPA calculation (Introduction to Algorithms: Whole course, Fall 2024 to Spring 2025)",
     );
     expect(firstBlock).toContain('<mn class="math-result">3.35</mn>');
     expect(firstBlock).toContain("/sources/pdf/1252.pdf");

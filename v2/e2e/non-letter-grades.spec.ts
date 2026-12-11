@@ -22,7 +22,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await expect(chart.locator(".bar.compare")).toHaveCount(3);
     const legend = chart.locator(".legend li");
     await expect(legend).toHaveText([
-      "All semesters: 78 grades outside A to F",
+      "Whole course: 78 grades outside A to F",
       "LUDMILA RAO: 14 grades outside A to F",
     ]);
     await expect(legend.nth(1).locator(".swatch.compare")).toBeVisible();
@@ -34,8 +34,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     const table = chart.locator("table");
     await expect(table.locator("thead th")).toHaveText([
       "Grade",
-      "All semesters: share",
-      "All semesters: students",
+      "Whole course: share",
+      "Whole course: students",
       "LUDMILA RAO: share",
       "LUDMILA RAO: students",
     ]);
@@ -50,7 +50,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(esl114);
     const sources = page.locator("details#sources");
     await sources.locator("summary").click();
-    await expect(sources).toContainText("Grades outside A to F (All semesters");
+    await expect(sources).toContainText("Grades outside A to F (Whole course");
     const rows = sources.locator(".citation-row");
     await expect(rows).toHaveCount(6);
     const fall2023 = rows.filter({ hasText: "Fall 2023" });
@@ -75,7 +75,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(`${popHealth717}?termCode=1102`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      "All semesters: 1,000 grades outside A to F",
+      "Whole course: 1,000 grades outside A to F",
       "Fall 2009: 161 grades outside A to F",
     ]);
     await expect(chart).toContainText(
@@ -92,7 +92,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(`${artHistory115}?termCode=1264`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      /^All semesters · \d\.\d\d GPA/,
+      /^Whole course · \d\.\d\d GPA/,
       /^Spring 2026 · \d\.\d\d GPA/,
     ]);
     await expect(chart.locator(".non-letter-disclosure summary")).toHaveText(

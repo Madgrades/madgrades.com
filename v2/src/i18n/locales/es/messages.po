@@ -155,6 +155,12 @@ msgstr "{count, plural, one {# materia coincidente} other {# materias coincident
 msgid "search.otherCount"
 msgstr "{count, plural, one {# curso más} other {# cursos más}}"
 
+#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termSourcesCount"
+msgstr "{count, plural, one {# reporte semestral} other {# reportes semestrales}}"
+
 #. Semester count in source attribution when no date span is available.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -198,12 +204,6 @@ msgstr "{count, plural, one {~# estudiante/año} other {~# estudiantes/año}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
-
-#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.termSourcesCount"
-msgstr "{count, plural, one {Reporte de # semestre} other {Reportes de # semestres}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -714,11 +714,6 @@ msgstr "Todo guardado"
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.allSemesters"
-msgstr "Todos los semestres"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
 msgstr "Todos los semestres"
 
 #. js-lingui-explicit-id
@@ -4169,6 +4164,11 @@ msgstr "De dónde vienen los datos"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.corrections.body"
 msgstr "Al rehacer el sitio revisamos de nuevo cada informe de calificaciones y corregimos lo que encontramos, como 2.250 nombres de profesores guardados con el apellido primero y títulos de cursos en francés con los acentos rotos. También creamos un verificador que comprueba los números contra los PDF del Registro hasta lo que ves en el sitio."
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
+msgstr "Todo el curso"
 
 #. The whole course's line on the GPA chart, beside an instructor's.
 #. js-lingui-explicit-id

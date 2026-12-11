@@ -214,7 +214,7 @@ describe("CoursePage heading", () => {
       /Marc Renault · 4\.00 GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection"/,
     );
     expect(html).toMatch(
-      /All semesters · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
+      /Whole course · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
     );
     const sources =
       /<details id="sources"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
@@ -229,7 +229,7 @@ describe("CoursePage heading", () => {
     );
     expect(selectionBlock).toContain('<mn class="math-result">4.00</mn>');
     expect(cumulativeBlock).toContain(
-      "GPA calculation (All semesters, Fall 2024 to Spring 2025)",
+      "GPA calculation (Whole course, Fall 2024 to Spring 2025)",
     );
     expect(cumulativeBlock).toMatch(/<mn class="math-result">3\.\d\d<\/mn>/);
   });
@@ -710,7 +710,7 @@ describe("CoursePage source citations", () => {
     // GPA by term: multi-term attribution covering all 3 terms, never single-term Grade Report.
     expect(gpaSection).not.toContain("Fall 2024 Grade Report (p. 290)");
     expect(gpaSection).toContain("UW-Madison Registrar");
-    expect(gpaSection).toContain("Reports from 3 semesters");
+    expect(gpaSection).toContain("3 semester reports");
     expect(gpaSection).toContain('aria-current="true"');
     expect(gpaSection).toContain("Selected");
     expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
@@ -772,12 +772,12 @@ describe("CoursePage source citations", () => {
     const gradeSection = html.slice(0, gpaIdx);
     const gpaSection = html.slice(gpaIdx);
 
-    expect(gradeSection).toContain("Reports from 2 semesters");
+    expect(gradeSection).toContain("2 semester reports");
     expect(gradeSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
     expect(gradeSection).not.toContain('href="/sources/pdf/1072.pdf#page=42"');
 
-    expect(gpaSection).toContain("Reports from 3 semesters");
+    expect(gpaSection).toContain("3 semester reports");
     expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
   });
 });
@@ -975,7 +975,7 @@ describe("CoursePage grades outside A to F comparison scope", () => {
     );
     expect(html).toContain("12 grades outside A to F (Fall 2024)");
     expect(html).toMatch(/class="scope-name[^"]*">Fall 2024<\/span>/);
-    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">Whole course<\/span>/);
   });
 
   it("falls back to labeling Cumulative when the selected term has no grades outside A to F", async () => {
@@ -997,7 +997,7 @@ describe("CoursePage grades outside A to F comparison scope", () => {
       {},
       { courseGrades },
     );
-    expect(html).toContain("372 grades outside A to F (All semesters)");
-    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
+    expect(html).toContain("372 grades outside A to F (Whole course)");
+    expect(html).toMatch(/class="scope-name[^"]*">Whole course<\/span>/);
   });
 });

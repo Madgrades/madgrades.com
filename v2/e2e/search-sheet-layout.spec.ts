@@ -123,11 +123,12 @@ for (const { browserName, device } of browsers) {
     { tag: "@journey:search" },
     () => {
       let browser: Browser;
-      test.beforeAll(async ({ playwright, browser: projectBrowser }) => {
+      test.beforeAll(async ({ playwright, browser: projectBrowser }, info) => {
+        // The config's Chromium-only host rules would stop WebKit starting.
         browser =
-          browserName === "chromium"
+          browserName === "chromium" || info.project.name !== "phone"
             ? projectBrowser
-            : await playwright[browserName].launch();
+            : await playwright[browserName].launch({ args: [] });
       });
       test.afterAll(async ({ browser: projectBrowser }) => {
         if (browser !== projectBrowser) {

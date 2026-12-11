@@ -110,6 +110,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Language switcher | `src/ui/language-switcher/`, including the `/lang` endpoint (`language-switch-endpoint.ts`, re-exported by `src/pages/lang.ts`) |
 | Errors shown to users | `src/pages/500.astro` and `404.astro`, copy in `src/site/not-found.messages.ts`; loaders return `not-found` instead of throwing; the API's rate limit (`src/api/server/rate-limit.ts`) is a 429 with `Retry-After`, set in `src/middleware.ts` |
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
+| Printing: data folded into `<details>` or a "Show all" checkbox (`data-print-expand`) opens on `beforeprint` and is restored on `afterprint`; toggles and chevrons marked `data-print-hide` are hidden by the print stylesheet | `src/site/print-expand.ts`, started by the page layout; the rule in `src/theme/global.css` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |

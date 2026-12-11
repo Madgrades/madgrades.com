@@ -147,10 +147,13 @@ const onlySummaryText =
       </ul>
     </div>
   ) : (
-    <details class:list={["non-letter-disclosure", `align-${align}`]}>
+    <details
+      class:list={["non-letter-disclosure", `align-${align}`]}
+      data-print-expand
+    >
       <summary class="disclosure-trigger">
         <span>{summaryText}</span>
-        <span class="disclosure-chevron" aria-hidden="true">
+        <span class="disclosure-chevron" aria-hidden="true" data-print-hide>
           <Icon name="chevron-down" size={14} />
         </span>
       </summary>

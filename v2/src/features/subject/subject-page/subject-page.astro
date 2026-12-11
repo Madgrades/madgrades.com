@@ -579,6 +579,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               id={coursesExpandId}
               type="checkbox"
               class="visually-hidden courses-expand"
+              data-print-expand
             />
           )}
           <div class="levels">
@@ -632,7 +633,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
             ))}
           </div>
           {hasMoreCourses && (
-            <label class="courses-more-toggle" for={coursesExpandId}>
+            <label
+              class="courses-more-toggle"
+              for={coursesExpandId}
+              data-print-hide
+            >
               <span class="courses-more-label">
                 {t(m.showAllCount, { count: visibleRows.length })}
               </span>

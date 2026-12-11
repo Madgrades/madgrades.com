@@ -241,6 +241,7 @@ const yearsLabel = (c: InstructorCourse) =>
           id={coursesExpandId}
           type="checkbox"
           class="visually-hidden courses-expand"
+          data-print-expand
         />
       )}
       <div class="course-list">
@@ -255,7 +256,11 @@ const yearsLabel = (c: InstructorCourse) =>
         ))}
       </div>
       {hasMoreCourses && (
-        <label class="courses-more-toggle" for={coursesExpandId}>
+        <label
+          class="courses-more-toggle"
+          for={coursesExpandId}
+          data-print-hide
+        >
           <span class="courses-more-label">
             {t(m.showAllCourses, { count: scoped.courses.length })}
           </span>

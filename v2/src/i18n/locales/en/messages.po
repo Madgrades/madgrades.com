@@ -997,6 +997,12 @@ msgstr "Cite this page"
 msgid "explore.omitted"
 msgstr "Classes too small to report are left out."
 
+#. Phone-width label for the link to the same page on classic madgrades.com; keep very short
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.classicSiteShort"
+msgstr "Classic site"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.claude"
@@ -1594,6 +1600,12 @@ msgstr "Fall & Spring"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
 msgstr "Fall only"
+
+#. Phone-width label for the beta feedback mailto link; keep very short
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.sendFeedbackShort"
+msgstr "Feedback"
 
 #. Short visible label before the course filter toggle chips on a subject page.
 #. js-lingui-explicit-id

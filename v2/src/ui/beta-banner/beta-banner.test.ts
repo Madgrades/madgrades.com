@@ -29,13 +29,25 @@ describe("BetaBanner", () => {
     expect(html).toContain("Send feedback");
   });
 
+  it("renders short phone labels beside the long desktop ones", async () => {
+    const html = await render("en", "https://madgrades.com/");
+    expect(html).toMatch(/class="beta-short[^"]*"[^>]*>Classic site</);
+    expect(html).toMatch(/class="beta-short[^"]*"[^>]*>Feedback</);
+    expect(html).toMatch(
+      /class="beta-long[^"]*"[^>]*>Back to classic Madgrades</,
+    );
+    expect(html).toMatch(/class="beta-long[^"]*"[^>]*>Send feedback</);
+  });
+
   it("renders translated copy for Spanish and Simplified Chinese", async () => {
     const es = await render("es", "https://madgrades.com/");
     expect(es).toContain("Volver al Madgrades clásico");
     expect(es).toContain("Enviar comentarios");
+    expect(es).toContain("Sitio clásico");
 
     const zh = await render("zh-CN", "https://madgrades.com/");
     expect(zh).toContain("返回旧版 Madgrades");
     expect(zh).toContain("发送反馈");
+    expect(zh).toContain("旧版网站");
   });
 });

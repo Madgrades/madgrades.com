@@ -19,9 +19,21 @@ export const betaBannerMessages = {
     message: "Back to classic Madgrades",
     comment: "Link returning to the equivalent page on madgrades.com",
   },
+  classicSiteShort: /*i18n*/ {
+    id: "betaBanner.classicSiteShort",
+    message: "Classic site",
+    comment:
+      "Phone-width label for the link to the same page on classic madgrades.com; keep very short",
+  },
   sendFeedback: /*i18n*/ {
     id: "betaBanner.sendFeedback",
     message: "Send feedback",
     comment: "Mailto link for reporting beta feedback",
+  },
+  sendFeedbackShort: /*i18n*/ {
+    id: "betaBanner.sendFeedbackShort",
+    message: "Feedback",
+    comment:
+      "Phone-width label for the beta feedback mailto link; keep very short",
   },
 };

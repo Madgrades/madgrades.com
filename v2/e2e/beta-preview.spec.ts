@@ -41,8 +41,35 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
     );
   });
 
+  test("fits on one line at phone widths", async ({ page }) => {
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/courses/gxsj?beta=1");
+      const banner = page.locator("[data-beta-banner]");
+      await expect(banner).toHaveJSProperty(
+        "innerText",
+        "BETA\nClassic site\nFeedback",
+      );
+      const centers = await banner
+        .locator(".beta-pill, .beta-link")
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const box = item.getBoundingClientRect();
+            return Math.round(box.top + box.height / 2);
+          }),
+        );
+      expect(new Set(centers).size).toBe(1);
+      const box = await banner.boundingBox();
+      expect(box?.height).toBeLessThan(48);
+    }
+  });
+
   test("falls back to classic home on v2-only routes", async ({ page }) => {
-    for (const path of ["/terms?beta=1", "/subjects?beta=1", "/privacy?beta=1"]) {
+    for (const path of [
+      "/terms?beta=1",
+      "/subjects?beta=1",
+      "/privacy?beta=1",
+    ]) {
       const response = await page.goto(path);
       expect(response?.status()).toBe(200);
       await expect(

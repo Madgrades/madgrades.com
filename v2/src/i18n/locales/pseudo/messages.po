@@ -775,11 +775,6 @@ msgid "explore.apply"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.fast.body"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr ""
@@ -814,16 +809,16 @@ msgstr ""
 msgid "course.gpaTitle"
 msgstr ""
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr ""
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr ""
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -884,6 +879,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.region"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
 msgstr ""
 
 #. Heading for the BibTeX citation format block
@@ -1771,6 +1771,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2839,11 +2844,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilters"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/site/whats-new/whats-new-entries.ts
-msgid "whatsNew.launch.phone.body"
 msgstr ""
 
 #. Short link label for the raw Registrar CSV file.

@@ -25,7 +25,10 @@ function translated(locale: string): ReadonlySet<string> {
   // A msgstr may continue on following quoted lines; empty means untranslated.
   return new Set(
     [...po.matchAll(/^msgid "([^"]+)"\nmsgstr "(.*)"((?:\n".*")*)$/gm)]
-      .filter((match) => `${match[2] ?? ""}${match[3] ?? ""}`.replace(/\n?"/g, "") !== "")
+      .filter(
+        (match) =>
+          `${match[2] ?? ""}${match[3] ?? ""}`.replace(/\n?"/g, "") !== "",
+      )
       .map((match) => match[1] ?? ""),
   );
 }
@@ -47,10 +50,12 @@ describe("message catalogs", () => {
     });
   }
 
-  it("has the English catalog in step with the source messages", () => {
+  it("has the English catalog in step with the source messages", async () => {
     const english = catalogText("en");
+    const messages = await sourceMessages();
+    expect(messages.length).toBeGreaterThan(100);
     expect(
-      sourceMessages().filter(({ id, message }) => english.get(id) !== message),
+      messages.filter(({ id, message }) => english.get(id) !== message),
       "Run `npm run messages`: it rewrites English from the source messages",
     ).toEqual([]);
   });
@@ -62,26 +67,30 @@ interface Descriptor {
 }
 
 // Every message descriptor the site's modules export, at any depth.
-function sourceMessages(): Descriptor[] {
-  const modules = import.meta.glob<Record<string, unknown>>(
-    [
-      "../**/*.messages.ts",
-      "../site/whats-new/whats-new-entries.ts",
-      "../features/home/student-projects/projects.ts",
-    ],
-    { eager: true },
+async function sourceMessages(): Promise<Descriptor[]> {
+  const files = readdirSync(srcDir, {
+    recursive: true,
+    encoding: "utf8",
+  }).filter(
+    (file) =>
+      /\.tsx?$/.test(file) &&
+      !file.includes("locales") &&
+      !/\.(test|stories)\.tsx?$/.test(file) &&
+      readFileSync(`${srcDir}${file}`, "utf8").includes("/*i18n*/"),
   );
   const found: Descriptor[] = [];
   const visit = (value: unknown): void => {
     if (typeof value !== "object" || value === null) return;
     const record = value as Record<string, unknown>;
-    if (typeof record["id"] === "string" && typeof record["message"] === "string") {
-      found.push({ id: record["id"], message: record["message"] });
+    if (typeof record.id === "string" && typeof record.message === "string") {
+      found.push({ id: record.id, message: record.message });
       return;
     }
     for (const child of Object.values(record)) visit(child);
   };
-  for (const module of Object.values(modules)) visit(module);
+  for (const file of files) {
+    visit((await import(`${srcDir}${file}`)) as unknown);
+  }
   return found;
 }
 
@@ -100,4 +109,3 @@ function catalogText(locale: string): ReadonlyMap<string, string> {
     ),
   );
 }
-

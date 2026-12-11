@@ -25,6 +25,8 @@ export default defineConfig({
       SITE_ORIGIN: envField.string({ context: "server", access: "secret" }),
       TRUSTED_PROXY: envField.boolean({ context: "server", access: "secret", default: false }),
       UPTIME_ROBOT_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // The API monitor's id (not secret); the key above reads every monitor.
+      UPTIME_ROBOT_MONITOR_ID: envField.number({ context: "server", access: "secret", int: true, default: 804988197 }),
       GA4_ID: envField.string({ context: "server", access: "secret", optional: true }),
       // gtag.js (with GA4_ID) or off (src/site/analytics.ts).
       ANALYTICS: envField.enum({ context: "server", access: "secret", values: [...analyticsKinds], default: "gtag" }),

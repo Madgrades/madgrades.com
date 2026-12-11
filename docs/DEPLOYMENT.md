@@ -101,6 +101,7 @@ chats or logs, or keep the only copy in a file.
 | --- | --- | --- |
 | `SITE_KEY` | api-v2 site key bound to the site's origin | v2 server (environment) |
 | `UPTIME_ROBOT_API_KEY` | read-only monitor key for the footer badge | v2 server (optional) |
+| `UPTIME_ROBOT_MONITOR_ID` | the API monitor the footer badge reads (not secret; defaults to the production API monitor) | v2 server (optional) |
 | `ENV_FILE`, `SURGE_LOGIN`, `SURGE_TOKEN` | v1 build settings and Surge deploy | `prod.yml` |
 | `PUBLISHING_GITHUB_USERNAME`, `PUBLISHING_GITHUB_TOKEN` | GHCR push | `build-and-publish.yml` |
 

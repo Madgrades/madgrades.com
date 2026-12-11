@@ -81,6 +81,12 @@ msgstr "{count, plural, other {# 门课程}}"
 msgid "search.count"
 msgstr "{count, plural, other {# 门课程}}"
 
+#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.experimentsOn"
+msgstr "{count, plural, other {已开启 # 项实验}}"
+
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -1592,6 +1598,12 @@ msgstr "端到端数据溯源"
 msgid "whatsNew.launch.sources.title"
 msgstr "每一项数据都附有来源"
 
+#. Label on a feature that is still being built and may change or go away
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.experimental"
+msgstr "实验性"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
@@ -1714,6 +1726,12 @@ msgstr "顺手修正了数据"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.developers"
 msgstr "开发者"
+
+#. Button that turns every internal feature off and removes this browser's access to the flags page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.forget"
+msgstr "忘记此浏览器"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2105,6 +2123,18 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 
+#. Footer link to the page of experimental features visitors can turn on
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labs"
+msgstr "实验室"
+
+#. Title of the page listing experimental features visitors can turn on
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.title"
+msgstr "实验室"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.language"
@@ -2399,6 +2429,18 @@ msgstr "新版"
 msgid "promo.new"
 msgstr "新"
 
+#. Accessible label for the list of experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.experiments"
+msgstr "可试用的新功能"
+
+#. Accessible landmark label for the bar that only says how many experimental features are on
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.flagsRegion"
+msgstr "你开启的新功能"
+
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2566,6 +2608,12 @@ msgstr "未找到学期。"
 msgid "subjectsDir.empty"
 msgstr "没有找到学科。"
 
+#. Shown on the flags page when no unfinished feature has a flag
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.none"
+msgstr "目前没有未完成的功能。"
+
 #. UW-Madison NW grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2601,6 +2649,12 @@ msgstr "自 {term} 起未开设"
 msgid "instructorTimeline.notTaught"
 msgstr "未授课"
 
+#. Shown on the Labs page when there are no experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.none"
+msgstr "目前没有可试用的功能，请稍后再来。"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.numberDesc"
@@ -2620,6 +2674,12 @@ msgstr "不定期"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
 msgstr "不定期"
+
+#. State of a feature that is turned off in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.off"
+msgstr "已关闭"
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
 #. js-lingui-explicit-id
@@ -2642,6 +2702,24 @@ msgstr "{term}开设课程"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyCadence"
 msgstr "开设规律（秋春季、仅秋季、仅春季、夏季或不定期）基于近期有成绩的学期。每年约选课人数（~人/年）为近年活跃学年的平均有成绩人数。"
+
+#. State of a feature that is turned on in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.on"
+msgstr "已开启"
+
+#. Subtitle of the owner-only flags page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.subtitle"
+msgstr "仅在此浏览器中开启，其他人看不到。"
+
+#. Label on an unfinished feature only the site's owner can turn on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.internal"
+msgstr "仅你可见"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2679,6 +2757,12 @@ msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录�
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.openShortlist"
 msgstr "在候选清单中打开"
+
+#. Link from the owner's flags page to the public Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.labs"
+msgstr "打开实验室"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -2757,6 +2841,12 @@ msgstr "页面加载很快……真的很快"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
 msgstr "解析、数据提取以及我们所做的其他处理都可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
+
+#. State of an experimental feature the site has switched off for every visitor for now
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.paused"
+msgstr "已对所有人暂停"
 
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
@@ -3669,6 +3759,12 @@ msgstr "用于限制高频访问的技术信息会在几分钟内丢弃。"
 msgid "gpaChart.term"
 msgstr "学期"
 
+#. Title of a test page that exists only while the demo feature flag is on
+#. js-lingui-explicit-id
+#: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
+msgid "demoFlagPage.title"
+msgstr "测试页面"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -3753,6 +3849,12 @@ msgstr "此页面不存在或已移动。"
 msgid "privacy.scope"
 msgstr "本政策适用于 madgrades.com、api.madgrades.com 以及面向 Claude、ChatGPT、Google Gemini 和 Grok 等 AI 助手的 Madgrades 连接器。Madgrades 是由 Keenan Thompson 运营的免费开源项目（下文简称“我们”）。志愿者有时会贡献代码，但他们无法访问访客或账号持有者的信息。Madgrades 与威斯康星大学麦迪逊分校（UW-Madison）无任何隶属或背书关系。"
 
+#. Body of the test page for the demo feature flag
+#. js-lingui-explicit-id
+#: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
+msgid "demoFlagPage.body"
+msgstr "此测试页面仅在此浏览器中开启，其他人看不到。"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.timeframe"
@@ -3807,6 +3909,24 @@ msgstr "重试"
 msgid "whatsNewPage.tryIt"
 msgstr "试一试"
 
+#. Meta description and subtitle of the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.description"
+msgstr "抢先试用新功能。它们可能会变化或出错，随时可以在这里关闭。"
+
+#. Button that turns an experimental feature off in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.turnOff"
+msgstr "关闭"
+
+#. Button that turns an experimental feature on in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.turnOn"
+msgstr "开启"
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
@@ -3822,6 +3942,18 @@ msgstr "100 级以下"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use3"
 msgstr "了解大家常用的功能，以持续改进网站。"
+
+#. Title of the owner-only page for turning on unfinished features in one browser
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.title"
+msgstr "未完成的功能"
+
+#. Accessible label for the list of unfinished features
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.flags"
+msgstr "未完成的功能"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -4098,6 +4230,12 @@ msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，�
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
 msgstr "你通过 AI 助手发起的查询内容不会被存储。"
+
+#. Short note under the list of experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.browserOnly"
+msgstr "在这里开启的功能仅在此浏览器中生效。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts

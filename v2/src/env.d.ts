@@ -13,6 +13,8 @@ declare namespace App {
     look: import("./site/look.ts").Look;
     /** The visitor's saved timeframe preset from the `mg_range` SSR cookie. */
     timeframePreset?: import("./domain/terms/timeframe.ts").TimeframePreset;
+    /** The feature flags on for this request (src/site/flags/). */
+    flags: import("./site/flags/flag-evaluation.ts").FlagState;
     /** The request's API calls, for its Server-Timing header. */
     apiTiming: import("./api/server/api-timing.ts").ApiTiming;
   }

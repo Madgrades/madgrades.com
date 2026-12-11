@@ -55,4 +55,16 @@ export const betaBannerMessages = {
     comment:
       "Short pill badge in the bar on madgrades.com for visitors who get the new design",
   },
+  experimentsOn: /*i18n*/ {
+    id: "betaBanner.experimentsOn",
+    message: "{count, plural, one {# experiment on} other {# experiments on}}",
+    comment:
+      "Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them",
+  },
+  flagsRegion: /*i18n*/ {
+    id: "betaBanner.flagsRegion",
+    message: "New features you turned on",
+    comment:
+      "Accessible landmark label for the bar that only says how many experimental features are on",
+  },
 };

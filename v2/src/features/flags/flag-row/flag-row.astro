@@ -1,0 +1,145 @@
+---
+// One feature flag as a row on /labs or /flags: its name, a line on what it
+// does, its stage label, whether it is on, and one button that turns it on
+// or off. The button posts a plain form, so it works with no JavaScript.
+import { t } from "../../../i18n/i18n.ts";
+import { flagRowMessages as m } from "./flag-row.messages.ts";
+
+interface Props {
+  /** The flag's registry name, posted with the form. */
+  name: string;
+  title: string;
+  summary: string;
+  stage: "labs" | "internal";
+  /** On in this browser. */
+  on: boolean;
+  /** Forced off for everyone by the kill switch: no button. */
+  paused: boolean;
+  /** Where the form posts: /labs or /flags. */
+  action: string;
+  /** A screenshot of the feature, sized so the page never shifts. */
+  picture?:
+    { src: string; width: number; height: number; alt: string } | undefined;
+}
+const { name, title, summary, stage, on, paused, action, picture } =
+  Astro.props;
+const titleId = `flag-${name}`;
+---
+
+<li class="flag-row" data-flag={name} data-flag-on={on ? "" : undefined}>
+  {picture !== undefined && (
+    <img
+      class="flag-picture"
+      src={picture.src}
+      width={picture.width}
+      height={picture.height}
+      alt={picture.alt}
+      loading="lazy"
+      decoding="async"
+    />
+  )}
+  <div class="flag-copy">
+    <h2 class="flag-title" id={titleId}>
+      {title}
+      <span class="flag-stage">
+        {t(stage === "labs" ? m.experimental : m.internal)}
+      </span>
+    </h2>
+    <p class="flag-summary">{summary}</p>
+  </div>
+  {paused ? (
+    <p class="flag-state">{t(m.paused)}</p>
+  ) : (
+    <form class="flag-form" method="post" action={action}>
+      <input type="hidden" name="flag" value={name} />
+      <input type="hidden" name="on" value={on ? "0" : "1"} />
+      <span class="flag-state">{t(on ? m.on : m.off)}</span>
+      <button
+        class:list={["button", { "button-primary": !on }]}
+        type="submit"
+        aria-describedby={titleId}
+      >
+        {t(on ? m.turnOff : m.turnOn)}
+      </button>
+    </form>
+  )}
+</li>
+
+<style>
+  .flag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    min-height: 48px;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .flag-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .flag-picture {
+    width: 8rem;
+    height: auto;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-sm);
+  }
+
+  .flag-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+  }
+
+  .flag-stage {
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: 999px;
+  }
+
+  .flag-summary {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .flag-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .flag-state {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .flag-form .button {
+    min-height: 44px;
+  }
+
+  @media (max-width: 600px) {
+    .flag-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .flag-form {
+      justify-content: space-between;
+    }
+  }
+</style>

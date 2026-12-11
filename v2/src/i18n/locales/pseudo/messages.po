@@ -78,6 +78,12 @@ msgstr ""
 msgid "search.count"
 msgstr ""
 
+#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.experimentsOn"
+msgstr ""
+
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -1589,6 +1595,12 @@ msgstr ""
 msgid "whatsNew.launch.sources.title"
 msgstr ""
 
+#. Label on a feature that is still being built and may change or go away
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.experimental"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
@@ -1710,6 +1722,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.developers"
+msgstr ""
+
+#. Button that turns every internal feature off and removes this browser's access to the flags page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.forget"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2102,6 +2120,18 @@ msgstr ""
 msgid "privacy.use2"
 msgstr ""
 
+#. Footer link to the page of experimental features visitors can turn on
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labs"
+msgstr ""
+
+#. Title of the page listing experimental features visitors can turn on
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.title"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.language"
@@ -2396,6 +2426,18 @@ msgstr ""
 msgid "promo.new"
 msgstr ""
 
+#. Accessible label for the list of experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.experiments"
+msgstr ""
+
+#. Accessible landmark label for the bar that only says how many experimental features are on
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.flagsRegion"
+msgstr ""
+
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2563,6 +2605,12 @@ msgstr ""
 msgid "subjectsDir.empty"
 msgstr ""
 
+#. Shown on the flags page when no unfinished feature has a flag
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.none"
+msgstr ""
+
 #. UW-Madison NW grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2598,6 +2646,12 @@ msgstr ""
 msgid "instructorTimeline.notTaught"
 msgstr ""
 
+#. Shown on the Labs page when there are no experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.none"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.numberDesc"
@@ -2616,6 +2670,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.occasionally"
+msgstr ""
+
+#. State of a feature that is turned off in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.off"
 msgstr ""
 
 #. Toggle chip on a subject page to show only courses offered in the upcoming or latest term.
@@ -2638,6 +2698,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyCadence"
+msgstr ""
+
+#. State of a feature that is turned on in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.on"
+msgstr ""
+
+#. Subtitle of the owner-only flags page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.subtitle"
+msgstr ""
+
+#. Label on an unfinished feature only the site's owner can turn on
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.internal"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2675,6 +2753,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.openShortlist"
+msgstr ""
+
+#. Link from the owner's flags page to the public Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.labs"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2753,6 +2837,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
+msgstr ""
+
+#. State of an experimental feature the site has switched off for every visitor for now
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.paused"
 msgstr ""
 
 #. Link to the GitHub archive of Registrar grade PDFs.
@@ -3666,6 +3756,12 @@ msgstr ""
 msgid "gpaChart.term"
 msgstr ""
 
+#. Title of a test page that exists only while the demo feature flag is on
+#. js-lingui-explicit-id
+#: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
+msgid "demoFlagPage.title"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -3750,6 +3846,12 @@ msgstr ""
 msgid "privacy.scope"
 msgstr ""
 
+#. Body of the test page for the demo feature flag
+#. js-lingui-explicit-id
+#: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
+msgid "demoFlagPage.body"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.timeframe"
@@ -3804,6 +3906,24 @@ msgstr ""
 msgid "whatsNewPage.tryIt"
 msgstr ""
 
+#. Meta description and subtitle of the Labs page
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.description"
+msgstr ""
+
+#. Button that turns an experimental feature off in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.turnOff"
+msgstr ""
+
+#. Button that turns an experimental feature on in this browser
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.turnOn"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
@@ -3818,6 +3938,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use3"
+msgstr ""
+
+#. Title of the owner-only page for turning on unfinished features in one browser
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.title"
+msgstr ""
+
+#. Accessible label for the list of unfinished features
+#. js-lingui-explicit-id
+#: src/features/flags/flags-page/flags-page.messages.ts
+msgid "flagsPage.flags"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4094,6 +4226,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
+msgstr ""
+
+#. Short note under the list of experimental features
+#. js-lingui-explicit-id
+#: src/features/flags/labs-page/labs-page.messages.ts
+msgid "labsPage.browserOnly"
 msgstr ""
 
 #. js-lingui-explicit-id

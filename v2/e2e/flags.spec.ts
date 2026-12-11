@@ -1,0 +1,180 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import {
+  flagRegistry,
+  type FlagDefinition,
+} from "../src/site/flags/flag-registry.ts";
+import {
+  ownerCookieName,
+  signAccessToken,
+  signOwnerCookie,
+} from "../src/site/flags/flag-signing.ts";
+
+// The hermetic run (scripts/e2e.ts) gives the server a flag key made for the
+// run and hands it to these tests, which sign owner cookies and links with
+// it. Against a deployed site the key is not ours to hold, so they skip.
+const key = process.env.MADGRADES_FLAG_KEY;
+const nowSeconds = (): number => Math.floor(Date.now() / 1000);
+
+// Widened, so these still compile while the registry has no flag of a stage.
+const flags: readonly FlagDefinition[] = flagRegistry;
+const internalNames = flags.flatMap((flag) =>
+  flag.stage.kind === "internal" ? [flag.name] : [],
+);
+const labsNames = flags.flatMap((flag) =>
+  flag.stage.kind === "labs" ? [flag.name] : [],
+);
+
+async function ownerCookie(
+  context: BrowserContext,
+  baseURL: string,
+  signingKey: string,
+  names: readonly string[],
+): Promise<void> {
+  await context.addCookies([
+    {
+      name: ownerCookieName,
+      value: signOwnerCookie(signingKey, {
+        names,
+        expires: nowSeconds() + 3600,
+      }),
+      url: baseURL,
+    },
+  ]);
+}
+
+async function expectNotFound(page: Page, path: string): Promise<void> {
+  const response = await page.goto(path);
+  expect(response?.status(), path).toBe(404);
+}
+
+test.describe("feature flags", { tag: "@journey:flags" }, () => {
+  test.skip(key === undefined, "needs the hermetic run's MADGRADES_FLAG_KEY");
+  const signingKey = key ?? "";
+
+  test("a flagged page is 404 for visitors, links and query parameters", async ({
+    page,
+  }) => {
+    await expectNotFound(page, "/flags/demo");
+    await expectNotFound(page, "/flags/demo?demo-flag=1&flags=demo-flag");
+    await expectNotFound(page, "/flags");
+    await expectNotFound(page, "/flags?token=123.abc");
+  });
+
+  test("the owner's link turns a flag on in that browser only", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    // Each project gets its own expiry: a link works once per server, and
+    // two made in the same second would be the same link.
+    const offset = test.info().project.name === "phone" ? 301 : 300;
+    const token = signAccessToken(signingKey, nowSeconds() + offset);
+    await page.goto(`/flags?token=${token}`);
+    await expect(page).toHaveURL(/\/flags$/);
+    const row = page.locator("[data-flag='demo-flag']");
+    await expect(row).not.toHaveAttribute("data-flag-on");
+    await row.getByRole("button", { name: "Turn on" }).click();
+    await expect(row).toHaveAttribute("data-flag-on", "");
+
+    const response = await page.goto("/flags/demo");
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("[data-demo-flag-page]")).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex",
+    );
+    const headers = response?.headers() ?? {};
+    expect(headers["cache-control"]).toBe("private, no-store");
+    expect(headers["x-robots-tag"]).toBe("noindex");
+    expect(headers.vary).toContain("Cookie");
+    const pill = page.locator("[data-experiments-pill]");
+    await expect(pill).toHaveText("1 experiment on");
+    await expect(pill).toHaveAttribute("href", "/flags");
+
+    // The same link works once.
+    await expectNotFound(page, `/flags?token=${token}`);
+
+    // Another browser sees none of it.
+    const other = await browser.newPage({ baseURL: baseURL ?? "" });
+    await expectNotFound(other, "/flags/demo");
+    await other.goto("/");
+    await expect(other.locator("[data-experiments-pill]")).toHaveCount(0);
+    await expect(other.locator('meta[name="robots"]')).toHaveCount(0);
+    await other.close();
+
+    // Forgetting the browser turns everything off.
+    await page.goto("/flags");
+    await page.locator("[data-flags-forget]").click();
+    await expectNotFound(page, "/flags/demo");
+  });
+
+  test("a forged owner cookie and a crawler with a real one get nothing", async ({
+    page,
+    context,
+    browser,
+    baseURL,
+  }) => {
+    await ownerCookie(context, baseURL ?? "", "o".repeat(32), internalNames);
+    await expectNotFound(page, "/flags/demo");
+
+    const crawler = await browser.newContext({
+      baseURL: baseURL ?? "",
+      userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)",
+    });
+    await ownerCookie(crawler, baseURL ?? "", signingKey, internalNames);
+    await expectNotFound(await crawler.newPage(), "/flags/demo");
+    await crawler.close();
+  });
+
+  test("Labs is a public page linked from the footer", async ({ page }) => {
+    const response = await page.goto("/about");
+    expect(response?.status()).toBe(200);
+    await page.locator("footer.site-footer a[href='/labs']").click();
+    await expect(page).toHaveURL(/\/labs$/);
+    await expect(page.locator("h1")).toHaveText("Labs");
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+});
+
+// Key pages render with every flag off and with every flag on, so neither
+// state breaks a page.
+const keyPages = [
+  "/",
+  "/search?query=math",
+  "/courses/gxsj",
+  "/explore",
+  "/subjects",
+  "/labs",
+];
+
+test.describe("key pages with every flag", { tag: "@journey:flags" }, () => {
+  test.skip(key === undefined, "needs the hermetic run's MADGRADES_FLAG_KEY");
+
+  for (const state of ["off", "on"] as const) {
+    test(`render with every flag ${state}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      if (state === "on") {
+        await ownerCookie(context, baseURL ?? "", key ?? "", internalNames);
+        if (labsNames.length > 0) {
+          await context.addCookies([
+            { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+          ]);
+        }
+      }
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      for (const path of keyPages) {
+        const response = await page.goto(path);
+        expect(response?.status(), path).toBe(200);
+        await expect(page.locator("main#content"), path).toBeVisible();
+        await expect(page.locator("[data-experiments-pill]"), path).toHaveCount(
+          state === "on" && internalNames.length + labsNames.length > 0 ? 1 : 0,
+        );
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});

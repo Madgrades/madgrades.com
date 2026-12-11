@@ -4,6 +4,7 @@ import {
   ANALYTICS,
   GA4_ID,
   MADGRADES_ENV,
+  MADGRADES_FLAG_KEY,
   UPTIME_ROBOT_API_KEY,
 } from "astro:env/server";
 import { startupError, type FeatureSettings } from "./features.ts";
@@ -15,6 +16,7 @@ export const featureSettings: FeatureSettings = {
   GA4_ID,
   ADSENSE_CLIENT,
   ADSENSE_SEARCH_SLOT,
+  MADGRADES_FLAG_KEY,
 };
 
 /**

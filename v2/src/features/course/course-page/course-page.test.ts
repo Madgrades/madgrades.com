@@ -227,11 +227,11 @@ describe("CoursePage heading", () => {
     expect(selectionBlock).toContain(
       "Weighted GPA (Marc Renault, Spring 2025)",
     );
-    expect(selectionBlock).toContain('<mn class="sc-result">4.00</mn>');
+    expect(selectionBlock).toContain('<mn class="math-result">4.00</mn>');
     expect(cumulativeBlock).toContain(
       "Weighted GPA (Cumulative, Fall 2024 to Spring 2025)",
     );
-    expect(cumulativeBlock).toMatch(/<mn class="sc-result">3\.\d\d<\/mn>/);
+    expect(cumulativeBlock).toMatch(/<mn class="math-result">3\.\d\d<\/mn>/);
   });
 
   it("keeps the all-time course GPA, its † to #sources and one calculation when nothing is filtered", async () => {
@@ -741,14 +741,14 @@ describe("CoursePage source citations", () => {
       /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1252"[^>]*>[\s\S]*?4\.00 GPA from A\u00a010, AB\u00a00, B\u00a00, BC\u00a00, C\u00a00, D\u00a00, F\u00a00/,
+      /<li id="gpa-term-1252"[^>]*>[\s\S]*?<math class="math math-inline" aria-label="Weighted GPA: \(10 × 4\.0 \+ 0 × 3\.5 \+ 0 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 4\.00">[\s\S]*?<mn class="math-result">4\.00<\/mn>/,
     );
     // Fall 1996 has only the course's grades, so the course's are cited.
     expect(gpaSection).toMatch(
       /<th scope="row"[^>]*>Fall 1996<\/th><td[^>]*>3\.35<a class="term-cite" href="#gpa-term-1072"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1072"[^>]*>[\s\S]*?3\.35 GPA from A\u00a04, AB\u00a02, B\u00a02, BC\u00a01, C\u00a01, D\u00a00, F\u00a00/,
+      /<li id="gpa-term-1072"[^>]*>[\s\S]*?aria-label="Weighted GPA: \(4 × 4\.0 \+ 2 × 3\.5 \+ 2 × 3\.0 \+ 1 × 2\.5 \+ 1 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 3\.35">[\s\S]*?<mn class="math-result">3\.35<\/mn>/,
     );
   });
 

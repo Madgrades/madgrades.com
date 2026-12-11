@@ -141,13 +141,13 @@ describe("SourcesCalculation", () => {
       )?.[0] ?? "";
     const cumulative = /id="sources-cumulative"[\s\S]*$/.exec(html)?.[0] ?? "";
     expect(selection).toContain("Weighted GPA (DENISE RATTERMAN, Spring 2026)");
-    expect(selection).toContain('<mn class="sc-result">4.00</mn>');
+    expect(selection).toContain('<mn class="math-result">4.00</mn>');
     expect(selection).toContain("grade reports (1)");
     expect(selection).not.toContain("1252.pdf");
     expect(cumulative).toContain(
       "Weighted GPA (Cumulative, Fall 2024 to Spring 2026)",
     );
-    expect(cumulative).toContain('<mn class="sc-result">3.00</mn>');
+    expect(cumulative).toContain('<mn class="math-result">3.00</mn>');
     expect(cumulative).toContain("grade reports (2)");
     expect(cumulative).toContain("1252.pdf");
     // Each calculation is a section headed by its GPA, with its reports as a

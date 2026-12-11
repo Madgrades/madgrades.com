@@ -2,15 +2,12 @@ import {
   termCitationId,
   type TermCitation,
 } from "../../domain/course/term-citations.ts";
-import {
-  gpaGrades,
-  gpaOf,
-  type GradeCounts,
-} from "../../domain/grades/grades.ts";
-import { formatCount, formatList, formatShortGpa } from "../../i18n/format.ts";
+import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
+import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termFootnoteMark } from "../../domain/share/footnote-mark.ts";
-import { attr, markup, type Markup } from "../markup/markup.ts";
+import { serverEquationText } from "../gpa-equation/server-equation-text.ts";
+import { attr, Markup, markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
@@ -20,7 +17,7 @@ import { sourceAttributionMessages as m } from "./source-attribution.messages.ts
  * list: the selected term is marked and a CSV link after a PDF link is in
  * parentheses. `"sources"` is the page's "Sources & calculation" list.
  * With `idPrefix`, each row gets an id (`termCitationId`) a chart's GPA
- * links to, and a row with counts shows its GPA and A to F counts.
+ * links to, and a row with counts shows how its GPA is calculated.
  */
 export function citationRowsMarkup(
   citations: readonly TermCitation[],
@@ -71,19 +68,7 @@ export function citationRowsMarkup(
     const gpa =
       id === undefined || citation.counts === undefined
         ? undefined
-        : markup`<span class="citation-gpa">${gpaLine(citation.counts)}</span>`;
+        : markup`<span class="citation-gpa">${new Markup(gpaEquationHtml(buildGpaMath(citation.counts), "inline", serverEquationText))}</span>`;
     return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}${footnote}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
   })}`;
-}
-
-/** A term's GPA with the counts it comes from: the per-term calculation. */
-function gpaLine(counts: GradeCounts): string {
-  return t(m.rowGpa, {
-    gpa: formatShortGpa(gpaOf(counts)),
-    counts: formatList(
-      gpaGrades.map((grade) =>
-        t(m.gradeCount, { grade, count: formatCount(counts[grade]) }),
-      ),
-    ),
-  });
 }

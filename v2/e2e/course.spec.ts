@@ -548,7 +548,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       .click();
     await expect(sources).toHaveAttribute("open", "");
     await expect(page).toHaveURL(/#sources-selection$/);
-    await expect(selection.locator(".sc-result")).toHaveText(headline);
+    await expect(selection.locator(".math-result")).toHaveText(headline);
     await expect(selection).toContainText("MARC RENAULT");
 
     // Each legend GPA carries a † to its own calculation, with the same GPA.
@@ -562,7 +562,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       .getByRole("link", { name: "View the GPA calculation for Cumulative" })
       .click();
     await expect(page).toHaveURL(/#sources-cumulative$/);
-    await expect(cumulative.locator(".sc-result")).toHaveText(
+    await expect(cumulative.locator(".math-result")).toHaveText(
       cumulativeGpa ?? "missing",
     );
   });
@@ -585,9 +585,9 @@ test.describe("course comparison sources", { tag: "@journey:course" }, () => {
     const sources = page.locator("details#sources");
     await expect(sources).toHaveAttribute("open", "");
     const second = sources.locator("#sources-course-2");
-    await expect(second.locator(".sc-result")).toHaveText(secondGpa);
+    await expect(second.locator(".math-result")).toHaveText(secondGpa);
     const firstGpa = await cards.nth(0).locator(".numeral.big").innerText();
-    await expect(sources.locator("#sources-course-1 .sc-result")).toHaveText(
+    await expect(sources.locator("#sources-course-1 .math-result")).toHaveText(
       firstGpa,
     );
   });

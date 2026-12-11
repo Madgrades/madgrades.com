@@ -1,3 +1,6 @@
+import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
+import type { GpaMathBreakdown } from "../../domain/grades/gpa-math.ts";
+
 /** Locale-aware number, GPA and percentage formatting for ShortlistCompare. */
 export function formatNumber(locale: string, value: number): string {
   return new Intl.NumberFormat(locale).format(value);
@@ -49,6 +52,27 @@ export function fillScope(template: string, scope: string): string {
 
 export function fillLevel(template: string, level: number): string {
   return template.replace("{level}", String(level));
+}
+
+/**
+ * A shortlist footnote's GPA equation: the same MathML block as a page's
+ * "Sources & calculation", described with `aria`'s `{terms}`, `{total}` and
+ * `{gpa}`.
+ */
+export function footnoteEquationHtml(
+  math: GpaMathBreakdown,
+  locale: string,
+  aria: string,
+): string {
+  return gpaEquationHtml(math, "block", {
+    count: (value) => formatNumber(locale, value),
+    gpa: (value) => formatGpa(locale, value),
+    label: (spoken) =>
+      aria
+        .replace("{terms}", spoken.terms)
+        .replace("{total}", spoken.total)
+        .replace("{gpa}", spoken.gpa),
+  });
 }
 
 export function copyText(text: string): Promise<boolean> {

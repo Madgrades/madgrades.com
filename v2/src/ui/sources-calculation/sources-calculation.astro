@@ -4,7 +4,9 @@
 // view shows, the complete list of summed Registrar PDF/CSV reports behind
 // each, and a methodology link.
 import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
-import { formatCount, formatShortGpa } from "../../i18n/format.ts";
+import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
+import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
+import { serverEquationText } from "../gpa-equation/server-equation-text.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
@@ -30,30 +32,10 @@ const rendered = blocks.map((block) => {
     block.scopeLabel !== undefined && block.range !== undefined
       ? `${block.scopeLabel}, ${block.range}`
       : (block.scopeLabel ?? block.range);
-  const mathMlInner =
+  const equation =
     breakdown === undefined
       ? undefined
-      : [
-          "<mfrac><mrow>",
-          breakdown.terms
-            .map(
-              (term, index) =>
-                `${index > 0 ? "<mo>+</mo>" : ""}<mn>${formatCount(term.count)}</mn><mo>×</mo><mn>${term.weightLabel}</mn>`,
-            )
-            .join(""),
-          `</mrow><mn>${formatCount(breakdown.totalGraded)}</mn></mfrac>`,
-          `<mo>=</mo><mn class="sc-result">${formatShortGpa(breakdown.gpa)}</mn>`,
-        ].join("");
-  const equationAria =
-    breakdown === undefined
-      ? undefined
-      : t(m.equationAria, {
-          terms: breakdown.terms
-            .map((term) => `${formatCount(term.count)} × ${term.weightLabel}`)
-            .join(" + "),
-          total: formatCount(breakdown.totalGraded),
-          gpa: formatShortGpa(breakdown.gpa),
-        });
+      : gpaEquationHtml(breakdown, "block", serverEquationText);
   return {
     anchorId: block.anchorId,
     mark: block.mark,
@@ -63,8 +45,7 @@ const rendered = blocks.map((block) => {
         : reportEntityAttributes(block.reportEntity),
     breakdown,
     scopeText,
-    mathMlInner,
-    equationAria,
+    equation,
     citations: block.citations,
     citationRows: citationRowsMarkup(block.citations, "sources"),
   };
@@ -96,21 +77,6 @@ const bodyCss = `
   }
   .sources-calc h3 {
     font: 600 var(--font-size-sm) / 1.3 var(--font-serif);
-    color: var(--color-heading);
-  }
-  .sc-math-scroll {
-    overflow-x: auto;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-  }
-  .sc-math {
-    font: 400 var(--font-size-sm) / 1.4 var(--font-serif);
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text);
-  }
-  .sc-result {
-    font-weight: 700;
     color: var(--color-heading);
   }
   .sc-foot a {
@@ -164,6 +130,7 @@ const hasReportLinks = blocks.some((block) =>
       {/* The calculation's own rules ride with it, so pages pay for them in
           HTML only where the disclosure renders, not in every route's CSS. */}
       <style is:inline set:html={bodyCss} />
+      <GpaEquationStyle />
       {rendered.map((block) => (
         <section
           id={block.anchorId}
@@ -182,14 +149,7 @@ const hasReportLinks = blocks.some((block) =>
                   ? t(m.gpaHeading)
                   : t(m.gpaHeadingScoped, { scope: block.scopeText })}
               </h3>
-              <div class="sc-math-scroll">
-                <math
-                  display="block"
-                  class="sc-math"
-                  aria-label={block.equationAria}
-                  set:html={block.mathMlInner}
-                />
-              </div>
+              <Fragment set:html={block.equation} />
               <p class="sc-notes">
                 {block.breakdown.excludedNonLetter > 0 && (
                   <>

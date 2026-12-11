@@ -394,13 +394,13 @@ describe("SubjectPage", () => {
 });
 
 describe("SubjectPage GPA by term citations (#592)", () => {
-  it("links each term's GPA in the table to its citation row with its counts", async () => {
+  it("links each term's GPA in the table to its citation row with its calculation", async () => {
     const html = await render({ view });
     expect(html).toMatch(
       /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>3\.75<a class="term-cite" href="#gpa-term-1254"/,
     );
     expect(html).toMatch(
-      /<li id="gpa-term-1254"[^>]*>[\s\S]*?3\.75 GPA from A\u00a03, AB\u00a00, B\u00a01, BC\u00a00, C\u00a00, D\u00a00, F\u00a00/,
+      /<li id="gpa-term-1254"[^>]*>[\s\S]*?aria-label="Weighted GPA: \(3 × 4\.0 \+ 0 × 3\.5 \+ 1 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 4 equals 3\.75">[\s\S]*?<mn class="math-result">3\.75<\/mn>/,
     );
   });
 });

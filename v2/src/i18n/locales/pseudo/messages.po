@@ -287,22 +287,10 @@ msgstr ""
 msgid "courseFilters.yearsTaught"
 msgstr ""
 
-#. A term's GPA and the A to F grade counts it is computed from, in a chart's term citation row, such as '3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, F 1'.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.rowGpa"
-msgstr ""
-
 #. Quiet clickable note beside the all-time GPA when the 5-year GPA differs noticeably, such as '3.35 last 5 yrs'.
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.driftHint"
-msgstr ""
-
-#. One letter grade and how many students got it, such as 'AB 8'. Keep the letter grade untranslated and the non-breaking space between them, so they never wrap apart.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.gradeCount"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4034,10 +4022,10 @@ msgstr ""
 msgid "sourcesCalculation.gpaHeadingScoped"
 msgstr ""
 
-#. Screen-reader description of the MathML weighted GPA fraction equation.
+#. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
 #. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.equationAria"
+#: src/ui/gpa-equation/gpa-equation.messages.ts
+msgid "gpaEquation.aria"
 msgstr ""
 
 #. Heading of the one-time welcome on the beta site.

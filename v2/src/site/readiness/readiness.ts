@@ -39,6 +39,7 @@ export function readiness(
         : states.uptime.kind,
     analytics: states.analytics.kind,
     ads: states.ads.kind,
+    flags: states.flags.kind,
   };
   const missing = missingVariables(environment, settings);
   return {

@@ -5,6 +5,7 @@ import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
 import { instructorData } from "../../site/machine-readable/structured-data.ts";
 import PageLayout from "./page-layout.astro";
+import { noFlags } from "../../site/flags/flag-evaluation.ts";
 
 async function render(
   locale: RenderLocale,
@@ -15,7 +16,7 @@ async function render(
     container.renderToString(PageLayout, {
       partial: false,
       request: new Request("http://localhost:4321/search?query=calc"),
-      locals: { look: "parity", apiTiming: new ApiTiming() },
+      locals: { look: "parity", apiTiming: new ApiTiming(), flags: noFlags },
       props: {
         title: "COMP SCI 577",
         description: "",

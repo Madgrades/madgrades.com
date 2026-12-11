@@ -1,0 +1,86 @@
+import type { MessageDescriptor } from "@lingui/core";
+
+/**
+ * Where a flag is in its life, and so who may turn it on
+ * (docs/DECISIONS.md, "Features ship behind server-side flags"):
+ * - internal: unfinished; only a browser holding the owner's signed cookie.
+ * - labs: any visitor who opts in on /labs, which lists it with its copy.
+ * - launched: on for everyone; its flag and dead branch are due for removal.
+ */
+export type FlagStage =
+  | { readonly kind: "internal" }
+  | {
+      readonly kind: "labs";
+      /** The experiment's name on /labs. */
+      readonly title: MessageDescriptor;
+      /** One line on /labs saying what it does for a student. */
+      readonly summary: MessageDescriptor;
+      /** A screenshot of it, from public/, shown beside the line. */
+      readonly picture?: LabsPicture;
+    }
+  | {
+      readonly kind: "launched";
+      /** When it went on for everyone, YYYY-MM-DD. */
+      readonly launched: string;
+    };
+
+/** A picture of an experiment; its size keeps the page from shifting. */
+export interface LabsPicture {
+  /** Path under public/, such as `/labs/gpa-trends.webp`. */
+  readonly src: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: MessageDescriptor;
+}
+
+export interface FlagDefinition {
+  /** Lowercase words joined by hyphens, as cookies and GA4 carry it. */
+  readonly name: string;
+  /** What turning it on changes, for the people who work on the site. */
+  readonly description: string;
+  /** Who decides its stage: a GitHub login or a team. */
+  readonly owner: string;
+  readonly stage: FlagStage;
+  /** When it was added, YYYY-MM-DD. */
+  readonly added: string;
+  /** What to delete when it is removed, and when. */
+  readonly removal: string;
+}
+
+/**
+ * Days a flag may stay launched before flag-registry.test.ts fails: by then
+ * it has been on for everyone long enough that its off branch is dead code.
+ */
+export const launchedFlagMaxDays = 30;
+
+/**
+ * Every flag. Adding one is the first step of "How to ship a feature behind
+ * a flag" (docs/ARCHITECTURE.md); removing one deletes its entry and every
+ * `isFlagOn` that names it, which the type checker then finds.
+ */
+export const flagRegistry = [
+  {
+    name: "demo-flag",
+    description:
+      "Shows /flags/demo, a page that exists only behind this flag, to prove the flag system works end to end.",
+    owner: "thekeenant",
+    stage: { kind: "internal" },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/pages/flags/demo.astro and src/features/flags/demo-flag-page/ once the first real feature ships behind a flag.",
+  },
+] as const satisfies readonly FlagDefinition[];
+
+export type FlagName = (typeof flagRegistry)[number]["name"];
+
+/** Lowercase words joined by single hyphens. */
+export const flagNamePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const byName: ReadonlyMap<string, FlagDefinition> = new Map(
+  flagRegistry.map((flag) => [flag.name, flag]),
+);
+
+/** The registry's entry for a name from outside (a cookie, the environment). */
+export function flagNamed(name: string): FlagDefinition | undefined {
+  return byName.get(name);
+}

@@ -8,6 +8,7 @@ const everything: FeatureSettings = {
   GA4_ID: "G-TEST",
   ADSENSE_CLIENT: "ca-pub-1",
   ADSENSE_SEARCH_SLOT: "1",
+  MADGRADES_FLAG_KEY: "flag-key",
 };
 
 describe("readiness", () => {
@@ -21,6 +22,7 @@ describe("readiness", () => {
         uptime: "configured",
         analytics: "configured",
         ads: "configured",
+        flags: "configured",
       },
       missing: [],
     });
@@ -39,6 +41,7 @@ describe("readiness", () => {
         uptime: "missing",
         analytics: "configured",
         ads: "configured",
+        flags: "configured",
       },
       missing: ["UPTIME_ROBOT_API_KEY"],
     });
@@ -62,13 +65,19 @@ describe("readiness", () => {
         GA4_ID: undefined,
         ADSENSE_CLIENT: undefined,
         ADSENSE_SEARCH_SLOT: undefined,
+        MADGRADES_FLAG_KEY: undefined,
       },
       { kind: "unknown" },
     );
     expect(report).toEqual({
       ready: true,
       environment: "dev",
-      features: { uptime: "missing", analytics: "off", ads: "missing" },
+      features: {
+        uptime: "missing",
+        analytics: "off",
+        ads: "missing",
+        flags: "missing",
+      },
       missing: [],
     });
   });

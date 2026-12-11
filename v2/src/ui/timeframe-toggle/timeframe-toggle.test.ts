@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { ApiTiming } from "../../api/server/api-timing.ts";
+import { noFlags } from "../../site/flags/flag-evaluation.ts";
 import TimeframeToggle from "./timeframe-toggle.astro";
 
 describe("TimeframeToggle", () => {
@@ -11,6 +12,7 @@ describe("TimeframeToggle", () => {
       locals: {
         look: "parity",
         apiTiming: new ApiTiming(),
+        flags: noFlags,
         timeframePreset: "5y",
       },
     });
@@ -28,6 +30,7 @@ describe("TimeframeToggle", () => {
       locals: {
         look: "parity",
         apiTiming: new ApiTiming(),
+        flags: noFlags,
         timeframePreset: "5y",
       },
     });

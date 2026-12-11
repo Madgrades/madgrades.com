@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiTiming } from "../../api/server/api-timing.ts";
 import { termName } from "../../i18n/term-name.ts";
 import PageLayout from "./page-layout.astro";
+import {
+  noFlags,
+  type FlagState,
+} from "../../site/flags/flag-evaluation.ts";
 
 const env = vi.hoisted((): { siteOrigin: string } => ({
   siteOrigin: "https://beta.madgrades.com",
@@ -21,7 +25,11 @@ const noindexPattern = /<meta name="robots" content="noindex"/;
 
 // Behind the proxy the request reaches Astro on localhost, so the request
 // URL here is what production sees; the Host header must not matter.
-async function render(siteOrigin: string, path = "/"): Promise<string> {
+async function render(
+  siteOrigin: string,
+  path = "/",
+  flags: FlagState = noFlags,
+): Promise<string> {
   env.siteOrigin = siteOrigin;
   const container = await AstroContainer.create();
   return container.renderToString(PageLayout, {
@@ -29,7 +37,7 @@ async function render(siteOrigin: string, path = "/"): Promise<string> {
     request: new Request(new URL(path, "http://localhost:8080"), {
       headers: { host: "beta.madgrades.com" },
     }),
-    locals: { look: "parity", apiTiming: new ApiTiming() },
+    locals: { look: "parity", apiTiming: new ApiTiming(), flags },
     props: {
       title: "Home",
       description: "",
@@ -64,6 +72,36 @@ describe("PageLayout's beta preview", () => {
       expect(html).not.toContain("data-welcome");
       expect(html).not.toMatch(noindexPattern);
     }
+  });
+
+  it("counts the visitor's own flags in the bar and keeps their pages unindexed", async () => {
+    const labs: FlagState = {
+      on: new Set(["a", "b"]),
+      optedIn: ["a", "b"],
+      owner: undefined,
+    };
+    const beta = await render("https://beta.madgrades.com", "/", labs);
+    expect(beta).toMatch(
+      /<a[^>]*class="beta-pill experiments-pill[^"]*"[^>]*href="\/labs"[^>]*>2 experiments on</,
+    );
+    const production = await render("https://madgrades.com", "/", labs);
+    expect(production).toMatch(/data-rollout-banner/);
+    expect(production).toContain("2 experiments on");
+    expect(production).toMatch(noindexPattern);
+    const owner = await render("http://localhost:4321", "/", {
+      ...labs,
+      optedIn: ["a"],
+      owner: { names: ["a"], expires: 0 },
+    });
+    expect(owner).toMatch(/data-flags-banner/);
+    expect(owner).not.toContain("data-beta-banner");
+    expect(owner).toMatch(/href="\/flags"[^>]*>1 experiment on</);
+  });
+
+  it("shows no experiments pill to a visitor with none on", async () => {
+    const html = await render("https://madgrades.com", "/");
+    expect(html).not.toContain("data-experiments-pill");
+    expect(html).not.toContain("data-flags-banner");
   });
 
   it("shows both for ?beta=1 on a local server", async () => {

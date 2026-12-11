@@ -9,6 +9,7 @@ import { withLocale, type RenderLocale } from "./i18n/i18n.ts";
 import { localeCookie, negotiateLocale } from "./i18n/locale.ts";
 import { cacheControlFor } from "./site/cache-control.ts";
 import { isHttpsOrigin } from "./site/cookie.ts";
+import { flagsForRequest } from "./site/flags/flag-settings.ts";
 import { lookCookie, lookFor } from "./site/look.ts";
 import { checkFeatureSettings } from "./site/readiness/feature-settings.ts";
 import { securityHeadersFor } from "./site/security-headers.ts";
@@ -37,8 +38,9 @@ function withRateLimitStatus(response: Response): Response {
  * Every request: the visitor's language, the look switch, the error page's
  * status, the Cache-Control that lets Cloudflare share English pages and
  * keeps everything else out of shared caches (src/site/cache-control.ts),
- * and a Server-Timing header with the render, its API calls and whether
- * the site's API cache answered them, to see where a cold load's time goes.
+ * the visitor's feature flags (src/site/flags/), and a Server-Timing header
+ * with the render, its API calls and whether the site's API cache answered
+ * them, to see where a cold load's time goes.
  */
 export const onRequest = defineMiddleware((context, next) => {
   const started = performance.now();
@@ -53,6 +55,11 @@ export const onRequest = defineMiddleware((context, next) => {
   const timeframePreset =
     parseTimeframePreset(context.cookies.get(timeframeCookie)?.value) ?? "all";
   context.locals.timeframePreset = timeframePreset;
+  const flags = flagsForRequest(context.request, context.cookies, new Date());
+  context.locals.flags = flags;
+  // A visitor with their own flags on gets pages no one else may: never
+  // shared by a cache, never indexed (crawlers get no such flag anyway).
+  const flagged = flags.optedIn.length > 0;
   context.locals.look = "parity";
   if (import.meta.env.DEV) {
     const asked = context.url.searchParams.get("theme");
@@ -84,6 +91,7 @@ export const onRequest = defineMiddleware((context, next) => {
       setsCookie:
         response.headers.has("set-cookie") ||
         !context.cookies.headers().next().done,
+      flagged,
     });
     if (
       cacheControl !== undefined &&
@@ -96,6 +104,11 @@ export const onRequest = defineMiddleware((context, next) => {
       // `Accept: text/markdown` gets course, instructor and subject pages
       // as markdown.
       response.headers.set("vary", "Accept, Accept-Language, Cookie");
+    } else if (flagged) {
+      response.headers.append("vary", "Cookie");
+    }
+    if (flagged) {
+      response.headers.set("x-robots-tag", "noindex");
     }
     for (const [name, value] of securityHeadersFor(contentType)) {
       response.headers.set(name, value);

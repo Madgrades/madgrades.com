@@ -21,6 +21,7 @@ describe("sitemapXml", () => {
       "https://staging.madgrades.com/about",
       "https://staging.madgrades.com/privacy",
       "https://staging.madgrades.com/whats-new",
+      "https://staging.madgrades.com/labs",
       "https://staging.madgrades.com/ai",
       "https://staging.madgrades.com/search",
       "https://staging.madgrades.com/subjects",

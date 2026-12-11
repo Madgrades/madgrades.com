@@ -466,6 +466,12 @@ msgstr "{term}成绩报告"
 msgid "sourceAttribution.termPdfWithPages"
 msgstr "{term}成绩报告（{pages}）"
 
+#. Changelog entry when a semester's grades are added. {term} is a semester such as Fall 2026.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new.messages.ts
+msgid "whatsNew.grades.title"
+msgstr "{term}的成绩已发布"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
@@ -923,6 +929,11 @@ msgid "shortlist.browseCourses"
 msgstr "浏览课程"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.browse.body"
+msgstr "浏览每个院系，查看谁在何时教过哪门课，一直追溯到 1996 年秋季。"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterNav"
 msgstr "按字母浏览教师"
@@ -965,6 +976,11 @@ msgid "chartCard.viewLabel"
 msgstr "图表视图"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.body"
+msgstr "即使校园 Wi-Fi 很慢，图表也能立刻显示。"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
@@ -988,6 +1004,11 @@ msgstr "选择 Add custom connector（添加自定义连接器）。"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok2"
 msgstr "选择“新建连接器”，然后选择“自定义”。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.citeAndPrint.title"
+msgstr "引用或打印任意页面"
 
 #. Disclosure trigger inside the Share drawer for APA and BibTeX academic citations
 #. js-lingui-explicit-id
@@ -1077,6 +1098,11 @@ msgstr "清除时间范围"
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.close"
+msgstr "关闭"
+
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.close"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
@@ -1458,6 +1484,11 @@ msgstr "自定义范围..."
 msgid "theme.dark"
 msgstr "深色"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.body"
+msgstr "深色模式、高对比度模式，以及西班牙语和中文版本。可在页脚找到。"
+
 #. Heading of the footer's column on where the grades come from.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1519,6 +1550,11 @@ msgstr "下载 PNG"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
 msgstr "每门课程的每个学期均可端到端溯源：从教务处 PDF 页码到提取出的 CSV 行范围，再进入数据库并呈现到每张图表与表格。图表与分学期表格均直接提供归档 PDF 页码、源 CSV 行以及预填的数据问题反馈链接。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.everyone.title"
+msgstr "人人都更易读"
 
 #. Action link opening a pre-filled email report.
 #. js-lingui-explicit-id
@@ -2035,6 +2071,11 @@ msgid "subjectsDir.jumpNav"
 msgstr "跳转到字母"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.shortlist.body"
+msgstr "保存你正在考虑的课程并并排比较。无需账户。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
@@ -2162,10 +2203,21 @@ msgstr "浅色"
 msgid "privacy.collectRequestsText"
 msgstr "与大多数网站一样，我们的服务器在每次请求时会自动接收技术信息，例如你的 IP 地址以及请求的页面或查询内容。我们使用这些信息维持服务运行，并防止单个访客造成服务过载。"
 
+#. Tooltip on an update's date, which links to that update.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.permalink"
+msgstr "链接到此更新"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
 msgstr "正在加载已保存的课程..."
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.timeframe.title"
+msgstr "查看近几年"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2186,6 +2238,11 @@ msgstr "作者"
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.title"
 msgstr "其他同学做的工具"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.title"
+msgstr "为手机而设计"
 
 #. Heading of the footer's column of links about the site.
 #. js-lingui-explicit-id
@@ -2242,6 +2299,11 @@ msgstr "Madgrades 本着<0>开放数据</0>的精神重新发布公开记录。�
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
 msgstr "主导航"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.title"
+msgstr "全新的 Madgrades"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2311,6 +2373,11 @@ msgstr "命名为 Madgrades，粘贴上方链接，选择无需身份验证并�
 #: src/features/home/promo-card/promo-card.messages.ts
 msgid "promo.new"
 msgstr "新"
+
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.intro"
+msgstr "Madgrades 的新功能和新成绩，按时间从新到旧排列。"
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
@@ -2660,6 +2727,11 @@ msgid "pagination.label"
 msgstr "分页"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.fast.title"
+msgstr "页面加载更快"
+
+#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
 msgstr "解析和匹配可能出错。部分记录有缺失，课程或授课教师也可能对应错误。重要信息请以注册处的官方报告为准，不要只凭 Madgrades 做决定。"
@@ -2877,6 +2949,16 @@ msgstr "版本 {revision}"
 msgid "privacy.use1"
 msgstr "运行 Madgrades 并响应你的请求。"
 
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.summary"
+msgstr "还是你熟悉的成绩和链接，重新打造后更快，在手机上也更易读。"
+
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.welcomeIntro"
+msgstr "成绩不变，外观焕新。你以前的链接仍然有效。"
+
 #. UW-Madison S grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2912,6 +2994,11 @@ msgstr "将 {course} 保存到我的备选清单"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.saveAria"
 msgstr "将 {course} 加入备选清单"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.shortlist.title"
+msgstr "保存备选清单"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3062,6 +3149,23 @@ msgstr "人数少于 5 人的班级由教务处隐去（***）。"
 msgid "searchBox.seeAll"
 msgstr "查看全部结果"
 
+#. Button that opens the full list of site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.seeAll"
+msgstr "查看全部更新"
+
+#. {term} is a semester such as Fall 2026.
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new.messages.ts
+msgid "whatsNew.grades.summary"
+msgstr "查看{term}每门课程的成绩。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.gpaMath.title"
+msgstr "查看每个 GPA 背后的计算"
+
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
@@ -3162,6 +3266,11 @@ msgstr "比例"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.buttonAria"
 msgstr "分享 {title}"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.citeAndPrint.summary"
+msgstr "分享里现在有可直接复制到论文中的引用格式，页面也能清晰地打印在普通纸上。"
 
 #. Optional mobile button that opens the system share sheet
 #. js-lingui-explicit-id
@@ -3447,6 +3556,11 @@ msgid "subjectsDir.heading"
 msgstr "学科"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.browse.title"
+msgstr "学科、教师和学期"
+
+#. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.unavailable"
 msgstr "暂时无法提供建议。"
@@ -3489,6 +3603,11 @@ msgid "compare.swap"
 msgstr "交换课程"
 
 #. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.timeframe.body"
+msgstr "全部年份太多时，可以把任何页面切换到最近 5 年或 10 年。"
+
+#. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.toDark"
 msgstr "切换到深色模式"
@@ -3519,6 +3638,11 @@ msgstr "再次点击清除"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tapAgainFilter"
 msgstr "再次点击筛选"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.gpaMath.summary"
+msgstr "点按 GPA 旁的 †，查看它的计算方式，并打开它所依据的注册处报告。"
 
 #. Detail line on a course card that matched via an instructor.
 #. js-lingui-explicit-id
@@ -3566,6 +3690,11 @@ msgstr "数据按“原样”提供，不作任何形式的保证。"
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
 msgid "home.subjects.subtitle"
 msgstr "成绩记录最多的院系。"
+
+#. js-lingui-explicit-id
+#: src/site/whats-new/whats-new-entries.ts
+msgid "whatsNew.launch.phone.body"
+msgstr "成绩图表放在最前面，筛选条件收进一个面板。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3680,6 +3809,12 @@ msgstr "试试课号、学科或课程名称。"
 msgid "shortlist.retry"
 msgstr "重试"
 
+#. Link from an update to the page where it can be used.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.tryIt"
+msgstr "试一试"
+
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
@@ -3712,6 +3847,12 @@ msgstr "未通过"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.U"
 msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
+
+#. Accessible name of the list of updates.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.entries"
+msgstr "更新"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3913,6 +4054,12 @@ msgstr "加权 GPA（{scope}）"
 msgid "sourcesCalculation.equationAria"
 msgstr "加权 GPA：({terms}) 除以 {total} 等于 {gpa}"
 
+#. Heading of the one-time welcome on the beta site.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.welcomeTitle"
+msgstr "欢迎使用全新的 Madgrades"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example5"
@@ -3937,6 +4084,41 @@ msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，�
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
 msgstr "你通过 AI 助手发起的查询内容不会被存储。"
+
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.whatsNew"
+msgstr "最新动态"
+
+#. Label of the folded page corner in the top right that opens the latest site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.open"
+msgstr "最新动态"
+
+#. Heading of the panel listing the latest site updates.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.title"
+msgstr "最新动态"
+
+#. Page title and heading of the list of site updates.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.title"
+msgstr "最新动态"
+
+#. Search engine description of the What's new page.
+#. js-lingui-explicit-id
+#: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
+msgid "whatsNewPage.description"
+msgstr "Madgrades 最新动态：新功能和每学期的新成绩，按时间从新到旧排列。"
+
+#. Label of the folded page corner when it shows a dot for updates the visitor has not opened yet.
+#. js-lingui-explicit-id
+#: src/ui/page-corner/page-corner.messages.ts
+msgid "pageCorner.openUnseen"
+msgstr "最新动态，有你还没看过的更新"
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts

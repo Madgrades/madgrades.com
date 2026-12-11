@@ -6,6 +6,7 @@ const fixedPaths = [
   "/",
   "/about",
   "/privacy",
+  "/whats-new",
   "/ai",
   "/search",
   "/subjects",

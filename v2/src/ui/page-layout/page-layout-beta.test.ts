@@ -49,6 +49,7 @@ describe("PageLayout's beta preview", () => {
   it("shows the beta bar and noindex when the site origin is beta.madgrades.com", async () => {
     const html = await render("https://beta.madgrades.com", "/about");
     expect(html).toMatch(bannerPattern);
+    expect(html).toMatch(/<dialog[^>]*data-welcome/);
     expect(html).toMatch(noindexPattern);
     expect(html).toContain('href="https://madgrades.com/about"');
   });
@@ -60,6 +61,7 @@ describe("PageLayout's beta preview", () => {
     ]) {
       const html = await render(origin);
       expect(html).not.toContain("data-beta-banner");
+      expect(html).not.toContain("data-welcome");
       expect(html).not.toMatch(noindexPattern);
     }
   });

@@ -114,7 +114,8 @@ The one module for each concern. Code that needs the concern goes through it.
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
-| Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice |
+| Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice. The What's new peel follows the same contract in `src/ui/page-corner/page-corner-controller.ts` |
+| What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 | Open Graph preview PNGs (`/og/courses/[code].png`, `/og/subjects/[code].png`, `/og/shortlist.png`) | `src/site/og/`; fonts copied to `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts` |
 

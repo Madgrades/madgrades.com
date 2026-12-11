@@ -40,6 +40,7 @@ describe("isHighConfidenceMatch", () => {
     number: string,
     codes: readonly string[],
     title: string,
+    exactMatch = false,
   ): CourseSuggestion => ({
     id,
     code: id,
@@ -48,6 +49,29 @@ describe("isHighConfidenceMatch", () => {
     codes,
     title,
     grades: sampleGrades,
+    exactMatch,
+  });
+
+  it("trusts the one course the API says a subject and number name", () => {
+    const bio130 = course(
+      "c1",
+      "130",
+      ["BIOLOGY 130", "BOTANY 130"],
+      "General Botany",
+      true,
+    );
+    const compBio = course("c2", "501", ["COMP BIO 501"], "Histology");
+    expect(
+      isHighConfidenceMatch("bio 130", [bio130, compBio], [], [], {}),
+    ).toBe(true);
+  });
+
+  it("stays false when a subject and number name more than one course", () => {
+    const biocore = course("c1", "301", ["BIOCORE 301"], "Evolution", true);
+    const biochem = course("c2", "301", ["BIOCHEM 301"], "Biochemistry", true);
+    expect(
+      isHighConfidenceMatch("bio 301", [biocore, biochem], [], [], {}),
+    ).toBe(false);
   });
 
   it("matches unambiguous multi-word subject initials like cs302 and cs657", () => {

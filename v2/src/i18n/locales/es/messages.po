@@ -135,6 +135,12 @@ msgstr "{count, plural, one {# calificación sin letra para {scope} (sin calific
 msgid "nonLetterGrades.summary"
 msgstr "{count, plural, one {# calificación sin letra} other {# calificaciones sin letra}}"
 
+#. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.otherCount"
+msgstr "{count, plural, one {# curso más} other {# cursos más}}"
+
 #. Semester count in source attribution when no date span is available.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -178,6 +184,12 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}"
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# estudiante/año} other {~# estudiantes/año}}"
+
+#. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
+#. js-lingui-explicit-id
+#: src/features/search/search-page/search-page.messages.ts
+msgid "search.exactFor"
+msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -815,17 +827,17 @@ msgstr "GPA promedio por semestre, de {first} a {last}."
 msgid "course.gpaTitle"
 msgstr "GPA promedio: Curso vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "GPA promedio"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
 msgstr "GPA prom."
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
+msgstr "GPA promedio"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

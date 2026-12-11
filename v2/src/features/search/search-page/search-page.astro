@@ -110,10 +110,18 @@ const offerings = [
     selected: query.offering === pattern,
   })),
 ];
+// A subject and number such as "bio 130" names its course: the heading says
+// so, and the other matches get their own count below it.
+const hasExact = results.exactMatches.length > 0;
 const count =
   query.query === ""
     ? t(m.count, { count: results.total })
-    : t(m.countFor, { count: results.total, query: query.query });
+    : hasExact
+      ? t(m.exactFor, {
+          count: results.exactMatches.length,
+          query: query.query,
+        })
+      : t(m.countFor, { count: results.total, query: query.query });
 const validSubjects = query.subjects
   .map((code) => results.subjects.find((s) => s.id === code))
   .filter((subject) => subject !== undefined);
@@ -379,7 +387,26 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           {t(m.corrected, { query: results.correctedQuery })}
         </p>
       )}
-      {results.courses.length === 0 && (
+      {hasExact && (
+        <div class="cards exact-matches">
+          {results.exactMatches.map((course) => (
+            <CourseCard
+              title={course.title}
+              codes={course.codes}
+              href={coursePath(course)}
+              compareHref={compareHrefFor(course.code)}
+              cues={course.cues}
+              saveCode={course.code}
+            />
+          ))}
+        </div>
+      )}
+      {hasExact && results.total > 0 && (
+        <h2 class="other-matches">
+          {t(m.otherCount, { count: results.total })}
+        </h2>
+      )}
+      {results.courses.length === 0 && !hasExact && (
         <div class="empty-state">
           <div class="empty-message">
             <Icon name="search" size={18} />
@@ -561,6 +588,12 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     margin-bottom: var(--space-5);
   }
 
+  .other-matches {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+  }
+
   .corrected {
     margin-bottom: var(--space-4);
     color: var(--color-text-muted);
@@ -612,7 +645,8 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
       font-size: var(--font-size-sm);
     }
 
-    h1 {
+    h1,
+    .other-matches {
       font-size: var(--font-size-md);
     }
   }

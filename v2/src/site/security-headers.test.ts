@@ -6,6 +6,30 @@ import {
   securityHeadersFor,
 } from "./security-headers.ts";
 
+describe("htmlContentSecurityPolicy connect-src", () => {
+  // gtag.js sends GA4 hits to these hosts. A blocked host drops the hit
+  // silently, which once hid all beta traffic from Analytics.
+  it.each([
+    "https://analytics.google.com",
+    "https://www.google.com",
+    "https://stats.g.doubleclick.net",
+    "https://region1.google-analytics.com",
+  ])("allows GA4 collection at %s", (origin) => {
+    const connectSrc = htmlContentSecurityPolicy
+      .split("; ")
+      .find((d) => d.startsWith("connect-src "));
+    const sources = connectSrc?.split(" ").slice(1) ?? [];
+    const host = new URL(origin).host;
+    const allowed = sources.some(
+      (s) =>
+        s === origin ||
+        (s.startsWith("https://*.") &&
+          host.endsWith(s.slice("https://*".length))),
+    );
+    expect(allowed).toBe(true);
+  });
+});
+
 describe("htmlContentSecurityPolicy Cloudflare Web Analytics", () => {
   // Cloudflare injects its beacon into proxied HTML at the edge; the CSP
   // must allow loading it and sending its reports.

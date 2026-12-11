@@ -15,6 +15,7 @@ import { InstructorSchema } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
   SearchPageCourseSchema,
   SearchPageInstructorSchema,
+  ShowSearchPageResponseSchema,
   SuggestResponseSchema,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
@@ -24,6 +25,7 @@ import {
   instructorFromWire,
   instructorOfferingsFromWire,
   nonLetterFromWire,
+  searchViewFromWire,
   subjectFromWire,
   suggestFromWire,
   termSourcesFromWire,
@@ -131,6 +133,40 @@ describe("suggestFromWire", () => {
     expect(result.instructors[0]?.id).toBe("0006043085");
     expect(result.instructors[0]?.code).toBe("vzghw");
     expect(result.instructors[0]?.name).toBe("MARC RENAULT");
+  });
+});
+
+describe("exact matches from the wire", () => {
+  const card = (code: string, exactMatch: boolean) =>
+    create(SearchPageCourseSchema, {
+      course: `courses/${code}-id`,
+      code,
+      title: code,
+      codes: [code],
+      exactMatch,
+    });
+
+  it("keeps a search page's exact matches apart from its other courses", () => {
+    const view = searchViewFromWire(
+      create(ShowSearchPageResponseSchema, {
+        exactMatches: [card("BIOLOGY 130", true)],
+        courses: [card("COMP BIO 501", false)],
+        totalCount: 855,
+        pageCount: 35,
+      }),
+    );
+    expect(view.exactMatches.map((c) => c.code)).toEqual(["BIOLOGY 130"]);
+    expect(view.courses.map((c) => c.code)).toEqual(["COMP BIO 501"]);
+    expect(view.total).toBe(855);
+  });
+
+  it("flags the suggestions a subject and number name", () => {
+    const result = suggestFromWire(
+      create(SuggestResponseSchema, {
+        courses: [card("BIOLOGY 130", true), card("COMP BIO 501", false)],
+      }),
+    );
+    expect(result.courses.map((c) => c.exactMatch)).toEqual([true, false]);
   });
 });
 

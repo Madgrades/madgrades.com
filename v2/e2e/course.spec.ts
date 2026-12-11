@@ -369,6 +369,24 @@ test.describe("course", { tag: "@journey:course" }, () => {
         .getByRole("link", { name: "Report a data issue for Fall 2024" })
         .getAttribute("href");
       expect(rowReportHref).toMatch(/^mailto:hello@madgrades\.com\?subject=/);
+      // The full prefilled mailto is built on click; keep the mail app shut.
+      await page.evaluate(() => {
+        document.addEventListener("click", (event) => {
+          event.preventDefault();
+        });
+      });
+      const rowReport = highlighted.getByRole("link", {
+        name: "Report a data issue for Fall 2024",
+      });
+      await rowReport.click();
+      const filled = new URL((await rowReport.getAttribute("href")) ?? "");
+      expect(filled.searchParams.get("subject")).toContain("(Fall 2024)");
+      const body = filled.searchParams.get("body") ?? "";
+      expect(body).toContain("Term: Fall 2024");
+      expect(body).toMatch(
+        /PDF \(pp?\. [\d–]+\): https:\/\/madgrades\.com\/sources\/pdf\/1252\.pdf/,
+      );
+      expect(body).toContain("?plain=1#L");
 
       await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
       const tableReport = gpaCard
@@ -455,7 +473,9 @@ test.describe("course", { tag: "@journey:course" }, () => {
     isMobile,
   }) => {
     test.skip(isMobile, "Mobile uses a modal filter sheet near the top.");
-    await page.goto("/courses/gxsj/introduction-to-algorithms?compareWith=gmup");
+    await page.goto(
+      "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
+    );
     const filtersSection = page.locator("section.filters-section");
     await expect(filtersSection).toBeVisible();
     const firstInstructorPicker = picker(page, "Instructors").first();
@@ -496,8 +516,6 @@ test.describe("course", { tag: "@journey:course" }, () => {
       .click();
     await expect(sources).toHaveAttribute("open", "");
     await expect(sources.locator("math mfrac")).toBeVisible();
-    await expect(
-      sources.locator('a[href="/about#methodology"]'),
-    ).toBeVisible();
+    await expect(sources.locator('a[href="/about#methodology"]')).toBeVisible();
   });
 });

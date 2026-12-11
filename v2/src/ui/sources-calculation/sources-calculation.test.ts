@@ -41,8 +41,7 @@ describe("SourcesCalculation", () => {
             pdfPages: "p. 110",
             csvHref:
               "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
-            reportHref:
-              "mailto:hello@madgrades.com?subject=Data%20issue&body=Spring%202026",
+            report: { termLabel: "Spring 2026", gpa: "3.10" },
           },
         ],
       },

@@ -45,11 +45,7 @@ describe("buildTermCitations", () => {
       ],
       sources: termSourceMap([fall2020, spring2026]),
       selectedTermCode: 1212,
-      report: {
-        entityName: "COMP SCI 577: Introduction to Algorithms",
-        entityCode: "gxsj",
-        pagePath: "/courses/gxsj/introduction-to-algorithms?termCode=1212",
-      },
+      reportable: true,
     });
 
     expect(citations).toHaveLength(2);
@@ -60,21 +56,22 @@ describe("buildTermCitations", () => {
     expect(citations[0]?.csvHref).toBe(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
     );
-    expect(citations[0]?.reportHref).toContain(
-      "mailto:hello@madgrades.com?subject=",
-    );
+    expect(citations[0]?.report).toEqual({
+      termLabel: "Spring 2026",
+      gpa: "3.41",
+      pdfHref: "/sources/pdf/1264.pdf#page=110",
+      pdfPages: "pp. 110\u2013111",
+      csvHref:
+        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421-L424",
+      csvLines: "L421-L424",
+    });
 
     expect(citations[1]?.termCode).toBe(1212);
     expect(citations[1]?.highlighted).toBe(true);
     expect(citations[1]?.pdfHref).toBe("/sources/pdf/1212.pdf#page=290");
     expect(citations[1]?.pdfPages).toBe("p. 290");
-    const body =
-      new URL(citations[1]?.reportHref ?? "").searchParams.get("body") ?? "";
-    expect(body).toContain("Term: Fall 2020");
-    expect(body).toContain("GPA: 3.18");
-    expect(body).toContain(
-      "https://madgrades.com/sources/pdf/1212.pdf#page=290",
-    );
+    expect(citations[1]?.report?.termLabel).toBe("Fall 2020");
+    expect(citations[1]?.report?.gpa).toBe("3.18");
   });
 
   it("skips terms whose provenance has neither PDF nor CSV URL", () => {

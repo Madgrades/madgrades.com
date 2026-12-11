@@ -1,7 +1,4 @@
-import {
-  buildTermReportMailto,
-  type TermReportEntity,
-} from "./data-issue-report.ts";
+import { formatLineRange, type TermReportRow } from "./data-issue-report.ts";
 import {
   formatPdfPages,
   inlinePdfHref,
@@ -24,7 +21,8 @@ export interface TermCitation {
   readonly pdfHref?: string | undefined;
   readonly pdfPages?: string | undefined;
   readonly csvHref?: string | undefined;
-  readonly reportHref?: string | undefined;
+  /** The row's report details, when the page offers per-term reports. */
+  readonly report?: TermReportRow | undefined;
 }
 
 /**
@@ -36,7 +34,8 @@ export function buildTermCitations(options: {
   readonly terms: readonly ChartTermEntry[];
   readonly sources: ReadonlyMap<number, TermSource>;
   readonly selectedTermCode?: number | undefined;
-  readonly report?: TermReportEntity | undefined;
+  /** Whether rows get a "Report a data issue" link. */
+  readonly reportable?: boolean | undefined;
 }): readonly TermCitation[] {
   const seen = new Set<number>();
   const citations: TermCitation[] = [];
@@ -55,6 +54,7 @@ export function buildTermCitations(options: {
       continue;
     }
     seen.add(entry.termCode);
+    const pdfPages = pdfHref === undefined ? undefined : formatPdfPages(source);
     citations.push({
       termCode: entry.termCode,
       termLabel: entry.termLabel,
@@ -62,20 +62,35 @@ export function buildTermCitations(options: {
         options.selectedTermCode !== undefined &&
         entry.termCode === options.selectedTermCode,
       pdfHref,
-      pdfPages: pdfHref === undefined ? undefined : formatPdfPages(source),
+      pdfPages,
       csvHref,
-      reportHref:
-        options.report === undefined
-          ? undefined
-          : buildTermReportMailto({
-              ...options.report,
-              termLabel: entry.termLabel,
-              gpa: entry.gpa,
-              termSource: source,
-            }),
+      report:
+        options.reportable === true
+          ? termReportRow(entry, source, { pdfHref, pdfPages, csvHref })
+          : undefined,
     });
   }
 
   citations.sort((a, b) => b.termCode - a.termCode);
   return citations;
+}
+
+/** A term row's report details from its provenance and the links it shows. */
+export function termReportRow(
+  entry: ChartTermEntry,
+  source: TermSource,
+  links: Pick<TermReportRow, "pdfHref" | "pdfPages" | "csvHref">,
+): TermReportRow {
+  return {
+    termLabel: entry.termLabel,
+    gpa:
+      entry.gpa !== undefined && Number.isFinite(entry.gpa)
+        ? entry.gpa.toFixed(2)
+        : undefined,
+    ...links,
+    csvLines:
+      links.csvHref === undefined
+        ? undefined
+        : formatLineRange(source.cleanCsvLineStart, source.cleanCsvLineEnd),
+  };
 }

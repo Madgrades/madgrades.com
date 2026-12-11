@@ -128,11 +128,7 @@ describe("GpaChart tooltips", () => {
         termCodes: [1262, 1264],
         series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
         sources,
-        report: {
-          entityName: "COMP SCI 577: Introduction to Algorithms",
-          entityCode: "gxsj",
-          pagePath: "/courses/gxsj/introduction-to-algorithms",
-        },
+        reportable: true,
       },
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
@@ -146,6 +142,9 @@ describe("GpaChart tooltips", () => {
     expect(html).toContain('title="Report a data issue"');
     expect(html).not.toContain(">Report</a>");
     expect(html).toContain("mailto:hello@madgrades.com?subject=");
+    expect(html).toContain('data-term-report="Spring 2026"');
+    expect(html).toContain('data-gpa="3.30"');
+    expect(html).toContain('data-lines="L421"');
   });
 
   it("keeps the Source column in two-series instructor comparison tables", async () => {
@@ -179,12 +178,7 @@ describe("GpaChart tooltips", () => {
           { name: "MARC RENAULT", tone: "compare", values: [undefined, 3.45] },
         ],
         sources,
-        report: {
-          entityName: "COMP SCI 577: Introduction to Algorithms",
-          entityCode: "gxsj",
-          pagePath:
-            "/courses/gxsj/introduction-to-algorithms?instructorId=0006043085",
-        },
+        reportable: true,
       },
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Course cumulative<\/th>/);

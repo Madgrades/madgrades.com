@@ -121,8 +121,7 @@ describe("SourceAttribution", () => {
             pdfPages: "p. 110",
             csvHref:
               "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
-            reportHref:
-              "mailto:hello@madgrades.com?subject=Data%20issue&body=Spring%202026",
+            report: { termLabel: "Spring 2026", gpa: "3.10" },
           },
           {
             termCode: 1212,
@@ -132,8 +131,7 @@ describe("SourceAttribution", () => {
             pdfPages: "p. 290",
             csvHref:
               "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1212.csv?plain=1#L120-L125",
-            reportHref:
-              "mailto:hello@madgrades.com?subject=Data%20issue&body=Fall%202020",
+            report: { termLabel: "Fall 2020", gpa: "3.10" },
           },
         ],
       },

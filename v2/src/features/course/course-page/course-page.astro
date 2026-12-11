@@ -4,6 +4,7 @@
 // of small multiples right below, then the GPA over time. A compact semester
 // picker and offering pattern sit in the quiet rail beside them (or in a
 // sheet on phones).
+import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type {
   Course,
   CourseGrades,
@@ -338,7 +339,10 @@ const extraTimeframeParams = timeframeQueryParams(
 const courseUrl = coursePath(course);
 const resetFiltersHref =
   scopedActive || hasNonDefaultCookie
-    ? timeframeSwitchHref("all", new URL(courseUrl, "https://madgrades.invalid"))
+    ? timeframeSwitchHref(
+        "all",
+        new URL(courseUrl, "https://madgrades.invalid"),
+      )
     : courseUrl;
 const baselineToggleHref =
   !comparing && primarySubjectAbbr !== undefined
@@ -590,7 +594,7 @@ const gpaTermCitations = buildTermCitations({
   terms: gpaChartTerms,
   sources: termSourcesByCode,
   selectedTermCode: view.selection.termCode,
-  report: entityReportBase,
+  reportable: true,
 });
 const gradeTermCitations =
   view.selection.termCode === undefined
@@ -599,7 +603,7 @@ const gradeTermCitations =
           isTermInBounds(entry.termCode, scoped.effectiveBounds),
         ),
         sources: termSourcesByCode,
-        report: entityReportBase,
+        reportable: true,
       })
     : undefined;
 const useSelectionForSources = comparing && scoped.grades.kind === "graded";
@@ -616,7 +620,7 @@ const sourcesCitations = useSelectionForSources
     ? buildTermCitations({
         terms: [{ termCode: chosenTerm.code, termLabel: termName(chosenTerm) }],
         sources: termSourcesByCode,
-        report: entityReportBase,
+        reportable: true,
       })
     : buildTermCitations({
         terms: view.gpaSeries
@@ -630,7 +634,7 @@ const sourcesCitations = useSelectionForSources
             termLabel: termName(point.term),
           })),
         sources: termSourcesByCode,
-        report: entityReportBase,
+        reportable: true,
       })
   : (gradeTermCitations ?? gpaTermCitations);
 const hasSourcesDisclosure =
@@ -667,7 +671,10 @@ const pickerLabels: ComparePickerLabels = {
 };
 ---
 
-<div class="container course-page">
+<div
+  class="container course-page"
+  {...reportEntityAttributes(entityReportBase)}
+>
   <CourseHeading
     title={title}
     listings={courseListings}
@@ -942,7 +949,7 @@ const pickerLabels: ComparePickerLabels = {
                       windowBounds={scoped.effectiveBounds}
                       series={gpaSeries}
                       sources={termSourcesByCode}
-                      report={entityReportBase}
+                      reportable
                     />
                     <SourceAttribution
                       slot="footer"

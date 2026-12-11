@@ -18,6 +18,7 @@ import type {
   Timeframe,
   TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import CoursePage from "./course-page.astro";
 
 const fall1996 = {
@@ -117,6 +118,7 @@ async function render(
     baseline?: "subject" | "5y";
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
+    enrollment?: readonly EnrollmentPoint[];
   } = {},
   requestUrl?: string,
 ) {
@@ -168,7 +170,9 @@ describe("CoursePage heading", () => {
       },
     );
     const heading = headingOf(html);
-    expect(heading).toMatch(/<span class="numeral big[^"]*"[^>]*>3\.00<\/span>/);
+    expect(heading).toMatch(
+      /<span class="numeral big[^"]*"[^>]*>3\.00<\/span>/,
+    );
     expect(heading).toContain(">Avg GPA<");
     expect(heading).not.toContain("All-time Avg GPA");
     expect(heading).toContain("100 grades");
@@ -204,8 +208,12 @@ describe("CoursePage heading", () => {
       },
     );
     const heading = headingOf(html);
-    expect(heading).toMatch(/<span class="numeral big[^"]*"[^>]*>4\.00<\/span>/);
-    expect(heading).toMatch(/<span class="gpa-scope[^"]*">Marc Renault<\/span>/);
+    expect(heading).toMatch(
+      /<span class="numeral big[^"]*"[^>]*>4\.00<\/span>/,
+    );
+    expect(heading).toMatch(
+      /<span class="gpa-scope[^"]*">Marc Renault<\/span>/,
+    );
     expect(heading).toContain("All-time Avg GPA");
     expect(heading).toContain("10 grades");
     expect(heading).toContain("Spring 2025");
@@ -350,9 +358,25 @@ describe("CoursePage timeframe scoping", () => {
   });
 
   it("notes each picker option with the GPA its pick shows under the timeframe and instructor (#590)", async () => {
-    const low: GradeCounts = { A: 10, AB: 10, B: 40, BC: 20, C: 20, D: 0, F: 0 };
+    const low: GradeCounts = {
+      A: 10,
+      AB: 10,
+      B: 40,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
     const high: GradeCounts = { A: 70, AB: 20, B: 10, BC: 0, C: 0, D: 0, F: 0 };
-    const both: GradeCounts = { A: 80, AB: 30, B: 50, BC: 20, C: 20, D: 0, F: 0 };
+    const both: GradeCounts = {
+      A: 80,
+      AB: 30,
+      B: 50,
+      BC: 20,
+      C: 20,
+      D: 0,
+      F: 0,
+    };
     // Marc Renault taught Fall 1996 (low) and Fall 2024 (high); Fall 2024
     // also had a low section by someone else.
     const courseGrades: CourseGrades = {
@@ -361,14 +385,28 @@ describe("CoursePage timeframe scoping", () => {
         {
           termCode: fall1996.code,
           grades: { kind: "graded", counts: low },
-          sections: [{ section: "001", instructorIds: ["001"], grades: { kind: "graded", counts: low } }],
+          sections: [
+            {
+              section: "001",
+              instructorIds: ["001"],
+              grades: { kind: "graded", counts: low },
+            },
+          ],
         },
         {
           termCode: fall.code,
           grades: { kind: "graded", counts: both },
           sections: [
-            { section: "001", instructorIds: ["001"], grades: { kind: "graded", counts: high } },
-            { section: "002", instructorIds: ["002"], grades: { kind: "graded", counts: low } },
+            {
+              section: "001",
+              instructorIds: ["001"],
+              grades: { kind: "graded", counts: high },
+            },
+            {
+              section: "002",
+              instructorIds: ["002"],
+              grades: { kind: "graded", counts: low },
+            },
           ],
         },
       ],
@@ -382,8 +420,18 @@ describe("CoursePage timeframe scoping", () => {
       {
         // As the API sends them: all-time and course-wide.
         instructorOptions: [
-          { id: "001", name: "Marc Renault", gpa: 3.33, years: { first: 1996, last: 2024 } },
-          { id: "002", name: "Second Prof", gpa: 2.85, years: { first: 2024, last: 2024 } },
+          {
+            id: "001",
+            name: "Marc Renault",
+            gpa: 3.33,
+            years: { first: 1996, last: 2024 },
+          },
+          {
+            id: "002",
+            name: "Second Prof",
+            gpa: 2.85,
+            years: { first: 2024, last: 2024 },
+          },
         ],
         termOptions: [
           { ...fall, gpa: 3.33 },
@@ -409,8 +457,12 @@ describe("CoursePage timeframe scoping", () => {
       },
     );
     const note = (value: string) =>
-      new RegExp(`<option value="${value}"[^>]*data-note="([^"]*)"`).exec(html)?.[1];
-    expect(headingOf(html)).toMatch(/<span class="numeral big[^"]*"[^>]*>3\.80<\/span>/);
+      new RegExp(`<option value="${value}"[^>]*data-note="([^"]*)"`).exec(
+        html,
+      )?.[1];
+    expect(headingOf(html)).toMatch(
+      /<span class="numeral big[^"]*"[^>]*>3\.80<\/span>/,
+    );
     expect(note("001")).toBe("3.80");
     expect(note("002")).toBe("2.85");
     expect(note(String(fall.code))).toBe("3.80");
@@ -724,7 +776,15 @@ describe("CoursePage source citations", () => {
   });
 
   it("links each term's GPA in the GPA by term table to its citation row with that GPA's counts (#592)", async () => {
-    const instructorCounts: GradeCounts = { A: 10, AB: 0, B: 0, BC: 0, C: 0, D: 0, F: 0 };
+    const instructorCounts: GradeCounts = {
+      A: 10,
+      AB: 0,
+      B: 0,
+      BC: 0,
+      C: 0,
+      D: 0,
+      F: 0,
+    };
     const html = await render(
       { instructorId: "001", termCode: undefined },
       {
@@ -999,5 +1059,29 @@ describe("CoursePage grades outside A to F comparison scope", () => {
     );
     expect(html).toContain("372 grades outside A to F (Whole course)");
     expect(html).toMatch(/class="scope-name[^"]*">Whole course<\/span>/);
+  });
+});
+
+describe("CoursePage enrollment history", () => {
+  const allTerms = { instructorId: undefined, termCode: undefined };
+  it("shows nothing about enrollment without the flag's data", async () => {
+    const html = await render(allTerms);
+    expect(html).not.toContain("enrollment-history");
+    expect(html).not.toContain("Students enrolled each term");
+  });
+
+  it("folds the chart below the grades when given the data", async () => {
+    const html = await render(
+      allTerms,
+      {},
+      {
+        enrollment: [{ term: fall, students: 321 }],
+      },
+    );
+    expect(html).toMatch(/<details class="enrollment-history"/);
+    expect(html).not.toMatch(/<details class="enrollment-history"[^>]*\sopen/);
+    expect(html.indexOf("enrollment-history")).toBeGreaterThan(
+      html.indexOf('id="grade-chart"'),
+    );
   });
 });

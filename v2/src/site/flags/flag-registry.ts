@@ -1,4 +1,5 @@
 import type { MessageDescriptor } from "@lingui/core";
+import { flagRegistryMessages as m } from "./flag-registry.messages.ts";
 
 /**
  * Where a flag is in its life, and so who may turn it on
@@ -68,6 +69,26 @@ export const flagRegistry = [
     added: "2026-12-11",
     removal:
       "Delete with src/pages/flags/demo.astro and src/features/flags/demo-flag-page/ once the first real feature ships behind a flag.",
+  },
+  {
+    name: "enrollment-history",
+    description:
+      "Adds a folded chart of students enrolled each fall and spring, from the Registrar's DIR section counts, below the grades on course pages.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.enrollmentHistoryTitle,
+      summary: m.enrollmentHistorySummary,
+      picture: {
+        src: "/labs/enrollment-history.webp",
+        width: 640,
+        height: 253,
+        alt: m.enrollmentHistoryAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/features/course/enrollment-history/, src/domain/course/enrollment-history.ts, VisitorApi.courseEnrollment and the course page's enrollment prop once it launches.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

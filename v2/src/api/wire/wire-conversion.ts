@@ -6,7 +6,11 @@ import {
   offeringOf,
   type CourseCues,
 } from "../../domain/course/course-cues.ts";
-import type { Course as WireCourse } from "../../gen/madgrades/v2/course_pb.ts";
+import type {
+  Course as WireCourse,
+  CourseOffering as WireCourseOffering,
+} from "../../gen/madgrades/v2/course_pb.ts";
+import type { OfferingEnrollment } from "../../domain/course/enrollment-history.ts";
 import type {
   CoursePageCourse as WireCoursePageCourse,
   GpaGradeCounts,
@@ -585,4 +589,20 @@ export function instructorOfferingsFromWire(
     });
   }
   return offerings;
+}
+
+/** A course offering's term and its sections' enrollment, from ListCourseOfferings. */
+export function offeringEnrollmentFromWire(
+  offering: WireCourseOffering,
+): OfferingEnrollment | undefined {
+  const termCode = termCodeOf(offering.term);
+  return termCode === undefined
+    ? undefined
+    : {
+        termCode,
+        sections: offering.sections.map((section) => ({
+          component: section.component,
+          enrollment: section.enrollment,
+        })),
+      };
 }

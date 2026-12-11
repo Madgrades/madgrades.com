@@ -189,6 +189,12 @@ msgstr "{count, plural, other {# 个学期}}（{span}）"
 msgid "termsIndex.subtitleRange"
 msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
 
+#. In the enrollment chart's tip for one semester: how many students enrolled
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.students"
+msgstr "{count, plural, other {# 名学生}}"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
@@ -570,6 +576,12 @@ msgstr "有 1 条建议"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.level.grad"
 msgstr "700+"
+
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryAlt"
+msgstr "一门课程每学期选课人数的折线图"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -1030,6 +1042,12 @@ msgstr "图表"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.csvChart"
 msgstr "图表"
+
+#. Screen reader label of the enrollment chart
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.summary"
+msgstr "{first}至{last}每个秋季和春季的选课人数图表"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1630,6 +1648,12 @@ msgstr "秋春季"
 msgid "search.offering.everyTerm"
 msgstr "秋季和春季"
 
+#. Under the enrollment chart's heading: it shows fall and spring semesters only, between two terms such as Fall 2006 and Fall 2026
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.span"
+msgstr "秋季和春季，{first}至{last}"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
@@ -1962,6 +1986,12 @@ msgstr "隐藏近 5 年对比"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.hideLast5Years"
 msgstr "隐藏近 5 年叠加"
+
+#. The same toggle once the enrollment chart is open; closes it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.hide"
+msgstr "隐藏每学期选课人数"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -2626,6 +2656,12 @@ msgstr "未交作业：已选课但几乎未提交任何作业。"
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
 
+#. In the enrollment chart's tip for a semester with no enrollment count: the course wasn't offered or the report has no count
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.noCount"
+msgstr "未开课或无数据"
+
 #. Shown in a course row when the course has not been offered in the last 3 academic years.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -3268,6 +3304,12 @@ msgstr "查看全部更新"
 msgid "whatsNew.grades.summary"
 msgstr "查看{term}每门课程的成绩。"
 
+#. One line on the Labs page saying what the enrollment chart on course pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistorySummary"
+msgstr "在课程成绩下方查看每个秋季和春季有多少学生修读该课程。"
+
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
@@ -3468,6 +3510,12 @@ msgstr "收起"
 msgid "instructor.showFewer"
 msgstr "收起"
 
+#. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.show"
+msgstr "显示每学期选课人数"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
@@ -3607,10 +3655,34 @@ msgstr "停止对比"
 msgid "gradeChart.countSingle"
 msgstr "学生数"
 
+#. The enrollment chart's vertical axis title
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.axis"
+msgstr "学生"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
 msgstr "学生（%）"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryTitle"
+msgstr "每学期选课人数"
+
+#. Heading of the chart of how many students enrolled each semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.title"
+msgstr "每学期选课人数"
+
+#. One line under the enrollment chart saying where the counts come from; the tags wrap a link to the archived reports
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.source"
+msgstr "各教学班的选课人数，来自注册处的<0>Departmental Instructional Report</0>。"
 
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
@@ -3757,6 +3829,12 @@ msgstr "用于限制高频访问的技术信息会在几分钟内丢弃。"
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
+msgstr "学期"
+
+#. Column heading in the enrollment table: the semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.term"
 msgstr "学期"
 
 #. Title of a test page that exists only while the demo feature flag is on

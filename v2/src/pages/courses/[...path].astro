@@ -1,5 +1,6 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import { enrollmentByTerm } from "../../domain/course/enrollment-history.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { courseRefParam } from "../../domain/url/url-params.ts";
@@ -27,6 +28,7 @@ import {
   prefersMarkdown,
 } from "../../site/machine-readable/markdown-response.ts";
 import { courseData } from "../../site/machine-readable/structured-data.ts";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
 import { loadChrome } from "../../site/load-chrome.ts";
 
@@ -102,6 +104,11 @@ const subjectBaseline =
         offset: 0,
         pageSize: 1,
       });
+// Only browsers with the enrollment history on pay for its call.
+const enrollment =
+  second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
+    ? enrollmentByTerm(await api.courseEnrollment(data.course.id))
+    : undefined;
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -153,6 +160,7 @@ const classicCourse = {
       timeframe={resolvedTimeframe.timeframe}
       timeframeSource={resolvedTimeframe.source}
       hasNonDefaultCookie={hasNonDefaultCookie}
+      enrollment={enrollment}
     />
   )}
 </PageLayout>

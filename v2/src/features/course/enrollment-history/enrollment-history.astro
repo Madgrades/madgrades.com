@@ -1,0 +1,187 @@
+---
+// Students enrolled in a course each fall and spring, as a line with a dot
+// per term, folded away under a toggle below the grade content. A term with
+// no count breaks the line. Its rules ride inline with it, so only pages
+// that show it pay for them (the course page's CSS is near its budget).
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import { PDF_ARCHIVE_URL } from "../../../domain/course/term-source.ts";
+import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { termName } from "../../../i18n/term-name.ts";
+import ChartCard from "../../../ui/chart-card/chart-card.astro";
+import {
+  coordinate,
+  gridPath,
+  percent,
+} from "../../../ui/chart-geometry/chart-geometry.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { countAxis, labelledIndexes } from "./enrollment-axis.ts";
+import { enrollmentHistoryCss } from "./enrollment-history-css.ts";
+import { enrollmentHistoryMessages as m } from "./enrollment-history.messages.ts";
+
+interface Props {
+  /** Fall and spring terms, oldest first, with at least one count. */
+  points: readonly EnrollmentPoint[];
+  /** The CSV download's file name, without its extension. */
+  downloadName: string;
+}
+const { points, downloadName } = Astro.props;
+
+const width = 1000;
+const height = 160;
+const axis = countAxis(
+  Math.max(0, ...points.map((point) => point.students ?? 0)),
+);
+const step = 1 / Math.max(points.length, 1);
+const xOf = (index: number) => (index + 0.5) * step;
+const yOf = (students: number) => 1 - students / axis.max;
+// One path of runs of consecutive counts: a term without one starts a new
+// run, so no line crosses it.
+let line = "";
+let previous = false;
+points.forEach((point, index) => {
+  if (point.students === undefined) {
+    previous = false;
+    return;
+  }
+  const x = coordinate(xOf(index) * width);
+  const y = coordinate(yOf(point.students) * height);
+  line += `${previous ? "L" : "M"}${x},${y}`;
+  previous = true;
+});
+const names = points.map((point) => termName(point.term));
+const first = names[0] ?? "";
+const last = names.at(-1) ?? "";
+const desktopLabels = labelledIndexes(points.length, 4);
+const phoneLabels = labelledIndexes(points.length, 3);
+const minified = enrollmentHistoryCss
+  .replace(/\s+/g, " ")
+  .replace(/ ?([{}:;,>]) ?/g, "$1")
+  .replaceAll(";}", "}")
+  .trim();
+---
+
+<details class="enrollment-history" data-enrollment-history data-print-expand>
+  <style is:inline set:html={minified} />
+  <summary class="eh-toggle">
+    <span class="eh-show">{t(m.show)}</span>
+    <span class="eh-hide">{t(m.hide)}</span>
+    <span class="eh-chevron" aria-hidden="true" data-print-hide>
+      <Icon name="chevron-down" size={16} />
+    </span>
+  </summary>
+  <ChartCard
+    title={t(m.title)}
+    subtitle={t(m.span, { first, last })}
+    downloadName={downloadName}
+  >
+    <figure class="eh-chart">
+      <div class="eh-axis-title" aria-hidden="true">
+        {t(m.axis)}
+      </div>
+      <div class="eh-y-ticks" aria-hidden="true">
+        {axis.ticks.map((tick) => (
+          <span style={`top:${percent(yOf(tick))}`}>
+            {formatCompactCount(tick)}
+          </span>
+        ))}
+      </div>
+      <div class="eh-plot">
+        <svg
+          viewBox={`0 0 ${String(width)} ${String(height)}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={t(m.summary, { first, last })}
+        >
+          <path
+            class="eh-grid"
+            d={gridPath(
+              axis.ticks.map((tick) => yOf(tick) * height),
+              width,
+            )}
+          />
+          <path class="eh-line" d={line} />
+        </svg>
+        <div class="eh-columns" aria-hidden="true">
+          {points.map((point, index) => (
+            <div
+              class:list={[
+                "eh-column",
+                xOf(index) > 0.5 ? "eh-end" : "eh-start",
+              ]}
+              style={`left:${percent(index * step)};width:${percent(step)};--at:50%`}
+              tabindex="-1"
+            >
+              {point.students !== undefined && (
+                <span
+                  class="eh-dot"
+                  style={`top:${percent(yOf(point.students))}`}
+                />
+              )}
+              <span class="eh-tip">
+                <strong>{names[index]}</strong>
+                {point.students === undefined
+                  ? t(m.noCount)
+                  : t(m.students, { count: point.students })}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="eh-x-ticks" aria-hidden="true">
+        {points.map((_, index) =>
+          desktopLabels.has(index) || phoneLabels.has(index) ? (
+            <span
+              class:list={[
+                { "eh-desktop-only": !phoneLabels.has(index) },
+                { "eh-phone-only": !desktopLabels.has(index) },
+                index === 0
+                  ? "eh-first"
+                  : index === points.length - 1
+                    ? "eh-last"
+                    : undefined,
+              ]}
+              style={`left:${percent(xOf(index))}`}
+            >
+              {names[index]}
+            </span>
+          ) : undefined,
+        )}
+      </div>
+      <div class="visually-hidden">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t(m.term)}</th>
+              <th scope="col">{t(m.axis)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...points.keys()].reverse().map((index) => {
+              const students = points[index]?.students;
+              return (
+                <tr>
+                  <th scope="row" data-sort={index}>
+                    {names[index]}
+                  </th>
+                  <td data-sort={students ?? ""}>
+                    {students === undefined
+                      ? t(m.noCount)
+                      : formatCount(students)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <p slot="footer" class="eh-source">
+      <RichText
+        message={t(m.source)}
+        links={[{ href: `${PDF_ARCHIVE_URL}/tree/main/dir`, external: true }]}
+      />
+    </p>
+  </ChartCard>
+</details>

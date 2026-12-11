@@ -39,7 +39,12 @@ const choices = [
   </button>
 ) : (
   <div class="theme-controls">
-    <div class="theme-picker" role="group" aria-label={t(m.groupLabel)}>
+    <div
+      class="theme-picker"
+      role="group"
+      aria-label={t(m.groupLabel)}
+      data-segmented
+    >
       {choices.map((choice) => (
         <button
           type="button"
@@ -238,7 +243,6 @@ const choices = [
 
   .theme-picker {
     display: inline-flex;
-    align-items: center;
     padding: 2px;
     background: var(--color-chip-bg);
     border: 1px solid var(--color-border);
@@ -261,7 +265,6 @@ const choices = [
     border: 0;
     border-radius: calc(var(--radius-md) - 2px);
     cursor: pointer;
-    white-space: nowrap;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition:

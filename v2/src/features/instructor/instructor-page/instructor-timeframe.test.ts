@@ -3,7 +3,10 @@ import { nonLetterFromCounts } from "../../../domain/grades/non-letter-grades.ts
 import type { InstructorOffering } from "../../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
-import { scopeInstructorToTimeframe } from "./instructor-timeframe.ts";
+import {
+  gradedTermSpan,
+  scopeInstructorToTimeframe,
+} from "./instructor-timeframe.ts";
 
 const termOld: Term = {
   code: 1182,
@@ -41,7 +44,10 @@ const view: InstructorView = {
     averageGraded: 10,
     gpa: 3.5,
   },
-  grades: { kind: "graded", counts: { A: 10, AB: 0, B: 10, BC: 0, C: 0, D: 0, F: 0 } },
+  grades: {
+    kind: "graded",
+    counts: { A: 10, AB: 0, B: 10, BC: 0, C: 0, D: 0, F: 0 },
+  },
   range: { first: termOld, last: termNew },
   gpaSeries: [
     { kind: "graded", term: termOld, counts: countsB },
@@ -94,7 +100,51 @@ const offerings: InstructorOffering[] = [
   },
 ];
 
+const termScheduled: Term = {
+  code: 1272,
+  season: "fall",
+  year: 2026,
+  label: "Fall 2026",
+};
+
+describe("gradedTermSpan", () => {
+  it("spans only the terms whose grades are in the sum", () => {
+    expect(
+      gradedTermSpan([
+        { kind: "no-grades", term: termScheduled },
+        { kind: "graded", term: termNew, counts: countsA },
+        { kind: "graded", term: termOld, counts: countsB },
+      ]),
+    ).toEqual({ first: termOld, last: termNew });
+  });
+
+  it("is undefined with no graded terms", () => {
+    expect(
+      gradedTermSpan([{ kind: "no-grades", term: termScheduled }]),
+    ).toBeUndefined();
+  });
+});
+
 describe("scopeInstructorToTimeframe", () => {
+  it("names all time by the graded terms, not a scheduled term with no grades", () => {
+    const scheduledView: InstructorView = {
+      ...view,
+      range: { first: termOld, last: termScheduled },
+      gpaSeries: [
+        ...view.gpaSeries,
+        { kind: "no-grades", term: termScheduled },
+      ],
+    };
+    const scoped = scopeInstructorToTimeframe(
+      scheduledView,
+      offerings,
+      terms,
+      { kind: "preset", preset: "all" },
+      termNew.code,
+    );
+    expect(scoped.range).toEqual({ first: termOld, last: termNew });
+  });
+
   it("scopes courses, offerings, grades, and span to the 5-year window", () => {
     const scoped = scopeInstructorToTimeframe(
       view,
@@ -130,7 +180,10 @@ describe("scopeInstructorToTimeframe", () => {
       { kind: "preset", preset: "5y" },
       termNew.code,
     );
-    expect(scoped.effectiveTimeframe).toEqual({ kind: "preset", preset: "all" });
+    expect(scoped.effectiveTimeframe).toEqual({
+      kind: "preset",
+      preset: "all",
+    });
     expect(scoped.fallback).toEqual({
       kind: "inactive-instructor",
       lastTerm: termOld,

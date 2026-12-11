@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { defineGolden } from "../../../e2e/golden.ts";
+import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 
 defineGolden({
   name: "gpa-chart",
@@ -29,6 +30,60 @@ defineGolden({
       .getByRole("button", { name: "Table", exact: true })
       .click();
   },
+});
+
+// The e2e fixture has no per-term provenance, so the table has no Sources
+// column; the test puts one row's real source cell markup into the table to
+// check the chart's styles leave its report icon at its own size.
+test.describe("gpa-chart table source cell", () => {
+  const sourceCell = termSourceLinksMarkup({
+    pdfHref: "/sources/pdf/1262.pdf#page=338",
+    pdfLabel: "Grade Report p. 338",
+    csvHref: "https://github.com/Madgrades/madgrades-data/blob/main/1262.csv?plain=1#L1",
+    csvLabel: "CSV",
+    csvWrapClass: "source-csv-wrap",
+    report: {
+      className: "source-report-btn",
+      row: { termLabel: "Spring 2026", gpa: "3.10" },
+      label: "Report a data issue for Spring 2026",
+      title: "Report a data issue",
+    },
+  }).html;
+
+  for (const [locale, tableLabel] of [
+    ["en-US", "Table"],
+    ["zh-CN", "表格"],
+  ] as const) {
+    for (const scheme of ["light", "dark"] as const) {
+      test.describe(`${locale} ${scheme}`, () => {
+        test.use({ locale, colorScheme: scheme });
+
+        test("keeps the report icon small and the row short", async ({
+          page,
+        }) => {
+          await page.goto("/courses/gxsj/introduction-to-algorithms");
+          const card = page.locator("#gpa-by-term");
+          await card
+            .getByRole("button", { name: tableLabel, exact: true })
+            .click();
+          const row = card.locator("table tbody tr").first();
+          await row.evaluate((tr, html) => {
+            tr.insertAdjacentHTML(
+              "beforeend",
+              `<td class="source-cell"><span class="source-cell-inner">${html}</span></td>`,
+            );
+          }, sourceCell);
+
+          const icon = row.locator(".source-report-btn svg");
+          const iconBox = await icon.boundingBox();
+          expect(iconBox?.width).toBeLessThanOrEqual(16);
+          expect(iconBox?.height).toBeLessThanOrEqual(16);
+          const rowBox = await row.boundingBox();
+          expect(rowBox?.height).toBeLessThanOrEqual(80);
+        });
+      });
+    }
+  }
 });
 
 test.describe("gpa-chart bar hover visibility", () => {

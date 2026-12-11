@@ -117,6 +117,8 @@
   --header-height: 76px;
   --header-height-phone: 60px;
   --header-control-height: 42px;
+  /* The beta banner on a phone: one 44px row and its 1px border. */
+  --beta-banner-height-phone: 45px;
   --duration-fast: 160ms;
 }
 

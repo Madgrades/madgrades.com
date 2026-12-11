@@ -587,6 +587,12 @@ msgstr "700+"
 msgid "about.methodologyMatching"
 msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各院系页面显示相同的成绩。教师信息来自 UW-Madison 的教学报告和课程表：合授班级计入每位教师，由助教主讲或未列出教师的班级可能不会显示在任何教师名下。"
 
+#. Alt text of the GPA trend line's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.pictureAlt"
+msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
+
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -628,6 +634,12 @@ msgstr "关于 Madgrades：一个展示 UW-Madison 课程成绩分布的开源�
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.cues"
 msgstr "课程概况"
+
+#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW courses it rose about 0.3 in that time.'
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campus"
+msgstr "同期 UW 全部课程的 GPA {direction, select, rose {上升约 {change}} fell {下降约 {change}} other {基本持平}}。"
 
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
@@ -1433,6 +1445,12 @@ msgstr "按学期排列的授课课程"
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
 
+#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.pandemic"
+msgstr "新冠疫情学期"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt3"
@@ -1813,6 +1831,12 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google 提供 Google Analytics 和 Google AdSense 服务。你可以在 <0>Google 隐私页面</0> 了解 Google 如何使用合作伙伴网站的信息。"
 
+#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.course"
+msgstr "{firstYear} 年至 {lastYear} 年间，GPA 从约 {start} {direction, select, rose {上升} other {下降}}到约 {end}。"
+
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1836,6 +1860,12 @@ msgstr "GPA 计算方法"
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.gpaHeadingScoped"
 msgstr "GPA 计算方法（{scope}）"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.title"
+msgstr "GPA 趋势线"
 
 #. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
 #. js-lingui-explicit-id
@@ -2734,6 +2764,12 @@ msgstr "{term}开设课程"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.on"
 msgstr "已开启"
+
+#. One line on the Labs page saying what the GPA trend line does
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.summary"
+msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学期 GPA 图上画出一条线。"
 
 #. Subtitle of the owner-only flags page
 #. js-lingui-explicit-id

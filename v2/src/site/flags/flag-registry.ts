@@ -1,5 +1,6 @@
 import type { MessageDescriptor } from "@lingui/core";
 import { flagRegistryMessages as m } from "./flag-registry.messages.ts";
+import { labsExperimentsMessages as labs } from "./labs-experiments.messages.ts";
 
 /**
  * Where a flag is in its life, and so who may turn it on
@@ -89,6 +90,26 @@ export const flagRegistry = [
     added: "2026-12-11",
     removal:
       "Delete with src/features/course/enrollment-history/, src/domain/course/enrollment-history.ts, VisitorApi.courseEnrollment and the course page's enrollment prop once it launches.",
+  },
+  {
+    name: "gpa-trends",
+    description:
+      "Draws a weighted least-squares trend line on a course's GPA by term chart when the course qualifies (gpaTrendRule in src/domain/course/gpa-trend.ts), shades Spring 2020 to Spring 2021, and adds a caption comparing the change with the campus-wide one (#704).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.gpaTrendsTitle,
+      summary: labs.gpaTrendsSummary,
+      picture: {
+        src: "/labs/gpa-trends.webp",
+        width: 432,
+        height: 216,
+        alt: labs.gpaTrendsPictureAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro; if it is dropped instead, delete src/domain/course/gpa-trend.ts, src/features/course/course-trend/, src/ui/gpa-trend/, the chart's trend prop and public/labs/gpa-trends.webp.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

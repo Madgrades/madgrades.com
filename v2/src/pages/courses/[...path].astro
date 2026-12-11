@@ -6,6 +6,7 @@ import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { courseRefParam } from "../../domain/url/url-params.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
+import { loadCourseTrend } from "../../features/course/course-trend/load-course-trend.ts";
 import CoursePage from "../../features/course/course-page/course-page.astro";
 import {
   coursePageTitle,
@@ -109,6 +110,14 @@ const enrollment =
   second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
     ? enrollmentByTerm(await api.courseEnrollment(data.course.id))
     : undefined;
+// The trend describes the whole course, so it's left off a page about one
+// instructor's or a comparison's GPA.
+const trend =
+  isFlagOn(Astro.locals.flags, "gpa-trends") &&
+  second?.kind !== "ready" &&
+  selection.instructorId === undefined
+    ? await loadCourseTrend(api, data.view.gpaSeries)
+    : undefined;
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -161,6 +170,7 @@ const classicCourse = {
       timeframeSource={resolvedTimeframe.source}
       hasNonDefaultCookie={hasNonDefaultCookie}
       enrollment={enrollment}
+      trend={trend}
     />
   )}
 </PageLayout>

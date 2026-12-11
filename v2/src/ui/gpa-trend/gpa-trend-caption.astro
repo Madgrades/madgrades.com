@@ -1,0 +1,30 @@
+---
+// The words under a trend line: what the line says in a sentence, the
+// campus comparison, and a key for the shaded pandemic terms. Carries the
+// marks' styles too, written into the HTML so pages without a trend pay
+// nothing for them.
+import type { CourseTrend } from "../../domain/course/gpa-trend.ts";
+import { t } from "../../i18n/i18n.ts";
+import { gpaTrendCaption } from "./gpa-trend-caption.ts";
+import { gpaTrendCss } from "./gpa-trend-css.ts";
+import { gpaTrendMessages as m } from "./gpa-trend.messages.ts";
+
+interface Props {
+  trend: CourseTrend;
+  /** Whether the chart shades pandemic terms, which then need a key. */
+  pandemicKey: boolean;
+}
+const { trend, pandemicKey } = Astro.props;
+const sentences = gpaTrendCaption(trend);
+---
+
+<style is:inline set:html={gpaTrendCss} />
+<div class="gpa-trend-caption" data-gpa-trend>
+  <p>{sentences.join(" ")}</p>
+  {pandemicKey && (
+    <p class="gpa-trend-key">
+      <span class="gpa-trend-swatch" aria-hidden="true" />
+      {t(m.pandemic)}
+    </p>
+  )}
+</div>

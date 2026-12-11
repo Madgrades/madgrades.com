@@ -881,3 +881,19 @@ a new entry, not an edit.
   Dolt (more than one shipped SQLite file needs), history in the served
   file (no room, and visitors never read it). Sources and the plan:
   [DATA-HISTORY.md](DATA-HISTORY.md).
+- **Course GPA trend lines: describe a clear straight line, never test
+  one** (2026-12-11, #704, background #683). Labs (`gpa-trends`) draws a
+  least-squares line through a course's term GPAs, each weighted by the
+  students graded, only when the course has at least 8 graded terms over
+  at least 6 years, a weighted R² of at least 0.65, a change of at least
+  0.15 GPA between the line's ends, and both ends on the 0 to 4 scale.
+  On course-db 2026-12-11 that is 208 courses (185 rising, 23 falling).
+  R² of 0.5 would have drawn 721, many through noise; 63 more lines ran
+  past 4.0, fitting grades piled up at A. The caption reads the line's
+  ends, rounded to 0.05, with the real first and last years, and compares
+  the campus-wide line over the same terms (from each term's campus
+  grades, which the site already loads for term pages). No r, p-values,
+  step detection or instructor attribution: neighbouring terms share
+  instructors, so tests overstate certainty (#683). Spring 2020 to Spring
+  2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
+  `v2/src/domain/course/gpa-trend.ts`.

@@ -188,8 +188,8 @@ a new entry, not an edit.
   (2026-12-08, owner approval, #240). English `GET` 200 pages are `public,
   max-age=0, s-maxage=300, stale-while-revalidate=60`; Chinese pages,
   responses that set a cookie, `/lang`, 404, 429 and other errors are
-  `private, no-store`. A Cloudflare Cache Rule on staging.madgrades.com
-  makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
+  `private, no-store`. A Cloudflare Cache Rule on the v2 preview host
+  (staging.madgrades.com then, beta.madgrades.com now) makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
   any `zh` in `Accept-Language` (docs/DEPLOYMENT.md, "Edge cache"). Why:
   repeat loads then come from the nearest Cloudflare location (about 10 to
   20 ms) instead of the origin in Virginia. The origin's `private` on
@@ -339,7 +339,7 @@ a new entry, not an edit.
     legacy IDs and codes are a release's. Committing a copy here, rather
     than fetching it, keeps the specs and the data they name in one commit.
   - `npm run check-examples` still checks the home page's search examples
-    against staging only: it needs the full catalogue's search ranking.
+    against the beta only: it needs the full catalogue's search ranking.
 
 ## Product
 

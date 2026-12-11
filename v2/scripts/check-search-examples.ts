@@ -7,7 +7,7 @@
 // Usage: npm run check-examples [-- <site origin>]
 import { searchExampleCourses } from "../src/features/home/home-hero/search-examples.ts";
 
-const site = process.argv[2] ?? "https://staging.madgrades.com";
+const site = process.argv[2] ?? "https://beta.madgrades.com";
 const recentYear = new Date().getFullYear() - 2;
 // An extra parameter the site ignores makes each URL new to an edge cache,
 // whose copies can be from before the last deploy.

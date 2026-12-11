@@ -23,12 +23,14 @@ this file, for agents that read that name.
   hand-edit or commit it.
 
 ## Environments
-There are two: local and production. No staging until there are many users;
-then it gets its own cloud project.
+There are three: local, the public beta and production. There is no
+staging; a new v2 build goes to the beta first.
 - Local: api-v2 in Docker on port 18090 (docs/TESTING.md), then
   `npm run dev` in `v2/`. Tests
   run on the same hermetic stack (docs/TESTING.md). Nothing local reaches
   production.
+- Beta: v2 at beta.madgrades.com, deployed by pinning digests in
+  Madgrades/dockerfiles `beta/images.env` (docs/DEPLOYMENT.md).
 - Production: v1 on Surge behind Cloudflare; v2 is not deployed yet (an
   image from `v2/Dockerfile` beside api-v2 is the plan). Deploy steps:
   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Only the coordinator deploys.

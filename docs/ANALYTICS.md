@@ -6,17 +6,17 @@ revenue figures go in this repo.
 
 ## What each site sends
 
-| | v1 | v2 (beta) |
+| | v1 (classic) | v2 (new; the beta) |
 | --- | --- | --- |
 | gtag.js loads | at once | 3 s after load (docs/DECISIONS.md); a page left sooner carries its hits to the next page |
-| `page_view` per full page load | **2** (gtag `config`, then the router's own `page_view` 500 ms later) | 1 |
+| `page_view` per full page load | 1, the router's (2 before #632) | 1 |
 | `page_view` per in-app page change | 1 (the router's) | every page is a full load |
 | `view_search_results` | only when a visit lands on `/search?query=...`; a search typed in the box changes the route and sends none | every `/search?query=...` load; also `/subjects?q=` and `/instructors?q=` filters, which change the URL as you type |
-| `experiment`, `variant` params and user properties | none | `v2_rollout`, `new` on every event |
-| `experiment_exposure` | none | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
+| `experiment`, `variant` params and user properties | `v2_rollout`, `classic` on every event | `v2_rollout`, `new` on every event |
+| `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
 | Content group | none | `beta` on the beta only |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
-| Ad request | on load of `/search` | when the slot comes near the screen; `ad_slot_view` at half visible |
+| Ad request | on load of `/search`; `ad_slot_view` (`ad_placement: sidebar`) at half visible | when the slot comes near the screen; `ad_slot_view` at half visible |
 | AdSense ad unit | `9736279986` | the same `9736279986` |
 
 Enhanced measurement (on in the property: page changes from browser

@@ -299,8 +299,9 @@ git switch main && git pull --ff-only && git switch -c rollout-force-classic \
   variant (the response header `X-Madgrades-Variant: new`), and without the
   cookie every page is classic.
 - The GA4 custom dimensions in docs/ANALYTICS.md are registered.
-- AdSense is linked to the GA4 property (Admin, Product links), or revenue
-  per variant comes from AdSense's own reports instead (below).
+- AdSense is linked to the GA4 property: checked 2026-12-11 (Admin,
+  Product links, Google AdSense links: the site's publisher ID, AdSense for
+  Content, linked 2023), so GA4's publisher ad revenue splits by Variant.
 - v1's beta invite (`BETA_INVITE_ENABLED`) is off, so classic visitors
   aren't sent to beta.madgrades.com while the rollout decides who sees
   the new variant.
@@ -338,7 +339,7 @@ choices and crawlers are left out of both.
 | LCP | p75 under 1.5 s | GA4 web vitals (the new variant sends them; docs/PERFORMANCE.md) |
 | Engagement time per user | at least 95% of control | GA4, Engagement overview, compared by Variant |
 | Search to course view | at least 95% of control | GA4 Explore funnel: `/search` view, then a `/courses/` view, by Variant |
-| Ad revenue per 1,000 sessions | at least 90% of control | GA4 Publisher ads by Variant if AdSense is linked; otherwise ad slot views per session by Variant as the proxy |
+| Ad revenue per 1,000 sessions | at least 90% of control | GA4, Monetization, Publisher ads, compared by Variant; ad slot views per session (`ad_slot_view`, both variants) as the cross-check |
 | Opt-out rate | under 3% of the new variant's visitors | `scripts/rollout/report` (opt-outs) |
 
 The report on the host, with the range of the step and its percent:

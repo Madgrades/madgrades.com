@@ -1,4 +1,7 @@
-import { UPTIME_ROBOT_API_KEY } from "astro:env/server";
+import {
+  UPTIME_ROBOT_API_KEY,
+  UPTIME_ROBOT_MONITOR_ID,
+} from "astro:env/server";
 import type { VisitorApi } from "../api/server/madgrades-api.ts";
 import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
@@ -87,7 +90,7 @@ export async function loadChrome(api: VisitorApi): Promise<Chrome> {
   const [subjects, updated, uptime] = await Promise.all([
     api.subjects(),
     newestGradedTermOf(api),
-    currentUptime(UPTIME_ROBOT_API_KEY, now.getTime()),
+    currentUptime(UPTIME_ROBOT_API_KEY, UPTIME_ROBOT_MONITOR_ID, now.getTime()),
   ]);
   return {
     search: {

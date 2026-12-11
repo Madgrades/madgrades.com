@@ -61,9 +61,13 @@ const retryMs = 60_000;
 const timeoutMs = 800;
 let cached: { value: Promise<Uptime>; at: number; ttl: number } | undefined;
 
-/** The current uptime, cached; unknown without a key or when it's slow. */
+/**
+ * The current uptime of one monitor, cached; unknown without a key or when
+ * it's slow. The key is account-wide, so the monitor is named explicitly.
+ */
 export function currentUptime(
   apiKey: string | undefined,
+  monitorId: number,
   now: number,
 ): Promise<Uptime> {
   if (apiKey === undefined || apiKey === "") {
@@ -76,6 +80,7 @@ export function currentUptime(
   const body = new URLSearchParams({
     api_key: apiKey,
     format: "json",
+    monitors: String(monitorId),
     custom_uptime_ranges: `${String(week - 7 * 86_400)}_${String(week)}`,
   });
   const value = fetch("https://api.uptimerobot.com/v2/getMonitors", {

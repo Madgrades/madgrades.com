@@ -192,7 +192,7 @@ a new entry, not an edit.
   (staging.madgrades.com then, beta.madgrades.com now) makes HTML cacheable except for `/api`, `/lang`, the `lang` cookie and
   any `zh` in `Accept-Language` (docs/DEPLOYMENT.md, "Edge cache"). Why:
   repeat loads then come from the nearest Cloudflare location (about 10 to
-  20 ms) instead of the origin in Virginia. The origin's `private` on
+  20 ms) instead of the origin. The origin's `private` on
   Chinese pages means a rule that drifts can at worst serve an English page
   to a Chinese reader, never the reverse. No API token, so no purge on
   deploy: the edge TTL is 5 minutes, browsers revalidate every time
@@ -320,7 +320,7 @@ a new entry, not an edit.
   GitHub-hosted runners, against a hermetic stack** (2026-12-08). A spec
   broken on main had passed review because the suite only ran by hand. The
   bootstrap rule "Hosted runners cost money ... Run CI on a self-hosted
-  runner on the dev machine" and "the full suite runs with a `ci` label or
+  runner" and "the full suite runs with a `ci` label or
   on main" exist to save paid minutes; this repository is public, so
   standard GitHub-hosted runners are free and the reason does not apply.
   The suite takes well under a minute on a fixture, so it runs on every PR

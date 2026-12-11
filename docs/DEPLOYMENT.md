@@ -14,72 +14,35 @@
   api-v2, behind Cloudflare, which caches pages per their Cache-Control.
   Where it runs is an owner decision (needs an issue before the first
   deploy).
-- Public beta for v2: beta.madgrades.com, on a shared host that also runs
-  other apps. The site image runs beside its own api-v2 (own
-  `api.sqlite`, own site key for `https://beta.madgrades.com`, course data
-  from course-db's releases), behind the host's Caddy and Cloudflare
-  (Flexible SSL, proxied A record). Madgrades/dockerfiles `beta/` defines
-  it and its README covers installing and operating it. Search engines are
-  asked not to index it. There is no staging environment; the beta is
-  where a new v2 build runs first (see "Public beta").
+- Public beta for v2: https://beta.madgrades.com, a separately pinned v2
+  release (site-v2 beside its own api-v2) for public testing before
+  madgrades.com moves to v2. Search engines are asked not to index it.
+  There is no staging environment; the beta is where a new v2 build runs
+  first.
+
+Hosting runbooks (servers, proxies, DNS and TLS settings, where secrets
+are kept) live in a private ops repo.
 
 ## Public beta (`beta.madgrades.com`)
 
-Before cutting over `madgrades.com` to v2, `beta.madgrades.com` serves a
-separately pinned v2 release for public testing.
+The beta runs the site-v2 and api-v2 images pinned by digest in
+Madgrades/dockerfiles, so updating it is a one-line digest pin. Its server
+gets `SITE_ORIGIN: https://beta.madgrades.com`, a `SITE_KEY` made with
+`madgrades-api site-key create --origin https://beta.madgrades.com`,
+`API_URL`, `TRUSTED_PROXY: "true"`, and production's analytics and
+AdSense IDs, so beta traffic counts with madgrades.com's.
 
-1. **Cloudflare DNS:** a proxied `A` record for `beta.madgrades.com`
-   pointing to the host running the v2 beta container (matching the zone's
-   Flexible SSL mode).
-2. **Docker Compose (Madgrades/dockerfiles `beta/`):** the `madgrades-beta`
-   Compose project, api-v2 and site-v2 (`madgrades-beta-site` on the `web`
-   network) pinned by digest in `beta/images.env`, so updating the beta is
-   a one-line digest pin. It passes:
-   - `SITE_ORIGIN: https://beta.madgrades.com`
-   - `SITE_KEY`: an `api-v2` site key created with
-     `madgrades-api site-key create --origin https://beta.madgrades.com`
-   - `API_URL`, `TRUSTED_PROXY: "true"`, and production's analytics and
-     AdSense IDs, so beta traffic counts with madgrades.com's.
-3. **Caddy:** the `http://beta.madgrades.com` block in `beta/Caddyfile`
-   (Cloudflare IP allowlist, `header X-Robots-Tag "noindex, nofollow"`,
-   `X-Forwarded-For` from `CF-Connecting-IP`, and `lb_try_duration 5s`),
-   reversing to `madgrades-beta-site:8080`:
-
-   ```caddyfile
-   http://beta.madgrades.com {
-     @cloudflare remote_ip <cloudflare-cidrs>
-     @local remote_ip 127.0.0.0/8 ::1
-     header X-Robots-Tag "noindex, nofollow"
-     handle @cloudflare {
-       reverse_proxy madgrades-beta-site:8080 {
-         header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
-         lb_try_duration 5s
-         lb_try_interval 100ms
-       }
-     }
-     handle @local {
-       reverse_proxy madgrades-beta-site:8080 {
-         lb_try_duration 5s
-         lb_try_interval 100ms
-       }
-     }
-     handle {
-       respond 403
-     }
-   }
-   ```
-
-4. **Application behavior:** When the server's `SITE_ORIGIN` is
-   `https://beta.madgrades.com` (or with `?beta=1` on a server whose
-   `SITE_ORIGIN` is localhost or 127.0.0.1, or a dev build), v2
-   server-renders `BetaBanner` with zero JS and
-   zero CLS, linking back to the same path on `https://madgrades.com` and
-   `mailto:hello@madgrades.com`, and emits `<meta name="robots" content="noindex" />`.
-   `madgrades.com` renders no beta chrome. On v1,
-   `BetaPreviewSeam` invites visitors to preview the equivalent path on
-   `https://beta.madgrades.com` and can be dismissed via `localStorage`. It
-   is off until `BETA_INVITE_ENABLED` in `v1/src/config/betaInvite.js` is set
-   to `true`; merging that one-line change to `main` redeploys v1.
+**The beta banner.** When the server's `SITE_ORIGIN` is
+`https://beta.madgrades.com` (or with `?beta=1` on a server whose
+`SITE_ORIGIN` is localhost or 127.0.0.1, or a dev build), v2
+server-renders `BetaBanner` with zero JS and zero CLS, linking back to the
+same path on `https://madgrades.com` and `mailto:hello@madgrades.com`, and
+emits `<meta name="robots" content="noindex" />`. `madgrades.com` renders
+no beta chrome. On v1, `BetaPreviewSeam` invites visitors to preview the
+equivalent path on `https://beta.madgrades.com` and can be dismissed via
+`localStorage`. It is off until `BETA_INVITE_ENABLED` in
+`v1/src/config/betaInvite.js` is set to `true`; merging that one-line
+change to `main` redeploys v1.
 
 ## Resources
 
@@ -87,15 +50,15 @@ separately pinned v2 release for public testing.
 | --- | --- | --- |
 | Surge project | v1's static hosting | `prod.yml` |
 | GHCR `madgrades/madgrades.com` | v1 image | `build-and-publish.yml` |
+| GHCR `madgrades/site-v2` | v2 image | the `v2` workflow |
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
-| The shared host | v2 beta stack, `madgrades-beta` Compose project | Madgrades/dockerfiles `beta/` |
+| v2 beta | site-v2 and api-v2, pinned by digest | Madgrades/dockerfiles |
 
 ## Secrets
 
-v1's secrets live in GitHub Actions secrets. The beta's live in
-`beta/.env` on its host (mode 600); production v2's will live in
-the secret store the production host uses. Never commit them, paste them into
-chats or logs, or keep the only copy in a file.
+v1's secrets live in GitHub Actions secrets. v2's are kept outside this
+repo (see the private ops repo). Never commit them, paste them into chats
+or logs, or keep the only copy in a file.
 
 | Secret | Becomes | Read by |
 | --- | --- | --- |
@@ -120,16 +83,13 @@ Only the coordinator deploys, in batches.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
 - v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main.
-  Pinning its digest in Madgrades/dockerfiles `beta/images.env` deploys it
-  to the beta: the beta host's timer pulls that repo every five minutes and
-  runs the image with `API_URL`, `SITE_KEY`, `SITE_ORIGIN`,
-  `TRUSTED_PROXY=true` (behind Cloudflare) and the optional keys. The
-  beta's api-v2 runs the api-v2 digest pinned there too. Promoting to
-  production is copying the digest to `docker-compose.yml`.
-- Deploys don't drop requests: Madgrades/dockerfiles `deploy/rollout.sh`
-  starts the new container, waits for the image's healthcheck (`/healthz`,
-  200 when the server is up and api-v2 answers), then stops the old one,
-  which finishes its requests in flight on SIGTERM (docs/DECISIONS.md).
+  Pinning its digest in Madgrades/dockerfiles deploys it to the beta, and
+  the beta's api-v2 runs the api-v2 digest pinned there too. Promoting to
+  production is pinning the same digest for production there.
+- Deploys don't drop requests: the new container starts beside the old
+  one, takes traffic once its healthcheck (`/healthz`, 200 when the server
+  is up and api-v2 answers) passes, and the old one finishes its requests
+  in flight on SIGTERM (docs/DECISIONS.md).
 - Deploy the API before site code that depends on it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
@@ -168,21 +128,12 @@ out of an English visitor's cache entry and the other way round:
   pages, any response that sets a cookie, `/lang`, 404, 429, every other
   non-200 status and non-`GET` methods are `private, no-store`. Other
   types (JSON from `/suggest`, `/healthz`) keep their route's own header.
-- The zone: one Cache Rule that makes HTML eligible for cache only on
-  the beta, where no visitor could get Chinese:
-
-  ```
-  (http.host eq "beta.madgrades.com"
-    and not starts_with(http.request.uri.path, "/api")
-    and not starts_with(http.request.uri.path, "/lang")
-    and not http.cookie contains "lang="
-    and not any(lower(http.request.accepted_languages[*])[*] contains "zh"))
-  ```
-
-  Action: eligible for cache; edge TTL "use cache-control header if
-  present, bypass cache if not"; browser TTL, cache key (query string
-  included) and Vary handling left at their defaults. Production's
-  hosts are not matched.
+- The zone: one Cache Rule makes HTML eligible for cache only on the
+  beta, where no visitor could get Chinese. It skips `/api`, `/lang`,
+  requests with a `lang` cookie and any `zh` in `Accept-Language`, uses the
+  origin's Cache-Control for the edge TTL, and leaves browser TTL, cache key
+  (query string included) and Vary handling at their defaults. Production's
+  hosts are not matched. The rule's exact text is in the private ops repo.
 
 The rule skips a request when `zh` appears anywhere in `Accept-Language`,
 not only first, because the site picks Chinese when it is the best
@@ -207,8 +158,7 @@ lang=zh-CN` it is not a HIT and is in Chinese; 404 and 429 are not cached.
 v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
 (docs/DECISIONS.md, "No Cloudflare Zaraz", #286), not Cloudflare Zaraz.
 
-- **Compose.** Production's site-v2 service (`site` in Madgrades/dockerfiles
-  `docker-compose.yml`) sets `GA4_ID: G-B98Z7LLBL2`, the property v1 sends
+- **Settings.** Production's site-v2 sets `GA4_ID: G-B98Z7LLBL2`, the property v1 sends
   to; `ANALYTICS` defaults to `gtag` and `WEB_VITALS_SAMPLE` to 0.2, so
   neither needs setting. The beta sets production's `GA4_ID` too, so its
   visits count with madgrades.com's.
@@ -233,9 +183,8 @@ v2 sends page views and sampled web vitals to GA4 with Google's gtag.js
 
 ## Crawlers
 
-Checked 2026-12-08 (#249). What crawlers and AI assistants get, and the
-zone settings that decide it. The zone's settings were only read; changing
-them is the owner's call.
+Checked 2026-12-08 (#249). What crawlers and AI assistants get. Changing
+the zone's settings is the owner's call.
 
 - The site serves `/robots.txt`, `/llms.txt`, `/sitemap.xml`, JSON-LD and
   markdown pages (docs/DECISIONS.md). The site's rate limit is the API's
@@ -246,24 +195,14 @@ them is the owner's call.
 - robots.txt disallows AI training crawlers (GPTBot, ClaudeBot, CCBot and
   others, docs/DECISIONS.md "No AI training") and says `ai-train=no`;
   search and answer crawlers stay allowed.
-- Zone madgrades.com, Free plan, as found:
-  - AI Crawl Control: Search, Training and Agents policies all "Allow (do
-    not block)", every personal agent allowed, no crawler blocked. Bot
-    Preference Sync (which prepends robots.txt rules) off. AI Labyrinth
-    off.
-  - Bot Fight Mode off. Browser Integrity Check on: it blocks requests
-    with missing or forged browser headers, but curl, wget and the AI
-    crawlers' user agents all got 200 on the v2 preview host.
-  - Security level is the automatic "always protected" setting. No custom
-    WAF rules, no rate limiting rules; IP access rules are 16 allow rules.
-  - Markdown for Agents (Cloudflare converting HTML on `Accept:
-    text/markdown`) needs the Pro plan, so the site does it itself.
-  - Cloudflare adds a comment-only content-signals preamble to robots.txt
-    (no rules), before the site's own.
+- Cloudflare's bot and AI crawler settings for the zone allow search,
+  answer and agent crawlers; they are documented in the private ops repo. Markdown
+  for Agents (Cloudflare converting HTML on `Accept: text/markdown`) needs
+  a paid plan, so the site does it itself.
 - The HTML cache rule ("Edge cache" above) doesn't look at Accept,
   so a cached English page can answer `Accept: text/markdown` with HTML;
-  the `.md` URLs always work. Adding `and not any(lower(http.request.headers["accept"][*])[*] contains "text/markdown")`
-  to the rule would fix that (owner's call).
+  the `.md` URLs always work. Making the rule skip requests that accept
+  `text/markdown` would fix that (owner's call).
 
 ## Monitoring and alerts
 

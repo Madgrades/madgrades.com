@@ -30,7 +30,7 @@ staging; a new v2 build goes to the beta first.
   run on the same hermetic stack (docs/TESTING.md). Nothing local reaches
   production.
 - Beta: v2 at beta.madgrades.com, deployed by pinning digests in
-  Madgrades/dockerfiles `beta/images.env` (docs/DEPLOYMENT.md).
+  Madgrades/dockerfiles (docs/DEPLOYMENT.md).
 - Production: v1 on Surge behind Cloudflare; v2 is not deployed yet (an
   image from `v2/Dockerfile` beside api-v2 is the plan). Deploy steps:
   [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Only the coordinator deploys.
@@ -82,9 +82,9 @@ staging; a new v2 build goes to the beta first.
   memory.
 
 ## Secrets
-- Secrets live in GitHub Actions secrets for v1 and in the production
-  host's secret store for v2. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#secrets)
-  lists them and how to make local copies.
+- Secrets live in GitHub Actions secrets for v1 and outside this repo for
+  v2. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#secrets) lists them and how
+  to make local copies.
 - Never commit, print or paste a secret, and never keep the only copy in a
   file. Local copies (`.env*`, keys) are gitignored and agents do not read
   them.

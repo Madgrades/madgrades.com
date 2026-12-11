@@ -40,7 +40,6 @@
     "build": "npm-run-all git-info build-css build-js",
     "preview": "vite preview",
     "deploy": "npm run build && mv build/index.html build/200.html && surge build",
-    "deploy-staging": "npm run build && mv build/index.html build/200.html && surge build staging.madgrades.com",
     "deploy-prod": "npm run build && mv build/index.html build/200.html && surge build madgrades.com"
   },
   "browserslist": [

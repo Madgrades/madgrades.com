@@ -8,6 +8,7 @@ import type {
   InstructorCourse,
   InstructorView,
 } from "../../../domain/instructor/instructor-view.ts";
+import type { GpaPoint } from "../../../domain/course/course-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import {
   defaultTimeframe,
@@ -49,7 +50,22 @@ function spanOfTerms(terms: readonly Term[]): TermSpan | undefined {
       last = term;
     }
   }
-  return first !== undefined && last !== undefined ? { first, last } : undefined;
+  return first !== undefined && last !== undefined
+    ? { first, last }
+    : undefined;
+}
+
+/**
+ * The first and last terms whose grades are in a GPA's sum. The API's range
+ * also counts terms the instructor is scheduled for with no grade report yet,
+ * which would name a term the calculation does not include.
+ */
+export function gradedTermSpan(
+  series: readonly GpaPoint[],
+): TermSpan | undefined {
+  return spanOfTerms(
+    series.flatMap((point) => (point.kind === "graded" ? [point.term] : [])),
+  );
 }
 
 /**
@@ -79,6 +95,7 @@ export function scopeInstructorToTimeframe(
     ),
   ];
   const availability = timeframeAvailability(gradedTermCodes, effectiveAnchor);
+  const allTimeRange = gradedTermSpan(view.gpaSeries) ?? view.range;
 
   if (requestedBounds === undefined) {
     return {
@@ -86,7 +103,7 @@ export function scopeInstructorToTimeframe(
       effectiveBounds: undefined,
       grades: view.grades,
       nonLetter: allTimeNonLetter,
-      range: view.range,
+      range: allTimeRange,
       courses: view.courses,
       offerings: allOfferings,
       fallback: undefined,
@@ -129,15 +146,15 @@ export function scopeInstructorToTimeframe(
       effectiveBounds: undefined,
       grades: view.grades,
       nonLetter: allTimeNonLetter,
-      range: view.range,
+      range: allTimeRange,
       courses: view.courses,
       offerings: allOfferings,
       fallback:
-        view.range === undefined
+        allTimeRange === undefined
           ? undefined
           : {
               kind: "inactive-instructor",
-              lastTerm: view.range.last,
+              lastTerm: allTimeRange.last,
               requested,
             },
       availability,
@@ -166,8 +183,7 @@ export function scopeInstructorToTimeframe(
         .filter((y): y is number => y !== undefined);
       const firstYear =
         years.length > 0 ? Math.min(...years) : entry.years.first;
-      const lastYear =
-        years.length > 0 ? Math.max(...years) : entry.years.last;
+      const lastYear = years.length > 0 ? Math.max(...years) : entry.years.last;
       filtered.push({
         course: entry.course,
         grades: sumGrades(courseOfferings.map((o) => o.grades)),

@@ -807,7 +807,7 @@ export function SearchBox(props: SearchBoxProps) {
         role={expanded ? "listbox" : undefined}
         aria-label={expanded ? labels.label : undefined}
         aria-busy={loading || undefined}
-        data-keyboard={keyboardActive || undefined}
+        data-kb={keyboardActive || undefined}
         tabIndex={-1}
         hidden={!open}
         onMouseDown={() => {

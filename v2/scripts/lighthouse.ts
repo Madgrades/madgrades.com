@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
-import { checkHeaders } from "./check-identity.ts";
+import { checkHeaders, stagingCookieHeader } from "./check-identity.ts";
 
 const base = process.env.BASE_URL ?? "http://localhost:4321";
 const pages: Record<string, string> = {
@@ -85,6 +85,9 @@ try {
         output: "html",
         onlyCategories: ["performance"],
         blockedUrlPatterns,
+        // Keeps the browser on the beta rather than madgrades.com. Sent to
+        // every host, which is why it is the staging cookie only.
+        extraHeaders: { cookie: stagingCookieHeader },
       });
       if (outcome === undefined) {
         throw new Error(`Lighthouse returned nothing for ${name}`);

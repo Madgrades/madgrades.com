@@ -13,7 +13,9 @@ const baseURL = process.env.BASE_URL ?? "http://localhost:4321";
 const hermetic = process.env.E2E_HERMETIC === "true";
 const ci = process.env.CI !== undefined;
 // Against a deployed site, such as the beta, every browser is one of our
-// checks, so its pages never spend real visitors' API budget.
+// checks: it carries the staging cookie, so the beta serves it rather than
+// sending it to madgrades.com, and the check key, so its pages never spend
+// real visitors' API budget.
 const cookies = checkCookies(baseURL);
 // The beta opens a one-time welcome over the first page a browser loads,
 // which would cover what each test clicks; our checks have seen it.

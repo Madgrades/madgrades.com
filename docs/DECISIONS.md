@@ -738,6 +738,19 @@ a new entry, not an edit.
   Cloudflare's default cache behaviour for HTML
   (developers.cloudflare.com/cache/concepts/default-cache-behavior),
   Google's guidance on A/B tests and search (developers.google.com/search/docs/crawling-indexing/website-testing).
+- **The beta sends its visitors to madgrades.com, opted in, and stays
+  staging by cookie** (2026-12-11, owner request, #674). With v2 on
+  madgrades.com, a public beta splits the audience and its feedback.
+  Beta's Caddy answers 302, not 301, so no browser keeps the redirect
+  while the rollout may still change, to the same URL on madgrades.com
+  with `variant=new`, which the split already turns into the visitor's
+  choice, so nothing new is needed there. Our checks and the owner's
+  previews keep the beta through a cookie rather than an address list or a
+  second host name: the check cookie the checks already send, or
+  `mg_staging=1` from `?staging=1`. The setting lives only in
+  `compose.beta.yml`, so production's Caddy is unchanged. Cloudflare keys
+  its cache on the URL alone, so beta pages became private, as
+  madgrades.com's are, at the cost of the beta's edge cache.
 - **Keep every source edition; serve only the current view** (2026-12-11,
   #644). New sources reuse the existing pipeline: raw files in
   madgrades-pdf-archive, parsers in madgrades-extractor, clean tables in

@@ -11,6 +11,7 @@
 import { existsSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
+import { stagingCookieHeader } from "./check-identity.ts";
 import {
   buildCases,
   droppedParams,
@@ -135,7 +136,12 @@ async function get(url: URL): Promise<Reply> {
     lastRequest = Date.now();
     const response = await fetch(url, {
       redirect: "manual",
-      headers: { "user-agent": "madgrades-url-parity" },
+      // The beta serves checks with the staging cookie; without it, it
+      // sends every request to madgrades.com (docs/TESTING.md).
+      headers: {
+        "user-agent": "madgrades-url-parity",
+        cookie: stagingCookieHeader,
+      },
     });
     if (response.status === 429 && attempt < 6) {
       const wait = Number(response.headers.get("retry-after") ?? "");

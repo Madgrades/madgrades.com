@@ -13,11 +13,11 @@
   distroless, non-root, port 8080) on the production stack beside api-v2,
   serving madgrades.com's new variant during the rollout ("The v2 rollout
   on madgrades.com" below).
-- Public beta for v2: https://beta.madgrades.com, a separately pinned v2
-  release (site-v2 beside its own api-v2) for public testing before
-  madgrades.com moves to v2. Search engines are asked not to index it.
-  There is no staging environment; the beta is where a new v2 build runs
-  first.
+- Beta for v2: https://beta.madgrades.com, a separately pinned v2 release
+  (site-v2 beside its own api-v2). Search engines are asked not to index
+  it. There is no other staging environment; the beta is where a new v2
+  build runs first. Since madgrades.com serves v2 through the rollout, the
+  beta sends its visitors there (below).
 
 Hosting runbooks (servers, proxies, DNS and TLS settings, where secrets
 are kept) live in a private ops repo.
@@ -30,6 +30,18 @@ gets `SITE_ORIGIN: https://beta.madgrades.com`, a `SITE_KEY` made with
 `madgrades-api site-key create --origin https://beta.madgrades.com`,
 `API_URL`, `TRUSTED_PROXY: "true"`, and production's analytics and
 AdSense IDs, so beta traffic counts with madgrades.com's.
+
+**Visitors go to madgrades.com.** The beta's front door answers each
+request with a 302 (not 301, which browsers keep) to the same path and
+query on `https://madgrades.com`, adding `variant=new`, so the rollout's
+front door records the choice and serves the new variant, and
+`utm_source=beta` when the query has no `utm_source`. It serves the beta
+as before to a request with the staging cookie (`mg_staging=1`, set by
+`?staging=1` and cleared by `?staging=0`) or the check cookie; our checks
+send both (docs/TESTING.md, "Checks against the beta"). `/robots.txt`,
+`/healthz` and requests from inside the stack always answer on the beta.
+It is `MADGRADES_SITE_MOVED_TO` in Madgrades/dockerfiles'
+`compose.beta.yml`; removing it ends the redirect.
 
 **The beta banner.** When the server's `SITE_ORIGIN` is
 `https://beta.madgrades.com` (or with `?beta=1` on a server whose

@@ -38,6 +38,7 @@ import {
   selectionLabel,
 } from "../course-page/course-labels.ts";
 import { coursePageMessages } from "../course-page/course-page.messages.ts";
+import { scopePickerOptions } from "../course-page/course-timeframe.ts";
 import {
   selectionSourcesBlock,
   sourcesAnchors,
@@ -111,6 +112,8 @@ const courses = [first, second].map((data, index) => {
     listings,
     legend: t(m.legend, { course: title, selection }),
     tone: index === 0 ? ("primary" as const) : ("compare" as const),
+    // Compare mode is all time, as its Sources blocks are.
+    pickerOptions: scopePickerOptions(data.view, data.courseGrades, undefined),
   };
 });
 const [one, two] = courses as [(typeof courses)[0], (typeof courses)[0]];
@@ -462,8 +465,8 @@ const pickerLabels: ComparePickerLabels = {
               <h2>{column.course.title}</h2>
             </div>
             <CourseFilters
-              instructors={column.course.data.view.instructorOptions}
-              terms={column.course.data.view.termOptions}
+              instructors={column.course.pickerOptions.instructors}
+              terms={column.course.pickerOptions.terms}
               instructorId={column.course.data.view.selection.instructorId}
               termCode={column.course.data.view.selection.termCode}
               hidden={column.hidden}

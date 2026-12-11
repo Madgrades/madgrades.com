@@ -345,6 +345,74 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).toContain("comp-sci-577-last-5-yrs-2024-2026");
   });
 
+  it("notes each picker option with the GPA its pick shows under the timeframe and instructor (#590)", async () => {
+    const low: GradeCounts = { A: 10, AB: 10, B: 40, BC: 20, C: 20, D: 0, F: 0 };
+    const high: GradeCounts = { A: 70, AB: 20, B: 10, BC: 0, C: 0, D: 0, F: 0 };
+    const both: GradeCounts = { A: 80, AB: 30, B: 50, BC: 20, C: 20, D: 0, F: 0 };
+    // Marc Renault taught Fall 1996 (low) and Fall 2024 (high); Fall 2024
+    // also had a low section by someone else.
+    const courseGrades: CourseGrades = {
+      total: { kind: "graded", counts: both },
+      offerings: [
+        {
+          termCode: fall1996.code,
+          grades: { kind: "graded", counts: low },
+          sections: [{ section: "001", instructorIds: ["001"], grades: { kind: "graded", counts: low } }],
+        },
+        {
+          termCode: fall.code,
+          grades: { kind: "graded", counts: both },
+          sections: [
+            { section: "001", instructorIds: ["001"], grades: { kind: "graded", counts: high } },
+            { section: "002", instructorIds: ["002"], grades: { kind: "graded", counts: low } },
+          ],
+        },
+      ],
+      instructors: new Map([
+        ["001", { kind: "graded", counts: both }],
+        ["002", { kind: "graded", counts: low }],
+      ]),
+    };
+    const html = await render(
+      { instructorId: "001", termCode: undefined },
+      {
+        // As the API sends them: all-time and course-wide.
+        instructorOptions: [
+          { id: "001", name: "Marc Renault", gpa: 3.33, years: { first: 1996, last: 2024 } },
+          { id: "002", name: "Second Prof", gpa: 2.85, years: { first: 2024, last: 2024 } },
+        ],
+        termOptions: [
+          { ...fall, gpa: 3.33 },
+          { ...fall1996, gpa: 2.85 },
+        ],
+        cumulative: { kind: "graded", counts: both },
+        grades: { kind: "graded", counts: both },
+        range: { first: fall1996, last: fall },
+        gpaSeries: [
+          { kind: "graded", term: fall1996, counts: low },
+          { kind: "graded", term: fall, counts: high },
+        ],
+        cumulativeGpaSeries: [
+          { kind: "graded", term: fall1996, counts: low },
+          { kind: "graded", term: fall, counts: both },
+        ],
+      },
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "url",
+        courseGrades,
+      },
+    );
+    const note = (value: string) =>
+      new RegExp(`<option value="${value}"[^>]*data-note="([^"]*)"`).exec(html)?.[1];
+    expect(headingOf(html)).toContain('<span class="numeral big">3.80</span>');
+    expect(note("001")).toBe("3.80");
+    expect(note("002")).toBe("2.85");
+    expect(note(String(fall.code))).toBe("3.80");
+    expect(note(String(fall1996.code))).toBe("2.85");
+  });
+
   it("shows a quiet drift hint on All time when 5-year GPA differs by >= 0.15", async () => {
     const lowCounts: GradeCounts = {
       A: 10,

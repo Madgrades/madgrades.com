@@ -3,6 +3,8 @@ import type {
   CourseSelection,
   CourseView,
   GpaPoint,
+  InstructorOption,
+  TermOption,
 } from "../../../domain/course/course-view.ts";
 import {
   gpaOf,
@@ -433,4 +435,58 @@ export function scopeCourseToTimeframe(
     gradedTerms,
     availability,
   };
+}
+
+/** The pickers' options, each with the GPA its pick would show. */
+export interface PickerOptions {
+  readonly instructors: readonly InstructorOption[];
+  readonly terms: readonly TermOption[];
+}
+
+/**
+ * Gives each picker option the GPA the page's headline shows once it is
+ * picked (#590): an instructor's within the active term or timeframe, and a
+ * term's for the active instructor. The API's option GPAs are all-time and
+ * course-wide, so they only stand where that is the scope. An instructor
+ * without grades in the timeframe gets no note rather than an all-time one.
+ */
+export function scopePickerOptions(
+  view: CourseView,
+  courseGrades: CourseGrades | undefined,
+  bounds: TermBounds | undefined,
+): PickerOptions {
+  const selectionPoints = gradedPoints(view.gpaSeries);
+  const gpaIn = (grades: Grades) =>
+    grades.kind === "graded" ? gpaOf(grades.counts) : undefined;
+  const { termCode } = view.selection;
+  const instructorBounds =
+    termCode === undefined ? bounds : { minCode: termCode, maxCode: termCode };
+  const instructors = view.instructorOptions.map((instructor) =>
+    instructorBounds === undefined
+      ? instructor
+      : {
+          ...instructor,
+          gpa: gpaIn(
+            instructorGradesInBounds(
+              instructor.id,
+              courseGrades,
+              instructor.id === view.selection.instructorId ? selectionPoints : [],
+              instructorBounds,
+            ),
+          ),
+        },
+  );
+  // The selection's own series holds each term's grades for the picked
+  // instructor, or the whole course's without one.
+  const terms = view.termOptions.map((term) => ({
+    ...term,
+    gpa: gpaIn(
+      sumGrades(
+        selectionPoints
+          .filter((point) => point.term.code === term.code)
+          .map((point) => point.grades),
+      ),
+    ),
+  }));
+  return { instructors, terms };
 }

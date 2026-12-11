@@ -152,7 +152,8 @@ describe("CourseComparison", () => {
     expect(html).toContain("Elementary Matrix and Linear Algebra");
     expect(html).toContain("COMP SCI 577");
     expect(html).toContain("MATH 340");
-    expect(html).toContain("3.40");
+    // Term notes come from each term's grades, not the API's option GPA.
+    expect(html).toContain('<option value="1254" data-note="3.35">');
     expect(html).toContain("3.15");
     expect(html).toContain("Avg GPA");
     expect(html).toContain("B to AB");

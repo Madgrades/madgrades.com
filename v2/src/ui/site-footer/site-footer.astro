@@ -27,6 +27,8 @@ interface Props {
   now: Date;
   /** Active seasonal ambiance mode; when set, renders an opt-out toggle. */
   season?: Season;
+  /** Whether the season's effect starts on, so the toggle renders pressed. */
+  seasonOn?: boolean;
 }
 const {
   updatedTerm,
@@ -34,6 +36,7 @@ const {
   uptime,
   now,
   season = "none",
+  seasonOn = true,
 } = Astro.props;
 const seasonLabel =
   season === "winter"
@@ -141,7 +144,7 @@ const shortRevision = revision.slice(0, 7);
               type="button"
               class="seasonal-toggle"
               data-seasonal-toggle
-              aria-pressed="true"
+              aria-pressed={seasonOn ? "true" : "false"}
             >
               <span class="seasonal-dot" aria-hidden="true" />
               <span>{seasonLabel}</span>

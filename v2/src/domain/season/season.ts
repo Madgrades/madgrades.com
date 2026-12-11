@@ -55,3 +55,49 @@ export function seasonForDate(date: Date): Season {
 export function resolveSeason(date: Date, override?: string | null): Season {
   return parseSeasonOverride(override) ?? seasonForDate(date);
 }
+
+/**
+ * Whether a season's ambiance starts on for a visitor who has not chosen.
+ * Winter snow follows the `SNOWFALL_DEFAULT_ON` server switch (off until the
+ * first real snowfall in Madison); spring petals and New Year confetti are
+ * always on. A `?season=` preview starts on so the effect can be seen.
+ */
+export function ambianceDefaultOn(
+  season: Season,
+  options: { readonly snowfallDefaultOn: boolean; readonly previewed: boolean },
+): boolean {
+  if (season === "none") {
+    return false;
+  }
+  if (season === "winter") {
+    return options.snowfallDefaultOn || options.previewed;
+  }
+  return true;
+}
+
+/** A visitor's explicit footer choice, or `null` when they have not chosen. */
+export type AmbiancePreference = "on" | "off" | null;
+
+/**
+ * Parses the stored footer choice: "1" is off (the original opt-out value),
+ * "0" is on, and anything else is no choice.
+ */
+export function parseAmbiancePreference(
+  raw: string | null,
+): AmbiancePreference {
+  if (raw === "1") {
+    return "off";
+  }
+  if (raw === "0") {
+    return "on";
+  }
+  return null;
+}
+
+/** The visitor's explicit choice wins; otherwise the season's default. */
+export function ambianceActive(
+  preference: AmbiancePreference,
+  defaultOn: boolean,
+): boolean {
+  return preference === null ? defaultOn : preference === "on";
+}

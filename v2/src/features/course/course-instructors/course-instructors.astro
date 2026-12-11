@@ -69,7 +69,9 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
   </section>
 )}
 
-<style>
+<style is:global>
+  /* Global, since the tiles are built as one string without Astro's scope
+     class; every class here is this component's own. */
   .course-instructors {
     display: flex;
     flex-direction: column;
@@ -84,7 +86,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     gap: var(--space-1) var(--space-3);
   }
 
-  h2 {
+  .ci-head h2 {
     margin: 0;
     font-family: var(--font-serif);
     font-size: var(--font-size-lg);
@@ -103,7 +105,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     gap: var(--space-3);
   }
 
-  .ci-expand:not(:checked) ~ .ci-grid :global(.ci-tile:nth-child(n + 7)) {
+  .ci-expand:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
     display: none;
   }
 
@@ -116,7 +118,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     outline-offset: 2px;
   }
 
-  .ci-grid :global(.ci-tile) {
+  .ci-tile {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -130,21 +132,21 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
       opacity var(--duration-fast);
   }
 
-  .ci-grid :global(.ci-tile:hover) {
+  .ci-tile:hover {
     background: var(--color-surface-hover);
   }
 
-  .ci-grid :global(.ci-tile:active) {
+  .ci-tile:active {
     opacity: 0.85;
     transform: scale(0.99);
   }
 
-  .ci-grid :global(.ci-tile.active) {
+  .ci-tile.active {
     background: var(--color-accent-soft);
     box-shadow: inset 0 0 0 2px var(--color-accent);
   }
 
-  .ci-grid :global(.ci-focus) {
+  .ci-focus {
     position: absolute;
     inset: 0;
     z-index: 1;
@@ -152,12 +154,12 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     -webkit-tap-highlight-color: transparent;
   }
 
-  .ci-grid :global(.ci-focus:focus-visible) {
+  .ci-focus:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
-  .ci-grid :global(.ci-top) {
+  .ci-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -165,7 +167,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     min-width: 0;
   }
 
-  .ci-grid :global(.ci-profile) {
+  .ci-profile {
     position: relative;
     z-index: 2;
     display: -webkit-box;
@@ -185,22 +187,22 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
       opacity var(--duration-fast);
   }
 
-  .ci-grid :global(.ci-profile:hover) {
+  .ci-profile:hover {
     color: var(--color-link-accent);
     text-decoration: underline;
   }
 
-  .ci-grid :global(.ci-profile:active) {
+  .ci-profile:active {
     opacity: 0.7;
   }
 
-  .ci-grid :global(.ci-profile:focus-visible) {
+  .ci-profile:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
     border-radius: 2px;
   }
 
-  .ci-grid :global(.ci-badge) {
+  .ci-badge {
     flex-shrink: 0;
     padding: 0.1rem 0.45rem;
     font-size: 0.7rem;
@@ -211,7 +213,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     border-radius: 999px;
   }
 
-  .ci-grid :global(.ci-meta) {
+  .ci-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 0 var(--space-2);
@@ -220,7 +222,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     font-variant-numeric: tabular-nums;
   }
 
-  .ci-grid :global(.ci-chart) {
+  .ci-chart {
     display: block;
     width: 100%;
     height: auto;
@@ -228,34 +230,34 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     padding-top: var(--space-1);
   }
 
-  .ci-grid :global(.ci-mid) {
+  .ci-mid {
     stroke: var(--color-border);
     stroke-width: 1;
     stroke-dasharray: 2 2;
     opacity: 0.7;
   }
 
-  .ci-grid :global(.ci-base) {
+  .ci-base {
     stroke: var(--color-divider);
     stroke-width: 1;
   }
 
-  .ci-grid :global(.ci-bar) {
+  .ci-bar {
     fill: var(--color-chart-hist-bar);
   }
 
-  .ci-grid :global(.ci-bar.top) {
+  .ci-bar.top {
     fill: var(--color-chart-hist-bar-peak);
   }
 
-  .ci-grid :global(.ci-grade) {
+  .ci-grade {
     text-anchor: middle;
     font-size: 9px;
     font-weight: 500;
     fill: var(--color-chart-axis);
   }
 
-  .ci-grid :global(.ci-grade.top) {
+  .ci-grade.top {
     font-weight: 800;
     fill: var(--color-chart-hist-label-peak);
     text-decoration: underline;
@@ -294,7 +296,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
       gap: var(--space-2);
     }
 
-    .ci-grid :global(.ci-tile) {
+    .ci-tile {
       padding: var(--space-2) var(--space-3);
     }
 

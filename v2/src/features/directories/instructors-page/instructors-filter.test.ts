@@ -6,10 +6,10 @@ import {
 } from "./instructors-filter.ts";
 
 describe("instructorsFilterUrl", () => {
-  it("sets query and drops letter, page and subject filters while keeping locale", () => {
+  it("sets query and drops letter, page, subject and instructor filters while keeping locale", () => {
     expect(
       instructorsFilterUrl(
-        "https://madgrades.com/instructors?letter=M&page=2&subjects=266&lang=zh-CN",
+        "https://madgrades.com/instructors?letter=M&page=2&subjects=266&instructors%5B0%5D=3024902&lang=zh-CN",
         "renault",
       ),
     ).toBe("/instructors?lang=zh-CN&query=renault");

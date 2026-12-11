@@ -20,10 +20,17 @@ describe("InstructorsPage", () => {
     const html = await withLocale("en", () =>
       container.renderToString(InstructorsPage, {
         props: {
-          query: { query: "", letter: undefined, subjects: [], page: 1 },
+          query: {
+            query: "",
+            letter: undefined,
+            subjects: [],
+            instructors: [],
+            page: 1,
+          },
           directory: {
             pages: 2,
             subjects: [],
+            instructors: [],
             entries: [
               {
                 id: "0006043085",
@@ -43,5 +50,33 @@ describe("InstructorsPage", () => {
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("grade-spark");
     expect(html).not.toContain("GPA");
+  });
+
+  it("keeps an instructor filter in page links and shows it as a removable chip", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(InstructorsPage, {
+        props: {
+          query: {
+            query: "",
+            letter: undefined,
+            subjects: ["490"],
+            instructors: ["0003024902"],
+            page: 1,
+          },
+          directory: {
+            pages: 2,
+            subjects: [{ id: "490", label: "Mathematics" }],
+            instructors: [{ id: "0003024902", label: "ERIC BACH" }],
+            entries: [],
+          },
+        },
+      }),
+    );
+    expect(html).toContain(
+      'href="/instructors?subjects=490&amp;instructors=0003024902&amp;page=2"',
+    );
+    expect(html).toContain("ERIC BACH");
+    expect(html).toContain('href="/instructors?subjects=490"');
   });
 });

@@ -16,7 +16,7 @@ export interface InstructorsFilterOptions {
   ) => Promise<string | undefined>;
 }
 
-/** Next `/instructors` URL for a typed filter query, preserving locale/theme params. */
+/** Next `/instructors` URL for a typed filter query, dropping other filters and keeping locale/theme params. */
 export function instructorsFilterUrl(
   currentHref: string,
   query: string,
@@ -27,11 +27,7 @@ export function instructorsFilterUrl(
   url.searchParams.delete("page");
   url.searchParams.delete("letter");
   for (const key of [...url.searchParams.keys()]) {
-    if (
-      key === "subjects" ||
-      key === "subjects[]" ||
-      /^subjects\[\d+\]$/.test(key)
-    ) {
+    if (/^(subjects|instructors)(\[\d*\])?$/.test(key)) {
       url.searchParams.delete(key);
     }
   }

@@ -20,21 +20,27 @@ describe("exploreRedirectPath", () => {
   });
 
   it("redirects /explore/subject(s) to /subjects", () => {
-    expect(exploreRedirectPath("subject", new URLSearchParams("sort=gpa"))).toBe(
-      "/subjects",
-    );
+    expect(
+      exploreRedirectPath("subject", new URLSearchParams("sort=gpa")),
+    ).toBe("/subjects");
     expect(exploreRedirectPath("subjects", new URLSearchParams())).toBe(
       "/subjects",
     );
   });
 
-  it("redirects /explore/instructor(s) to /instructors preserving subjects and page", () => {
+  it("redirects /explore/instructor(s) to /instructors preserving subjects, instructors and page", () => {
     expect(
       exploreRedirectPath(
         "instructor",
         new URLSearchParams("subjects=600&sort=gpa&page=3"),
       ),
     ).toBe("/instructors?subjects=600&page=3");
+    expect(
+      exploreRedirectPath(
+        "instructor",
+        new URLSearchParams("page=1&subjects[0]=490&instructors[0]=3024902"),
+      ),
+    ).toBe("/instructors?subjects=490&instructors=0003024902");
     expect(exploreRedirectPath("instructors", new URLSearchParams())).toBe(
       "/instructors",
     );

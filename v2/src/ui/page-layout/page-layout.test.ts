@@ -148,3 +148,15 @@ describe("PageLayout for crawlers and assistants", () => {
     );
   });
 });
+
+describe("PageLayout first paint", () => {
+  it("holds first paint until the main content is parsed", async () => {
+    const html = await render("en");
+    const head = html.slice(0, html.indexOf("</head>"));
+    expect(head).toMatch(
+      /<link rel="expect" href="#page-end" blocking="render"/,
+    );
+    // The target follows the footer, so the page paints whole.
+    expect(html).toMatch(/<\/footer>\s*<span id="page-end" hidden/);
+  });
+});

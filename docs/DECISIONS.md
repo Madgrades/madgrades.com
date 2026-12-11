@@ -340,6 +340,23 @@ a new entry, not an edit.
     than fetching it, keeps the specs and the data they name in one commit.
   - `npm run check-examples` still checks the home page's search examples
     against the beta only: it needs the full catalogue's search ranking.
+- **First paint waits for the whole page to be parsed** (2026-12-11, #608).
+  The layout's head has `<link rel="expect" href="#page-end"
+  blocking="render">`, and an empty `#page-end` follows the footer. On a
+  busy or slow CPU, Chromium otherwise painted a half-parsed page and moved
+  it when the rest arrived: a grade chart with three of its columns, the
+  heading with one of its buttons, the logo without its name. That broke
+  the CLS 0 budget for real visitors on slow phones, and failed
+  `cls.spec.ts` about 1 run in 100 on CI runners.
+  - Measured on the hermetic stack: the CLS specs with 30 repeats and 48
+    workers on 24 cores failed at least 21 of 1,380 runs before, and none
+    after. The one failure in that run was a network drop on the host.
+  - Cost, phone, CPU slowed 4x, median of 15 cold loads: FCP 124 to 180 ms
+    on a course page, 132 to 196 ms on a subject page, 108 to 136 ms on the
+    home page; LCP moved the same. That is far inside the 1.5 s LCP budget.
+    It is the price of painting the page once instead of in pieces.
+  - Chromium only (124+); other browsers ignore the hint and keep their
+    own rendering.
 
 ## Product
 

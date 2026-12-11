@@ -162,10 +162,11 @@ shows runs that needed a second attempt (`attempt` over 1); `gh run view
 <id> --attempt 1 --log-failed` shows what failed the first time. The same
 test failing across unrelated pull requests is flaky, not broken.
 
-Known flakes on 2026-12-11: the compare picker test clicked before the
-island listened (fixed: it waits for `dialog[data-ready]`); CLS cold loads
-fail about 1 run in 100 (CLS failures now name each shifted element and
-its time, which points at the product shift to fix).
+Known flakes fixed on 2026-12-11: the compare picker test clicked before
+the island listened (it waits for `dialog[data-ready]`), and CLS cold
+loads failed about 1 run in 100 because Chromium painted a half-parsed
+page on a busy CPU (first paint now waits for the page, docs/DECISIONS.md).
+CLS failures name each shifted element and its time.
 
 Screenshots and Lighthouse run locally before merge. `npm run
 check-examples` checks the home page's search examples against the beta

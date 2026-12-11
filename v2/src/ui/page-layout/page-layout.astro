@@ -277,8 +277,16 @@ const printDate = formatCampusDate(chrome.now);
         // address bar before gtag.js loads (site/campaign-params.ts).
         const landing = location.href;
         // site_version rides on every event this tag sends, so reports can
-        // split v1 and v2 without relying on the hostname.
-        const settings = { page_location: landing, site_version: "v2" };
+        // split v1 and v2 without relying on the hostname. As a user
+        // property it also splits Realtime, and the content group splits
+        // standard reports with no registration; "/" and "/search" have the
+        // same path on both sites. The page title stays as it is.
+        const settings = {
+          page_location: landing,
+          site_version: "v2",
+          user_properties: { site_version: "v2" },
+          content_group: "beta",
+        };
         // gtag.js waits about 3 s after load (below), so a page left sooner
         // would send nothing. Its page_view and events go to sessionStorage
         // on pagehide instead, and the next page sends them first, each

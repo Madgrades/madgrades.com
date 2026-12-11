@@ -13,6 +13,8 @@ revenue figures go in this repo.
 | `page_view` per in-app page change | 1 (the router's) | every page is a full load |
 | `view_search_results` | only when a visit lands on `/search?query=...`; a search typed in the box changes the route and sends none | every `/search?query=...` load; also `/subjects?q=` and `/instructors?q=` filters, which change the URL as you type |
 | `site_version` param | none | `v2` on every event |
+| `site_version` user property | none | `v2` |
+| Content group | none | `beta` |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
 | Ad request | on load of `/search` | when the slot comes near the screen; `ad_slot_view` at half visible |
 | AdSense ad unit | `9736279986` | the same `9736279986` |
@@ -47,13 +49,21 @@ launch.
 
 ## Register in GA Admin
 
-Event parameters are not in reports until they are custom dimensions
-(Admin, Data display, Custom definitions, Create custom dimension). All are
-event scoped:
+Event parameters and user properties are not in reports until they are
+custom dimensions (Admin, Data display, Custom definitions, Create custom
+dimension). First the user-scoped one, which splits Realtime ("Active
+users by User property"):
+
+| Dimension name | Scope | User property |
+| --- | --- | --- |
+| Site version | User | `site_version` |
+
+Then the event-scoped ones. GA does not allow the same name twice, so the
+event one is "Site version (event)":
 
 | Dimension name | Scope | Event parameter |
 | --- | --- | --- |
-| Site version | Event | `site_version` |
+| Site version (event) | Event | `site_version` |
 | Search box | Event | `search_box` |
 | Search target | Event | `search_target` |
 | Suggestion kind | Event | `suggestion_kind` |
@@ -79,8 +89,10 @@ engagement rate.
 ## Which report answers each question
 
 Compare by **Hostname** (`madgrades.com` against `beta.madgrades.com`),
-added as a comparison on any standard report; on the beta's data,
-`Site version = v2` says the same.
+added as a comparison on any standard report. "/" and "/search" have the
+same path on both sites, so also use **Content group** (built in: `beta`
+for v2, `(not set)` for v1), which needs no registration, or the
+**Site version** user dimension, which also works in Realtime.
 
 **Ad clicks and the ad's placement.**
 - Reports, Monetization, Publisher ads: publisher ad impressions, clicks

@@ -20,6 +20,7 @@ production build, on home, search, a course page and explore.
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
 | HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job) |
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to
@@ -340,6 +341,29 @@ English page for an hour, not the 6 minutes the edge keeps it. `Vary:
 Accept-Language, Cookie` still makes a browser refetch when its language
 or `lang` cookie changes, and carried `/_astro/` files keep that page's
 scripts loading.
+
+### Long lists as one string, 2026-12-10 (#546)
+
+Warm renders (every API answer cached), production build against api-v2
+with release db-2026-12-11, time to the last byte, median of two rounds of
+100 requests on the development machine, before and after #553, #554, #555
+and #558:
+
+| Page | Before | After | HTML raw before | HTML raw after |
+| --- | --- | --- | --- | --- |
+| Course, STAT 301 | 13.8 ms | 7.6 ms (-45%) | 713 KB | 521 KB (-27%) |
+| Course, PSYCH 202 | 18.8 ms | 8.2 ms (-56%) | 870 KB | 625 KB (-28%) |
+| Subject, Accounting and Information Systems | 9.4 ms | 7.0 ms (-26%) | 636 KB | 482 KB (-24%) |
+| Subject, COMP SCI | 15.6 ms | 13.5 ms (-13%) | 904 KB | 744 KB (-18%) |
+| Instructor, Erlin Barnard | 7.5 ms | 5.4 ms (-29%) | 683 KB | 497 KB (-27%) |
+| Home | 2.1 ms | 2.0 ms | 125 KB | 123 KB |
+
+A CPU profile of the course page before showed Astro's chunk writes,
+UTF-8 encoding and garbage collection as over a third of the busy time,
+with 20,622 chunks per render; after, 1,199. What is left scales with the
+bytes: the inlined CSS (124 KB raw on a course page, 20 KB gzipped), three
+lists of 60 citations, the GPA table and the instructor tiles. The subject
+page's course cards are the next list to build as one string.
 
 ### Page weight, 2026-12-08 (#253)
 

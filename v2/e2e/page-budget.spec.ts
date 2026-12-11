@@ -1,0 +1,61 @@
+import { expect, test } from "@playwright/test";
+
+// The heaviest pages' HTML size and warm server render, so the long lists
+// they repeat can't creep back as one Astro chunk per row
+// (docs/PERFORMANCE.md, "Long lists render as one string"). PSYCH 202 is the
+// fixture's busiest course: every term since 1996, over a hundred
+// instructors. Other specs
+// share the server, so the render is judged by its fastest of 15 warm
+// requests, which they slow the least; the budget fails a page that gets
+// about twice as slow, not a noisy run.
+const pages = [
+  {
+    name: "course PSYCH 202",
+    path: "/courses/ngri/introduction-to-psychology",
+    maxRawKb: 480,
+    maxRenderMs: 25,
+  },
+  {
+    name: "subject COMP SCI",
+    path: "/subjects/266/computer-sciences",
+    maxRawKb: 430,
+    maxRenderMs: 16,
+  },
+  {
+    name: "instructor Marc Renault",
+    path: "/instructors/vzghw/marc-renault",
+    maxRawKb: 195,
+    maxRenderMs: 10,
+  },
+] as const;
+
+const warmups = 10;
+const runs = 15;
+
+test.describe("page budgets", { tag: "@journey:course" }, () => {
+  test.describe.configure({ mode: "serial" });
+  for (const page of pages) {
+    test(`${page.name} stays within its HTML and render budget`, async ({
+      request,
+    }, info) => {
+      test.skip(info.project.name !== "desktop", "timed once, on desktop");
+      for (let i = 0; i < warmups; i++) {
+        expect((await request.get(page.path)).status()).toBe(200);
+      }
+      const times: number[] = [];
+      let bytes = 0;
+      for (let i = 0; i < runs; i++) {
+        const started = performance.now();
+        const response = await request.get(page.path);
+        bytes = (await response.body()).length;
+        times.push(performance.now() - started);
+      }
+      const renderMs = Math.min(...times);
+      console.log(
+        `${page.name}: ${(bytes / 1024).toFixed(0)} KB raw, ${renderMs.toFixed(1)} ms fastest`,
+      );
+      expect(bytes / 1024).toBeLessThanOrEqual(page.maxRawKb);
+      expect(renderMs).toBeLessThanOrEqual(page.maxRenderMs);
+    });
+  }
+});

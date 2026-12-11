@@ -87,9 +87,9 @@ export const sourceAttributionMessages = {
   },
   gradeCount: /*i18n*/ {
     id: "sourceAttribution.gradeCount",
-    message: "{grade} {count}",
+    message: "{grade}\u00a0{count}",
     comment:
-      "One letter grade and how many students got it, such as 'AB 8'. Keep the letter grade untranslated.",
+      "One letter grade and how many students got it, such as 'AB 8'. Keep the letter grade untranslated and the non-breaking space between them, so they never wrap apart.",
   },
   rowReportAria: /*i18n*/ {
     id: "sourceAttribution.rowReportAria",

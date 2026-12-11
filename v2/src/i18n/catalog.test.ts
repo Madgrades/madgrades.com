@@ -46,4 +46,13 @@ describe("message catalogs", () => {
       ).toEqual([]);
     });
   }
+
+  // A grade and its count stay on one line on phones, such as "D 8" (#592).
+  for (const locale of ["en", "es", "zh-CN"]) {
+    it(`keeps each grade beside its count in ${locale}`, () => {
+      const po = readFileSync(`${localesDir}${locale}/messages.po`, "utf8");
+      const entry = /^msgid "sourceAttribution\.gradeCount"\nmsgstr "(.*)"$/m.exec(po);
+      expect(entry?.[1]).toBe("{grade}\u00a0{count}");
+    });
+  }
 });

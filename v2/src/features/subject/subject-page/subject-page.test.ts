@@ -400,7 +400,7 @@ describe("SubjectPage GPA by term citations (#592)", () => {
       /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>3\.75<a class="term-cite" href="#gpa-term-1254"/,
     );
     expect(html).toMatch(
-      /<li id="gpa-term-1254"[^>]*>[\s\S]*?3\.75 GPA from A 3, AB 0, B 1, BC 0, C 0, D 0, F 0/,
+      /<li id="gpa-term-1254"[^>]*>[\s\S]*?3\.75 GPA from A\u00a03, AB\u00a00, B\u00a01, BC\u00a00, C\u00a00, D\u00a00, F\u00a00/,
     );
   });
 });

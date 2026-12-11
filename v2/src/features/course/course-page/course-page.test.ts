@@ -741,14 +741,14 @@ describe("CoursePage source citations", () => {
       /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1252"[^>]*>[\s\S]*?4\.00 GPA from A 10, AB 0, B 0, BC 0, C 0, D 0, F 0/,
+      /<li id="gpa-term-1252"[^>]*>[\s\S]*?4\.00 GPA from A\u00a010, AB\u00a00, B\u00a00, BC\u00a00, C\u00a00, D\u00a00, F\u00a00/,
     );
     // Fall 1996 has only the course's grades, so the course's are cited.
     expect(gpaSection).toMatch(
       /<th scope="row"[^>]*>Fall 1996<\/th><td[^>]*>3\.35<a class="term-cite" href="#gpa-term-1072"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1072"[^>]*>[\s\S]*?3\.35 GPA from A 4, AB 2, B 2, BC 1, C 1, D 0, F 0/,
+      /<li id="gpa-term-1072"[^>]*>[\s\S]*?3\.35 GPA from A\u00a04, AB\u00a02, B\u00a02, BC\u00a01, C\u00a01, D\u00a00, F\u00a00/,
     );
   });
 

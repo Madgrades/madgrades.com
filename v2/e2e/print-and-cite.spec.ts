@@ -225,14 +225,18 @@ test.describe("editorial print and citations", { tag: "@journey:course" }, () =>
     const drawer = page.locator("[data-share-drawer]");
     const urlBox = drawer.locator("[data-share-url-preview]");
     await expect(urlBox).toBeVisible();
-    const heightBefore = (await urlBox.boundingBox())?.height;
+    // Layout height, so the drawer's open animation (a scale transform) does
+    // not change the reading.
+    const heightBefore = await urlBox.evaluate(
+      (el) => (el as HTMLElement).offsetHeight,
+    );
 
     await drawer.locator("[data-share-cite] summary").click();
     await expect(drawer.locator("[data-cite-bibtex]")).toBeVisible();
 
     // The drawer body scrolls; the URL box inside it must not shrink or scroll.
     const after = await urlBox.evaluate((el) => ({
-      height: el.getBoundingClientRect().height,
+      height: (el as HTMLElement).offsetHeight,
       overflowsVertically: el.scrollHeight > el.clientHeight,
     }));
     expect(after.height).toBe(heightBefore);

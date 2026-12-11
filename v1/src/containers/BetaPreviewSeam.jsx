@@ -1,9 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { betaInviteTracker } from "../utils/betaInviteEvents";
 import { buildBetaUrl } from "../utils/betaUrl";
 import "../styles/containers/BetaPreviewSeam.scss";
 
 const STORAGE_KEY = "madgrades.betaSeam.dismissed.v1";
+
+// One tracker per page load, so the view counts once across route changes.
+const tracker = betaInviteTracker(() => window.gtag);
 
 function readDismissed() {
   try {
@@ -16,8 +20,17 @@ function readDismissed() {
 const BetaPreviewSeam = () => {
   const [dismissed, setDismissed] = useState(readDismissed);
   const location = useLocation();
+  const pagePath = location.pathname + location.search + location.hash;
+
+  // Counting a view is a side effect of the seam being on screen.
+  useEffect(() => {
+    if (!dismissed) {
+      tracker.view(pagePath);
+    }
+  }, [dismissed, pagePath]);
 
   const dismiss = () => {
+    tracker.dismiss(pagePath);
     try {
       window.localStorage.setItem(STORAGE_KEY, "true");
     } catch {
@@ -49,7 +62,11 @@ const BetaPreviewSeam = () => {
             <span className="beta-seam-headline">
               There&apos;s a new Madgrades.
             </span>
-            <a className="beta-seam-cta" href={betaHref}>
+            <a
+              className="beta-seam-cta"
+              href={betaHref}
+              onClick={() => tracker.click(pagePath)}
+            >
               <span>Try the beta</span>
               <svg
                 className="beta-seam-arrow"

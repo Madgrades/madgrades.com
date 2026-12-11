@@ -105,6 +105,7 @@ class SearchBox extends Component {
         className={`SearchBox ${className || ""} ${size === "huge" ? "huge-input" : ""}`}
         style={style || { minWidth: "250px" }}
         input={{
+          type: "search",
           icon: {
             name: "search",
             link: true,

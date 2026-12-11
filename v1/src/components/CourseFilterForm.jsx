@@ -78,6 +78,8 @@ class CourseFilterForm extends Component {
         <Form.Field>
           <label>Search</label>
           <Input
+            type="search"
+            autoComplete="off"
             placeholder="i.e. Math 222, Music in Performance"
             value={query || ""}
             onChange={this.onQueryChange}

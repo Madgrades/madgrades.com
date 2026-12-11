@@ -196,7 +196,9 @@ value, and rendered with `set:html`:
 - the course page's instructor tiles
   (`src/features/course/course-instructors/instructor-tiles.ts`);
 - the GPA chart's bars, columns, ticks and table rows
-  (`src/ui/gpa-chart/gpa-chart-rows.ts`).
+  (`src/ui/gpa-chart/gpa-chart-rows.ts`);
+- the instructor timeline's rows
+  (`src/features/instructor/instructor-timeline/timeline-rows.ts`).
 
 Elements built that way carry no scoped style class, so their styles are
 global or `:global()` under a scoped parent. Where most of a component is

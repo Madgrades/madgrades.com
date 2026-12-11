@@ -5,12 +5,10 @@
 // to the course page filtered to this instructor and term.
 import type { Subject } from "../../../domain/course/course.ts";
 import type { InstructorTimeline } from "../../../domain/instructor/instructor-timeline.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
-import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import { instructorTimelineMessages as m } from "./instructor-timeline.messages.ts";
+import { timelineRowsMarkup } from "./timeline-rows.ts";
 
 interface Props {
   timeline: InstructorTimeline;
@@ -21,6 +19,7 @@ const { timeline, instructorId, subjects } = Astro.props;
 const expandId = "it-expand-all";
 const initialVisible = 8;
 const hasMore = timeline.rows.length > initialVisible;
+const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
 ---
 
 {timeline.rows.length > 0 && timeline.terms.length > 0 && (
@@ -57,67 +56,7 @@ const hasMore = timeline.rows.length > initialVisible;
             ))}
           </tr>
         </thead>
-        <tbody>
-          {timeline.rows.map((row) => {
-            const codes = subjectCodes(row.course.course, subjects);
-            const primaryCode = codes[0] ?? row.course.course.number;
-            const courseLabel =
-              primaryCode === ""
-                ? row.course.course.title
-                : `${primaryCode}: ${row.course.course.title}`;
-            const courseHref = `${coursePath(row.course.course)}${queryString({
-              instructorId,
-            })}`;
-            return (
-              <tr>
-                <th scope="row" class="course-col">
-                  <a class="course-link" href={courseHref}>
-                    <span class="course-code code">{primaryCode}</span>
-                    <span class="course-title">{row.course.course.title}</span>
-                  </a>
-                </th>
-                {timeline.terms.map((term) => {
-                  const cell = row.cells.get(term.code);
-                  if (cell === undefined) {
-                    return (
-                      <td class="cell empty">
-                        <span class="empty-mark" aria-hidden="true" />
-                        <span class="visually-hidden">{t(m.notTaught)}</span>
-                      </td>
-                    );
-                  }
-                  const href = `${coursePath(row.course.course)}${queryString({
-                    instructorId,
-                    termCode: term.code,
-                  })}`;
-                  const label =
-                    cell.sectionCount > 1
-                      ? t(m.cellLabelSections, {
-                          course: courseLabel,
-                          term: termName(term),
-                          count: cell.sectionCount,
-                        })
-                      : t(m.cellLabel, {
-                          course: courseLabel,
-                          term: termName(term),
-                        });
-                  return (
-                    <td class="cell">
-                      <a
-                        class="taught"
-                        href={href}
-                        aria-label={label}
-                        title={label}
-                      >
-                        <span class="mark" aria-hidden="true" />
-                      </a>
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
+        <tbody set:html={rowsHtml} />
       </table>
     </div>
     {hasMore && (
@@ -131,8 +70,11 @@ const hasMore = timeline.rows.length > initialVisible;
   </section>
 )}
 
-<style>
-  .instructor-timeline {
+<style is:global>
+  /* Global, since the rows are built as one string without Astro's scope
+     class: each compound's :is(.instructor-timeline, .instructor-timeline *)
+     stands in for it, with the same specificity. */
+  .instructor-timeline:is(.instructor-timeline, .instructor-timeline *) {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -140,13 +82,13 @@ const hasMore = timeline.rows.length > initialVisible;
     max-width: 100%;
   }
 
-  .head {
+  .head:is(.instructor-timeline, .instructor-timeline *) {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
   }
 
-  h2 {
+  h2:is(.instructor-timeline, .instructor-timeline *) {
     margin: 0;
     font-size: var(--font-size-xl);
     font-weight: 600;
@@ -154,13 +96,13 @@ const hasMore = timeline.rows.length > initialVisible;
     color: var(--color-heading);
   }
 
-  .hint {
+  .hint:is(.instructor-timeline, .instructor-timeline *) {
     margin: 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
-  .timeline-scroll {
+  .timeline-scroll:is(.instructor-timeline, .instructor-timeline *) {
     position: relative;
     min-width: 0;
     max-width: calc(100% + 2 * var(--space-3));
@@ -171,14 +113,14 @@ const hasMore = timeline.rows.length > initialVisible;
     padding-bottom: var(--space-2);
   }
 
-  .timeline-grid {
+  .timeline-grid:is(.instructor-timeline, .instructor-timeline *) {
     width: max-content;
     min-width: 100%;
     border-collapse: separate;
     border-spacing: 0;
   }
 
-  .course-col {
+  .course-col:is(.instructor-timeline, .instructor-timeline *) {
     position: sticky;
     left: 0;
     z-index: 1;
@@ -191,7 +133,7 @@ const hasMore = timeline.rows.length > initialVisible;
     border-right: 1px solid var(--color-divider);
   }
 
-  .corner {
+  .corner:is(.instructor-timeline, .instructor-timeline *) {
     font-size: var(--font-size-xs);
     font-weight: 700;
     text-transform: uppercase;
@@ -201,7 +143,7 @@ const hasMore = timeline.rows.length > initialVisible;
     padding-bottom: var(--space-2);
   }
 
-  .term-col {
+  .term-col:is(.instructor-timeline, .instructor-timeline *) {
     min-width: 52px;
     padding: 0 var(--space-1) var(--space-2);
     text-align: center;
@@ -210,25 +152,29 @@ const hasMore = timeline.rows.length > initialVisible;
     line-height: 1.15;
   }
 
-  .season {
+  .season:is(.instructor-timeline, .instructor-timeline *) {
     display: block;
     font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
-  .year {
+  .year:is(.instructor-timeline, .instructor-timeline *) {
     display: block;
     font-size: var(--font-size-xs);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
-  tbody tr th,
-  tbody tr td {
+  tbody:is(.instructor-timeline, .instructor-timeline *)
+    tr:is(.instructor-timeline, .instructor-timeline *)
+    th:is(.instructor-timeline, .instructor-timeline *),
+  tbody:is(.instructor-timeline, .instructor-timeline *)
+    tr:is(.instructor-timeline, .instructor-timeline *)
+    td:is(.instructor-timeline, .instructor-timeline *) {
     border-top: 1px solid var(--color-divider);
   }
 
-  .course-link {
+  .course-link:is(.instructor-timeline, .instructor-timeline *) {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -239,15 +185,16 @@ const hasMore = timeline.rows.length > initialVisible;
     transition: color var(--duration-fast);
   }
 
-  .course-link:hover .course-title {
+  .course-link:hover:is(.instructor-timeline, .instructor-timeline *)
+    .course-title:is(.instructor-timeline, .instructor-timeline *) {
     color: var(--color-link-accent);
   }
 
-  .code {
+  .code:is(.instructor-timeline, .instructor-timeline *) {
     color: var(--color-link-accent);
   }
 
-  .course-title {
+  .course-title:is(.instructor-timeline, .instructor-timeline *) {
     font-family: var(--font-serif);
     font-size: var(--font-size-sm);
     font-weight: 600;
@@ -260,13 +207,13 @@ const hasMore = timeline.rows.length > initialVisible;
     overflow: hidden;
   }
 
-  .cell {
+  .cell:is(.instructor-timeline, .instructor-timeline *) {
     padding: var(--space-1);
     text-align: center;
     vertical-align: middle;
   }
 
-  .taught {
+  .taught:is(.instructor-timeline, .instructor-timeline *) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -280,7 +227,7 @@ const hasMore = timeline.rows.length > initialVisible;
       transform var(--duration-fast);
   }
 
-  .mark {
+  .mark:is(.instructor-timeline, .instructor-timeline *) {
     width: 24px;
     height: 24px;
     border-radius: var(--radius-sm);
@@ -291,20 +238,23 @@ const hasMore = timeline.rows.length > initialVisible;
       transform var(--duration-fast);
   }
 
-  .taught:hover .mark {
+  .taught:hover:is(.instructor-timeline, .instructor-timeline *)
+    .mark:is(.instructor-timeline, .instructor-timeline *) {
     background: var(--color-accent);
   }
 
-  .taught:active {
+  .taught:active:is(.instructor-timeline, .instructor-timeline *) {
     transform: scale(0.92);
   }
 
-  .taught:focus-visible {
+  .taught:focus-visible:is(.instructor-timeline, .instructor-timeline *) {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
   }
 
-  .empty-mark {
+  /* A not-taught cell's dot, drawn by CSS: there can be thousands. */
+  .cell.empty:is(.instructor-timeline, .instructor-timeline *)::before {
+    content: "";
     display: inline-block;
     width: 4px;
     height: 4px;
@@ -312,24 +262,32 @@ const hasMore = timeline.rows.length > initialVisible;
     background: var(--color-divider);
   }
 
-  .it-expand:not(:checked) ~ .timeline-scroll tbody tr:nth-child(n + 9) {
+  .it-expand:not(:checked):is(.instructor-timeline, .instructor-timeline *)
+    ~ .timeline-scroll:is(.instructor-timeline, .instructor-timeline *)
+    tbody:is(.instructor-timeline, .instructor-timeline *)
+    tr:nth-child(n + 9):is(.instructor-timeline, .instructor-timeline *) {
     display: none;
   }
 
-  .it-expand:not(:checked) ~ .it-more-toggle .it-less-label {
+  .it-expand:not(:checked):is(.instructor-timeline, .instructor-timeline *)
+    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *)
+    .it-less-label:is(.instructor-timeline, .instructor-timeline *) {
     display: none;
   }
 
-  .it-expand:checked ~ .it-more-toggle .it-more-label {
+  .it-expand:checked:is(.instructor-timeline, .instructor-timeline *)
+    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *)
+    .it-more-label:is(.instructor-timeline, .instructor-timeline *) {
     display: none;
   }
 
-  .it-expand:focus-visible ~ .it-more-toggle {
+  .it-expand:focus-visible:is(.instructor-timeline, .instructor-timeline *)
+    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
-  .it-more-toggle {
+  .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -348,30 +306,30 @@ const hasMore = timeline.rows.length > initialVisible;
       opacity var(--duration-fast);
   }
 
-  .it-more-toggle:hover {
+  .it-more-toggle:hover:is(.instructor-timeline, .instructor-timeline *) {
     background: var(--color-button-hover);
   }
 
-  .it-more-toggle:active {
+  .it-more-toggle:active:is(.instructor-timeline, .instructor-timeline *) {
     opacity: 0.75;
   }
 
   @media (max-width: 767px) {
-    h2 {
+    h2:is(.instructor-timeline, .instructor-timeline *) {
       font-size: var(--font-size-lg);
     }
 
-    .course-col {
+    .course-col:is(.instructor-timeline, .instructor-timeline *) {
       min-width: 150px;
       max-width: 175px;
       padding-right: var(--space-3);
     }
 
-    .term-col {
+    .term-col:is(.instructor-timeline, .instructor-timeline *) {
       min-width: 48px;
     }
 
-    .it-more-toggle {
+    .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
       align-self: stretch;
     }
   }

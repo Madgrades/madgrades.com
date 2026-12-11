@@ -140,6 +140,13 @@ test.describe("course", { tag: "@journey:course" }, () => {
     page,
   }) => {
     await page.goto(algorithmsUrl);
+    // The picker hydrates when the page is idle; a press before that follows
+    // the link to /search instead of opening the dialog.
+    await page.waitForFunction(() =>
+      document.querySelector(
+        'astro-island[component-url*="compare-picker"]:not([ssr])',
+      ),
+    );
     await page
       .getByRole("link", { name: "Compare with another course" })
       .click();
@@ -227,6 +234,13 @@ test.describe("course", { tag: "@journey:course" }, () => {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(algorithmsUrl);
+    // The picker hydrates when the page is idle; a press before that follows
+    // the link to /search instead of opening the dialog.
+    await page.waitForFunction(() =>
+      document.querySelector(
+        'astro-island[component-url*="compare-picker"]:not([ssr])',
+      ),
+    );
     await page
       .getByRole("link", { name: "Compare with another course" })
       .click();

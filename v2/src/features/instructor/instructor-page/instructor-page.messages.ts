@@ -10,10 +10,10 @@ export const instructorPageMessages = {
     message:
       "{name}: UW Madison grade distribution, average GPA over time and courses taught.",
   },
-  cumulative: /*i18n*/ { id: "instructor.cumulative", message: "Cumulative" },
+  cumulative: /*i18n*/ { id: "instructor.cumulative", message: "All courses" },
   chartTitle: /*i18n*/ {
     id: "instructor.chartTitle",
-    message: "{instructor}: Cumulative",
+    message: "{instructor}: all courses",
   },
   range: /*i18n*/ { id: "instructor.range", message: "{first} to {last}" },
   searchCourses: /*i18n*/ {

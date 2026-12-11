@@ -63,7 +63,8 @@ export const sourceAttributionMessages = {
   },
   termSourcesCount: /*i18n*/ {
     id: "sourceAttribution.termSourcesCount",
-    message: "{count, plural, one {# term source} other {# term sources}}",
+    message:
+      "{count, plural, one {# semester report} other {# semester reports}}",
     comment:
       "Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.",
   },

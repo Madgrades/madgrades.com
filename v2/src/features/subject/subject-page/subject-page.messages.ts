@@ -14,7 +14,7 @@ export const subjectPageMessages = {
     message:
       "{name}: UW Madison grade distribution, average GPA over time and every course in the subject.",
   },
-  cumulative: /*i18n*/ { id: "subject.cumulative", message: "Cumulative" },
+  cumulative: /*i18n*/ { id: "subject.cumulative", message: "All courses" },
   allTime: /*i18n*/ {
     id: "subject.allTime",
     message: "All time",
@@ -53,7 +53,7 @@ export const subjectPageMessages = {
   },
   chartTitle: /*i18n*/ {
     id: "subject.chartTitle",
-    message: "{subject}: Cumulative",
+    message: "{subject}: all courses",
   },
   range: /*i18n*/ { id: "subject.range", message: "{first} to {last}" },
   courses: /*i18n*/ {

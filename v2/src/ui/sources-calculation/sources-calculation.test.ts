@@ -57,7 +57,7 @@ describe("SourcesCalculation", () => {
     expect(html).toMatch(
       /<details id="sources"[^>]*data-footnote[^>]*tabindex="-1"/,
     );
-    expect(html).toMatch(/data-footnote-mark>†<\/span> Weighted GPA/);
+    expect(html).toMatch(/data-footnote-mark>†<\/span> GPA calculation/);
     expect(html).toContain("Sources &amp; calculation");
     expect(html).toContain("1 grade report");
     expect(html).toContain("<math");
@@ -66,8 +66,8 @@ describe("SourcesCalculation", () => {
     expect(html).toContain("<mn>4.0</mn>");
     expect(html).toContain("<mn>300</mn>");
     expect(html).toContain("3.41");
-    expect(html).toContain("Excludes 13 non-letter grades");
-    expect(html).toContain("redacted (***)");
+    expect(html).toContain("Leaves out 13 grades outside A to F");
+    expect(html).toContain("(shown as ***)");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain('target="_blank" rel="noopener noreferrer"');
     expect(html).toContain('href="/about#methodology"');
@@ -142,12 +142,12 @@ describe("SourcesCalculation", () => {
         html,
       )?.[0] ?? "";
     const cumulative = /id="sources-cumulative"[\s\S]*$/.exec(html)?.[0] ?? "";
-    expect(selection).toContain("Weighted GPA (DENISE RATTERMAN, Spring 2026)");
+    expect(selection).toContain("GPA calculation (DENISE RATTERMAN, Spring 2026)");
     expect(selection).toContain('<mn class="math-result">4.00</mn>');
     expect(selection).toContain("grade reports (1)");
     expect(selection).not.toContain("1252.pdf");
     expect(cumulative).toContain(
-      "Weighted GPA (Cumulative, Fall 2024 to Spring 2026)",
+      "GPA calculation (Cumulative, Fall 2024 to Spring 2026)",
     );
     expect(cumulative).toContain('<mn class="math-result">3.00</mn>');
     expect(cumulative).toContain("grade reports (2)");
@@ -157,10 +157,10 @@ describe("SourcesCalculation", () => {
     // Each is the footnote of its GPA's dagger: focusable, and headed by the
     // dagger's own mark; the folded summary repeats both marks.
     expect(selection).toMatch(
-      /^id="sources-selection"[^>]*data-footnote[^>]*tabindex="-1"[^>]*>\s*<h3[^>]*><span class="sc-mark[^"]*" data-footnote-mark>†<\/span> Weighted GPA/,
+      /^id="sources-selection"[^>]*data-footnote[^>]*tabindex="-1"[^>]*>\s*<h3[^>]*><span class="sc-mark[^"]*" data-footnote-mark>†<\/span> GPA calculation/,
     );
     expect(cumulative).toMatch(
-      /<span class="sc-mark[^"]*" data-footnote-mark>‡<\/span> Weighted GPA/,
+      /<span class="sc-mark[^"]*" data-footnote-mark>‡<\/span> GPA calculation/,
     );
     expect(html).toMatch(/<span aria-hidden="true">† ‡ <\/span>/);
     expect(selection).toMatch(
@@ -168,7 +168,7 @@ describe("SourcesCalculation", () => {
     );
   });
 
-  it("cites each term of a scope with only non-letter grades, without a GPA", async () => {
+  it("cites each term of a scope with only grades outside A to F, without a GPA", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourcesCalculation, {
       props: {
@@ -204,11 +204,11 @@ describe("SourcesCalculation", () => {
       },
     });
     expect(html).toContain(
-      "Non-letter grades (Cumulative, Fall 2014 to Spring 2026)",
+      "Grades outside A to F (Cumulative, Fall 2014 to Spring 2026)",
     );
-    expect(html).toContain("313 non-letter grades");
-    expect(html).toContain("they count toward no GPA");
-    expect(html).not.toContain("Weighted GPA");
+    expect(html).toContain("313 grades outside A to F");
+    expect(html).toContain("They don&#39;t count toward GPA");
+    expect(html).not.toContain("GPA calculation");
     expect(html).toContain("/sources/pdf/1262.pdf#page=241");
     expect(html).toContain("1262.csv?plain=1#L5399");
     expect(html).toContain("2 grade reports");

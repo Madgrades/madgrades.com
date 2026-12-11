@@ -143,7 +143,7 @@ describe("CourseComparison", () => {
     expect(html).toContain(
       'href="/courses/gmup/elementary-matrix-and-linear-algebra?termCode=1252&amp;compareWith=gxsj"',
     );
-    expect(html).toContain("Open in Shortlist");
+    expect(html).toContain("Open in shortlist");
     expect(html).toContain('href="/shortlist?courses=gxsj%2Cgmup"');
     expect(html).toContain("Copy link");
     expect(html).toContain("Remove comparison");
@@ -163,7 +163,7 @@ describe("CourseComparison", () => {
     expect(html).toMatch(
       /<span class="numeral big[^"]*" data-sources="#sources-course-2">3\.15<\/span>/,
     );
-    expect(html).toContain("B to AB");
+    expect(html).toContain("between B and AB");
     expect(html).toContain("10 grades");
     expect(html).toContain('href="/search?compareWith=gmup&amp;replacing=1"');
     expect(html).toContain('href="/search?compareWith=gxsj&amp;replacing=2"');
@@ -218,13 +218,13 @@ describe("CourseComparison", () => {
     const secondBlock =
       /id="sources-course-2"[\s\S]*$/.exec(sources)?.[0] ?? "";
     expect(firstBlock).toContain(
-      "Weighted GPA (Introduction to Algorithms: Cumulative, Fall 2024 to Spring 2025)",
+      "GPA calculation (Introduction to Algorithms: Whole course, Fall 2024 to Spring 2025)",
     );
     expect(firstBlock).toContain('<mn class="math-result">3.35</mn>');
     expect(firstBlock).toContain("/sources/pdf/1252.pdf");
     expect(firstBlock).toContain("/sources/pdf/1254.pdf");
     expect(secondBlock).toContain(
-      "Weighted GPA (Elementary Matrix and Linear Algebra: Fall 2024",
+      "GPA calculation (Elementary Matrix and Linear Algebra: Fall 2024",
     );
     expect(secondBlock).toContain('<mn class="math-result">3.15</mn>');
     expect(secondBlock).toContain("/sources/pdf/1252.pdf");

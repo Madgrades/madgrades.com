@@ -37,7 +37,7 @@ export const timeframePopoverMessages = {
   },
   fallbackLastTaught: /*i18n*/ {
     id: "timeframe.fallbackLastTaught",
-    message: "Last taught {term} · showing all time",
+    message: "Last taught {term}, so this shows all years.",
     comment:
       "Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.",
   },

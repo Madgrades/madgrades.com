@@ -11,7 +11,7 @@ added here in the same PR.
 | `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` until v2 replaces it |
 | `v2/` | The new site: Astro, server-rendered on Node, reading api-v2 |
 | `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature. Only routes: tests and logic live with the feature (convention test `src/route-files.test.ts`) |
-| `v2/src/features/` | One folder per page area (home, search, course, explore, about, ai): its loader and components |
+| `v2/src/features/` | One folder per page area (home, search, course, explore, about, ai, flags): its loader and components |
 | `v2/src/ui/` | Shared server components: layout, header, footer, charts, pagination, chips |
 | `v2/src/islands/` | The only browser components (Preact): the search box and the subject and instructor pickers |
 | `v2/src/api/` | The API client: `server/` (gRPC to api-v2, cache, visitor address) and `browser/` (suggestions from this site) |
@@ -108,6 +108,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Visitor address and page for rate limits | `src/api/server/visitor-address.ts`; the page ID is made in `forVisitor` and sent by `siteHeaders` in `src/api/server/transport.ts` |
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Security headers | `src/site/security-headers.ts`, applied in `src/middleware.ts` |
+| Cross-site form posts refused (Origin must be SITE_ORIGIN's) | `src/site/same-origin-post.ts`, applied in `src/middleware.ts` |
 | Feature settings per environment (`MADGRADES_ENV`): beta and production refuse to start without them; `/readyz` reports each feature by name | `src/site/readiness/`, checked as `src/middleware.ts` loads |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |
@@ -125,6 +126,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice. The What's new peel follows the same contract in `src/ui/page-corner/page-corner-controller.ts` |
 | What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
 | The v2 rollout: where pages offer "Use classic Madgrades" and its link (the front door in Madgrades/dockerfiles picks each visitor's variant; this site never does) | `src/site/rollout.ts`, rendered by `src/ui/site-footer/` |
+| Feature flags: the registry, evaluation per request (`Astro.locals.flags`), the owner's signed cookie, the kill switch, private and noindex answers for flagged visitors, the "experiments on" pill and GA4's `flags` | `src/site/flags/` (applied in `src/middleware.ts`); `/labs`, `/flags` and their forms in `src/features/flags/`; how to use it in [FEATURE-FLAGS.md](FEATURE-FLAGS.md) |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 | Open Graph preview PNGs (`/og/courses/[code].png`, `/og/subjects/[code].png`, `/og/shortlist.png`) | `src/site/og/`; fonts copied to `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts` |
 

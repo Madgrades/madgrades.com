@@ -132,7 +132,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     const heading = page.locator("header.course-heading");
     await expect(heading).toContainText("All-time Avg GPA");
     await expect(heading.locator(".timeframe-notice")).toContainText(
-      /Last taught .* · showing all time/,
+      /Last taught .*, so this shows all years\./,
     );
     await expect(page.locator("#grade-chart")).toBeVisible();
   });
@@ -186,7 +186,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     );
     await expect(
       page.locator(".shortlist-table .shortlist-fallback-notice"),
-    ).toContainText(/Last taught .* · showing all time/);
+    ).toContainText(/Last taught .*, so this shows all years\./);
 
     // Switch back to All time via the shortlist header popover.
     const shortlistPopover = page.locator(

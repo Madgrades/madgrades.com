@@ -7,7 +7,7 @@ export const gpaScaleMessages = {
   },
   between: /*i18n*/ {
     id: "gpaScale.between",
-    message: "{lower} to {upper}",
+    message: "between {lower} and {upper}",
     comment:
       "Beside a GPA that falls between two letter grades' points, such as 'B to AB'.",
   },

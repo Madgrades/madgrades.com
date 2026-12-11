@@ -13,45 +13,45 @@ export const sourcesCalculationMessages = {
   },
   gpaHeading: /*i18n*/ {
     id: "sourcesCalculation.gpaHeading",
-    message: "Weighted GPA",
+    message: "GPA calculation",
     comment: "Subheading above the MathML weighted GPA calculation.",
   },
   gpaHeadingScoped: /*i18n*/ {
     id: "sourcesCalculation.gpaHeadingScoped",
-    message: "Weighted GPA ({scope})",
+    message: "GPA calculation ({scope})",
     comment:
       "Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.",
   },
   excludedNonLetter: /*i18n*/ {
     id: "sourcesCalculation.excludedNonLetter",
     message:
-      "Excludes {count, plural, one {# non-letter grade} other {# non-letter grades}} (S, U, CR, N, P, I, NW, NR, Other).",
+      "Leaves out {count, plural, one {# grade} other {# grades}} outside A to F (S, U, CR, N, P, I, NW, NR and Other), which don't count toward GPA.",
     comment:
       "Note under the GPA equation stating how many non-letter grades were excluded.",
   },
   nonLetterHeading: /*i18n*/ {
     id: "sourcesCalculation.nonLetterHeading",
-    message: "Non-letter grades",
+    message: "Grades outside A to F",
     comment:
       "Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.",
   },
   nonLetterHeadingScoped: /*i18n*/ {
     id: "sourcesCalculation.nonLetterHeadingScoped",
-    message: "Non-letter grades ({scope})",
+    message: "Grades outside A to F ({scope})",
     comment:
       "As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.",
   },
   nonLetterNote: /*i18n*/ {
     id: "sourcesCalculation.nonLetterNote",
     message:
-      "{count, plural, one {# non-letter grade (S, U, CR, N, P, I, NW, NR, Other); it counts toward no GPA.} other {# non-letter grades (S, U, CR, N, P, I, NW, NR, Other); they count toward no GPA.}}",
+      "{count, plural, one {# grade outside A to F (S, U, CR, N, P, I, NW, NR and Other). It doesn't count toward GPA.} other {# grades outside A to F (S, U, CR, N, P, I, NW, NR and Other). They don't count toward GPA.}}",
     comment:
       "Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.",
   },
   redactedNote: /*i18n*/ {
     id: "sourcesCalculation.redactedNote",
     message:
-      "Sections with fewer than 5 students are redacted (***) by the Registrar.",
+      "The registrar hides grades for sections with fewer than 5 students (shown as ***), so they aren't counted.",
     comment:
       "Note under the GPA equation explaining Registrar FERPA redaction of small sections.",
   },
@@ -63,7 +63,7 @@ export const sourcesCalculationMessages = {
   },
   methodologyLink: /*i18n*/ {
     id: "sourcesCalculation.methodologyLink",
-    message: "Methodology and data notes",
+    message: "How we collect and check the data",
     comment:
       "Link to /about#methodology at the bottom of the sources disclosure.",
   },

@@ -13,6 +13,7 @@ revenue figures go in this repo.
 | `page_view` per in-app page change | 1 (the router's) | every page is a full load |
 | `view_search_results` | only when a visit lands on `/search?query=...`; a search typed in the box changes the route and sends none | every `/search?query=...` load; also `/subjects?q=` and `/instructors?q=` filters, which change the URL as you type |
 | `experiment`, `variant` params and user properties | `v2_rollout`, `classic` on every event | `v2_rollout`, `new` on every event |
+| `flags` param and user property | none | the visitor's own experiments that are on, such as `demo-flag,gpa-trends`, on every event; left out when none (docs/FEATURE-FLAGS.md). The user property keeps the first 36 characters |
 | `experiment_exposure` | once per session (`experiment_id: v2_rollout`, `variant: classic`) | once per session on madgrades.com (`experiment_id: v2_rollout`, `variant: new`); none on the beta |
 | Content group | none | `beta` on the beta only |
 | Action events | `beta_invite_view`, `beta_invite_click`, `beta_invite_dismiss` | the list below |
@@ -58,6 +59,7 @@ users by User property"):
 | --- | --- | --- |
 | Experiment | User | `experiment` |
 | Variant | User | `variant` |
+| Experiments on | User | `flags` |
 
 Then the event-scoped ones. GA does not allow the same name twice, so the
 event ones are "Experiment (event)" and "Variant (event)":
@@ -67,6 +69,7 @@ event ones are "Experiment (event)" and "Variant (event)":
 | Experiment (event) | Event | `experiment` |
 | Variant (event) | Event | `variant` |
 | Experiment ID | Event | `experiment_id` |
+| Experiments on (event) | Event | `flags` |
 | Search box | Event | `search_box` |
 | Search target | Event | `search_target` |
 | Suggestion kind | Event | `suggestion_kind` |

@@ -40,7 +40,7 @@ export const termsIndexPageMessages = {
   },
   directoryOnlyStatus: /*i18n*/ {
     id: "termsIndex.directoryOnlyStatus",
-    message: "Courses only",
+    message: "No grades published",
   },
   gradedHeading: /*i18n*/ {
     id: "termsIndex.gradedHeading",

@@ -2,6 +2,7 @@ import node from "@astrojs/node";
 import preact from "@astrojs/preact";
 import { defineConfig, envField } from "astro/config";
 import { analyticsKinds } from "./src/site/analytics.ts";
+import { minFlagKeyLength } from "./src/site/flags/flag-signing.ts";
 import { siteEnvironments } from "./src/site/readiness/features.ts";
 import { copyOgFonts } from "./integrations/copy-og-fonts.ts";
 import { islandRuntimeChunk } from "./integrations/island-runtime-chunk.ts";
@@ -46,6 +47,13 @@ export default defineConfig({
       SNOWFALL_DEFAULT_ON: envField.boolean({ context: "server", access: "secret", default: false }),
       ADSENSE_CLIENT: envField.string({ context: "server", access: "secret", optional: true }),
       ADSENSE_SEARCH_SLOT: envField.string({ context: "server", access: "secret", optional: true }),
+      // Signs the owner's cookie for internal feature flags and the /flags
+      // link that sets it (src/site/flags/). A feature setting: required in
+      // beta and production, so without it no internal flag can be on.
+      MADGRADES_FLAG_KEY: envField.string({ context: "server", access: "secret", optional: true, min: minFlagKeyLength }),
+      // The kill switch: flag names separated by commas, or *, forced off
+      // until the next restart, no deploy needed (docs/DEPLOYMENT.md).
+      MADGRADES_FLAGS_OFF: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
   devToolbar: { enabled: false },
@@ -58,7 +66,10 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   scopedStyleStrategy: "class",
   server: { port: 4321, host: true },
-  security: { checkOrigin: true },
+  // Off: behind the proxy Astro sees localhost as the request's origin and
+  // refused every form. The middleware checks Origin against SITE_ORIGIN
+  // instead (src/site/same-origin-post.ts).
+  security: { checkOrigin: false },
   vite: {
     build: { assetsInlineLimit: 0 },
   },

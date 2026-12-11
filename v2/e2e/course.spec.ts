@@ -35,7 +35,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
       page
-        .getByText("Introduction to Algorithms: Cumulative vs. Fall 2024")
+        .getByText("Introduction to Algorithms: whole course vs. Fall 2024")
         .first(),
     ).toBeVisible();
     // The headline is the filtered semester's GPA, named for it.
@@ -61,7 +61,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/instructorId=0006043085/);
     await expect(
       page
-        .getByText("Introduction to Algorithms: Cumulative vs. MARC RENAULT")
+        .getByText("Introduction to Algorithms: whole course vs. MARC RENAULT")
         .first(),
     ).toBeVisible();
     await expect(
@@ -169,7 +169,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       page.getByRole("link", { name: "Swap courses" }),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Open in Shortlist" }),
+      page.getByRole("link", { name: "Open in shortlist" }),
     ).toHaveAttribute(
       "href",
       `/shortlist?courses=${algorithms}%2C${linearAlgebra}`,
@@ -559,7 +559,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
       await cumulativeLegend.innerText(),
     )?.[1];
     await cumulativeLegend
-      .getByRole("link", { name: "View the GPA calculation for Cumulative" })
+      .getByRole("link", { name: "View the GPA calculation for Whole course" })
       .click();
     await expect(page).toHaveURL(/#sources-cumulative$/);
     await expect(cumulative.locator(".math-result")).toHaveText(

@@ -101,7 +101,7 @@ describe("InstructorPage", () => {
     expect(html).toMatch(/href="\/instructors"[^>]*>Instructors<\/a>/);
     expect(html).toContain("MARC RENAULT");
     expect(html).toContain("Fall 2024 to Spring 2025");
-    expect(html).toContain("MARC RENAULT: Cumulative");
+    expect(html).toContain("MARC RENAULT: all courses");
     expect(html).toContain('id="overall-grades"');
     expect(html).toContain('id="sources"');
     expect(html).toContain("<math");
@@ -241,6 +241,6 @@ describe("InstructorPage", () => {
       timeframe: { kind: "preset", preset: "5y" },
     });
     expect(html).toContain("All time");
-    expect(html).toContain("Last taught Fall 2017 · showing all time");
+    expect(html).toContain("Last taught Fall 2017, so this shows all years.");
   });
 });

@@ -205,7 +205,8 @@ class EntitySelect extends Component {
             searchQuery={query}
             onChange={this.onChange}
             onSearchChange={this.onSearchChange}
-            search={options => options}/>
+            search={options => options}
+            searchInput={{ type: "search" }}/>
     )
   }
 }

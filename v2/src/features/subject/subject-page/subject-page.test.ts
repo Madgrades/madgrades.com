@@ -123,7 +123,7 @@ describe("SubjectPage", () => {
     expect(html).not.toContain("3.12");
     expect(html).not.toContain("3.25");
     // Overall grade distribution sits above the courses list; GPA by term follows.
-    expect(html).toContain("Computer Sciences: Cumulative");
+    expect(html).toContain("Computer Sciences: all courses");
     expect(html).toContain("Courses");
     expect(html).toContain("GPA by term");
     expect(html.indexOf('id="overall-grades"')).toBeLessThan(
@@ -310,7 +310,7 @@ describe("SubjectPage", () => {
       timeframe: { kind: "preset", preset: "5y" },
     });
     expect(html).toContain("All-time Avg GPA");
-    expect(html).toContain("Last taught Fall 2017 · showing all time");
+    expect(html).toContain("Last taught Fall 2017, so this shows all years.");
     expect(html).toContain('data-timeframe-disabled="5y"');
     expect(html).toContain("No grades");
     expect(html).not.toContain('data-timeframe-disabled="10y"');
@@ -400,7 +400,7 @@ describe("SubjectPage GPA by term citations (#592)", () => {
       /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>3\.75<a class="term-cite" href="#gpa-term-1254"/,
     );
     expect(html).toMatch(
-      /<li id="gpa-term-1254"[^>]*>[\s\S]*?aria-label="Weighted GPA: \(3 × 4\.0 \+ 0 × 3\.5 \+ 1 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 4 equals 3\.75">[\s\S]*?<mn class="math-result">3\.75<\/mn>/,
+      /<li id="gpa-term-1254"[^>]*>[\s\S]*?aria-label="GPA: \(3 × 4\.0 \+ 0 × 3\.5 \+ 1 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 4 equals 3\.75">[\s\S]*?<mn class="math-result">3\.75<\/mn>/,
     );
   });
 });

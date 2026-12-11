@@ -13,6 +13,7 @@ const englishPage: CacheInput = {
   contentType: "text/html; charset=utf-8",
   locale: "en",
   setsCookie: false,
+  flagged: false,
 };
 
 function valueFor(changes: Partial<CacheInput>): string | undefined {
@@ -47,6 +48,20 @@ describe("cacheControlFor", () => {
       expect(valueFor({ status })).toBe(noStoreCacheControl);
     }
     expect(valueFor({ method: "POST" })).toBe(noStoreCacheControl);
+  });
+
+  it("forces no-store on every answer to a visitor with a flag of their own on", () => {
+    expect(cacheControlFor({ ...englishPage, flagged: true })).toEqual({
+      value: noStoreCacheControl,
+      force: true,
+    });
+    expect(
+      cacheControlFor({
+        ...englishPage,
+        flagged: true,
+        contentType: "application/json",
+      }),
+    ).toEqual({ value: noStoreCacheControl, force: true });
   });
 
   it("forces no-store on any response that sets a cookie, and on /lang", () => {

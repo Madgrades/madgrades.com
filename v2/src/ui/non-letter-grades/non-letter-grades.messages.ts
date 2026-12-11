@@ -4,28 +4,29 @@ import type { NonLetterGrade } from "../../domain/grades/non-letter-grades.ts";
 export const nonLetterGradesMessages = {
   summary: /*i18n*/ {
     id: "nonLetterGrades.summary",
-    message: "{count, plural, one {# non-letter grade} other {# non-letter grades}}",
+    message:
+      "{count, plural, one {# grade outside A to F} other {# grades outside A to F}}",
     comment:
       "Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.",
   },
   summaryScoped: /*i18n*/ {
     id: "nonLetterGrades.summaryScoped",
     message:
-      "{count, plural, one {# non-letter grade ({scope})} other {# non-letter grades ({scope})}}",
+      "{count, plural, one {# grade outside A to F ({scope})} other {# grades outside A to F ({scope})}}",
     comment:
       "Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.",
   },
   onlySummary: /*i18n*/ {
     id: "nonLetterGrades.onlySummary",
     message:
-      "{count, plural, one {# non-letter grade (no A to F grades)} other {# non-letter grades (no A to F grades)}}",
+      "{count, plural, one {# grade, outside A to F} other {# grades, all outside A to F}}",
     comment:
       "Quiet lead line when a course or selection has only non-letter grades and no A to F grades.",
   },
   onlySummaryScoped: /*i18n*/ {
     id: "nonLetterGrades.onlySummaryScoped",
     message:
-      "{count, plural, one {# non-letter grade for {scope} (no A to F grades)} other {# non-letter grades for {scope} (no A to F grades)}}",
+      "{count, plural, one {# grade for {scope}, outside A to F} other {# grades for {scope}, all outside A to F}}",
     comment:
       "Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.",
   },
@@ -117,8 +118,7 @@ export const nonLetterGradesMessages = {
   },
   gradeNWDefinition: /*i18n*/ {
     id: "nonLetterGrades.definition.NW",
-    message:
-      "No Work: enrolled in the course but submitted little or no work.",
+    message: "No Work: enrolled in the course but submitted little or no work.",
     comment: "Tooltip explanation of UW-Madison NW grade.",
   },
   gradeNRDefinition: /*i18n*/ {
@@ -130,7 +130,7 @@ export const nonLetterGradesMessages = {
   gradeOtherDefinition: /*i18n*/ {
     id: "nonLetterGrades.definition.Other",
     message:
-      "Other non-letter marks reported by the UW-Madison Registrar that do not affect GPA.",
+      "Other marks the UW-Madison Registrar reports that don't count toward GPA.",
     comment: "Tooltip explanation of Other non-letter grades.",
   },
 };

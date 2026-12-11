@@ -5,7 +5,7 @@
 // to `playwright test`, so `npm run e2e:hermetic -- --project=phone course`
 // works. docs/TESTING.md explains it and how to refresh the fixture.
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   mkdirSync,
   mkdtempSync,
@@ -63,6 +63,7 @@ try {
     "ADSENSE_CLIENT",
     "ADSENSE_SEARCH_SLOT",
     "UPTIME_ROBOT_API_KEY",
+    "MADGRADES_FLAGS_OFF",
   ]);
   const env: NodeJS.ProcessEnv = {
     ...Object.fromEntries(
@@ -77,6 +78,8 @@ try {
     SITE_ORIGIN: origin,
     TRUSTED_PROXY: "false",
     ANALYTICS: "off",
+    // A flag key for this run only, which e2e/flags.spec.ts signs with.
+    MADGRADES_FLAG_KEY: randomBytes(32).toString("base64url"),
   };
   const result = spawnSync(
     "npx",

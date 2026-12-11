@@ -128,8 +128,13 @@ No accounts. The site calls api-v2 with its site key
 `X-Forwarded-For` set to the visitor's address, so the API's per-visitor
 limits apply to people, not to the site, and `madgrades-page` set to one new
 UUID per page render, so the API counts that visitor's pages rather than
-calls. When the API says a visitor is over the limit, the page answers 429
-with the API's wait as `Retry-After` and says to slow down. The key never reaches the
+calls. A call over the limit for 1 s is tried once more after that second
+(`retryRateLimitedOnce` in `src/api/server/transport.ts`), so a brief burst
+from a shared address waits rather than failing. When the API still says a
+visitor is over the limit, the page answers 429 with the API's wait as
+`Retry-After` and says to slow down. A request with the `madgrades_check`
+cookie, one of our automated checks, forwards it as `madgrades-check` so the
+API counts it apart from visitors (docs/TESTING.md). The key never reaches the
 browser: islands ask this site's `/suggest/*` routes and content-hashed
 JSON files.
 

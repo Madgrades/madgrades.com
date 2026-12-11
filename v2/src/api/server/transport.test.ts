@@ -9,24 +9,42 @@ import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
 import { ApiTiming } from "./api-timing.ts";
 import { MadgradesApi } from "./madgrades-api.ts";
-import { retryUnavailable, siteHeaders } from "./transport.ts";
+import {
+  retryRateLimitedOnce,
+  retryUnavailable,
+  siteHeaders,
+} from "./transport.ts";
 
-/** A client whose GetVersion fails with each of `failures`, then answers. */
-function versionClient(failures: Code[]) {
+/**
+ * A client whose GetVersion fails with each of `failures`, then answers.
+ * A failure is a code, or a code and the `retry-after` it sends.
+ */
+function versionClient(
+  failures: readonly (Code | readonly [Code, string])[],
+  interceptors = [retryUnavailable([1, 1, 1])],
+) {
   let calls = 0;
   const transport = createRouterTransport(
     ({ service }) => {
       service(VersionService, {
         getVersion() {
-          const code = failures[calls++];
-          if (code !== undefined) {
-            throw new ConnectError("failed", code);
+          const failure = failures[calls++];
+          if (failure !== undefined) {
+            const [code, retryAfter] =
+              typeof failure === "number" ? [failure, undefined] : failure;
+            throw new ConnectError(
+              "failed",
+              code,
+              retryAfter === undefined
+                ? undefined
+                : new Headers({ "retry-after": retryAfter }),
+            );
           }
           return { dataVersion: "v1" };
         },
       });
     },
-    { transport: { interceptors: [retryUnavailable([1, 1, 1])] } },
+    { transport: { interceptors } },
   );
   return {
     client: createClient(VersionService, transport),
@@ -61,6 +79,46 @@ describe("retryUnavailable", () => {
       code: Code.ResourceExhausted,
     });
     expect(calls()).toBe(1);
+  });
+});
+
+describe("retryRateLimitedOnce", () => {
+  const retryOnce = [retryRateLimitedOnce(1)];
+
+  it("tries a call over the limit for a second once more", async () => {
+    const { client, calls } = versionClient(
+      [[Code.ResourceExhausted, "1"]],
+      retryOnce,
+    );
+    const version = await client.getVersion({ name: "version" });
+    expect(version.dataVersion).toBe("v1");
+    expect(calls()).toBe(2);
+  });
+
+  it("gives up after the one retry", async () => {
+    const { client, calls } = versionClient(
+      [
+        [Code.ResourceExhausted, "1"],
+        [Code.ResourceExhausted, "1"],
+      ],
+      retryOnce,
+    );
+    await expect(client.getVersion({ name: "version" })).rejects.toMatchObject({
+      code: Code.ResourceExhausted,
+    });
+    expect(calls()).toBe(2);
+  });
+
+  it("does not wait out a longer limit or retry other errors", async () => {
+    for (const failure of [
+      [Code.ResourceExhausted, "5"],
+      Code.ResourceExhausted,
+      Code.NotFound,
+    ] as const) {
+      const { client, calls } = versionClient([failure], retryOnce);
+      await expect(client.getVersion({ name: "version" })).rejects.toThrow();
+      expect(calls()).toBe(1);
+    }
   });
 });
 
@@ -112,5 +170,14 @@ describe("siteHeaders", () => {
     expect(b?.get("madgrades-page")).toBe(page);
     expect(c?.get("madgrades-page")).toMatch(/^[0-9a-f-]{36}$/);
     expect(c?.get("madgrades-page")).not.toBe(page);
+    expect(a?.get("madgrades-check")).toBeNull();
+  });
+
+  it("forwards a check's key", async () => {
+    const { api, calls } = recordingApi();
+    await api
+      .forVisitor("203.0.113.9", new ApiTiming(), "check-key")
+      .searchSubjects("comp", 8);
+    expect(calls[0]?.get("madgrades-check")).toBe("check-key");
   });
 });

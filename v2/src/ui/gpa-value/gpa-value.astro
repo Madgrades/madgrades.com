@@ -1,0 +1,94 @@
+---
+// A headline GPA with its † citation. Every GPA a page shows goes through
+// here so it cannot ship without a link to its calculation and Registrar
+// sources (docs/GPA-PROVENANCE.md).
+import { formatShortGpa } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import GpaScale from "../gpa-scale/gpa-scale.astro";
+import { gpaValueMessages as m } from "./gpa-value.messages.ts";
+
+interface Props {
+  gpa: number;
+  /** Where the calculation is: the page's `#sources`, or another page's. */
+  sourcesHref: string;
+  /** "eyebrow" sets the label small and uppercase, as on semester pages. */
+  labelStyle?: "title" | "eyebrow";
+  as?: "div" | "p";
+}
+
+const { gpa, sourcesHref, labelStyle = "title", as: Tag = "div" } = Astro.props;
+---
+
+<Tag class="gpa-value gpa">
+  <span class="numeral big" data-sources={sourcesHref}>
+    {formatShortGpa(gpa)}
+  </span>
+  <span class="gpa-text">
+    <span class:list={["label", labelStyle]}>
+      <slot name="label" />
+      <sup class="gpa-sup">
+        <a
+          class="gpa-footnote"
+          href={sourcesHref}
+          aria-label={t(m.sourcesFootnoteAria)}
+        >
+          †
+        </a>
+      </sup>
+    </span>
+    <GpaScale gpa={gpa} tip />
+  </span>
+</Tag>
+
+<style>
+  .gpa-value {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin: 0;
+  }
+  .gpa-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .label {
+    display: inline-flex;
+    align-items: baseline;
+    font-weight: 700;
+  }
+  .label.eyebrow {
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+  .gpa-sup {
+    line-height: 0;
+  }
+  .gpa-footnote {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    margin: -6px -4px -6px -2px;
+    font-size: 0.75em;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border-radius: 999px;
+  }
+  .eyebrow .gpa-footnote {
+    font-size: 0.9em;
+  }
+  .gpa-footnote:hover {
+    color: var(--color-link-accent);
+  }
+  .gpa-text :global(.gpa-scale) {
+    font-size: var(--font-size-sm);
+  }
+  .gpa-text :global(.gpa-scale > span[aria-hidden]) {
+    display: none;
+  }
+</style>

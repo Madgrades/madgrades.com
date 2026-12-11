@@ -16,13 +16,14 @@ const sampleGrades = gradesFromCounts({
 });
 
 describe("instructorsQueryFromUrl", () => {
-  it("parses query, letter, subjects and page", () => {
+  it("parses query, letter, subjects, instructors and page", () => {
     expect(
       instructorsQueryFromUrl(new URLSearchParams("letter=m&page=2")),
     ).toEqual({
       query: "",
       letter: "M",
       subjects: [],
+      instructors: [],
       page: 2,
     });
     expect(
@@ -33,12 +34,25 @@ describe("instructorsQueryFromUrl", () => {
       query: "renault",
       letter: undefined,
       subjects: ["266"],
+      instructors: [],
       page: 1,
     });
     expect(instructorsQueryFromUrl(new URLSearchParams("q=bonner"))).toEqual({
       query: "bonner",
       letter: undefined,
       subjects: [],
+      instructors: [],
+      page: 1,
+    });
+    expect(
+      instructorsQueryFromUrl(
+        new URLSearchParams("subjects=490&instructors=3024902"),
+      ),
+    ).toEqual({
+      query: "",
+      letter: undefined,
+      subjects: ["490"],
+      instructors: ["0003024902"],
       page: 1,
     });
   });
@@ -242,5 +256,32 @@ describe("loadInstructorsDirectory", () => {
     expect(dir.pages).toBe(3);
     expect(dir.subjects).toEqual([{ id: "266", label: "Computer Sciences" }]);
     expect(dir.entries[0]?.grades).toEqual(sampleGrades);
+  });
+
+  it("filters default pages by instructor and returns their chips", async () => {
+    const requests: unknown[] = [];
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () => {
+          throw new Error("should not call searchInstructors");
+        },
+        explorePage: (request) => {
+          requests.push(request);
+          return Promise.resolve({
+            rows: [],
+            pages: 1,
+            subjects: [],
+            instructors: [{ id: "0003024902", label: "ERIC BACH" }],
+            firstTerm: undefined,
+          });
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("instructors=3024902")),
+      "en",
+    );
+    expect(requests).toEqual([
+      expect.objectContaining({ instructors: ["0003024902"] }),
+    ]);
+    expect(dir.instructors).toEqual([{ id: "0003024902", label: "ERIC BACH" }]);
   });
 });

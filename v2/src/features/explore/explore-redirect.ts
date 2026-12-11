@@ -9,7 +9,7 @@ import { entityFromPath } from "./explore-query.ts";
 /**
  * Maps legacy `/explore`, `/explore/course`, `/explore/subject` and
  * `/explore/instructor` URLs to the course browser or directories,
- * preserving filters that map and dropping GPA/leaderboard params.
+ * preserving the subject, instructor and page filters and dropping GPA/leaderboard params.
  * Returns undefined for unknown `/explore/<other>` paths.
  */
 export function exploreRedirectPath(
@@ -22,9 +22,9 @@ export function exploreRedirectPath(
   }
   const page = pageParam(params);
   const subjects = subjectsParam(params, "subjects");
+  const instructors = instructorsParam(params, "instructors");
   switch (entity) {
     case "course": {
-      const instructors = instructorsParam(params, "instructors");
       return `/search${queryString({
         subjects,
         instructors,
@@ -36,6 +36,7 @@ export function exploreRedirectPath(
     case "instructor":
       return `/instructors${queryString({
         subjects,
+        instructors,
         page: page === 1 ? undefined : page,
       })}`;
   }

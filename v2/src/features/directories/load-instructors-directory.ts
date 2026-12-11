@@ -2,7 +2,11 @@ import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
 import type { FilterChoice } from "../../domain/listing/list-views.ts";
 import { instructorPath } from "../../domain/url/entity-path.ts";
-import { listParam, pageParam } from "../../domain/url/url-params.ts";
+import {
+  instructorsParam,
+  listParam,
+  pageParam,
+} from "../../domain/url/url-params.ts";
 import {
   alphabet,
   initialLetter,
@@ -25,6 +29,8 @@ export interface InstructorsDirectoryQuery {
   readonly query: string;
   readonly letter: Letter | undefined;
   readonly subjects: readonly string[];
+  /** Instructor IDs the default listing is limited to, as v1's explore table was. */
+  readonly instructors: readonly string[];
   readonly page: number;
 }
 
@@ -33,6 +39,7 @@ export interface InstructorsDirectory {
   readonly entries: readonly InstructorDirectoryEntry[];
   readonly pages: number;
   readonly subjects: readonly FilterChoice[];
+  readonly instructors: readonly FilterChoice[];
   /** Total matching instructors when known (letter filter or single-page search). */
   readonly total?: number | undefined;
 }
@@ -51,6 +58,7 @@ export function instructorsQueryFromUrl(
     query,
     letter: query === "" ? letterParam(params) : undefined,
     subjects: listParam(params, "subjects"),
+    instructors: instructorsParam(params, "instructors"),
     page: pageParam(params),
   };
 }
@@ -87,6 +95,7 @@ export async function loadInstructorsDirectory(
       })),
       pages: hasNext ? query.page + 1 : query.page,
       subjects: [],
+      instructors: [],
       total: query.page === 1 && !hasNext ? slice.length : undefined,
     };
   }
@@ -137,6 +146,7 @@ export async function loadInstructorsDirectory(
         })),
       pages,
       subjects: [],
+      instructors: [],
       total: sorted.length,
     };
   }
@@ -146,7 +156,7 @@ export async function loadInstructorsDirectory(
     sort: "graded",
     ascending: false,
     subjects: query.subjects,
-    instructors: [],
+    instructors: query.instructors,
     minGraded: 0,
     minAverageGraded: 0,
     page: query.page,
@@ -162,5 +172,6 @@ export async function loadInstructorsDirectory(
     })),
     pages: explore.pages,
     subjects: explore.subjects,
+    instructors: explore.instructors,
   };
 }

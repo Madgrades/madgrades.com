@@ -357,6 +357,23 @@ a new entry, not an edit.
     It is the price of painting the page once instead of in pieces.
   - Chromium only (124+); other browsers ignore the hint and keep their
     own rendering.
+- **v1 sends one GA4 `page_view` per page** (2026-12-11, #630). The
+  `config` call in `v1/index.html` has `send_page_view: false`, and the
+  router's `AnalyticsTracker` in `v1/src/App.jsx` sends every `page_view`,
+  the first load's included. Before, a full page load sent two: one from
+  `config` and one from the router about 500 ms later. In-app navigations
+  already sent one. v2 sends one per page too.
+  - GA4 trends for v1 shift on 2026-12-11: views per user drop (a visit of
+    one page counted two) and the engagement rate drops, since two
+    `page_view`s made almost every session "engaged". Compare v1 with
+    itself only across this date with that in mind.
+  - Measured with Playwright against a local build with the production
+    measurement ID and every collect hit answered locally: an initial load
+    and two in-app navigations sent 2, 3 and 4 `page_view`s in total
+    before, and 1, 2 and 3 after.
+  - The test property (G-NYF11M3ZPW) sends a `page_view` on load even with
+    `send_page_view: false`, and another on each history change, so count
+    hits against the production ID only.
 
 ## Product
 

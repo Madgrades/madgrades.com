@@ -23,4 +23,28 @@ export const chartCardMessages = {
     id: "chartCard.downloadCsv",
     message: "Download CSV",
   },
+  csvChart: /*i18n*/ {
+    id: "chartCard.csvChart",
+    message: "Chart",
+    comment:
+      "Row label at the end of a downloaded chart CSV, before the chart's title and term range.",
+  },
+  csvPage: /*i18n*/ {
+    id: "chartCard.csvPage",
+    message: "Page",
+    comment:
+      "Row label at the end of a downloaded chart CSV, before the page's web address.",
+  },
+  csvSource: /*i18n*/ {
+    id: "chartCard.csvSource",
+    message: "Source",
+    comment:
+      "Row label at the end of a downloaded chart CSV, before where the grades come from.",
+  },
+  csvSourceValue: /*i18n*/ {
+    id: "chartCard.csvSourceValue",
+    message: "UW-Madison Office of the Registrar grade reports",
+    comment:
+      "Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.",
+  },
 };

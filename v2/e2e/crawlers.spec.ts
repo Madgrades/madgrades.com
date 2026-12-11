@@ -61,7 +61,16 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     const person = await request.get(`${instructor ?? ""}.md`);
     expect(await person.text()).toContain("- Average GPA: ");
     const subject = await request.get("/subjects/266.md");
-    expect(await subject.text()).toMatch(/^# Computer Sciences \(COMP SCI\)\n/);
+    const subjectMarkdown = await subject.text();
+    expect(subjectMarkdown).toMatch(/^# Computer Sciences \(COMP SCI\)\n/);
+    // Each copy cites the Registrar as its page does.
+    expect(markdown).toContain("\n## Sources\n\n- Calculation: (");
+    expect(subjectMarkdown).toContain(
+      "- Sources and calculation: https://madgrades.com/subjects/266/computer-sciences#sources",
+    );
+    expect(subjectMarkdown).toMatch(
+      /\| Spring 2026 \| https:\/\/madgrades\.com\/sources\/pdf\/1264\.pdf \| https:\/\/github\.com\/Madgrades\/madgrades-course-data\/[^ ]+1264\.csv \|/,
+    );
   });
 
   test("Accept: text/markdown gets markdown at the page's URL, never shared", async ({

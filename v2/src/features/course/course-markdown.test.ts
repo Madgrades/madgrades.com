@@ -113,4 +113,12 @@ describe("courseMarkdown", () => {
     expect(none).not.toContain("## Cumulative grades");
     expect(none).not.toContain("GPA: ");
   });
+
+  it("ends with its sources: the formula and the page's Sources", () => {
+    const sources = markdown.slice(markdown.indexOf("## Sources"));
+    expect(sources).toMatch(
+      /^## Sources\n\n- Calculation: \(.+\) \/ [\d,]+ = \d\.\d{3}\n/,
+    );
+    expect(sources).toContain("#sources\n");
+  });
 });

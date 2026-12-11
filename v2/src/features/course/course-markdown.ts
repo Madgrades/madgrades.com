@@ -1,3 +1,4 @@
+import { termSourceMap } from "../../domain/course/term-source.ts";
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import type { CourseView } from "../../domain/course/course-view.ts";
@@ -15,6 +16,7 @@ import {
   markdownTable,
   pageIntro,
   recentTerms,
+  sourcesSection,
 } from "../../site/machine-readable/markdown-grades.ts";
 import type { MarkdownPage } from "../../site/machine-readable/markdown-response.ts";
 import { subjectCodes } from "./course-page/course-labels.ts";
@@ -40,6 +42,7 @@ export function courseMarkdown(
   });
   const instructors = view.instructorOptions.slice(0, instructorLimit);
   const more = view.instructorOptions.length - instructors.length;
+  const termSources = termSourceMap(view.termSources);
   return markdownDocument([
     [
       pageIntro(`${codes.join(", ")}: ${course.title}`, path),
@@ -65,6 +68,12 @@ export function courseMarkdown(
           ),
           ...(more > 0 ? ["", `${String(more)} more on the page.`] : []),
         ].join("\n"),
+    sourcesSection({
+      path,
+      grades: view.cumulative,
+      series: view.cumulativeGpaSeries,
+      sourceOf: (code) => termSources.get(code),
+    }),
   ]);
 }
 

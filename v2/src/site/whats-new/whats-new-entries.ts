@@ -31,7 +31,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         body: /*i18n*/ {
           id: "whatsNew.launch.sources.body",
           message:
-            "We've rearchitected the data parsing and extracting stack for improved accuracy, provenance, and maintainability. We propagate the source of every number and calculation we get from the PDF archives onto the website itself. You can tap the † beside GPAs for the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue.",
+            "We've rearchitected the stack that parses and extracts the data, for better accuracy, provenance, and maintainability. Every number and calculation now carries its source from the registrar's PDFs all the way onto the website. Tap the † beside a GPA to see the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue.",
         },
         href: "/courses/gxsj#sources",
         shot: {
@@ -74,7 +74,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         body: /*i18n*/ {
           id: "whatsNew.launch.phone.body",
           message:
-            "Quickly get the data you need without scrolling; the grade chart comes with filters and other tools readily available.",
+            "Get the data you need quickly, without scrolling: the grade chart has its filters and other tools right there.",
         },
         shot: {
           name: "phone",
@@ -101,12 +101,12 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
       {
         title: /*i18n*/ {
           id: "whatsNew.launch.fast.title",
-          message: "Pages load fast... like really fast",
+          message: "Pages load fast. Like, really fast.",
         },
         body: /*i18n*/ {
           id: "whatsNew.launch.fast.body",
           message:
-            "Aside from the extraction backend, we've also rearchitected the backend and frontend serving stack to serve all pages within ~50ms cached, or ~100ms cold. For this we have good old fashioned server-side-rendering to thank. Charts show up right away, even on slow campus wifi.",
+            "Beyond the extraction pipeline, we've also rearchitected the backend and frontend serving stack, so every page is served in about 50 ms when cached and about 100 ms when not. For that, we have good old-fashioned server-side rendering to thank. Charts show up right away, even on slow campus Wi-Fi.",
         },
       },
       {
@@ -140,7 +140,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         body: /*i18n*/ {
           id: "whatsNew.launch.everyone.body",
           message:
-            "We improved the dark mode, but we also introduce accessibility features: a high contrast mode, striped bars for comparing courses. Additionally the website is translated to Spanish and Chinese if you prefer to read in those languages.",
+            "We improved dark mode and added accessibility features: a high-contrast mode and striped bars for comparing courses. The site is also available in Spanish and Chinese, if you prefer to read in those languages.",
         },
       },
       {
@@ -151,7 +151,7 @@ export const whatsNewEntries: readonly WhatsNewEntry[] = [
         body: /*i18n*/ {
           id: "whatsNew.launch.corrections.body",
           message:
-            "While rebuilding we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs all the way to what you see on the site.",
+            "While rebuilding, we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs, all the way through to what you see on the site.",
         },
         href: "https://github.com/Madgrades/madgrades-verifier",
       },

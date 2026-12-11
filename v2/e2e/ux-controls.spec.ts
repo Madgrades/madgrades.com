@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 const algorithmsUrl = "/courses/gxsj/introduction-to-algorithms";
@@ -60,6 +61,13 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     ]);
     expect(gradeDownload.suggestedFilename()).toBe(
       "comp-sci-577-cumulative.csv",
+    );
+    // The file says what the numbers are and where they come from.
+    const gradeCsv = await readFile(await gradeDownload.path(), "utf8");
+    expect(gradeCsv).toContain("\r\n\r\nChart,");
+    expect(gradeCsv).toMatch(/\r\nPage,http:\/\/[^\r]*\/courses\/gxsj/);
+    expect(gradeCsv).toContain(
+      "\r\nSource,UW-Madison Office of the Registrar grade reports\r\n",
     );
 
     await gpaCard.getByRole("button", { name: "Table", exact: true }).click();
@@ -156,6 +164,19 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     expect(subjectGpaPng.suggestedFilename()).toBe(
       "computer-sciences-gpa-by-term.png",
     );
+    // Each term's Source cell holds the Registrar PDF and CSV URLs.
+    await subjectCards
+      .nth(1)
+      .getByRole("button", { name: "Table", exact: true })
+      .click();
+    const [subjectGpaCsv] = await Promise.all([
+      page.waitForEvent("download"),
+      subjectCards.nth(1).getByRole("button", { name: "Download CSV" }).click(),
+    ]);
+    const gpaCsv = await readFile(await subjectGpaCsv.path(), "utf8");
+    expect(gpaCsv).toMatch(/,http:\/\/[^,\r]*\/sources\/pdf\/\d+\.pdf/);
+    expect(gpaCsv).toContain("madgrades-course-data");
+    expect(gpaCsv).not.toContain("Grade Report");
 
     await page.goto(`${algorithmsUrl}?compareWith=gmup`);
     const compareCards = page.locator(".chart-card");

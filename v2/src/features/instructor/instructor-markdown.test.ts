@@ -91,6 +91,14 @@ describe("instructorMarkdown", () => {
     );
   });
 
+  it("ends with its sources: the formula and the page's Sources", () => {
+    const sources = markdown.slice(markdown.indexOf("## Sources"));
+    expect(sources).toMatch(
+      /^## Sources\n\n- Calculation: \(.+\) \/ [\d,]+ = \d\.\d{3}\n/,
+    );
+    expect(sources).toContain("#sources\n");
+  });
+
   it("names the range by the terms with grades, not a scheduled one", () => {
     const scheduled = {
       code: 1272,

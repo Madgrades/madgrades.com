@@ -67,8 +67,12 @@ const specimenFrames = orderedSpecimens.map((s) => {
     })),
   };
 });
-// Each word kept whole, so "UW-Madison" never breaks at its hyphen.
-const headlineWords = t(m.headline).split(" ");
+// Each word starts a new line rather than splitting, and a hyphenated one
+// never splits, so "UW-Madison" stays whole. Chinese writes the rest of the
+// headline without spaces, so that phrase may still wrap inside itself.
+const headlineWords = t(m.headline)
+  .split(" ")
+  .map((text) => ({ text, hyphenated: text.includes("-") }));
 ---
 
 <section class="home-hero">
@@ -79,7 +83,9 @@ const headlineWords = t(m.headline).split(" ");
         {headlineWords.map((word, index) => (
           <>
             {index > 0 && " "}
-            <span class="word">{word}</span>
+            <span class:list={["word", { hyphenated: word.hyphenated }]}>
+              {word.text}
+            </span>
           </>
         ))}
       </h1>
@@ -242,6 +248,12 @@ const headlineWords = t(m.headline).split(" ");
   }
 
   .word {
+    display: inline-block;
+    max-width: 100%;
+    text-wrap: balance;
+  }
+
+  .word.hyphenated {
     white-space: nowrap;
   }
 

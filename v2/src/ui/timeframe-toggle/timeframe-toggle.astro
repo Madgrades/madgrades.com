@@ -63,6 +63,9 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
 </script>
 
 <style>
+  /* Labels may wrap: an inline-flex picker then stays within its column,
+     which Spanish's three labels pass on a phone. Kept small, as the course
+     page's CSS is at its budget. */
   .timeframe-picker {
     display: inline-flex;
     align-items: center;
@@ -86,7 +89,6 @@ const choices: readonly { preset: TimeframePreset; label: string }[] = [
     background: transparent;
     border: 0;
     border-radius: calc(var(--radius-md) - 2px);
-    white-space: nowrap;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     transition:

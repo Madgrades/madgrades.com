@@ -22,6 +22,16 @@ const cites: Readonly<Record<string, string>> = {
   "islands/shortlist-compare/shortlist-compare.tsx":
     "links each GPA to its course page's #sources",
   "domain/course/term-citations.ts": "the report prefill for a cited term row",
+  "site/machine-readable/markdown-grades.ts":
+    "ends each Markdown copy with its formula and Registrar sources",
+  "features/course/course-markdown.ts": "Markdown copy with a Sources section",
+  "features/instructor/instructor-markdown.ts":
+    "Markdown copy with a Sources section",
+  "features/subject/subject-markdown.ts":
+    "Markdown copy with a Sources section",
+  "site/og/og-card-svg.ts": "image; its credit line names the range and source",
+  "ui/save-image/save-image.astro":
+    "image; its credit names the page and the Registrar",
 };
 
 /** Known gaps, each tracked by an issue. This list only shrinks. */
@@ -33,12 +43,6 @@ const knownGaps: Readonly<Record<string, string>> = {
   "features/course/course-comparison/course-comparison.astro":
     "#596, compare-mode Sources",
   "features/explore/explore-table/explore-table.astro": "#598",
-  "site/machine-readable/markdown-grades.ts": "#594",
-  "features/course/course-markdown.ts": "#594",
-  "features/instructor/instructor-markdown.ts": "#594",
-  "features/subject/subject-markdown.ts": "#594",
-  "site/og/og-card-svg.ts": "#595",
-  "ui/save-image/save-image.astro": "#595",
 };
 
 function sourceFiles(): string[] {

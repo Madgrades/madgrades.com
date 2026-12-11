@@ -3,18 +3,11 @@
 // on a full 0 to 4 scale, rendered on the server so partial comparisons and
 // gaps stay honest. Each term column shows a hover/focus tooltip with every
 // series's GPA.
-import { termReportRow } from "../../domain/course/term-citations.ts";
-import {
-  formatPdfPages,
-  inlinePdfHref,
-  plainCsvHref,
-  type TermSource,
-} from "../../domain/course/term-source.ts";
+import type { TermSource } from "../../domain/course/term-source.ts";
 import {
   isTermInBounds,
   type TermBounds,
 } from "../../domain/terms/timeframe.ts";
-import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
   coordinate,
@@ -22,7 +15,13 @@ import {
   percent,
 } from "../chart-geometry/chart-geometry.ts";
 import TermReportScript from "../term-report-link/term-report-script.astro";
-import { termReportLinkMarkup } from "../term-report-link/term-report-link.ts";
+import {
+  barsMarkup,
+  columnsMarkup,
+  tableRowsMarkup,
+  xTicksMarkup,
+  type GpaColumn,
+} from "./gpa-chart-rows.ts";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
@@ -155,7 +154,7 @@ const drawn = series.map((s, seriesIndex) => {
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const comparePatternId = `${idPrefix}-compare-stripe`;
-const columns = terms.map((term, index) => {
+const columns: GpaColumn[] = terms.map((term, index) => {
   const center = slotCenterOf(index);
   const active = index === selectedIndex;
   const href = termHrefs?.[index];
@@ -163,7 +162,7 @@ const columns = terms.map((term, index) => {
     term,
     id: `${idPrefix}-${String(index)}`,
     style: `left:${percent(index * slotStep)}`,
-    side: center > 0.5 ? "end" : "start",
+    side: center > 0.5 ? ("end" as const) : ("start" as const),
     active,
     outOfWindow: hasWindow && !inWindowAt(index),
     href,
@@ -174,15 +173,37 @@ const columns = terms.map((term, index) => {
         : active
           ? t(m.clearTerm, { term })
           : t(m.filterTerm, { term }),
-    values: series.map((s) => ({
-      name: paired ? s.name : t(m.axis),
-      tone: s.tone,
-      value: s.values[index],
-    })),
+    values: series.map((s) => {
+      const value = s.values[index];
+      return {
+        name: paired ? s.name : t(m.axis),
+        tone: s.tone,
+        value,
+        markStyle:
+          value === undefined
+            ? undefined
+            : `--y-bars:${percent(yOf(value) / height)};--y-dots:${percent(yDotsOf(Math.max(dotsAxis.min, Math.min(dotsAxis.max, value))) / height)}`,
+      };
+    }),
   };
 });
 const firstTerm = terms[0] ?? "";
 const lastTerm = terms.at(-1) ?? "";
+// The parts that repeat per term are one string each (gpa-chart-rows.ts).
+const barsHtml = barsMarkup(drawn).html;
+const columnsHtml = columnsMarkup(columns).html;
+const xTicksHtml = xTicksMarkup(
+  terms,
+  { desktop: desktopEvery, phone: phoneEvery },
+  (index) => percent(slotCenterOf(index)),
+).html;
+const tableRowsHtml = tableRowsMarkup({
+  terms,
+  series,
+  rowSources,
+  hasSources,
+  reportable,
+}).html;
 ---
 
 <figure class:list={["gpa-chart", { paired, "has-selection": hasSelection }]}>
@@ -245,22 +266,7 @@ const lastTerm = terms.at(-1) ?? "";
           />
         )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
-        {drawn.map((s) => (
-          <g class:list={["series", s.tone]}>
-            {s.bars.map((bar) => (
-              <rect
-                class:list={[
-                  "bar-gpa",
-                  { active: bar.active, "out-of-window": bar.outOfWindow },
-                ]}
-                x={bar.x}
-                y={bar.y}
-                width={bar.width}
-                height={bar.height}
-              />
-            ))}
-          </g>
-        ))}
+        <Fragment set:html={barsHtml} />
       </g>
       <g class="dots-layer">
         {windowBand !== undefined && (
@@ -275,103 +281,9 @@ const lastTerm = terms.at(-1) ?? "";
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
       </g>
     </svg>
-    <div class="columns" style={`--step:${stepWidth}`}>
-      {columns.map((column) =>
-        column.href !== undefined ? (
-          <a
-            class:list={[
-              "column",
-              column.side,
-              "clickable",
-              { active: column.active, "out-of-window": column.outOfWindow },
-            ]}
-            href={column.href}
-            style={column.style}
-            tabindex={column.tabIndex}
-            aria-label={column.actionLabel}
-            aria-describedby={column.id}
-            aria-current={column.active ? "true" : undefined}
-          >
-            {column.values.map(
-              (v) =>
-                v.value !== undefined && (
-                  <span
-                    class:list={["mark", v.tone]}
-                    style={`--y-bars:${percent(yOf(v.value) / height)};--y-dots:${percent(yDotsOf(Math.max(dotsAxis.min, Math.min(dotsAxis.max, v.value))) / height)}`}
-                  />
-                ),
-            )}
-            <div class="tip" id={column.id}>
-              <strong>{column.term}</strong>
-              {column.values.map((v) => (
-                <span class="tip-row">
-                  <span class:list={["swatch", v.tone]} />
-                  {v.value === undefined
-                    ? t(m.tipNoGrades, { name: v.name })
-                    : t(m.tipValue, {
-                        name: v.name,
-                        gpa: formatShortGpa(v.value),
-                      })}
-                </span>
-              ))}
-              <span class="tip-hint">
-                {column.active ? t(m.tapAgainClear) : t(m.tapAgainFilter)}
-              </span>
-            </div>
-          </a>
-        ) : (
-          <div
-            class:list={[
-              "column",
-              column.side,
-              { active: column.active, "out-of-window": column.outOfWindow },
-            ]}
-            style={column.style}
-            role="img"
-            tabindex={column.tabIndex}
-            aria-labelledby={column.id}
-          >
-            {column.values.map(
-              (v) =>
-                v.value !== undefined && (
-                  <span
-                    class:list={["mark", v.tone]}
-                    style={`--y-bars:${percent(yOf(v.value) / height)};--y-dots:${percent(yDotsOf(Math.max(dotsAxis.min, Math.min(dotsAxis.max, v.value))) / height)}`}
-                  />
-                ),
-            )}
-            <div class="tip" id={column.id}>
-              <strong>{column.term}</strong>
-              {column.values.map((v) => (
-                <span class="tip-row">
-                  <span class:list={["swatch", v.tone]} />
-                  {v.value === undefined
-                    ? t(m.tipNoGrades, { name: v.name })
-                    : t(m.tipValue, {
-                        name: v.name,
-                        gpa: formatShortGpa(v.value),
-                      })}
-                </span>
-              ))}
-            </div>
-          </div>
-        ),
-      )}
-    </div>
+    <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
   </div>
-  <div class="x-ticks" aria-hidden="true">
-    {terms.map((term, index) => (
-      <span
-        class:list={{
-          thin: index % desktopEvery !== 0,
-          minor: index % phoneEvery !== 0,
-        }}
-        style={`left:${percent(slotCenterOf(index))}`}
-      >
-        {term}
-      </span>
-    ))}
-  </div>
+  <div class="x-ticks" aria-hidden="true" set:html={xTicksHtml} />
   <div class="visually-hidden">
     <table>
       <thead>
@@ -385,104 +297,7 @@ const lastTerm = terms.at(-1) ?? "";
           {hasSources && <th scope="col">{t(m.source)}</th>}
         </tr>
       </thead>
-      <tbody>
-        {[...terms.keys()].reverse().map((index) => {
-          const termLabel = terms[index] ?? "";
-          const source = rowSources[index];
-          const pages =
-            source === undefined ? undefined : formatPdfPages(source);
-          const pdfHref =
-            source === undefined ? undefined : inlinePdfHref(source);
-          const csvHref =
-            source === undefined ? undefined : plainCsvHref(source.cleanCsvUrl);
-          const hasPdf = pdfHref !== undefined;
-          const hasCsv = csvHref !== undefined;
-          const rowGpa =
-            series.length > 1
-              ? (series[1]?.values[index] ?? series[0]?.values[index])
-              : series[0]?.values[index];
-          const reportRow =
-            reportable && source !== undefined && (hasPdf || hasCsv)
-              ? termReportRow(
-                  { termCode: source.termCode, termLabel, gpa: rowGpa },
-                  source,
-                  {
-                    pdfHref,
-                    pdfPages: pages,
-                    csvHref,
-                  },
-                )
-              : undefined;
-          return (
-            <tr>
-              <th scope="row" data-sort={String(index)}>
-                {termLabel}
-              </th>
-              {series.map((s) => {
-                const value = s.values[index];
-                return (
-                  <td data-sort={value === undefined ? "" : String(value)}>
-                    {value === undefined
-                      ? t(m.noGrades)
-                      : formatShortGpa(value)}
-                  </td>
-                );
-              })}
-              {hasSources && (
-                <td class="source-cell">
-                  <span class="source-cell-inner">
-                    {hasPdf && (
-                      <a
-                        href={pdfHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {pages === undefined
-                          ? t(m.sourcePdf)
-                          : t(m.sourcePdfWithPages, { pages })}
-                      </a>
-                    )}
-                    {hasCsv &&
-                      (hasPdf ? (
-                        <span class="source-csv-wrap">
-                          (
-                          <a
-                            href={csvHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {t(m.sourceCsv)}
-                          </a>
-                          )
-                        </span>
-                      ) : (
-                        <a
-                          href={csvHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {t(m.sourceCsv)}
-                        </a>
-                      ))}
-                    {reportRow !== undefined && (
-                      <Fragment
-                        set:html={
-                          termReportLinkMarkup({
-                            className: "source-report-btn",
-                            row: reportRow,
-                            label: t(m.sourceReportAria, { term: termLabel }),
-                            title: t(m.sourceReportTitle),
-                          }).html
-                        }
-                      />
-                    )}
-                  </span>
-                </td>
-              )}
-            </tr>
-          );
-        })}
-      </tbody>
+      <tbody set:html={tableRowsHtml} />
     </table>
     {reportable && <TermReportScript />}
   </div>
@@ -573,8 +388,12 @@ const lastTerm = terms.at(-1) ?? "";
   });
 </script>
 
-<style>
-  .gpa-chart {
+<style is:global>
+  /* Global, since the bars, columns, ticks and table rows are built as one
+     string without Astro's scope class: each compound's
+     :is(.gpa-chart, .gpa-chart *) stands in for it, with the same
+     specificity. */
+  .gpa-chart:is(.gpa-chart, .gpa-chart *) {
     display: grid;
     grid-template-columns: 1.5rem 2.25rem 1fr;
     grid-template-rows: auto 250px 5.5rem;
@@ -585,7 +404,7 @@ const lastTerm = terms.at(-1) ?? "";
   }
 
   /* Legend sits cleanly above the plot so rotated x-axis labels can never collide with it. */
-  .legend {
+  .legend:is(.gpa-chart, .gpa-chart *) {
     grid-row: 1;
     grid-column: 1 / -1;
     display: flex;
@@ -598,13 +417,13 @@ const lastTerm = terms.at(-1) ?? "";
     color: var(--color-text);
   }
 
-  .legend li {
+  .legend:is(.gpa-chart, .gpa-chart *) li:is(.gpa-chart, .gpa-chart *) {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .swatch {
+  .swatch:is(.gpa-chart, .gpa-chart *) {
     display: inline-block;
     width: 1.8rem;
     height: 0.9rem;
@@ -612,7 +431,7 @@ const lastTerm = terms.at(-1) ?? "";
     background: var(--color-chart-bar);
   }
 
-  .swatch.compare {
+  .swatch.compare:is(.gpa-chart, .gpa-chart *) {
     background-color: var(--color-chart-bar-compare);
     background-image: repeating-linear-gradient(
       -45deg,
@@ -621,13 +440,17 @@ const lastTerm = terms.at(-1) ?? "";
     );
   }
 
-  :global(.chart-card[data-view="dots"]) .legend .swatch {
+  .chart-card[data-view="dots"]
+    .legend:is(.gpa-chart, .gpa-chart *)
+    .swatch:is(.gpa-chart, .gpa-chart *) {
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 50%;
   }
 
-  :global(.chart-card[data-view="dots"]) .legend .swatch.compare {
+  .chart-card[data-view="dots"]
+    .legend:is(.gpa-chart, .gpa-chart *)
+    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
     width: 0.65rem;
     height: 0.65rem;
     border-radius: 2px;
@@ -636,7 +459,7 @@ const lastTerm = terms.at(-1) ?? "";
     transform: rotate(45deg);
   }
 
-  .axis-title {
+  .axis-title:is(.gpa-chart, .gpa-chart *) {
     grid-row: 2;
     grid-column: 1;
     writing-mode: vertical-rl;
@@ -644,50 +467,50 @@ const lastTerm = terms.at(-1) ?? "";
     text-align: center;
   }
 
-  .y-ticks {
+  .y-ticks:is(.gpa-chart, .gpa-chart *) {
     position: relative;
     grid-row: 2;
     grid-column: 2;
     font-variant-numeric: tabular-nums;
   }
 
-  .dots-ticks,
-  .dots-layer {
+  .dots-ticks:is(.gpa-chart, .gpa-chart *),
+  .dots-layer:is(.gpa-chart, .gpa-chart *) {
     display: none;
   }
 
-  :global(.chart-card[data-view="dots"]) .bars-ticks,
-  :global(.chart-card[data-view="dots"]) .bars-layer {
+  .chart-card[data-view="dots"] .bars-ticks:is(.gpa-chart, .gpa-chart *),
+  .chart-card[data-view="dots"] .bars-layer:is(.gpa-chart, .gpa-chart *) {
     display: none;
   }
 
-  :global(.chart-card[data-view="dots"]) .dots-ticks {
+  .chart-card[data-view="dots"] .dots-ticks:is(.gpa-chart, .gpa-chart *) {
     display: block;
   }
 
-  :global(.chart-card[data-view="dots"]) .dots-layer {
+  .chart-card[data-view="dots"] .dots-layer:is(.gpa-chart, .gpa-chart *) {
     display: inline;
   }
 
-  .y-ticks span {
+  .y-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
     position: absolute;
     right: var(--space-3);
     transform: translateY(-50%);
   }
 
-  .plot {
+  .plot:is(.gpa-chart, .gpa-chart *) {
     position: relative;
     grid-row: 2;
     grid-column: 3;
     min-width: 0;
   }
 
-  .columns {
+  .columns:is(.gpa-chart, .gpa-chart *) {
     position: absolute;
     inset: 0;
   }
 
-  .column {
+  .column:is(.gpa-chart, .gpa-chart *) {
     --at: 50%;
     position: absolute;
     top: 0;
@@ -696,7 +519,7 @@ const lastTerm = terms.at(-1) ?? "";
     outline: none;
   }
 
-  .column.clickable {
+  .column.clickable:is(.gpa-chart, .gpa-chart *) {
     display: block;
     color: inherit;
     text-decoration: none;
@@ -707,22 +530,22 @@ const lastTerm = terms.at(-1) ?? "";
       opacity var(--duration-fast);
   }
 
-  .column.clickable:hover,
-  .column.clickable[data-tip-open="true"] {
+  .column.clickable:hover:is(.gpa-chart, .gpa-chart *),
+  .column.clickable[data-tip-open="true"]:is(.gpa-chart, .gpa-chart *) {
     background: color-mix(in srgb, var(--color-text) 8%, transparent);
   }
 
-  .column.clickable:active {
+  .column.clickable:active:is(.gpa-chart, .gpa-chart *) {
     opacity: 0.8;
   }
 
-  .column.clickable:focus-visible {
+  .column.clickable:focus-visible:is(.gpa-chart, .gpa-chart *) {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
     border-radius: var(--radius-sm);
   }
 
-  .column::before {
+  .column:is(.gpa-chart, .gpa-chart *)::before {
     content: "";
     position: absolute;
     top: 0;
@@ -732,12 +555,12 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 0;
   }
 
-  .column.active::before {
+  .column.active:is(.gpa-chart, .gpa-chart *)::before {
     border-left: 1.5px solid var(--color-accent);
     opacity: 0.7;
   }
 
-  .mark {
+  .mark:is(.gpa-chart, .gpa-chart *) {
     position: absolute;
     top: var(--y-bars);
     left: var(--at);
@@ -751,15 +574,16 @@ const lastTerm = terms.at(-1) ?? "";
     transition: transform var(--duration-fast);
   }
 
-  .paired .mark.primary {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .mark.primary:is(.gpa-chart, .gpa-chart *) {
     border-color: var(--color-chart-bar);
   }
 
-  .mark.compare {
+  .mark.compare:is(.gpa-chart, .gpa-chart *) {
     border-color: var(--color-chart-bar-compare);
   }
 
-  :global(.chart-card[data-view="dots"]) .mark {
+  .chart-card[data-view="dots"] .mark:is(.gpa-chart, .gpa-chart *) {
     top: var(--y-dots);
     width: 0.65rem;
     height: 0.65rem;
@@ -768,49 +592,61 @@ const lastTerm = terms.at(-1) ?? "";
     opacity: 1;
   }
 
-  :global(.chart-card[data-view="dots"]) .paired .mark.primary {
+  .chart-card[data-view="dots"]
+    .paired:is(.gpa-chart, .gpa-chart *)
+    .mark.primary:is(.gpa-chart, .gpa-chart *) {
     background: var(--color-chart-bar);
   }
 
-  :global(.chart-card[data-view="dots"]) .paired .mark.compare {
+  .chart-card[data-view="dots"]
+    .paired:is(.gpa-chart, .gpa-chart *)
+    .mark.compare:is(.gpa-chart, .gpa-chart *) {
     background: var(--color-chart-bar-compare);
     border-radius: 2px;
     transform: translate(-50%, -50%) rotate(45deg);
   }
 
-  :global(.chart-card[data-view="dots"])
-    .column:is(:hover, :focus-visible, [data-tip-open="true"], .active)
-    .mark {
+  .chart-card[data-view="dots"]
+    .column:is(:hover, :focus-visible, [data-tip-open="true"], .active):is(
+      .gpa-chart,
+      .gpa-chart *
+    )
+    .mark:is(.gpa-chart, .gpa-chart *) {
     transform: translate(-50%, -50%) scale(1.35);
     opacity: 1;
   }
 
-  :global(.chart-card[data-view="dots"])
-    .paired
-    .column:is(:hover, :focus-visible, .active)
-    .mark.compare {
+  .chart-card[data-view="dots"]
+    .paired:is(.gpa-chart, .gpa-chart *)
+    .column:is(:hover, :focus-visible, .active):is(.gpa-chart, .gpa-chart *)
+    .mark.compare:is(.gpa-chart, .gpa-chart *) {
     transform: translate(-50%, -50%) rotate(45deg) scale(1.35);
   }
 
-  :global(.chart-card[data-view="dots"]) .column.active .mark {
+  .chart-card[data-view="dots"]
+    .column.active:is(.gpa-chart, .gpa-chart *)
+    .mark:is(.gpa-chart, .gpa-chart *) {
     box-shadow: 0 0 0 2px var(--color-accent);
   }
 
-  :global(.chart-card[data-view="dots"])
-    .has-selection
-    .column:not(.active)
-    .mark {
+  .chart-card[data-view="dots"]
+    .has-selection:is(.gpa-chart, .gpa-chart *)
+    .column:not(.active):is(.gpa-chart, .gpa-chart *)
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 0.45;
   }
 
-  :global(.chart-card[data-view="dots"])
-    .has-selection
-    .column:is(:hover, :focus-visible, [data-tip-open="true"])
-    .mark {
+  .chart-card[data-view="dots"]
+    .has-selection:is(.gpa-chart, .gpa-chart *)
+    .column:is(:hover, :focus-visible, [data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 1;
   }
 
-  .tip {
+  .tip:is(.gpa-chart, .gpa-chart *) {
     position: absolute;
     top: 0;
     z-index: 2;
@@ -827,38 +663,44 @@ const lastTerm = terms.at(-1) ?? "";
     pointer-events: none;
   }
 
-  .start .tip {
+  .start:is(.gpa-chart, .gpa-chart *) .tip:is(.gpa-chart, .gpa-chart *) {
     left: calc(var(--at) + var(--space-3));
   }
 
-  .end .tip {
+  .end:is(.gpa-chart, .gpa-chart *) .tip:is(.gpa-chart, .gpa-chart *) {
     right: calc(100% - var(--at) + var(--space-3));
   }
 
-  .tip-row {
+  .tip-row:is(.gpa-chart, .gpa-chart *) {
     display: flex;
     align-items: center;
     gap: var(--space-2);
   }
 
-  .tip .swatch {
+  .tip:is(.gpa-chart, .gpa-chart *) .swatch:is(.gpa-chart, .gpa-chart *) {
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
     background: var(--color-chart-bar-compare);
   }
 
-  .paired .tip .swatch {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *)
+    .swatch:is(.gpa-chart, .gpa-chart *) {
     width: 0.8rem;
     height: 0.6rem;
     border-radius: 2px;
   }
 
-  .paired .tip .swatch.primary {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *)
+    .swatch.primary:is(.gpa-chart, .gpa-chart *) {
     background: var(--color-chart-bar);
   }
 
-  .paired .tip .swatch.compare {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *)
+    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
     background-color: var(--color-chart-bar-compare);
     background-image: repeating-linear-gradient(
       -45deg,
@@ -867,13 +709,19 @@ const lastTerm = terms.at(-1) ?? "";
     );
   }
 
-  :global(.chart-card[data-view="dots"]) .paired .tip .swatch.primary {
+  .chart-card[data-view="dots"]
+    .paired:is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *)
+    .swatch.primary:is(.gpa-chart, .gpa-chart *) {
     width: 0.6rem;
     height: 0.6rem;
     border-radius: 50%;
   }
 
-  :global(.chart-card[data-view="dots"]) .paired .tip .swatch.compare {
+  .chart-card[data-view="dots"]
+    .paired:is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *)
+    .swatch.compare:is(.gpa-chart, .gpa-chart *) {
     width: 0.55rem;
     height: 0.55rem;
     border-radius: 1.5px;
@@ -882,116 +730,147 @@ const lastTerm = terms.at(-1) ?? "";
     transform: rotate(45deg);
   }
 
-  .tip-hint {
+  .tip-hint:is(.gpa-chart, .gpa-chart *) {
     display: none;
     margin-top: 2px;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 
-  .column[data-tip-open="true"] .tip-hint {
+  .column[data-tip-open="true"]:is(.gpa-chart, .gpa-chart *)
+    .tip-hint:is(.gpa-chart, .gpa-chart *) {
     display: block;
   }
 
-  .column:is(:hover, :focus-visible, [data-tip-open="true"])::before,
-  .column:is(:hover, :focus-visible, [data-tip-open="true"]) .mark {
+  .column:is(:hover, :focus-visible, [data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )::before,
+  .column:is(:hover, :focus-visible, [data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 1;
   }
 
-  .column:is(:hover, :focus-visible, [data-tip-open="true"]) .tip {
+  .column:is(:hover, :focus-visible, [data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )
+    .tip:is(.gpa-chart, .gpa-chart *) {
     display: flex;
   }
 
   /* The pointer wins over a column left focused by the keyboard. */
-  .columns:hover
-    .column:not(:hover):not(.active):not([data-tip-open="true"])::before,
-  .columns:hover .column:not(:hover):not([data-tip-open="true"]) .mark {
+  .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .column:not(:hover):not(.active):not([data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )::before,
+  .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart, .gpa-chart *)
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 0;
   }
 
-  :global(.chart-card[data-view="dots"])
-    .columns:hover
-    .column:not(:hover)
-    .mark {
+  .chart-card[data-view="dots"]
+    .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .column:not(:hover):is(.gpa-chart, .gpa-chart *)
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 1;
   }
 
-  :global(.chart-card[data-view="dots"])
-    .has-selection
-    .columns:hover
-    .column:not(:hover):not(.active):not([data-tip-open="true"])
-    .mark {
+  .chart-card[data-view="dots"]
+    .has-selection:is(.gpa-chart, .gpa-chart *)
+    .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .column:not(:hover):not(.active):not([data-tip-open="true"]):is(
+      .gpa-chart,
+      .gpa-chart *
+    )
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 0.45;
   }
 
-  .columns:hover .column:not(:hover):not([data-tip-open="true"]) .tip {
+  .columns:hover:is(.gpa-chart, .gpa-chart *)
+    .column:not(:hover):not([data-tip-open="true"]):is(.gpa-chart, .gpa-chart *)
+    .tip:is(.gpa-chart, .gpa-chart *) {
     display: none;
   }
 
-  svg {
+  svg:is(.gpa-chart, .gpa-chart *) {
     display: block;
     width: 100%;
     height: 250px;
     overflow: visible;
   }
 
-  .grid {
+  .grid:is(.gpa-chart, .gpa-chart *) {
     stroke: var(--color-chart-grid);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
 
-  .pattern-base {
+  .pattern-base:is(.gpa-chart, .gpa-chart *) {
     fill: var(--color-chart-bar-compare);
   }
 
-  .pattern-stripe {
+  .pattern-stripe:is(.gpa-chart, .gpa-chart *) {
     fill: var(--color-bg);
     opacity: 0.42;
   }
 
-  .bar-gpa {
+  .bar-gpa:is(.gpa-chart, .gpa-chart *) {
     fill: var(--color-chart-bar-compare);
     opacity: var(--chart-opacity, 0.88);
   }
 
   /* Compared courses take the grade chart's colors: neutral bar, then striped red. */
-  .paired .primary .bar-gpa {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .primary:is(.gpa-chart, .gpa-chart *)
+    .bar-gpa:is(.gpa-chart, .gpa-chart *) {
     fill: var(--color-chart-bar);
     opacity: var(--chart-opacity, 0.72);
   }
 
-  .paired .compare .bar-gpa {
+  .paired:is(.gpa-chart, .gpa-chart *)
+    .compare:is(.gpa-chart, .gpa-chart *)
+    .bar-gpa:is(.gpa-chart, .gpa-chart *) {
     fill: var(--compare-pattern, var(--color-chart-bar-compare));
     opacity: 0.95;
   }
 
-  .window-band {
+  .window-band:is(.gpa-chart, .gpa-chart *) {
     fill: var(--color-accent-soft);
     opacity: 0.6;
   }
 
-  .has-selection .bar-gpa:not(.active),
-  .bar-gpa.out-of-window:not(.active) {
+  .has-selection:is(.gpa-chart, .gpa-chart *)
+    .bar-gpa:not(.active):is(.gpa-chart, .gpa-chart *),
+  .bar-gpa.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *) {
     opacity: 0.35;
   }
 
-  :global([data-theme="dark"]) .has-selection .bar-gpa:not(.active),
-  :global([data-theme="dark"]) .bar-gpa.out-of-window:not(.active) {
+  [data-theme="dark"]
+    .has-selection:is(.gpa-chart, .gpa-chart *)
+    .bar-gpa:not(.active):is(.gpa-chart, .gpa-chart *),
+  [data-theme="dark"]
+    .bar-gpa.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *) {
     opacity: 0.42;
   }
 
-  .has-selection .bar-gpa.active {
+  .has-selection:is(.gpa-chart, .gpa-chart *)
+    .bar-gpa.active:is(.gpa-chart, .gpa-chart *) {
     opacity: 1;
   }
 
-  :global(.chart-card[data-view="dots"])
-    .column.out-of-window:not(.active)
-    .mark {
+  .chart-card[data-view="dots"]
+    .column.out-of-window:not(.active):is(.gpa-chart, .gpa-chart *)
+    .mark:is(.gpa-chart, .gpa-chart *) {
     opacity: 0.38;
   }
 
-  .x-ticks {
+  .x-ticks:is(.gpa-chart, .gpa-chart *) {
     position: relative;
     grid-row: 3;
     grid-column: 3;
@@ -1000,7 +879,7 @@ const lastTerm = terms.at(-1) ?? "";
   /* Each term ends at its tick and slants down to the left, into the space
      under the axis title, so the last term never runs past the chart's
      right edge and widens the page on a phone. */
-  .x-ticks span {
+  .x-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
     position: absolute;
     top: 0.6rem;
     white-space: nowrap;
@@ -1008,11 +887,11 @@ const lastTerm = terms.at(-1) ?? "";
     transform: translateX(-100%) rotate(-45deg);
   }
 
-  .x-ticks .thin {
+  .x-ticks:is(.gpa-chart, .gpa-chart *) .thin:is(.gpa-chart, .gpa-chart *) {
     display: none;
   }
 
-  .source-cell-inner {
+  .source-cell-inner:is(.gpa-chart, .gpa-chart *) {
     display: inline-flex;
     align-items: center;
     justify-content: flex-end;
@@ -1020,21 +899,21 @@ const lastTerm = terms.at(-1) ?? "";
     color: var(--color-text-muted);
   }
 
-  .source-cell :global(a) {
+  .source-cell:is(.gpa-chart, .gpa-chart *) a:is(.gpa-chart, .gpa-chart *) {
     color: var(--color-text-muted);
     text-decoration: underline;
     text-decoration-color: var(--color-border);
     text-underline-offset: 2px;
   }
 
-  .source-cell :global(a:hover) {
+  .source-cell:is(.gpa-chart, .gpa-chart *)
+    a:hover:is(.gpa-chart, .gpa-chart *) {
     color: var(--color-link-hover);
     text-decoration-color: currentColor;
   }
 
-  /* The report link is built as a string (ui/term-report-link), without
-     this component's scope class. */
-  .source-cell :global(.source-report-btn) {
+  .source-cell:is(.gpa-chart, .gpa-chart *)
+    .source-report-btn:is(.gpa-chart, .gpa-chart *) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1045,75 +924,76 @@ const lastTerm = terms.at(-1) ?? "";
     border-radius: var(--radius-sm);
   }
 
-  .source-cell :global(.source-report-btn:hover) {
+  .source-cell:is(.gpa-chart, .gpa-chart *)
+    .source-report-btn:hover:is(.gpa-chart, .gpa-chart *) {
     background: var(--color-tint);
   }
 
   @media (max-width: 767px) {
-    .source-cell {
+    .source-cell:is(.gpa-chart, .gpa-chart *) {
       white-space: normal;
     }
 
-    .source-cell-inner {
+    .source-cell-inner:is(.gpa-chart, .gpa-chart *) {
       flex-wrap: wrap;
       gap: 0.15rem 0.25rem;
     }
 
-    .gpa-chart {
+    .gpa-chart:is(.gpa-chart, .gpa-chart *) {
       grid-template-columns: 2rem 1fr;
       grid-template-rows: auto 132px 5.25rem;
       margin: var(--space-1) 0 0;
       padding-right: 0.75rem;
     }
 
-    .legend {
+    .legend:is(.gpa-chart, .gpa-chart *) {
       margin: 0 0 var(--space-3);
     }
 
-    .axis-title {
+    .axis-title:is(.gpa-chart, .gpa-chart *) {
       display: none;
     }
 
-    .y-ticks {
+    .y-ticks:is(.gpa-chart, .gpa-chart *) {
       grid-column: 1;
     }
 
-    .dots-ticks span {
+    .dots-ticks:is(.gpa-chart, .gpa-chart *) span:is(.gpa-chart, .gpa-chart *) {
       right: var(--space-2);
     }
 
-    :global(.chart-card[data-view="dots"]) .mark {
+    .chart-card[data-view="dots"] .mark:is(.gpa-chart, .gpa-chart *) {
       width: 0.48rem;
       height: 0.48rem;
       border-width: 1.5px;
     }
 
-    .plot,
-    .x-ticks {
+    .plot:is(.gpa-chart, .gpa-chart *),
+    .x-ticks:is(.gpa-chart, .gpa-chart *) {
       grid-column: 2;
     }
 
-    .plot svg {
+    .plot:is(.gpa-chart, .gpa-chart *) svg:is(.gpa-chart, .gpa-chart *) {
       height: 132px;
     }
 
-    .x-ticks .thin {
+    .x-ticks:is(.gpa-chart, .gpa-chart *) .thin:is(.gpa-chart, .gpa-chart *) {
       display: inline;
     }
 
-    .x-ticks .minor {
+    .x-ticks:is(.gpa-chart, .gpa-chart *) .minor:is(.gpa-chart, .gpa-chart *) {
       display: none;
     }
   }
 
   @media (forced-colors: active) {
-    .bar-gpa,
-    .mark,
-    .tip .swatch {
+    .bar-gpa:is(.gpa-chart, .gpa-chart *),
+    .mark:is(.gpa-chart, .gpa-chart *),
+    .tip:is(.gpa-chart, .gpa-chart *) .swatch:is(.gpa-chart, .gpa-chart *) {
       forced-color-adjust: none;
     }
 
-    .pattern-stripe {
+    .pattern-stripe:is(.gpa-chart, .gpa-chart *) {
       fill: Canvas;
     }
   }

@@ -1,0 +1,163 @@
+// The GPA chart's parts that repeat for every term (up to about 60): bars,
+// columns with their tips, x-axis ticks and the table's rows, each built as
+// one string (ui/markup). gpa-chart.astro works out the geometry.
+import { termReportRow } from "../../domain/course/term-citations.ts";
+import {
+  formatPdfPages,
+  inlinePdfHref,
+  plainCsvHref,
+  type TermSource,
+} from "../../domain/course/term-source.ts";
+import { formatShortGpa } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import { attr, markup, type Markup } from "../markup/markup.ts";
+import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
+import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
+import type { GpaSeries } from "./gpa-series.ts";
+
+export interface GpaBar {
+  readonly x: string;
+  readonly y: string;
+  readonly width: string;
+  readonly height: string;
+  readonly active: boolean;
+  readonly outOfWindow: boolean;
+}
+
+export interface GpaColumn {
+  readonly term: string;
+  readonly id: string;
+  readonly style: string;
+  readonly side: "start" | "end";
+  readonly active: boolean;
+  readonly outOfWindow: boolean;
+  readonly href: string | undefined;
+  readonly tabIndex: number;
+  readonly actionLabel: string | undefined;
+  readonly values: readonly {
+    readonly name: string;
+    readonly tone: GpaSeries["tone"];
+    readonly value: number | undefined;
+    /** The mark's `--y-bars` and `--y-dots`, when there is a value. */
+    readonly markStyle: string | undefined;
+  }[];
+}
+
+const state = (item: { active: boolean; outOfWindow: boolean }) =>
+  `${item.active ? " active" : ""}${item.outOfWindow ? " out-of-window" : ""}`;
+
+/** Each series' bars, one group per series. */
+export function barsMarkup(
+  drawn: readonly { tone: GpaSeries["tone"]; bars: readonly GpaBar[] }[],
+): Markup {
+  return markup`${drawn.map(
+    (s) =>
+      markup`<g class="series ${s.tone}">${s.bars.map(
+        (bar) =>
+          markup`<rect class="bar-gpa${state(bar)}" x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}"/>`,
+      )}</g>`,
+  )}`;
+}
+
+/** The term columns: their marks, tip and, when it filters, the link. */
+export function columnsMarkup(columns: readonly GpaColumn[]): Markup {
+  const tapAgainClear = t(m.tapAgainClear);
+  const tapAgainFilter = t(m.tapAgainFilter);
+  return markup`${columns.map((column) => {
+    const marks = column.values.map((v) =>
+      v.markStyle === undefined
+        ? undefined
+        : markup`<span class="mark ${v.tone}" style="${v.markStyle}"></span>`,
+    );
+    const tipRows = column.values.map(
+      (v) =>
+        markup`<span class="tip-row"><span class="swatch ${v.tone}"></span>${
+          v.value === undefined
+            ? t(m.tipNoGrades, { name: v.name })
+            : t(m.tipValue, { name: v.name, gpa: formatShortGpa(v.value) })
+        }</span>`,
+    );
+    const tip = markup`<strong>${column.term}</strong>${tipRows}`;
+    return column.href !== undefined
+      ? markup`<a class="column ${column.side} clickable${state(column)}" href="${column.href}" style="${column.style}" tabindex="${column.tabIndex}"${attr("aria-label", column.actionLabel)} aria-describedby="${column.id}"${attr("aria-current", column.active ? "true" : undefined)}>${marks}<div class="tip" id="${column.id}">${tip}<span class="tip-hint">${column.active ? tapAgainClear : tapAgainFilter}</span></div></a>`
+      : markup`<div class="column ${column.side}${state(column)}" style="${column.style}" role="img" tabindex="${column.tabIndex}" aria-labelledby="${column.id}">${marks}<div class="tip" id="${column.id}">${tip}</div></div>`;
+  })}`;
+}
+
+/** The x-axis term labels, thinned on desktop and on phones. */
+export function xTicksMarkup(
+  terms: readonly string[],
+  every: { readonly desktop: number; readonly phone: number },
+  leftOf: (index: number) => string,
+): Markup {
+  return markup`${terms.map((term, index) => {
+    const classes = [
+      index % every.desktop !== 0 ? "thin" : "",
+      index % every.phone !== 0 ? "minor" : "",
+    ]
+      .filter((c) => c !== "")
+      .join(" ");
+    return markup`<span${attr("class", classes === "" ? undefined : classes)} style="left:${leftOf(index)}">${term}</span>`;
+  })}`;
+}
+
+/** The table view's rows, newest term first, with each term's sources. */
+export function tableRowsMarkup(table: {
+  readonly terms: readonly string[];
+  readonly series: readonly GpaSeries[];
+  readonly rowSources: readonly (TermSource | undefined)[];
+  readonly hasSources: boolean;
+  readonly reportable: boolean;
+}): Markup {
+  const { terms, series, rowSources } = table;
+  const noGradesLabel = t(m.noGrades);
+  const csvLabel = t(m.sourceCsv);
+  const reportTitle = t(m.sourceReportTitle);
+  return markup`${[...terms.keys()].reverse().map((index) => {
+    const termLabel = terms[index] ?? "";
+    const source = rowSources[index];
+    const pages = source === undefined ? undefined : formatPdfPages(source);
+    const pdfHref = source === undefined ? undefined : inlinePdfHref(source);
+    const csvHref =
+      source === undefined ? undefined : plainCsvHref(source.cleanCsvUrl);
+    const rowGpa =
+      series.length > 1
+        ? (series[1]?.values[index] ?? series[0]?.values[index])
+        : series[0]?.values[index];
+    const report =
+      table.reportable &&
+      source !== undefined &&
+      (pdfHref !== undefined || csvHref !== undefined)
+        ? {
+            className: "source-report-btn",
+            row: termReportRow(
+              { termCode: source.termCode, termLabel, gpa: rowGpa },
+              source,
+              { pdfHref, pdfPages: pages, csvHref },
+            ),
+            label: t(m.sourceReportAria, { term: termLabel }),
+            title: reportTitle,
+          }
+        : undefined;
+    const cells = series.map((s) => {
+      const value = s.values[index];
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}</td>`;
+    });
+    const sourceCell = table.hasSources
+      ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(
+          {
+            pdfHref,
+            pdfLabel:
+              pages === undefined
+                ? t(m.sourcePdf)
+                : t(m.sourcePdfWithPages, { pages }),
+            csvHref,
+            csvLabel,
+            csvWrapClass: "source-csv-wrap",
+            report,
+          },
+        )}</span></td>`
+      : undefined;
+    return markup`<tr><th scope="row" data-sort="${index}">${termLabel}</th>${cells}${sourceCell}</tr>`;
+  })}`;
+}

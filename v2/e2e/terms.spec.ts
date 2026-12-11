@@ -19,13 +19,14 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     // Graded historical terms are grouped by academic year newest first.
     const firstYear = page.locator(".year-row").first();
     await expect(firstYear).toContainText("2025-2026");
-    await expect(firstYear.getByRole("link", { name: /Spring 2026/ })).toHaveAttribute(
-      "href",
-      "/terms/spring-2026",
-    );
+    await expect(
+      firstYear.getByRole("link", { name: /Spring 2026/ }),
+    ).toHaveAttribute("href", "/terms/spring-2026");
 
     // No GPA numbers in the almanac index.
-    await expect(page.locator(".terms-index")).not.toContainText(/\b[0-4]\.\d\d\b/);
+    await expect(page.locator(".terms-index")).not.toContainText(
+      /\b[0-4]\.\d\d\b/,
+    );
   });
 
   test("/terms/spring-2026 shows graded status, courses without GPAs, popular subjects, and adjacent nav", async ({
@@ -50,14 +51,20 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     );
 
     // Popular subjects link into search filtered by subject + term.
-    const subjectChip = page.locator(".term-detail .subject-chips .chip").first();
+    const subjectChip = page
+      .locator(".term-detail .subject-chips .chip")
+      .first();
     await expect(subjectChip).toBeVisible();
     await expect(subjectChip).toHaveAttribute(
       "href",
       /^\/search\?subjects=\d+&term=1264$/,
     );
 
-    // Previous and next semester navigation work.
+    // Previous and next semester navigation work: Summer 2026 lists
+    // courses only, then Fall 2026 awaits its grades.
+    await page.locator(".term-nav a.next").click();
+    await expect(page).toHaveURL(/\/terms\/summer-2026$/);
+    await expect(page.locator(".status-pill.directory-only")).toBeVisible();
     await page.locator(".term-nav a.next").click();
     await expect(page).toHaveURL(/\/terms\/fall-2026$/);
     await expect(

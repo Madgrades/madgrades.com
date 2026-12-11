@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { defineGolden } from "../../../e2e/golden.ts";
-import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 
 defineGolden({
   name: "gpa-chart",
@@ -32,24 +31,9 @@ defineGolden({
   },
 });
 
-// The e2e fixture has no per-term provenance, so the table has no Sources
-// column; the test puts one row's real source cell markup into the table to
-// check the chart's styles leave its report icon at its own size.
+// The table's Sources column: the chart's styles leave each row's report
+// icon at its own size.
 test.describe("gpa-chart table source cell", () => {
-  const sourceCell = termSourceLinksMarkup({
-    pdfHref: "/sources/pdf/1262.pdf#page=338",
-    pdfLabel: "Grade Report p. 338",
-    csvHref: "https://github.com/Madgrades/madgrades-data/blob/main/1262.csv?plain=1#L1",
-    csvLabel: "CSV",
-    csvWrapClass: "source-csv-wrap",
-    report: {
-      className: "source-report-btn",
-      row: { termLabel: "Spring 2026", gpa: "3.10" },
-      label: "Report a data issue for Spring 2026",
-      title: "Report a data issue",
-    },
-  }).html;
-
   for (const [locale, tableLabel] of [
     ["en-US", "Table"],
     ["zh-CN", "表格"],
@@ -67,12 +51,6 @@ test.describe("gpa-chart table source cell", () => {
             .getByRole("button", { name: tableLabel, exact: true })
             .click();
           const row = card.locator("table tbody tr").first();
-          await row.evaluate((tr, html) => {
-            tr.insertAdjacentHTML(
-              "beforeend",
-              `<td class="source-cell"><span class="source-cell-inner">${html}</span></td>`,
-            );
-          }, sourceCell);
 
           const icon = row.locator(".source-report-btn svg");
           const iconBox = await icon.boundingBox();

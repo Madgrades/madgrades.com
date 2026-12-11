@@ -12,6 +12,7 @@ describe("SourcesCalculation", () => {
         id: "sources",
         blocks: [
           {
+            mark: "†",
             grades: gradesFromCounts({
               A: 120,
               AB: 80,
@@ -52,6 +53,9 @@ describe("SourcesCalculation", () => {
     });
     expect(html).toContain('<details id="sources"');
     expect(html).not.toContain('id="sources" open');
+    // With one GPA, the whole disclosure is its dagger's footnote.
+    expect(html).toMatch(/<details id="sources"[^>]*data-footnote[^>]*tabindex="-1"/);
+    expect(html).toMatch(/data-footnote-mark>†<\/span> Weighted GPA/);
     expect(html).toContain("Sources &amp; calculation");
     expect(html).toContain("1 grade report");
     expect(html).toContain("<math");
@@ -71,7 +75,7 @@ describe("SourcesCalculation", () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourcesCalculation, {
       props: {
-        blocks: [{ grades: { kind: "none" }, citations: [] }],
+        blocks: [{ mark: "†", grades: { kind: "none" }, citations: [] }],
       },
     });
     expect(html).not.toContain("<details");
@@ -92,6 +96,7 @@ describe("SourcesCalculation", () => {
         blocks: [
           {
             anchorId: "sources-selection",
+            mark: "†",
             grades: gradesFromCounts({
               A: 10,
               AB: 0,
@@ -107,6 +112,7 @@ describe("SourcesCalculation", () => {
           },
           {
             anchorId: "sources-cumulative",
+            mark: "‡",
             grades: gradesFromCounts({
               A: 0,
               AB: 0,
@@ -146,9 +152,15 @@ describe("SourcesCalculation", () => {
     expect(cumulative).toContain("1252.pdf");
     // Each calculation is a section headed by its GPA, with its reports as a
     // nested, lower-level heading.
+    // Each is the footnote of its GPA's dagger: focusable, and headed by the
+    // dagger's own mark; the folded summary repeats both marks.
     expect(selection).toMatch(
-      /^id="sources-selection"[^>]*>\s*<h3[^>]*>Weighted GPA/,
+      /^id="sources-selection"[^>]*data-footnote[^>]*tabindex="-1"[^>]*>\s*<h3[^>]*><span class="sc-mark[^"]*" data-footnote-mark>†<\/span> Weighted GPA/,
     );
+    expect(cumulative).toMatch(
+      /<span class="sc-mark[^"]*" data-footnote-mark>‡<\/span> Weighted GPA/,
+    );
+    expect(html).toMatch(/<span aria-hidden="true">† ‡ <\/span>/);
     expect(selection).toMatch(
       /<div class="sc-reports"><h4[^>]*>UW-Madison Office of the Registrar grade reports \(1\)<\/h4>/,
     );

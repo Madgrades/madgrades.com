@@ -26,7 +26,8 @@ export const shortlistCompareMessages = {
   },
   share: /*i18n*/ {
     id: "shortlist.share",
-    comment: "Short verb label for opening the Share drawer with QR code and link",
+    comment:
+      "Short verb label for opening the Share drawer with QR code and link",
     message: "Share",
   },
   clearAll: /*i18n*/ {
@@ -239,5 +240,11 @@ export const shortlistCompareMessages = {
     comment:
       "Accessible label for the superscript dagger footnote link beside a shortlisted course's GPA",
     message: "View GPA calculation and sources for {course}",
+  },
+  footnoteReports: /*i18n*/ {
+    id: "shortlist.footnoteReports",
+    comment:
+      "Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page",
+    message: "Registrar grade reports for {course}",
   },
 };

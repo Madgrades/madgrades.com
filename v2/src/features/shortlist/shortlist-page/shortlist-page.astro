@@ -24,6 +24,7 @@ import {
 import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
+import { sourcesCalculationMessages as sc } from "../../../ui/sources-calculation/sources-calculation.messages.ts";
 import { shortlistPageMessages as m } from "./shortlist-page.messages.ts";
 
 interface Props {
@@ -95,7 +96,12 @@ const labels: ShortlistCompareLabels = {
   levelLabel: t(cm.levelLabel),
   levelBand: t(cm.levelBand, { level: "{level}" }),
   levelUnder100: t(cm.levelUnder100),
-  sourcesFootnoteAria: t(cm.sourcesFootnoteAria, { course: "{course}" }),
+  footnotes: {
+    daggerAria: t(cm.sourcesFootnoteAria, { course: "{course}" }),
+    heading: t(sc.heading),
+    gpaHeading: t(sc.gpaHeadingScoped, { scope: "{scope}" }),
+    reports: t(cm.footnoteReports, { course: "{course}" }),
+  },
 };
 ---
 

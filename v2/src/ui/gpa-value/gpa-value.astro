@@ -4,13 +4,14 @@
 // sources (docs/GPA-PROVENANCE.md).
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import GpaScale from "../gpa-scale/gpa-scale.astro";
 import { gpaValueMessages as m } from "./gpa-value.messages.ts";
 
 interface Props {
   gpa: number;
-  /** Where the calculation is: the page's `#sources`, or another page's. */
-  sourcesHref: string;
+  /** The calculation's footnote further down this page, and its mark. */
+  footnote: FootnoteRef;
   /** "eyebrow" sets the label small and uppercase, as on semester pages. */
   labelStyle?: "title" | "eyebrow";
   /** "compact" sets the number inline with a smaller label, as in a card. */
@@ -22,7 +23,7 @@ interface Props {
 
 const {
   gpa,
-  sourcesHref,
+  footnote,
   labelStyle = "title",
   size = "hero",
   footnoteLabel = t(m.sourcesFootnoteAria),
@@ -36,7 +37,7 @@ const scope = Astro.slots.has("scope")
 ---
 
 <Tag class={size === "compact" ? "gpa-value gpa compact" : "gpa-value gpa"}>
-  <span class="numeral big" data-sources={sourcesHref}>
+  <span class="numeral big" data-sources={footnote.href}>
     {formatShortGpa(gpa)}
   </span>
   <span class="gpa-text">
@@ -44,12 +45,8 @@ const scope = Astro.slots.has("scope")
     <span class:list={["label", labelStyle]}>
       <slot name="label" />
       <sup class="gpa-sup">
-        <a
-          class="gpa-footnote"
-          href={sourcesHref}
-          aria-label={footnoteLabel}
-        >
-          †
+        <a class="gpa-footnote" href={footnote.href} aria-label={footnoteLabel}>
+          {footnote.mark}
         </a>
       </sup>
     </span>

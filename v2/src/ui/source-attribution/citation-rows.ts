@@ -2,9 +2,14 @@ import {
   termCitationId,
   type TermCitation,
 } from "../../domain/course/term-citations.ts";
-import { gpaGrades, gpaOf, type GradeCounts } from "../../domain/grades/grades.ts";
+import {
+  gpaGrades,
+  gpaOf,
+  type GradeCounts,
+} from "../../domain/grades/grades.ts";
 import { formatCount, formatList, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import { termFootnoteMark } from "../../domain/share/footnote-mark.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
@@ -26,9 +31,17 @@ export function citationRowsMarkup(
   const selectedLabel = t(m.selectedTerm);
   const csvLabel = t(m.csv);
   const reportTitle = t(m.reportIssue);
+  // A row a table GPA's § links to is that GPA's footnote: focusable, it
+  // starts with the same mark, then names its term. Built once per list.
+  const mark =
+    idPrefix === undefined
+      ? undefined
+      : markup`<span class="citation-mark" data-footnote-mark>${termFootnoteMark}</span> `;
+  const footnote =
+    idPrefix === undefined ? undefined : markup` data-footnote tabindex="-1"`;
   return markup`${citations.map((citation) => {
     const marked = card && citation.highlighted;
-    const term = markup`<span class="citation-term">${citation.termLabel}</span>`;
+    const term = markup`<span class="citation-term">${mark}${citation.termLabel}</span>`;
     const links = termSourceLinksMarkup({
       pdfHref: citation.pdfHref,
       pdfLabel:
@@ -59,7 +72,7 @@ export function citationRowsMarkup(
       id === undefined || citation.counts === undefined
         ? undefined
         : markup`<span class="citation-gpa">${gpaLine(citation.counts)}</span>`;
-    return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
+    return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}${footnote}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
   })}`;
 }
 

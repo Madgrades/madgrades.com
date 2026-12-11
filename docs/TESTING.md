@@ -109,6 +109,32 @@ for the island's text box, since a click on the native select it replaces
 is lost on a slow hydration (a cold `npm run dev`). A known broken spec
 is marked `fixme` with a reason and an issue.
 
+## Checks against the beta
+
+Every automated run against a deployed site (Playwright with `BASE_URL`,
+`npm run check-examples`, `npm run lighthouse`, a load or parity script)
+sends the check key, so its pages never spend real visitors' API budget.
+The API limits the site key per network, and our machines share theirs
+with people: on 2026-12-11 a check at 3 pages a second from a home network
+gave a person on the same network "Slow down" on the beta.
+
+- The key is `MADGRADES_CHECK_KEY` in the beta's `.env`, read by api-v2.
+  Agents keep a copy in `~/.config/madgrades/check-key` (mode 600), or set
+  `MADGRADES_CHECK_KEY` in the shell; never print it or commit it.
+- Send it in the `madgrades_check` cookie. The site forwards it to the API
+  as `madgrades-check`, and the API counts the run's calls in one bucket
+  for all checks, the size of one network's. A wrong or missing key is an
+  ordinary visitor.
+- `scripts/check-identity.ts` does it: `checkHeaders()` for `fetch`,
+  `checkCookies(baseUrl)` for a browser. `playwright.config.ts` and the
+  scripts above use it; a new script that loads a deployed site's pages
+  must too.
+- A run that tests the visitors' limit itself (how fast one visitor may
+  go) leaves the cookie off on purpose, keeps it short, and says so.
+- Cloudflare may answer a page from its cache, which reaches neither the
+  site nor the API; add a query parameter the site ignores (`?fresh=...`)
+  to make each URL new.
+
 ## Production checks
 
 Read-only, as one dedicated test account that is reused. Never create

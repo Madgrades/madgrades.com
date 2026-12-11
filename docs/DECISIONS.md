@@ -357,6 +357,23 @@ a new entry, not an edit.
     It is the price of painting the page once instead of in pieces.
   - Chromium only (124+); other browsers ignore the hint and keep their
     own rendering.
+- **v1 sends one GA4 `page_view` per page** (2026-12-11, #630). The
+  `config` call in `v1/index.html` has `send_page_view: false`, and the
+  router's `AnalyticsTracker` in `v1/src/App.jsx` sends every `page_view`,
+  the first load's included. Before, a full page load sent two: one from
+  `config` and one from the router about 500 ms later. In-app navigations
+  already sent one. v2 sends one per page too.
+  - GA4 trends for v1 shift on 2026-12-11: views per user drop (a visit of
+    one page counted two) and the engagement rate drops, since two
+    `page_view`s made almost every session "engaged". Compare v1 with
+    itself only across this date with that in mind.
+  - Measured with Playwright against a local build with the production
+    measurement ID and every collect hit answered locally: an initial load
+    and two in-app navigations sent 2, 3 and 4 `page_view`s in total
+    before, and 1, 2 and 3 after.
+  - The test property (G-NYF11M3ZPW) sends a `page_view` on load even with
+    `send_page_view: false`, and another on each history change, so count
+    hits against the production ID only.
 
 ## Product
 
@@ -660,3 +677,62 @@ a new entry, not an edit.
   an IntersectionObserver at half visibility, no extra script. Sources:
   Google tag docs ("Configure parameters for all events", "Send events",
   enhanced measurement), MDN `pagehide` and sessionStorage.
+- **List rows cite their counts and shares through the page they open**
+  (2026-12-11, engineering lead, #597). List rows (subject and instructor
+  directories, search and home course rows, search box suggestions, a
+  course page's instructor tiles) show grade counts, shares and mini
+  histograms, not headline GPAs, and get no † of their own. Each row links
+  to its page, whose headline GPA is cited through `ui/gpa-value`; that page
+  is the row's citation, the same rule #590 set for the course pickers'
+  notes. A † per row would add clutter and pull attention to numbers in
+  lists (the no-grade-hunting rule). `gpa-provenance.test.ts` classifies
+  these modules as `citedByPage` and fails if one of the rows formats a GPA.
+  The shortlist OG card's "COMBINED GPA" stays as labelled: an image cited
+  by its credit line. Details in docs/GPA-PROVENANCE.md.
+- **Delete the unreachable explore page, table and rows** (2026-12-11,
+  engineering lead, #598). `/explore/*` redirects to search, so no route,
+  import or story rendered `features/explore`'s page, table, row or
+  `loadExplore`; the table was the only list UI that printed a GPA per row,
+  without a †. Deleting it empties the convention test's known gaps.
+  `explore-query.ts` and `explore-redirect.ts` stay: the redirect and the
+  subject page use them.
+- **Retry a 1 s rate limit once, and give checks their own identity**
+  (2026-12-11, api.madgrades.com#269). A person on the beta got "Slow
+  down" after a check on the same network drained their shared API budget.
+  The API now sizes the site key's limit for shared campus and carrier NAT
+  addresses and counts calls carrying the check key in a bucket of their
+  own (its docs/DECISIONS.md has the sizing and sources). The site retries
+  a call the API rejects with `retry-after: 1` once, after a second, since
+  such a burst clears by then and a person would rather wait a second than
+  see an error page; a longer wait fails at once, so an overload doesn't
+  hold renders. Checks send the key in a cookie rather than a header, so
+  a browser sends it only to the site and never to third parties, and the
+  site forwards it only when it is plain visible ASCII of at most 256
+  characters.
+- **The v2 rollout splits madgrades.com at Caddy, with a small decider**
+  (2026-12-11, owner request, #633). Both variants serve madgrades.com at
+  the same URLs, so links, bookmarks and search results keep working,
+  which relies on v2's parity with v1's URLs (the URL parity check,
+  docs/DEPLOYMENT.md). Caddy on the production stack already fronts the
+  site, so it fronts v1 too, and asks `madgrades-stack split`
+  (Madgrades/dockerfiles, `stack-tools/src/split.rs`) for each request's
+  variant through `forward_auth`. The bucket is SHA-256 of
+  `v2_rollout:<salt>:<mg_vid>` mod 10000, new when below the percent: a
+  hash of the experiment id keeps later experiments independent (#635),
+  and a fixed order makes every ramp step move visitors one way only.
+  Alternatives: the v2 site as the front door proxying v1 (simple, but
+  classic would fail whenever the site does), Caddy alone (its
+  expressions have no hash function), Cloudflare Workers (past the free
+  tier at the site's request volume, and outside the repo). If the
+  decider or the site fails, Caddy serves classic. The percent and a
+  force-classic switch are pinned in `compose.production.yml`; the
+  deployer rolls the decider without dropping a request. Pages are
+  `Vary: Cookie` and private, and Cloudflare caches no HTML on
+  madgrades.com, so no page is shared across variants. Per-variant
+  operational numbers come from Caddy's access log on the host
+  (`scripts/rollout/report`), behaviour from GA4 (`experiment`,
+  `variant`, `experiment_exposure`). Sources: Caddy's `forward_auth`
+  and `handle_errors` docs (caddyserver.com/docs/caddyfile/directives),
+  Cloudflare's default cache behaviour for HTML
+  (developers.cloudflare.com/cache/concepts/default-cache-behavior),
+  Google's guidance on A/B tests and search (developers.google.com/search/docs/crawling-indexing/website-testing).

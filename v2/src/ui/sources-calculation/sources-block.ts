@@ -2,6 +2,7 @@ import type { TermReportEntity } from "../../domain/course/data-issue-report.ts"
 import type { TermCitation } from "../../domain/course/term-citations.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
 import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
+import type { FootnoteMark } from "../../domain/share/footnote-mark.ts";
 
 /**
  * One GPA the "Sources & calculation" disclosure explains: its weighted
@@ -12,6 +13,8 @@ import type { NonLetterGrades } from "../../domain/grades/non-letter-grades.ts";
 export interface SourcesBlock {
   /** In-page anchor for this block; absent when the page has one block. */
   readonly anchorId?: string | undefined;
+  /** The mark of the dagger beside this GPA, which the block's heading repeats. */
+  readonly mark: FootnoteMark;
   readonly grades: Grades;
   readonly nonLetter?: NonLetterGrades | undefined;
   readonly scopeLabel?: string | undefined;

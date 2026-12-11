@@ -13,6 +13,7 @@ import {
 import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
 import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import type { FootnoteRef } from "../../../domain/share/footnote-mark.ts";
 import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
@@ -45,8 +46,8 @@ interface Props {
   fallbackNotice?: string | undefined;
   /** Course code for the shortlist Save button. */
   saveCode?: string | undefined;
-  /** In-page anchor (e.g. "#sources") for the GPA's calculation. */
-  sourcesHref: string;
+  /** The GPA's calculation further down the page, and its dagger's mark. */
+  footnote: FootnoteRef;
 }
 const {
   title,
@@ -60,7 +61,7 @@ const {
   driftHint,
   fallbackNotice,
   saveCode,
-  sourcesHref,
+  footnote,
 } = Astro.props;
 
 /** "COMP SCI 577" as its subject and its number. */
@@ -141,7 +142,7 @@ function parts(listing: Listing): { subject: string; number: string } {
   <h1>{title}</h1>
   {grades.kind === "graded" && (
     <div class="facts">
-      <GpaValue gpa={gpaOf(grades.counts)} sourcesHref={sourcesHref}>
+      <GpaValue gpa={gpaOf(grades.counts)} footnote={footnote}>
         {scope !== undefined && <Fragment slot="scope">{scope}</Fragment>}
         <TimeframePopover
           slot="label"

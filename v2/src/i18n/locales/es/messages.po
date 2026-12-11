@@ -333,11 +333,6 @@ msgstr "{instructor} impartió este curso en {term}, sin calificaciones con letr
 msgid "instructor.chartTitle"
 msgstr "{instructor}: Acumulado"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.valueLabel"
-msgstr "{label}:"
-
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -807,11 +802,6 @@ msgid "searchFilters.apply"
 msgstr "Aplicar filtros"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.apply"
-msgstr "Aplicar filtros"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "Pregunta a Claude, ChatGPT, Google Gemini, Grok u otro asistente de IA sobre las calificaciones de UW Madison y las consultará en Madgrades. Gratis, sin cuenta."
@@ -862,16 +852,6 @@ msgstr "GPA promedio"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Las notas sin GPA (S/U, CR/N, P, bajas, incompletos, NW, NR y calificaciones SD/UD de COVID de primavera de 2020) se excluyen del GPA. Los totales acumulados abarcan todos los trimestres disponibles, por lo que filtrar por años recientes ayuda al comparar cursos cuya calificación cambió con las décadas."
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.countAvg"
-msgstr "Prom. de calificaciones"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.gpa"
-msgstr "GPA prom."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1061,11 +1041,6 @@ msgstr "Cita o imprime cualquier página"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
 msgstr "Citar esta página"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.omitted"
-msgstr "Las clases demasiado pequeñas para reportar se omiten."
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
 #. js-lingui-explicit-id
@@ -1382,16 +1357,6 @@ msgid "subject.courses"
 msgstr "Cursos"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.courses"
-msgstr "Cursos"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.course"
-msgstr "Cursos"
-
-#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingHeading"
 msgstr "Cursos publicados"
@@ -1637,27 +1602,6 @@ msgid "sourcesCalculation.excludedNonLetter"
 msgstr "Excluye {count, plural, one {# calificación sin letra} other {# calificaciones sin letra}} (S, U, CR, N, P, I, NW, NR, Other)."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.heading"
-msgstr "Explorar"
-
-#. The name of the tabs that switch between courses, instructors and subjects.
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entities"
-msgstr "Explorar por"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.pageTitle"
-msgstr "Explorar cursos de UW-Madison"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.description"
-msgstr "Explora cursos, profesores y materias de UW-Madison por GPA y calificaciones otorgadas."
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
 msgstr "Los registros extraídos pasan por auditorías periódicas de precisión frente a los PDF originales del Registro. Si un número, curso o instructor parece incorrecto, usa el enlace Reportar un error de datos en cualquier gráfico o tabla, <0>abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1> para que podamos investigarlo y corregirlo."
@@ -1741,16 +1685,6 @@ msgstr "Filtrar gráfica por {name}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "Filtrar cursos"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterInstructors"
-msgstr "Filtrar profesores"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterSubjects"
-msgstr "Filtrar materias"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -2096,16 +2030,6 @@ msgstr "Profesores"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.instructors"
-msgstr "Profesores"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.instructors"
-msgstr "Profesores"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.instructor"
 msgstr "Profesores"
 
 #. js-lingui-explicit-id
@@ -2610,11 +2534,6 @@ msgid "nonLetterGrades.definition.NW"
 msgstr "Sin trabajo: inscrito en el curso pero entregó poco o ningún trabajo."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.noGpa"
-msgstr "Ninguno"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "No se encontró ninguno de los cursos de este enlace."
@@ -2636,11 +2555,6 @@ msgstr "Sin oferta reciente · último {term}"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.notTaught"
 msgstr "No impartido"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.none"
-msgstr "Nada coincide con estos filtros."
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -2905,6 +2819,12 @@ msgstr "CSV sin procesar"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.summary"
 msgstr "Rehecho para lograr datos más precisos y páginas más rápidas, con un aspecto nuevo que sigue sintiéndose como el Madgrades de siempre."
+
+#. Link at the end of a shortlisted course's GPA footnote to the per-term Registrar grade reports listed on that course's page
+#. js-lingui-explicit-id
+#: src/islands/shortlist-compare/shortlist-compare.messages.ts
+msgid "shortlist.footnoteReports"
+msgstr "Informes de calificaciones de la Oficina de Registro para {course}"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -3492,16 +3412,6 @@ msgstr "Algo salió mal"
 msgid "searchFilters.sortBy"
 msgstr "Ordenar por"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.sheetSortBy"
-msgstr "Ordenar por"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.sortBy"
-msgstr "Ordenar por {column}"
-
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3602,16 +3512,6 @@ msgstr "Materias"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.subjects"
-msgstr "Materias"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.subjects"
-msgstr "Materias"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.subject"
 msgstr "Materias"
 
 #. js-lingui-explicit-id
@@ -3731,16 +3631,6 @@ msgid "gpaChart.term"
 msgstr "Semestre"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.gpa"
-msgstr "GPA promedio otorgado a los estudiantes."
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.countAvg"
-msgstr "Número promedio de estudiantes por registro de distribución de calificaciones. Suele equivaler al promedio por sección del curso."
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr "Los datos se proporcionan tal cual, sin garantía de ningún tipo."
@@ -3788,11 +3678,6 @@ msgid "whatsNew.launch.sources.alt"
 msgstr "El panel Fuentes y cálculo de COMP SCI 577: la fórmula del GPA ponderado y, para cada semestre, la página del informe de calificaciones del Registro con su CSV y un botón para reportar."
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.total"
-msgstr "Número total de estudiantes con calificaciones reportadas."
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
 msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Google AdSense para mostrar un anuncio en la página de búsqueda. Ambos usan cookies."
@@ -3833,21 +3718,11 @@ msgstr "Periodo"
 msgid "courseFilters.toTerm"
 msgstr "Hasta"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.total"
-msgstr "Total de calificaciones"
-
 #. Row label for total A to F grades on record
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.totalGradesLabel"
 msgstr "Total de calificaciones"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.coverage"
-msgstr "Los totales cuentan cada semestre desde {term}, incluidos los veranos."
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

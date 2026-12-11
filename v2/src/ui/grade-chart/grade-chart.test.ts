@@ -46,19 +46,19 @@ describe("GradeChart", () => {
             name: "Cumulative",
             tone: "primary",
             grades: gradesFromCounts(counts),
-            sourcesHref: "#sources-cumulative",
+            footnote: { href: "#sources-cumulative", mark: "‡" },
           },
           {
             name: "DENISE RATTERMAN",
             tone: "compare",
             grades: gradesFromCounts(counts),
-            sourcesHref: "#sources-selection",
+            footnote: { href: "#sources-selection", mark: "†" },
           },
         ],
       },
     });
     expect(html).toMatch(
-      /Cumulative · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative" aria-label="View the GPA calculation for Cumulative">†<\/a><\/sup>/,
+      /Cumulative · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative" aria-label="View the GPA calculation for Cumulative">‡<\/a><\/sup>/,
     );
     expect(html).toMatch(
       /DENISE RATTERMAN · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection" aria-label="View the GPA calculation for DENISE RATTERMAN">†<\/a><\/sup>/,

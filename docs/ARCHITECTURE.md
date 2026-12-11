@@ -113,6 +113,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Printing: data folded into `<details>` or a "Show all" checkbox (`data-print-expand`) opens on `beforeprint` and is restored on `afterprint`; toggles and chevrons marked `data-print-hide` are hidden by the print stylesheet | `src/site/print-expand.ts`, started by the page layout; the rule in `src/theme/global.css` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
 | Visitor action events (GA4) | `track` in `src/api/browser/analytics-events.ts`, the one list of event names and params, sent through the layout's `window.analyticsEvent`; plain links (sources, reports, language) are read by `src/site/analytics-clicks.ts`; the plan for reading them is docs/ANALYTICS.md |
+| Footnote links: a dagger's footnote opens if folded and takes focus; Back puts focus back on the dagger | `src/site/footnote-links.ts`, started by the page layout; marks from `src/domain/share/footnote-mark.ts` |
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
@@ -128,8 +129,13 @@ No accounts. The site calls api-v2 with its site key
 `X-Forwarded-For` set to the visitor's address, so the API's per-visitor
 limits apply to people, not to the site, and `madgrades-page` set to one new
 UUID per page render, so the API counts that visitor's pages rather than
-calls. When the API says a visitor is over the limit, the page answers 429
-with the API's wait as `Retry-After` and says to slow down. The key never reaches the
+calls. A call over the limit for 1 s is tried once more after that second
+(`retryRateLimitedOnce` in `src/api/server/transport.ts`), so a brief burst
+from a shared address waits rather than failing. When the API still says a
+visitor is over the limit, the page answers 429 with the API's wait as
+`Retry-After` and says to slow down. A request with the `madgrades_check`
+cookie, one of our automated checks, forwards it as `madgrades-check` so the
+API counts it apart from visitors (docs/TESTING.md). The key never reaches the
 browser: islands ask this site's `/suggest/*` routes and content-hashed
 JSON files.
 

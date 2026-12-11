@@ -68,7 +68,7 @@ import {
 } from "../wire/wire-conversion.ts";
 import type { ApiTiming } from "./api-timing.ts";
 import { ResponseCache } from "./response-cache.ts";
-import { pageKey, visitorKey } from "./transport.ts";
+import { checkKey, pageKey, visitorKey } from "./transport.ts";
 
 /**
  * Reads `termSources` when the updated api-v2 proto descriptor is synced,
@@ -163,13 +163,19 @@ export class MadgradesApi {
 
   /**
    * The API for one page render by the visitor at `address`, whose calls
-   * `timing` records.
+   * `timing` records. `check` is the check key one of our automated checks
+   * sent, if it is one.
    */
-  forVisitor(address: string | undefined, timing: ApiTiming): VisitorApi {
+  forVisitor(
+    address: string | undefined,
+    timing: ApiTiming,
+    check?: string,
+  ): VisitorApi {
     return new VisitorApi(this, timing, {
       contextValues: createContextValues()
         .set(visitorKey, address)
-        .set(pageKey, crypto.randomUUID()),
+        .set(pageKey, crypto.randomUUID())
+        .set(checkKey, check),
     });
   }
 

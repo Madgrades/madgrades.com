@@ -90,18 +90,6 @@
   color: var(--color-text-muted);
 }
 
-/* Explore's table: no box and no column rules, a rule under each row. */
-[data-look="clean"] .explore-table table {
-  border: 0;
-  border-radius: 0;
-}
-
-[data-look="clean"] .explore-table th,
-[data-look="clean"] .explore-table td {
-  border-left: 0;
-  padding-inline: 0 var(--space-4);
-}
-
 /* The header's search box sits on the page, so it gets a border. */
 [data-look="clean"] .site-header .search-box-input {
   border: 1px solid var(--color-border);

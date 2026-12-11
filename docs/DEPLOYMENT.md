@@ -85,7 +85,7 @@ separately pinned v2 release for public testing.
 
 | Resource | What | Managed by |
 | --- | --- | --- |
-| Surge project | v1's static hosting | `prod.yml` and `staging.yml` |
+| Surge project | v1's static hosting | `prod.yml` |
 | GHCR `madgrades/madgrades.com` | v1 image | `build-and-publish.yml` |
 | Cloudflare zone madgrades.com | DNS, TLS, page cache | the owner, by hand |
 | The shared host | v2 beta stack, `madgrades-beta` Compose project | Madgrades/dockerfiles `beta/` |
@@ -101,7 +101,7 @@ chats or logs, or keep the only copy in a file.
 | --- | --- | --- |
 | `SITE_KEY` | api-v2 site key bound to the site's origin | v2 server (environment) |
 | `UPTIME_ROBOT_API_KEY` | read-only monitor key for the footer badge | v2 server (optional) |
-| `ENV_FILE`, `SURGE_LOGIN`, `SURGE_TOKEN` | v1 build settings and Surge deploy | `prod.yml`, `staging.yml` |
+| `ENV_FILE`, `SURGE_LOGIN`, `SURGE_TOKEN` | v1 build settings and Surge deploy | `prod.yml` |
 | `PUBLISHING_GITHUB_USERNAME`, `PUBLISHING_GITHUB_TOKEN` | GHCR push | `build-and-publish.yml` |
 
 The v2 server reads all settings at run time (Astro `astro:env` with secret

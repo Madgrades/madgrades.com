@@ -8,7 +8,7 @@ added here in the same PR.
 
 | Path | What it is |
 | --- | --- |
-| `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` and `staging.yml` until v2 replaces it |
+| `v1/` | Today's site: the React single-page app, built and deployed by `prod.yml` until v2 replaces it |
 | `v2/` | The new site: Astro, server-rendered on Node, reading api-v2 |
 | `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature. Only routes: tests and logic live with the feature (convention test `src/route-files.test.ts`) |
 | `v2/src/features/` | One folder per page area (home, search, course, explore, about, ai): its loader and components |

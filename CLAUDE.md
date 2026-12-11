@@ -17,7 +17,7 @@ this file, for agents that read that name.
 - `docs/`: architecture, decisions, design, testing, deployment,
   performance budgets.
 - `scripts/dev/`: worktree helpers.
-- `.github/`: CI (`v2.yml` for v2; `prod.yml`, `staging.yml`,
+- `.github/`: CI (`v2.yml` for v2; `prod.yml` and
   `build-and-publish.yml` for v1), issue templates, labels.
 - Generated code (listed in `.claude/protected-paths`) is gitignored. Never
   hand-edit or commit it.

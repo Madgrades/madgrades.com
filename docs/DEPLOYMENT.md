@@ -35,13 +35,15 @@ AdSense IDs, so beta traffic counts with madgrades.com's.
 `https://beta.madgrades.com` (or with `?beta=1` on a server whose
 `SITE_ORIGIN` is localhost or 127.0.0.1, or a dev build), v2
 server-renders `BetaBanner` with zero JS and zero CLS, linking back to the
-same path on `https://madgrades.com` and `mailto:hello@madgrades.com`, and
-emits `<meta name="robots" content="noindex" />`. `madgrades.com` renders
-no beta chrome. On v1, `BetaPreviewSeam` invites visitors to preview the
-equivalent path on `https://beta.madgrades.com` and can be dismissed via
-`localStorage`. It is off until `BETA_INVITE_ENABLED` in
-`v1/src/config/betaInvite.js` is set to `true`; merging that one-line
-change to `main` redeploys v1.
+same path on `https://madgrades.com` with `?variant=classic` and
+`mailto:hello@madgrades.com`, and emits
+`<meta name="robots" content="noindex" />`. `madgrades.com` renders no beta
+chrome. On v1, `BetaPreviewSeam` invites visitors to try the new variant on
+the same page (`?variant=new`, so the front door remembers the choice); it
+hides for visitors who already chose new and can be dismissed via
+`localStorage`. Production never links to beta.madgrades.com. The seam is
+on while `BETA_INVITE_ENABLED` in `v1/src/config/betaInvite.js` is `true`;
+merging a change to it on `main` redeploys v1.
 
 ## Resources
 

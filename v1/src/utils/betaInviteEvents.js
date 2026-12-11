@@ -22,7 +22,7 @@ export function betaInviteTracker(getGtag) {
       viewSent = true;
       send("beta_invite_view", { page_path: pagePath });
     },
-    // The link leaves for the beta at once, so the hit goes by sendBeacon,
+    // The link loads the new variant at once, so the hit goes by sendBeacon,
     // which the browser delivers after the page unloads.
     click(pagePath) {
       send("beta_invite_click", {

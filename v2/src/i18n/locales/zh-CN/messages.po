@@ -11,6 +11,11 @@ msgstr ""
 "Language: zh-CN\n"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
+msgstr "“开设时间”（秋春季、秋季、春季、夏季或不定期）依据课程近期开设的学期。“每年获得成绩的学生”是该课程近年开设期间每年获得成绩的平均学生人数。"
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr "（名称未知）"
@@ -571,6 +576,11 @@ msgstr "有 1 条建议"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各院系页面显示相同的成绩。教师信息来自 UW-Madison 的教学报告和课程表：合授班级计入每位教师，由助教主讲或未列出教师的班级可能不会显示在任何教师名下。"
+
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -862,6 +872,11 @@ msgid "gpaChart.summary"
 msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr "平均 GPA 按 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）计算每个 A 至 F 成绩，再除以这些成绩的数量。A 至 F 以外的成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。“全部时间”涵盖我们拥有的所有学期，因此比较评分方式随年代变化的课程时，请选择近几年。"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.gpaTitle"
 msgstr "平均 GPA：整门课程 vs. {instructor}"
@@ -877,11 +892,6 @@ msgstr "平均 GPA"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.filteredGpaStat"
 msgstr "平均 GPA"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpa"
-msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。非 GPA 成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。累计总计涵盖所有可用学期，因此跨数十年比较课程时，按近年筛选更有参考价值。"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1437,11 +1447,6 @@ msgstr "获学分：按学分/无学分制获得学分，不计入 GPA。"
 msgid "about.methodologyMatchingHeading"
 msgstr "跨院系课程与教师匹配"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyMatching"
-msgstr "跨院系合开班级会在所有相关院系下合并为同一课程开课记录，从而按院系、课程、教师和学期汇总成绩而不重复计算班级。教师信息来自 UW-Madison 院系教学报告与课程表：合授班级会同时计入每位列名教师，而助教主讲或未署名的班级可能不会归属到特定教师。"
-
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1558,11 +1563,6 @@ msgid "saveImage.save"
 msgstr "下载 PNG"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenance"
-msgstr "每门课程的每个学期均可端到端溯源：从教务处 PDF 页码到提取出的 CSV 行范围，再进入数据库并呈现到每张图表与表格。图表与分学期表格均直接提供归档 PDF 页码、源 CSV 行以及预填的数据问题反馈链接。"
-
-#. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.title"
 msgstr "人人都更易读"
@@ -1580,8 +1580,8 @@ msgstr "发邮件至 hello@madgrades.com"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenanceHeading"
-msgstr "端到端数据溯源"
+msgid "about.methodologyProvenance"
+msgstr "每张图表和表格都链接到其所依据的教务处 PDF 具体页面、我们从该页读取的 CSV 行，以及报告错误的表单。"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -1593,11 +1593,6 @@ msgstr "每一项数据都附有来源"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.experimental"
 msgstr "实验性"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyAudits"
-msgstr "提取的数据会定期对照原始教务处 PDF 进行准确性核查。如果发现数字、课程或教师信息有误，请点击任意图表或表格中的“报告数据问题”链接、<0>在 GitHub 上提交 issue</0> 或<1>发送邮件至 hello@madgrades.com</1>，以便我们核查并在数据管线中修复。"
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1823,11 +1818,6 @@ msgstr "GPA 计算方法"
 msgid "sourcesCalculation.gpaHeadingScoped"
 msgstr "GPA 计算方法（{scope}）"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpaHeading"
-msgstr "GPA、非 GPA 成绩与时间范围"
-
 #. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-equation/gpa-equation.messages.ts
@@ -1981,6 +1971,11 @@ msgid "gpaScale.howCalculated"
 msgstr "GPA 计算方式"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "GPA 的计算方式"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
@@ -1990,6 +1985,11 @@ msgstr "ECON 101 历年的成绩分布有什么变化？"
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.methodologyLink"
 msgstr "我们如何收集和核对数据"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "我们如何读取报告"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2693,11 +2693,6 @@ msgstr "{term}开设"
 msgid "home.offeredNextTerm.title"
 msgstr "{term}开设课程"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyCadence"
-msgstr "开设规律（秋春季、仅秋季、仅春季、夏季或不定期）基于近期有成绩的学期。每年约选课人数（~人/年）为近年活跃学年的平均有成绩人数。"
-
 #. State of a feature that is turned on in this browser
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -2850,11 +2845,6 @@ msgid "sourceAttribution.pdfArchive"
 msgstr "PDF 存档"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtractHeading"
-msgstr "PDF 提取与人数还原"
-
-#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr "选择任课教师进行对比"
@@ -2916,11 +2906,6 @@ msgstr "进行中：跨学期论文或研究课程尚未完成时的临时标记
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "由其他 UW-Madison 学生创建的项目，与 Madgrades 无关。"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtract"
-msgstr "UW-Madison 教务处公开的成绩分布 PDF 会列出每个班级的总人数以及保留一位小数的各等级百分比。我们的开源提取工具会将这些 PDF 解析为 CSV，并根据班级总人数与百分比还原整数成绩人数，因此受源报告四舍五入影响，单项人数可能存在约 1 人的误差。因人数过少被教务处隐藏（标为 ***）的班级会被排除而不会记为零，因此总计仅反映已公布人数的班级。"
 
 #. Accessible label for the generated QR code SVG
 #. js-lingui-explicit-id
@@ -3783,7 +3768,7 @@ msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处�
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyScale"
-msgstr "平均 GPA 旁的字母提示表示其所在位置：~B 表示距离 B（3.0）在 0.1 以内，B 至 AB 表示介于 3.0 与 3.5 之间。"
+msgstr "平均 GPA 旁的字母表示其在该等级中的位置：~B 表示距离 B（3.0）在 0.1 以内，“介于 B 和 AB 之间”表示在 3.0 与 3.5 之间。"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3823,6 +3808,11 @@ msgstr "简要说明"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.alt"
 msgstr "COMP SCI 577 的“来源与计算”面板：加权 GPA 公式，以及每个学期注册处成绩报告的页码、对应的 CSV 和报告按钮。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "UW-Madison 教务处公开的成绩报告是 PDF，列出每个班级的人数和各等级所占百分比（保留一位小数）。我们的开源工具将每份 PDF 转为表格（CSV），并根据班级人数和百分比算出各等级人数，因此人数可能相差约 1 人。人数过少的班级成绩会被教务处隐去（标为 ***），我们不计入这些班级，而不是将其记为零。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4186,6 +4176,11 @@ msgid "whatsNew.launch.everyone.body"
 msgstr "我们改进了深色模式，还加入了无障碍功能：高对比度模式，以及比较课程时带条纹的柱形。此外，网站已翻译成西班牙语和中文，方便你用这两种语言阅读。"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "我们会定期对照教务处 PDF 核查数据。如果发现数字、课程或教师信息有误，请点击任意图表或表格中的“报告数据问题”链接、<0>在 GitHub 上提交 issue</0> 或<1>发送邮件至 hello@madgrades.com</1>，以便我们核查并修复。"
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
 msgstr "我们全程使用加密连接（HTTPS），绝不以明文形式存储 API 密钥，并将服务器和数据库访问权限仅限于 Madgrades 的维护者。虽然没有任何存储或传输方式能保证绝对安全，但我们会尽力保护所持有的信息。"
@@ -4292,6 +4287,11 @@ msgstr "开设时间"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAiText"
 msgstr "当你向使用 Madgrades 的 AI 助手提问时，助手只会向我们发送查询所需的内容，例如课程名称或教师姓名。我们仅使用这些内容来返回查询结果，不会保存，也永远不会看到你对话的其余部分。"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "每个数字的来源"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

@@ -61,6 +61,34 @@ describe("message catalogs", () => {
   });
 });
 
+// Internal terms and filler that need our context to read (docs/DESIGN.md,
+// "Designing new features for students"). Common shorthand such as "vs.",
+// "~" and "/yr" is allowed where space is tight.
+const retiredWords =
+  /\b(cumulative|non-letter|term sources?|variants?|pars(e|ed|es|ing)|editions?|provenance|robust|seamless(ly)?|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing))\b|read in full/i;
+
+// Messages in the owner's own words (#568, #612), kept until the owner
+// rewords them.
+const ownerWording: ReadonlySet<string> = new Set([
+  "about.dataErrors",
+  "about.dataSource",
+  "whatsNew.launch.sources.body",
+]);
+
+describe("English copy", () => {
+  it("uses no retired internal terms", () => {
+    const english = catalogText("en");
+    expect(
+      [...english]
+        .filter(
+          ([id, text]) => !ownerWording.has(id) && retiredWords.test(text),
+        )
+        .map(([id, text]) => `${id}: ${text}`),
+      "Say it in the reader's words; see docs/DESIGN.md",
+    ).toEqual([]);
+  });
+});
+
 interface Descriptor {
   readonly id: string;
   readonly message: string;

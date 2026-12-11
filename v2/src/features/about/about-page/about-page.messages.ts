@@ -54,12 +54,12 @@ export const aboutMessages = {
   methodology: /*i18n*/ { id: "about.methodology", message: "Methodology" },
   methodologyExtractHeading: /*i18n*/ {
     id: "about.methodologyExtractHeading",
-    message: "PDF extraction and counts",
+    message: "How we read the reports",
   },
   methodologyExtract: /*i18n*/ {
     id: "about.methodologyExtract",
     message:
-      "Public UW-Madison Registrar grade distribution PDFs list section headcounts and grade percentages rounded to one decimal place. Our open-source extractor parses those PDFs into CSVs and reconstructs integer grade counts from the section total and percentages, so individual counts can differ by about one student due to source rounding. Sections too small for the Registrar to report (marked ***) are excluded rather than treated as zeros, so totals reflect only sections with published counts.",
+      "The UW-Madison Registrar's public grade reports are PDFs that list each section's size and the percentage of each grade, rounded to one decimal place. Our open-source tools turn each PDF into a spreadsheet (CSV) and work out each grade's count from the section size and percentages, so a count can be off by about one student. The registrar hides grades for sections too small to report (marked ***); we leave those sections out instead of counting them as zero.",
   },
   methodologyMatchingHeading: /*i18n*/ {
     id: "about.methodologyMatchingHeading",
@@ -68,35 +68,35 @@ export const aboutMessages = {
   methodologyMatching: /*i18n*/ {
     id: "about.methodologyMatching",
     message:
-      "Cross-listed sections are grouped into a single offering across all of their subjects so grades aggregate across subjects, courses, instructors, and terms without double-counting sections. Instructors are matched from UW-Madison's Departmental Instructional Reports and course schedules: co-taught sections credit each listed instructor, while TA-led or unattributed sections may not appear under a specific instructor.",
+      "A course listed under several subjects (cross-listed) is counted once, with the same grades on each subject's page. Instructors come from UW-Madison's teaching reports and course schedules: a co-taught section counts for each instructor, and sections led by a TA or with no instructor listed may not show under anyone.",
   },
   methodologyGpaHeading: /*i18n*/ {
     id: "about.methodologyGpaHeading",
-    message: "GPA, non-GPA marks, and ranges",
+    message: "How GPA is calculated",
   },
   methodologyGpa: /*i18n*/ {
     id: "about.methodologyGpa",
     message:
-      "Avg GPA is the student-weighted mean of A to F grades on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Non-GPA marks (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) are excluded from GPA. Cumulative totals cover every available term, so filtering to recent years helps when comparing courses whose grading changed over decades.",
+      "Average GPA counts each A to F grade on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) and divides by the number of those grades. Grades outside A to F (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) don't count toward GPA. \"All time\" covers every semester we have, so pick recent years when comparing courses whose grading changed over the decades.",
   },
   methodologyScale: /*i18n*/ {
     id: "about.methodologyScale",
     message:
-      "The letter hint beside an Avg GPA shows where it sits on that scale: ~B means within 0.1 of B (3.0), while B to AB means between 3.0 and 3.5.",
+      'The letter beside an Avg GPA shows where it sits on that scale: ~B means within 0.1 of B (3.0), and "between B and AB" means between 3.0 and 3.5.',
   },
   methodologyCadence: /*i18n*/ {
     id: "about.methodologyCadence",
     message:
-      "Offering cadence (Fall & Spring, Fall only, Spring only, Summer, or Occasionally) comes from recent graded terms. Approximate students per year (~students/yr) averages recent graded enrollment across active years.",
+      '"When it\'s offered" (Fall & Spring, Fall, Spring, Summer, or Occasionally) comes from the semesters a course ran in recently. "Students graded/yr" is the average number of students who got a grade in the course each year, over the recent years it ran.',
   },
   methodologyProvenanceHeading: /*i18n*/ {
     id: "about.methodologyProvenanceHeading",
-    message: "End-to-end provenance",
+    message: "Where each number comes from",
   },
   methodologyProvenance: /*i18n*/ {
     id: "about.methodologyProvenance",
     message:
-      "Each course term is traced from its Registrar PDF page number through its extracted CSV line range into the database and onto every chart and table. Charts and term tables link directly to the archived PDF page, the source CSV rows, and a pre-filled issue report.",
+      "Every chart and table links to the exact page of the registrar's PDF it came from, the CSV rows we read from that page, and a form to report a mistake.",
   },
   methodologyAuditsHeading: /*i18n*/ {
     id: "about.methodologyAuditsHeading",
@@ -105,7 +105,7 @@ export const aboutMessages = {
   methodologyAudits: /*i18n*/ {
     id: "about.methodologyAudits",
     message:
-      "Extracted records go through periodic accuracy audits against the source Registrar PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can investigate and fix it.",
+      "We regularly check the data against the registrar's PDFs. If a number, course, or instructor looks off, use the Report a data issue link on any chart or table, <0>open an issue on GitHub</0>, or <1>email hello@madgrades.com</1> so we can look into it and fix it.",
   },
   ads: /*i18n*/ { id: "about.ads", message: "Advertisements" },
   adsText: /*i18n*/ {

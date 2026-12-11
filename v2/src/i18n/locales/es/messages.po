@@ -11,6 +11,11 @@ msgstr ""
 "Language: es\n"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
+msgstr "\"Cuándo se ofrece\" (Otoño y Primavera, Otoño, Primavera, Verano u Ocasionalmente) se basa en los semestres recientes en que se impartió el curso. \"Estudiantes calificados/año\" es el promedio de estudiantes que recibieron una calificación en el curso cada año, en los años recientes en que se impartió."
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr "(Nombre desconocido)"
@@ -571,6 +576,11 @@ msgstr "1 sugerencia disponible"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr "Un curso que aparece en varias materias (listado cruzado) se cuenta una sola vez, con las mismas calificaciones en la página de cada materia. Los instructores vienen de los informes de docencia y los horarios de UW-Madison: una sección con varios instructores cuenta para cada uno, y las secciones a cargo de un asistente o sin instructor indicado pueden no aparecer bajo nadie."
+
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -862,6 +872,11 @@ msgid "gpaChart.summary"
 msgstr "GPA promedio por semestre, de {first} a {last}."
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr "El GPA promedio toma cada calificación de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) y la divide entre el número de esas calificaciones. Las calificaciones fuera de A a F (S/U, CR/N, P, bajas, incompletos, NW, NR y las calificaciones SD/UD de COVID de primavera de 2020) no cuentan para el GPA. \"Todo el historial\" abarca todos los semestres que tenemos, así que elige años recientes al comparar cursos cuya forma de calificar cambió con las décadas."
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.gpaTitle"
 msgstr "GPA promedio: todo el curso vs. {instructor}"
@@ -877,11 +892,6 @@ msgstr "GPA prom."
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.filteredGpaStat"
 msgstr "GPA promedio"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpa"
-msgstr "El GPA prom. es la media ponderada por estudiantes de las calificaciones de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0). Las notas sin GPA (S/U, CR/N, P, bajas, incompletos, NW, NR y calificaciones SD/UD de COVID de primavera de 2020) se excluyen del GPA. Los totales acumulados abarcan todos los trimestres disponibles, por lo que filtrar por años recientes ayuda al comparar cursos cuya calificación cambió con las décadas."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1437,11 +1447,6 @@ msgstr "Crédito: crédito obtenido en modalidad crédito/sin crédito, sin impa
 msgid "about.methodologyMatchingHeading"
 msgstr "Cursos compartidos e instructores"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyMatching"
-msgstr "Las secciones con listado cruzado se agrupan en una sola oferta entre todas sus materias para que las calificaciones se agreguen por materias, cursos, instructores y semestres sin contar secciones dos veces. Los instructores se vinculan desde los informes de instrucción departamentales y horarios de UW-Madison: las secciones codirigidas acreditan a cada instructor listado, mientras que las secciones a cargo de asistentes o sin atribución pueden no aparecer bajo un instructor específico."
-
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1558,11 +1563,6 @@ msgid "saveImage.save"
 msgstr "Descargar PNG"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenance"
-msgstr "Cada semestre de un curso se rastrea desde su número de página en el PDF del Registro, pasando por el rango de líneas del CSV extraído, hasta la base de datos y cada gráfico y tabla. Los gráficos y tablas por semestre enlazan directamente a la página del PDF archivado, a las filas del CSV fuente y a un reporte de error precargado."
-
-#. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.title"
 msgstr "Más fácil de leer para todos"
@@ -1580,8 +1580,8 @@ msgstr "Escribir a hello@madgrades.com"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenanceHeading"
-msgstr "Trazabilidad de origen"
+msgid "about.methodologyProvenance"
+msgstr "Cada gráfico y tabla enlaza a la página exacta del PDF del Registro de donde viene, a las filas del CSV que leímos de esa página y a un formulario para reportar un error."
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -1593,11 +1593,6 @@ msgstr "Cada dato muestra sus fuentes"
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.experimental"
 msgstr "Experimental"
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyAudits"
-msgstr "Los registros extraídos pasan por auditorías periódicas de precisión frente a los PDF originales del Registro. Si un número, curso o instructor parece incorrecto, usa el enlace Reportar un error de datos en cualquier gráfico o tabla, <0>abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1> para que podamos investigarlo y corregirlo."
 
 #. Short label for Fall in the compact offering grid
 #. js-lingui-explicit-id
@@ -1823,11 +1818,6 @@ msgstr "Cálculo del GPA"
 msgid "sourcesCalculation.gpaHeadingScoped"
 msgstr "Cálculo del GPA ({scope})"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpaHeading"
-msgstr "GPA, notas sin GPA y rangos"
-
 #. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-equation/gpa-equation.messages.ts
@@ -1981,6 +1971,11 @@ msgid "gpaScale.howCalculated"
 msgstr "Cómo se calcula el GPA"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr "Cómo se calcula el GPA"
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "¿Cómo han cambiado las calificaciones en ECON 101 a lo largo de los años?"
@@ -1990,6 +1985,11 @@ msgstr "¿Cómo han cambiado las calificaciones en ECON 101 a lo largo de los a�
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.methodologyLink"
 msgstr "Cómo reunimos y revisamos los datos"
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
+msgstr "Cómo leemos los reportes"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2693,11 +2693,6 @@ msgstr "Ofrecido {term}"
 msgid "home.offeredNextTerm.title"
 msgstr "Ofrecidos en {term}"
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyCadence"
-msgstr "La frecuencia de oferta (Otoño y Primavera, Solo otoño, Solo primavera, Verano u Ocasionalmente) se calcula a partir de los semestres recientes con calificaciones. El estimado de estudiantes por año (~estudiantes/año) promedia la matrícula calificada reciente en los años activos."
-
 #. State of a feature that is turned on in this browser
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -2850,11 +2845,6 @@ msgid "sourceAttribution.pdfArchive"
 msgstr "Archivo PDF"
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtractHeading"
-msgstr "Extracción de PDF y conteos"
-
-#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr "Elige un profesor para comparar"
@@ -2916,11 +2906,6 @@ msgstr "En progreso: marca temporal para una tesis o investigación de varios se
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
 msgstr "Proyectos creados por otros Badgers, no afiliados con Madgrades."
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtract"
-msgstr "Los PDF públicos de distribución de calificaciones del Registro de UW-Madison muestran el total de estudiantes por sección y los porcentajes redondeados a un decimal. Nuestro extractor de código abierto convierte esos PDF en CSV y reconstruye conteos enteros a partir del total y los porcentajes, por lo que cada conteo puede variar en alrededor de un estudiante por el redondeo de origen. Las secciones demasiado pequeñas para ser reportadas (marcadas ***) se excluyen en lugar de tratarse como ceros, así que los totales reflejan solo secciones con conteos publicados."
 
 #. Accessible label for the generated QR code SVG
 #. js-lingui-explicit-id
@@ -3783,7 +3768,7 @@ msgstr "Los datos de calificaciones en Madgrades son públicos. Provienen de los
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyScale"
-msgstr "La referencia de letra junto al GPA prom. indica dónde se ubica en esa escala: ~B significa a menos de 0.1 de B (3.0), mientras que B a AB indica entre 3.0 y 3.5."
+msgstr "La letra junto al GPA prom. indica dónde se ubica en esa escala: ~B significa a menos de 0.1 de B (3.0), y \"entre B y AB\" significa entre 3.0 y 3.5."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3823,6 +3808,11 @@ msgstr "Resumen"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.alt"
 msgstr "El panel Fuentes y cálculo de COMP SCI 577: la fórmula del GPA ponderado y, para cada semestre, la página del informe de calificaciones del Registro con su CSV y un botón para reportar."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr "Los reportes públicos de calificaciones del Registro de UW-Madison son PDF que indican el tamaño de cada sección y el porcentaje de cada calificación, redondeado a un decimal. Nuestras herramientas de código abierto convierten cada PDF en una hoja de cálculo (CSV) y calculan cuántas calificaciones hay de cada tipo a partir del tamaño de la sección y los porcentajes, así que un conteo puede variar en alrededor de un estudiante. El Registro oculta las calificaciones de las secciones demasiado pequeñas (marcadas ***); las dejamos fuera en lugar de contarlas como cero."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4186,6 +4176,11 @@ msgid "whatsNew.launch.everyone.body"
 msgstr "Mejoramos el modo oscuro y también añadimos funciones de accesibilidad: un modo de alto contraste y barras con rayas para comparar cursos. Además, el sitio está traducido al español y al chino si prefieres leer en esos idiomas."
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr "Revisamos los datos con regularidad frente a los PDF del Registro. Si un número, curso o instructor parece incorrecto, usa el enlace Reportar un error de datos en cualquier gráfico o tabla, <0>abre un issue en GitHub</0> o <1>escribe a hello@madgrades.com</1> para que podamos revisarlo y corregirlo."
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
 msgstr "Usamos conexiones cifradas (HTTPS) para todo, nunca almacenamos claves de API en formato legible y mantenemos el acceso al servidor y a la base de datos limitado a la persona que administra Madgrades. Ningún método de almacenamiento o transmisión es completamente seguro, pero trabajamos para proteger lo que guardamos."
@@ -4292,6 +4287,11 @@ msgstr "Cuándo se ofrece"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAiText"
 msgstr "Cuando haces una pregunta a un asistente de IA que usa Madgrades, el asistente solo nos envía lo que necesita consultar, como el nombre de un curso o de un profesor. Lo usamos únicamente para responder esa consulta. No lo guardamos y nunca vemos el resto de tu conversación."
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
+msgstr "De dónde sale cada número"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

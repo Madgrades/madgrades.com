@@ -8,6 +8,11 @@ msgstr ""
 "Language: pseudo\n"
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyCadence"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.unknownName"
 msgstr ""
@@ -568,6 +573,11 @@ msgstr ""
 msgid "search.level.grad"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyMatching"
+msgstr ""
+
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -859,6 +869,11 @@ msgid "gpaChart.summary"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpa"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.gpaTitle"
 msgstr ""
@@ -873,11 +888,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.filteredGpaStat"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpa"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1434,11 +1444,6 @@ msgstr ""
 msgid "about.methodologyMatchingHeading"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyMatching"
-msgstr ""
-
 #. Short link label for the cleaned grade CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1555,11 +1560,6 @@ msgid "saveImage.save"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenance"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.title"
 msgstr ""
@@ -1577,7 +1577,7 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyProvenanceHeading"
+msgid "about.methodologyProvenance"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1589,11 +1589,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.experimental"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyAudits"
 msgstr ""
 
 #. Short label for Fall in the compact offering grid
@@ -1820,11 +1815,6 @@ msgstr ""
 msgid "sourcesCalculation.gpaHeadingScoped"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyGpaHeading"
-msgstr ""
-
 #. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-equation/gpa-equation.messages.ts
@@ -1978,6 +1968,11 @@ msgid "gpaScale.howCalculated"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyGpaHeading"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr ""
@@ -1986,6 +1981,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.methodologyLink"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtractHeading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2690,11 +2690,6 @@ msgstr ""
 msgid "home.offeredNextTerm.title"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyCadence"
-msgstr ""
-
 #. State of a feature that is turned on in this browser
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -2847,11 +2842,6 @@ msgid "sourceAttribution.pdfArchive"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtractHeading"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsHint"
 msgstr ""
@@ -2912,11 +2902,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/student-projects.messages.ts
 msgid "home.projects.subtitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/about/about-page/about-page.messages.ts
-msgid "about.methodologyExtract"
 msgstr ""
 
 #. Accessible label for the generated QR code SVG
@@ -3822,6 +3807,11 @@ msgid "whatsNew.launch.sources.alt"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyExtract"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
 msgstr ""
@@ -4183,6 +4173,11 @@ msgid "whatsNew.launch.everyone.body"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyAudits"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.securityText"
 msgstr ""
@@ -4288,6 +4283,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAiText"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/about/about-page/about-page.messages.ts
+msgid "about.methodologyProvenanceHeading"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -146,7 +146,7 @@ const citationRows = isMultiTerm
       </span>
     </p>
   ) : isMultiTerm ? (
-    <details class="citations">
+    <details class="citations" data-print-expand>
       <summary class="citations-trigger">
         <span class="credit">
           {t(m.label)} {t(m.registrar)}
@@ -156,7 +156,7 @@ const citationRows = isMultiTerm
         </span>
         <span class="citations-count">
           <span>{t(m.termSourcesCount, { count: citations.length })}</span>
-          <span class="citations-chevron" aria-hidden="true">
+          <span class="citations-chevron" aria-hidden="true" data-print-hide>
             <Icon name="chevron-down" size={12} />
           </span>
         </span>
@@ -204,7 +204,7 @@ const citationRows = isMultiTerm
     </p>
   )}
   {reportLinks !== undefined && (
-    <details class="report">
+    <details class="report" data-print-hide>
       <summary class="report-trigger">
         <Icon name="flag" size={12} />
         <span>{t(m.reportIssue)}</span>

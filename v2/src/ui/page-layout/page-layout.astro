@@ -381,10 +381,12 @@ const printDate = formatCampusDate(chrome.now);
     <script>
       import { dropCampaignParamsFromAddressBar } from "../../site/campaign-params.ts";
       import { loadOnPress } from "../../site/load-on-press.ts";
+      import { printExpand } from "../../site/print-expand.ts";
       import { reportWebVitals } from "../../site/web-vitals.ts";
       dropCampaignParamsFromAddressBar();
       reportWebVitals();
       loadOnPress();
+      printExpand(window);
     </script>
   </body>
 </html>

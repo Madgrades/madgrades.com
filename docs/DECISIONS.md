@@ -640,3 +640,23 @@ a new entry, not an edit.
   Every GPA on the page carries a † to its own calculation in "Sources &
   calculation" (`#sources-selection`, `#sources-cumulative`; `#sources`
   when unfiltered).
+- **Visitor actions as GA4 events, tagged `site_version`, carried across a
+  fast page change** (2026-12-11, owner request, #615). The beta and v1
+  share one GA4 property, so v2 tags its config with `site_version: "v2"`
+  (GA applies config parameters to every event the tag sends) and sends
+  the actions that matter for the comparison as snake_case events with a
+  few enum params, listed in one union in
+  `src/api/browser/analytics-events.ts`; docs/ANALYTICS.md is the plan for
+  reading them. gtag.js still loads 3 s after load (the entry above), but a
+  page left before then no longer drops its `page_view` and events: on
+  `pagehide` they go to sessionStorage, each with its own page's URL, and
+  the next page sends them before its own `page_view` (its `config` then
+  has `send_page_view: false`). Without this, a visitor who picks a
+  suggestion within 3 s of landing lost both the landing page view and the
+  choice, which undercounts v2 against v1 (which loads gtag.js at once).
+  The queue is emptied after carrying, so a page restored from the
+  back-forward cache sends nothing twice; a blocked gtag.js stops carrying;
+  the carry is capped at 50 items. The ad slot reports `ad_slot_view` from
+  an IntersectionObserver at half visibility, no extra script. Sources:
+  Google tag docs ("Configure parameters for all events", "Send events",
+  enhanced measurement), MDN `pagehide` and sessionStorage.

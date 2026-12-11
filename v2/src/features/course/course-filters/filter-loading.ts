@@ -9,6 +9,10 @@
  * status line holding the translated text in that attribute.
  */
 
+import {
+  track,
+  type CourseFilter,
+} from "../../../api/browser/analytics-events.ts";
 import { sheetEntryOnTop } from "../../../ui/filter-sheet/filter-sheet-history.ts";
 
 const scrollStorageKey = "mg_filter_scroll";
@@ -58,6 +62,29 @@ function restoreFilterScroll(): void {
   } catch {
     // Storage may be unavailable in private or restricted contexts.
   }
+}
+
+/**
+ * Which instructor and term pickers a submission changes from the page's
+ * own URL, by field name (a comparison prefixes them, as `firstTermCode`).
+ * An absent field is the "all" choice, the empty value.
+ */
+export function changedCourseFilters(
+  current: URLSearchParams,
+  submitted: Iterable<readonly [string, FormDataEntryValue]>,
+): readonly CourseFilter[] {
+  const changed: CourseFilter[] = [];
+  for (const [key, value] of submitted) {
+    const filter: CourseFilter | undefined = /instructorId$/i.test(key)
+      ? "instructor"
+      : /termCode$/i.test(key)
+        ? "term"
+        : undefined;
+    if (filter !== undefined && value !== (current.get(key) ?? "")) {
+      changed.push(filter);
+    }
+  }
+  return changed;
 }
 
 /** What a change can do now: load the new page, or not (offline). */
@@ -122,6 +149,12 @@ function load(form: HTMLFormElement, event: Event | undefined): void {
     event?.preventDefault();
     revert([form], true);
     return;
+  }
+  for (const filter of changedCourseFilters(
+    new URLSearchParams(location.search),
+    new FormData(form),
+  )) {
+    track({ name: "course_filter_change", params: { filter_name: filter } });
   }
   setMessage(form, false);
   setBusy(true);

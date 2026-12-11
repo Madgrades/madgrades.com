@@ -23,7 +23,11 @@ const { placement } = Astro.props;
 ---
 
 {ADSENSE_CLIENT !== undefined && ADSENSE_SEARCH_SLOT !== undefined && (
-  <div class:list={["ad-slot", placement]} data-ad-slot-box>
+  <div
+    class:list={["ad-slot", placement]}
+    data-ad-slot-box
+    data-ad-placement={placement}
+  >
     <span class="ad-label">{t(m.label)}</span>
     <ins
       style="display:block;width:100%;height:250px"
@@ -61,6 +65,20 @@ const { placement } = Astro.props;
             { rootMargin: "400px" },
           );
           watcher.observe(slot);
+          // Half the box on screen counts as a view, once per page; the
+          // event goes through the layout's analyticsEvent like every other.
+          const seen = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                seen.disconnect();
+                window.analyticsEvent?.("ad_slot_view", {
+                  ad_placement: slot.dataset.adPlacement,
+                });
+              }
+            },
+            { threshold: 0.5 },
+          );
+          seen.observe(slot);
         };
         addEventListener("load", () => {
           if (document.prerendering) {

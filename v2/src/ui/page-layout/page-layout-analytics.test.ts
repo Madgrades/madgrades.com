@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it, vi } from "vitest";
 import { ApiTiming } from "../../api/server/api-timing.ts";
@@ -72,11 +73,98 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain("event.persisted");
   });
 
-  it("hands GA the landing URL before campaign tags leave the address bar", async () => {
-    const html = await render("gtag", "G-TEST");
-    expect(html).toContain(
-      'gtag("config", ga, { page_location: location.href })',
-    );
+  it("hands GA the landing URL and site_version: v2 on config", async () => {
+    const page = await openPage({ href: "https://beta.example/?utm_source=x" });
+    expect(page.queue()).toEqual([
+      ["js", "(date)"],
+      [
+        "config",
+        "G-TEST",
+        {
+          page_location: "https://beta.example/?utm_source=x",
+          site_version: "v2",
+          send_page_view: true,
+        },
+      ],
+    ]);
+  });
+
+  it("sends each event once through analyticsEvent", async () => {
+    const page = await openPage();
+    page.window.analyticsEvent?.("share_open", {});
+    expect(page.queue().slice(2)).toEqual([["event", "share_open", {}]]);
+  });
+
+  it("carries a page left before gtag.js ran to the next page, once", async () => {
+    const storage = new Map<string, string>();
+    const first = await openPage({ href: "https://beta.example/", storage });
+    first.window.analyticsEvent?.("suggestion_choose", {
+      search_box: "hero",
+      suggestion_kind: "course",
+    });
+    first.fire("pagehide");
+    // Kept for the back-forward cache, the page holds only its setup now.
+    expect(first.queue().map((args) => args[0])).toEqual(["js", "config"]);
+
+    const second = await openPage({
+      href: "https://beta.example/courses/gxsj",
+      storage,
+    });
+    expect(second.queue()).toEqual([
+      ["js", "(date)"],
+      [
+        "config",
+        "G-TEST",
+        {
+          page_location: "https://beta.example/courses/gxsj",
+          site_version: "v2",
+          send_page_view: false,
+        },
+      ],
+      [
+        "event",
+        "page_view",
+        {
+          page_location: "https://beta.example/",
+          page_title: "Home",
+          page_referrer: "",
+        },
+      ],
+      [
+        "event",
+        "suggestion_choose",
+        {
+          search_box: "hero",
+          suggestion_kind: "course",
+          page_location: "https://beta.example/",
+        },
+      ],
+      ["event", "page_view"],
+    ]);
+    expect(storage.size).toBe(0);
+  });
+
+  it("carries nothing once gtag.js has run", async () => {
+    const storage = new Map<string, string>();
+    const page = await openPage({ storage });
+    page.fire("load");
+    page.runTimers();
+    page.loadScripts();
+    page.window.analyticsEvent?.("share_open", {});
+    page.fire("pagehide");
+    expect(storage.size).toBe(0);
+  });
+
+  it("waits for a prerendered page to be shown before it begins", async () => {
+    const page = await openPage({ prerendering: true });
+    expect(page.queue()).toEqual([]);
+    page.window.analyticsEvent?.("share_open", {});
+    page.fireDocument("prerenderingchange");
+    expect(page.queue().map((args) => args[0])).toEqual([
+      "js",
+      "config",
+      "event",
+    ]);
   });
 
   it("passes WEB_VITALS_SAMPLE to the page", async () => {
@@ -95,3 +183,100 @@ describe("PageLayout's analytics", () => {
     }
   });
 });
+
+/**
+ * Runs the layout's analytics script against a stand-in browser: enough of
+ * window, document and sessionStorage to watch what it queues for gtag.js.
+ */
+async function openPage(
+  options: {
+    href?: string;
+    storage?: Map<string, string>;
+    prerendering?: boolean;
+  } = {},
+) {
+  const html = await render("gtag", "G-TEST");
+  const code = /<script data-ga="G-TEST"[^>]*>([\s\S]*?)<\/script>/.exec(
+    html,
+  )?.[1];
+  if (code === undefined) {
+    throw new Error("no analytics script");
+  }
+  const storage = options.storage ?? new Map<string, string>();
+  const listeners = new Map<string, ((event: object) => void)[]>();
+  const documentListeners = new Map<string, (() => void)[]>();
+  const timers: (() => void)[] = [];
+  const scripts: { onload?: () => void }[] = [];
+  const document = {
+    currentScript: { dataset: { ga: "G-TEST", vitalsSample: "0.2" } },
+    prerendering: options.prerendering ?? false,
+    title: "Home",
+    referrer: "",
+    visibilityState: "visible",
+    head: {
+      append: (script: { onload?: () => void }) => scripts.push(script),
+    },
+    createElement: () => ({}),
+    addEventListener: (type: string, listener: () => void) => {
+      documentListeners.set(type, [
+        ...(documentListeners.get(type) ?? []),
+        listener,
+      ]);
+    },
+  };
+  const window: {
+    dataLayer?: IArguments[];
+    analyticsEvent?: (name: string, params: object) => void;
+  } & Record<string, unknown> = {
+    document,
+    location: { href: options.href ?? "https://beta.example/" },
+    sessionStorage: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    },
+    addEventListener: (type: string, listener: (event: object) => void) => {
+      listeners.set(type, [...(listeners.get(type) ?? []), listener]);
+    },
+    setTimeout: (f: () => void) => timers.push(f),
+    requestIdleCallback: (f: () => void) => {
+      f();
+    },
+    Date: class {
+      toJSON() {
+        return "(date)";
+      }
+    },
+  };
+  window.window = window;
+  runInNewContext(code, window);
+  return {
+    window,
+    /** gtag's queued calls, as plain arrays. */
+    queue: (): unknown[][] => {
+      const calls = (window.dataLayer ?? []).map((a): unknown[] => [...a]);
+      return JSON.parse(JSON.stringify(calls)) as unknown[][];
+    },
+    fire: (type: string) => {
+      for (const listener of listeners.get(type) ?? []) {
+        listener({ persisted: false });
+      }
+    },
+    fireDocument: (type: string) => {
+      document.prerendering = false;
+      for (const listener of documentListeners.get(type) ?? []) {
+        listener();
+      }
+    },
+    runTimers: () => {
+      for (const timer of timers.splice(0)) {
+        timer();
+      }
+    },
+    loadScripts: () => {
+      for (const script of scripts) {
+        script.onload?.();
+      }
+    },
+  };
+}

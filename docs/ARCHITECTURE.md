@@ -112,6 +112,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Page frame, meta tags, theme | `src/ui/page-layout/page-layout.astro` |
 | Printing: data folded into `<details>` or a "Show all" checkbox (`data-print-expand`) opens on `beforeprint` and is restored on `afterprint`; toggles and chevrons marked `data-print-hide` are hidden by the print stylesheet | `src/site/print-expand.ts`, started by the page layout; the rule in `src/theme/global.css` |
 | Real-user timing (GA4 events) | `src/site/web-vitals.ts`, started by the page layout |
+| Visitor action events (GA4) | `track` in `src/api/browser/analytics-events.ts`, the one list of event names and params, sent through the layout's `window.analyticsEvent`; plain links (sources, reports, language) are read by `src/site/analytics-clicks.ts`; the plan for reading them is docs/ANALYTICS.md |
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |

@@ -3,11 +3,6 @@ import type { Metric } from "web-vitals";
 declare global {
   interface Window {
     /**
-     * Defined by the page layout's analytics script when analytics is on:
-     * sends a GA4 event through gtag, queued until gtag.js has loaded.
-     */
-    analyticsEvent?: (name: string, params: GaVitalParams) => void;
-    /**
      * Set with analyticsEvent: the share of page views, 0 to 1, that report
      * web vitals (WEB_VITALS_SAMPLE). Unset means all of them.
      */

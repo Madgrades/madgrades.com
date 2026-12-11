@@ -137,7 +137,7 @@ describe("SourceAttribution", () => {
       },
     });
     expect(html).toContain("UW-Madison Registrar");
-    expect(html).toContain("2 term sources");
+    expect(html).toContain("Reports from 2 semesters");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain("Grade Report p. 110");
     expect(html).toContain(">CSV</a>)");
@@ -188,7 +188,7 @@ describe("SourceAttribution", () => {
     // (12×4 + 8×3.5 + 5×3 + 2×2.5 + 1×2 + 0×1 + 1×0) / 29 = 3.38
     // Typeset inline, as MathML like every calculation (#671).
     expect(html).toContain(
-      '<math class="math math-inline" aria-label="Weighted GPA: (12 × 4.0 + 8 × 3.5 + 5 × 3.0 + 2 × 2.5 + 1 × 2.0 + 0 × 1.0 + 1 × 0) divided by 29 equals 3.38">',
+      '<math class="math math-inline" aria-label="GPA: (12 × 4.0 + 8 × 3.5 + 5 × 3.0 + 2 × 2.5 + 1 × 2.0 + 0 × 1.0 + 1 × 0) divided by 29 equals 3.38">',
     );
     expect(html).toContain("<mrow><mo>/</mo><mn>29</mn></mrow>");
     expect(html).toContain('<mn class="math-result">3.38</mn>');

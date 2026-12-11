@@ -4,28 +4,28 @@ export const coursePageMessages = {
     message:
       "{codes} UW Madison course grade distribution and average GPA over time or by instructor.",
   },
-  cumulative: /*i18n*/ { id: "course.cumulative", message: "Cumulative" },
+  cumulative: /*i18n*/ { id: "course.cumulative", message: "All semesters" },
   chartTitle: /*i18n*/ {
     id: "course.chartTitle",
     message: "{course}: {selection}",
   },
   chartTitleCompare: /*i18n*/ {
     id: "course.chartTitleCompare",
-    message: "{course}: Cumulative vs. {selection}",
+    message: "{course}: whole course vs. {selection}",
   },
   cardTitleCompare: /*i18n*/ {
     id: "course.cardTitleCompare",
-    message: "Cumulative vs. {selection}",
+    message: "Whole course vs. {selection}",
     comment:
       "The grade chart card's header when an instructor or semester is picked.",
   },
   gpaTitle: /*i18n*/ {
     id: "course.gpaTitle",
-    message: "Average GPA: Course vs {instructor}",
+    message: "Average GPA: whole course vs. {instructor}",
   },
   courseCumulative: /*i18n*/ {
     id: "course.courseCumulative",
-    message: "Course cumulative",
+    message: "Whole course",
     comment:
       "The whole course's line on the GPA chart, beside an instructor's.",
   },
@@ -91,25 +91,25 @@ export const coursePageMessages = {
   filteredNoGradesInstructorTerm: /*i18n*/ {
     id: "course.filteredNoGradesInstructorTerm",
     message:
-      "{instructor} taught this course in {term}, with no A-F letter grades reported.",
+      "{instructor} taught this course in {term}, but no A to F grades were reported.",
     comment:
       "Shown in place of the grade chart when the selected instructor and semester have zero A-F letter grades.",
   },
   filteredNoGradesInstructor: /*i18n*/ {
     id: "course.filteredNoGradesInstructor",
-    message: "{instructor} has no A-F letter grades reported for this course.",
+    message: "No A to F grades were reported for {instructor} in this course.",
     comment:
       "Shown in place of the grade chart when the selected instructor has zero A-F letter grades.",
   },
   filteredNoGradesTerm: /*i18n*/ {
     id: "course.filteredNoGradesTerm",
-    message: "No A-F letter grades were reported for {term}.",
+    message: "No A to F grades were reported for {term}.",
     comment:
       "Shown in place of the grade chart when the selected semester has zero A-F letter grades.",
   },
   filteredNoGradesSelection: /*i18n*/ {
     id: "course.filteredNoGradesSelection",
-    message: "No A-F letter grades were reported for this selection.",
+    message: "No A to F grades were reported for this selection.",
     comment:
       "Fallback empty-state message when a filtered course selection has zero A-F letter grades.",
   },
@@ -137,7 +137,7 @@ export const coursePageMessages = {
   },
   fallbackRetired: /*i18n*/ {
     id: "course.fallbackRetired",
-    message: "Last taught {term} · showing all time",
+    message: "Last taught {term}, so this shows all years.",
     comment:
       "Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.",
   },
@@ -168,7 +168,7 @@ export const coursePageMessages = {
   },
   compareToSubject: /*i18n*/ {
     id: "course.compareToSubject",
-    message: "vs. {subject}",
+    message: "vs. {subject} average",
     comment:
       "Quiet chart toolbar toggle to overlay the parent subject's grade distribution.",
   },

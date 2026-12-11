@@ -10,7 +10,7 @@ export const offeringPatternMessages = {
   },
   notOfferedRecently: /*i18n*/ {
     id: "course.offeringNotRecent",
-    message: "Not offered recently · last {term}",
+    message: "Not offered since {term}",
     comment:
       "Cadence label when a course has no offerings in the last 3 academic years.",
   },

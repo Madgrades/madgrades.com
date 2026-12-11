@@ -111,7 +111,7 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("button", { name: "Fall 2024" })).toBeVisible();
     await expect(page.locator(".chart-card h2").first()).toHaveText(
-      "Cumulative vs. Fall 2024",
+      "Whole course vs. Fall 2024",
     );
 
     // The pick took the sheet's history entry: one Back is the course.

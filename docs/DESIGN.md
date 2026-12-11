@@ -186,7 +186,7 @@ same page. So:
   fragment (`FootnoteRef`, whose `href` is typed `#...`). A dagger never
   navigates to another page. A footnote may link to more sources elsewhere.
 - The footnote starts with the same mark and names what it explains, such
-  as "† Weighted GPA (PSYCH 202: Cumulative, Fall 1996 to Spring 2026)",
+  as "† GPA calculation (PSYCH 202: All semesters, Fall 1996 to Spring 2026)",
   then shows the calculation and its sources. Its mark carries
   `data-footnote-mark`.
 - One mark, one footnote. Two footnotes on a page get † and ‡ (a compared

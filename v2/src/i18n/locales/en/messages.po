@@ -54,7 +54,7 @@ msgstr "{codes} UW Madison course grade distribution and average GPA over time o
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legendNonLetter"
-msgstr "{count, plural, one {{name} · # non-letter grade} other {{name} · # non-letter grades}}"
+msgstr "{count, plural, one {{name}: # grade outside A to F} other {{name}: # grades outside A to F}}"
 
 #. The results heading for a search, such as: 583 courses for “psych”.
 #. js-lingui-explicit-id
@@ -84,11 +84,41 @@ msgstr "{count, plural, one {# course} other {# courses}}"
 msgid "filterSheet.active"
 msgstr "{count, plural, one {# filter on} other {# filters on}}"
 
+#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummaryScoped"
+msgstr "{count, plural, one {# grade for {scope}, outside A to F} other {# grades for {scope}, all outside A to F}}"
+
+#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summaryScoped"
+msgstr "{count, plural, one {# grade outside A to F ({scope})} other {# grades outside A to F ({scope})}}"
+
+#. Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterNote"
+msgstr "{count, plural, one {# grade outside A to F (S, U, CR, N, P, I, NW, NR and Other). It doesn't count toward GPA.} other {# grades outside A to F (S, U, CR, N, P, I, NW, NR and Other). They don't count toward GPA.}}"
+
+#. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.summary"
+msgstr "{count, plural, one {# grade outside A to F} other {# grades outside A to F}}"
+
 #. Quiet count of summed Registrar term reports shown beside the Sources & calculation trigger.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.reportCount"
 msgstr "{count, plural, one {# grade report} other {# grade reports}}"
+
+#. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/non-letter-grades/non-letter-grades.messages.ts
+msgid "nonLetterGrades.onlySummary"
+msgstr "{count, plural, one {# grade, outside A to F} other {# grades, all outside A to F}}"
 
 #. How many A to F grades a page's chart counts.
 #. js-lingui-explicit-id
@@ -115,36 +145,6 @@ msgstr "{count, plural, one {# matching instructor} other {# matching instructor
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.matchingCount"
 msgstr "{count, plural, one {# matching subject} other {# matching subjects}}"
-
-#. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
-#. js-lingui-explicit-id
-#: src/ui/non-letter-grades/non-letter-grades.messages.ts
-msgid "nonLetterGrades.summaryScoped"
-msgstr "{count, plural, one {# non-letter grade ({scope})} other {# non-letter grades ({scope})}}"
-
-#. Quiet lead line when a course or selection has only non-letter grades and no A to F grades.
-#. js-lingui-explicit-id
-#: src/ui/non-letter-grades/non-letter-grades.messages.ts
-msgid "nonLetterGrades.onlySummary"
-msgstr "{count, plural, one {# non-letter grade (no A to F grades)} other {# non-letter grades (no A to F grades)}}"
-
-#. Note under the non-letter grades subheading in Sources & calculation, for a scope with no A to F grades.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.nonLetterNote"
-msgstr "{count, plural, one {# non-letter grade (S, U, CR, N, P, I, NW, NR, Other); it counts toward no GPA.} other {# non-letter grades (S, U, CR, N, P, I, NW, NR, Other); they count toward no GPA.}}"
-
-#. Quiet lead line when a comparison selection has only non-letter grades and no A to F grades, naming the active series.
-#. js-lingui-explicit-id
-#: src/ui/non-letter-grades/non-letter-grades.messages.ts
-msgid "nonLetterGrades.onlySummaryScoped"
-msgstr "{count, plural, one {# non-letter grade for {scope} (no A to F grades)} other {# non-letter grades for {scope} (no A to F grades)}}"
-
-#. Toggle label below a grade chart or on an instructor page showing total non-letter grades such as S/U, CR/N, Progress, or Incomplete.
-#. js-lingui-explicit-id
-#: src/ui/non-letter-grades/non-letter-grades.messages.ts
-msgid "nonLetterGrades.summary"
-msgstr "{count, plural, one {# non-letter grade} other {# non-letter grades}}"
 
 #. The heading over the rest of a search's results, below its exact match, such as: 855 other courses.
 #. js-lingui-explicit-id
@@ -179,12 +179,6 @@ msgstr "{count, plural, one {# semester} other {# semesters}}, {first} to {last}
 msgid "subjectsDir.subtitle"
 msgstr "{count, plural, one {# subject} other {# subjects}}"
 
-#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.termSourcesCount"
-msgstr "{count, plural, one {# term source} other {# term sources}}"
-
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTerms"
@@ -201,6 +195,12 @@ msgstr "{count, plural, one {~# student/yr} other {~# students/yr}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches for “{query}”}}"
+
+#. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.termSourcesCount"
+msgstr "{count, plural, one {Report from # semester} other {Reports from # semesters}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -260,7 +260,7 @@ msgstr "{course}: {selection}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitleCompare"
-msgstr "{course}: Cumulative vs. {selection}"
+msgstr "{course}: whole course vs. {selection}"
 
 #. Decade jump link label, such as 2020s.
 #. js-lingui-explicit-id
@@ -315,22 +315,16 @@ msgstr "{grade}: {share} ({count} students)"
 msgid "course.instructorAndTerm"
 msgstr "{instructor} ({term})"
 
-#. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.filteredNoGradesInstructor"
-msgstr "{instructor} has no A-F letter grades reported for this course."
-
 #. Shown in place of the grade chart when the selected instructor and semester have zero A-F letter grades.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.filteredNoGradesInstructorTerm"
-msgstr "{instructor} taught this course in {term}, with no A-F letter grades reported."
+msgstr "{instructor} taught this course in {term}, but no A to F grades were reported."
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.chartTitle"
-msgstr "{instructor}: Cumulative"
+msgstr "{instructor}: all courses"
 
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
@@ -355,12 +349,6 @@ msgstr "{level}-level"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.level.band"
 msgstr "{level}s"
-
-#. Beside a GPA that falls between two letter grades' points, such as 'B to AB'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-scale/gpa-scale.messages.ts
-msgid "gpaScale.between"
-msgstr "{lower} to {upper}"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -395,7 +383,7 @@ msgstr "{name} has no grades in the selected range. Showing all-time grades inst
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.noNonLetterToCompare"
-msgstr "{name} has no non-letter grades to compare."
+msgstr "{name} has no grades outside A to F to compare."
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -406,7 +394,7 @@ msgstr "{name}: {gpa}"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.modeSpansScoped"
-msgstr "{name}: A to F grades from {letter}; non-letter grades from {nonLetter}."
+msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from {nonLetter}."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -488,7 +476,7 @@ msgstr "{subject} average"
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
-msgstr "{subject}: Cumulative"
+msgstr "{subject}: all courses"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -578,7 +566,7 @@ msgstr "700+"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.modeSpans"
-msgstr "A to F grades from {letter}; non-letter grades from {nonLetter}."
+msgstr "A to F grades are from {letter}. Grades outside A to F are from {nonLetter}."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -603,7 +591,7 @@ msgstr "About Madgrades"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.description"
-msgstr "About Madgrades, an open source project for UW Madison course grade distributions."
+msgstr "About Madgrades, an open-source project for UW-Madison course grade distributions."
 
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -683,10 +671,20 @@ msgstr "All {term} courses"
 msgid "termDetail.allCoursesSeries"
 msgstr "All courses"
 
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.cumulative"
+msgstr "All courses"
+
 #. Quick filter pill that resets filters to show all courses.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilter.all"
+msgstr "All courses"
+
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.cumulative"
 msgstr "All courses"
 
 #. Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.
@@ -713,6 +711,11 @@ msgstr "All saved"
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.allSemesters"
+msgstr "All semesters"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cumulative"
 msgstr "All semesters"
 
 #. js-lingui-explicit-id
@@ -857,7 +860,7 @@ msgstr "Average GPA by term, from {first} to {last}."
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.gpaTitle"
-msgstr "Average GPA: Course vs {instructor}"
+msgstr "Average GPA: whole course vs. {instructor}"
 
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
@@ -915,10 +918,16 @@ msgstr "Beta"
 msgid "betaBanner.region"
 msgstr "Beta preview"
 
+#. Beside a GPA that falls between two letter grades' points, such as 'B to AB'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-scale/gpa-scale.messages.ts
+msgid "gpaScale.between"
+msgstr "between {lower} and {upper}"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.body"
-msgstr "Aside from the extraction backend, we've also rearchitected the backend and frontend serving stack to serve all pages within ~50ms cached, or ~100ms cold. For this we have good old fashioned server-side-rendering to thank. Charts show up right away, even on slow campus wifi."
+msgstr "Beyond the extraction pipeline, we've also rearchitected the backend and frontend serving stack, so every page is served in about 50 ms when cached and about 100 ms when not. For that, we have good old-fashioned server-side rendering to thank. Charts show up right away, even on slow campus Wi-Fi."
 
 #. Heading for the BibTeX citation format block
 #. js-lingui-explicit-id
@@ -1336,12 +1345,6 @@ msgstr "Count"
 msgid "instructorTimeline.courseColumn"
 msgstr "Course"
 
-#. The whole course's line on the GPA chart, beside an instructor's.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.courseCumulative"
-msgstr "Course cumulative"
-
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "error.text"
@@ -1462,27 +1465,6 @@ msgstr "CSV"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.csvData"
 msgstr "CSV data"
-
-#. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.cumulative"
-msgstr "Cumulative"
-
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-page/instructor-page.messages.ts
-msgid "instructor.cumulative"
-msgstr "Cumulative"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
-msgstr "Cumulative"
-
-#. The grade chart card's header when an instructor or semester is picked.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cardTitleCompare"
-msgstr "Cumulative vs. {selection}"
 
 #. Badge on a course already selected in the active comparison.
 #. js-lingui-explicit-id
@@ -1611,12 +1593,6 @@ msgstr "End-to-end provenance"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.title"
 msgstr "Every piece of data shows its sources"
-
-#. Note under the GPA equation stating how many non-letter grades were excluded.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.excludedNonLetter"
-msgstr "Excludes {count, plural, one {# non-letter grade} other {# non-letter grades}} (S, U, CR, N, P, I, NW, NR, Other)."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1770,7 +1746,7 @@ msgstr "Get notified instantly when seats open up in your courses. Real-time upd
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.phone.body"
-msgstr "Quickly get the data you need without scrolling; the grade chart comes with filters and other tools readily available."
+msgstr "Get the data you need quickly, without scrolling: the grade chart has its filters and other tools right there."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -1829,10 +1805,28 @@ msgstr "GPA {gpa}, {years}"
 msgid "gpaChart.cardTitle"
 msgstr "GPA by term"
 
+#. Subheading above the MathML weighted GPA calculation.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeading"
+msgstr "GPA calculation"
+
+#. Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.gpaHeadingScoped"
+msgstr "GPA calculation ({scope})"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpaHeading"
 msgstr "GPA, non-GPA marks, and ranges"
+
+#. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-equation/gpa-equation.messages.ts
+msgid "gpaEquation.aria"
+msgstr "GPA: ({terms}) divided by {total} equals {gpa}"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -1906,6 +1900,24 @@ msgstr "Grades"
 msgid "home.headline"
 msgstr "Grades for every UW-Madison class"
 
+#. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeading"
+msgstr "Grades outside A to F"
+
+#. As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.nonLetterHeadingScoped"
+msgstr "Grades outside A to F ({scope})"
+
+#. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisNonLetter"
+msgstr "Grades outside A to F (%)"
+
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingStatus"
@@ -1966,6 +1978,12 @@ msgstr "How GPA is calculated"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
+
+#. Link to /about#methodology at the bottom of the sources disclosure.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.methodologyLink"
+msgstr "How we collect and check the data"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2168,13 +2186,13 @@ msgstr "Last taught {term}"
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
 msgid "timeframe.fallbackLastTaught"
-msgstr "Last taught {term} · showing all time"
+msgstr "Last taught {term}, so this shows all years."
 
 #. Quiet notice when a retired course has no grades in the active timeframe and falls back to all-time.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.fallbackRetired"
-msgstr "Last taught {term} · showing all time"
+msgstr "Last taught {term}, so this shows all years."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2185,6 +2203,12 @@ msgstr "Last updated: December 10, 2026"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
 msgstr "Leave Comparison Mode"
+
+#. Note under the GPA equation stating how many non-letter grades were excluded.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.excludedNonLetter"
+msgstr "Leaves out {count, plural, one {# grade} other {# grades}} outside A to F (S, U, CR, N, P, I, NW, NR and Other), which don't count toward GPA."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -2281,7 +2305,7 @@ msgstr "Madgrades is made for university students. It is not intended for childr
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataNotOfficial"
-msgstr "Madgrades is not affiliated with or endorsed by UW Madison, and this is not official university data."
+msgstr "Madgrades is not affiliated with or endorsed by UW-Madison, and this is not official university data."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2296,7 +2320,7 @@ msgstr "Madgrades makes UW-Madison's public grade reports searchable by course, 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
-msgstr "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built."
+msgstr "Madgrades republishes public records in the spirit of <0>open data</0>. The grades come from the UW-Madison Office of the Registrar's public <1>grade distribution reports</1>, parsed automatically by tools we have built."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2328,12 +2352,6 @@ msgstr "Methodology"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodology"
 msgstr "Methodology"
-
-#. Link to /about#methodology at the bottom of the sources disclosure.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.methodologyLink"
-msgstr "Methodology and data notes"
 
 #. Accessible label for the subtle down-chevron at the bottom of the mobile home hero that scrolls to the next section.
 #. js-lingui-explicit-id
@@ -2399,23 +2417,29 @@ msgstr "Next"
 msgid "pagination.next"
 msgstr "Next page"
 
-#. Under a course whose grade reports had no A to F grades, then the years taught.
+#. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
 #. js-lingui-explicit-id
-#: src/features/instructor/instructor-page/instructor-page.messages.ts
-msgid "instructor.courseDetailNoGpa"
-msgstr "No A to F grades, {years}"
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.filteredNoGradesInstructor"
+msgstr "No A to F grades were reported for {instructor} in this course."
 
 #. Shown in place of the grade chart when the selected semester has zero A-F letter grades.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.filteredNoGradesTerm"
-msgstr "No A-F letter grades were reported for {term}."
+msgstr "No A to F grades were reported for {term}."
 
 #. Fallback empty-state message when a filtered course selection has zero A-F letter grades.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.filteredNoGradesSelection"
-msgstr "No A-F letter grades were reported for this selection."
+msgstr "No A to F grades were reported for this selection."
+
+#. Under a course whose grade reports had no A to F grades, then the years taught.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseDetailNoGpa"
+msgstr "No A to F grades, {years}"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -2556,24 +2580,6 @@ msgstr "No Work"
 msgid "nonLetterGrades.definition.NW"
 msgstr "No Work: enrolled in the course but submitted little or no work."
 
-#. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.nonLetterHeading"
-msgstr "Non-letter grades"
-
-#. As sourcesCalculation.nonLetterHeading, scoped to a filter or timeframe, such as 'Non-letter grades (Cumulative, Fall 2014 to Spring 2026)'.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.nonLetterHeadingScoped"
-msgstr "Non-letter grades ({scope})"
-
-#. Y-axis title of a chart of non-letter grades: each bar is a share of the series' non-letter grades.
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axisNonLetter"
-msgstr "Non-letter grades (%)"
-
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
@@ -2589,7 +2595,7 @@ msgstr "Not offered recently · last {term}"
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
-msgstr "Not offered recently · last {term}"
+msgstr "Not offered since {term}"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -2697,16 +2703,16 @@ msgstr "Other"
 msgid "ai.others"
 msgstr "Other assistants"
 
-#. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.otherMatches"
-msgstr "Other matches"
-
 #. Tooltip explanation of Other non-letter grades.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.definition.Other"
-msgstr "Other non-letter marks reported by the UW-Madison Registrar that do not affect GPA."
+msgstr "Other marks the UW-Madison Registrar reports that don't count toward GPA."
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.otherMatches"
+msgstr "Other matches"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2747,12 +2753,12 @@ msgstr "Pages"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.fast.title"
-msgstr "Pages load fast... like really fast"
+msgstr "Pages load fast. Like, really fast."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataErrors"
-msgstr "Parsing, data extraction, and other processes we do can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
+msgstr "Parsing, data extraction, and our other processing steps can go wrong. Some records have gaps, and courses or instructors may be mismatched. Check the registrar's official reports for anything important, and don't make decisions based on Madgrades alone."
 
 #. Link to the GitHub archive of Registrar grade PDFs.
 #. js-lingui-explicit-id
@@ -3161,12 +3167,6 @@ msgstr "Search UW Madison courses by number, subject, title or instructor."
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
 msgstr "Search..."
-
-#. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.redactedNote"
-msgstr "Sections with fewer than 5 students are redacted (***) by the Registrar."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -3674,7 +3674,7 @@ msgstr "Term"
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
-msgstr "The data is provided as is, without warranty of any kind."
+msgstr "The data is provided as-is, without warranty of any kind."
 
 #. js-lingui-explicit-id
 #: src/features/home/popular-subjects/popular-subjects.messages.ts
@@ -3706,6 +3706,12 @@ msgstr "The Madgrades link"
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.rolloutRegion"
 msgstr "The new Madgrades"
+
+#. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
+#. js-lingui-explicit-id
+#: src/ui/sources-calculation/sources-calculation.messages.ts
+msgid "sourcesCalculation.redactedNote"
+msgstr "The registrar hides grades for sections with fewer than 5 students (shown as ***), so they aren't counted."
 
 #. Description of a screenshot.
 #. js-lingui-explicit-id
@@ -4014,7 +4020,7 @@ msgstr "Visualize course prerequisites with an interactive graph. Explore 10,000
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compareToSubject"
-msgstr "vs. {subject}"
+msgstr "vs. {subject} average"
 
 #. Quiet chart toolbar toggle to overlay the subject's all-time distribution against a scoped timeframe.
 #. js-lingui-explicit-id
@@ -4047,7 +4053,7 @@ msgstr "We do not sell your personal information. We share it only with the prov
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.everyone.body"
-msgstr "We improved the dark mode, but we also introduce accessibility features: a high contrast mode, striped bars for comparing courses. Additionally the website is translated to Spanish and Chinese if you prefer to read in those languages."
+msgstr "We improved dark mode and added accessibility features: a high-contrast mode and striped bars for comparing courses. The site is also available in Spanish and Chinese, if you prefer to read in those languages."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4057,30 +4063,12 @@ msgstr "We use encrypted connections (HTTPS) for everything, never store API key
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.body"
-msgstr "We've rearchitected the data parsing and extracting stack for improved accuracy, provenance, and maintainability. We propagate the source of every number and calculation we get from the PDF archives onto the website itself. You can tap the † beside GPAs for the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue."
+msgstr "We've rearchitected the stack that parses and extracts the data, for better accuracy, provenance, and maintainability. Every number and calculation now carries its source from the registrar's PDFs all the way onto the website. Tap the † beside a GPA to see the math, open the exact page of the registrar's PDF, download the CSV, or report a data issue."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsTitle"
 msgstr "Website, API, and AI connector requests"
-
-#. Subheading above the MathML weighted GPA calculation.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.gpaHeading"
-msgstr "Weighted GPA"
-
-#. Subheading above the MathML weighted GPA calculation when scoped to a timeframe or filter, such as 'Weighted GPA (Last 5 yrs)'.
-#. js-lingui-explicit-id
-#: src/ui/sources-calculation/sources-calculation.messages.ts
-msgid "sourcesCalculation.gpaHeadingScoped"
-msgstr "Weighted GPA ({scope})"
-
-#. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-equation/gpa-equation.messages.ts
-msgid "gpaEquation.aria"
-msgstr "Weighted GPA: ({terms}) divided by {total} equals {gpa}"
 
 #. Heading of the one-time welcome on the beta site.
 #. js-lingui-explicit-id
@@ -4177,7 +4165,19 @@ msgstr "Where the data comes from"
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.corrections.body"
-msgstr "While rebuilding we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs all the way to what you see on the site."
+msgstr "While rebuilding, we went back through every grade report and fixed what we found, like 2,250 instructor names stored last name first and French course titles with broken accents. We also built a verifier that checks the numbers against the registrar's PDFs, all the way through to what you see on the site."
+
+#. The whole course's line on the GPA chart, beside an instructor's.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.courseCumulative"
+msgstr "Whole course"
+
+#. The grade chart card's header when an instructor or semester is picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCompare"
+msgstr "Whole course vs. {selection}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

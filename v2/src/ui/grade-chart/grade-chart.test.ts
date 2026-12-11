@@ -130,7 +130,7 @@ describe("GradeChart", () => {
     });
     // A-F percentage stays strictly A-F (30/100 = 30.0%)
     expect(html).toContain("30.0%");
-    expect(html).toContain("63 non-letter grades");
+    expect(html).toContain("63 grades outside A to F");
     expect(html).toContain("S (Satisfactory)");
     expect(html).toContain("P (Progress)");
     expect(html).not.toContain("CR (Credit)");
@@ -153,12 +153,12 @@ describe("GradeChart", () => {
     });
     expect(html).not.toContain("No grades for this selection.");
     expect(html).toContain("non-letter-expanded");
-    expect(html).toContain("63 non-letter grades (no A to F grades)");
+    expect(html).toContain("63 grades, all outside A to F");
     expect(html).toContain("<table");
     expect(html).toContain("S (Satisfactory)");
   });
 
-  describe("comparing non-letter grades", () => {
+  describe("comparing grades outside A to F", () => {
     const cumulative = nonLetterFromCounts({
       S: 0,
       U: 0,
@@ -212,12 +212,12 @@ describe("GradeChart", () => {
       expect(html.match(/class="bar compare/g)).toHaveLength(4);
       // The legend names who is who, the selection striped like its bars.
       expect(html).toMatch(/<ul class="legend\b/);
-      expect(html).toContain("Cumulative · 5,175 non-letter grades");
-      expect(html).toContain("LUDMILA RAO · 313 non-letter grades");
+      expect(html).toContain("Cumulative: 5,175 grades outside A to F");
+      expect(html).toContain("LUDMILA RAO: 313 grades outside A to F");
       expect(html).toContain("swatch primary");
       expect(html).toContain("swatch compare");
-      expect(html).toContain("Non-letter grades (%)");
-      // Shares of each series' own non-letter grades.
+      expect(html).toContain("Grades outside A to F (%)");
+      // Shares of each series' own grades outside A to F.
       expect(html).toContain('title="CR (Credit): 96.5% (4,995 students)"');
       expect(html).toContain('title="CR (Credit): 95.8% (300 students)"');
     });
@@ -238,7 +238,7 @@ describe("GradeChart", () => {
       );
     });
 
-    it("compares only non-letter grades when only the baseline has A to F grades", async () => {
+    it("compares only grades outside A to F when only the baseline has A to F grades", async () => {
       const html = await render(
         { grades: gradesFromCounts(counts), nonLetter: cumulative },
         { grades: noGrades, nonLetter: instructor },
@@ -256,8 +256,8 @@ describe("GradeChart", () => {
       );
       expect(html).not.toMatch(/<ul class="legend\b/);
       expect(html).toContain("non-letter-expanded");
-      expect(html).toContain("313 non-letter grades for LUDMILA RAO");
-      expect(html).toContain("Cumulative has no non-letter grades to compare.");
+      expect(html).toContain("313 grades for LUDMILA RAO, all outside A to F");
+      expect(html).toContain("Cumulative has no grades outside A to F to compare.");
     });
   });
 
@@ -281,7 +281,7 @@ describe("GradeChart", () => {
       },
     });
     expect(html).toContain(
-      "A to F grades from Spring 1997 to Spring 2008; non-letter grades from Fall 2008 to Spring 2016.",
+      "A to F grades are from Spring 1997 to Spring 2008. Grades outside A to F are from Fall 2008 to Spring 2016.",
     );
   });
 });

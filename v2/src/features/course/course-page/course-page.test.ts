@@ -179,7 +179,7 @@ describe("CoursePage heading", () => {
       /<span class="numeral big[^"]*" data-sources="#sources-selection">3\.00<\/span>/,
     );
     expect(heading).toMatch(/<span class="gpa-scope[^"]*">Fall 2024<\/span>/);
-    expect(html).toContain("Cumulative vs. Fall 2024");
+    expect(html).toContain("Whole course vs. Fall 2024");
   });
 
   it("shows the instructor's GPA in CourseHeading, matching the instructor's chart series and the first Sources calculation, with Cumulative explained second", async () => {
@@ -214,7 +214,7 @@ describe("CoursePage heading", () => {
       /Marc Renault · 4\.00 GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection"/,
     );
     expect(html).toMatch(
-      /Cumulative · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
+      /All semesters · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
     );
     const sources =
       /<details id="sources"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
@@ -225,11 +225,11 @@ describe("CoursePage heading", () => {
     const cumulativeBlock =
       /id="sources-cumulative"[\s\S]*$/.exec(sources)?.[0] ?? "";
     expect(selectionBlock).toContain(
-      "Weighted GPA (Marc Renault, Spring 2025)",
+      "GPA calculation (Marc Renault, Spring 2025)",
     );
     expect(selectionBlock).toContain('<mn class="math-result">4.00</mn>');
     expect(cumulativeBlock).toContain(
-      "Weighted GPA (Cumulative, Fall 2024 to Spring 2025)",
+      "GPA calculation (All semesters, Fall 2024 to Spring 2025)",
     );
     expect(cumulativeBlock).toMatch(/<mn class="math-result">3\.\d\d<\/mn>/);
   });
@@ -479,7 +479,7 @@ describe("CoursePage timeframe scoping", () => {
     );
 
     expect(html).toContain("All-time Avg GPA");
-    expect(html).toContain("Last taught Fall 1996 · showing all time");
+    expect(html).toContain("Last taught Fall 1996, so this shows all years.");
   });
 
   it("elevates instructor timeframe fallback into a prominent callout with a Clear instructor link preserving the requested range", async () => {
@@ -563,7 +563,7 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).not.toContain("No grades have been reported for this course.");
     expect(html).toContain("filtered-empty");
     expect(html).toContain(
-      "Marc Renault taught this course in Spring 2024, with no A-F letter grades reported.",
+      "Marc Renault taught this course in Spring 2024, but no A to F grades were reported.",
     );
     expect(html).toContain(">Clear filters</span>");
     expect(html).toContain(">View all terms</a>");
@@ -710,7 +710,7 @@ describe("CoursePage source citations", () => {
     // GPA by term: multi-term attribution covering all 3 terms, never single-term Grade Report.
     expect(gpaSection).not.toContain("Fall 2024 Grade Report (p. 290)");
     expect(gpaSection).toContain("UW-Madison Registrar");
-    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain("Reports from 3 semesters");
     expect(gpaSection).toContain('aria-current="true"');
     expect(gpaSection).toContain("Selected");
     expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
@@ -741,14 +741,14 @@ describe("CoursePage source citations", () => {
       /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1252"[^>]*>[\s\S]*?<math class="math math-inline" aria-label="Weighted GPA: \(10 × 4\.0 \+ 0 × 3\.5 \+ 0 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 4\.00">[\s\S]*?<mn class="math-result">4\.00<\/mn>/,
+      /<li id="gpa-term-1252"[^>]*>[\s\S]*?<math class="math math-inline" aria-label="GPA: \(10 × 4\.0 \+ 0 × 3\.5 \+ 0 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 4\.00">[\s\S]*?<mn class="math-result">4\.00<\/mn>/,
     );
     // Fall 1996 has only the course's grades, so the course's are cited.
     expect(gpaSection).toMatch(
       /<th scope="row"[^>]*>Fall 1996<\/th><td[^>]*>3\.35<a class="term-cite" href="#gpa-term-1072"/,
     );
     expect(gpaSection).toMatch(
-      /<li id="gpa-term-1072"[^>]*>[\s\S]*?aria-label="Weighted GPA: \(4 × 4\.0 \+ 2 × 3\.5 \+ 2 × 3\.0 \+ 1 × 2\.5 \+ 1 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 3\.35">[\s\S]*?<mn class="math-result">3\.35<\/mn>/,
+      /<li id="gpa-term-1072"[^>]*>[\s\S]*?aria-label="GPA: \(4 × 4\.0 \+ 2 × 3\.5 \+ 2 × 3\.0 \+ 1 × 2\.5 \+ 1 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 3\.35">[\s\S]*?<mn class="math-result">3\.35<\/mn>/,
     );
   });
 
@@ -772,12 +772,12 @@ describe("CoursePage source citations", () => {
     const gradeSection = html.slice(0, gpaIdx);
     const gpaSection = html.slice(gpaIdx);
 
-    expect(gradeSection).toContain("2 term sources");
+    expect(gradeSection).toContain("Reports from 2 semesters");
     expect(gradeSection).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(gradeSection).toContain('href="/sources/pdf/1252.pdf#page=290"');
     expect(gradeSection).not.toContain('href="/sources/pdf/1072.pdf#page=42"');
 
-    expect(gpaSection).toContain("3 term sources");
+    expect(gpaSection).toContain("Reports from 3 semesters");
     expect(gpaSection).toContain('href="/sources/pdf/1072.pdf#page=42"');
   });
 });
@@ -822,7 +822,8 @@ describe("CoursePage subject baseline comparison", () => {
     expect(defaultHtml).toContain(
       'href="/courses/gxsj/introduction-to-algorithms?baseline=subject"',
     );
-    expect(defaultHtml).not.toContain("COMP SCI average");
+    expect(defaultHtml).toContain("vs. COMP SCI average");
+    expect(defaultHtml).not.toContain("COMP SCI 577 vs. COMP SCI average");
 
     const filteredHtml = await render({
       instructorId: "001",
@@ -929,7 +930,7 @@ describe("CoursePage subject baseline comparison", () => {
   });
 });
 
-describe("CoursePage non-letter grades comparison scope", () => {
+describe("CoursePage grades outside A to F comparison scope", () => {
   const cumulativeNonLetter = nonLetterFromCounts({
     S: 300,
     U: 20,
@@ -972,12 +973,12 @@ describe("CoursePage non-letter grades comparison scope", () => {
       {},
       { courseGrades },
     );
-    expect(html).toContain("12 non-letter grades (Fall 2024)");
+    expect(html).toContain("12 grades outside A to F (Fall 2024)");
     expect(html).toMatch(/class="scope-name[^"]*">Fall 2024<\/span>/);
-    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
   });
 
-  it("falls back to labeling Cumulative when the selected term has no non-letter grades", async () => {
+  it("falls back to labeling Cumulative when the selected term has no grades outside A to F", async () => {
     const courseGrades: CourseGrades = {
       total: { kind: "graded", counts },
       totalNonLetter: cumulativeNonLetter,
@@ -996,7 +997,7 @@ describe("CoursePage non-letter grades comparison scope", () => {
       {},
       { courseGrades },
     );
-    expect(html).toContain("372 non-letter grades (Cumulative)");
-    expect(html).toMatch(/class="scope-name[^"]*">Cumulative<\/span>/);
+    expect(html).toContain("372 grades outside A to F (All semesters)");
+    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
   });
 });

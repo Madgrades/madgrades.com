@@ -73,8 +73,10 @@ remains reserved for internal staging deploys.
    }
    ```
 
-4. **Application behavior:** When `Astro.url.hostname === "beta.madgrades.com"`
-   (or `?beta=1` locally), v2 server-renders `BetaBanner` with zero JS and
+4. **Application behavior:** When the server's `SITE_ORIGIN` is
+   `https://beta.madgrades.com` (or with `?beta=1` on a server whose
+   `SITE_ORIGIN` is localhost or 127.0.0.1, or a dev build), v2
+   server-renders `BetaBanner` with zero JS and
    zero CLS, linking back to the same path on `https://madgrades.com` and
    `mailto:hello@madgrades.com`, and emits `<meta name="robots" content="noindex" />`.
    `madgrades.com` and `staging.madgrades.com` render no beta chrome. On v1,

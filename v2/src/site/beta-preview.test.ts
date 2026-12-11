@@ -7,48 +7,56 @@ import {
 } from "./beta-preview.ts";
 
 describe("isBetaPreview", () => {
-  it("enables on beta.madgrades.com in production", () => {
-    expect(
-      isBetaPreview(new URL(`https://${betaHostname}/courses/gxsj`), false),
-    ).toBe(true);
-    expect(isBetaPreview(new URL("https://BETA.MADGRADES.COM/"), false)).toBe(
+  const beta = `https://${betaHostname}`;
+  const staging = "https://staging.madgrades.com";
+  const production = "https://madgrades.com";
+  // Behind the proxy Astro builds the request URL on localhost.
+  const proxied = (path: string): URL =>
+    new URL(path, "http://localhost:8080");
+
+  it("enables on the deployment whose site origin is beta.madgrades.com", () => {
+    expect(isBetaPreview(beta, proxied("/courses/gxsj"), false)).toBe(true);
+    expect(isBetaPreview("https://BETA.MADGRADES.COM", proxied("/"), false)).toBe(
       true,
     );
+  });
+
+  it("ignores the request's host", () => {
+    expect(
+      isBetaPreview(staging, new URL(`https://${betaHostname}/`), false),
+    ).toBe(false);
+    expect(
+      isBetaPreview(production, new URL(`https://${betaHostname}/`), false),
+    ).toBe(false);
   });
 
   it("stays off on madgrades.com and staging.madgrades.com even with ?beta=1", () => {
-    expect(isBetaPreview(new URL("https://madgrades.com/"), false)).toBe(false);
-    expect(isBetaPreview(new URL("https://madgrades.com/?beta=1"), false)).toBe(
-      false,
-    );
-    expect(
-      isBetaPreview(new URL("https://staging.madgrades.com/"), false),
-    ).toBe(false);
-    expect(
-      isBetaPreview(new URL("https://staging.madgrades.com/?beta=1"), false),
-    ).toBe(false);
+    for (const origin of [production, staging]) {
+      expect(isBetaPreview(origin, proxied("/"), false)).toBe(false);
+      expect(isBetaPreview(origin, proxied("/?beta=1"), false)).toBe(false);
+    }
   });
 
-  it("accepts ?beta=1 on localhost, 127.0.0.1, or dev mode", () => {
-    expect(isBetaPreview(new URL("http://localhost:4321/"), false)).toBe(false);
-    expect(isBetaPreview(new URL("http://localhost:4321/?beta=1"), false)).toBe(
-      true,
-    );
+  it("accepts ?beta=1 on a localhost or 127.0.0.1 server, or in dev mode", () => {
+    const local = "http://localhost:4321";
+    expect(isBetaPreview(local, new URL("/", local), false)).toBe(false);
+    expect(isBetaPreview(local, new URL("/?beta=1", local), false)).toBe(true);
+    const loopback = "http://127.0.0.1:4321";
     expect(
-      isBetaPreview(
-        new URL("http://127.0.0.1:4321/courses/gxsj?beta=1"),
-        false,
-      ),
+      isBetaPreview(loopback, new URL("/courses/gxsj?beta=1", loopback), false),
     ).toBe(true);
     expect(
-      isBetaPreview(
-        new URL("http://127.0.0.1:4321/courses/gxsj?beta=0"),
-        false,
-      ),
+      isBetaPreview(loopback, new URL("/courses/gxsj?beta=0", loopback), false),
     ).toBe(false);
     expect(
-      isBetaPreview(new URL("http://preview.internal:4321/?beta=1"), true),
+      isBetaPreview(staging, proxied("/?beta=1"), true),
     ).toBe(true);
+  });
+
+  it("stays off when the site origin is not a URL", () => {
+    expect(isBetaPreview("beta.madgrades.com", proxied("/?beta=1"), false)).toBe(
+      false,
+    );
   });
 });
 

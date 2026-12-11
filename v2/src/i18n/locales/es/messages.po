@@ -408,6 +408,12 @@ msgstr "Página de {name}"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ofrecido ocasionalmente}}"
 
+#. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.credit"
+msgstr "{page} · Fuente: informes de calificaciones de la Oficina de Registro de UW-Madison"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
@@ -815,17 +821,17 @@ msgstr "GPA promedio por semestre, de {first} a {last}."
 msgid "course.gpaTitle"
 msgstr "GPA promedio: Curso vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "GPA promedio"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
 msgstr "GPA prom."
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
+msgstr "GPA promedio"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

@@ -410,6 +410,12 @@ msgstr "{name} 的主页"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
+#. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.credit"
+msgstr "{page} · 来源：UW-Madison 教务处成绩报告"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
@@ -817,16 +823,16 @@ msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 msgid "course.gpaTitle"
 msgstr "平均 GPA：课程 vs {instructor}"
 
-#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
-#. js-lingui-explicit-id
-#: src/features/course/course-heading/course-heading.messages.ts
-msgid "course.filteredGpaStat"
-msgstr "平均 GPA"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gpaStat"
+msgstr "平均 GPA"
+
+#. Label beside the average GPA of one selected semester in the course page heading; the semester's name shows above it, such as 'Fall 2024' over '3.12 Avg GPA'.
+#. js-lingui-explicit-id
+#: src/features/course/course-heading/course-heading.messages.ts
+msgid "course.filteredGpaStat"
 msgstr "平均 GPA"
 
 #. js-lingui-explicit-id

@@ -6,6 +6,9 @@ import {
   type GradeChartImage,
 } from "./chart-image.ts";
 
+const CREDIT =
+  "madgrades.com/courses/gxsj?range=5y · Source: UW-Madison Registrar grade reports";
+
 const colors: ChartColors = {
   background: "#f7f5f0",
   text: "#1f1c17",
@@ -137,10 +140,11 @@ function mockContext() {
 }
 
 describe("drawChart", () => {
-  it("draws a grade chart with title, subtitle, and madgrades.com credit", () => {
+  it("draws a grade chart with title, subtitle, and its page and source credit", () => {
     const { ctx, texts, rects, rectFills, getClips } = mockContext();
     const chart: GradeChartImage = {
       kind: "grades",
+      credit: CREDIT,
       title: "Introduction to Algorithms: Cumulative",
       subtitle: "Fall 2020 to Spring 2026",
       series: [
@@ -159,7 +163,7 @@ describe("drawChart", () => {
     drawChart(ctx, chart, colors, 900, 520);
     expect(texts).toContain("Introduction to Algorithms: Cumulative");
     expect(texts).toContain("Fall 2020 to Spring 2026");
-    expect(texts).toContain("madgrades.com");
+    expect(texts).toContain(CREDIT);
     expect(texts).toContain("45%");
     expect(rects.length).toBeGreaterThanOrEqual(4);
     expect(rectFills).toContain(colors.histBar);
@@ -172,6 +176,7 @@ describe("drawChart", () => {
     const { ctx, texts } = mockContext();
     const chart: GradeChartImage = {
       kind: "grades",
+      credit: CREDIT,
       title: "Cumulative vs. BOYUAN ZOU (Spring 2025)",
       subtitle: "Spring 2025",
       series: [
@@ -196,6 +201,7 @@ describe("drawChart", () => {
     ];
     const chart: GradeChartImage = {
       kind: "grades",
+      credit: CREDIT,
       title: "Comparison",
       series: [
         { legend: "Cumulative", tone: "primary", bars },
@@ -217,6 +223,7 @@ describe("drawChart", () => {
   it("draws a GPA chart in bars mode and dots mode with gaps preserved", () => {
     const chart: GpaChartImage = {
       kind: "gpa",
+      credit: CREDIT,
       title: "GPA by term",
       subtitle: "Fall 2023 to Fall 2024",
       axisLabel: "GPA",
@@ -233,7 +240,7 @@ describe("drawChart", () => {
     const bars = mockContext();
     drawChart(bars.ctx, chart, colors, 900, 520, "bars");
     expect(bars.texts).toContain("GPA by term");
-    expect(bars.texts).toContain("madgrades.com");
+    expect(bars.texts).toContain(CREDIT);
     expect(bars.texts).toContain("GPA");
     // Background fill + 2 non-null bars
     expect(bars.rects).toHaveLength(3);
@@ -243,7 +250,7 @@ describe("drawChart", () => {
     const dots = mockContext();
     drawChart(dots.ctx, chart, colors, 900, 520, "dots");
     expect(dots.texts).toContain("GPA by term");
-    expect(dots.texts).toContain("madgrades.com");
+    expect(dots.texts).toContain(CREDIT);
     // 2 non-null dots
     expect(dots.arcs).toHaveLength(2);
     expect(dots.lineDashes).toHaveLength(0);
@@ -252,6 +259,7 @@ describe("drawChart", () => {
   it("adds stripes in paired GPA bars mode and discrete diamonds without connecting lines in dots mode", () => {
     const chart: GpaChartImage = {
       kind: "gpa",
+      credit: CREDIT,
       title: "GPA comparison",
       axisLabel: "GPA",
       terms: ["Fall 2023", "Spring 2024"],

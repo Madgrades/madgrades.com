@@ -38,6 +38,8 @@ export interface GradeCardInput {
   readonly title: string;
   /** Cumulative grade counts, or none when no grades have been reported. */
   readonly grades: Grades;
+  /** The terms the GPA sums, such as "Fall 1996 to Spring 2026". */
+  readonly range: string | undefined;
 }
 
 /** Data rendered on the shortlist Open Graph card. */
@@ -193,7 +195,19 @@ function renderBarChart(
   ].join("\n");
 }
 
-function renderStatsPanel(grades: Grades): string {
+const sourceCredit = "Source: UW-Madison Registrar grade reports";
+
+/**
+ * An image cannot carry the page's † link, so its citation is a credit line:
+ * which terms the numbers sum and where they come from.
+ */
+function renderCredit(range: string | undefined): string {
+  const text =
+    range === undefined ? sourceCredit : `${range} · ${sourceCredit}`;
+  return `<text x="64" y="606" font-family="${sansFont}" font-size="17" font-weight="400" fill="${colorMuted}">${escapeXml(text)}</text>`;
+}
+
+function renderStatsPanel(grades: Grades, label = "AVERAGE GPA"): string {
   const panel = `<rect x="64" y="336" width="328" height="236" rx="16" fill="${colorTint}" />`;
   if (grades.kind === "none") {
     return [
@@ -211,7 +225,7 @@ function renderStatsPanel(grades: Grades): string {
 
   return [
     panel,
-    `<text x="92" y="380" font-family="${sansFont}" font-size="17" font-weight="600" letter-spacing="1.4" fill="${colorMuted}">AVERAGE GPA</text>`,
+    `<text x="92" y="380" font-family="${sansFont}" font-size="17" font-weight="600" letter-spacing="1.4" fill="${colorMuted}">${label}</text>`,
     `<text x="92" y="466" font-family="${serifFont}" font-size="86" font-weight="700" fill="${colorHeading}">${gpaText}</text>`,
     `<text x="92" y="506" font-family="${sansFont}" font-size="22" font-weight="600" fill="${colorMuted}">${escapeXml(scaleText)}</text>`,
     `<text x="92" y="542" font-family="${sansFont}" font-size="22" font-weight="400" fill="${colorMuted}">${escapeXml(countText)}</text>`,
@@ -239,7 +253,10 @@ function renderTitleBlock(eyebrow: string, title: string): string {
  * Builds the 1200x630 warm-paper almanac Open Graph SVG for a course or
  * subject page, including its real 7-bar A to F grade distribution chart.
  */
-export function renderGradeOgSvg(input: GradeCardInput): string {
+export function renderGradeOgSvg(
+  input: GradeCardInput,
+  gpaLabel = "AVERAGE GPA",
+): string {
   const shares =
     input.grades.kind === "graded"
       ? sharesOf(input.grades.counts)
@@ -249,8 +266,9 @@ export function renderGradeOgSvg(input: GradeCardInput): string {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${ogCardWidth}" height="${ogCardHeight}" viewBox="0 0 ${ogCardWidth} ${ogCardHeight}">`,
     frameAndHeader("UW-MADISON GRADE DISTRIBUTIONS"),
     renderTitleBlock(input.eyebrow, input.title),
-    renderStatsPanel(input.grades),
+    renderStatsPanel(input.grades, gpaLabel),
     renderBarChart(shares, input.grades.kind === "graded"),
+    input.grades.kind === "graded" ? renderCredit(input.range) : "",
     `</svg>`,
   ].join("\n");
 }
@@ -272,11 +290,16 @@ const genericShortlistShares = [
  */
 export function renderShortlistOgSvg(input: ShortlistCardInput): string {
   if (input.grades.kind === "graded") {
-    return renderGradeOgSvg({
-      eyebrow: input.eyebrow,
-      title: input.title,
-      grades: input.grades,
-    });
+    // The shortlist page shows each course's GPA; this one pools them.
+    return renderGradeOgSvg(
+      {
+        eyebrow: input.eyebrow,
+        title: input.title,
+        grades: input.grades,
+        range: "All terms of these courses",
+      },
+      "COMBINED GPA",
+    );
   }
 
   const subtitleLines = wrapLines(input.subtitle, 28, 3);

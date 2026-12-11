@@ -4,6 +4,8 @@ import { axisMax, axisTicks } from "../grade-chart/grade-axis.ts";
 /** What the saved image of a grade distribution chart shows. */
 export interface GradeChartImage {
   readonly kind: "grades";
+  /** The page the image came from and its source, printed in a corner. */
+  readonly credit: string;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly series: readonly {
@@ -21,6 +23,8 @@ export interface GradeChartImage {
 /** What the saved image of a GPA over time chart shows. */
 export interface GpaChartImage {
   readonly kind: "gpa";
+  /** The page the image came from and its source, printed in a corner. */
+  readonly credit: string;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly axisLabel: string;
@@ -50,8 +54,6 @@ export interface ChartColors {
   readonly font: string;
   readonly serifFont: string;
 }
-
-const CREDIT = "madgrades.com";
 
 /**
  * Fills a compared-series rectangle with a diagonal stripe pattern so paired
@@ -118,6 +120,7 @@ function dedupedSubtitle(
 
 function drawFrame(
   context: CanvasRenderingContext2D,
+  credit: string,
   title: string,
   subtitle: string | undefined,
   colors: ChartColors,
@@ -142,7 +145,7 @@ function drawFrame(
   context.fillStyle = colors.faint;
   context.textAlign = "right";
   context.font = `11px ${colors.font}`;
-  context.fillText(CREDIT, width - 28, height - 16);
+  context.fillText(credit, width - 28, height - 16, width - 56);
 
   return sub === undefined ? 68 : 84;
 }
@@ -206,6 +209,7 @@ function drawGradeChart(
 ): void {
   const top = drawFrame(
     context,
+    chart.credit,
     chart.title,
     chart.subtitle,
     colors,
@@ -315,6 +319,7 @@ function drawGpaChart(
 ): void {
   const top = drawFrame(
     context,
+    chart.credit,
     chart.title,
     chart.subtitle,
     colors,

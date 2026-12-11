@@ -29,6 +29,7 @@ describe("wrapLines", () => {
 describe("renderGradeOgSvg", () => {
   it("renders a 1200x630 warm-paper card with unified tonal crimson histogram bars", () => {
     const svg = renderGradeOgSvg({
+      range: "Fall 2020 to Spring 2026",
       eyebrow: "COMP SCI 577",
       title: "Introduction to Algorithms",
       grades: gradesFromCounts({
@@ -57,6 +58,7 @@ describe("renderGradeOgSvg", () => {
 
   it("escapes XML special characters in titles and eyebrows", () => {
     const svg = renderGradeOgSvg({
+      range: "Fall 2020 to Spring 2026",
       eyebrow: "ART & DESIGN 101",
       title: "Color <Theory> & Practice",
       grades: noGrades,
@@ -64,6 +66,44 @@ describe("renderGradeOgSvg", () => {
     expect(svg).toContain("ART &amp; DESIGN 101");
     expect(svg).toContain("Color &lt;Theory&gt; &amp; Practice");
     expect(svg).toContain("No grades reported");
+  });
+});
+
+describe("OG card credit", () => {
+  const grades = gradesFromCounts({
+    A: 3,
+    AB: 1,
+    B: 1,
+    BC: 0,
+    C: 0,
+    D: 0,
+    F: 1,
+  });
+
+  it("names the GPA's range and the Registrar as its source", () => {
+    const svg = renderGradeOgSvg({
+      eyebrow: "BOTANY 130",
+      title: "General Botany",
+      grades,
+      range: "Fall 1996 to Spring 2026",
+    });
+    expect(svg).toContain("AVERAGE GPA");
+    expect(svg).toContain(
+      "Fall 1996 to Spring 2026 · Source: UW-Madison Registrar grade reports",
+    );
+  });
+
+  it("says a shortlist's GPA pools its courses", () => {
+    const svg = renderShortlistOgSvg({
+      eyebrow: "SHORTLIST · 2 SAVED COURSES",
+      title: "BOTANY 130, COMP SCI 400",
+      subtitle: "",
+      grades,
+    });
+    expect(svg).toContain("COMBINED GPA");
+    expect(svg).toContain(
+      "All terms of these courses · Source: UW-Madison Registrar grade reports",
+    );
   });
 });
 

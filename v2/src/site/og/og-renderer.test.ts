@@ -13,6 +13,7 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 describe("renderOgPng", () => {
   it("renders a valid 1200x630 PNG buffer", () => {
     const svg = renderGradeOgSvg({
+      range: "Fall 2020 to Spring 2026",
       eyebrow: "COMP SCI 577",
       title: "Introduction to Algorithms",
       grades: gradesFromCounts({
@@ -36,6 +37,7 @@ describe("renderOgPng", () => {
 describe("ogPngResponse and ogNotFoundResponse", () => {
   it("returns 200 image/png with 24h public cache headers", async () => {
     const svg = renderGradeOgSvg({
+      range: "Fall 2020 to Spring 2026",
       eyebrow: "BIOLOGY · 12 COURSES",
       title: "Biology",
       grades: gradesFromCounts({

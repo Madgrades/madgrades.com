@@ -90,6 +90,7 @@ const Courses = () => {
               slot={import.meta.env.VITE_ADSENSE_SIDEBAR_SLOT || "9736279986"}
               adWidth={"250px"}
               adHeight={"250px"}
+              placement="sidebar"
             />
           </center>
         </Col>

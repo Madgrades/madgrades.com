@@ -46,9 +46,31 @@
         dataLayer.push(arguments);
       }
       gtag("js", new Date());
+      // madgrades.com serves this app (the classic variant) and v2 (the
+      // new one) at the same URLs during the rollout, so every event names
+      // the experiment and the variant, as params and user properties, as
+      // v2 does with "new" (docs/ANALYTICS.md).
+      var experiment = { experiment: "v2_rollout", variant: "classic" };
       // AnalyticsTracker in src/App.jsx sends every page_view, including
       // the first, so config must not send its own.
-      gtag("config", "<%= VITE_GA4_TRACKING_ID %>", { send_page_view: false });
+      gtag("config", "<%= VITE_GA4_TRACKING_ID %>", {
+        send_page_view: false,
+        experiment: experiment.experiment,
+        variant: experiment.variant,
+        user_properties: experiment,
+      });
+      // Once per session: the visitor saw the classic variant.
+      try {
+        if (!sessionStorage.getItem("mg_exposed_v2_rollout_classic")) {
+          sessionStorage.setItem("mg_exposed_v2_rollout_classic", "1");
+          gtag("event", "experiment_exposure", {
+            experiment_id: "v2_rollout",
+            variant: "classic",
+          });
+        }
+      } catch (e) {
+        // Storage refused (a private window): no exposure event.
+      }
     </script>
     <!-- AdSense client -->
     <script

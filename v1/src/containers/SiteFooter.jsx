@@ -9,6 +9,7 @@ import SPONSOR from "../config/sponsorship";
 import gitRevFile from "../assets/git-rev.txt";
 import LatestTerm from "../components/LatestTerm";
 import ApiStatusPill from "./ApiStatusPill";
+import { choseClassic, newChoiceHref } from "../utils/rolloutChoice";
 
 const commitUrl = "https://github.com/Madgrades/madgrades.com/commit/";
 
@@ -33,6 +34,12 @@ class SiteFooter extends Component {
       ? this.props.theme === "dark"
         ? SPONSOR.logoWhite
         : SPONSOR.logoBlack
+      : null;
+
+    // Only visitors who chose classic from the new variant see the way
+    // back; everyone else stays on whichever variant the front door gave.
+    const newHref = choseClassic(document.cookie)
+      ? newChoiceHref(window.location.pathname, window.location.search)
       : null;
 
     return (
@@ -65,6 +72,14 @@ class SiteFooter extends Component {
                       Madgrades is unaffiliated with UW Madison.
                       <br />
                       Courses updated <LatestTerm />.
+                      {newHref && (
+                        <>
+                          <br />
+                          <a href={newHref} rel="nofollow">
+                            Try the new Madgrades
+                          </a>
+                        </>
+                      )}
                     </small>
                   </List.Item>
                 </List>

@@ -197,8 +197,13 @@ html.share-drawer-open body {
   user-select: all;
 }
 
+/* The path gives way first, and a host too long for the bar (the beta's
+   on a narrow drawer) is capped, so the tail is never clipped. */
 .share-drawer .link-host {
   flex-shrink: 0;
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 600;
   color: var(--color-text);
 }

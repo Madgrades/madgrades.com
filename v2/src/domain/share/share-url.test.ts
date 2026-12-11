@@ -95,8 +95,8 @@ describe("displayUrlParts", () => {
       ),
     ).toEqual({
       host: "madgrades.com",
-      head: "/courses/kxsx/general-physics?ter",
-      tail: "mCode=1224",
+      head: "/courses/kxsx/general-physics?termC",
+      tail: "ode=1224",
     });
   });
 

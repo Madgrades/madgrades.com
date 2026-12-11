@@ -215,4 +215,27 @@ test.describe("editorial print and citations", { tag: "@journey:course" }, () =>
       "@misc{madgrades_spring_2026_",
     );
   });
+
+  test("opening Cite this page keeps the share URL box at full height with no scrollbar", async ({
+    page,
+  }) => {
+    await page.goto("/courses/kxsx/general-physics?instructorId=0005703142&termCode=1224");
+    await page.locator("header.course-heading [data-share-trigger]").click();
+
+    const drawer = page.locator("[data-share-drawer]");
+    const urlBox = drawer.locator("[data-share-url-preview]");
+    await expect(urlBox).toBeVisible();
+    const heightBefore = (await urlBox.boundingBox())?.height;
+
+    await drawer.locator("[data-share-cite] summary").click();
+    await expect(drawer.locator("[data-cite-bibtex]")).toBeVisible();
+
+    // The drawer body scrolls; the URL box inside it must not shrink or scroll.
+    const after = await urlBox.evaluate((el) => ({
+      height: el.getBoundingClientRect().height,
+      overflowsVertically: el.scrollHeight > el.clientHeight,
+    }));
+    expect(after.height).toBe(heightBefore);
+    expect(after.overflowsVertically).toBe(false);
+  });
 });

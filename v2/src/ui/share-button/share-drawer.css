@@ -113,6 +113,13 @@ html.share-drawer-open body {
   overflow-y: auto;
 }
 
+/* The body scrolls instead of squeezing its children. Without this, the URL
+   preview (a horizontal scroller, so its flex min-height is 0) shrinks and
+   scrolls vertically once the citation panel makes the body overflow. */
+.share-drawer .drawer-body > * {
+  flex-shrink: 0;
+}
+
 .share-drawer .qr-card {
   display: grid;
   place-items: center;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Instructor, Subject } from "../../domain/course/course.ts";
+import type { Subject } from "../../domain/course/course.ts";
 import { loadMatches } from "./load-matches.ts";
 import { searchQueryFromUrl } from "./search-query.ts";
 
@@ -7,14 +7,6 @@ const psychology: Subject = {
   code: "820",
   name: "Psychology",
   abbreviation: "PSYCH",
-  graded: 1,
-  averageGraded: 1,
-  gpa: undefined,
-};
-const renault: Instructor = {
-  id: "0006043085",
-  code: "vzghw",
-  name: "MARC RENAULT",
   graded: 1,
   averageGraded: 1,
   gpa: undefined,
@@ -31,24 +23,21 @@ function api(fail = false) {
           ? Promise.reject(new Error("down"))
           : Promise.resolve([psychology]);
       },
-      searchInstructors: (q: string) => {
-        asked.push(`instructors:${q}`);
-        return Promise.resolve([renault]);
-      },
     },
   };
 }
 
 describe("loadMatches", () => {
-  it("looks up subjects and instructors for the first page of a search", async () => {
+  it("looks up subjects for the first page of a search in one call", async () => {
+    // The instructors come with the courses, so a search page makes one
+    // call for its matches, not one per kind.
     const fake = api();
     const matches = await loadMatches(
       fake.api,
       searchQueryFromUrl(new URLSearchParams("query=psych")),
     );
-    expect(matches.subjects).toEqual([psychology]);
-    expect(matches.instructors).toEqual([renault]);
-    expect(fake.asked).toEqual(["subjects:psych", "instructors:psych"]);
+    expect(matches).toEqual({ subjects: [psychology], instructors: [] });
+    expect(fake.asked).toEqual(["subjects:psych"]);
   });
 
   it("skips empty searches, later pages and comparisons", async () => {

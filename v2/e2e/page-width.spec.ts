@@ -32,9 +32,17 @@ const pages = [
   "/ai",
 ];
 
+// Spanish has the longest labels and Chinese headlines have no spaces to
+// break at, so both are also checked at 320 px, the narrowest phone.
+const widthsByLocale = {
+  "en-US": [360, 390],
+  "zh-CN": [320, 360, 390],
+  es: [320, 360],
+} as const;
+
 test.describe("page width", { tag: "@journey:page-width" }, () => {
-  for (const locale of ["en-US", "zh-CN"]) {
-    for (const width of [360, 390]) {
+  for (const [locale, widths] of Object.entries(widthsByLocale)) {
+    for (const width of widths) {
       test.describe(`${locale} at ${String(width)} px`, () => {
         test.use({ locale, viewport: { width, height: 800 } });
 

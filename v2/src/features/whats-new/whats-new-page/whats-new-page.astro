@@ -1,0 +1,212 @@
+---
+// The What's new page: every update, newest first, from the one list in
+// site/whats-new/whats-new-entries.ts. Each entry is an anchor (its date
+// links to it) so one update can be shared. Server-rendered, no JavaScript;
+// opening it marks the newest entry as seen for the page corner's dot.
+import { t } from "../../../i18n/i18n.ts";
+import { showEntry } from "../../../site/whats-new/whats-new.ts";
+import { whatsNewEntries } from "../../../site/whats-new/whats-new-entries.ts";
+import ContentHero from "../../../ui/content-page/content-hero.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import ShareButton from "../../../ui/share-button/share-button.astro";
+import { whatsNewPageMessages as m } from "./whats-new-page.messages.ts";
+
+const entries = whatsNewEntries.map(showEntry);
+---
+
+<div class="container whats-new-page" data-whats-new-page>
+  <ContentHero title={t(m.title)} subtitle={t(m.intro)}>
+    <div class="share">
+      <ShareButton title={t(m.title)} />
+    </div>
+  </ContentHero>
+
+  <ol class="entries" aria-label={t(m.entries)}>
+    {entries.map((entry) => (
+      <li class="entry" id={entry.id}>
+        <article aria-labelledby={`${entry.id}-title`}>
+          <a class="date" href={`#${entry.id}`} title={t(m.permalink)}>
+            <time datetime={entry.isoDate}>{entry.date}</time>
+          </a>
+          <div class="body">
+            <h2 class="title" id={`${entry.id}-title`}>
+              {entry.title}
+            </h2>
+            <p class="summary">{entry.summary}</p>
+            {entry.highlights.length > 0 && (
+              <ul class="highlights">
+                {entry.highlights.map((highlight) =>
+                  highlight.href === undefined ? (
+                    <li class="highlight">
+                      <span class="highlight-title">{highlight.title}</span>
+                      <span class="highlight-body">{highlight.body}</span>
+                    </li>
+                  ) : (
+                    <li>
+                      <a class="highlight" href={highlight.href}>
+                        <span class="highlight-title">
+                          {highlight.title}
+                          <Icon name="chevron-right" size={14} />
+                        </span>
+                        <span class="highlight-body">{highlight.body}</span>
+                      </a>
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+            {entry.href !== undefined && (
+              <a class="button try" href={entry.href}>
+                {t(m.tryIt)}
+                <Icon name="chevron-right" size={14} />
+              </a>
+            )}
+          </div>
+        </article>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .whats-new-page {
+    padding-bottom: var(--space-8);
+  }
+
+  .share {
+    margin-top: var(--space-4);
+  }
+
+  .entries {
+    max-width: 52rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An almanac's dated ledger: the date in the margin, the entry beside it,
+     a hairline between entries. */
+  .entry {
+    padding: var(--space-6) 0;
+    border-top: 1px solid var(--color-divider);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .entry article {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .entry:target .title {
+    color: var(--color-link-accent);
+  }
+
+  .date {
+    align-self: start;
+    padding-top: 0.35rem;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  .date:hover {
+    color: var(--color-link-hover);
+  }
+
+  .title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--color-heading);
+  }
+
+  .summary {
+    max-width: 38rem;
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-md);
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .highlight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    height: 100%;
+    min-height: 48px;
+    padding: var(--space-3);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+  }
+
+  a.highlight:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  a.highlight:active {
+    opacity: 0.8;
+  }
+
+  .highlight-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-heading);
+  }
+
+  .highlight-title :global(svg) {
+    color: var(--color-text-faint);
+  }
+
+  .highlight-body {
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .try {
+    margin-top: var(--space-1);
+  }
+
+  @media (max-width: 767px) {
+    .entry {
+      padding: var(--space-5) 0;
+    }
+
+    .entry article {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .date {
+      padding-top: 0;
+    }
+
+    .title {
+      font-size: var(--font-size-lg);
+    }
+
+    .highlights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .highlight {
+      margin-inline: calc(-1 * var(--space-3));
+    }
+  }
+</style>

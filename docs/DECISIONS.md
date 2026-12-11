@@ -587,3 +587,18 @@ a new entry, not an edit.
   proxy controls for one bit the deployment already knows. Canonical,
   og:url, structured data and print links stay on the fixed
   `https://madgrades.com`, and share links use the browser's address.
+- **What's new lives in one typed list, with a page corner and a one-time
+  beta welcome** (2026-12-10, owner request). `/whats-new` renders every
+  entry from `v2/src/site/whats-new/whats-new-entries.ts`, newest first,
+  each with its own anchor; a semester's new grades are one
+  `{ kind: "grades" }` entry whose copy is shared. A dog-ear in the
+  header's top right (a link to the page, shown and styled by its script,
+  since the course page's CSS has under 0.1 KB of budget left) peels back
+  (a transform-only diagonal mask, skipped under reduced motion) to the
+  three newest entries in a modal dialog with one history entry. A dot
+  marks an entry the browser has not opened; the newest seen id and the
+  beta welcome are remembered in localStorage, never cookies. The welcome
+  opens only where `isBetaPreview` is true (beta.madgrades.com, or
+  `?beta=1` on a local server). Why a corner and not a nav item: it adds no
+  word to the header and never covers search or content; the footer link
+  is its full-size equivalent.

@@ -135,6 +135,7 @@ reference, not a dashboard.
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
 | Section heading with optional subtitle and trailing action link | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
+| Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
 | GPA over time | `GpaChart` | `v2/src/ui/gpa-chart/` |
 | Pages of results | `Pagination` | `v2/src/ui/pagination/` |

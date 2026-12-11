@@ -144,5 +144,13 @@ describe("SourcesCalculation", () => {
     expect(cumulative).toContain('<mn class="sc-result">3.00</mn>');
     expect(cumulative).toContain("grade reports (2)");
     expect(cumulative).toContain("1252.pdf");
+    // Each calculation is a section headed by its GPA, with its reports as a
+    // nested, lower-level heading.
+    expect(selection).toMatch(
+      /^id="sources-selection"[^>]*>\s*<h3[^>]*>Weighted GPA/,
+    );
+    expect(selection).toMatch(
+      /<div class="sc-reports"><h4[^>]*>UW-Madison Office of the Registrar grade reports \(1\)<\/h4>/,
+    );
   });
 });

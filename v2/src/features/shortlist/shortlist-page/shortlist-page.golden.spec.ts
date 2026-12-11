@@ -32,3 +32,19 @@ defineGolden({
     ).toBeVisible();
   },
 });
+
+// Seven shared courses: the column heads at their narrowest (#634). The
+// desktop shot is at 1840 px, where they once ran into each other.
+defineGolden({
+  name: "shortlist-page-seven",
+  path: "/shortlist?courses=ngri,ixjw,zrlg,puyu,plex,mrai,kxsx",
+  // The phone's row runs past the screen, so its shot is the scroll box.
+  selector: (projectName) =>
+    projectName === "phone" ? ".shortlist-table-scroll" : ".shortlist-head-row",
+  prepare: async (page, projectName) => {
+    if (projectName === "desktop") {
+      await page.setViewportSize({ width: 1840, height: 900 });
+    }
+    await expect(page.locator(".shortlist-col-head")).toHaveCount(7);
+  },
+});

@@ -73,8 +73,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     // The term's own block, then the whole course's over its own terms,
     // never the whole course's count named for the filtered term.
     await expect(headings).toHaveText([
-      "Non-letter grades (Fall 2023)",
-      /^Non-letter grades \(Cumulative, \w+ \d{4} to Fall 2023\)$/,
+      "Grades outside A to F (Fall 2023)",
+      /^Grades outside A to F \(Whole course, \w+ \d{4} to Fall 2023\)$/,
     ]);
     const blocks = sources.locator(".sc-group");
     await expect(blocks.nth(0).locator(".citation-row")).toHaveCount(1);

@@ -93,13 +93,19 @@ const browsers = [
 
 type Device = (typeof browsers)[number]["device"];
 
+// The owner's reports were in dark mode; both looks share the layout.
+const schemes = ["light", "dark"] as const;
+type ColorScheme = (typeof schemes)[number];
+
 /** A phone page in the named engine, beside the project's own browser. */
 async function phonePage(
   browser: Browser,
   device: Device,
   baseURL: string | undefined,
+  colorScheme: ColorScheme,
 ): Promise<Page> {
   const options = {
+    colorScheme,
     viewport: device.viewport,
     userAgent: device.userAgent,
     deviceScaleFactor: device.deviceScaleFactor,
@@ -118,118 +124,129 @@ async function phonePage(
 test.skip(({ isMobile }) => !isMobile, "one run per engine");
 
 for (const { browserName, device } of browsers) {
-  test.describe(
-    `phone search layout in ${browserName}`,
-    { tag: "@journey:search" },
-    () => {
-      let browser: Browser;
-      test.beforeAll(async ({ playwright, browser: projectBrowser }, info) => {
-        // The config's Chromium-only host rules would stop WebKit starting.
-        browser =
-          browserName === "chromium" || info.project.name !== "phone"
-            ? projectBrowser
-            : await playwright[browserName].launch({ args: [] });
-      });
-      test.afterAll(async ({ browser: projectBrowser }) => {
-        if (browser !== projectBrowser) {
-          await browser.close();
-        }
-      });
-
-      test("the home box's sheet keeps the box above its suggestions", async ({
-        baseURL,
-      }) => {
-        const page = await phonePage(browser, device, baseURL);
-        await page.goto("/?beta=1");
-        await expect(page.locator("[data-beta-banner]")).toBeVisible();
-        const box = page.locator(".search-box-hero .search-box-input");
-        await box.tap();
-        await box.pressSequentially("algorithms");
-        await expect(page.getByRole("option").first()).toBeVisible();
-        await expect(page.locator(".search-box-hero")).toHaveClass(
-          /is-focused/,
+  for (const scheme of schemes) {
+    test.describe(
+      `phone search layout in ${browserName}, ${scheme}`,
+      { tag: "@journey:search" },
+      () => {
+        let browser: Browser;
+        test.beforeAll(
+          async ({ playwright, browser: projectBrowser }, info) => {
+            // The config's Chromium-only host rules would stop WebKit starting.
+            browser =
+              browserName === "chromium" || info.project.name !== "phone"
+                ? projectBrowser
+                : await playwright[browserName].launch({ args: [] });
+          },
         );
-
-        const bar = ".search-box-hero .search-box-bar";
-        expectBoxOnTop(
-          await layoutOf(page, ".search-box-hero"),
-          await barBottom(page, bar),
-        );
-
-        // The keyboard opens.
-        await page.setViewportSize({
-          width: device.viewport.width,
-          height: 400,
-        });
-        await expect
-          .poll(
-            async () =>
-              (await layoutOf(page, ".search-box-hero")).resultsBottom,
-          )
-          .toBeLessThanOrEqual(401);
-        expectBoxOnTop(
-          await layoutOf(page, ".search-box-hero"),
-          await barBottom(page, bar),
-        );
-
-        // More typing while the keyboard is up.
-        await box.pressSequentially(" i");
-        await expect(page.getByRole("option").first()).toBeVisible();
-        expectBoxOnTop(
-          await layoutOf(page, ".search-box-hero"),
-          await barBottom(page, bar),
-        );
-
-        // And it closes again.
-        await page.setViewportSize(device.viewport);
-        await expect
-          .poll(
-            async () =>
-              (await layoutOf(page, ".search-box-hero")).resultsBottom,
-          )
-          .toBeGreaterThan(500);
-        expectBoxOnTop(
-          await layoutOf(page, ".search-box-hero"),
-          await barBottom(page, bar),
-        );
-      });
-
-      for (const scrolled of [false, true]) {
-        test(`the search page's header box stays above its suggestions${scrolled ? " after scrolling" : " with the beta bar showing"}`, async ({
-          baseURL,
-        }) => {
-          const page = await phonePage(browser, device, baseURL);
-          await page.goto("/search?query=algorithms&beta=1");
-          await expect(page.locator("[data-beta-banner]")).toBeVisible();
-          if (scrolled) {
-            await page.evaluate(() => {
-              window.scrollTo(0, 300);
-            });
+        test.afterAll(async ({ browser: projectBrowser }) => {
+          if (browser !== projectBrowser) {
+            await browser.close();
           }
-          const header = ".site-header";
-          const box = page.locator(`${header} .search-box-input`);
-          await box.tap();
-          await box.fill("");
-          await box.pressSequentially("algorithms");
-          await expect(page.getByRole("option").first()).toBeVisible();
-          expectBoxOnTop(
-            await layoutOf(page, header),
-            await barBottom(page, header),
-          );
-
-          await page.setViewportSize({
-            width: device.viewport.width,
-            height: 400,
-          });
-          await expect
-            .poll(async () => (await layoutOf(page, header)).resultsBottom)
-            .toBeLessThanOrEqual(401);
-          expectBoxOnTop(
-            await layoutOf(page, header),
-            await barBottom(page, header),
-          );
         });
-      }
-    },
-  );
+
+        for (const scrolled of [false, true]) {
+          test(`the home box's sheet keeps the box above its suggestions${scrolled ? " with the beta bar scrolled away" : ""}`, async ({
+            baseURL,
+          }) => {
+            const page = await phonePage(browser, device, baseURL, scheme);
+            await page.goto("/?beta=1");
+            await expect(page.locator("[data-beta-banner]")).toBeVisible();
+            if (scrolled) {
+              await page.evaluate(() => {
+                window.scrollTo(0, 200);
+              });
+            }
+            const box = page.locator(".search-box-hero .search-box-input");
+            await box.tap();
+            await box.pressSequentially("algorithms");
+            await expect(page.getByRole("option").first()).toBeVisible();
+            await expect(page.locator(".search-box-hero")).toHaveClass(
+              /is-focused/,
+            );
+
+            const bar = ".search-box-hero .search-box-bar";
+            expectBoxOnTop(
+              await layoutOf(page, ".search-box-hero"),
+              await barBottom(page, bar),
+            );
+
+            // The keyboard opens.
+            await page.setViewportSize({
+              width: device.viewport.width,
+              height: 400,
+            });
+            await expect
+              .poll(
+                async () =>
+                  (await layoutOf(page, ".search-box-hero")).resultsBottom,
+              )
+              .toBeLessThanOrEqual(401);
+            expectBoxOnTop(
+              await layoutOf(page, ".search-box-hero"),
+              await barBottom(page, bar),
+            );
+
+            // More typing while the keyboard is up.
+            await box.pressSequentially(" i");
+            await expect(page.getByRole("option").first()).toBeVisible();
+            expectBoxOnTop(
+              await layoutOf(page, ".search-box-hero"),
+              await barBottom(page, bar),
+            );
+
+            // And it closes again.
+            await page.setViewportSize(device.viewport);
+            await expect
+              .poll(
+                async () =>
+                  (await layoutOf(page, ".search-box-hero")).resultsBottom,
+              )
+              .toBeGreaterThan(500);
+            expectBoxOnTop(
+              await layoutOf(page, ".search-box-hero"),
+              await barBottom(page, bar),
+            );
+          });
+        }
+
+        for (const scrolled of [false, true]) {
+          test(`the search page's header box stays above its suggestions${scrolled ? " after scrolling" : " with the beta bar showing"}`, async ({
+            baseURL,
+          }) => {
+            const page = await phonePage(browser, device, baseURL, scheme);
+            await page.goto("/search?query=algorithms&beta=1");
+            await expect(page.locator("[data-beta-banner]")).toBeVisible();
+            if (scrolled) {
+              await page.evaluate(() => {
+                window.scrollTo(0, 300);
+              });
+            }
+            const header = ".site-header";
+            const box = page.locator(`${header} .search-box-input`);
+            await box.tap();
+            await box.fill("");
+            await box.pressSequentially("algorithms");
+            await expect(page.getByRole("option").first()).toBeVisible();
+            expectBoxOnTop(
+              await layoutOf(page, header),
+              await barBottom(page, header),
+            );
+
+            await page.setViewportSize({
+              width: device.viewport.width,
+              height: 400,
+            });
+            await expect
+              .poll(async () => (await layoutOf(page, header)).resultsBottom)
+              .toBeLessThanOrEqual(401);
+            expectBoxOnTop(
+              await layoutOf(page, header),
+              await barBottom(page, header),
+            );
+          });
+        }
+      },
+    );
+  }
 }

@@ -126,6 +126,16 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
     await crawler.close();
   });
 
+  test("another site can't post a flag form", async ({ request }) => {
+    const response = await request.post("/labs", {
+      headers: { origin: "https://evil.example" },
+      form: { flag: "demo-flag", on: "1" },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(403);
+    expect(response.headers()["set-cookie"]).toBeUndefined();
+  });
+
   test("Labs is a public page linked from the footer", async ({ page }) => {
     const response = await page.goto("/about");
     expect(response?.status()).toBe(200);

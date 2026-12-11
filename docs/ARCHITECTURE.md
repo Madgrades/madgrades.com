@@ -108,6 +108,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Visitor address and page for rate limits | `src/api/server/visitor-address.ts`; the page ID is made in `forVisitor` and sent by `siteHeaders` in `src/api/server/transport.ts` |
 | Cache-Control | `src/site/cache-control.ts`, applied in `src/middleware.ts` |
 | Security headers | `src/site/security-headers.ts`, applied in `src/middleware.ts` |
+| Cross-site form posts refused (Origin must be SITE_ORIGIN's) | `src/site/same-origin-post.ts`, applied in `src/middleware.ts` |
 | Feature settings per environment (`MADGRADES_ENV`): beta and production refuse to start without them; `/readyz` reports each feature by name | `src/site/readiness/`, checked as `src/middleware.ts` loads |
 | Translation and number formats | `src/i18n/i18n.ts` and `src/i18n/format.ts` |
 | Locale per request | `src/i18n/locale.ts` (negotiation) and `withLocale` in `src/i18n/i18n.ts`, applied in `src/middleware.ts` |

@@ -66,7 +66,10 @@ export default defineConfig({
   build: { inlineStylesheets: "always" },
   scopedStyleStrategy: "class",
   server: { port: 4321, host: true },
-  security: { checkOrigin: true },
+  // Off: behind the proxy Astro sees localhost as the request's origin and
+  // refused every form. The middleware checks Origin against SITE_ORIGIN
+  // instead (src/site/same-origin-post.ts).
+  security: { checkOrigin: false },
   vite: {
     build: { assetsInlineLimit: 0 },
   },

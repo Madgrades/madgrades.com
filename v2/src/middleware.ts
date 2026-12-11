@@ -12,6 +12,7 @@ import { isHttpsOrigin } from "./site/cookie.ts";
 import { flagsForRequest } from "./site/flags/flag-settings.ts";
 import { lookCookie, lookFor } from "./site/look.ts";
 import { checkFeatureSettings } from "./site/readiness/feature-settings.ts";
+import { allowsChange } from "./site/same-origin-post.ts";
 import { securityHeadersFor } from "./site/security-headers.ts";
 
 // A beta or production server without its feature settings stops here,
@@ -44,6 +45,18 @@ function withRateLimitStatus(response: Response): Response {
  */
 export const onRequest = defineMiddleware((context, next) => {
   const started = performance.now();
+  if (
+    !allowsChange(
+      context.request.method,
+      context.request.headers.get("origin"),
+      SITE_ORIGIN,
+    )
+  ) {
+    return new Response("Cross-site form posts are not allowed", {
+      status: 403,
+      headers: { "content-type": "text/plain", "cache-control": "no-store" },
+    });
+  }
   context.locals.apiTiming = new ApiTiming();
   const locale: RenderLocale =
     import.meta.env.DEV && context.url.searchParams.get("lang") === "pseudo"

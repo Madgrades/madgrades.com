@@ -428,6 +428,12 @@ msgstr "{name} 的主页"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
+#. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.credit"
+msgstr "{page} · 来源：UW-Madison 教务处成绩报告"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"

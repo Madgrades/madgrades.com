@@ -11,6 +11,7 @@ import {
   formatShortGpa,
 } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import Icon from "../icon/icon.astro";
 import { buildDownloadStem } from "../chart-card/download-filename.ts";
 import { gradeChartMessages } from "../grade-chart/grade-chart.messages.ts";
@@ -37,10 +38,19 @@ type Props =
     };
 
 const props = Astro.props;
+// The image names the exact page, filters included, so a copy can be traced
+// back to its Sources.
+const credit = t(m.credit, {
+  page: canonicalUrl(`${Astro.url.pathname}${Astro.url.search}`).replace(
+    /^https:\/\//,
+    "",
+  ),
+});
 const chart: ChartImage =
   props.kind === "gpa"
     ? {
         kind: "gpa",
+        credit,
         title: props.title,
         subtitle: props.subtitle,
         axisLabel: t(gpaChartMessages.axis),
@@ -53,6 +63,7 @@ const chart: ChartImage =
       }
     : {
         kind: "grades",
+        credit,
         title: props.title,
         subtitle: props.subtitle,
         series: props.series.flatMap((s) =>

@@ -426,6 +426,12 @@ msgstr "Página de {name}"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ofrecido ocasionalmente}}"
 
+#. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.credit"
+msgstr "{page} · Fuente: informes de calificaciones de la Oficina de Registro de UW-Madison"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"

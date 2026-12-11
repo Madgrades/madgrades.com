@@ -4,6 +4,7 @@ import { apiForRequest } from "../../api/server/site-api.ts";
 import type { Course, Subject } from "../../domain/course/course.ts";
 import { noGrades, sumGrades } from "../../domain/grades/grades.ts";
 import { parseShortlistCodesParam } from "../../domain/shortlist/shortlist.ts";
+import type { Term } from "../../domain/terms/term.ts";
 import { isCode } from "../../domain/url/entity-path.ts";
 import { subjectCode } from "../../domain/url/url-params.ts";
 import { renderGradeOgSvg, renderShortlistOgSvg } from "./og-card-svg.ts";
@@ -33,6 +34,17 @@ function formatCourseEyebrow(
   return `${labels[0] ?? ""} + ${labels.length - 1} MORE`;
 }
 
+function rangeLabel(
+  range: { readonly first: Term; readonly last: Term } | undefined,
+): string | undefined {
+  if (range === undefined) {
+    return undefined;
+  }
+  return range.first.code === range.last.code
+    ? range.first.label
+    : `${range.first.label} to ${range.last.label}`;
+}
+
 /** Loads and renders the 1200x630 Open Graph PNG for a course code. */
 export async function courseOgResponse(
   api: VisitorApi,
@@ -53,6 +65,7 @@ export async function courseOgResponse(
     eyebrow: formatCourseEyebrow(course, view.latestSubjectCodes, subjects),
     title: course.title,
     grades: view.cumulative,
+    range: rangeLabel(view.range),
   });
   return ogPngResponse(svg);
 }
@@ -80,6 +93,7 @@ export async function subjectOgResponse(
     eyebrow: `${view.subject.abbreviation} · ${courseCount}`,
     title: view.subject.name,
     grades: view.grades,
+    range: rangeLabel(view.range),
   });
   return ogPngResponse(svg);
 }

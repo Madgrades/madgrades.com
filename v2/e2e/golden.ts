@@ -6,6 +6,8 @@ export interface GoldenSpec {
   readonly selector?: string | ((projectName: string) => string);
   readonly prepare?: (page: Page, projectName: string) => Promise<void>;
   readonly projects?: readonly ("desktop" | "phone")[];
+  /** The browser's language, such as `es`; English when left out. */
+  readonly locale?: string;
 }
 
 /**
@@ -17,7 +19,11 @@ export function defineGolden(spec: GoldenSpec): void {
   test.describe(`${spec.name} golden`, { tag: "@golden" }, () => {
     for (const scheme of ["light", "dark"] as const) {
       test.describe(scheme, () => {
-        test.use({ colorScheme: scheme, reducedMotion: "reduce" });
+        test.use({
+          colorScheme: scheme,
+          reducedMotion: "reduce",
+          ...(spec.locale === undefined ? {} : { locale: spec.locale }),
+        });
 
         test(spec.name, async ({ page }, info) => {
           if (

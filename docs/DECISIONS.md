@@ -709,3 +709,22 @@ a new entry, not an edit.
   a browser sends it only to the site and never to third parties, and the
   site forwards it only when it is plain visible ASCII of at most 256
   characters.
+- **Keep every source edition; serve only the current view** (2026-12-11,
+  #644). Every source (Registrar PDFs, catalog editions, Scorecard,
+  IPEDS, the university's yearly files) is archived by content hash with
+  an append-only manifest, and a reissue is a new edition, never an
+  overwrite. course-db facts carry valid time (term or year) and record
+  time (the edition, as the manifest's `seq`, SCD type 2), with current
+  tables for api-v2 and superseded versions in a second release asset,
+  since the served file is about 30 MB under api-v2's 512 MB cap. Each
+  source is `series` (grades, enrollment and graduates by year: the time
+  series is the product) or `latest` (requisites, descriptions, federal
+  pay and debt, time to degree, yearly files); the policy is applied once,
+  in the build. History is for provenance, diffs, re-parsing and audits;
+  "what changed" notes and as-of views on the site are opt-in per feature
+  and off by default, while citations always name their edition and link
+  to the exact file the release used. Each release diffs against the last
+  and fails on unexplained changes. Alternatives: a temporal database or
+  Dolt (more than one shipped SQLite file needs), history in the served
+  file (no room, and visitors never read it). Sources and the plan:
+  [DATA-HISTORY.md](DATA-HISTORY.md).

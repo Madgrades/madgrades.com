@@ -55,6 +55,9 @@ The site stores nothing. Every page reads api-v2, which serves one
 immutable course data release; the release's data version (`GetVersion`)
 keys the response cache, so a new release replaces cached answers.
 
+How sources, editions and releases keep their history, and which view the
+API serves, is in [DATA-HISTORY.md](DATA-HISTORY.md).
+
 ### Page methods
 
 Each page gets one page method on api-v2 that returns its view model:

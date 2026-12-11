@@ -14,7 +14,26 @@ percentage or grade count the site shows must:
 
 Images cannot hold a working link, so an image's citation is a credit line
 naming the range and the Registrar. List rows that open a page with full
-Sources count that page as their citation (#597).
+Sources count that page as their citation (#597, below).
+
+## List rows cite through the page they open (decided 2026-12-11, #597)
+
+List rows carry no † of their own. They show grade counts, grade shares and
+mini histograms, never a headline GPA, and each row links to its page, whose
+headline GPA is cited through `ui/gpa-value` with full Sources. That page is
+the row's citation. The course pickers' notes follow the same rule (#590):
+native `<select>` text can't hold a link, so a note's citation is the cited
+headline its pick opens. A † on every row would add clutter and pull
+attention to numbers in lists, against the no-grade-hunting rule.
+
+This covers subject and instructor directory rows (`ui/directory-row`),
+search and home course rows (`ui/course-card`, `ui/course-cues`,
+`ui/grade-spark`), search box suggestions, and a course page's instructor
+tiles. `gpa-provenance.test.ts` lists them in `citedByPage`, not as gaps, and
+fails if a list row there formats a GPA.
+
+The shortlist's OG card keeps its "COMBINED GPA" figure as labelled: it is
+an image, cited by its credit line like every OG card.
 
 ## Inventory
 
@@ -34,7 +53,7 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 | Course GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | instructor | table GPAs, to the term's citation row | each citation row: the GPA, its A to F counts, PDF page, CSV rows | yes | fixed in #592 |
 | Course instructor picker | `features/course/course-filters` | GPA per instructor option | timeframe, semester | no | via the page the pick opens | yes (fixed in #590) | |
 | Course semester picker | `features/course/course-filters` | GPA per semester option | instructor | no | via the page the pick opens | yes (fixed in #590) | |
-| Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page | yes | #597 |
+| Course instructor tiles | `features/course/course-instructors` | most common grade and share (label) | all time | no | via the filtered page (#597) | yes | |
 | Course compare mode | `ui/gpa-value` in `features/course/course-comparison` | each course's GPA | each course's instructor and semester | † and ‡, cards and legend, each to its course's footnote at the bottom of the page (#636) | yes, one block per course (#599) | yes | |
 | Instructor headline | `ui/gpa-value` in `features/instructor/instructor-page` | Avg GPA, grade count | timeframe | yes | yes | yes (range label fixed in #606) | |
 | Instructor GPA by term chart | none | v2's instructor page shows a course timeline, not a GPA by term chart | | n/a | | | |
@@ -42,9 +61,8 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 | Subject GPA by term chart | `ui/gpa-chart` | GPA per term (tooltip, table) | timeframe | table GPAs, to the term's citation row | each citation row: the GPA, its A to F counts, the term's Registrar report | yes | fixed in #592 |
 | Semester page headline | `ui/gpa-value` in `features/terms/term-detail-page` | Avg GPA, grade count | one term | yes | yes | yes | |
 | Shortlist columns and cards | `islands/shortlist-compare` | each course's GPA | timeframe | yes, †1, †2 and on, to its footnote at the bottom of the shortlist (#636) | the footnote's calculation, then the course page's `#sources` with the same range | yes | |
-| Home, search results | `features/home`, `features/search` | none (rows show a histogram and "~N/yr") | | n/a | | | #597 |
-| Subject and instructor directories | `ui/directory-row` | grade count per row | | no | via the row's page | yes | #597 |
-| Explore table | `features/explore` | GPA per row | | no | no | unreachable | #598 |
+| Home, search results | `features/home`, `features/search` | none (rows show a histogram and "~N/yr") | | n/a | via the row's page (#597) | | |
+| Subject and instructor directories | `ui/directory-row` | grade count per row | | no | via the row's page (#597) | yes | |
 | Chart CSV download | `ui/chart-card` | the chart's table | page filters | n/a | source URLs per term, then chart, page and source rows | yes | fixed in #609 |
 | Saved chart image | `ui/save-image` | legend GPA, shares, counts | page filters | n/a | credit names the page with its filters and the Registrar | yes | fixed in #611 |
 | OG card | `site/og` | Avg GPA, grade count, shares | always all time | n/a | credit line with the range and the Registrar; shortlist card says "COMBINED GPA" | yes | fixed in #611 |
@@ -57,7 +75,9 @@ subjects (plain and last 5 years), and 2 semesters. The script is
 
 ## Summary
 
-- 26 surfaces; 15 show a GPA or grade-derived number to visitors.
+- 25 surfaces; 14 show a GPA or grade-derived number to visitors. The
+  unreachable explore table, the only list that printed a GPA per row, was
+  deleted (#598).
 - Correct: all values checked except the instructor range label (#591).
   The course pickers' notes (#590) now show the GPA the page shows once
   that option is picked, from the same grades as its headline.
@@ -72,6 +92,7 @@ subjects (plain and last 5 years), and 2 semesters. The script is
   while the chart lists every term. The chart's tooltips repeat the table.
 - A picker option is native `<select>` text and cannot hold a link, so,
   like a list row (#597), it counts the page its pick opens as its citation.
+- No known gaps remain in the convention test.
 - Instructor and subject Sources rows link each term's whole Registrar
   report, not exact pages: their GPAs sum many courses across many pages.
 
@@ -98,7 +119,9 @@ Audit of 2026-12-11 (#636), before and after:
 
 - GPAs render through `ui/gpa-value`, which requires a sources target (#596):
   every headline, including the course page's and each compared course's.
-- A convention test fails on GPA formatting outside the allowed modules.
+- A convention test fails on GPA formatting outside the allowed modules,
+  on a list row cited through its page that formats a GPA, and on a listed
+  module that no longer exists.
 - `e2e/gpa-provenance.spec.ts` checks each instructor, subject and
   semester page's † opens Sources and ends in the number shown.
 - `e2e/footnotes.spec.ts` checks every dagger on course, filtered course,

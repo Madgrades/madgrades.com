@@ -332,11 +332,6 @@ msgstr ""
 msgid "instructor.chartTitle"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.valueLabel"
-msgstr ""
-
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -806,11 +801,6 @@ msgid "searchFilters.apply"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.apply"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr ""
@@ -860,16 +850,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.countAvg"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.gpa"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1059,11 +1039,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.omitted"
 msgstr ""
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
@@ -1381,16 +1356,6 @@ msgid "subject.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.courses"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.course"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingHeading"
 msgstr ""
@@ -1636,27 +1601,6 @@ msgid "sourcesCalculation.excludedNonLetter"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.heading"
-msgstr ""
-
-#. The name of the tabs that switch between courses, instructors and subjects.
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entities"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.pageTitle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.description"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
 msgstr ""
@@ -1739,16 +1683,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterInstructors"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterSubjects"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2095,16 +2029,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.instructors"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.instructors"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.instructor"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2609,11 +2533,6 @@ msgid "nonLetterGrades.definition.NW"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.noGpa"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr ""
@@ -2634,11 +2553,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.notTaught"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.none"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3497,16 +3411,6 @@ msgstr ""
 msgid "searchFilters.sortBy"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.sheetSortBy"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.sortBy"
-msgstr ""
-
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3607,16 +3511,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.subjects"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.subjects"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.subject"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3736,16 +3630,6 @@ msgid "gpaChart.term"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.gpa"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.countAvg"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr ""
@@ -3793,11 +3677,6 @@ msgid "whatsNew.launch.sources.alt"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.total"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
 msgstr ""
@@ -3838,20 +3717,10 @@ msgstr ""
 msgid "courseFilters.toTerm"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.total"
-msgstr ""
-
 #. Row label for total A to F grades on record
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.totalGradesLabel"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.coverage"
 msgstr ""
 
 #. js-lingui-explicit-id

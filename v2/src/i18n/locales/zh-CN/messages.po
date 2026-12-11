@@ -335,11 +335,6 @@ msgstr "{instructor} 在 {term} 教授了该课程，但没有 A-F 字母成绩�
 msgid "instructor.chartTitle"
 msgstr "{instructor}：累计"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.valueLabel"
-msgstr "{label}："
-
 #. Short filter label for a course level group.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -809,11 +804,6 @@ msgid "searchFilters.apply"
 msgstr "应用筛选"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.apply"
-msgstr "应用筛选"
-
-#. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
 msgstr "向 Claude、ChatGPT、Google Gemini、Grok 或其他 AI 助手询问 UW Madison 成绩，它会自动在 Madgrades 查询。免费，无需账号。"
@@ -864,16 +854,6 @@ msgstr "平均 GPA"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）。非 GPA 成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。累计总计涵盖所有可用学期，因此跨数十年比较课程时，按近年筛选更有参考价值。"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.countAvg"
-msgstr "平均成绩数"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.gpa"
-msgstr "平均 GPA"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1063,11 +1043,6 @@ msgstr "引用或打印任意页面"
 #: src/ui/share-button/share-button.messages.ts
 msgid "share.citeThisPage"
 msgstr "引用此页面"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.omitted"
-msgstr "人数过少、未公布成绩的班级不计入。"
 
 #. Phone-width label for the link to the same page on classic madgrades.com; keep very short
 #. js-lingui-explicit-id
@@ -1384,16 +1359,6 @@ msgid "subject.courses"
 msgstr "课程"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.courses"
-msgstr "课程"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.course"
-msgstr "课程"
-
-#. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingHeading"
 msgstr "已列出课程"
@@ -1639,27 +1604,6 @@ msgid "sourcesCalculation.excludedNonLetter"
 msgstr "不含 {count, plural, other {# 个非字母成绩}}（S、U、CR、N、P、I、NW、NR、Other）。"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.heading"
-msgstr "探索"
-
-#. The name of the tabs that switch between courses, instructors and subjects.
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entities"
-msgstr "浏览方式"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.pageTitle"
-msgstr "探索 UW-Madison 课程"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.description"
-msgstr "按 GPA 和成绩数量探索 UW-Madison 课程、教师和学科。"
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyAudits"
 msgstr "提取的数据会定期对照原始教务处 PDF 进行准确性核查。如果发现数字、课程或教师信息有误，请点击任意图表或表格中的“报告数据问题”链接、<0>在 GitHub 上提交 issue</0> 或<1>发送邮件至 hello@madgrades.com</1>，以便我们核查并在数据管线中修复。"
@@ -1743,16 +1687,6 @@ msgstr "按 {name} 筛选图表"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "筛选课程"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterInstructors"
-msgstr "筛选教师"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.filterSubjects"
-msgstr "筛选学科"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -2098,16 +2032,6 @@ msgstr "教师"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.instructors"
-msgstr "教师"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.instructors"
-msgstr "教师"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.instructor"
 msgstr "教师"
 
 #. js-lingui-explicit-id
@@ -2612,11 +2536,6 @@ msgid "nonLetterGrades.definition.NW"
 msgstr "未交作业：已选课但几乎未提交任何作业。"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.noGpa"
-msgstr "无"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
@@ -2638,11 +2557,6 @@ msgstr "近期未开设 · 最近 {term}"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.notTaught"
 msgstr "未授课"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.none"
-msgstr "没有符合这些筛选条件的结果。"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -3500,16 +3414,6 @@ msgstr "出错了"
 msgid "searchFilters.sortBy"
 msgstr "排序方式"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.sheetSortBy"
-msgstr "排序方式"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.sortBy"
-msgstr "按{column}排序"
-
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3610,16 +3514,6 @@ msgstr "学科"
 #. js-lingui-explicit-id
 #: src/features/search/entity-matches/entity-matches.messages.ts
 msgid "entityMatches.subjects"
-msgstr "学科"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.subjects"
-msgstr "学科"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.entity.subject"
 msgstr "学科"
 
 #. js-lingui-explicit-id
@@ -3739,16 +3633,6 @@ msgid "gpaChart.term"
 msgstr "学期"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.gpa"
-msgstr "授予学生的平均 GPA。"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.countAvg"
-msgstr "每条成绩分布记录的平均学生人数，通常相当于每个课程班级的平均学生人数。"
-
-#. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
 msgstr "数据按“原样”提供，不作任何形式的保证。"
@@ -3796,11 +3680,6 @@ msgid "whatsNew.launch.sources.alt"
 msgstr "COMP SCI 577 的“来源与计算”面板：加权 GPA 公式，以及每个学期注册处成绩报告的页码、对应的 CSV 和报告按钮。"
 
 #. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.help.total"
-msgstr "有成绩记录的学生总数。"
-
-#. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary4"
 msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSense 在搜索页展示广告，两者均会使用 Cookie。"
@@ -3841,21 +3720,11 @@ msgstr "时间范围"
 msgid "courseFilters.toTerm"
 msgstr "结束学期"
 
-#. js-lingui-explicit-id
-#: src/features/explore/explore-table/explore-table.messages.ts
-msgid "explore.col.total"
-msgstr "成绩总数"
-
 #. Row label for total A to F grades on record
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.totalGradesLabel"
 msgstr "成绩总数"
-
-#. js-lingui-explicit-id
-#: src/features/explore/explore-page/explore-page.messages.ts
-msgid "explore.coverage"
-msgstr "总计涵盖自{term}以来的每个学期，包括夏季学期。"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts

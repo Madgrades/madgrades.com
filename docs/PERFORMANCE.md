@@ -192,7 +192,9 @@ over 20,000 of them, most of its render. Rows that repeat are built as one
 string with `markup` from `src/ui/markup/markup.ts`, which escapes every
 value, and rendered with `set:html`:
 
-- per-term citation lists (`src/ui/source-attribution/citation-rows.ts`).
+- per-term citation lists (`src/ui/source-attribution/citation-rows.ts`);
+- the course page's instructor tiles
+  (`src/features/course/course-instructors/instructor-tiles.ts`).
 
 Elements built that way carry no scoped style class, so their styles are
 global or `:global()` under a scoped parent. Icons come from `iconMarkup`

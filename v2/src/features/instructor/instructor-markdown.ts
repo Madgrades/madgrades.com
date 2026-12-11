@@ -22,6 +22,7 @@ import {
   instructorCanonicalPath,
 } from "../../domain/url/entity-path.ts";
 import { subjectCodes } from "../course/course-page/course-labels.ts";
+import { gradedTermSpan } from "./instructor-page/instructor-timeframe.ts";
 
 /** How many courses the markdown lists, the latest taught first. */
 export const courseLimit = 30;
@@ -36,7 +37,7 @@ export function instructorMarkdown(
   return markdownDocument([
     [
       pageIntro(view.instructor.name, instructorCanonicalPath(view.instructor)),
-      gradeSummary(view.grades, view.range),
+      gradeSummary(view.grades, gradedTermSpan(view.gpaSeries) ?? view.range),
     ].join("\n"),
     gradeTable(view.grades),
     recentTerms(view.gpaSeries),

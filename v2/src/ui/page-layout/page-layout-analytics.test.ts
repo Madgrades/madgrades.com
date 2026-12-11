@@ -73,7 +73,7 @@ describe("PageLayout's analytics", () => {
     expect(html).toContain("event.persisted");
   });
 
-  it("hands GA the landing URL and site_version: v2 on config", async () => {
+  it("tags config with site_version, a user property and content group", async () => {
     const page = await openPage({ href: "https://beta.example/?utm_source=x" });
     expect(page.queue()).toEqual([
       ["js", "(date)"],
@@ -83,6 +83,8 @@ describe("PageLayout's analytics", () => {
         {
           page_location: "https://beta.example/?utm_source=x",
           site_version: "v2",
+          user_properties: { site_version: "v2" },
+          content_group: "beta",
           send_page_view: true,
         },
       ],
@@ -118,6 +120,8 @@ describe("PageLayout's analytics", () => {
         {
           page_location: "https://beta.example/courses/gxsj",
           site_version: "v2",
+          user_properties: { site_version: "v2" },
+          content_group: "beta",
           send_page_view: false,
         },
       ],

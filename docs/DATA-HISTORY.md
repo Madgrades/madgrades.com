@@ -98,12 +98,15 @@ row-level lineage for grades (`pdf_page`, `raw_csv_line`,
 | --- | --- |
 | pdf-archive repo | about 210 MB (60 grade reports, 57 DIRs) |
 | course-data working tree | about 570 MB (`raw/` 167 MB, `clean/` 230 MB, `tables/` 174 MB) |
-| course-db release | 168 MB gzipped, about 480 MB uncompressed |
-| api-v2's cap on an uncompressed release | 512 MB (`data/update.rs`) |
+| course-db release (`db-2026-12-11-e0a1e87`) | 171 MB gzipped, about 594 MB uncompressed |
+| api-v2's cap on a downloaded release | 512 MiB gzipped (`MAX_DOWNLOAD_BYTES` in api.madgrades.com's `v2/src/data/github.rs`) |
+| api-v2's cap on an uncompressed release | 4 GiB (`MAX_DATABASE_BYTES` in api.madgrades.com's `v2/src/data/update.rs`) |
 
-The last two rows are the binding constraint: the database has about
-30 MB of headroom under the API's cap, so history cannot simply be added
-to the served file.
+The last three rows are the constraint. The uncompressed cap leaves about
+3.5 GB of headroom; the gzipped one, about 340 MB, binds first. Neither
+is tight today, but the served file is what every visitor's request
+reads, so history still goes in a second file (section 4) rather than
+growing the served one.
 
 ## Research
 
@@ -517,8 +520,9 @@ filters by edition.
 `source`, `source_edition`, `source_file`, `release_info` and
 `change_note` (section 7): a few MB. The `_history` tables go in a second
 release asset, `course-history.sqlite.gz`, built by the same run from the
-same schema. Reasons: the served file is about 30 MB under api-v2's
-512 MB cap, and visitors' paths never read history. An opt-in feature that
+same schema. Reasons: the served file stays small (api-v2 caps a release
+at 512 MiB gzipped and 4 GiB uncompressed, see Sizes), and visitors'
+paths never read history. An opt-in feature that
 needs history reads it through `ATTACH` on a read-only connection, or its
 build step copies the few rows it needs into the served file.
 
@@ -635,9 +639,10 @@ asset and Kaggle, not the site.
 - **Served database.** New provenance tables and `change_note`: under
   5 MB. New sources' current tables for UW only (a few hundred programs,
   about 10,000 courses' requisites and descriptions): about 10 to 20 MB.
-  That is most of today's 30 MB of headroom, so the build gets a size
-  budget check (fail above 500 MB uncompressed) and raising api-v2's cap
-  is a separate, deliberate change if needed.
+  That fits easily under api-v2's caps (512 MiB gzipped, 4 GiB
+  uncompressed); the build should still stop when less than 10 MB of
+  headroom would remain, and raising a cap is a separate, deliberate
+  change if needed.
 - **History file.** Only superseded versions. Type 2 rows exist only for
   changes, so a catalog edition adds its diffs, not its size. Expected
   well under 50 MB gzipped for years.

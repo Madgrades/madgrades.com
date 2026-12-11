@@ -788,7 +788,10 @@ a new entry, not an edit.
   written join rules. course-db facts carry valid time (the period) and
   record time (the edition, as the manifest's `seq`, SCD type 2), with current
   tables for api-v2 and superseded versions in a second release asset,
-  since the served file is about 30 MB under api-v2's 512 MB cap. Each
+  since the served file is read by every visitor and should stay small
+  (api-v2 caps a release at 512 MiB gzipped and 4 GiB uncompressed:
+  `MAX_DOWNLOAD_BYTES` and `MAX_DATABASE_BYTES` in api.madgrades.com's
+  `v2/src/data/`). Each
   source is `series` (grades, enrollment and graduates by year: the time
   series is the product) or `latest` (requisites, descriptions, federal
   pay and debt, time to degree, yearly files); the policy is applied once,

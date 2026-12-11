@@ -10,7 +10,12 @@ import { localeCookie, negotiateLocale } from "./i18n/locale.ts";
 import { cacheControlFor } from "./site/cache-control.ts";
 import { isHttpsOrigin } from "./site/cookie.ts";
 import { lookCookie, lookFor } from "./site/look.ts";
+import { checkFeatureSettings } from "./site/readiness/feature-settings.ts";
 import { securityHeadersFor } from "./site/security-headers.ts";
+
+// A beta or production server without its feature settings stops here,
+// before it listens, naming each missing variable.
+checkFeatureSettings();
 
 /**
  * Astro always answers its 500 page with 500, so the error page marks the

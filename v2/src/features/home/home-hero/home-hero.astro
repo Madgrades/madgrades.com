@@ -286,6 +286,12 @@ const headlineWords = t(m.headline)
     display: none;
   }
 
+  /* This wrapper's stacking context would hold the full-screen sheet under
+     the page's snowfall canvas; while the sheet is open it sits above it. */
+  .search:has(:global(.search-box-hero.is-focused)) {
+    z-index: 60;
+  }
+
   /* The specimen: a big, quiet version of every chart on the site. */
   .specimen {
     display: flex;

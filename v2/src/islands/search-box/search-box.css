@@ -637,9 +637,10 @@
     overflow: hidden;
   }
 
+  /* Pinned to the visual viewport, which a keyboard can pan down the page. */
   .search-box-hero.is-focused {
     position: fixed;
-    top: 0;
+    top: var(--search-vv-top, 0px);
     right: 0;
     left: 0;
     z-index: 60;
@@ -655,6 +656,12 @@
 
   .search-box-hero.is-focused .search-box-try {
     padding-inline: var(--space-4);
+  }
+
+  /* With suggestions showing, the Try row leaves the sheet instead of
+     holding an empty band between the box and the suggestions. */
+  .search-box-hero.is-focused .search-box-try[aria-hidden="true"] {
+    display: none;
   }
 
   .search-box-hero.is-focused .search-box-back {

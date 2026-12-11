@@ -591,14 +591,22 @@ const links: readonly {
       box-shadow: none;
     }
 
+    /* The search page's box: its suggestions hang from the header's
+       bottom edge wherever the header is, below the beta bar or stuck at
+       the top, and end at the keyboard. */
+    .search-bar .search-view:not([open]) :global(.search-box) {
+      position: static;
+    }
+
     .search-bar .search-view:not([open]) :global(.search-box-results) {
-      position: fixed;
-      top: var(--header-height-phone);
+      position: absolute;
+      top: 100%;
       right: 0;
       left: 0;
       width: auto;
       max-height: calc(
-        var(--search-vv-height, 100dvh) - var(--header-height-phone)
+        var(--search-vv-top, 0px) + var(--search-vv-height, 100dvh) -
+          var(--search-header-bottom, var(--header-height-phone))
       );
       overflow-y: auto;
       overscroll-behavior: contain;

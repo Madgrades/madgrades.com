@@ -171,7 +171,7 @@ describe("TermDetailPage", () => {
     );
 
     expect(html).toContain("Summer 2020");
-    expect(html).toContain("Courses only");
+    expect(html).toContain("No grades published");
     expect(html).toContain("UW-Madison does not publish summer grade reports.");
     expect(html).not.toContain("Grades pending");
     expect(html).not.toContain("chart-card");

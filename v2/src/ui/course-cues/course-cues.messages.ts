@@ -9,7 +9,7 @@ export const courseCuesMessages = {
     id: "courseCues.notOfferedRecently",
     comment:
       "Shown in a course row when the course has not been offered in the last 3 academic years.",
-    message: "Not offered recently · last {term}",
+    message: "Not offered since {term}",
   },
   lastTaught: /*i18n*/ {
     id: "courseCues.lastTaught",
@@ -18,7 +18,8 @@ export const courseCuesMessages = {
   perYear: /*i18n*/ {
     id: "courseCues.perYear",
     comment: "About how many students get a grade in the course each year.",
-    message: "{count, plural, one {~# student/yr} other {~# students/yr}}",
+    message:
+      "{count, plural, one {~# student graded/yr} other {~# students graded/yr}}",
   },
   cues: /*i18n*/ { id: "courseCues.cues", message: "About this course" },
 };

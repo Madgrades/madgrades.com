@@ -1,11 +1,11 @@
 export const shortlistPageMessages = {
   pageTitle: /*i18n*/ {
     id: "shortlistPage.pageTitle",
-    message: "My Shortlist",
+    message: "My shortlist",
   },
   sharedPageTitle: /*i18n*/ {
     id: "shortlistPage.sharedPageTitle",
-    message: "Shared Shortlist",
+    message: "Shared shortlist",
   },
   description: /*i18n*/ {
     id: "shortlistPage.description",
@@ -13,11 +13,11 @@ export const shortlistPageMessages = {
   },
   heading: /*i18n*/ {
     id: "shortlistPage.heading",
-    message: "My Shortlist",
+    message: "My shortlist",
   },
   sharedHeading: /*i18n*/ {
     id: "shortlistPage.sharedHeading",
-    message: "Shared Shortlist",
+    message: "Shared shortlist",
   },
   subline: /*i18n*/ {
     id: "shortlistPage.subline",

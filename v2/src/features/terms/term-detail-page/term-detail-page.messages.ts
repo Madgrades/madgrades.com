@@ -5,8 +5,7 @@ export const termDetailPageMessages = {
   },
   descriptionGraded: /*i18n*/ {
     id: "termDetail.descriptionGraded",
-    message:
-      "UW-Madison courses and grade distributions for {term}.",
+    message: "UW-Madison courses and grade distributions for {term}.",
   },
   descriptionUpcoming: /*i18n*/ {
     id: "termDetail.descriptionUpcoming",
@@ -32,7 +31,7 @@ export const termDetailPageMessages = {
   },
   statusDirectoryOnly: /*i18n*/ {
     id: "termDetail.statusDirectoryOnly",
-    message: "Courses only",
+    message: "No grades published",
   },
   summerNote: /*i18n*/ {
     id: "termDetail.summerNote",
@@ -52,7 +51,8 @@ export const termDetailPageMessages = {
   },
   courseCount: /*i18n*/ {
     id: "termDetail.courseCount",
-    message: "{count, plural, one {# course offered} other {# courses offered}}",
+    message:
+      "{count, plural, one {# course offered} other {# courses offered}}",
   },
   browseAll: /*i18n*/ {
     id: "termDetail.browseAll",

@@ -51,7 +51,7 @@ export const searchBoxMessages = {
   },
   perYear: /*i18n*/ {
     id: "searchBox.perYear",
-    message: "~{count}/yr",
+    message: "~{count} students graded/yr",
   },
   previewChart: /*i18n*/ {
     id: "searchBox.previewChart",

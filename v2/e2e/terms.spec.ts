@@ -84,7 +84,7 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
       page.getByRole("heading", { level: 1, name: "Summer 2020" }),
     ).toBeVisible();
     await expect(page.locator(".status-pill.directory-only")).toHaveText(
-      "Courses only",
+      "No grades published",
     );
     await expect(page.locator(".term-detail")).toContainText(
       "UW-Madison does not publish summer grade reports.",

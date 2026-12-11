@@ -11,7 +11,7 @@ export const courseComparisonMessages = {
   },
   openShortlist: /*i18n*/ {
     id: "compare.openShortlist",
-    message: "Open in Shortlist",
+    message: "Open in shortlist",
     comment: "Link that opens both compared courses in the Shortlist view.",
   },
   copyLink: /*i18n*/ {

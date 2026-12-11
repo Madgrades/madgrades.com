@@ -56,7 +56,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await page.getByRole("link", { name: "Page 2", exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
     await showFilters(page, info.project.name === "phone");
-    await page.getByText("Number (Highest First)", { exact: true }).click();
+    await page.getByText("Number (highest first)", { exact: true }).click();
     await expect(page).toHaveURL(/page=2/);
     await page.getByRole("button", { name: "Apply filters" }).click();
     await expect(page).toHaveURL(/sort=number/);
@@ -240,7 +240,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
       hasText: "Introduction to Algorithms",
     });
     await expect(card).not.toContainText("-level");
-    await expect(card.getByText(/students\/yr$/)).toBeVisible();
+    await expect(card.getByText(/students graded\/yr$/)).toBeVisible();
     await expect(
       card.getByRole("img", {
         name: /^Grade distribution: most common grade /,

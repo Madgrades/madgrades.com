@@ -203,7 +203,7 @@ msgstr "{count, plural, other {# 个学期}}"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.perYear"
-msgstr "{count, plural, other {每年约 # 名学生}}"
+msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
@@ -552,17 +552,17 @@ msgstr "另有 {count} 个"
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYear"
-msgstr "约 {count} 人/年"
+msgstr "每年约 {count} 名学生获得成绩"
+
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.perYear"
+msgstr "每年约 {count} 名学生获得成绩"
 
 #. Compact approximate students per year, e.g. ~1.6K/yr
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.perYearCompact"
-msgstr "约 {count}/年"
-
-#. js-lingui-explicit-id
-#: src/islands/search-box/search-box.messages.ts
-msgid "searchBox.perYear"
 msgstr "约 {count}/年"
 
 #. Beside a GPA within 0.1 of a letter grade's points, such as '~AB'.
@@ -1231,16 +1231,16 @@ msgstr "与其他课程对比"
 msgid "courseCard.compare"
 msgstr "与此课程对比"
 
+#. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.mode"
+msgstr "正在对比课程"
+
 #. Accessible label for the Columns | Cards view toggle
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewLabel"
 msgstr "对比布局"
-
-#. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.mode"
-msgstr "对比模式"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1396,16 +1396,6 @@ msgstr "已列出课程，成绩待发布"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "开设课程"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr "仅课程目录"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
-msgstr "仅课程目录"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2215,11 +2205,6 @@ msgid "privacy.updated"
 msgstr "最后更新：2026年12月10日"
 
 #. js-lingui-explicit-id
-#: src/features/search/compare-banner/compare-banner.messages.ts
-msgid "compare.leave"
-msgstr "退出对比模式"
-
-#. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.title"
 msgstr "即将离开 madgrades.com"
@@ -2383,7 +2368,7 @@ msgstr "最常见成绩：{grade}"
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
-msgstr "评分人数最多"
+msgstr "获得成绩人数最多"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -2548,6 +2533,16 @@ msgid "shortlist.noGrades"
 msgstr "暂无成绩记录。"
 
 #. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "未公布成绩"
+
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "未公布成绩"
+
+#. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
@@ -2630,17 +2625,17 @@ msgstr "非字母成绩 (%)"
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
 
-#. Shown in a course row when the course has not been offered in the last 3 academic years.
-#. js-lingui-explicit-id
-#: src/ui/course-cues/course-cues.messages.ts
-msgid "courseCues.notOfferedRecently"
-msgstr "近期未开设 · 最近 {term}"
-
 #. Cadence label when a course has no offerings in the last 3 academic years.
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
 msgstr "近期未开设 · 最近 {term}"
+
+#. Shown in a course row when the course has not been offered in the last 3 academic years.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.notOfferedRecently"
+msgstr "自 {term} 起未开设"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -2755,7 +2750,7 @@ msgstr "在浏览器中打开 <0>gemini.google.com</0>（需开启活动记录�
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.openShortlist"
-msgstr "在候选清单中打开"
+msgstr "在备选清单中打开"
 
 #. Link from the owner's flags page to the public Labs page
 #. js-lingui-explicit-id
@@ -3608,6 +3603,11 @@ msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
 
 #. js-lingui-explicit-id
+#: src/features/search/compare-banner/compare-banner.messages.ts
+msgid "compare.leave"
+msgstr "停止对比"
+
+#. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countSingle"
 msgstr "学生数"
@@ -3621,7 +3621,7 @@ msgstr "学生（%）"
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
-msgstr "学生 / 年"
+msgstr "获得成绩的学生 / 年"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

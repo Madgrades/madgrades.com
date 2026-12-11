@@ -986,6 +986,12 @@ msgstr "Cancelar"
 msgid "shortlist.viewCards"
 msgstr "Tarjetas"
 
+#. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvChart"
+msgstr "Gráfico"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
@@ -2723,6 +2729,12 @@ msgstr "Otras marcas sin letra reportadas por el Registro de UW-Madison que no a
 msgid "privacy.sharingHost"
 msgstr "Nuestro proveedor de alojamiento aloja nuestros servidores. También podemos divulgar información si la ley lo exige."
 
+#. Row label at the end of a downloaded chart CSV, before the page's web address.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvPage"
+msgstr "Página"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -3466,6 +3478,12 @@ msgstr "Ordenar por"
 msgid "explore.sortBy"
 msgstr "Ordenar por {column}"
 
+#. Row label at the end of a downloaded chart CSV, before where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSource"
+msgstr "Fuente"
+
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3960,6 +3978,12 @@ msgstr "Distribuciones de calificaciones de UW-Madison"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "Oficina de Registro de UW-Madison"
+
+#. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSourceValue"
+msgstr "Informes de calificaciones de la Oficina de Registro de UW-Madison"
 
 #. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

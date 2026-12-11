@@ -988,6 +988,12 @@ msgstr "取消"
 msgid "shortlist.viewCards"
 msgstr "卡片"
 
+#. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvChart"
+msgstr "图表"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.chart"
@@ -2725,6 +2731,12 @@ msgstr "UW-Madison 教务处报告的其他非字母成绩，不计入 GPA。"
 msgid "privacy.sharingHost"
 msgstr "我们的基础设施托管服务商负责托管服务器。如法律要求，我们也可能依法披露信息。"
 
+#. Row label at the end of a downloaded chart CSV, before the page's web address.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvPage"
+msgstr "页面"
+
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.page"
@@ -3468,6 +3480,12 @@ msgstr "排序方式"
 msgid "explore.sortBy"
 msgstr "按{column}排序"
 
+#. Row label at the end of a downloaded chart CSV, before where the grades come from.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSource"
+msgstr "来源"
+
 #. Table column header for per-term PDF and CSV source links.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -3962,6 +3980,12 @@ msgstr "UW-Madison 成绩分布"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "UW-Madison 教务处"
+
+#. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/chart-card/chart-card.messages.ts
+msgid "chartCard.csvSourceValue"
+msgstr "UW-Madison 教务处成绩报告"
 
 #. Subheading introducing the list of summed Registrar PDF and CSV term reports. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

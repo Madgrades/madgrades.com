@@ -166,4 +166,46 @@ describe("SourceAttribution", () => {
     expect(html).toContain('href="/about#methodology"');
     expect(html).toContain("Methodology");
   });
+
+  it("shows each cited term's GPA and A to F counts in a row the chart can link to (#592)", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        termCitations: [
+          {
+            termCode: 1264,
+            termLabel: "Spring 2026",
+            highlighted: false,
+            pdfHref: "/sources/pdf/1264.pdf#page=110",
+            pdfPages: "p. 110",
+            counts: { A: 12, AB: 8, B: 5, BC: 2, C: 1, D: 0, F: 1 },
+          },
+        ],
+        citationIdPrefix: "gpa-term",
+      },
+    });
+    expect(html).toMatch(/<li id="gpa-term-1264" class="citation-row/);
+    // (12×4 + 8×3.5 + 5×3 + 2×2.5 + 1×2 + 0×1 + 1×0) / 29 = 3.38
+    expect(html).toContain("3.38 GPA from A 12, AB 8, B 5, BC 2, C 1, D 0, F 1");
+    // A link to a row opens the collapsed list, as Sources does.
+    expect(html).toMatch(/<details class="citations[^"]*"[^>]*data-sources-disclosure/);
+  });
+
+  it("leaves rows without counts or an id prefix as they were", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        termCitations: [
+          {
+            termCode: 1264,
+            termLabel: "Spring 2026",
+            highlighted: false,
+            pdfHref: "/sources/pdf/1264.pdf#page=110",
+          },
+        ],
+      },
+    });
+    expect(html).not.toContain('id="gpa-term-1264"');
+    expect(html).not.toContain(" GPA from ");
+  });
 });

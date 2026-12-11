@@ -392,3 +392,15 @@ describe("SubjectPage", () => {
     expect(scopedActive).toContain('class="baseline-toggle active');
   });
 });
+
+describe("SubjectPage GPA by term citations (#592)", () => {
+  it("links each term's GPA in the table to its citation row with its counts", async () => {
+    const html = await render({ view });
+    expect(html).toMatch(
+      /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>3\.75<a class="term-cite" href="#gpa-term-1254"/,
+    );
+    expect(html).toMatch(
+      /<li id="gpa-term-1254"[^>]*>[\s\S]*?3\.75 GPA from A 3, AB 0, B 1, BC 0, C 0, D 0, F 0/,
+    );
+  });
+});

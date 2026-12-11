@@ -255,4 +255,59 @@ describe("GpaChart tooltips", () => {
     expect(html).toContain("Tap again to filter");
     expect(html).toContain("Tap again to clear");
   });
+
+  it("links each cited term's GPA in the table to its row in the chart's sources (#592)", async () => {
+    const container = await AstroContainer.create();
+    const source = (termCode: number) => ({
+      termCode,
+      pdfPageStart: 110,
+      pdfPageEnd: 110,
+      cleanCsvLineStart: 421,
+      cleanCsvLineEnd: 421,
+      rawCsvLineStart: 812,
+      rawCsvLineEnd: 812,
+      pdfUrl: `https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades/${String(termCode)}-grades.pdf#page=110`,
+      cleanCsvUrl: `https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/${String(termCode)}.csv#L421`,
+      rawCsvUrl: `https://github.com/Madgrades/madgrades-course-data/blob/main/raw/${String(termCode)}-PDGR.csv#L812`,
+    });
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Spring 2025", "Fall 2025", "Spring 2026"],
+        termCodes: [1254, 1262, 1264],
+        // The instructor taught Spring 2025 and Spring 2026 only.
+        series: [
+          { name: "Cumulative", tone: "primary", values: [3.0, 3.1, 3.3] },
+          { name: "Marc Renault", tone: "compare", values: [3.2, undefined, 3.6] },
+        ],
+        sources: new Map([
+          [1254, source(1254)],
+          [1262, source(1262)],
+        ]),
+        citationIdPrefix: "gpa-term",
+      },
+    });
+    const row = (term: string) =>
+      new RegExp(`<tr><th scope="row"[^>]*>${term}</th>([\\s\\S]*?)</tr>`).exec(html)?.[1] ?? "";
+    // The row's GPA is the instructor's when they taught, else the course's.
+    expect(row("Spring 2025")).toMatch(
+      /<td[^>]*>3\.00<\/td><td[^>]*>3\.20<a class="term-cite" href="#gpa-term-1254"[^>]*>†<\/a><\/td>/,
+    );
+    expect(row("Fall 2025")).toMatch(
+      /<td[^>]*>3\.10<a class="term-cite" href="#gpa-term-1262"[^>]*>†<\/a><\/td><td[^>]*>No grades<\/td>/,
+    );
+    // No sources for Spring 2026, so no row to link to.
+    expect(row("Spring 2026")).not.toContain("term-cite");
+  });
+
+  it("links no table GPA without a citation list to point at", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Spring 2026"],
+        termCodes: [1264],
+        series: [{ name: "Cumulative", tone: "primary", values: [3.3] }],
+      },
+    });
+    expect(html).not.toContain("term-cite");
+  });
 });

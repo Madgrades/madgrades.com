@@ -34,13 +34,16 @@ const cites: Readonly<Record<string, string>> = {
     "image; its credit names the page and the Registrar",
   "features/course/course-heading/course-heading.astro":
     "headline GPA through GpaValue; the drift hint's 5-year GPA links to the Last 5 yrs page, whose headline cites it",
+  "ui/gpa-chart/gpa-chart-rows.ts":
+    "each table GPA's dagger links to its term's citation row; tooltips repeat the table (#592)",
+  "ui/source-attribution/citation-rows.ts":
+    "is the citation: a term's GPA beside its counts, Registrar page and CSV rows",
   "features/course/course-filters/course-filters.astro":
     "a picker option can't hold a link; its note is the cited headline GPA its pick opens (#590)",
 };
 
 /** Known gaps, each tracked by an issue. This list only shrinks. */
 const knownGaps: Readonly<Record<string, string>> = {
-  "ui/gpa-chart/gpa-chart-rows.ts": "#592",
   "features/explore/explore-table/explore-table.astro": "#598",
 };
 

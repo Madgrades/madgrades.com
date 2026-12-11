@@ -293,7 +293,9 @@ const gpaChartTerms = gpa.terms.map((term, index) => ({
   termCode: term.code,
   termLabel: termName(term),
   gpa: gpa.values[0]?.[index],
+  counts: gpa.counts[0]?.[index],
 }));
+const gpaCitationIdPrefix = "gpa-term";
 const gpaTermCitations = buildTermCitations({
   terms: gpaChartTerms,
   sources: termSourcesByCode,
@@ -656,6 +658,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           windowBounds={scoped.effectiveBounds}
           sources={termSourcesByCode}
           reportable
+          citationIdPrefix={gpaCitationIdPrefix}
           series={[
             {
               name: baselineLabel,
@@ -667,6 +670,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         <SourceAttribution
           slot="footer"
           termCitations={gpaTermCitations}
+          citationIdPrefix={gpaCitationIdPrefix}
           report={{
             entityKind: "subject",
             ...entityReportBase,

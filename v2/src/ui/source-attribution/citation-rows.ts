@@ -1,4 +1,9 @@
-import type { TermCitation } from "../../domain/course/term-citations.ts";
+import {
+  termCitationId,
+  type TermCitation,
+} from "../../domain/course/term-citations.ts";
+import { gpaGrades, gpaOf, type GradeCounts } from "../../domain/grades/grades.ts";
+import { formatCount, formatList, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
@@ -9,10 +14,13 @@ import { sourceAttributionMessages as m } from "./source-attribution.messages.ts
  * page shows three lists of up to 60 terms. `"card"` is a chart card's
  * list: the selected term is marked and a CSV link after a PDF link is in
  * parentheses. `"sources"` is the page's "Sources & calculation" list.
+ * With `idPrefix`, each row gets an id (`termCitationId`) a chart's GPA
+ * links to, and a row with counts shows its GPA and A to F counts.
  */
 export function citationRowsMarkup(
   citations: readonly TermCitation[],
   style: "card" | "sources",
+  idPrefix?: string,
 ): Markup {
   const card = style === "card";
   const selectedLabel = t(m.selectedTerm);
@@ -43,6 +51,26 @@ export function citationRowsMarkup(
     const termCell = card
       ? markup`<span class="citation-term-wrap">${term}${marked ? markup`<span class="citation-selected">${selectedLabel}</span>` : undefined}</span>`
       : term;
-    return markup`<li class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}>${termCell}<span class="citation-links">${links}</span></li>`;
+    const id =
+      idPrefix === undefined
+        ? undefined
+        : termCitationId(idPrefix, citation.termCode);
+    const gpa =
+      id === undefined || citation.counts === undefined
+        ? undefined
+        : markup`<span class="citation-gpa">${gpaLine(citation.counts)}</span>`;
+    return markup`<li${attr("id", id)} class="citation-row${marked ? " highlighted" : ""}"${attr("aria-current", marked ? "true" : undefined)}>${termCell}<span class="citation-links">${links}</span>${gpa}</li>`;
   })}`;
+}
+
+/** A term's GPA with the counts it comes from: the per-term calculation. */
+function gpaLine(counts: GradeCounts): string {
+  return t(m.rowGpa, {
+    gpa: formatShortGpa(gpaOf(counts)),
+    counts: formatList(
+      gpaGrades.map((grade) =>
+        t(m.gradeCount, { grade, count: formatCount(counts[grade]) }),
+      ),
+    ),
+  });
 }

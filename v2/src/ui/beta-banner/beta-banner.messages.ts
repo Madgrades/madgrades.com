@@ -16,12 +16,13 @@ export const betaBannerMessages = {
   },
   classicSite: /*i18n*/ {
     id: "betaBanner.classicSite",
-    message: "Back to classic Madgrades",
-    comment: "Link returning to the equivalent page on madgrades.com",
+    message: "Use classic Madgrades",
+    comment:
+      'Link to the same page on madgrades.com that switches this visitor to the previous design. "Classic Madgrades" is the previous design\'s name.',
   },
   classicSiteShort: /*i18n*/ {
     id: "betaBanner.classicSiteShort",
-    message: "Classic site",
+    message: "Classic",
     comment:
       "Phone-width label for the link to the same page on classic madgrades.com; keep very short",
   },

@@ -860,12 +860,6 @@ msgstr "平均 GPA 是按学生人数加权的 A 至 F 成绩均值，采用 UW-
 msgid "searchBox.closeSearch"
 msgstr "返回"
 
-#. Link returning to the equivalent page on madgrades.com
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.classicSite"
-msgstr "返回旧版 Madgrades"
-
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -1048,7 +1042,7 @@ msgstr "引用此页面"
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.classicSiteShort"
-msgstr "旧版网站"
+msgstr "经典版"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -3809,16 +3803,22 @@ msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
 msgid "whatsNewPage.entries"
 msgstr "更新"
 
+#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.rolloutClassic"
+msgstr "使用经典版 Madgrades"
+
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.useClassic"
 msgstr "使用经典版 Madgrades"
 
-#. Link in the rollout bar that switches this visitor back to the previous design on the same page. "Classic Madgrades" is the previous design's name.
+#. Link to the same page on madgrades.com that switches this visitor to the previous design. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.rolloutClassic"
+msgid "betaBanner.classicSite"
 msgstr "使用经典版 Madgrades"
 
 #. js-lingui-explicit-id

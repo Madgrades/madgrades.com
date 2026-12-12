@@ -16,7 +16,7 @@ import { prerequisitesPageMessages as m } from "./prerequisites-page/prerequisit
 import type { PrerequisitesPageData } from "./prerequisites-route.ts";
 
 type Props = PrerequisitesPageData;
-const { view, chrome, gradeRange } = Astro.props;
+const { view, chrome, chain, gradeRange } = Astro.props;
 const code = view.codes[0] ?? view.course.number;
 const title = view.course.title;
 const named =
@@ -58,5 +58,5 @@ const named =
     }),
   })}
 >
-  <PrerequisitesPage view={view} gradeRange={gradeRange} />
+  <PrerequisitesPage view={view} chain={chain} gradeRange={gradeRange} />
 </PageLayout>

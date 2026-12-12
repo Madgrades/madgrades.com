@@ -1,4 +1,4 @@
-import type { ComponentChildren } from "preact";
+import { Fragment, type ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import {
   readTicks,
@@ -16,13 +16,14 @@ import {
   type Requirement,
 } from "../../domain/prerequisites/requirement.ts";
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
-import type { ChecklistProps, LaterData } from "./checklist-props.ts";
+import type {
+  ChecklistProps,
+  LaterData,
+  LaterGroupData,
+} from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
 import "./prerequisite-checklist.css";
-
-/** Later courses shown before "Show all N". */
-const laterPreview = 6;
 
 /** How a requirement's open groups read: codes for courses, labels for the rest. */
 function optionLabel(node: Requirement, context: TreeContext): string {
@@ -60,21 +61,21 @@ function neededLabel(
 function Result({
   tree,
   context,
-  excluded,
   notice,
 }: {
   readonly tree: Requirement;
   readonly context: TreeContext & { ticks: ReadonlySet<string> };
-  readonly excluded: readonly string[];
   readonly notice: ComponentChildren;
 }) {
   const { labels, ticks } = context;
   const { groups: needed, otherWays } = stillNeeded(tree, ticks);
   const met = needed.length === 0;
+  // Nothing to say until something is checked: the line above the first
+  // checkbox already says what checking does.
+  if (ticks.size === 0) {
+    return null;
+  }
   const status = (() => {
-    if (ticks.size === 0) {
-      return <p className="pq-result-line">{labels.prompt}</p>;
-    }
     if (met) {
       return <p className="pq-result-line">{labels.met}</p>;
     }
@@ -119,13 +120,54 @@ function Result({
     >
       <div role="status" aria-live="polite" data-prereq-result>
         {status}
-        {excluded.length === 0 ? null : (
-          <p className="pq-result-line is-excluded">
-            {labels.excluded.replace("{courses}", excluded.join(", "))}
-          </p>
-        )}
       </div>
       <div className="pq-result-notice">{notice}</div>
+    </div>
+  );
+}
+
+/** Subjects "Required for" shows before "Show N more subjects". */
+const subjectPreview = 6;
+/** Courses each subject shows before "Show all N". */
+const coursePreview = 3;
+
+function LaterGroup({
+  group,
+  labels,
+  met,
+}: {
+  readonly group: LaterGroupData;
+  readonly labels: ChecklistProps["labels"];
+  readonly met: (item: LaterData) => boolean;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const preview = previewCount(group.courses.length, coursePreview);
+  const shown = expanded ? group.courses : group.courses.slice(0, preview);
+  return (
+    <div className="pq-group is-subject" data-prereq-subject>
+      <h3 className="pq-group-title">{group.heading}</h3>
+      <div className="pq-rows">
+        {shown.map((item) => (
+          <PrerequisiteCard
+            key={item.card.listing}
+            card={item.card}
+            tick={undefined}
+            chip={item.chip}
+            metLabel={met(item) ? labels.requirementMet : undefined}
+          />
+        ))}
+      </div>
+      {!expanded && group.courses.length > preview ? (
+        <button
+          type="button"
+          className="button pq-more"
+          onClick={() => {
+            setExpanded(true);
+          }}
+        >
+          {labels.showAllLater[group.courses.length] ?? ""}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -136,92 +178,175 @@ function Later({
   ticks,
   ownMet,
   courseKey,
+  hidden,
 }: {
-  readonly later: readonly LaterData[];
+  readonly later: readonly LaterGroupData[];
   readonly labels: ChecklistProps["labels"];
   readonly ticks: ReadonlySet<string> | undefined;
   readonly ownMet: boolean;
   readonly courseKey: string;
+  readonly hidden: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   // This course counts as taken once its own requirement is met or it was
-  // ticked on another page; then a later course whose requirement those
-  // ticks meet is marked.
+  // ticked on another page; then a course whose requisites those ticks
+  // meet is marked.
   const counted =
     ticks === undefined
       ? undefined
       : ownMet || ticks.has(courseKey)
         ? new Set([...ticks, courseKey])
         : undefined;
-  const metFlags = later.map(
-    (item) =>
-      counted !== undefined &&
-      item.requirement !== undefined &&
-      isMet(item.requirement, counted),
-  );
-  const metCount = metFlags.filter(Boolean).length;
-  const preview = previewCount(later.length, laterPreview);
+  const met = (item: LaterData) =>
+    counted !== undefined &&
+    item.requirement !== undefined &&
+    isMet(item.requirement, counted);
+  const metCount = later.flatMap((group) => group.courses.filter(met)).length;
+  const preview = previewCount(later.length, subjectPreview);
   const shown = expanded ? later : later.slice(0, preview);
   return (
-    <section className="pq-section" data-prereq-later>
-      <div className="pq-head">
-        <h2>{labels.laterHeading}</h2>
-        {later.length > 0 ? (
-          <span className="pq-hint">{labels.laterCount}</span>
+    <section
+      className="pq-section pq-panel"
+      id="required-for"
+      role="tabpanel"
+      aria-labelledby="required-for-tab"
+      hidden={hidden}
+      data-prereq-later
+    >
+      <h2 className="pq-panel-heading">{labels.laterHeading}</h2>
+      <p className="pq-hint">{labels.laterCount}</p>
+      <>
+        {metCount > 0 ? (
+          <p className="pq-later-met" data-js-only>
+            {labels.laterMetCount[metCount] ?? ""}
+          </p>
         ) : null}
-      </div>
-      {later.length > 0 && labels.gradeRange !== undefined ? (
-        <p className="pq-hint pq-range">{labels.gradeRange}</p>
-      ) : null}
-      {later.length === 0 ? (
-        <p className="pq-empty">{labels.laterNone}</p>
-      ) : (
-        <>
-          {metCount > 0 ? (
-            <p className="pq-later-met" data-js-only>
-              {labels.laterMetCount[metCount] ?? ""}
-            </p>
-          ) : null}
-          <div className="pq-grid is-later">
-            {shown.map((item, index) => (
-              <PrerequisiteCard
-                key={item.card.listing}
-                card={item.card}
-                tick={undefined}
-                chip={item.chip}
-                metLabel={
-                  metFlags[index] === true ? labels.requirementMet : undefined
-                }
-              />
-            ))}
-          </div>
-          {!expanded && later.length > preview ? (
-            <button
-              type="button"
-              className="button pq-more"
-              data-js-only
-              onClick={() => {
-                setExpanded(true);
-              }}
-            >
-              {labels.showAllLater}
-            </button>
-          ) : null}
-        </>
-      )}
+        {shown.map((group) => (
+          <LaterGroup
+            key={group.heading}
+            group={group}
+            labels={labels}
+            met={met}
+          />
+        ))}
+        {!expanded && later.length > preview ? (
+          <button
+            type="button"
+            className="button pq-more"
+            data-js-only
+            onClick={() => {
+              setExpanded(true);
+            }}
+          >
+            {labels.moreSubjects[later.length - preview] ?? ""}
+          </button>
+        ) : null}
+      </>
     </section>
+  );
+}
+
+/**
+ * The Guide's "Not open to students with credit for" line, apart from the
+ * requisites: in UW's words, then plainly, with a warning once a student
+ * has marked one of those courses as taken.
+ */
+function Exclusions({
+  exclusions,
+  label,
+  gloss,
+  warning,
+}: {
+  readonly exclusions: ChecklistProps["exclusions"];
+  readonly label: string;
+  readonly gloss: string;
+  readonly warning: string | undefined;
+}) {
+  return (
+    <div
+      className={`pq-exclusions${warning === undefined ? "" : " is-warning"}`}
+      data-prereq-exclusions
+    >
+      <p className="pq-exclusions-line">
+        <span>{label}</span>{" "}
+        {exclusions.map((card, index) => (
+          <Fragment key={card.key}>
+            {index > 0 ? ", " : null}
+            {card.href === undefined ? (
+              <strong>{card.listing}</strong>
+            ) : (
+              <a href={card.href}>{card.listing}</a>
+            )}
+          </Fragment>
+        ))}
+      </p>
+      <p className="pq-hint">{gloss}</p>
+      {warning === undefined ? null : (
+        <p className="pq-exclusions-warning" role="status">
+          {warning}
+        </p>
+      )}
+    </div>
+  );
+}
+
+type Tab = "requisites" | "required-for";
+/** The side the page opens on. */
+const firstTab = { kind: "requisites" } as const satisfies { kind: Tab };
+
+/** The two directions as one switch, so it's always clear which list shows. */
+function Switch({
+  tab,
+  labels,
+  onChange,
+}: {
+  readonly tab: Tab;
+  readonly labels: ChecklistProps["labels"];
+  readonly onChange: (tab: Tab) => void;
+}) {
+  const sides: readonly { kind: Tab; label: string; id: string }[] = [
+    { kind: "requisites", label: labels.requisitesTab, id: "requisites-tab" },
+    {
+      kind: "required-for",
+      label: labels.requiredForTab,
+      id: "required-for-tab",
+    },
+  ];
+  return (
+    <div className="pq-switch" role="tablist" data-segmented data-js-only>
+      {sides.map((side) => (
+        <button
+          key={side.kind}
+          type="button"
+          role="tab"
+          id={side.id}
+          className={`pq-switch-side${tab === side.kind ? " is-current" : ""}`}
+          aria-selected={tab === side.kind}
+          aria-controls={side.kind}
+          data-prereq-tab={side.kind}
+          onClick={() => {
+            onChange(side.kind);
+          }}
+        >
+          {side.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
 export interface PrerequisiteChecklistProps extends ChecklistProps {
   /** The notice shown under the result, from the page. */
   readonly notice?: ComponentChildren;
+  /** The requisites' own requisites, drawn by the page. */
+  readonly deeper?: ComponentChildren;
 }
 
 /**
- * The requirement as cards a student taps to mark what they've taken, the
- * live result, and the courses this one leads to. Ticks stay in this
- * browser (localStorage), shared by every prerequisites page and every tab.
+ * A course's requisites as rows a student taps to mark what they've taken,
+ * the live result, and the courses that list it as a requisite, behind one
+ * two-way switch on phones and side by side on wide screens. Ticks stay in
+ * this browser (localStorage), shared by every page and every tab.
  */
 export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const { labels, requirement } = props;
@@ -230,6 +355,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const [ticks, setTicks] = useState<ReadonlySet<string> | undefined>(
     undefined,
   );
+  const [tab, setTab] = useState<Tab>(firstTab.kind);
   useEffect(() => {
     setTicks(readTicks());
     return subscribeTicks(setTicks);
@@ -251,93 +377,91 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
     .map((card) => card.listing);
   return (
     <div className="pq-checklist">
-      <section className="pq-section" data-prereq-before>
-        <div className="pq-head">
-          <h2>{labels.beforeIt}</h2>
+      {props.exclusions.length > 0 ? (
+        <Exclusions
+          exclusions={props.exclusions}
+          label={props.exclusionsLabel}
+          gloss={labels.exclusionGloss}
+          warning={
+            excluded.length === 0
+              ? undefined
+              : labels.excluded.replace("{courses}", excluded.join(", "))
+          }
+        />
+      ) : null}
+      {props.later.length === 0 ? null : (
+        <Switch tab={tab} labels={labels} onChange={setTab} />
+      )}
+      <div className="pq-panels">
+        <section
+          className="pq-section pq-panel"
+          id="requisites"
+          role="tabpanel"
+          aria-labelledby="requisites-tab"
+          hidden={props.later.length > 0 && tab !== "requisites"}
+          data-prereq-before
+        >
+          <h2 className="pq-panel-heading">{labels.requisitesHeading}</h2>
+          {requirement.kind === "understood" ? (
+            <div className="pq-tickbar" data-js-only>
+              <span className="pq-hint">{labels.checkHint}</span>
+              {current.size > 0 ? (
+                <button
+                  type="button"
+                  className="button is-clear"
+                  onClick={() => {
+                    writeTicks(new Set());
+                  }}
+                >
+                  {labels.clear}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {requirement.kind === "understood" ? (
             <>
-              <span className="pq-hint" data-js-only>
-                {labels.tapHint}
-              </span>
-              <button
-                type="button"
-                className="button is-clear"
-                data-js-only
-                onClick={() => {
-                  writeTicks(new Set());
-                }}
-              >
-                {labels.clear}
-              </button>
+              <RequirementTree node={requirement.tree} context={context} />
+              <Result
+                tree={requirement.tree}
+                context={{ ...context, ticks: current }}
+                notice={props.notice}
+              />
             </>
-          ) : null}
-        </div>
-        {requirement.kind === "understood" &&
-        labels.gradeRange !== undefined ? (
-          <p className="pq-hint pq-range">{labels.gradeRange}</p>
-        ) : null}
-        {requirement.kind === "understood" ? (
-          <>
-            <RequirementTree node={requirement.tree} context={context} />
-            {props.exclusions.length > 0 ? (
-              <div className="pq-exclusions">
-                <span className="pq-hint">{props.exclusionsLabel}</span>
-                <span className="pq-chips">
-                  {props.exclusions.map((card) =>
-                    card.href === undefined ? (
-                      <span key={card.key} className="card-badge is-quiet">
-                        {card.listing}
-                      </span>
-                    ) : (
-                      <a
-                        key={card.key}
-                        className="card-badge is-quiet"
-                        href={card.href}
-                      >
-                        {card.listing}
-                      </a>
-                    ),
-                  )}
-                </span>
-              </div>
-            ) : null}
-            <Result
-              tree={requirement.tree}
-              context={{ ...context, ticks: current }}
-              excluded={excluded}
-              notice={props.notice}
-            />
-          </>
-        ) : requirement.kind === "unclear" ? (
-          <div className="pq-unclear">
-            <p className="pq-unclear-line">{requirement.sentence}</p>
-            <blockquote className="pq-quote">{requirement.quote}</blockquote>
-            {requirement.named.length > 0 ? (
-              <div className="pq-grid">
-                {requirement.named.map((listing) => {
-                  const card = props.cards[listing];
-                  return card === undefined ? null : (
-                    <PrerequisiteCard
-                      key={listing}
-                      card={card}
-                      tick={undefined}
-                    />
-                  );
-                })}
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <p className="pq-empty">{requirement.text}</p>
+          ) : requirement.kind === "unclear" ? (
+            <div className="pq-unclear">
+              <p className="pq-unclear-line">{requirement.sentence}</p>
+              <blockquote className="pq-quote">{requirement.quote}</blockquote>
+              {requirement.named.length > 0 ? (
+                <div className="pq-rows">
+                  {requirement.named.map((listing) => {
+                    const card = props.cards[listing];
+                    return card === undefined ? null : (
+                      <PrerequisiteCard
+                        key={listing}
+                        card={card}
+                        tick={undefined}
+                      />
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="pq-empty">{requirement.text}</p>
+          )}
+          {props.deeper}
+        </section>
+        {props.later.length === 0 ? null : (
+          <Later
+            later={props.later}
+            labels={labels}
+            ticks={ticks}
+            ownMet={ownMet}
+            courseKey={props.courseKey}
+            hidden={tab !== "required-for"}
+          />
         )}
-      </section>
-      <Later
-        later={props.later}
-        labels={labels}
-        ticks={ticks}
-        ownMet={ownMet}
-        courseKey={props.courseKey}
-      />
+      </div>
     </div>
   );
 }

@@ -30,6 +30,7 @@ const experiments = registry.flatMap((flag) =>
             flag.stage.picture === undefined
               ? undefined
               : { ...flag.stage.picture, alt: t(flag.stage.picture.alt) },
+          page: flag.stage.page,
           on: flags.on.has(flag.name),
           paused: isKilled(killSwitch, flag.name),
         },

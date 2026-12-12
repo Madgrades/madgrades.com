@@ -64,7 +64,8 @@ export const subjectPageMessages = {
   courseCount: /*i18n*/ {
     id: "subject.courseCount",
     message: "{count, plural, one {# course} other {# courses}}",
-    comment: "How many courses are shown in the subject catalog.",
+    comment:
+      "How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.",
   },
   offeredFilter: /*i18n*/ {
     id: "subject.offeredFilter",
@@ -136,9 +137,9 @@ export const subjectPageMessages = {
   olderSummary: /*i18n*/ {
     id: "subject.olderSummary",
     message:
-      "{count, plural, one {Not offered since {year} (# course)} other {Not offered since {year} (# courses)}}",
+      "{count, plural, one {Not offered in the last 3 years (# course)} other {Not offered in the last 3 years (# courses)}}",
     comment:
-      "Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.",
+      "Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.",
   },
   allOlderNote: /*i18n*/ {
     id: "subject.allOlderNote",

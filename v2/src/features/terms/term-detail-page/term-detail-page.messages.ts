@@ -27,11 +27,15 @@ export const termDetailPageMessages = {
   },
   statusUpcoming: /*i18n*/ {
     id: "termDetail.statusUpcoming",
-    message: "Courses listed, grades pending",
+    message: "Grades not released yet",
+    comment:
+      "A term page's status when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.",
   },
   statusDirectoryOnly: /*i18n*/ {
     id: "termDetail.statusDirectoryOnly",
-    message: "No grades published",
+    message: "No grades available",
+    comment:
+      "A term page's status when UW-Madison published no grades for it: summer terms, which it never reports.",
   },
   summerNote: /*i18n*/ {
     id: "termDetail.summerNote",

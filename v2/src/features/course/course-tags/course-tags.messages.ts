@@ -7,7 +7,7 @@ export const courseTagsMessages = {
   },
   savedCopy: /*i18n*/ {
     id: "courseTags.savedCopy",
-    message: "Saved copy",
+    message: "Archived copy (PDF)",
     comment:
       "Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.",
   },

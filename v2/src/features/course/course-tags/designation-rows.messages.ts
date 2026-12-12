@@ -111,7 +111,7 @@ export const designationGlossMessages = {
   },
   "Core GenEd|Natural Science & Wellness + Lab": /*i18n*/ {
     id: "courseTags.gloss.core-gened-natural-science-wellness-lab",
-    message: "Natural Science & Wellness, with active, hands-on learning",
+    message: "Natural Science & Wellness, with active or experiential learning",
     comment:
       "What UW's course catalog says the course designation 'Natural Science & Wellness + Lab' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.",
   },
@@ -183,7 +183,7 @@ export const designationGlossMessages = {
   "L&S Credit|L&S Liberal Arts and Science": /*i18n*/ {
     id: "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science",
     message:
-      "L&S is the College of Letters & Science; its degrees require these credits",
+      'Builds the College of Letters & Science\'s liberal arts "habits of the mind"',
     comment:
       "What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.",
   },
@@ -210,14 +210,14 @@ export const designationGlossMessages = {
   "Comm QR|Quantitative Reasoning B": /*i18n*/ {
     id: "courseTags.gloss.comm-qr-quantitative-reasoning-b",
     message:
-      "Builds on Quantitative Reasoning A to model, analyze data and solve problems",
+      "Builds on Quantitative Reasoning A to model, interpret data and solve problems",
     comment:
       "What UW's course catalog says the course designation 'Quantitative Reasoning B' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.",
   },
   "Ethnic St|Ethnic Studies": /*i18n*/ {
     id: "courseTags.gloss.ethnic-st-ethnic-studies",
     message:
-      "Cultures and contributions of marginalized racial or ethnic groups in the U.S.",
+      "Cultures of persistently marginalized racial or ethnic groups in the U.S.",
     comment:
       "What UW's course catalog says the course designation 'Ethnic Studies' (Ethnic St) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.",
   },

@@ -13,6 +13,7 @@ import {
 } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
+  namedListings,
   type Requirement,
 } from "../../domain/prerequisites/requirement.ts";
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
@@ -382,10 +383,17 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const excluded = props.exclusions
     .filter((card) => current.has(card.key))
     .map((card) => card.listing);
-  // Ticks are shared by every page; Clear counts and removes only the rows
-  // this page shows, so its number matches what the student sees.
+  // Ticks are shared by every page; Clear counts and removes only the
+  // checkboxes this page draws (the requirement's courses and conditions,
+  // and the exclusions), so its number matches what the student sees.
+  // Cards also cover the later courses, which have no checkbox here.
   const pageKeys = new Set([
-    ...Object.values(props.cards).map((card) => card.key),
+    ...(requirement.kind === "understood"
+      ? namedListings(requirement.tree).flatMap((listing) => {
+          const card = props.cards[listing];
+          return card === undefined ? [] : [card.key];
+        })
+      : []),
     ...Object.keys(props.conditions),
     ...props.exclusions.map((card) => card.key),
   ]);

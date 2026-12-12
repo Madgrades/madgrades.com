@@ -163,6 +163,15 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
         "[]",
     );
     expect(kept).toEqual(["course:elsewhere1", "course:elsewhere2"]);
+
+    // MATH 340's own tick, made on a page that lists it, is not a row on
+    // MATH 340's page, nor are the later courses that take it.
+    await page.evaluate((key) => {
+      localStorage.setItem(key, JSON.stringify(["course:gmup"]));
+    }, storageKey);
+    await page.goto("/courses/gmup/prerequisites");
+    await hydrated(page);
+    await expect(clear).toHaveCount(0);
   });
 
   test("follow the course route a student has checked", async ({ page }) => {

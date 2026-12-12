@@ -1,5 +1,6 @@
 import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import type { Grades } from "../../domain/grades/grades.ts";
+import type { Term } from "../../domain/terms/term.ts";
 import type { FilterChoice } from "../../domain/listing/list-views.ts";
 import { instructorPath } from "../../domain/url/entity-path.ts";
 import {
@@ -7,6 +8,12 @@ import {
   listParam,
   pageParam,
 } from "../../domain/url/url-params.ts";
+import {
+  defaultInstructorSort,
+  directorySortParam,
+  exploreSortOf,
+  type DirectorySort,
+} from "./directory-sort.ts";
 import {
   alphabet,
   initialLetter,
@@ -22,6 +29,17 @@ export interface InstructorDirectoryEntry {
   readonly href: string;
   readonly graded: number;
   readonly grades: Grades | undefined;
+  /**
+   * How many courses they taught and the newest term they taught in, in the
+   * sorted list; searches and letters don't have them.
+   */
+  readonly activity: InstructorActivity | undefined;
+}
+
+/** How many courses an instructor taught, and when they last taught. */
+export interface InstructorActivity {
+  readonly courseCount: number;
+  readonly lastTerm: Term | undefined;
 }
 
 /** Parsed URL parameters for `/instructors`. */
@@ -31,6 +49,8 @@ export interface InstructorsDirectoryQuery {
   readonly subjects: readonly string[];
   /** Instructor IDs the default listing is limited to, as v1's explore table was. */
   readonly instructors: readonly string[];
+  /** The order of the list without a search or letter. */
+  readonly sort: DirectorySort;
   readonly page: number;
 }
 
@@ -59,6 +79,7 @@ export function instructorsQueryFromUrl(
     letter: query === "" ? letterParam(params) : undefined,
     subjects: listParam(params, "subjects"),
     instructors: instructorsParam(params, "instructors"),
+    sort: directorySortParam(params, defaultInstructorSort),
     page: pageParam(params),
   };
 }
@@ -68,7 +89,7 @@ export function instructorsQueryFromUrl(
  * - with a search query: searches instructors by name with pagination
  * - with a letter A to Z: finds instructors for that letter, sorted A to Z
  * - otherwise: pages instructors (optionally filtered by subject) with grade
- *   sparklines, never ordered by GPA.
+ *   sparklines in the query's sort, never ordered by GPA.
  */
 export async function loadInstructorsDirectory(
   api: Pick<VisitorApi, "searchInstructors" | "explorePage">,
@@ -92,6 +113,7 @@ export async function loadInstructorsDirectory(
         href: instructorPath(instructor),
         graded: instructor.graded,
         grades: instructor.grades,
+        activity: undefined,
       })),
       pages: hasNext ? query.page + 1 : query.page,
       subjects: [],
@@ -143,6 +165,7 @@ export async function loadInstructorsDirectory(
           href: instructorPath(instructor),
           graded: instructor.graded,
           grades: instructor.grades,
+          activity: undefined,
         })),
       pages,
       subjects: [],
@@ -153,8 +176,7 @@ export async function loadInstructorsDirectory(
 
   const explore = await api.explorePage({
     entity: "instructor",
-    sort: "graded",
-    ascending: false,
+    ...exploreSortOf(query.sort),
     subjects: query.subjects,
     instructors: query.instructors,
     minGraded: 0,
@@ -169,6 +191,7 @@ export async function loadInstructorsDirectory(
       href: instructorPath(row),
       graded: row.graded,
       grades: row.grades,
+      activity: { courseCount: row.courseCount, lastTerm: row.lastTerm },
     })),
     pages: explore.pages,
     subjects: explore.subjects,

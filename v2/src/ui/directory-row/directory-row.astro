@@ -1,12 +1,16 @@
 ---
 // A single directory row for a subject or instructor: whole-row link in the
 // almanac index style, with optional code/abbreviation, mini grade histogram,
-// and compact grade count. Never prints a GPA number.
+// compact grade count, and how many courses and when last taught when known.
+// Never prints a GPA number.
 import type { Grades } from "../../domain/grades/grades.ts";
+import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import { termName } from "../../i18n/term-name.ts";
 import GradeSpark from "../grade-spark/grade-spark.astro";
 import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
+import { directoryRowMessages as m } from "./directory-row.messages.ts";
 
 interface Props {
   name: string;
@@ -14,8 +18,24 @@ interface Props {
   code?: string | undefined;
   grades?: Grades | undefined;
   graded?: number | undefined;
+  /** How many courses, and the newest term one was taught, under the name. */
+  activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
+  /** Keep the grade count on phones, where it's hidden, for a list sorted by it. */
+  countOnPhone?: boolean | undefined;
 }
-const { name, href, code, grades, graded } = Astro.props;
+const { name, href, code, grades, graded, activity, countOnPhone } =
+  Astro.props;
+
+let note: string | undefined;
+if (activity !== undefined && activity.courseCount > 0) {
+  note =
+    activity.lastTerm === undefined
+      ? t(m.courses, { count: activity.courseCount })
+      : t(m.coursesLastTaught, {
+          count: activity.courseCount,
+          term: termName(activity.lastTerm),
+        });
+}
 ---
 
 <a
@@ -23,11 +43,17 @@ const { name, href, code, grades, graded } = Astro.props;
   href={href}
 >
   {code !== undefined && <span class="code course-code">{code}</span>}
-  <span class="name">{name}</span>
+  <span class="label">
+    <span class="name">{name}</span>
+    {note !== undefined && <span class="note">{note}</span>}
+  </span>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
-      <span class="count" title={t(stat.grades, { count: graded })}>
+      <span
+        class:list={["count", { "count-on-phone": countOnPhone === true }]}
+        title={t(stat.grades, { count: graded })}
+      >
         {t(stat.gradesCompact, { count: formatCompactCount(graded) })}
       </span>
     )}
@@ -67,6 +93,12 @@ const { name, href, code, grades, graded } = Astro.props;
     color: var(--color-link-accent);
   }
 
+  .label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .name {
     overflow: hidden;
     font-family: var(--font-serif);
@@ -75,6 +107,14 @@ const { name, href, code, grades, graded } = Astro.props;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--color-heading);
+  }
+
+  .note {
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-muted);
   }
 
   .directory-row:hover .name {
@@ -109,7 +149,7 @@ const { name, href, code, grades, graded } = Astro.props;
       grid-area: code;
     }
 
-    .has-code .name {
+    .has-code .label {
       grid-area: name;
     }
 
@@ -117,8 +157,12 @@ const { name, href, code, grades, graded } = Astro.props;
       grid-area: meta;
     }
 
-    .count {
+    .count:not(.count-on-phone) {
       display: none;
+    }
+
+    .count-on-phone {
+      min-width: 0;
     }
   }
 </style>

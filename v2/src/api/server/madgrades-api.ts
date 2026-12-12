@@ -367,6 +367,9 @@ const exploreSorts: Readonly<Record<ExploreRequest["sort"], ExploreSort>> = {
   graded: ExploreSort.UNSPECIFIED,
   gpa: ExploreSort.GPA,
   averageGraded: ExploreSort.AVERAGE_GRADED,
+  name: ExploreSort.NAME,
+  courses: ExploreSort.COURSES,
+  lastTerm: ExploreSort.LAST_TERM,
 };
 
 const searchSorts: Readonly<Record<SearchRequest["sort"], SearchPageSort>> = {

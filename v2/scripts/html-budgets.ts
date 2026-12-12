@@ -17,8 +17,12 @@ export const htmlBudgets: readonly {
     path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
     budgetKb: 79.4,
   },
-  // Redirects to the search page with no query.
-  { name: "explore courses", path: "/explore/courses", budgetKb: 34.3 },
+  // Every subject, with its sort control and each row's courses and last
+  // term (#782): 36.4 KB on 2026-12-12, which /explore/courses now
+  // redirects to, plus 5%.
+  { name: "subjects", path: "/subjects", budgetKb: 38.2 },
+  // A page of instructors, sorted: 26.7 KB on 2026-12-12 plus 5% (#782).
+  { name: "instructors", path: "/instructors", budgetKb: 28.0 },
   { name: "search", path: "/search?query=psych", budgetKb: 30.1 },
   { name: "about", path: "/about", budgetKb: 25.5 },
   { name: "subject COMP SCI", path: "/subjects/266", budgetKb: 54.8 },

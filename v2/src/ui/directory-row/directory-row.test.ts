@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
+import { termFromCode } from "../../domain/terms/term.ts";
 import { withLocale } from "../../i18n/i18n.ts";
 import DirectoryRow from "./directory-row.astro";
 
@@ -50,5 +51,32 @@ describe("DirectoryRow", () => {
     expect(html).toContain("MARC RENAULT");
     expect(html).not.toContain("grade-spark");
     expect(html).not.toContain("GPA");
+  });
+
+  it("says how many courses and when last taught under the name", async () => {
+    const container = await AstroContainer.create();
+    const render = (activity: unknown, countOnPhone = false) =>
+      withLocale("en", () =>
+        container.renderToString(DirectoryRow, {
+          props: {
+            name: "Mathematics",
+            code: "MATH",
+            href: "/subjects/600",
+            graded: 405078,
+            activity,
+            countOnPhone,
+          },
+        }),
+      );
+    expect(
+      await render({ courseCount: 120, lastTerm: termFromCode(1262) }, true),
+    ).toMatch(/120 courses · last taught Fall 2025[\s\S]*count-on-phone/);
+    expect(await render({ courseCount: 1, lastTerm: undefined })).toContain(
+      "1 course<",
+    );
+    expect(await render({ courseCount: 0, lastTerm: undefined })).not.toContain(
+      'class="note',
+    );
+    expect(await render(undefined)).not.toContain("count-on-phone");
   });
 });

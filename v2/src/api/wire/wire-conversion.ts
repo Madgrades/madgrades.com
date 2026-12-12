@@ -422,8 +422,16 @@ function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
     averageGraded: row.averageGraded,
     gpa: row.gpa,
     grades: row.grades === undefined ? undefined : gradesFromWire(row.grades),
-    // Only course rows have a last term.
-    cues: row.lastTerm === undefined ? undefined : courseCuesFromWire(row),
+    // Only course rows have codes, and their last term goes in their cues.
+    cues:
+      row.codes.length === 0 || row.lastTerm === undefined
+        ? undefined
+        : courseCuesFromWire(row),
+    courseCount: row.courseCount,
+    lastTerm:
+      row.codes.length > 0 || row.lastTerm === undefined
+        ? undefined
+        : termFromWire(row.lastTerm),
   };
 }
 

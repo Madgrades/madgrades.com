@@ -112,6 +112,46 @@ export const flagRegistry = [
       "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro; if it is dropped instead, delete src/domain/course/gpa-trend.ts, src/features/course/course-trend/, src/ui/gpa-trend/, the chart's trend prop and public/labs/gpa-trends.webp.",
   },
   {
+    name: "enrollment-rank",
+    description:
+      "Shows \"#N at UW by enrollment (year)\" below the grade chart, with the course Guide tags, for courses on UW's newest list of its 100 largest courses. It opens to a short note and UW's enrollment report as its source (#647).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.enrollmentRankTitle,
+      summary: labs.enrollmentRankSummary,
+      picture: {
+        src: "/labs/enrollment-rank.webp",
+        width: 640,
+        height: 220,
+        alt: labs.enrollmentRankPictureAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
+  },
+  {
+    name: "catalog-tags",
+    description:
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.catalogTagsTitle,
+      summary: labs.catalogTagsSummary,
+      picture: {
+        src: "/labs/catalog-tags.webp",
+        width: 640,
+        height: 220,
+        alt: labs.catalogTagsPictureAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
+  },
+  {
     name: "prerequisites",
     description:
       "Adds a prerequisites page per course at /courses/<code>/prerequisites (course cards, a checklist kept in this browser, the courses it leads to) and a link to it on course pages.",

@@ -184,6 +184,16 @@ const classicCourse = {
       enrollment={enrollment}
       trend={trend}
       prerequisitesHref={prerequisitesHref}
+      enrollmentRank={
+        isFlagOn(Astro.locals.flags, "enrollment-rank")
+          ? data.view.enrollmentRank
+          : undefined
+      }
+      designations={
+        isFlagOn(Astro.locals.flags, "catalog-tags")
+          ? data.view.designations
+          : undefined
+      }
     />
   )}
 </PageLayout>

@@ -1,106 +1,15 @@
 /* Styles for the lazy-loaded ShareDrawer dialog, injected on first open so
    initial page HTML/CSS stays lean and CLS remains 0. */
-html.share-drawer-open,
-html.share-drawer-open body {
-  overflow: hidden;
-}
-
-/* The sheet rises in on an ease-out curve and falls away faster on close
-   (display and overlay transition discretely so the exit can play). The
-   global reduced-motion rule zeroes these durations. */
+/* The overlay shell draws the sheet, its header and its motion; these
+   style what is inside. */
 .share-drawer {
-  --drawer-in: 280ms cubic-bezier(0.32, 0.72, 0, 1);
-  --drawer-out: 180ms cubic-bezier(0.4, 0, 1, 1);
   /* Presses sink fast and spring back with a slight overshoot. */
   --press-release: 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  flex-direction: column;
-  width: min(26rem, calc(100vw - 2rem));
-  max-width: 100%;
-  max-height: calc(100dvh - 2rem);
-  padding: 0;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised);
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(8px) scale(0.98);
-  transition:
-    opacity var(--drawer-out),
-    transform var(--drawer-out),
-    display var(--drawer-out) allow-discrete,
-    overlay var(--drawer-out) allow-discrete;
-}
-
-.share-drawer[open] {
-  display: flex;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity var(--drawer-in),
-    transform var(--drawer-in),
-    display var(--drawer-in) allow-discrete,
-    overlay var(--drawer-in) allow-discrete;
-}
-
-.share-drawer::backdrop {
-  background: var(--color-backdrop);
-  opacity: 0;
-  transition:
-    opacity var(--drawer-out),
-    display var(--drawer-out) allow-discrete,
-    overlay var(--drawer-out) allow-discrete;
-}
-
-.share-drawer[open]::backdrop {
-  opacity: 1;
-  transition:
-    opacity var(--drawer-in),
-    display var(--drawer-in) allow-discrete,
-    overlay var(--drawer-in) allow-discrete;
-}
-
-@starting-style {
-  .share-drawer[open] {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-
-  .share-drawer[open]::backdrop {
-    opacity: 0;
-  }
-}
-
-.share-drawer .drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-3) var(--space-2) var(--space-5);
-}
-
-.share-drawer .drawer-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.share-drawer h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--color-heading);
 }
 
 .share-drawer .drawer-subtitle {
-  margin: 0;
+  align-self: stretch;
+  margin: calc(-1 * var(--space-3)) 0 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   overflow: hidden;
@@ -108,33 +17,11 @@ html.share-drawer-open body {
   white-space: nowrap;
 }
 
-.share-drawer .drawer-close {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin: -0.35rem -0.25rem 0 0;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-}
-
-.share-drawer .drawer-close:hover {
-  color: var(--color-text);
-  background: var(--color-surface-hover);
-}
-
 .share-drawer .drawer-body {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-5) var(--space-5);
-  overflow-y: auto;
 }
 
 /* The body scrolls instead of squeezing its children. Without this, the
@@ -292,8 +179,7 @@ html.share-drawer-open body {
 /* Shared press feedback for the drawer's buttons. */
 .share-drawer .link-copy,
 .share-drawer .action-primary,
-.share-drawer .cite-copy,
-.share-drawer .drawer-close {
+.share-drawer .cite-copy {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -305,8 +191,7 @@ html.share-drawer-open body {
 
 .share-drawer .link-copy:active,
 .share-drawer .action-primary:active,
-.share-drawer .cite-copy:active,
-.share-drawer .drawer-close:active {
+.share-drawer .cite-copy:active {
   transform: scale(0.95);
   transition-duration:
     100ms, var(--duration-fast), var(--duration-fast), var(--duration-fast);
@@ -426,31 +311,4 @@ html.share-drawer-open body {
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-}
-
-@media (max-width: 767px) {
-  .share-drawer {
-    inset: auto 0 0;
-    margin: 0;
-    width: 100%;
-    max-height: 90dvh;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-    opacity: 1;
-    transform: translateY(100%);
-  }
-
-  .share-drawer[open] {
-    transform: none;
-  }
-
-  @starting-style {
-    .share-drawer[open] {
-      opacity: 1;
-      transform: translateY(100%);
-    }
-  }
 }

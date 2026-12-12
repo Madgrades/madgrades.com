@@ -220,7 +220,7 @@ msgstr ""
 msgid "instructorsDir.totalCount"
 msgstr ""
 
-#. Line under the heading of the list of majors
+#. Count beside the heading of the list of majors: every major in the newest Undergraduate Guide
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.subtitle"
@@ -229,6 +229,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
+msgstr ""
+
+#. Line under the heading of the list of majors while the filter is in use: how many majors match it
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.matchingCount"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -656,6 +662,12 @@ msgstr ""
 msgid "footer.uptime"
 msgstr ""
 
+#. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.schoolAndPage"
+msgstr ""
+
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts
@@ -839,6 +851,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.enrollmentHistoryAlt"
+msgstr ""
+
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentAlt"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1539,6 +1557,12 @@ msgstr ""
 msgid "prerequisites.clear"
 msgstr ""
 
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.clear"
@@ -2206,6 +2230,12 @@ msgstr ""
 msgid "instructorsDir.searchPlaceholder"
 msgstr ""
 
+#. Placeholder of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchPlaceholder"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchPlaceholder"
@@ -2220,6 +2250,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
+msgstr ""
+
+#. Accessible label of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3248,6 +3284,12 @@ msgstr ""
 msgid "search.empty"
 msgstr ""
 
+#. In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectNotOffered"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyTitle"
@@ -3328,6 +3370,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
+msgstr ""
+
+#. Shown on the list of majors when the filter matches none
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.empty"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4178,6 +4226,12 @@ msgstr ""
 msgid "searchBox.submit"
 msgstr ""
 
+#. Hidden button that applies the filter on the list of majors without JavaScript
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchButton"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchButton"
@@ -4300,6 +4354,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.enrollmentHistorySummary"
+msgstr ""
+
+#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentSummary"
 msgstr ""
 
 #. One line on the Labs page saying what the Majors pages do
@@ -4760,6 +4820,12 @@ msgstr ""
 msgid "enrollmentHistory.title"
 msgstr ""
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentTitle"
+msgstr ""
+
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4770,6 +4836,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
+msgstr ""
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5068,6 +5140,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
+msgstr ""
+
+#. Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinitionHelp"
 msgstr ""
 
 #. Label of a boxed group holding the one course still needed

@@ -3940,6 +3940,12 @@ msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Googl
 msgid "footer.theme"
 msgstr "Tema"
 
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "Cubren años distintos: {first} de {firstRange}, {second} de {secondRange}."
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"

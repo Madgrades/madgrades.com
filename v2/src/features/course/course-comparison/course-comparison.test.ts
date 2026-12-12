@@ -231,6 +231,70 @@ describe("CourseComparison", () => {
     expect(secondBlock).not.toContain("/sources/pdf/1254.pdf");
   });
 
+  it("cites each course's reports under both charts, with a report control naming it", async () => {
+    const source = (termCode: number) => ({
+      termCode,
+      pdfPageStart: 10,
+      pdfPageEnd: 10,
+      cleanCsvLineStart: 2,
+      cleanCsvLineEnd: 3,
+      rawCsvLineStart: 4,
+      rawCsvLineEnd: 5,
+      pdfUrl: `https://example.test/${String(termCode)}.pdf`,
+      cleanCsvUrl: `https://example.test/${String(termCode)}.csv#L2-L3`,
+      rawCsvUrl: `https://example.test/raw/${String(termCode)}.csv`,
+    });
+    const html = await render(
+      {
+        ...first,
+        view: { ...first.view, termSources: [source(1252), source(1254)] },
+      },
+      {
+        ...second,
+        view: { ...second.view, termSources: [source(1252), source(1254)] },
+      },
+    );
+    const cardFooters = html.slice(
+      html.indexOf('id="grade-chart"'),
+      html.indexOf('<details id="sources"'),
+    );
+    // Two per card: COMP SCI 577's two terms, MATH 340's filtered term.
+    expect(cardFooters.match(/class="scope">COMP SCI 577</g)).toHaveLength(2);
+    expect(cardFooters.match(/class="scope">MATH 340</g)).toHaveLength(2);
+    expect(cardFooters.match(/2 semester reports/g)).toHaveLength(2);
+    expect(cardFooters.match(/1 semester report\b/g)).toHaveLength(2);
+    expect(cardFooters.match(/data-issue-report="email"/g)).toHaveLength(4);
+    expect(cardFooters).toContain(
+      encodeURIComponent("COMP SCI 577: Introduction to Algorithms"),
+    );
+    expect(cardFooters).toContain(
+      encodeURIComponent("MATH 340: Elementary Matrix and Linear Algebra"),
+    );
+  });
+
+  it("says when the two courses cover different years, and only then", async () => {
+    const same = await render(first, second);
+    expect(same).not.toContain("data-different-years");
+    const older: Ready = {
+      ...second,
+      view: {
+        ...second.view,
+        range: {
+          first: { code: 972, season: "fall", year: 1996, label: "Fall 1996" },
+          last: spring,
+        },
+      },
+    };
+    const html = await render(first, older);
+    expect(html).toContain(
+      "These cover different years: COMP SCI 577 from Fall 2024 to Spring 2025, MATH 340 from Fall 1996 to Spring 2025.",
+    );
+    // Above both charts.
+    expect(html.indexOf("data-different-years")).toBeLessThan(
+      html.indexOf('id="grade-chart"'),
+    );
+  });
+
   it("handles a selection with no grades without throwing", async () => {
     const ungraded: Ready = {
       ...second,

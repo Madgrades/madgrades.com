@@ -4,6 +4,13 @@ export const courseComparisonMessages = {
     message: "Compare courses",
     comment: "Heading at the top of the course comparison page.",
   },
+  differentYears: /*i18n*/ {
+    id: "compare.differentYears",
+    message:
+      "These cover different years: {first} from {firstRange}, {second} from {secondRange}.",
+    comment:
+      "Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'",
+  },
   swap: /*i18n*/ {
     id: "compare.swap",
     message: "Swap courses",

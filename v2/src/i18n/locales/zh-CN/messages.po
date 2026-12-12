@@ -1630,6 +1630,12 @@ msgstr "清除搜索"
 msgid "course.clearTimeframe"
 msgstr "清除时间范围"
 
+#. Accessible label for the close button of a menu shown as a sheet on phones.
+#. js-lingui-explicit-id
+#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
+msgid "overlayMenu.close"
+msgstr "关闭"
+
 #. Accessible label for closing the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
@@ -4298,7 +4304,7 @@ msgstr "搜索课程"
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.searchPlaceholder"
-msgstr "搜索课程（如 MATH 340、Algorithms）"
+msgstr "搜索课程，如 MATH 340"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts

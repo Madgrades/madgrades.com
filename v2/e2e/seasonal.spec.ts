@@ -144,6 +144,43 @@ test.describe("seasonal ambiance modes", () => {
     await expect(heroCanvas).toHaveCount(0);
   });
 
+  test("winter snow settles on course page surfaces without layout shift or blocking clicks", async ({
+    page,
+  }) => {
+    await page.addInitScript(installClsObserver);
+    await page.goto("/courses/ngri/introduction-to-psychology?season=winter");
+    const canvas = page.locator("[data-seasonal-canvas]");
+    await expect(canvas).toHaveAttribute("data-seasonal-active", "true");
+
+    // The lazily loaded ledges draw into small canvases in one layer.
+    const ledges = page.locator("[data-snow-ledges] canvas");
+    await expect(ledges.first()).toBeVisible();
+    expect(await ledges.count()).toBeGreaterThan(3);
+    await expect(page.locator("[data-snow-ledges]")).toHaveCSS(
+      "pointer-events",
+      "none",
+    );
+
+    // The bar under the snow still takes the click.
+    const bar = page.locator(".grade-chart .bar").first();
+    const box = await bar.boundingBox();
+    expect(box).not.toBeNull();
+    if (box !== null) {
+      const hit = await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.className ?? "",
+        { x: box.x + box.width / 2, y: box.y + 1 },
+      );
+      expect(hit).toContain("bar");
+    }
+
+    const { cls, unfiltered } = await measureCls(page);
+    expect(cls).toBeLessThan(0.001);
+    expect(unfiltered).toBeLessThan(0.001);
+
+    await page.locator("[data-seasonal-toggle]").click();
+    await expect(page.locator("[data-snow-ledges]")).toHaveCount(0);
+  });
+
   test("winter snow persists settled hero drift and falling flakes across pages", async ({
     page,
   }) => {
@@ -182,6 +219,7 @@ test.describe("seasonal ambiance modes", () => {
       await expect(canvas).toBeHidden();
       await expect(canvas).toHaveAttribute("data-seasonal-active", "false");
       await expect(page.locator("[data-seasonal-toggle]")).toBeHidden();
+      await expect(page.locator("[data-snow-ledges]")).toHaveCount(0);
     });
   });
 });

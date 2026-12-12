@@ -25,6 +25,7 @@ import {
   type SnowRim,
   type StirredFlake,
 } from "./snow-rim.ts";
+import type { SnowLedges } from "./snow-ledges.ts";
 
 /**
  * The visitor's footer choice: "1" off, "0" on, absent for no choice
@@ -48,6 +49,9 @@ interface Particle {
 }
 
 const MAX_TRANSIENT_FLAKES = 96;
+// Slow flakes look the same at 30 frames a second, and a phone draws half
+// as many frames as at 60 (or a quarter on a 120 Hz screen).
+const MIN_FRAME_MS = 1000 / 30 - 2;
 const HERO_CANVAS_ABOVE_PX = 28;
 const HERO_CANVAS_BELOW_PX = 8;
 const HERO_CANVAS_HEIGHT_PX = HERO_CANVAS_ABOVE_PX + HERO_CANVAS_BELOW_PX;
@@ -412,6 +416,10 @@ export function initSeasonalAmbiance(): void {
   let heroCanvasDirty = false;
   let spillTimer = 0.45;
   let frameId: number | null = null;
+  // Snow on the header, cards, bars and headings: a lazy chunk loaded the
+  // first time winter snow starts, so it costs nothing while snow is off.
+  let ledges: SnowLedges | null = null;
+  let ledgesLoading = false;
   let lastTime = 0;
   let elapsed = 0;
   let lastPointerX: number | null = null;
@@ -589,6 +597,8 @@ export function initSeasonalAmbiance(): void {
       heroMount = null;
     }
     heroCanvasDirty = false;
+    ledges?.stop();
+    ledges = null;
     ctx?.clearRect(0, 0, width, height);
     canvas?.setAttribute("data-seasonal-active", "false");
   }
@@ -598,6 +608,10 @@ export function initSeasonalAmbiance(): void {
       frameId = null;
       return;
     }
+    if (lastTime !== 0 && now - lastTime < MIN_FRAME_MS) {
+      frameId = requestAnimationFrame(tick);
+      return;
+    }
     const dt = lastTime === 0 ? 0.016 : Math.min((now - lastTime) / 1000, 0.05);
     lastTime = now;
     elapsed += dt;
@@ -605,6 +619,7 @@ export function initSeasonalAmbiance(): void {
     ctx.clearRect(0, 0, width, height);
     if (season === "winter") {
       refreshRims();
+      ledges?.edges();
       drawHeaderSettledFlakes(ctx, rims, settled, colors);
       if (heroCanvasDirty && heroMount !== null) {
         drawHeroSettledFlakes(heroMount, settled, colors);
@@ -647,7 +662,7 @@ export function initSeasonalAmbiance(): void {
       p.impulseY *= drag;
       p.angle += p.spin * dt;
 
-      if (season === "winter" && p.impulseY > -6 && rims.length > 0) {
+      if (season === "winter" && p.impulseY > -6) {
         const landed = trySettleFlake(
           p.x,
           prevY,
@@ -669,6 +684,14 @@ export function initSeasonalAmbiance(): void {
           }
           continue;
         }
+        if (ledges?.trySettle(p.x, prevY, p.y, p.size) === true) {
+          if (p.transient) {
+            particles.splice(i, 1);
+          } else {
+            particles[i] = spawnParticle(season, width, height, false);
+          }
+          continue;
+        }
       }
 
       if (p.y > height + 12 || p.y < -48 || p.x < -16 || p.x > width + 16) {
@@ -681,6 +704,7 @@ export function initSeasonalAmbiance(): void {
       }
       drawParticle(ctx, season, p, colors[p.tone], elapsed);
     }
+    ledges?.draw();
     frameId = requestAnimationFrame(tick);
   }
 
@@ -698,6 +722,9 @@ export function initSeasonalAmbiance(): void {
       return;
     }
     canvas?.setAttribute("data-seasonal-active", "true");
+    if (season === "winter") {
+      loadLedges();
+    }
     if (!document.hidden && frameId === null) {
       if (width === 0 || height === 0) {
         resize();
@@ -707,6 +734,27 @@ export function initSeasonalAmbiance(): void {
       lastTime = 0;
       frameId = requestAnimationFrame(tick);
     }
+  }
+
+  function loadLedges(): void {
+    if (ledges !== null || ledgesLoading) {
+      return;
+    }
+    ledgesLoading = true;
+    import("./snow-ledges.ts")
+      .then(({ startSnowLedges }) => {
+        ledgesLoading = false;
+        // Snow may have been turned off while the chunk loaded.
+        if (ledges === null && !optedOut && !reducedMotion.matches) {
+          ledges = startSnowLedges(colors);
+        }
+      })
+      .catch((error: unknown) => {
+        // A failed chunk (offline, a new deploy) leaves the search box snow;
+        // the next time snow starts tries again.
+        ledgesLoading = false;
+        console.warn("Snow ledges failed to load", error);
+      });
   }
 
   toggles.forEach((button) => {
@@ -813,6 +861,7 @@ export function initSeasonalAmbiance(): void {
 
   new MutationObserver(() => {
     colors = readColors(season);
+    ledges?.setColors(colors);
     if (heroMount !== null) {
       heroCanvasDirty = true;
     }

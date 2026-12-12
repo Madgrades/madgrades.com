@@ -27,7 +27,10 @@ production build, on home, search, a course page and explore.
 sees a limit coming before the one that trips it. Popups that open only on
 a click load their styles with their script, not in the page's inline CSS:
 the share drawer and the course compare picker (2026-12-11, which took the
-course page from 20.0 KB to 19.3 KB).
+course page from 20.0 KB to 19.3 KB). Winter snow settling on the header,
+cards, grade chart bars and headings (2026-12-12) is a lazy chunk loaded
+only while snow is on (`snow-ledges.ts`, 2.1 KB gzipped), with its styles
+set from that script, so no page's CSS grows.
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to

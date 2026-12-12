@@ -2982,6 +2982,12 @@ msgstr ""
 msgid "courseTags.gloss.level-elementary"
 msgstr ""
 
+#. Line under the heading on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.text"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
@@ -4527,6 +4533,12 @@ msgstr ""
 msgid "majorsPage.searchButton"
 msgstr ""
 
+#. Button that runs the search on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.search"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchButton"
@@ -4560,6 +4572,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.label"
+msgstr ""
+
+#. Label and placeholder of the search box on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.searchLabel"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4620,6 +4638,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
+msgstr ""
+
+#. Button from a missing major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.allMajors"
 msgstr ""
 
 #. Link from the course page's Requisites section to the course's full requisites page
@@ -5476,6 +5500,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
+msgstr ""
+
+#. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.title"
 msgstr ""
 
 #. One line under the live result of the prerequisites checklist; links to the Degree Audit

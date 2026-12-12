@@ -1580,33 +1580,11 @@ msgstr "Clásico"
 msgid "ai.claude"
 msgstr "Claude"
 
-#. Link to clear active course filters on a subject page.
+#. Text link at the end of a filter group's header row that removes every filter in the group. {count} is how many are set, such as Clear (2).
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.clearFilters"
-msgstr "Limpiar"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.clear"
-msgstr "Limpiar"
-
-#. Button that removes every course the student marked as taken
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.clear"
-msgstr "Borrar"
-
-#. Button that empties the filter box on the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.clear"
-msgstr "Borrar"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.clearAll"
-msgstr "Limpiar todo"
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.clear"
+msgstr "Limpiar ({count})"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1627,6 +1605,12 @@ msgstr "Quitar instructor"
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
+msgstr "Limpiar búsqueda"
+
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
 msgstr "Limpiar búsqueda"
 
 #. js-lingui-explicit-id
@@ -4170,10 +4154,22 @@ msgstr "Requisitos: ninguno."
 msgid "requisites.listLead"
 msgstr "Requisitos: necesitas todos estos."
 
+#. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
+#. js-lingui-explicit-id
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.reset"
+msgstr "Restablecer"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "Restablecer"
+
+#. Button in the empty chart when going back to the default filters also puts the timeframe back to all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFiltersAction"
+msgstr "Restablecer filtros"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts

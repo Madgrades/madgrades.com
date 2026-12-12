@@ -34,7 +34,7 @@ describe("SearchFilters", () => {
         subjects: [],
         instructors: [],
         hidden: {},
-        clearHref: "/search?query=calculus",
+        clear: { href: "/search?query=calculus", count: 2 },
       },
     });
 

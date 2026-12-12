@@ -8,7 +8,7 @@ const labels: ChecklistLabels = {
   requiredForTab: "Required for (1)",
   requisitesHeading: "Requisites",
   checkHint: "Check what you've taken to see what's left",
-  clear: "Clear",
+  clear: "Clear ({count})",
   required: "Required",
   oneOfThese: "One of these",
   allOfThese: "All of these",
@@ -89,6 +89,7 @@ type Story = StoryObj<typeof PrerequisiteChecklist>;
 
 const base = {
   labels,
+  locale: "en",
   courseKey: "course:nzkh",
   cards: {
     "COMP SCI 300": card("course:mgeo", "COMP SCI 300", "Programming II"),

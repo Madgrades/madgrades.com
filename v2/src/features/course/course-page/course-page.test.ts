@@ -267,28 +267,31 @@ describe("CoursePage heading", () => {
   });
 });
 
-describe("CoursePage Reset link", () => {
-  it("omits Reset when no filters are active", async () => {
+describe("CoursePage Clear and Reset links", () => {
+  it("omits them when no filters are active", async () => {
     const html = await render({ instructorId: undefined, termCode: undefined });
     expect(html).not.toContain("reset-pill");
-    expect(html).not.toContain("reset-filters");
+    expect(html).not.toContain("clear-link");
   });
 
+  // With the timeframe at its default, going back only empties the term
+  // and instructor, so it says Clear with how many (docs/DESIGN.md).
   it.each([
-    ["semester only", { instructorId: undefined, termCode: 1252 }],
-    ["instructor only", { instructorId: "001", termCode: undefined }],
-    ["semester and instructor", { instructorId: "001", termCode: 1252 }],
+    ["semester only", { instructorId: undefined, termCode: 1252 }, 1],
+    ["instructor only", { instructorId: "001", termCode: undefined }, 1],
+    ["semester and instructor", { instructorId: "001", termCode: 1252 }, 2],
   ] as const)(
-    "renders Reset links back to the base course URL when %s is active",
-    async (_label, selection) => {
+    "renders Clear links back to the base course URL when %s is active",
+    async (_label, selection, count) => {
       const html = await render(selection);
       expect(html).toMatch(
         /class="quick-pill reset-pill[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
       );
       expect(html).toMatch(
-        /class="reset-filters[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+        /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
       );
-      expect(html).toContain(">Reset</span>");
+      expect(html).toContain(`>Clear (${String(count)})</span>`);
+      expect(html).not.toContain(">Reset</span>");
     },
   );
 
@@ -656,8 +659,11 @@ describe("CoursePage timeframe scoping", () => {
       /class="[^"]*quick-pill-clear[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
     );
     expect(html).toMatch(
-      /class="reset-filters[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+      /class="clear-link[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
     );
+    // Going back puts the timeframe back to all time, so it says Reset.
+    expect(html).toContain(">Reset</span>");
+    expect(html).not.toContain(">Clear (");
   });
 
   it("preserves explicit ?range=all across BaselineToggle and in-page links when mg_range=5y cookie is active", async () => {

@@ -194,7 +194,8 @@ reference, not a dashboard.
   - a banner or sheet close, labelled "Close" (size `sheet`: 20px glyph,
     48px target).
 - A group of filters clears with a "Clear (N)" text link at the right end
-  of its header row, with no icon before it.
+  of its header row, with no icon before it. `ui/clear-link` draws it, and
+  draws "Reset" too.
 - "Reset" only where the default is not empty, such as a timeframe; an empty
   state that resets the timeframe says "Reset filters".
 - Chart term toggles are not filters and keep their own controls.

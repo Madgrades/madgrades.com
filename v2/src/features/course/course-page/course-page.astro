@@ -4,6 +4,8 @@
 // of small multiples right below, then the GPA over time. A compact semester
 // picker and offering pattern sit in the quiet rail beside them (or in a
 // sheet on phones).
+import type { ClearAction } from "../../../ui/clear-link/clear-action.ts";
+import { clearLinkMessages } from "../../../ui/clear-link/clear-link.messages.ts";
 import CloseButton from "../../../ui/close-button/close-button.astro";
 import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type {
@@ -38,6 +40,7 @@ import {
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
+import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
@@ -428,13 +431,21 @@ const extraTimeframeParams = timeframeQueryParams(
   Astro.url.searchParams,
 );
 const courseUrl = coursePath(course);
-const resetFiltersHref =
-  scopedActive || hasNonDefaultCookie
-    ? timeframeSwitchHref(
-        "all",
-        new URL(courseUrl, "https://madgrades.invalid"),
-      )
-    : courseUrl;
+// Resetting goes back to all time when the timeframe is not the default,
+// so it says Reset; otherwise it only empties the term and instructor
+// (docs/DESIGN.md, "Close, Clear and Reset").
+const resetsTimeframe = scopedActive || hasNonDefaultCookie;
+const filtersAction: ClearAction = resetsTimeframe
+  ? { kind: "reset" }
+  : {
+      kind: "clear",
+      count:
+        (view.selection.instructorId === undefined ? 0 : 1) +
+        (view.selection.termCode === undefined ? 0 : 1),
+    };
+const resetFiltersHref = resetsTimeframe
+  ? timeframeSwitchHref("all", new URL(courseUrl, "https://madgrades.invalid"))
+  : courseUrl;
 const baselineToggleHref =
   !comparing && primarySubjectAbbr !== undefined
     ? (() => {
@@ -915,8 +926,14 @@ const compareHeading = t(pm.headingAdd, {
         )}
         {hasSelectionFilter && (
           <a class="quick-pill reset-pill" href={resetFiltersHref}>
-            <Icon name="reset" size={14} />
-            <span>{t(m.resetFilters)}</span>
+            {filtersAction.kind === "reset" && <Icon name="reset" size={14} />}
+            <span>
+              {filtersAction.kind === "reset"
+                ? t(clearLinkMessages.reset)
+                : t(clearLinkMessages.clear, {
+                    count: formatCount(filtersAction.count),
+                  })}
+            </span>
           </a>
         )}
         <a
@@ -997,8 +1014,14 @@ const compareHeading = t(pm.headingAdd, {
                   {view.selection.instructorId !== undefined ? (
                     <>
                       <a class="button" href={resetFiltersHref}>
-                        <Icon name="reset" size={15} />
-                        <span>{t(m.clearFilters)}</span>
+                        {resetsTimeframe && <Icon name="reset" size={15} />}
+                        <span>
+                          {t(
+                            resetsTimeframe
+                              ? m.resetFiltersAction
+                              : m.clearFilters,
+                          )}
+                        </span>
                       </a>
                       {view.selection.termCode !== undefined && (
                         <a class="button" href={clearTermHref}>
@@ -1137,8 +1160,11 @@ const compareHeading = t(pm.headingAdd, {
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}
                   hasNonDefaultCookie={hasNonDefaultCookie}
-                  resetHref={activeFilters > 0 ? resetFiltersHref : undefined}
-                  resetLabel={t(m.resetFilters)}
+                  clear={
+                    activeFilters > 0
+                      ? { href: resetFiltersHref, action: filtersAction }
+                      : undefined
+                  }
                 />
               </FilterSheet>
             </div>

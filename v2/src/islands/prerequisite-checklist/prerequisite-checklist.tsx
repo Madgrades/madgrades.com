@@ -348,6 +348,12 @@ export interface PrerequisiteChecklistProps extends ChecklistProps {
  * two-way switch on phones and side by side on wide screens. Ticks stay in
  * this browser (localStorage), shared by every page and every tab.
  */
+/** Writes a count into a label such as "Clear ({count})". */
+function fillCount(template: string, count: string): string {
+  // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
+  return template.replace("{count}", count);
+}
+
 export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const { labels, requirement } = props;
   // Stored ticks are read after the first render, so the server's HTML and
@@ -413,7 +419,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                     writeTicks(new Set());
                   }}
                 >
-                  {labels.clear}
+                  {fillCount(
+                    labels.clear,
+                    new Intl.NumberFormat(props.locale).format(current.size),
+                  )}
                 </button>
               ) : null}
             </div>

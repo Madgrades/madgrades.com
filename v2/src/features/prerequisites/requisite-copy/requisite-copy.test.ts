@@ -61,7 +61,10 @@ describe("summaryLines", () => {
       lines(any(all(course("COMP SCI 300"), course("MATH 222")), standing)),
     ).toEqual([
       { kind: "text", text: "Requisites: COMP SCI 300 and MATH 222." },
-      { kind: "text", text: "Or instead: graduate/\u200bprofessional standing." },
+      {
+        kind: "text",
+        text: "Or instead: graduate/\u200bprofessional standing.",
+      },
     ]);
   });
 

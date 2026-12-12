@@ -219,6 +219,14 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(later).toBeVisible();
     await expect(later.locator("[data-prereq-card]")).toHaveCount(3);
     await expect(later).toContainText("CHEM 361");
+    // Each row says in words what else it needs, never a bare chip.
+    const statuses = later.locator("[data-prereq-status]");
+    await expect(statuses).toHaveCount(3);
+    for (const status of await statuses.all()) {
+      await expect(status).toHaveText(
+        /^(Also requires .+|No other requisites)$/,
+      );
+    }
     await expect(later).toContainText(
       "3 courses in 3 subjects list MATH 340 as a requisite.",
     );

@@ -255,35 +255,53 @@ export const prerequisitesPageMessages = {
     id: "prerequisites.showAllLater",
     message: "Show all {count}",
   },
-  requirementMet: /*i18n*/ {
-    id: "requisites.requisitesMet",
-    message: "Requisites met",
-    comment:
-      "On a course row whose requisites the student's checked courses meet",
-  },
   required: /*i18n*/ {
     id: "prerequisites.required",
     message: "Required",
     comment:
       "Label of a requisites box holding one course or condition every student needs",
   },
-  laterRequired: /*i18n*/ {
-    id: "requisites.laterRequired",
-    message: "{code} is required",
+  laterMetRow: /*i18n*/ {
+    id: "requisites.laterMetRow",
+    message: "You'd meet the requisites",
     comment:
-      "Chip on a course in the 'Required for' list: that course requires this one ({code}) in every case, such as 'PSYCH 202 is required'",
+      "On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites",
   },
-  laterOneOption: /*i18n*/ {
-    id: "requisites.laterOneOption",
-    message: "{code} is one option",
+  laterPartial: /*i18n*/ {
+    id: "requisites.laterPartial",
+    message: "Partly met · still needs {needs}",
     comment:
-      "Chip on a course in the 'Required for' list: this course ({code}) is one of several courses that meet that course's requisite",
+      "On a course in the 'Required for' list when some of its other requisites are checked; {needs} lists the rest, such as 'CHEM 344 and MATH 221'",
+  },
+  laterAlso: /*i18n*/ {
+    id: "requisites.laterAlso",
+    message: "Also requires {needs}",
+    comment:
+      "On a course in the 'Required for' list: what it requires besides this page's course; {needs} is such as 'CHEM 344 and one of MATH 211, 221, or 217'",
+  },
+  laterNone: /*i18n*/ {
+    id: "requisites.laterNone",
+    message: "No other requisites",
+    comment:
+      "On a course in the 'Required for' list that requires nothing besides this page's course",
+  },
+  laterOneOf: /*i18n*/ {
+    id: "requisites.laterOneOf",
+    message: "one of {options}",
+    comment:
+      "Inside 'Also requires …': a choice, such as 'one of MATH 211, 221, or 217'",
+  },
+  laterAndMore: /*i18n*/ {
+    id: "requisites.laterAndMoreBracket",
+    message: "{count, plural, one {(and # more)} other {(and # more)}}",
+    comment:
+      "After a list of requisites when the rest aren't named, as in 'MATH 222 and one of CHEM 116, 327, or 329 (and 1 more)'",
   },
   laterSameTime: /*i18n*/ {
-    id: "requisites.laterSameTime",
-    message: "{code} can be taken at the same time",
+    id: "requisites.laterSameTimeOk",
+    message: "Can be taken at the same time",
     comment:
-      "Chip on a course in the 'Required for' list: this course ({code}) may be taken in the same semester as that one",
+      "Chip on a course in the 'Required for' list that may be taken in the same semester as this page's course",
   },
   unclear: /*i18n*/ {
     id: "requisites.unclear",

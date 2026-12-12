@@ -30,8 +30,8 @@ export interface ConditionData {
 /** A course that lists the page's course as a requisite. */
 export interface LaterData {
   readonly card: CardData;
-  /** "Required", "One option" or "At the same time". */
-  readonly chip: string;
+  /** Set when the course may be taken in the same semester as this one. */
+  readonly sameTime: boolean;
   readonly requirement: Requirement | undefined;
 }
 
@@ -103,7 +103,27 @@ export interface ChecklistLabels {
   readonly showAllLater: Readonly<Record<number, string>>;
   /** By number of subjects hidden: "Show 4 more subjects". */
   readonly moreSubjects: Readonly<Record<number, string>>;
-  readonly requirementMet: string;
+  /** A "Required for" row's status lines. */
+  readonly laterStatus: {
+    /** The language lists are joined in, such as "en". */
+    readonly locale: string;
+    /** "You'd meet the requisites". */
+    readonly met: string;
+    /** "Partly met · still needs {needs}". */
+    readonly partial: string;
+    /** "Also requires {needs}". */
+    readonly also: string;
+    /** "No other requisites". */
+    readonly none: string;
+    /** "one of {options}". */
+    readonly oneOf: string;
+    /** By count: "2 others". */
+    readonly others: Readonly<Record<number, string>>;
+    /** By count: "2 more". */
+    readonly andMore: Readonly<Record<number, string>>;
+    /** "Can be taken at the same time". */
+    readonly sameTime: string;
+  };
   /** In place of the chart on a card for a course with no A to F grades. */
   readonly noGrades: string;
 }

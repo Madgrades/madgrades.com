@@ -2,6 +2,7 @@ import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import {
+  isLeaf,
   requirementKey,
   type Condition,
   type CourseCard,
@@ -10,7 +11,7 @@ import {
 import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { formatCount, formatOrList } from "../../../i18n/format.ts";
-import { t } from "../../../i18n/i18n.ts";
+import { htmlLang, t } from "../../../i18n/i18n.ts";
 import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
 import type {
   CardData,
@@ -22,6 +23,7 @@ import {
   groupLabel,
   requiredForSentence,
 } from "../requisite-copy/requisite-copy.ts";
+import { requisiteCopyMessages as copyMessages } from "../requisite-copy/requisite-copy.messages.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 const genEdNames = {
@@ -35,6 +37,12 @@ const capitalized = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 /** A condition's card copy: its kind and a short label. */
+function leafCount(node: Requirement): number {
+  return isLeaf(node)
+    ? 1
+    : node.parts.reduce((sum, part) => sum + leafCount(part), 0);
+}
+
 export function conditionCopy(condition: Condition): ConditionData {
   switch (condition.kind) {
     case "standing":
@@ -186,13 +194,20 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
             named: view.requirement.named,
           }
         : { kind: "none", text: t(m.none) };
-  // Said in full, naming this course: a bare "Required" on another
-  // course's row read as if that course were required.
-  const chips = {
-    required: t(m.laterRequired, { code }),
-    "one-of": t(m.laterOneOption, { code }),
-    "same-time": t(m.laterSameTime, { code }),
-  };
+  const others: Record<number, string> = {};
+  const andMore: Record<number, string> = {};
+  // A row counts at most as many unnamed options or groups as its
+  // requirement has courses and conditions.
+  const mostLeaves = Math.max(
+    0,
+    ...view.later.map((later) =>
+      later.requirement === undefined ? 0 : leafCount(later.requirement),
+    ),
+  );
+  for (let count = 1; count <= mostLeaves; count += 1) {
+    others[count] = t(copyMessages.others, { count });
+    andMore[count] = t(m.laterAndMore, { count });
+  }
   return {
     labels: {
       // No count: a choice of 12 courses needs one of them, not 12.
@@ -241,7 +256,17 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       otherCourses: t(m.otherCourses),
       showAllLater,
       moreSubjects,
-      requirementMet: t(m.requirementMet),
+      laterStatus: {
+        locale: htmlLang(),
+        met: t(m.laterMetRow),
+        partial: t(m.laterPartial, { needs: "{needs}" }),
+        also: t(m.laterAlso, { needs: "{needs}" }),
+        none: t(m.laterNone),
+        oneOf: t(m.laterOneOf, { options: "{options}" }),
+        others,
+        andMore,
+        sameTime: t(m.laterSameTime),
+      },
       noGrades: t(courseCardMessages.noGrades),
     },
     courseKey: view.key,
@@ -263,7 +288,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
           hasPage: true,
           key: later.key,
         }),
-        chip: chips[later.kind],
+        sameTime: later.kind === "same-time",
         requirement: later.requirement,
       })),
     })),

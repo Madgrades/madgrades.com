@@ -307,10 +307,6 @@
   border-radius: var(--radius-md);
 }
 
-.pq-card.is-met .pq-met {
-  display: inline;
-}
-
 /* The checkbox and a 44px square around it are the tick's whole target,
    above the row's link. */
 .pq-check {
@@ -419,10 +415,28 @@ label.pq-card .pq-check {
   color: var(--color-text-muted);
 }
 
-.pq-met {
+/* A "Required for" row's status: words first, colour only as a second
+   cue, so it reads the same without colour. */
+.pq-status {
   font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Met and partly met are filled like the site's other status badges:
+   white on the badge colours passes 4.5:1 in every theme and contrast
+   mode, which the same colours as text on a dark page don't. */
+.pq-status.is-met,
+.pq-status.is-partial {
+  align-self: flex-start;
+  padding: 1px var(--space-2);
   font-weight: 700;
-  color: var(--color-badge-ok);
+  color: var(--color-badge-text);
+  background: var(--color-badge-ok);
+  border-radius: var(--radius-md);
+}
+
+.pq-status.is-partial {
+  background: var(--color-badge-warn);
 }
 
 .pq-card .gc {

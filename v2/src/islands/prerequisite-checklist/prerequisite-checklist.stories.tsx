@@ -44,7 +44,17 @@ const labels: ChecklistLabels = {
   otherCourses: "another set of courses",
   showAllLater: {},
   moreSubjects: {},
-  requirementMet: "Requisites met",
+  laterStatus: {
+    locale: "en",
+    met: "You'd meet the requisites",
+    partial: "Partly met · still needs {needs}",
+    also: "Also requires {needs}",
+    none: "No other requisites",
+    oneOf: "one of {options}",
+    others: { 1: "1 other", 2: "2 others", 3: "3 others" },
+    andMore: { 1: "(and 1 more)", 2: "(and 2 more)" },
+    sameTime: "Can be taken at the same time",
+  },
   noGrades: "No grades",
 };
 
@@ -113,7 +123,7 @@ const base = {
             "COMP SCI 540",
             "Introduction to Artificial Intelligence",
           ),
-          chip: "One option",
+          sameTime: false,
           requirement: course("course:nzkh", "COMP SCI 400"),
         },
       ],

@@ -574,6 +574,18 @@ msgstr "{term} grades are in"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citationNoPage"
+msgstr "{year} Guide"
+
+#. Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citation"
+msgstr "{year} Guide, page {page}"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1899,18 +1911,6 @@ msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrad
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.fromTerm"
 msgstr "From"
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citation"
-msgstr "From the {year} Guide, page {page}. <0>Open the Guide</0> or <1>Madgrades' saved copy</1>."
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citationNoPage"
-msgstr "From the {year} Guide. <0>Open the Guide</0> or <1>Madgrades' saved copy</1>."
 
 #. Small print under the Where to start section
 #. js-lingui-explicit-id
@@ -3505,6 +3505,12 @@ msgstr "Saved"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
 msgstr "Saved {course} to shortlist."
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr "Saved copy"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

@@ -577,6 +577,18 @@ msgstr "Ya están las calificaciones de {term}"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citationNoPage"
+msgstr "Guía {year}"
+
+#. Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citation"
+msgstr "Guía {year}, página {page}"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1902,18 +1914,6 @@ msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>escribe a he
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.fromTerm"
 msgstr "Desde"
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citation"
-msgstr "De la Guía {year}, página {page}. <0>Abrir la Guía</0> o <1>la copia guardada de Madgrades</1>."
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citationNoPage"
-msgstr "De la Guía {year}. <0>Abrir la Guía</0> o <1>la copia guardada de Madgrades</1>."
 
 #. Small print under the Where to start section
 #. js-lingui-explicit-id
@@ -3508,6 +3508,12 @@ msgstr "Guardado"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
 msgstr "Se guardó {course} en la lista corta."
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr "Copia guardada"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

@@ -897,3 +897,31 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
+- **Prerequisites pages check only what they read in full, in the
+  browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
+  course with course links a page at `/courses/<code>/prerequisites`.
+  api-v2 serves the Guide's requirement parsed into a tree
+  (Madgrades/api.madgrades.com#282); the page offers a checklist only
+  when every part was understood and no course counts only before some
+  semester, and otherwise shows the Guide's words with the courses they
+  name. A tick is stored in `localStorage` (`madgrades.prereq-ticks.v1`,
+  a sorted list of course codes or condition ids, at most 500) and never
+  leaves the browser, so nothing about a student's record reaches
+  Madgrades. Conditions such as standing or a program are ticked by the
+  student ("You confirm this"); nothing is inferred. "Still needed"
+  follows the way to meet the requirement with the fewest open groups,
+  the Guide's first on a tie. Every page says, at the top and under the
+  result, that it is not official and points to the Guide page, DARS and
+  an advisor.
+- **"Where to start" ranks by what a course leads to, computed in
+  api-v2** (2026-12-11, #649). A subject's starting courses are its
+  courses with no course prerequisites, ordered by how many courses
+  offered in the last 5 years list them, directly or through others; the
+  next steps are the courses those lead to, ordered the same way. Grades
+  never rank them. api-v2 builds the requisite graph in memory once per
+  data release rather than course-db keeping a view, since the counts
+  depend on the release's newest term and a view would need refreshing
+  with it (decision and sources in api.madgrades.com's DECISIONS.md). The
+  site leaves out graduate courses (numbered 700 and up), which rank only
+  for lack of other candidates, and courses leading to fewer than 3
+  others: `isSuggested` in `v2/src/domain/prerequisites/starting-course.ts`.

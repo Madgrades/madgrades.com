@@ -577,6 +577,18 @@ msgstr "{term}的成绩已发布"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citationNoPage"
+msgstr "{year} 年 Guide"
+
+#. Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citation"
+msgstr "{year} 年 Guide 第 {page} 页"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -1902,18 +1914,6 @@ msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发邮件至 he
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.fromTerm"
 msgstr "起始学期"
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citation"
-msgstr "来自 {year} 年《Guide》第 {page} 页。<0>打开 Guide</0> 或 <1>Madgrades 保存的副本</1>。"
-
-#. Under the quoted wording; <0> and <1> are PDF links
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citationNoPage"
-msgstr "来自 {year} 年《Guide》。<0>打开 Guide</0> 或 <1>Madgrades 保存的副本</1>。"
 
 #. Small print under the Where to start section
 #. js-lingui-explicit-id
@@ -3508,6 +3508,12 @@ msgstr "已保存"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
 msgstr "已将 {course} 保存到收藏夹。"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr "保存的副本"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

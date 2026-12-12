@@ -4,12 +4,16 @@
 // to, the Guide's exact wording behind a fold, and one footer line.
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { namedListings } from "../../../domain/prerequisites/requirement.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
+import {
+  coursePath,
+  prerequisitesCanonicalPath,
+} from "../../../domain/url/entity-path.ts";
 import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { checklistProps } from "./checklist-props.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
@@ -106,25 +110,32 @@ const props = checklistProps(view);
         <Icon name="chevron-down" size={16} />
       </summary>
       <blockquote class="pp-quote">{view.text}</blockquote>
-      {citation !== undefined && (
-        <p class="pp-citation">
-          <RichText
-            message={
-              citation.page === undefined
-                ? t(m.citationNoPage, { year: citation.academicYear })
-                : t(m.citation, {
-                    year: citation.academicYear,
-                    page: String(citation.page),
-                  })
-            }
-            links={[
-              { href: guideHref, external: true },
-              { href: citation.archiveUrl, external: true },
-            ]}
-          />
-        </p>
-      )}
     </details>
+  )}
+
+  {citation !== undefined && (
+    <SourceAttribution
+      links={[
+        {
+          label:
+            citation.page === undefined
+              ? t(m.citationNoPage, { year: citation.academicYear })
+              : t(m.citation, {
+                  year: citation.academicYear,
+                  page: String(citation.page),
+                }),
+          href: guideHref,
+          external: true,
+        },
+        { label: t(m.savedCopy), href: citation.archiveUrl, external: true },
+      ]}
+      report={{
+        entityKind: "course",
+        entityName: `${code}: ${view.course.title}`,
+        entityCode: view.course.code,
+        pagePath: prerequisitesCanonicalPath(view.course),
+      }}
+    />
   )}
 
   <p class="pp-footer">{t(m.footer)}</p>
@@ -300,12 +311,6 @@ const props = checklistProps(view);
     padding: var(--space-2) var(--space-3);
     font-family: var(--font-serif);
     border-left: 3px solid var(--color-border);
-  }
-
-  .pp-citation {
-    margin: 0 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
   }
 
   .pp-footer {

@@ -205,15 +205,19 @@ export const prerequisitesPageMessages = {
   },
   citation: /*i18n*/ {
     id: "prerequisites.citation",
-    message:
-      "From the {year} Guide, page {page}. <0>Open the Guide</0> or <1>Madgrades' saved copy</1>.",
-    comment: "Under the quoted wording; <0> and <1> are PDF links",
+    message: "{year} Guide, page {page}",
+    comment:
+      "Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'",
   },
   citationNoPage: /*i18n*/ {
     id: "prerequisites.citationNoPage",
-    message:
-      "From the {year} Guide. <0>Open the Guide</0> or <1>Madgrades' saved copy</1>.",
-    comment: "Under the quoted wording; <0> and <1> are PDF links",
+    message: "{year} Guide",
+    comment: "Source link to the Guide's PDF when its page is unknown",
+  },
+  savedCopy: /*i18n*/ {
+    id: "prerequisites.savedCopy",
+    message: "Saved copy",
+    comment: "Source link to Madgrades' archived copy of the Guide's PDF",
   },
   footer: /*i18n*/ {
     id: "prerequisites.footer",

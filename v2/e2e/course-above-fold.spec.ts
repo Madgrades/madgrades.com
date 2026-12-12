@@ -66,8 +66,8 @@ test.describe(
       baseURL,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
-      // The header row holds the Labs pill (#747), so a flag adds no bar
-      // of its own.
+      // The Labs line sits under the header's wordmark, so a flag adds no
+      // bar of its own.
       const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
       const tops = async () =>
         Promise.all(
@@ -148,7 +148,7 @@ test.describe(
           const page = await context.newPage();
           await page.goto(psychology);
           // Each top is measured from the course heading's top, so the
-          // click's scroll doesn't matter. The Labs pill's own effect on the
+          // click's scroll doesn't matter. The Labs line's own effect on the
           // header is "Labs flags above the fold" below.
           const top = async (selector: string): Promise<number> =>
             page
@@ -214,11 +214,29 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
 
       expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
       expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
+
+      // The line sits under the wordmark, not beside the logo, and its
+      // 44px tap target stays inside the header.
+      const wordmark = await page
+        .locator("header.site-header .home .wordmark")
+        .boundingBox();
+      const text = await pill.locator(".labs-pill-inner").boundingBox();
+      const target = await pill.boundingBox();
+      const header = await page.locator("header.site-header").boundingBox();
+      if (!wordmark || !text || !target || !header) {
+        throw new Error("header, wordmark or Labs line not laid out");
+      }
+      expect(text.y).toBeGreaterThanOrEqual(wordmark.y + wordmark.height - 4);
+      expect(Math.abs(text.x - wordmark.x)).toBeLessThanOrEqual(2);
+      expect(target.height).toBeGreaterThanOrEqual(44);
+      expect(target.y + target.height).toBeLessThanOrEqual(
+        header.y + header.height + 0.5,
+      );
     });
   }
 
-  // Between the phone layout and 1200px the desktop bar is tight; the pill
-  // must never add sideways scroll there (#745 tracks what's left).
+  // Between the phone layout and 1200px the desktop bar is tight; the Labs
+  // line must never add sideways scroll there (#745 tracks what's left).
   for (const width of [1024, 1180]) {
     test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
       page,

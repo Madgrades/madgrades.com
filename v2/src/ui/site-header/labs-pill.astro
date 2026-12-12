@@ -1,7 +1,8 @@
 ---
-// The header's "Labs 2" pill while the visitor has feature flags of their
-// own on (src/site/flags/). It sits in the header row, never in a bar of its
-// own, so turning a flag on moves nothing on the page.
+// The header's "Labs · 2" line while the visitor has feature flags of their
+// own on (src/site/flags/). It sits under the wordmark (site-header.astro
+// places it), never in a bar or a column of its own, so turning a flag on
+// moves nothing on the page and takes no width from the header row.
 import { formatCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import type { ExperimentsOn } from "./experiments-on.ts";
@@ -27,12 +28,11 @@ const { experiments } = Astro.props;
 </a>
 
 <style>
-  /* A 44px tall hit target around a small pill, so it fits the header's
-     one row on a phone and adds no height. */
+  /* The link is a 44px tall hit target; site-header.astro positions it
+     under the wordmark, where it may overlap the logo link's lower edge. */
   .labs-pill {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
+    display: flex;
+    align-items: flex-end;
     height: 44px;
     text-decoration: none;
     touch-action: manipulation;
@@ -43,39 +43,25 @@ const { experiments } = Astro.props;
     opacity: 0.7;
   }
 
-  /* The beta bar's pill (beta-banner.astro), with the count beside it, in
-     the link accent the course heading's chips use, which keeps its
-     contrast in dark mode. */
+  /* Small capitals in the link accent the course heading's chips use,
+     which keeps its contrast in dark mode and high contrast. Trimmed to
+     its capitals, so the box is exactly the letters' height. */
   .labs-pill-inner {
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    height: 22px;
-    padding: 0 8px;
-    font-size: 0.72rem;
+    gap: 0.35em;
+    font-size: 0.625rem;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.04em;
+    text-box: trim-both cap alphabetic;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--color-link-accent);
-    background: var(--color-accent-soft);
-    border-radius: 999px;
   }
 
-  .labs-pill-count {
-    font-weight: 800;
-    letter-spacing: 0;
-  }
-
-  /* Phones fit it between the menu button and the centred logo. */
-  @media (max-width: 767px) {
-    .labs-pill-inner {
-      gap: 0.25em;
-      height: 20px;
-      padding: 0 4px;
-      font-size: 0.6rem;
-      letter-spacing: 0;
-    }
+  .labs-pill-count::before {
+    content: "·";
+    margin-inline-end: 0.35em;
   }
 </style>

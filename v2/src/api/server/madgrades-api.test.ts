@@ -165,6 +165,15 @@ function fakeApi(version: () => Promise<string>) {
     service(SearchPageService, {
       showSearchPage: (request) => {
         pageRequests.push(request);
+        if (request.designations.includes("level/gone")) {
+          throw new ConnectError(
+            'designations has "level/gone", which isn\'t a designation.',
+            Code.InvalidArgument,
+          );
+        }
+        if (request.query === "bad") {
+          throw new ConnectError("sort isn't a sort.", Code.InvalidArgument);
+        }
         return {
           courses: [
             {
@@ -196,6 +205,12 @@ function fakeApi(version: () => Promise<string>) {
             { resource: "instructors/0006043085", displayName: "MARC RENAULT" },
           ],
           correctedQuery: request.query === "theatrre" ? "theatre" : "",
+          designations: request.designations.map((slug) => ({
+            slug,
+            category: "Core GenEd",
+            value: "Social & Behavioral Science",
+            courseCount: 691,
+          })),
         };
       },
     });
@@ -522,8 +537,59 @@ describe("MadgradesApi page methods", () => {
       compareCourse: undefined,
       correctedQuery: "theatre",
       matchingInstructors: [],
+      designations: [],
     });
     expect(exact.correctedQuery).toBeUndefined();
+  });
+
+  it("asks for catalog designations and names them for the heading", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+    const view = await api.searchPage({
+      query: "",
+      subjects: [],
+      instructors: [],
+      sort: "relevance",
+      page: 1,
+      compareWith: undefined,
+      designations: ["core-gened/social-and-behavioral-science"],
+    });
+    expect(fake.pageRequests[0]).toMatchObject({
+      designations: ["core-gened/social-and-behavioral-science"],
+    });
+    expect(view?.designations).toEqual([
+      {
+        slug: "core-gened/social-and-behavioral-science",
+        category: "Core GenEd",
+        value: "Social & Behavioral Science",
+        courseCount: 691,
+      },
+    ]);
+  });
+
+  it("is undefined for a designation the API doesn't have, and throws other refusals", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const api = new MadgradesApi(fake.transport).forVisitor(
+      undefined,
+      new ApiTiming(),
+    );
+    const request = {
+      query: "",
+      subjects: [],
+      instructors: [],
+      sort: "relevance" as const,
+      page: 1,
+      compareWith: undefined,
+    };
+    await expect(
+      api.searchPage({ ...request, designations: ["level/gone"] }),
+    ).resolves.toBeUndefined();
+    await expect(api.searchPage({ ...request, query: "bad" })).rejects.toThrow(
+      ConnectError,
+    );
   });
 });
 

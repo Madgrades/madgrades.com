@@ -860,9 +860,15 @@ export class VisitorApi {
 
   /**
    * A page of search results, with the filters' chips, the course being
-   * compared and the query search corrected, in one call.
+   * compared and the query search corrected, in one call. Undefined when a
+   * catalog designation the request names doesn't exist, which only a
+   * request with designations can be.
    */
-  searchPage(request: SearchRequest): Promise<SearchView> {
+  searchPage(
+    request: SearchRequest & { readonly designations?: undefined },
+  ): Promise<SearchView>;
+  searchPage(request: SearchRequest): Promise<SearchView | undefined>;
+  searchPage(request: SearchRequest): Promise<SearchView | undefined> {
     const wire = {
       query: request.query,
       subjects: request.subjects.map((code) => `subjects/${code}`),
@@ -879,11 +885,26 @@ export class VisitorApi {
           ? OfferingPattern.UNSPECIFIED
           : offeringPatterns[request.offeringPattern],
       levels: request.levels === undefined ? [] : [...request.levels],
+      designations:
+        request.designations === undefined ? [] : [...request.designations],
     };
     return this.#cached(`search-page:${JSON.stringify(wire)}`, (o) =>
       this.#api.clients.searchPages
         .showSearchPage(wire, o)
-        .then(searchViewFromWire),
+        .then(searchViewFromWire)
+        .catch((error: unknown) => {
+          // The site checks every other field before asking, so with
+          // designations the API's INVALID_ARGUMENT names a slug it no
+          // longer has, such as an old link's.
+          if (
+            wire.designations.length > 0 &&
+            error instanceof ConnectError &&
+            error.code === Code.InvalidArgument
+          ) {
+            return undefined;
+          }
+          throw error;
+        }),
     );
   }
 

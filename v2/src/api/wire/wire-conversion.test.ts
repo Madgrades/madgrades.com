@@ -19,6 +19,7 @@ import {
 } from "../../gen/madgrades/v2/grades_pb.ts";
 import { InstructorSchema } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
+  CourseDesignationSchema,
   SearchPageCourseSchema,
   SearchPageInstructorSchema,
   ShowSearchPageResponseSchema,
@@ -150,6 +151,7 @@ describe("coursePageCourseFromWire course tags", () => {
           create(CatalogDesignations_DesignationSchema, {
             category: "Breadth",
             value: "Social Science",
+            slug: "breadth/social-science",
           }),
           create(CatalogDesignations_DesignationSchema, {
             category: "Honors",
@@ -173,11 +175,18 @@ describe("coursePageCourseFromWire course tags", () => {
       archiveUrl: "https://github.com/example/courses.pdf",
       page: 811,
       designations: [
-        { category: "Breadth", value: "Social Science", someSections: false },
+        {
+          category: "Breadth",
+          value: "Social Science",
+          someSections: false,
+          slug: "breadth/social-science",
+        },
+        // An API without slugs yet: no list to link.
         {
           category: "Honors",
           value: "Honors Optional (%)",
           someSections: true,
+          slug: undefined,
         },
       ],
     });
@@ -249,6 +258,46 @@ describe("exact matches from the wire", () => {
     expect(view.exactMatches.map((c) => c.code)).toEqual(["BIOLOGY 130"]);
     expect(view.courses.map((c) => c.code)).toEqual(["COMP BIO 501"]);
     expect(view.total).toBe(855);
+  });
+
+  it("names the catalog designations a search asked for, in its order", () => {
+    const view = searchViewFromWire(
+      create(ShowSearchPageResponseSchema, {
+        totalCount: 8,
+        pageCount: 1,
+        designations: [
+          create(CourseDesignationSchema, {
+            slug: "core-gened/social-and-behavioral-science",
+            category: "Core GenEd",
+            value: "Social & Behavioral Science",
+            courseCount: 691,
+          }),
+          create(CourseDesignationSchema, {
+            slug: "level/elementary",
+            category: "Level",
+            value: "Elementary",
+            courseCount: 2400,
+          }),
+        ],
+      }),
+    );
+    expect(view.designations).toEqual([
+      {
+        slug: "core-gened/social-and-behavioral-science",
+        category: "Core GenEd",
+        value: "Social & Behavioral Science",
+        courseCount: 691,
+      },
+      {
+        slug: "level/elementary",
+        category: "Level",
+        value: "Elementary",
+        courseCount: 2400,
+      },
+    ]);
+    expect(
+      searchViewFromWire(create(ShowSearchPageResponseSchema, {})).designations,
+    ).toEqual([]);
   });
 
   it("keeps a course's grades in the searched term only when there is one", () => {

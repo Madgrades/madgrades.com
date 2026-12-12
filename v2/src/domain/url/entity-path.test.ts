@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   courseCanonicalPath,
   coursePath,
+  designationListPath,
   instructorPath,
   isCode,
   prerequisitesCanonicalPath,
@@ -58,9 +59,9 @@ describe("paths", () => {
   });
 
   it("puts a course's prerequisites page under its path", () => {
-    expect(
-      prerequisitesPath({ code: "kfxb", title: "Programming III" }),
-    ).toBe("/courses/kfxb/programming-iii/prerequisites");
+    expect(prerequisitesPath({ code: "kfxb", title: "Programming III" })).toBe(
+      "/courses/kfxb/programming-iii/prerequisites",
+    );
     expect(prerequisitesCanonicalPath({ code: "kfxb" })).toBe(
       "/courses/kfxb/prerequisites",
     );
@@ -105,5 +106,13 @@ describe("isCode", () => {
     expect(isCode("psych-202")).toBe(false);
     expect(isCode("0006043085")).toBe(false);
     expect(isCode("")).toBe(false);
+  });
+});
+
+describe("designationListPath", () => {
+  it("opens the search page filtered to the API's slug", () => {
+    expect(
+      designationListPath("core-gened/social-and-behavioral-science"),
+    ).toBe("/search?designation=core-gened%2Fsocial-and-behavioral-science");
   });
 });

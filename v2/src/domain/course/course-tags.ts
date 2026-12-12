@@ -24,6 +24,27 @@ export interface CatalogDesignation {
   readonly value: string;
   /** Whether it holds for some sections only. */
   readonly someSections: boolean;
+  /**
+   * The API's slug for it, such as "core-gened/social-and-behavioral-science",
+   * which names its list of courses; never computed here.
+   */
+  readonly slug: string | undefined;
+}
+
+/**
+ * A catalog designation as a list of courses: every course whose Course
+ * Designation line in the newest Guide has it, such as Core GenEd: Social &
+ * Behavioral Science.
+ */
+export interface DesignationList {
+  /** The API's slug, which `/search?designation=` takes. */
+  readonly slug: string;
+  /** Its category as the Guide prints it, such as "Core GenEd". */
+  readonly category: string;
+  /** Its value as the Guide prints it, such as "Social & Behavioral Science". */
+  readonly value: string;
+  /** How many courses the newest Guide gives it. */
+  readonly courseCount: number;
 }
 
 /** A course's Course Designation line in the newest Guide. */
@@ -54,6 +75,12 @@ export function guideCourseUrl(catalogCode: string): string {
 
 /** The Registrar's page on the Degree Audit Reporting System. */
 export const darsUrl = "https://registrar.wisc.edu/dars/";
+
+/**
+ * The PDF of the Guide's course catalog in use now, which the lists of
+ * courses by designation come from.
+ */
+export const currentGuidePdfUrl = "https://guide.wisc.edu/pdf/courses.pdf";
 
 /** The Guide's PDF, opened at the page that prints the line when known. */
 export function guidePdfHref(line: CatalogDesignations): string {

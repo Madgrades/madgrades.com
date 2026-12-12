@@ -3,6 +3,7 @@ import type {
   CatalogDesignation,
   CatalogDesignations,
 } from "../../../domain/course/course-tags.ts";
+import { designationListPath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 import {
@@ -16,6 +17,8 @@ export interface DesignationRow {
   readonly value: string;
   /** What the catalog says the value means, when it defines it. */
   readonly gloss: string | undefined;
+  /** The list of every course with the designation, when the API names it. */
+  readonly href: string | undefined;
 }
 
 // The catalog prints Communication and Quantitative Reasoning under one
@@ -85,12 +88,13 @@ export function designationRows(
 export function designationRow(
   designation: CatalogDesignation,
 ): DesignationRow {
-  const { category, value, someSections } = designation;
+  const { category, value, someSections, slug } = designation;
   const shown = category === "L&S Credit" ? t(m.lsCredit) : value;
   const gloss = glosses[`${category}|${value}`];
   return {
     label: labelFor(designation),
     value: someSections ? t(m.someSections, { tag: shown }) : shown,
     gloss: gloss === undefined ? undefined : t(gloss),
+    href: slug === undefined ? undefined : designationListPath(slug),
   };
 }

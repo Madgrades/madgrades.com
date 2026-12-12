@@ -143,3 +143,11 @@ export function isCurrentPath(
 ): boolean {
   return segment === code && (label === "" || label === currentLabel);
 }
+
+/**
+ * A catalog designation's list of courses, the search page filtered to it:
+ * `/search?designation=<slug>`, with the API's slug.
+ */
+export function designationListPath(slug: string): string {
+  return `/search?${new URLSearchParams({ designation: slug }).toString()}`;
+}

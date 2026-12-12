@@ -109,7 +109,13 @@ if (rank !== undefined) {
       <div class="course-tag-row" data-catalog-tags>
         <dt>{row.label}</dt>
         <dd>
-          <span>{row.value}</span>{" "}
+          {row.href === undefined ? (
+            <span>{row.value}</span>
+          ) : (
+            <a class="course-tag-list" href={row.href}>
+              {row.value}
+            </a>
+          )}{" "}
           {row.gloss !== undefined && (
             <span class="course-tag-gloss">{row.gloss}</span>
           )}

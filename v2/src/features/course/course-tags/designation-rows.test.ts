@@ -4,9 +4,28 @@ import { designationGlossMessages } from "./designation-rows.messages.ts";
 import { designationRow, designationRows } from "./designation-rows.ts";
 
 const row = (category: string, value: string, someSections = false) =>
-  withLocale("en", () => designationRow({ category, value, someSections }));
+  withLocale("en", () =>
+    designationRow({ category, value, someSections, slug: undefined }),
+  );
 
 describe("designationRow", () => {
+  it("links the value to its list of courses only when the API names one", () => {
+    const linked = withLocale("en", () =>
+      designationRow({
+        category: "Core GenEd",
+        value: "Social & Behavioral Science",
+        someSections: false,
+        slug: "core-gened/social-and-behavioral-science",
+      }),
+    );
+    expect(linked.href).toBe(
+      "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+    );
+    expect(row("Core GenEd", "Social & Behavioral Science").href).toBe(
+      undefined,
+    );
+  });
+
   it("labels each category plainly and keeps the catalog's value", () => {
     expect(row("Core GenEd", "Social & Behavioral Science")).toMatchObject({
       label: "Gen Ed",
@@ -53,7 +72,12 @@ describe("designationRow", () => {
       archiveUrl: "https://example.org/courses.pdf",
       page: 3100,
       designations: [
-        { category: "Level", value: "Elementary", someSections: false },
+        {
+          category: "Level",
+          value: "Elementary",
+          someSections: false,
+          slug: "level/elementary",
+        },
       ],
     });
     withLocale("en", () => {
@@ -62,6 +86,7 @@ describe("designationRow", () => {
         label: "Level",
         value: "Elementary",
         gloss: undefined,
+        href: "/search?designation=level%2Felementary",
       });
     });
   });
@@ -74,6 +99,7 @@ describe("designationRow", () => {
       label: "New Thing",
       value: "Something",
       gloss: undefined,
+      href: undefined,
     });
   });
 

@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
 import {
   createBrowserApi,
@@ -558,7 +559,7 @@ export function SearchBox(props: SearchBoxProps) {
         if (href !== undefined) {
           event.preventDefault();
           trackChoice(active);
-          window.location.assign(href);
+          loadPage(href, event.currentTarget);
         }
       } else if (highConfidence && courses[0] !== undefined) {
         event.preventDefault();
@@ -566,7 +567,7 @@ export function SearchBox(props: SearchBoxProps) {
           name: "search_submit",
           params: { search_box: variant, search_target: "top_match" },
         });
-        window.location.assign(hrefOf(courses[0]));
+        loadPage(hrefOf(courses[0]), event.currentTarget);
       }
     }
   }

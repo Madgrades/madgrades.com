@@ -275,7 +275,7 @@ describe("SubjectPage", () => {
         latestTermCode: 1272,
       });
       expect(html).toMatch(/<details class="older\b[^"]*" id="older-courses"/);
-      expect(html).toContain("Not offered since 2023 (1 course)");
+      expect(html).toContain("Not offered in the last 3 years (1 course)");
       expect(html).toContain("Last taught Fall 2001");
       expect(html).not.toContain("Not offered since Fall 2001");
       // The current courses come first, the folded group after them.
@@ -283,8 +283,9 @@ describe("SubjectPage", () => {
       expect(html.indexOf("COMP SCI 100")).toBeLessThan(details);
       expect(html.indexOf("COMP SCI 577")).toBeLessThan(details);
       expect(html.indexOf("COMP SCI 110")).toBeGreaterThan(details);
-      // The heading still counts every course.
-      expect(html).toContain("3 courses");
+      // The heading counts the list; the folded group counts its own.
+      expect(html).toContain("2 courses");
+      expect(html).not.toContain("3 courses");
     });
 
     it("shows a list of only older courses as usual, with a note", async () => {

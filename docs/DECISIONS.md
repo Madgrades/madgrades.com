@@ -987,7 +987,7 @@ a new entry, not an edit.
   and "Show how this is counted" (DESIGN.md "Details behind Show...")
   says how a course is counted, that options each count and that a
   bigger number isn't "required". The section cites the Guide edition
-  and Madgrades' saved copy through `SourceAttribution`, with Report a
+  and Madgrades' archived copy through `SourceAttribution`, with Report a
   data issue. The prerequisites page's counts are direct (the courses
   the requirement names, the courses that name it) and use different
   words ("courses named", "courses it leads to"). The section sits below the

@@ -1075,7 +1075,7 @@ describe("CoursePage enrollment history", () => {
       allTerms,
       {},
       {
-        enrollment: [{ term: fall, students: 321 }],
+        enrollment: [{ term: fall, students: 321, soFar: false }],
       },
     );
     expect(html).toMatch(/<details class="enrollment-history"/);

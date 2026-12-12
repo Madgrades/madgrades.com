@@ -14,11 +14,22 @@ export interface OfferingEnrollment {
   readonly sections: readonly SectionEnrollment[];
 }
 
-/** A fall or spring term and its students, or undefined for a gap. */
-export interface EnrollmentPoint {
-  readonly term: Term;
-  readonly students: number | undefined;
-}
+/**
+ * A fall or spring term and its students; or a gap, saying whether the
+ * course wasn't offered or its report has no count. A count for a term
+ * newer than the newest graded one is `soFar`: the term is in progress.
+ */
+export type EnrollmentPoint =
+  | {
+      readonly term: Term;
+      readonly students: number;
+      readonly soFar: boolean;
+    }
+  | {
+      readonly term: Term;
+      readonly students: undefined;
+      readonly missing: "not-offered" | "no-count";
+    };
 
 /**
  * How many students took an offering. A student enrolls in one section of
@@ -49,27 +60,30 @@ function nextTerm(term: Term): Term | undefined {
 
 /**
  * Students enrolled each fall and spring, oldest first, from the first term
- * with a count to the last, with undefined for the terms between that have
+ * with a count to the last, with a gap for each term between that has
  * none. Summer terms are left out: their sessions run from three to twelve
  * weeks, so their counts don't compare with fall's and spring's
- * (docs/DECISIONS.md, "Enrollment history leaves out summer").
+ * (docs/DECISIONS.md, "Enrollment history leaves out summer"). Terms after
+ * `newestGradedTermCode` are still in progress, so their counts are marked
+ * as so far.
  */
 export function enrollmentByTerm(
   offerings: readonly OfferingEnrollment[],
+  newestGradedTermCode?: number,
 ): EnrollmentPoint[] {
   const byTerm = new Map<number, number>();
+  const offered = new Set<number>();
   for (const offering of offerings) {
     const term = termFromCode(offering.termCode);
-    const students = offeringStudents(offering.sections);
-    if (
-      term === undefined ||
-      term.season === "summer" ||
-      students === undefined
-    ) {
+    if (term === undefined || term.season === "summer") {
       continue;
     }
-    // A course can have two offerings in a term, such as two numbers.
-    byTerm.set(term.code, (byTerm.get(term.code) ?? 0) + students);
+    offered.add(term.code);
+    const students = offeringStudents(offering.sections);
+    if (students !== undefined) {
+      // A course can have two offerings in a term, such as two numbers.
+      byTerm.set(term.code, (byTerm.get(term.code) ?? 0) + students);
+    }
   }
   const codes = [...byTerm.keys()].sort((a, b) => a - b);
   const first = codes[0] === undefined ? undefined : termFromCode(codes[0]);
@@ -80,7 +94,39 @@ export function enrollmentByTerm(
     term !== undefined && last !== undefined && term.code <= last;
     term = nextTerm(term)
   ) {
-    points.push({ term, students: byTerm.get(term.code) });
+    const students = byTerm.get(term.code);
+    points.push(
+      students === undefined
+        ? {
+            term,
+            students,
+            missing: offered.has(term.code) ? "no-count" : "not-offered",
+          }
+        : {
+            term,
+            students,
+            soFar:
+              newestGradedTermCode !== undefined &&
+              term.code > newestGradedTermCode,
+          },
+    );
   }
   return points;
+}
+
+/**
+ * The points from `termCode` on, starting at the first with a count, so
+ * the chart starts where GPA by term does when its reports reach back that
+ * far.
+ */
+export function enrollmentFrom(
+  points: readonly EnrollmentPoint[],
+  termCode: number | undefined,
+): EnrollmentPoint[] {
+  const start = points.findIndex(
+    (point) =>
+      (termCode === undefined || point.term.code >= termCode) &&
+      point.students !== undefined,
+  );
+  return start === -1 ? [] : points.slice(start);
 }

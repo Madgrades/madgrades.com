@@ -21,6 +21,7 @@ import {
   gridPath,
   percent,
 } from "../../../ui/chart-geometry/chart-geometry.ts";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
@@ -43,10 +44,16 @@ interface Props {
    * code; without any, the card credits the reports in one line.
    */
   sources: ReadonlyMap<number, TermSource>;
+  /**
+   * The first and last terms GPA by term shows above, so a different range
+   * here is said beside the chart.
+   */
+  gpaRange?: { readonly first: string; readonly last: string } | undefined;
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
 }
-const { points, downloadName, report, imageTitle, sources } = Astro.props;
+const { points, downloadName, report, imageTitle, sources, gpaRange } =
+  Astro.props;
 
 const width = 1000;
 const height = 160;
@@ -67,6 +74,7 @@ const bars = points.flatMap((point, index) => {
   const y = yOf(point.students) * height;
   return [
     {
+      soFar: point.soFar,
       x: coordinate(xOf(index) * width - barWidth / 2),
       y: coordinate(y),
       width: coordinate(barWidth),
@@ -75,6 +83,23 @@ const bars = points.flatMap((point, index) => {
   ];
 });
 const names = points.map((point) => termName(point.term));
+// A term in progress says so wherever its count is read: tip and table.
+const labels = points.map((point, index) =>
+  point.students !== undefined && point.soFar
+    ? t(m.termSoFar, { term: names[index] ?? "" })
+    : (names[index] ?? ""),
+);
+const gapLabel = (point: EnrollmentPoint) =>
+  point.students === undefined && point.missing === "not-offered"
+    ? t(m.notOffered)
+    : t(m.noCount);
+const soFarIndex = points.findIndex(
+  (point) => point.students !== undefined && point.soFar,
+);
+const soFarTerm = soFarIndex === -1 ? undefined : names[soFarIndex];
+const gpaRangeDiffers =
+  gpaRange !== undefined &&
+  (gpaRange.first !== names[0] || gpaRange.last !== names.at(-1));
 // Each term's column is a keyboard stop named by its tip, as GPA by term's.
 const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
@@ -133,7 +158,7 @@ const minified = enrollmentHistoryCss
       subtitle={t(m.span, { first, last })}
       downloadName={downloadName}
       axisLabel={t(m.axis)}
-      terms={names}
+      terms={labels}
       values={points.map((point) => point.students)}
       max={axis.max}
       ticks={axis.ticks.map((tick) => ({
@@ -168,7 +193,7 @@ const minified = enrollmentHistoryCss
           />
           {bars.map((bar) => (
             <rect
-              class="eh-bar"
+              class:list={["eh-bar", { "eh-so-far": bar.soFar }]}
               x={bar.x}
               y={bar.y}
               width={bar.width}
@@ -189,9 +214,9 @@ const minified = enrollmentHistoryCss
               aria-labelledby={`${tipIdPrefix}-${String(index)}`}
             >
               <span class="eh-tip" id={`${tipIdPrefix}-${String(index)}`}>
-                <strong>{names[index]}</strong>
+                <strong>{labels[index]}</strong>
                 {point.students === undefined
-                  ? t(m.noCount)
+                  ? gapLabel(point)
                   : t(m.students, { count: point.students })}
               </span>
             </div>
@@ -228,68 +253,82 @@ const minified = enrollmentHistoryCss
             </tr>
           </thead>
           <tbody>
-            {[...points.keys()].reverse().map((index) => {
-              const point = points[index];
-              const students = point?.students;
-              const term = names[index] ?? "";
-              const citation =
-                point === undefined
-                  ? undefined
-                  : citationOf.get(point.term.code);
-              return (
-                <tr>
-                  <th scope="row" data-sort={index}>
-                    {term}
-                  </th>
-                  <td data-sort={students ?? ""}>
-                    {students === undefined
-                      ? t(m.noCount)
-                      : formatCount(students)}
-                    {citation !== undefined && (
-                      <a
-                        class="term-cite"
-                        href={`#${termCitationId(citationIdPrefix, citation.termCode)}`}
-                        aria-label={t(m.termCiteAria, { term })}
-                      >
-                        {termFootnoteMark}
-                      </a>
-                    )}
-                  </td>
-                  {hasSources && (
-                    <td class="source-cell">
+            {points
+              .map((point, index) => ({ point, index }))
+              .reverse()
+              .map(({ point, index }) => {
+                const students = point.students;
+                const term = labels[index] ?? "";
+                const citation = citationOf.get(point.term.code);
+                return (
+                  <tr>
+                    <th scope="row" data-sort={index}>
+                      {term}
+                    </th>
+                    <td data-sort={students ?? ""}>
+                      {point.students === undefined
+                        ? gapLabel(point)
+                        : formatCount(point.students)}
                       {citation !== undefined && (
-                        <span
-                          class="source-cell-inner"
-                          set:html={
-                            termSourceLinksMarkup({
-                              pdfHref: citation.pdfHref,
-                              pdfLabel: pdfLabel(citation.pdfPages),
-                              csvHref: citation.csvHref,
-                              csvLabel,
-                              csvWrapClass: "source-csv-wrap",
-                              report:
-                                citation.report === undefined
-                                  ? undefined
-                                  : {
-                                      className: "source-report-btn",
-                                      row: citation.report,
-                                      label: t(sm.rowReportAria, { term }),
-                                      title: reportTitle,
-                                    },
-                            }).html
-                          }
-                        />
+                        <a
+                          class="term-cite"
+                          href={`#${termCitationId(citationIdPrefix, citation.termCode)}`}
+                          aria-label={t(m.termCiteAria, { term })}
+                        >
+                          {termFootnoteMark}
+                        </a>
                       )}
                     </td>
-                  )}
-                </tr>
-              );
-            })}
+                    {hasSources && (
+                      <td class="source-cell">
+                        {citation !== undefined && (
+                          <span
+                            class="source-cell-inner"
+                            set:html={
+                              termSourceLinksMarkup({
+                                pdfHref: citation.pdfHref,
+                                pdfLabel: pdfLabel(citation.pdfPages),
+                                csvHref: citation.csvHref,
+                                csvLabel,
+                                csvWrapClass: "source-csv-wrap",
+                                report:
+                                  citation.report === undefined
+                                    ? undefined
+                                    : {
+                                        className: "source-report-btn",
+                                        row: citation.report,
+                                        label: t(sm.rowReportAria, { term }),
+                                        title: reportTitle,
+                                      },
+                              }).html
+                            }
+                          />
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
         <TermReportScript />
       </div>
     </figure>
+    <div class="eh-notes">
+      <p>
+        {t(m.definition)}
+        <HelpTip text={t(m.definitionHelp)} align="end" />
+      </p>
+      {soFarTerm !== undefined && (
+        <p class="eh-key">
+          <span class="eh-swatch" aria-hidden="true" />
+          {t(m.soFarKey, { term: soFarTerm })}
+        </p>
+      )}
+      {gpaRange !== undefined && gpaRangeDiffers && (
+        <p>{t(m.gpaRange, { first: gpaRange.first, last: gpaRange.last })}</p>
+      )}
+    </div>
     <SourceAttribution
       slot="footer"
       termCitations={citations}

@@ -90,6 +90,39 @@ export const enrollmentHistoryCss = `
   fill: var(--color-chart-bar-compare);
   opacity: 0.88;
 }
+.enrollment-history .eh-bar.eh-so-far {
+  opacity: 1;
+  fill-opacity: 0.3;
+  stroke: var(--color-chart-bar-compare);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+.enrollment-history .eh-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+.enrollment-history .eh-notes p {
+  margin: 0;
+}
+.enrollment-history .eh-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+.enrollment-history .eh-swatch {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.8rem;
+  border-radius: 1px;
+  border: 1.5px dashed var(--color-chart-bar-compare);
+  background: color-mix(in srgb, var(--color-chart-bar-compare) 30%, transparent);
+}
 .enrollment-history .eh-columns {
   position: absolute;
   inset: 0;

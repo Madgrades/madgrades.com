@@ -17,10 +17,10 @@ const term = (code: number): Term => {
 };
 
 const points: EnrollmentPoint[] = [
-  { term: term(1244), students: 1180 },
-  { term: term(1252), students: 1234 },
-  { term: term(1254), students: undefined },
-  { term: term(1262), students: 1302 },
+  { term: term(1244), students: 1180, soFar: false },
+  { term: term(1252), students: 1234, soFar: false },
+  { term: term(1254), students: undefined, missing: "no-count" },
+  { term: term(1262), students: 1302, soFar: false },
 ];
 
 // Where three counted terms sit in their Instructional Reports, as api-v2
@@ -48,6 +48,7 @@ async function render(
   shown: readonly EnrollmentPoint[] = points,
   locale: RenderLocale = "en",
   sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
+  gpaRange?: { first: string; last: string },
 ): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
@@ -57,6 +58,7 @@ async function render(
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
         sources: sourcesByTerm,
+        gpaRange,
         report: {
           entityKind: "course",
           entityName: "COMP SCI 577: Introduction to Algorithms",
@@ -98,7 +100,7 @@ describe("EnrollmentHistory", () => {
     expect(html.match(/tabindex="0"/g)).toHaveLength(1);
     expect(html).toContain("<strong>Fall 2024</strong>1,234 students");
     expect(html).toContain(
-      "<strong>Spring 2025</strong>Not offered or no count",
+      "<strong>Spring 2025</strong>No count in the report",
     );
   });
 
@@ -149,7 +151,50 @@ describe("EnrollmentHistory", () => {
     );
     // A term with no count has no source to cite.
     expect(html).toMatch(
-      /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>Not offered or no count<\/td><td class="source-cell"[^>]*><\/td>/,
+      /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>No count in the report<\/td><td class="source-cell"[^>]*><\/td>/,
+    );
+  });
+
+  it("marks a term in progress as so far, in its bar, tip, table and key", async () => {
+    const html = await render([
+      { term: term(1262), students: 1302, soFar: false },
+      { term: term(1264), students: undefined, missing: "not-offered" },
+      { term: term(1272), students: 449, soFar: true },
+    ]);
+    expect(html.match(/class="eh-bar eh-so-far"/g)).toHaveLength(1);
+    expect(html).toContain(
+      "<strong>Fall 2026, so far</strong>449 students enrolled",
+    );
+    expect(html).toMatch(/<th scope="row"[^>]*>Fall 2026, so far<\/th>/);
+    expect(html).toContain(
+      "Fall 2026 is in progress, so its count may change.",
+    );
+    // A term the course wasn't offered says so, not "no count".
+    expect(html).toContain("<strong>Spring 2026</strong>Not offered");
+  });
+
+  it("says what it counts and how that differs from students graded", async () => {
+    const html = await render();
+    expect(html).toContain(
+      "from the Registrar&#39;s Departmental Instructional Report.",
+    );
+    expect(html).toMatch(
+      /class="help-tip"[^>]*aria-label="This counts students in sections/,
+    );
+  });
+
+  it("says GPA by term's range when it differs", async () => {
+    const same = await render(points, "en", sources, {
+      first: "Spring 2024",
+      last: "Fall 2025",
+    });
+    expect(same).not.toContain("GPA by term above covers");
+    const differs = await render(points, "en", sources, {
+      first: "Fall 1996",
+      last: "Spring 2026",
+    });
+    expect(differs).toContain(
+      "GPA by term above covers Fall 1996 to Spring 2026.",
     );
   });
 

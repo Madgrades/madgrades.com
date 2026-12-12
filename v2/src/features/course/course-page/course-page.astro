@@ -54,7 +54,10 @@ import { buildInstructorSummaries } from "../course-instructors/instructor-summa
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
 import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
-import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import {
+  enrollmentFrom,
+  type EnrollmentPoint,
+} from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -583,6 +586,15 @@ const gpa =
   instructorName === undefined
     ? alignGpa([view.gpaSeries])
     : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
+// Students enrolled starts where GPA by term does, when its reports reach
+// back that far, so the two charts read together (docs/DESIGN.md, rule 7).
+const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
+const gpaFirstTerm = gpa.terms[0];
+const gpaLastTerm = gpa.terms.at(-1);
+const gpaRange =
+  gpaFirstTerm === undefined || gpaLastTerm === undefined
+    ? undefined
+    : { first: termName(gpaFirstTerm), last: termName(gpaLastTerm) };
 const gpaSeries: GpaSeries[] = [
   {
     name: instructorName === undefined ? cumulative : t(m.courseCumulative),
@@ -1086,9 +1098,10 @@ const pickerLabels: ComparePickerLabels = {
               )}
             </div>
           )}
-          {enrollment !== undefined && enrollment.length > 0 && (
+          {enrollmentShown.length > 0 && (
             <EnrollmentHistory
-              points={enrollment}
+              points={enrollmentShown}
+              gpaRange={gpaRange}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",

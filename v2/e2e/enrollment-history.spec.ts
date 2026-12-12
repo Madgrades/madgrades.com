@@ -72,7 +72,7 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await column.hover();
     await expect(column.locator(".eh-tip")).toBeVisible();
     await expect(column.locator(".eh-tip")).toContainText(
-      /^(Fall|Spring) \d{4}(\d[\d,]* students?|Not offered or no count)$/,
+      /^(Fall|Spring) \d{4}(, so far)?(\d[\d,]* students? enrolled|Not offered|No count in the report)$/,
     );
 
     // Arrow keys move between terms, each tip naming its term. The pointer

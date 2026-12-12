@@ -198,7 +198,7 @@ msgstr "{count, plural, other {# 个学期}}，{first}至{last}"
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.students"
-msgstr "{count, plural, other {# 名学生}}"
+msgstr "{count, plural, other {# 名学生选课}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -531,6 +531,18 @@ msgstr "{term}成绩报告（{pages}）"
 #: src/site/whats-new/whats-new.messages.ts
 msgid "whatsNew.grades.title"
 msgstr "{term}的成绩已发布"
+
+#. Key under the enrollment chart beside a lighter bar swatch, such as 'Fall 2026 is in progress, so its count may change.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.soFarKey"
+msgstr "{term}仍在进行中，人数可能变化。"
+
+#. A semester still in progress, such as 'Fall 2026, so far', in the enrollment chart's tip and table: its count may still change
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.termSoFar"
+msgstr "{term}（截至目前）"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -1850,6 +1862,12 @@ msgstr "GPA {gpa}，{years}"
 msgid "gpaChart.cardTitle"
 msgstr "各学期 GPA"
 
+#. Under the enrollment chart when its terms differ from the GPA by term chart above it, such as 'GPA by term above covers Fall 2017 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.gpaRange"
+msgstr "上方的每学期 GPA 涵盖 {first} 至 {last}。"
+
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2539,6 +2557,12 @@ msgstr "所选条件没有 A 至 F 成绩记录。"
 msgid "instructor.courseDetailNoGpa"
 msgstr "无 A 至 F 成绩，{years}"
 
+#. In the enrollment chart's tip and table for a semester the course was offered but the Registrar's report lists no enrollment count
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.noCountInReport"
+msgstr "报告中无人数"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"
@@ -2699,11 +2723,11 @@ msgstr "未交作业：已选课但几乎未提交任何作业。"
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
 
-#. In the enrollment chart's tip for a semester with no enrollment count: the course wasn't offered or the report has no count
+#. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.noCount"
-msgstr "未开课或无数据"
+msgid "enrollmentHistory.notOffered"
+msgstr "未开课"
 
 #. Shown in a course row when the course has not been offered in the last 3 academic years.
 #. js-lingui-explicit-id
@@ -3695,16 +3719,16 @@ msgstr "停止对比"
 msgid "gradeChart.countSingle"
 msgstr "学生数"
 
-#. The enrollment chart's vertical axis title
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.axis"
-msgstr "学生"
-
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
 msgstr "学生（%）"
+
+#. The enrollment chart's vertical axis title
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.axis"
+msgstr "选课学生"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
@@ -3717,6 +3741,12 @@ msgstr "每学期选课人数"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.title"
 msgstr "每学期选课人数"
+
+#. One line under the enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.definition"
+msgstr "课程各班级的选课学生人数，来自教务处的院系教学报告（Departmental Instructional Report）。"
 
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
@@ -3950,6 +3980,12 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "主题"
+
+#. Help bubble beside the enrollment chart's definition: why its numbers differ from the grade chart's student counts and the course's enrollment rank tag
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.definitionHelp"
+msgstr "此处统计各班级的学生，因此与成绩图中的学生数（统计 A 到 F 成绩）不同，也与选课排名（使用每年第 10 天的人数）不同。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

@@ -23,11 +23,23 @@ export const courseTagsMessages = {
     comment:
       "The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.",
   },
-  catalogTitle: /*i18n*/ {
-    id: "courseTags.catalogTitle",
-    message: "In UW's {year} course Guide",
+  sectionTitle: /*i18n*/ {
+    id: "courseTags.sectionTitle",
+    message: "Course details",
     comment:
-      "Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.",
+      "Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.",
+  },
+  sizeLabel: /*i18n*/ {
+    id: "courseTags.sizeLabel",
+    message: "Size",
+    comment:
+      "Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.",
+  },
+  guideLabel: /*i18n*/ {
+    id: "courseTags.guideLabel",
+    message: "In the {year} Guide",
+    comment:
+      "Label of a row in the 'Course details' section; its value is a list of tags quoted from UW's course catalog, the Guide, such as 'Breadth: Humanities'. {year} is an academic year such as 2026–27.",
   },
   catalogTags: /*i18n*/ {
     id: "courseTags.catalogTags",

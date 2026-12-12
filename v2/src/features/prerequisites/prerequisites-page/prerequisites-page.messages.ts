@@ -46,6 +46,13 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising",
   },
+  resultNotice: /*i18n*/ {
+    id: "prerequisites.resultNotice",
+    message:
+      "Based only on what you tapped. Check your <0>Degree Audit (DARS)</0> before you enroll.",
+    comment:
+      "One line under the live result of the prerequisites checklist; links to the Degree Audit",
+  },
   beforeIt: /*i18n*/ {
     id: "prerequisites.beforeIt",
     message: "Before it",
@@ -120,8 +127,10 @@ export const prerequisitesPageMessages = {
     message: "Requirement met, based on what you checked",
   },
   stillNeededOne: /*i18n*/ {
-    id: "prerequisites.stillNeededOne",
-    message: "Still needed: one of these",
+    id: "prerequisites.stillNeededSingle",
+    message: "Still needed",
+    comment:
+      "Above the one boxed group still needed; the box's own label says how many of it",
   },
   otherWays: /*i18n*/ {
     id: "prerequisites.otherWays",
@@ -152,8 +161,39 @@ export const prerequisitesPageMessages = {
       "The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026",
   },
   stillNeededEach: /*i18n*/ {
-    id: "prerequisites.stillNeededEach",
-    message: "Still needed: one from each line",
+    id: "prerequisites.stillNeededEachGroup",
+    message: "Still needed: one from each group",
+    comment:
+      "Above several boxed groups of courses; the student needs one course from every group",
+  },
+  neededSubject: /*i18n*/ {
+    id: "prerequisites.neededSubject",
+    message: "One of these {subject} courses",
+    comment:
+      "Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH",
+  },
+  neededCourses: /*i18n*/ {
+    id: "prerequisites.neededCourses",
+    message: "One of these courses",
+    comment:
+      "Label of a boxed group of still-needed courses of several subjects",
+  },
+  neededMixed: /*i18n*/ {
+    id: "prerequisites.neededMixed",
+    message: "One of these",
+    comment:
+      "Label of a boxed group of still-needed options mixing courses and conditions such as a class standing",
+  },
+  neededOnlyCourse: /*i18n*/ {
+    id: "prerequisites.neededOnlyCourse",
+    message: "This course",
+    comment: "Label of a boxed group holding the one course still needed",
+  },
+  neededOnlyOther: /*i18n*/ {
+    id: "prerequisites.neededOnlyOther",
+    message: "This requirement",
+    comment:
+      "Label of a boxed group holding one still-needed condition, such as a class standing",
   },
   excluded: /*i18n*/ {
     id: "prerequisites.excluded",

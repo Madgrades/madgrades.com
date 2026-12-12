@@ -12,7 +12,10 @@ export interface CardData {
   readonly href: string | undefined;
   /** Its A to F grades, drawn as the mini grade chart. */
   readonly grades: Grades;
-  /** Names the chart's most common grade and its count of grades. */
+  /**
+   * Names the chart's most common grade and its count of grades, or says
+   * "No grades", shown in the chart's place, when the course has none.
+   */
   readonly barsLabel: string;
 }
 
@@ -54,6 +57,15 @@ export interface ChecklistLabels {
   readonly met: string;
   readonly stillNeededOne: string;
   readonly stillNeededEach: string;
+  /** Above each still-needed group, by its kind (`neededGroupKind`). */
+  readonly neededGroup: {
+    /** By subject code, such as `MATH`: "One of these MATH courses". */
+    readonly subject: Readonly<Record<string, string>>;
+    readonly courses: string;
+    readonly mixed: string;
+    readonly onlyCourse: string;
+    readonly onlyOther: string;
+  };
   readonly excluded: string;
   readonly laterHeading: string;
   readonly laterCount: string;
@@ -67,6 +79,8 @@ export interface ChecklistLabels {
   readonly gradeRange: string | undefined;
   readonly showAllLater: string;
   readonly requirementMet: string;
+  /** In place of the chart on a card for a course with no A to F grades. */
+  readonly noGrades: string;
 }
 
 /** What the page's requirement section shows. */

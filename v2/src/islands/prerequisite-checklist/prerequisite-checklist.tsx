@@ -5,7 +5,12 @@ import {
   subscribeTicks,
   writeTicks,
 } from "../../api/browser/prerequisite-ticks.ts";
-import { isMet, stillNeeded } from "../../domain/prerequisites/checklist.ts";
+import { previewCount } from "../../domain/paging/preview-count.ts";
+import {
+  isMet,
+  neededGroupKind,
+  stillNeeded,
+} from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
   type Requirement,
@@ -28,6 +33,28 @@ function optionLabel(node: Requirement, context: TreeContext): string {
     return context.conditions[node.key]?.label ?? node.key;
   }
   return "";
+}
+
+/** The label above a still-needed group, such as "One of these MATH courses". */
+function neededLabel(
+  group: readonly Requirement[],
+  labels: ChecklistProps["labels"],
+): string {
+  const kind = neededGroupKind(group);
+  switch (kind.kind) {
+    case "subject":
+      return (
+        labels.neededGroup.subject[kind.subject] ?? labels.neededGroup.courses
+      );
+    case "courses":
+      return labels.neededGroup.courses;
+    case "mixed":
+      return labels.neededGroup.mixed;
+    case "only-course":
+      return labels.neededGroup.onlyCourse;
+    case "only-other":
+      return labels.neededGroup.onlyOther;
+  }
 }
 
 function Result({
@@ -58,12 +85,17 @@ function Result({
         </p>
         <ul className="pq-needed">
           {needed.map((group, index) => (
-            <li key={index} className="pq-chips">
-              {group.map((option, optionIndex) => (
-                <span key={optionIndex} className="card-badge is-quiet">
-                  {optionLabel(option, context)}
-                </span>
-              ))}
+            <li key={index} className="pq-needed-group" data-prereq-needed>
+              <span className="pq-needed-label">
+                {neededLabel(group, labels)}
+              </span>
+              <span className="pq-chips">
+                {group.map((option, optionIndex) => (
+                  <span key={optionIndex} className="card-badge is-quiet">
+                    {optionLabel(option, context)}
+                  </span>
+                ))}
+              </span>
             </li>
           ))}
         </ul>
@@ -128,7 +160,8 @@ function Later({
       isMet(item.requirement, counted),
   );
   const metCount = metFlags.filter(Boolean).length;
-  const shown = expanded ? later : later.slice(0, laterPreview);
+  const preview = previewCount(later.length, laterPreview);
+  const shown = expanded ? later : later.slice(0, preview);
   return (
     <section className="pq-section" data-prereq-later>
       <div className="pq-head">
@@ -162,7 +195,7 @@ function Later({
               />
             ))}
           </div>
-          {!expanded && later.length > laterPreview ? (
+          {!expanded && later.length > preview ? (
             <button
               type="button"
               className="button pq-more"

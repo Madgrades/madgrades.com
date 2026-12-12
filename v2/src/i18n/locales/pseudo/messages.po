@@ -1145,6 +1145,12 @@ msgstr ""
 msgid "course.offeringCadenceHelp"
 msgstr ""
 
+#. One line under the live result of the prerequisites checklist; links to the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.resultNotice"
+msgstr ""
+
 #. Section heading: what a course needs first
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3236,6 +3242,24 @@ msgstr ""
 msgid "flagsPage.subtitle"
 msgstr ""
 
+#. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededMixed"
+msgstr ""
+
+#. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededSubject"
+msgstr ""
+
+#. Label of a boxed group of still-needed courses of several subjects
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededCourses"
+msgstr ""
+
 #. Chip: this course is one of several options in that requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4322,14 +4346,16 @@ msgstr ""
 msgid "entitySelect.startTyping"
 msgstr ""
 
+#. Above the one boxed group still needed; the box's own label says how many of it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededEach"
+msgid "prerequisites.stillNeededSingle"
 msgstr ""
 
+#. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededOne"
+msgid "prerequisites.stillNeededEachGroup"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4651,6 +4677,12 @@ msgstr ""
 msgid "enrollmentHistory.definitionHelp"
 msgstr ""
 
+#. Label of a boxed group holding the one course still needed
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyCourse"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -4664,6 +4696,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
+msgstr ""
+
+#. Label of a boxed group holding one still-needed condition, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyOther"
 msgstr ""
 
 #. Body of the test page for the demo feature flag

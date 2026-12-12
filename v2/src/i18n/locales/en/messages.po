@@ -1145,6 +1145,12 @@ msgstr "Based on the last 3 academic years of course schedules."
 msgid "course.offeringCadenceHelp"
 msgstr "Based on the last 3 academic years of course schedules."
 
+#. One line under the live result of the prerequisites checklist; links to the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.resultNotice"
+msgstr "Based only on what you tapped. Check your <0>Degree Audit (DARS)</0> before you enroll."
+
 #. Section heading: what a course needs first
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3236,6 +3242,24 @@ msgstr "On a course's GPA by term chart, draws a line when its grades have clear
 msgid "flagsPage.subtitle"
 msgstr "On in this browser only. Nobody else sees them."
 
+#. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededMixed"
+msgstr "One of these"
+
+#. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededSubject"
+msgstr "One of these {subject} courses"
+
+#. Label of a boxed group of still-needed courses of several subjects
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededCourses"
+msgstr "One of these courses"
+
 #. Chip: this course is one of several options in that requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4322,15 +4346,17 @@ msgstr "Standing"
 msgid "entitySelect.startTyping"
 msgstr "Start typing to see results."
 
+#. Above the one boxed group still needed; the box's own label says how many of it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededEach"
-msgstr "Still needed: one from each line"
+msgid "prerequisites.stillNeededSingle"
+msgstr "Still needed"
 
+#. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededOne"
-msgstr "Still needed: one of these"
+msgid "prerequisites.stillNeededEachGroup"
+msgstr "Still needed: one from each group"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -4651,6 +4677,12 @@ msgstr "This count comes from UW's enrollment report, so it differs from the cou
 msgid "enrollmentHistory.definitionHelp"
 msgstr "This counts every student in the course's sections. The grade charts above count only A to F grades, so their student numbers are often lower."
 
+#. Label of a boxed group holding the one course still needed
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyCourse"
+msgstr "This course"
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -4665,6 +4697,12 @@ msgstr "This page doesn't exist or has moved."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
 msgstr "This policy covers madgrades.com, api.madgrades.com, and the Madgrades connector for AI assistants such as Claude, ChatGPT, Google Gemini, and Grok. Madgrades is a free, open-source project run by Keenan Thompson (\"we\" and \"us\" below). Volunteers sometimes contribute code, but they cannot see visitors' or account holders' information. Madgrades is not affiliated with or endorsed by the University of Wisconsin-Madison."
+
+#. Label of a boxed group holding one still-needed condition, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyOther"
+msgstr "This requirement"
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id

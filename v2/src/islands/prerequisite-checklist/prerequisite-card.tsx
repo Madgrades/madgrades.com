@@ -1,3 +1,4 @@
+import { miniGradeChart } from "../../domain/grades/mini-grade-chart.ts";
 import type { CardData } from "./checklist-props.ts";
 import { MiniGradeChart } from "./mini-grade-chart.tsx";
 
@@ -64,7 +65,11 @@ export function PrerequisiteCard({
         <span className="pq-title">{card.title}</span>
       )}
       {note === undefined ? null : <span className="pq-note">{note}</span>}
-      <MiniGradeChart grades={card.grades} label={card.barsLabel} />
+      {miniGradeChart(card.grades) === undefined ? (
+        <span className="pq-no-grades">{card.barsLabel}</span>
+      ) : (
+        <MiniGradeChart grades={card.grades} label={card.barsLabel} />
+      )}
       {metLabel === undefined ? null : (
         <span className="pq-met">{metLabel}</span>
       )}

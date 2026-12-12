@@ -1,4 +1,5 @@
 import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
+import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import type {
   Condition,
@@ -10,6 +11,7 @@ import {
   prerequisitesPath,
 } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
 import type {
   CardData,
   ChecklistProps,
@@ -103,7 +105,7 @@ export function cardData(card: CourseCard): CardData {
     grades,
     barsLabel:
       chart === undefined
-        ? ""
+        ? t(courseCardMessages.noGrades)
         : t(chart.few ? m.barsLabelFew : m.barsLabel, {
             code: card.listing,
             grade: chart.top,
@@ -137,16 +139,19 @@ export function checklistProps(
   const minGrades: Record<string, string> = {};
   const pickWays: Record<number, string> = {};
   const showMore: Record<number, string> = {};
+  const neededSubject: Record<string, string> = {};
   for (const node of all) {
     if (node.kind === "condition") {
       conditions[node.key] = conditionCopy(node.condition);
     } else if (node.kind === "course") {
+      const subject = listingSubject(node.listing);
+      neededSubject[subject] = t(m.neededSubject, { subject });
       if (node.minGrade !== undefined) {
         minGrades[node.minGrade] = t(m.minGrade, { grade: node.minGrade });
       }
     } else if (node.kind === "any") {
       pickWays[node.parts.length] = t(m.pickWays, { count: node.parts.length });
-      if (node.parts.length > 4) {
+      if (node.parts.length > 5) {
         showMore[node.parts.length - 4] = t(m.showMore, {
           count: node.parts.length - 4,
         });
@@ -196,6 +201,13 @@ export function checklistProps(
       met: t(m.met),
       stillNeededOne: t(m.stillNeededOne),
       stillNeededEach: t(m.stillNeededEach),
+      neededGroup: {
+        subject: neededSubject,
+        courses: t(m.neededCourses),
+        mixed: t(m.neededMixed),
+        onlyCourse: t(m.neededOnlyCourse),
+        onlyOther: t(m.neededOnlyOther),
+      },
       excluded: t(m.excluded, { courses: "{courses}" }),
       laterHeading: t(m.laterHeading),
       laterCount: t(m.laterListCount, { count: view.later.length }),
@@ -210,6 +222,7 @@ export function checklistProps(
         gradeRange === undefined ? undefined : t(m.gradeRange, gradeRange),
       showAllLater: t(m.showAllLater, { count: view.later.length }),
       requirementMet: t(m.requirementMet),
+      noGrades: t(courseCardMessages.noGrades),
     },
     courseKey: view.key,
     requirement,

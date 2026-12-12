@@ -220,7 +220,11 @@
   color: var(--color-badge-ok);
 }
 
+/* The chart fills its card up to the width of a four-column card on a
+   desktop, so the wider three-column cards of "Courses this leads to" draw
+   it the same size as the cards above them. */
 .pq-card .gc {
+  max-width: 240px;
   margin-top: auto;
   padding-top: var(--space-1);
 }
@@ -274,6 +278,29 @@
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
+}
+
+.pq-needed-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pq-needed-label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pq-no-grades {
+  margin-top: auto;
+  padding-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
 .pq-result-notice {

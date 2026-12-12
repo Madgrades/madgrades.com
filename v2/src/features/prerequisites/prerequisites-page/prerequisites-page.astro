@@ -43,6 +43,10 @@ const noticeLinks = [
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
 const noticeBody = t(m.noticeBody);
+// The result's own line is short: the full notice is at the top of the page.
+const resultNoticeLinks = [
+  { href: "https://registrar.wisc.edu/dars/", external: true },
+];
 const props = checklistProps(view, gradeRange);
 // Madgrades' saved copy, opened at the page on this site when it can be.
 const savedHref =
@@ -105,8 +109,7 @@ const savedHref =
 
   <PrerequisiteChecklist client:idle {...props}>
     <p class="pp-notice-text" slot="notice">
-      <strong>{t(m.noticeLead)}</strong>{" "}
-      <RichText message={noticeBody} links={noticeLinks} />
+      <RichText message={t(m.resultNotice)} links={resultNoticeLinks} />
     </p>
   </PrerequisiteChecklist>
 

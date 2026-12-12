@@ -21,6 +21,7 @@
 
 /* The switch says which list shows, so the panel's own heading is for
    screen readers only on phones, and shows on wide screens. */
+/* Typography here, so the desktop rule below only undoes the hiding. */
 .pq-panel-heading {
   position: absolute;
   width: 1px;
@@ -28,6 +29,10 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-heading);
 }
 
 /* Above .pq-section's display, which would otherwise show a hidden panel. */
@@ -58,7 +63,6 @@
   border: 0;
   border-radius: calc(var(--radius-md) - 2px);
   cursor: pointer;
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--duration-fast),
@@ -115,13 +119,18 @@
   flex-direction: column;
 }
 
-.pq-group {
+/* A requirement group and the exclusions list share one bordered box. */
+.pq-group,
+.pq-exclusions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+}
+
+.pq-group {
+  gap: var(--space-1);
 }
 
 .pq-group.is-met {
@@ -429,12 +438,7 @@ label.pq-card .pq-check {
 }
 
 .pq-exclusions {
-  display: flex;
-  flex-direction: column;
   gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
 }
 
 .pq-exclusions p {
@@ -566,10 +570,6 @@ label.pq-card .pq-check {
     overflow: visible;
     clip-path: none;
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    color: var(--color-heading);
   }
 }
 

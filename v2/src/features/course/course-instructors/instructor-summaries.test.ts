@@ -4,13 +4,47 @@ import type { InstructorOption } from "../../../domain/course/course-view.ts";
 import { gradesFromCounts, noGrades } from "../../../domain/grades/grades.ts";
 import { buildInstructorSummaries } from "./instructor-summaries.ts";
 
-const highA = gradesFromCounts({ A: 80, AB: 10, B: 10, BC: 0, C: 0, D: 0, F: 0 });
-const spread = gradesFromCounts({ A: 20, AB: 20, B: 30, BC: 15, C: 10, D: 3, F: 2 });
-const fallOnly = gradesFromCounts({ A: 10, AB: 5, B: 5, BC: 0, C: 0, D: 0, F: 0 });
+const highA = gradesFromCounts({
+  A: 80,
+  AB: 10,
+  B: 10,
+  BC: 0,
+  C: 0,
+  D: 0,
+  F: 0,
+});
+const spread = gradesFromCounts({
+  A: 20,
+  AB: 20,
+  B: 30,
+  BC: 15,
+  C: 10,
+  D: 3,
+  F: 2,
+});
+const fallOnly = gradesFromCounts({
+  A: 10,
+  AB: 5,
+  B: 5,
+  BC: 0,
+  C: 0,
+  D: 0,
+  F: 0,
+});
 
 const options: readonly InstructorOption[] = [
-  { id: "001", name: "Recent Instructor", gpa: 2.9, years: { first: 2024, last: 2026 } },
-  { id: "002", name: "Older Instructor", gpa: 3.9, years: { first: 2018, last: 2023 } },
+  {
+    id: "001",
+    name: "Recent Instructor",
+    gpa: 2.9,
+    years: { first: 2024, last: 2026 },
+  },
+  {
+    id: "002",
+    name: "Older Instructor",
+    gpa: 3.9,
+    years: { first: 2018, last: 2023 },
+  },
 ];
 
 const courseGrades: CourseGrades = {
@@ -67,7 +101,9 @@ describe("buildInstructorSummaries", () => {
         {
           termCode: 1264,
           grades: noGrades,
-          sections: [{ section: "001", instructorIds: ["002"], grades: noGrades }],
+          sections: [
+            { section: "001", instructorIds: ["002"], grades: noGrades },
+          ],
         },
       ],
     };

@@ -52,6 +52,12 @@ export const courseComparisonCss = `
   white-space: nowrap;
 }
 
+.course-comparison .action-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .course-comparison .action-btn:hover, .course-comparison .remove-link:hover {
   background: var(--color-surface-hover);
 }
@@ -227,11 +233,26 @@ export const courseComparisonCss = `
     gap: var(--space-2);
   }
 
+  /* A label too long for half the row wraps inside its button instead
+     of running into the edge ("Remove comparison" at 375px), with the
+     icon at the start of its first line. */
   .course-comparison .action-btn, .course-comparison .remove-link {
     justify-content: center;
-    min-height: 44px;
-    padding: 0 var(--space-2);
+    min-height: 48px;
+    padding: var(--space-1) var(--space-2);
     font-size: var(--font-size-xs);
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .course-comparison .action-label {
+    display: block;
+    text-align: center;
+  }
+
+  .course-comparison .action-label svg {
+    margin-inline-end: var(--space-1);
+    vertical-align: -0.2em;
   }
 
   .course-comparison .summary-grid {

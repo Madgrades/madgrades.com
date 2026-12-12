@@ -8,7 +8,7 @@ import {
   iconUseMarkup,
   spriteIconNames,
 } from "./icon-markup.ts";
-import type { IconName } from "./icon-name.ts";
+import type { IconName } from "../primitives/icon/icon-name.ts";
 import Icon from "./icon.astro";
 
 const addedIcons: readonly IconName[] = [

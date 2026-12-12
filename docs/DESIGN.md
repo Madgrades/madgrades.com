@@ -392,6 +392,14 @@ Writing rules:
   "seamless", "leverage").
 - Check the longest translation at a phone width (375px): labels may
   wrap to two lines, never truncate.
+- UW's course catalog (owner, 2026-12-12). Students don't recognize "the
+  Guide", UW-Madison's name for its catalog (guide.wisc.edu). The first
+  mention on a page says "UW-Madison's course catalog (the Guide)", or
+  "UW's course catalog" in tight places such as headings, chips and short
+  labels; later mentions say "the catalog". A source link reads "UW's
+  2026-27 course catalog, page 412" after "Source:". Never "the Guide" on
+  its own. Spanish: "el catálogo de cursos de UW-Madison (la Guía)", then
+  "el catálogo". Chinese: "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
 
 Before and after, from the 2026-12-11 copy audit (#695):
 

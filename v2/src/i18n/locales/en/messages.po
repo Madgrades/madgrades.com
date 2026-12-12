@@ -207,7 +207,7 @@ msgstr "{count, plural, one {# later course builds on it} other {# later courses
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.subtitle"
-msgstr "{count, plural, one {# major} other {# majors}} in the newest Undergraduate Guide. Open one to see the courses it asks for."
+msgstr "{count, plural, one {# major} other {# majors}} in UW-Madison's newest course catalog (the Guide). Open one to see the courses it asks for."
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -697,48 +697,6 @@ msgstr "{timeframe}, all instructors"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
-#. Source link to the Guide edition the prerequisites come from
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.citation"
-msgstr "{year} Guide"
-
-#. Source link to the Guide's PDF when its page is unknown
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citationNoPage"
-msgstr "{year} Guide"
-
-#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceNoPage"
-msgstr "{year} Guide"
-
-#. Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.citation"
-msgstr "{year} Guide, page {page}"
-
-#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSource"
-msgstr "{year} Guide, page {page}"
-
-#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.guide"
-msgstr "{year} Undergraduate Guide"
-
-#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.guideWithPage"
-msgstr "{year} Undergraduate Guide (p. {page})"
-
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -822,13 +780,13 @@ msgstr "A GPA by term chart with a straight line rising through the dots."
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.method"
-msgstr "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list."
+msgstr "A later course counts when its prerequisites in UW's course catalog name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list."
 
 #. Alt text of the enrollment rank's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "A line reading \"#4 at UW by enrollment in 2025–26\" below a course's grade chart, above its course Guide tags."
+msgstr "A line reading \"#4 at UW by enrollment in 2025–26\" below a course's grade chart, above its course catalog tags."
 
 #. Heading of the section that lays a major's core courses out in steps
 #. js-lingui-explicit-id
@@ -1405,6 +1363,12 @@ msgstr "Cancel"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
 msgstr "Cards"
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "Catalog page {page}"
 
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
@@ -2226,7 +2190,7 @@ msgstr "From"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.subtitle"
-msgstr "From the {year} Undergraduate Guide"
+msgstr "From UW-Madison's {year} course catalog (the Guide)"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -2472,12 +2436,6 @@ msgstr "Grades: {first} to {last}"
 msgid "ai.grok"
 msgstr "Grok"
 
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
-msgstr "Guide page {page}"
-
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
@@ -2607,7 +2565,7 @@ msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogTitle"
-msgstr "In UW's {year} course Guide"
+msgstr "In UW's {year} course catalog"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -2960,17 +2918,17 @@ msgstr "Madgrades isn't part of UW-Madison. Your taps stay in this browser."
 msgid "about.aboutText"
 msgstr "Madgrades makes UW-Madison's public grade reports searchable by course, subject, and instructor. It is free, open source, and maintained by UW-Madison students and alumni."
 
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
-msgstr "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll."
-
 #. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeBody"
-msgstr "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>."
+msgstr "Madgrades reads the catalog automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>."
+
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
+msgstr "Madgrades reads UW-Madison's course catalog (the Guide) automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -3141,7 +3099,7 @@ msgstr "No count in the report"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterNoneInGuide"
-msgstr "No course in the {year} Guide lists {code} as a requirement."
+msgstr "No course in the {year} catalog lists {code} as a requirement."
 
 #. Where to start section on a subject page with no courses to show
 #. js-lingui-explicit-id
@@ -3349,13 +3307,13 @@ msgstr "Not official, and may be wrong or out of date."
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
-msgstr "Not official, and may be wrong or out of date. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>."
+msgstr "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>."
 
 #. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.noticeShort"
-msgstr "Not official. Check the <0>Guide</0> and your <1>Degree Audit (DARS)</1> before you enroll."
+msgstr "Not official. Check UW-Madison's <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1> before you enroll."
 
 #. Label before a row of course codes
 #. js-lingui-explicit-id
@@ -4409,7 +4367,7 @@ msgstr "Show students enrolled each term"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showWording"
-msgstr "Show the Guide's exact wording"
+msgstr "Show the catalog's exact wording"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -4474,7 +4432,7 @@ msgstr "Small course cards showing how many courses each one leads to"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "Small tags such as \"Breadth: Humanities\" and \"Level: Intermediate\" under a course's grade chart, with a note to check the official Guide and DARS."
+msgstr "Small tags such as \"Breadth: Humanities\" and \"Level: Intermediate\" under a course's grade chart, with a note to check UW's official course catalog and DARS."
 
 #. Footer toggle label to turn winter snowfall animation on or off.
 #. js-lingui-explicit-id
@@ -4816,6 +4774,17 @@ msgstr "Test page"
 msgid "gpaTrend.campusChange"
 msgstr "The caption gives the later GPA minus the earlier one, rounded to 0.05."
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.none"
+msgstr "The catalog lists nothing this course needs first."
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
+msgstr "The catalog's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order."
+
 #. Search engine description of a major's page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -4836,17 +4805,6 @@ msgstr "The departments with the most grades on record."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary1"
 msgstr "The grade data on Madgrades is public. It comes from the university registrar's published reports and contains nothing about individual students."
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.none"
-msgstr "The Guide lists nothing this course needs first."
-
-#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.unstatedHelp"
-msgstr "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5234,6 +5192,48 @@ msgstr "UW-Madison Registrar grade reports"
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison Semesters"
 
+#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guide"
+msgstr "UW's {year} course catalog"
+
+#. Source link to the Guide edition the prerequisites come from
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
+msgstr "UW's {year} course catalog"
+
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citationNoPage"
+msgstr "UW's {year} course catalog"
+
+#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceNoPage"
+msgstr "UW's {year} course catalog"
+
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guideWithPage"
+msgstr "UW's {year} course catalog, page {page}"
+
+#. Source link to the Guide's PDF at the page with this course, such as 'UW's 2026-27 course catalog, page 834'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.citation"
+msgstr "UW's {year} course catalog, page {page}"
+
+#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSource"
+msgstr "UW's {year} course catalog, page {page}"
+
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -5311,19 +5311,19 @@ msgstr "vs. Last 5 yrs"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.unclear"
-msgstr "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the Guide."
+msgstr "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the catalog."
 
 #. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noRequirements"
-msgstr "We couldn't read this major's requirements from the Guide. <0>See the Guide page.</0>"
+msgstr "We couldn't read this major's requirements from the catalog. <0>See its catalog page.</0>"
 
 #. Shown on a requirement group when the Guide's wording didn't say how many are needed
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleUnstated"
-msgstr "We couldn't tell how many of these you need. Check the Guide."
+msgstr "We couldn't tell how many of these you need. Check the catalog."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5370,7 +5370,7 @@ msgstr "Welcome to the new Madgrades"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.description"
-msgstr "What {code} ({title}) needs first and what it leads to at UW-Madison, from the {year} Guide, with grades for each course."
+msgstr "What {code} ({title}) needs first and what it leads to at UW-Madison, from UW's {year} course catalog, with grades for each course."
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -5402,7 +5402,7 @@ msgstr "What it needs first and what it leads to"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogTags"
-msgstr "What the Guide says this course counts toward"
+msgstr "What the catalog says this course counts toward"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

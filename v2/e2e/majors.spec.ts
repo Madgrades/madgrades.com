@@ -42,7 +42,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(notice).toContainText(
       "Not official, and may be wrong or out of date.",
     );
-    for (const name of ["Guide", "Degree Audit (DARS)", "academic advisor"]) {
+    for (const name of ["catalog", "Degree Audit (DARS)", "academic advisor"]) {
       await expect(notice.getByRole("link", { name })).toHaveCount(1);
     }
 
@@ -58,7 +58,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
       /^\/courses\//,
     );
     await expect(page.locator(".source-attribution")).toContainText(
-      "Undergraduate Guide",
+      "course catalog",
     );
   });
 
@@ -73,10 +73,10 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await page.goto("/majors/communication-arts-ba");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
-      "We couldn't read this major's requirements from the Guide.",
+      "We couldn't read this major's requirements from the catalog.",
     );
     await expect(
-      empty.getByRole("link", { name: "See the Guide page." }),
+      empty.getByRole("link", { name: "See its catalog page." }),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 

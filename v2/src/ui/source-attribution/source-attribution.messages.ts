@@ -12,13 +12,13 @@ export const sourceAttributionMessages = {
   },
   guideWithPage: /*i18n*/ {
     id: "sourceAttribution.guideWithPage",
-    message: "{year} Undergraduate Guide (p. {page})",
+    message: "UW's {year} course catalog, page {page}",
     comment:
       "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.",
   },
   guide: /*i18n*/ {
     id: "sourceAttribution.guide",
-    message: "{year} Undergraduate Guide",
+    message: "UW's {year} course catalog",
     comment:
       "Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.",
   },

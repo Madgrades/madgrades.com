@@ -13,7 +13,7 @@ export const majorsPageMessages = {
   subtitle: /*i18n*/ {
     id: "majorsPage.subtitle",
     message:
-      "{count, plural, one {# major} other {# majors}} in the newest Undergraduate Guide. Open one to see the courses it asks for.",
+      "{count, plural, one {# major} other {# majors}} in UW-Madison's newest course catalog (the Guide). Open one to see the courses it asks for.",
     comment: "Line under the heading of the list of majors",
   },
   description: /*i18n*/ {
@@ -29,7 +29,7 @@ export const majorsPageMessages = {
   },
   guidePage: /*i18n*/ {
     id: "majorsPage.guidePage",
-    message: "Guide page {page}",
+    message: "Catalog page {page}",
     comment:
       "Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown",
   },

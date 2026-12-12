@@ -87,6 +87,18 @@ describe("English copy", () => {
       "Say it in the reader's words; see docs/DESIGN.md",
     ).toEqual([]);
   });
+
+  it("names UW's catalog, not the Guide alone", () => {
+    const english = catalogText("en");
+    expect(
+      [...english]
+        .filter(([, text]) =>
+          /\bGuide\b/.test(text.replaceAll("(the Guide)", "")),
+        )
+        .map(([id, text]) => `${id}: ${text}`),
+      'Say "UW-Madison\'s course catalog (the Guide)" first, then "the catalog"; see docs/DESIGN.md',
+    ).toEqual([]);
+  });
 });
 
 interface Descriptor {

@@ -14,7 +14,7 @@ export const majorPageMessages = {
   },
   subtitle: /*i18n*/ {
     id: "majorPage.subtitle",
-    message: "From the {year} Undergraduate Guide",
+    message: "From UW-Madison's {year} course catalog (the Guide)",
     comment: "Line under a major's name; {year} is like '2026-27'",
   },
   noticeLead: /*i18n*/ {
@@ -25,7 +25,7 @@ export const majorPageMessages = {
   noticeBody: /*i18n*/ {
     id: "majorPage.noticeBody",
     message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
+      "Madgrades reads the catalog automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
     comment:
       "Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
   },
@@ -69,14 +69,14 @@ export const majorPageMessages = {
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
-    message: "We couldn't tell how many of these you need. Check the Guide.",
+    message: "We couldn't tell how many of these you need. Check the catalog.",
     comment:
       "Shown on a requirement group when the Guide's wording didn't say how many are needed",
   },
   unstatedHelp: /*i18n*/ {
     id: "majorPage.unstatedHelp",
     message:
-      "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
+      "The catalog's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
     comment:
       "Help tip beside 'We couldn't tell how many of these you need' on a requirement group",
   },
@@ -133,7 +133,7 @@ export const majorPageMessages = {
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",
     message:
-      "We couldn't read this major's requirements from the Guide. <0>See the Guide page.</0>",
+      "We couldn't read this major's requirements from the catalog. <0>See its catalog page.</0>",
     comment:
       "Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide",
   },

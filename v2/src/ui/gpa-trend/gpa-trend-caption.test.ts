@@ -84,17 +84,6 @@ describe("gpaTrendCaption", () => {
     expect(gpaTrendCaption(one).course).toContain("about 3.0 (2026).");
   });
 
-  it("says an end rests on under 30 grades, and only that end", () => {
-    const thin = {
-      ...trend(3.8, 3.4, undefined),
-      early: { firstYear: 1999, lastYear: 2004, gpa: 3.8, grades: 29 },
-      late: { firstYear: 2024, lastYear: 2026, gpa: 3.4, grades: 30 },
-    };
-    expect(gpaTrendCaption(thin).course).toBe(
-      "Average GPA went from about 3.8 (1999 to 2004, only 29 grades) to about 3.4 (2024 to 2026).",
-    );
-  });
-
   it("writes years without a thousands separator in every language", () => {
     const { course } = withLocale("es", () =>
       gpaTrendCaption(trend(2.712, 3.226, [0, 31])),

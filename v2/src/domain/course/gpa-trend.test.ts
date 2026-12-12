@@ -319,8 +319,9 @@ describe("the caption's averages", () => {
     expect(ends?.late.grades).toBeGreaterThanOrEqual(fewGradesBelow);
   });
 
-  it("stops widening Groundwater Hydraulics' ends at a third of its terms", () => {
-    // 8 terms, so at most 2 an end: 16 and 23 grades, still under 30.
+  it("draws no line on Groundwater Hydraulics, whose ends stay under 30 grades", () => {
+    // 8 terms, so at most 2 an end: 16 and 23 grades even widened. Every
+    // other test passes: the thin ends alone drop it.
     const ends = trendEnds(groundwaterHydraulics);
     expect(ends?.early).toMatchObject({
       firstYear: 2004,
@@ -332,6 +333,13 @@ describe("the caption's averages", () => {
       lastYear: 2025,
       grades: 23,
     });
+    expect(stepEvidence(groundwaterHydraulics)).toBeLessThan(
+      gpaTrendRule.maxStepEvidence,
+    );
+    expect(fitGpaLine(groundwaterHydraulics)?.fit).toBeGreaterThan(
+      gpaTrendRule.minFit,
+    );
+    expect(courseTrendLine(groundwaterHydraulics)).toBeUndefined();
   });
 
   it("keeps 3 years when they already hold 30 grades", () => {

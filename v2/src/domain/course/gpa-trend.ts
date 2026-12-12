@@ -23,7 +23,10 @@ import type { GpaPoint } from "./course-view.ts";
  *   BIC(step) is at most `maxStepEvidence`, 6 being "strong" evidence on
  *   Kass and Raftery's scale (JASA 1995). A step makes a high R² too, so
  *   without this PSYCH 202 got one line through two flat eras. 208 courses
- *   become 186.
+ *   become 186;
+ * - both of the caption's ends (`trendEnds`) hold at least `fewGradesBelow`
+ *   A to F grades, even widened: a line through terms that each graded a
+ *   handful overstates what is known (#717 review). 186 become 176.
  */
 export const gpaTrendRule = {
   minTerms: 8,
@@ -210,9 +213,20 @@ export function courseTrendLine(
     Math.abs(line.end - line.start) >= gpaTrendRule.minChange &&
     onScale(line.start) &&
     onScale(line.end) &&
-    (stepEvidence(points) ?? 0) <= gpaTrendRule.maxStepEvidence
+    (stepEvidence(points) ?? 0) <= gpaTrendRule.maxStepEvidence &&
+    endsHoldEnoughGrades(points)
     ? line
     : undefined;
+}
+
+/** Whether both caption ends rest on at least `fewGradesBelow` grades. */
+function endsHoldEnoughGrades(points: readonly TrendPoint[]): boolean {
+  const ends = trendEnds(points);
+  return (
+    ends !== undefined &&
+    ends.early.grades >= fewGradesBelow &&
+    ends.late.grades >= fewGradesBelow
+  );
 }
 
 /** The weighted average GPA of some graded terms, as the caption reads it. */
@@ -251,7 +265,8 @@ export function periodAverage(
  * One end's terms: those within `captionYears` calendar years of the end,
  * widened a year at a time until they hold `fewGradesBelow` grades, but
  * never past a third of the course's terms, so a thin end reads more of
- * the data without turning into the course's middle (#717 review).
+ * the data without turning into the course's middle (#717 review); one
+ * still short means no line (`courseTrendLine`).
  * `ordered` starts at the end being read.
  */
 function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
@@ -284,10 +299,10 @@ function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
 /**
  * What the caption reads: the average of the course's first and last
  * `captionYears` calendar years, widened at a thin end (`endTerms`), so it
- * says what the data did rather than where the line's ends fall (#717). An
- * end still under `fewGradesBelow` grades is said to be. A qualifying
- * course spans at least `minYears` and each end holds at most a third of
- * its terms, so the two never overlap.
+ * says what the data did rather than where the line's ends fall (#717). A
+ * course whose end is still under `fewGradesBelow` grades gets no line. A
+ * qualifying course spans at least `minYears` and each end holds at most a
+ * third of its terms, so the two never overlap.
  */
 export function trendEnds(
   points: readonly TrendPoint[],

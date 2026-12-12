@@ -550,12 +550,6 @@ msgstr "{title} - Madgrades"
 msgid "home.range"
 msgstr "{years} años · {firstYear} a {lastYear}"
 
-#. The bracket after one end of the GPA trend caption when that end's average rests on under 30 A to F grades, such as '1999 to 2004, only 18 grades'. {years} is from gpaTrend.years or one year.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.yearsFew"
-msgstr "{years}, solo {count, plural, one {# calificación} other {# calificaciones}}"
-
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -925,7 +919,7 @@ msgstr "GPA promedio por semestre, de {first} a {last}."
 msgid "about.methodologyGpa"
 msgstr "El GPA promedio toma cada calificación de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) y la divide entre el número de esas calificaciones. Las calificaciones fuera de A a F (S/U, CR/N, P, bajas, incompletos, NW, NR y las calificaciones SD/UD de COVID de primavera de 2020) no cuentan para el GPA. \"Todo el historial\" abarca todos los semestres que tenemos, así que elige años recientes al comparar cursos cuya forma de calificar cambió con las décadas."
 
-#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades (more at an end with under 30 grades), such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.courseAverages"

@@ -4,19 +4,13 @@ export const gpaTrendMessages = {
     message:
       "Average GPA went from about {start} ({startYears}) to about {end} ({endYears}).",
     comment:
-      "Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades (more at an end with under 30 grades), such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.",
+      "Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.",
   },
   years: /*i18n*/ {
     id: "gpaTrend.years",
     message: "{first} to {last}",
     comment:
       "A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.",
-  },
-  yearsFew: /*i18n*/ {
-    id: "gpaTrend.yearsFew",
-    message: "{years}, only {count, plural, one {# grade} other {# grades}}",
-    comment:
-      "The bracket after one end of the GPA trend caption when that end's average rests on under 30 A to F grades, such as '1999 to 2004, only 18 grades'. {years} is from gpaTrend.years or one year.",
   },
   campus: /*i18n*/ {
     id: "gpaTrend.campus",

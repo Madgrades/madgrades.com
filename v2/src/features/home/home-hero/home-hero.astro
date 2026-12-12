@@ -55,13 +55,13 @@ const shares =
 const tallest = Math.max(0, ...shares.map((s) => s.share));
 const specimenFrames = orderedSpecimens.map((s) => {
   const sShares = s.grades.kind === "graded" ? sharesOf(s.grades.counts) : [];
-  const sPeak = Math.max(0, ...sShares.map((x) => x.share));
+  const sTallest = Math.max(0, ...sShares.map((x) => x.share));
   return {
     href: s.href,
     name: s.name,
     meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
     bars: sShares.map((x) => ({
-      h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 80))}%`,
+      h: `${String(Math.max(2, (x.share / (sTallest || 1)) * 80))}%`,
       pct: formatWholePercent(x.share),
     })),
   };

@@ -45,8 +45,8 @@ export const comparePickerMessages = {
   },
   gradeDistribution: /*i18n*/ {
     id: "comparePicker.gradeDistribution",
-    message: "Grade distribution, A to F",
+    message: "Grade distribution: {shares}",
     comment:
-      "Accessible label on a search result's mini grade distribution: 7 bars, A to F, none singled out.",
+      "Accessible label on a search result's mini grade distribution; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.",
   },
 };

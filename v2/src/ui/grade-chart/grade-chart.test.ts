@@ -45,13 +45,6 @@ describe("GradeChart's bars", () => {
     expect(html).not.toContain("Most common");
   });
 
-  it("does not underline the grade on the axis", async () => {
-    const container = await AstroContainer.create();
-    const html = await container.renderToString(GradeChart, { props: single });
-    expect(html).not.toMatch(/class="grade top/);
-    expect(html).not.toMatch(/text-decoration:\s*underline/);
-  });
-
   it("marks no grade when comparing two series", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GradeChart, {

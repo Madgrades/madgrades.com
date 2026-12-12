@@ -10,7 +10,7 @@ const labels: ComparePickerLabels = {
   unavailable: "Search is unavailable right now.",
   current: "Current",
   browseAll: "Browse all courses",
-  gradeDistribution: "Grade distribution, A to F",
+  gradeDistribution: "Grade distribution: {shares}",
 };
 
 const meta: Meta<typeof ComparePicker> = {

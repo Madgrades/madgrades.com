@@ -6,7 +6,12 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
-import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
+import {
+  gpaGrades,
+  sharesOf,
+  type Grades,
+} from "../../domain/grades/grades.ts";
+import { formatWholePercent } from "../../i18n/format.ts";
 import {
   buildPickerDestinationUrl,
   comparePickerTriggerSelector,
@@ -97,7 +102,14 @@ function MiniGradeSpark({
       height={height}
       viewBox={`0 0 ${String(width)} ${String(height)}`}
       role="img"
-      aria-label={label}
+      aria-label={label.replace(
+        "{shares}",
+        // Joined with commas rather than Intl.ListFormat: islands format in
+        // English, and "and" would read oddly inside a translated label.
+        sharesOf(grades.counts)
+          .map((s) => `${s.grade} ${formatWholePercent(s.share)}`)
+          .join(", "),
+      )}
     >
       <line
         className="base"

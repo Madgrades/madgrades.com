@@ -224,8 +224,7 @@
 }
 
 .compare-picker-spark rect {
-  fill: var(--color-accent);
-  opacity: 0.45;
+  fill: var(--color-chart-hist-bar);
 }
 
 .compare-picker-spark .base {

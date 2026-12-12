@@ -36,7 +36,28 @@ export interface GpaChartImage {
   }[];
 }
 
-export type ChartImage = GradeChartImage | GpaChartImage;
+/** What the saved image of a count per term chart (students enrolled) shows. */
+export interface CountChartImage {
+  readonly kind: "counts";
+  /** The page the image came from and its source, printed in a corner. */
+  readonly credit: string;
+  readonly title: string;
+  readonly subtitle?: string | undefined;
+  readonly axisLabel: string;
+  readonly terms: readonly string[];
+  /** One count per term, null for a term with none (no bar). */
+  readonly values: readonly (number | null)[];
+  /**
+   * Per term, whether its count is so far: the term is in progress, so its
+   * bar is lighter with a dashed outline, as on the page.
+   */
+  readonly soFar?: readonly boolean[] | undefined;
+  /** The axis top and its ticks from 0, labels in the page's language. */
+  readonly max: number;
+  readonly ticks: readonly { readonly value: number; readonly label: string }[];
+}
+
+export type ChartImage = GradeChartImage | GpaChartImage | CountChartImage;
 
 /** Colors read from the page's theme, so the image matches what is shown. */
 export interface ChartColors {
@@ -453,7 +474,156 @@ function drawGpaChart(
 }
 
 /**
- * Draws a grade distribution or GPA chart onto a canvas context of size
+ * One bar per term on a count axis from 0, as the page's students enrolled
+ * chart draws it: terms are discrete, so no line joins them.
+ */
+function drawCountChart(
+  context: CanvasRenderingContext2D,
+  chart: CountChartImage,
+  colors: ChartColors,
+  width: number,
+  height: number,
+): void {
+  const top = drawFrame(
+    context,
+    chart.credit,
+    chart.title,
+    chart.subtitle,
+    colors,
+    width,
+    height,
+  );
+  const left = 72;
+  const right = width - 32;
+  const bottom = height - 74;
+  const plotTop = top + 10;
+  const plotHeight = bottom - plotTop;
+  const yOf = (value: number) =>
+    bottom - (Math.min(value, chart.max) / chart.max) * plotHeight;
+
+  context.font = `12px ${colors.font}`;
+  context.textAlign = "right";
+  for (const tick of chart.ticks) {
+    const y = yOf(tick.value);
+    context.strokeStyle = colors.grid;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(left, y);
+    context.lineTo(right, y);
+    context.stroke();
+    context.fillStyle = colors.muted;
+    context.fillText(tick.label, left - 10, y + 4);
+  }
+
+  context.save();
+  context.translate(22, plotTop + plotHeight / 2);
+  context.rotate(-Math.PI / 2);
+  context.textAlign = "center";
+  context.fillStyle = colors.muted;
+  context.font = `12px ${colors.font}`;
+  context.fillText(chart.axisLabel, 0, 0);
+  context.restore();
+
+  const slotWidth = (right - left) / Math.max(chart.terms.length, 1);
+  const barW = Math.min(26, Math.max(3, slotWidth * 0.66));
+  chart.values.forEach((value, index) => {
+    if (value === null) {
+      return;
+    }
+    const y = yOf(value);
+    const x = left + (index + 0.5) * slotWidth - barW / 2;
+    const h = Math.max(1, bottom - y);
+    context.fillStyle = colors.compare;
+    if (chart.soFar?.[index] !== true) {
+      context.fillRect(x, y, barW, h);
+      return;
+    }
+    context.save();
+    context.globalAlpha = 0.3;
+    context.fillRect(x, y, barW, h);
+    context.globalAlpha = 1;
+    context.strokeStyle = colors.compare;
+    context.lineWidth = 1.5;
+    context.setLineDash([4, 3]);
+    context.beginPath();
+    context.rect(x + 0.75, y + 0.75, barW - 1.5, h - 1.5);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
+  });
+
+  context.fillStyle = colors.muted;
+  context.font = `11px ${colors.font}`;
+  context.textAlign = "left";
+  const placed = placeTermLabels(
+    chart.terms.map((term, index) => ({
+      center: left + (index + 0.5) * slotWidth,
+      width: context.measureText(term).width,
+    })),
+    left,
+    right,
+  );
+  for (const label of placed) {
+    context.fillText(chart.terms[label.index] ?? "", label.x, bottom + 20);
+  }
+}
+
+/** Where a term label goes on the x axis: its term and its left edge. */
+export interface PlacedTermLabel {
+  readonly index: number;
+  readonly x: number;
+}
+
+/**
+ * Which term labels to draw and where, so none overlaps another or runs
+ * past the plot. Each label is centred under its term, nudged inside the
+ * plot at the ends. The first and last are always drawn, with labels every
+ * so many terms between: the fewest skipped that fit, and a label too near
+ * the last is left out.
+ */
+export function placeTermLabels(
+  labels: readonly { readonly center: number; readonly width: number }[],
+  left: number,
+  right: number,
+  gap = 12,
+): PlacedTermLabel[] {
+  const at = (index: number): PlacedTermLabel & { end: number } => {
+    const label = labels[index] ?? { center: left, width: 0 };
+    const x = Math.max(
+      left,
+      Math.min(right - label.width, label.center - label.width / 2),
+    );
+    return { index, x, end: x + label.width };
+  };
+  const lastIndex = labels.length - 1;
+  if (lastIndex < 1) {
+    return lastIndex === 0 ? [{ index: 0, x: at(0).x }] : [];
+  }
+  const last = at(lastIndex);
+  for (let every = 1; every <= lastIndex; every++) {
+    const chosen = [at(0)];
+    let fits = true;
+    for (let index = every; index < lastIndex; index += every) {
+      const next = at(index);
+      if (next.x < (chosen.at(-1)?.end ?? left) + gap) {
+        fits = false;
+        break;
+      }
+      if (next.end + gap <= last.x) {
+        chosen.push(next);
+      }
+    }
+    if (fits && last.x >= (chosen.at(-1)?.end ?? left) + gap) {
+      return [...chosen, last].map(({ index, x }) => ({ index, x }));
+    }
+  }
+  // Even the first and last alone overlap: the last says more (it may be
+  // the term in progress).
+  return [{ index: lastIndex, x: last.x }];
+}
+
+/**
+ * Draws a grade distribution, GPA or count per term chart onto a canvas context of size
  * `width` by `height` with the active theme colors, title, optional subtitle,
  * and a quiet `madgrades.com` credit.
  */
@@ -467,6 +637,10 @@ export function drawChart(
 ): void {
   if (chart.kind === "gpa") {
     drawGpaChart(context, chart, colors, width, height, mode);
+    return;
+  }
+  if (chart.kind === "counts") {
+    drawCountChart(context, chart, colors, width, height);
     return;
   }
   drawGradeChart(context, chart, colors, width, height);

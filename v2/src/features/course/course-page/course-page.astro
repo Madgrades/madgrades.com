@@ -53,7 +53,11 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
-import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
+import {
+  enrollmentFrom,
+  type EnrollmentPoint,
+} from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -590,6 +594,9 @@ const gpa =
   instructorName === undefined
     ? alignGpa([view.gpaSeries])
     : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
+// Students enrolled starts where GPA by term does, when its reports reach
+// back that far, so the two charts read together (docs/DESIGN.md, rule 7).
+const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
 const gpaSeries: GpaSeries[] = [
   makeGpaSeries(
     instructorName === undefined ? cumulative : t(m.courseCumulative),
@@ -1083,41 +1090,26 @@ const pickerLabels: ComparePickerLabels = {
               )}
             </div>
           )}
-          {enrollment !== undefined && enrollment.length > 0 && (
+          {enrollmentShown.length > 0 && (
             <EnrollmentHistory
-              points={enrollment}
+              points={enrollmentShown}
+              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",
               ])}
+              report={{ entityKind: "course", ...entityReportBase }}
+              sources={termSourceMap(view.enrollmentSources)}
+              imageTitle={t(m.chartTitle, {
+                course: title,
+                selection: t(enrollmentHistoryMessages.title),
+              })}
             />
           )}
         </div>
         <aside class="rail">
           <div class="filters-col">
             <div class="filters">
-              {chosenInstructor !== undefined && (
-                <div class="active-instructor">
-                  <span class="field-label">{t(m.instructorLabel)}</span>
-                  <div class="active-instructor-chip">
-                    <a
-                      class="active-instructor-name"
-                      href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
-                    >
-                      {chosenInstructor.name}
-                    </a>
-                    <a
-                      class="active-instructor-clear"
-                      href={clearInstructorHref}
-                      aria-label={t(m.clearInstructor, {
-                        name: chosenInstructor.name,
-                      })}
-                    >
-                      <Icon name="close" size={14} />
-                    </a>
-                  </div>
-                </div>
-              )}
               <FilterSheet
                 id="course-filters"
                 active={activeFilters}
@@ -1129,9 +1121,7 @@ const pickerLabels: ComparePickerLabels = {
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   hidden={extraTimeframeParams}
-                  showInstructors={
-                    view.instructorOptions.length > 0 ? "phone" : false
-                  }
+                  showInstructors={view.instructorOptions.length > 0}
                   timeframe={effectiveTimeframe}
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}
@@ -1200,7 +1190,6 @@ const pickerLabels: ComparePickerLabels = {
   .course-page .rail,
   .filters-col,
   .course-page .filters,
-  .active-instructor,
   .no-grades,
   .filtered-empty {
     display: flex;
@@ -1260,53 +1249,8 @@ const pickerLabels: ComparePickerLabels = {
     border-radius: var(--radius-lg);
   }
 
-  .active-instructor {
-    gap: var(--space-1);
-  }
-
-  .active-instructor-chip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-height: 40px;
-    padding: 0 var(--space-2) 0 var(--space-3);
-    background: var(--color-accent-soft);
-    border-radius: var(--radius-md);
-  }
-
-  .active-instructor-name {
-    overflow: hidden;
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-    color: var(--color-heading);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .active-instructor-name:hover,
   .fallback-action:hover {
     text-decoration: underline;
-  }
-
-  .active-instructor-name:hover {
-    color: var(--color-link-accent);
-  }
-
-  .active-instructor-clear {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    color: var(--color-text-muted);
-    border-radius: 999px;
-  }
-
-  .active-instructor-clear:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
   }
 
   .course-page a.compare {
@@ -1486,10 +1430,6 @@ const pickerLabels: ComparePickerLabels = {
       margin-left: auto;
       color: var(--color-link-accent);
       background: var(--color-accent-soft);
-    }
-
-    .active-instructor {
-      display: none;
     }
 
     .filters-col {

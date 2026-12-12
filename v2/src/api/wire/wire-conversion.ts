@@ -226,7 +226,7 @@ export function courseGradesFromWire(grades: WireCourseGrades): CourseGrades {
   };
 }
 
-function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
+export function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
   if (counts === undefined) {
     return noGrades;
   }
@@ -333,6 +333,7 @@ export function coursePageCourseFromWire(
         return option === undefined ? [] : [{ ...option, gpa: t.gpa }];
       }),
       latestSubjectCodes: page.latestSubjects.map(idOf),
+      hasPrerequisitesPage: page.hasPrerequisitesPage,
       cumulative: gpaGradesFromWire(page.cumulative),
       grades: gpaGradesFromWire(page.grades),
       range:

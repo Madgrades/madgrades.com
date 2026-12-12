@@ -151,6 +151,46 @@ export const flagRegistry = [
     removal:
       "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
   },
+  {
+    name: "prerequisites",
+    description:
+      "Adds a prerequisites page per course at /courses/<code>/prerequisites (course cards, a checklist kept in this browser, the courses it leads to) and a link to it on course pages.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.prerequisitesTitle,
+      summary: m.prerequisitesSummary,
+      picture: {
+        src: "/labs/prerequisites.webp",
+        width: 640,
+        height: 400,
+        alt: m.prerequisitesAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, the course page's prerequisites link and the route's flag check once it launches.",
+  },
+  {
+    name: "where-to-start",
+    description:
+      "Adds a Where to start section to subject pages: the courses with no course prerequisites that lead to the most other courses, then key next steps.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.whereToStartTitle,
+      summary: m.whereToStartSummary,
+      picture: {
+        src: "/labs/where-to-start.webp",
+        width: 640,
+        height: 400,
+        alt: m.whereToStartAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
+  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

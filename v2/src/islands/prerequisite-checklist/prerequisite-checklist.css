@@ -1,0 +1,325 @@
+/* The prerequisites checklist: course cards built like the course page's
+   instructor tiles, "Pick one" groups, the live result and later courses. */
+.pq-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.pq-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pq-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.pq-head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-heading);
+}
+
+.pq-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.pq-range {
+  margin: calc(var(--space-2) * -1) 0 0;
+}
+
+.pq-head .is-clear {
+  margin-left: auto;
+}
+
+.pq-more {
+  align-self: flex-start;
+}
+
+.pq-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pq-grid.is-later {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pq-stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.pq-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.pq-group.is-met {
+  border-color: var(--color-badge-ok);
+}
+
+.pq-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pq-connector {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-1) 0;
+}
+
+.pq-connector span {
+  padding: 0 var(--space-2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.pq-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.pq-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 48px;
+  padding: var(--space-3);
+  background: var(--color-tint);
+  border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    transform var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.pq-card.is-tickable {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pq-card.is-tickable:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.pq-card.is-tickable:active {
+  opacity: 0.85;
+  transform: scale(0.99);
+}
+
+.pq-card.is-tickable:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* After the hover rule and as specific, so a ticked card keeps its tint
+   while hovered, as a selected instructor tile does. */
+.pq-card.is-tickable.is-taken,
+.pq-card.is-taken {
+  background: var(--color-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.pq-card.is-met {
+  box-shadow: inset 0 0 0 2px var(--color-badge-ok);
+}
+
+.pq-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.pq-code {
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--color-heading);
+}
+
+.pq-subject {
+  color: var(--color-accent);
+}
+
+.pq-link {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pq-link:hover {
+  text-decoration: underline;
+}
+
+.pq-link:active {
+  opacity: 0.7;
+}
+
+.pq-title {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-sm);
+  line-height: 1.3;
+  color: var(--color-heading);
+}
+
+.pq-kind {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.pq-condition {
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--color-heading);
+}
+
+.pq-note {
+  margin-top: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.pq-met {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-badge-ok);
+}
+
+.pq-card .gc {
+  margin-top: auto;
+  padding-top: var(--space-1);
+}
+
+.pq-exclusions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pq-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-tint);
+  border-radius: var(--radius-lg);
+}
+
+.pq-result.is-met {
+  background: var(--color-info-bg);
+}
+
+.pq-result-line {
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.pq-result-line.is-excluded {
+  margin-top: var(--space-2);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.pq-result-line.is-other-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.pq-needed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-result-notice {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+.pq-empty,
+.pq-later-met,
+.pq-unclear-line {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.pq-unclear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pq-quote {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-serif);
+  color: var(--color-text);
+  border-left: 3px solid var(--color-border);
+}
+
+@media (max-width: 767px) {
+  .pq-grid,
+  .pq-grid.is-later {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .pq-group {
+    padding: var(--space-2);
+  }
+
+  .pq-card {
+    padding: var(--space-2) var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pq-card {
+    transition: none;
+  }
+}

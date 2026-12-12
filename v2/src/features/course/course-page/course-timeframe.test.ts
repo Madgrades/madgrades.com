@@ -33,6 +33,7 @@ function makeView(overrides: Partial<CourseView> = {}): CourseView {
     ],
     selection: { instructorId: undefined, termCode: undefined },
     latestSubjectCodes: ["266"],
+    hasPrerequisitesPage: false,
     cumulative: gradesFromCounts(combinedCounts),
     grades: gradesFromCounts(combinedCounts),
     range: { first: fall2010, last: spring2026 },

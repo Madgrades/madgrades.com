@@ -54,6 +54,69 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
   }
 });
 
+test.describe(
+  "course above the fold with Labs on",
+  { tag: "@journey:course" },
+  () => {
+    // Nothing new goes between the title and the GPA (owner, 2026-12-11):
+    // the prerequisites link sits below the first screen's title, GPA and
+    // grade chart, so turning it on moves none of them.
+    test("the prerequisites link moves nothing on the first screen", async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      // The header row holds the Labs pill (#747), so a flag adds no bar
+      // of its own.
+      const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
+      const tops = async () =>
+        Promise.all(
+          [
+            page.getByRole("heading", { level: 1 }),
+            page.locator(".course-heading .gpa"),
+            page.locator("#grade-chart"),
+          ].map(async (locator) => (await locator.boundingBox())?.y ?? -1),
+        );
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(0);
+      const off = await tops();
+      await page
+        .context()
+        .addCookies([
+          { name: "mg_labs", value: "prerequisites", url: baseURL ?? "" },
+        ]);
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(1);
+      const on = await tops();
+      on.forEach((y, index) => {
+        expect(Math.abs(y - (off[index] ?? 0))).toBeLessThanOrEqual(4);
+      });
+    });
+  },
+);
+
+test("Where to start leaves the subject's course list where it was", async ({
+  page,
+  baseURL,
+}) => {
+  // Labs features sit below the core content (owner, 2026-12-11).
+  await page.setViewportSize({ width: 375, height: 812 });
+  const math = "/subjects/600?rollout=1";
+  const coursesTop = async () =>
+    (await page.locator("#courses h2").first().boundingBox())?.y ?? -1;
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+  const off = await coursesTop();
+  await page
+    .context()
+    .addCookies([
+      { name: "mg_labs", value: "where-to-start", url: baseURL ?? "" },
+    ]);
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(1);
+  expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
+});
+
 // PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
 // and the Guide's designations. Its all-time GPA also differs from its last
 // 5 years', so its heading shows the "last 5 yrs" hint.

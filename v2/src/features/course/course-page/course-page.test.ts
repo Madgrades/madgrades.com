@@ -96,6 +96,7 @@ function makeView(
     ],
     selection,
     latestSubjectCodes: ["266"],
+    hasPrerequisitesPage: false,
     cumulative: { kind: "graded", counts },
     grades: { kind: "graded", counts },
     range: { first: fall, last: spring },
@@ -123,6 +124,7 @@ async function render(
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
     enrollment?: readonly EnrollmentPoint[];
+    prerequisitesHref?: string;
     enrollmentRank?: EnrollmentRank;
     designations?: CatalogDesignations;
   } = {},
@@ -1089,6 +1091,29 @@ describe("CoursePage enrollment history", () => {
     expect(html.indexOf("enrollment-history")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
     );
+  });
+});
+
+describe("CoursePage prerequisites link", () => {
+  const allTerms = { instructorId: undefined, termCode: undefined };
+  it("shows nothing without the flag's link", async () => {
+    const html = await render(allTerms);
+    expect(html).not.toContain("prerequisites-link");
+  });
+
+  it("links to the prerequisites page when given one", async () => {
+    const html = await render(
+      allTerms,
+      {},
+      {
+        prerequisitesHref:
+          "/courses/nzbq/psychology-of-personality/prerequisites",
+      },
+    );
+    expect(html).toMatch(
+      /<a class="prerequisites-link" href="\/courses\/nzbq\/psychology-of-personality\/prerequisites"/,
+    );
+    expect(html).toContain("What it needs first and what it leads to");
   });
 });
 

@@ -16,6 +16,7 @@ import {
   ExplorePageService,
   ExploreSort,
 } from "../../gen/madgrades/v2/explore_page_pb.ts";
+import { CoursePrerequisitesPageService } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
 import { InstructorService } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
   OfferingPattern,
@@ -47,6 +48,12 @@ import type {
 } from "../../domain/listing/list-views.ts";
 import { noGrades, type Grades } from "../../domain/grades/grades.ts";
 import type { OfferingEnrollment } from "../../domain/course/enrollment-history.ts";
+import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
+import type { WhereToStart } from "../../domain/prerequisites/starting-course.ts";
+import {
+  prerequisitesViewFromWire,
+  whereToStartFromWire,
+} from "../wire/prerequisites-wire.ts";
 import type { InstructorOffering } from "../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
@@ -141,6 +148,7 @@ export class MadgradesApi {
   readonly #queryCache: ResponseCache;
   readonly #courses;
   readonly #coursePages;
+  readonly #coursePrerequisitesPages;
   readonly #explorePages;
   readonly #instructors;
   readonly #searchPages;
@@ -168,6 +176,10 @@ export class MadgradesApi {
     this.#queryCache = new ResponseCache(queryCacheSize);
     this.#courses = createClient(CourseService, transport);
     this.#coursePages = createClient(CoursePageService, transport);
+    this.#coursePrerequisitesPages = createClient(
+      CoursePrerequisitesPageService,
+      transport,
+    );
     this.#explorePages = createClient(ExplorePageService, transport);
     this.#instructors = createClient(InstructorService, transport);
     this.#searchPages = createClient(SearchPageService, transport);
@@ -331,6 +343,7 @@ export class MadgradesApi {
     return {
       courses: this.#courses,
       coursePages: this.#coursePages,
+      coursePrerequisitesPages: this.#coursePrerequisitesPages,
       explorePages: this.#explorePages,
       instructors: this.#instructors,
       searchPages: this.#searchPages,
@@ -542,6 +555,20 @@ export class VisitorApi {
   }
 
   /**
+   * Everything a course's prerequisites page shows, in one call. Undefined
+   * when the course doesn't exist or has no prerequisites page.
+   */
+  coursePrerequisites(id: string): Promise<PrerequisitesView | undefined> {
+    return this.#cached(`course-prerequisites:${id}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.coursePrerequisitesPages
+          .showCoursePrerequisitesPage({ name: `courses/${id}` }, o)
+          .then(prerequisitesViewFromWire),
+      ),
+    );
+  }
+
+  /**
    * Everything the instructor page shows, in one call. Undefined when the
    * instructor doesn't exist.
    */
@@ -589,6 +616,28 @@ export class VisitorApi {
         this.#api.clients.subjectPages
           .showSubjectPage(request, o)
           .then(subjectPageFromWire),
+      ),
+    );
+  }
+
+  /**
+   * A subject's "Where to start": the courses that need no course first and
+   * lead to the most, then the key next steps. Undefined when the subject
+   * doesn't exist.
+   */
+  subjectWhereToStart(code: string): Promise<WhereToStart | undefined> {
+    return this.#cached(`subject-where-to-start:${code}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.subjectPages
+          .showSubjectPage(
+            {
+              name: `subjects/${code}`,
+              pageSize: 1,
+              includeStartingCourses: true,
+            },
+            o,
+          )
+          .then(whereToStartFromWire),
       ),
     );
   }

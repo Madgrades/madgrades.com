@@ -80,6 +80,7 @@ function makeView(
     ],
     selection: { instructorId: undefined, termCode: undefined },
     latestSubjectCodes: ["266"],
+    hasPrerequisitesPage: false,
     cumulative: { kind: "graded", counts },
     grades: { kind: "graded", counts },
     range: { first: fall, last: spring },
@@ -122,6 +123,7 @@ const second: Ready = {
     { A: 2, AB: 2, B: 4, BC: 1, C: 1, D: 0, F: 0 },
     {
       latestSubjectCodes: ["600"],
+      hasPrerequisitesPage: false,
       selection: { instructorId: undefined, termCode: 1252 },
     },
   ),

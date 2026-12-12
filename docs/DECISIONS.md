@@ -925,6 +925,60 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
+- **Prerequisites pages check only what they read in full, in the
+  browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
+  course with course links a page at `/courses/<code>/prerequisites`.
+  api-v2 serves the Guide's requirement parsed into a tree
+  (Madgrades/api.madgrades.com#282); the page offers a checklist only
+  when every part was understood and no course counts only before some
+  semester, and otherwise shows the Guide's words with the courses they
+  name. A tick is stored in `localStorage` (`madgrades.prereq-ticks.v1`,
+  a sorted list of course codes or condition ids, at most 500) and never
+  leaves the browser, so nothing about a student's record reaches
+  Madgrades. Conditions such as standing or a program are ticked by the
+  student ("You confirm this"); nothing is inferred. "Still needed"
+  follows the way the student has ticked something in, the one with the
+  fewest open groups among those, and the Guide's first way only when
+  nothing is ticked, so a standing or program is never offered as still
+  needed while a course route has ticks (#719 review); the other ways
+  are named on one "Or instead:" line. Every page says, at the top and under the
+  result, that it is not official and points to the Guide page, DARS and
+  an advisor.
+- **"Where to start" ranks by what a course leads to, computed in
+  api-v2** (2026-12-11, #649). A subject's starting courses are its
+  courses with no course prerequisites, ordered by how many courses
+  offered in the last 5 years list them, directly or through others; the
+  next steps are the courses those lead to, ordered the same way. Grades
+  never rank them. api-v2 builds the requisite graph in memory once per
+  data release rather than course-db keeping a view, since the counts
+  depend on the release's newest term and a view would need refreshing
+  with it (decision and sources in api.madgrades.com's DECISIONS.md). The
+  site leaves out graduate courses (numbered 700 and up), which rank only
+  for lack of other candidates, and courses leading to fewer than 3
+  others: `isSuggested` in `v2/src/domain/prerequisites/starting-course.ts`.
+  api-v2 also leaves out courses whose every way needs graduate or
+  professional standing (Madgrades/api.madgrades.com#291), and orders
+  ties by course number so equals don't read as ranked.
+- **"Where to start" keeps its count of later courses and explains it
+  behind a fold** (2026-12-11, #731). The count gives each option of a
+  "one of" requirement full credit, so a course that is one of six
+  options counts the same as one every student must take. Counting only
+  required links was the other choice, but most upper-level UW courses
+  also allow "or graduate/professional standing" or "or declared in"
+  a program, so almost no course is required on every way and the
+  section would be empty in most subjects. The card says what the
+  number is ("255 later courses build on it, in 33 subjects", never
+  "Leads to"), the line under the heading has no "most" or rank words,
+  and "Show how this is counted" (DESIGN.md "Details behind Show...")
+  says how a course is counted, that options each count and that a
+  bigger number isn't "required". The section cites the Guide edition
+  and Madgrades' saved copy through `SourceAttribution`, with Report a
+  data issue. The prerequisites page's counts are direct (the courses
+  the requirement names, the courses that name it) and use different
+  words ("courses named", "courses it leads to"). The section sits below the
+  subject's course list and shows 3 starting courses and 3 next steps,
+  the rest behind "Show N more", so it never pushes the course list
+  down (owner, 2026-12-11; checked in e2e/course-above-fold.spec.ts).
   - **Step check** (2026-12-11, #717; supersedes "no step detection"
     and the 208 count above). A course whose grades moved in one
     step makes a high R² too: PSYCH 202 sits near 2.7 until 2014 and near

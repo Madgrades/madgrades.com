@@ -269,7 +269,7 @@ msgstr ""
 msgid "prerequisites.laterCount"
 msgstr ""
 
-#. Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
+#. Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirements'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.beforeCountListed"

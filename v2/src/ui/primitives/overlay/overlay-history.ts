@@ -357,15 +357,16 @@ function watchPage(): void {
       !event.defaultPrevented &&
       form instanceof HTMLFormElement &&
       form.method === "get" &&
-      form.closest("dialog[data-overlay-sheet]") !== null &&
+      form.closest("dialog[data-overlay-sheet][open]") !== null &&
       overlayEntryOnTop()
     ) {
       event.preventDefault();
       location.replace(formSubmissionUrl(form));
     }
   });
-  // So does a page link chosen in one.
-  document.addEventListener("click", (event) => {
+  // So does a page link chosen in one; on window, after the links' own
+  // handlers (the leave-site confirmation) have had their say.
+  addEventListener("click", (event) => {
     const link =
       event.target instanceof Element
         ? event.target.closest<HTMLAnchorElement>("a[href]")
@@ -427,9 +428,20 @@ export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
     event.preventDefault();
     requestOverlayClose(sheet);
   });
-  // A tap on the backdrop, outside the sheet's box.
+  // A tap on the backdrop, outside the sheet's box. A tap on the sheet's
+  // own empty space also targets the dialog, and must not close it (the
+  // full-screen header search is all sheet).
   sheet.addEventListener("click", (event) => {
-    if (event.target === sheet) {
+    if (event.target !== sheet) {
+      return;
+    }
+    const box = sheet.getBoundingClientRect();
+    if (
+      event.clientX < box.left ||
+      event.clientX > box.right ||
+      event.clientY < box.top ||
+      event.clientY > box.bottom
+    ) {
       requestOverlayClose(sheet);
     }
   });

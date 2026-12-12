@@ -1,6 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
-import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
 import {
   createBrowserApi,

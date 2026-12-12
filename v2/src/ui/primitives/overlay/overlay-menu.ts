@@ -79,7 +79,11 @@ export function watchOverlayMenu(
     }
   });
   menu.addEventListener("toggle", () => {
-    setPageHeld(menu.open);
+    // A menu that opens as a phone sheet holds the page still; one whose
+    // panel stays in the page (the header's) must let it scroll.
+    if (panel === undefined) {
+      setPageHeld(menu.open);
+    }
     if (menu.open) {
       // Also for a menu opened another way, such as find in page.
       prepare();
@@ -132,7 +136,38 @@ export function watchOverlayMenu(
     ) {
       return;
     }
-    close(menu);
+    if (target.closest("a[href]") === null) {
+      close(menu);
+    }
+  });
+  // A page link outside the menu (the logo) takes the menu's entry, as one
+  // inside it does; closing first would race the menu's own Back. On
+  // window, so a link with its own handler (one that opens a sheet, which
+  // takes the entry itself) goes first.
+  addEventListener("click", (event) => {
+    const target = event.target;
+    const link =
+      target instanceof Element
+        ? target.closest<HTMLAnchorElement>("a[href]")
+        : null;
+    if (
+      !menu.open ||
+      link === null ||
+      menu.contains(link) ||
+      panel?.contains(link) === true
+    ) {
+      return;
+    }
+    if (
+      !event.defaultPrevented &&
+      isPageLoad(link, event) &&
+      overlayEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(link.href);
+    } else {
+      close(menu);
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.open) {

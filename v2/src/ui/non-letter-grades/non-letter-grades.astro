@@ -16,6 +16,7 @@ import {
   nonLetterGradesMessages as m,
   nonLetterNameMessage,
 } from "./non-letter-grades.messages.ts";
+import { nonLetterGradesCss } from "./non-letter-grades-css.ts";
 
 interface NonLetterSeriesComparison {
   readonly label: string;
@@ -53,7 +54,8 @@ const entries =
   nonLetter.kind === "some" ? nonLetterEntries(nonLetter.counts, afTotal) : [];
 const total = nonLetter.kind === "some" ? nonLetterTotal(nonLetter.counts) : 0;
 const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
-  (best, entry) => (best === undefined || entry.count > best.count ? entry : best),
+  (best, entry) =>
+    best === undefined || entry.count > best.count ? entry : best,
   undefined,
 )?.grade;
 
@@ -96,11 +98,18 @@ const onlySummaryText =
   scopeLabel !== undefined
     ? t(m.onlySummaryScoped, { count: total, scope: scopeLabel })
     : t(m.onlySummary, { count: total });
+
+const minifiedCss = nonLetterGradesCss
+  .replace(/\s+/g, " ")
+  .replace(/ ?([{}:;,>]) ?/g, "$1")
+  .replaceAll(";}", "}")
+  .trim();
 ---
 
+{entries.length > 0 && <style is:inline set:html={minifiedCss} />}
 {entries.length > 0 &&
   (mode === "expanded" ? (
-    <div class="non-letter-expanded">
+    <div class="non-letter-grades non-letter-expanded">
       <p class="only-lead">{onlySummaryText}</p>
       <ul class="bar-list">
         {entries.map((entry) => {
@@ -146,7 +155,11 @@ const onlySummaryText =
     </div>
   ) : (
     <details
-      class:list={["non-letter-disclosure", `align-${align}`]}
+      class:list={[
+        "non-letter-grades",
+        "non-letter-disclosure",
+        `align-${align}`,
+      ]}
       data-print-expand
     >
       <summary class="disclosure-trigger">
@@ -161,7 +174,10 @@ const onlySummaryText =
             {group.label !== undefined && (
               <div class="breakdown-scope">
                 {group.tone !== undefined && (
-                  <span class:list={["scope-swatch", group.tone]} aria-hidden="true" />
+                  <span
+                    class:list={["scope-swatch", group.tone]}
+                    aria-hidden="true"
+                  />
                 )}
                 <span class="scope-name">{group.label}</span>
               </div>
@@ -279,329 +295,3 @@ const onlySummaryText =
     true,
   );
 </script>
-
-<style>
-  .non-letter-disclosure {
-    margin-top: var(--space-3);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    text-align: center;
-  }
-
-  .non-letter-disclosure.align-start {
-    margin-top: 0;
-    text-align: left;
-  }
-
-  .align-start .disclosure-trigger {
-    margin-left: calc(-1 * var(--space-3));
-  }
-
-  .disclosure-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 36px;
-    padding: 0 var(--space-3);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    border-radius: 999px;
-    list-style: none;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      color var(--duration-fast),
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .disclosure-trigger::-webkit-details-marker {
-    display: none;
-  }
-
-  .disclosure-trigger:hover {
-    color: var(--color-text);
-    background: var(--color-tint);
-  }
-
-  .disclosure-trigger:active {
-    opacity: 0.72;
-  }
-
-  .disclosure-chevron {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    transition: transform var(--duration-fast);
-  }
-
-  .non-letter-disclosure[open] .disclosure-chevron {
-    transform: rotate(180deg);
-  }
-
-  .breakdown-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    max-width: 42rem;
-    margin: var(--space-2) auto 0;
-    padding: var(--space-3) var(--space-4);
-    text-align: left;
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-  }
-
-  .align-start .breakdown-panel {
-    margin-left: 0;
-  }
-
-  .breakdown-panel > div + div {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--color-divider);
-  }
-
-  .breakdown-scope {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-2);
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .scope-swatch {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: var(--color-chart-bar);
-  }
-
-  .scope-swatch.compare {
-    background: var(--color-chart-bar-compare);
-  }
-
-  .breakdown-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
-    gap: var(--space-2) var(--space-4);
-    margin: 0;
-  }
-
-  .breakdown-item {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-width: 0;
-    padding: var(--space-1) 0;
-    border-bottom: 1px solid var(--color-divider);
-  }
-
-  .breakdown-item dt,
-  .row-label {
-    display: flex;
-    align-items: baseline;
-    min-width: 0;
-  }
-
-  .breakdown-item dd {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .breakdown-item dd strong,
-  .row-value strong {
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .breakdown-item dd strong {
-    font-weight: 600;
-  }
-
-  .share,
-  .row-value .count {
-    color: var(--color-text-muted);
-  }
-
-  .grade-term {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    max-width: 100%;
-    min-width: 0;
-    padding: 0 0 1px;
-    font: inherit;
-    text-align: left;
-    color: inherit;
-    background: none;
-    border: 0;
-    border-bottom: 1px dotted var(--color-text-faint);
-    cursor: help;
-  }
-
-  .grade-term:hover,
-  .grade-term:focus-visible,
-  .grade-term[aria-expanded="true"] {
-    border-bottom-color: var(--color-text-muted);
-  }
-
-  .grade-term:active {
-    opacity: 0.72;
-  }
-
-  .grade-bubble {
-    position: absolute;
-    bottom: calc(100% + 0.45rem);
-    left: 0;
-    right: 0;
-    z-index: 30;
-    padding: 0.55rem 0.75rem;
-    font-size: var(--font-size-xs);
-    font-weight: 400;
-    line-height: 1.4;
-    white-space: normal;
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-raised);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--duration-fast);
-  }
-
-  .grade-term:not([data-dismissed]):hover + .grade-bubble,
-  .grade-term:not([data-dismissed]):focus-visible + .grade-bubble,
-  .grade-term[aria-expanded="true"] + .grade-bubble {
-    opacity: 1;
-  }
-
-  .code {
-    min-width: 1.75rem;
-    flex-shrink: 0;
-    text-align: center;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .meaning {
-    color: var(--color-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* Expanded mode for courses or selections with only non-letter grades. */
-  .non-letter-expanded {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-2) 0;
-  }
-
-  .only-lead {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    text-align: center;
-  }
-
-  .bar-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .bar-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(7.5rem, 11rem) minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-3);
-    font-size: var(--font-size-sm);
-  }
-
-  .bar-row .grade-bubble {
-    max-width: 20rem;
-  }
-
-  .row-label {
-    display: flex;
-    align-items: baseline;
-    min-width: 0;
-  }
-
-  .bar-row.top .code {
-    color: var(--color-chart-hist-label-peak);
-  }
-
-  .bar-track {
-    height: 1.125rem;
-    background: var(--color-tint);
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-  }
-
-  .bar-fill {
-    display: block;
-    /* A hairline, so a grade given a handful of times out of thousands
-       still shows; every row listed has a count above 0. */
-    min-width: 2px;
-    height: 100%;
-    background: var(--color-chart-hist-bar);
-    border-radius: var(--radius-sm);
-  }
-
-  .bar-fill.top {
-    background: var(--color-chart-hist-bar-peak);
-  }
-
-  .row-value {
-    display: flex;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: var(--space-2);
-    min-width: 6.25rem;
-    white-space: nowrap;
-  }
-
-  .bar-row.top .row-value strong {
-    color: var(--color-chart-hist-label-peak);
-  }
-
-  .row-value .count {
-    font-size: var(--font-size-xs);
-  }
-
-  @media (max-width: 767px) {
-    .disclosure-trigger {
-      min-height: 44px;
-    }
-
-    .breakdown-panel {
-      padding: var(--space-2) var(--space-3);
-    }
-
-    .breakdown-list {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .bar-row {
-      grid-template-columns: minmax(6.25rem, 8.5rem) minmax(0, 1fr) auto;
-      gap: var(--space-2);
-      font-size: var(--font-size-xs);
-    }
-
-    .row-value {
-      min-width: 5.25rem;
-    }
-  }
-</style>

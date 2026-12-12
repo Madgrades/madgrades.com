@@ -2589,6 +2589,12 @@ msgstr "Hide last 5 years comparison"
 msgid "course.hideLast5Years"
 msgstr "Hide last 5 years overlay"
 
+#. Tooltip on the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismissHint"
+msgstr "Hide this bar for 30 days"
+
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -3939,11 +3945,6 @@ msgstr "Remove comparison"
 msgid "filterChips.remove"
 msgstr "Remove filter {label}"
 
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTimeframe"
-msgstr "Remove timeframe"
-
 #. Screen reader status announcement when a course is removed from the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
@@ -4097,6 +4098,11 @@ msgstr "Requisites: you need all of these."
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "Reset"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
+msgstr "Reset timeframe"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

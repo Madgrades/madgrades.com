@@ -1595,12 +1595,12 @@ msgstr "Limpiar búsqueda"
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.clear"
-msgstr "Borrar búsqueda"
+msgstr "Limpiar búsqueda"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.clear"
-msgstr "Borrar búsqueda"
+msgstr "Limpiar búsqueda"
 
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
@@ -2591,6 +2591,12 @@ msgstr "Ocultar comparación de los últimos 5 años"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.hideLast5Years"
 msgstr "Ocultar superposición de últimos 5 años"
+
+#. Tooltip on the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismissHint"
+msgstr "Ocultar esta barra durante 30 días"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -3942,11 +3948,6 @@ msgstr "Quitar comparación"
 msgid "filterChips.remove"
 msgstr "Quitar filtro {label}"
 
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTimeframe"
-msgstr "Quitar periodo"
-
 #. Screen reader status announcement when a course is removed from the shortlist
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
@@ -4100,6 +4101,11 @@ msgstr "Requisitos: necesitas todos estos."
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "Restablecer"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
+msgstr "Restablecer periodo"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

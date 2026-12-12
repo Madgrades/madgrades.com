@@ -172,7 +172,13 @@ const colorFiles = sourceFiles(/\.(astro|tsx|ts|css)$/).filter(
 
 describe("shared components", () => {
   it.each([
-    ["icons outside ui/icon", markup, countOf(iconSvg), knownIconForks],
+    [
+      "icons outside ui/icon",
+      markup,
+      countOf(iconSvg),
+      knownIconForks,
+      "ui/icon",
+    ],
     [
       "close and remove controls",
       markup.filter(
@@ -180,6 +186,7 @@ describe("shared components", () => {
       ),
       countOf(closeControl),
       knownCloseForks,
+      "ui/close-button",
     ],
     [
       "chip and pill styles outside ui/",
@@ -188,19 +195,24 @@ describe("shared components", () => {
       ),
       chipClassNames,
       knownChipForks,
+      "the chip and pill components in ui/",
     ],
     [
       "literal colors outside the theme",
       colorFiles,
       countOf(colorLiteral),
       knownColorForks,
+      "the theme's color tokens",
     ],
-  ] as const)("%s stay within the known forks", (_, files, measure, known) => {
-    expect(
-      overCount(counts(files, measure), known),
-      "Reuse the shared component (CLAUDE.md, UI rule 13). If none exists yet, add a `fork-allowance: #<issue>` comment naming the issue that adds it.",
-    ).toEqual([]);
-  });
+  ] as const)(
+    "%s stay within the known forks",
+    (_, files, measure, known, shared) => {
+      expect(
+        overCount(counts(files, measure), known),
+        `Use ${shared} instead (CLAUDE.md, UI rule 13). If it can't be used yet, add a \`fork-allowance: #<issue>\` comment naming the issue that removes the fork.`,
+      ).toEqual([]);
+    },
+  );
 
   it("names only color homes that exist", () => {
     const files = sourceFiles(/./);

@@ -49,6 +49,12 @@ export const betaBannerMessages = {
     comment:
       "Bar above the header on madgrades.com for visitors who get the new design while it rolls out",
   },
+  dismissHint: /*i18n*/ {
+    id: "betaBanner.dismissHint",
+    message: "Hide this bar for 30 days",
+    comment:
+      "Tooltip on the x button that hides the beta or new-design bar above the header for 30 days",
+  },
   dismiss: /*i18n*/ {
     id: "betaBanner.dismiss",
     message: "Close",

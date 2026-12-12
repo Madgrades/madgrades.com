@@ -1413,8 +1413,14 @@ const pickerLabels: ComparePickerLabels = {
       background: var(--color-accent);
     }
 
-    .quick-pill-group {
-      overflow: hidden;
+    /* No overflow clip: it cut the clear button's 44px target and its
+       focus ring. Each half rounds its own outer end instead. */
+    .quick-pill-group .quick-pill-main {
+      border-radius: 999px 0 0 999px;
+    }
+
+    .quick-pill-group .quick-pill-clear {
+      border-radius: 0 999px 999px 0;
     }
 
     .quick-pill-main {
@@ -1434,7 +1440,6 @@ const pickerLabels: ComparePickerLabels = {
       padding: 0 var(--space-2) 0 var(--space-1);
       color: inherit;
       border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-      border-radius: 0;
     }
 
     .pill-name {

@@ -70,8 +70,9 @@ const rollout = props.kind === "rollout";
         <span class="beta-short">{t(m.sendFeedbackShort)}</span>
       </a>
       <CloseButton
-        size="sheet"
+        size="field"
         label={t(m.dismiss)}
+        title={t(m.dismissHint)}
         class="beta-dismiss"
         data-bar-dismiss=""
       />

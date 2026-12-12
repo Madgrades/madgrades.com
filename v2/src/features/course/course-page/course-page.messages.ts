@@ -102,7 +102,7 @@ export const coursePageMessages = {
   },
   clearTimeframe: /*i18n*/ {
     id: "course.clearTimeframe",
-    message: "Remove timeframe",
+    message: "Reset timeframe",
   },
   customRangeLabel: /*i18n*/ {
     id: "course.customRangeLabel",

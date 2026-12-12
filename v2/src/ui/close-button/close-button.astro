@@ -20,6 +20,8 @@ interface Props {
   href?: string | undefined;
   class?: string | undefined;
   hidden?: boolean | undefined;
+  /** A tooltip, where the "x" alone may not say what closing does. */
+  title?: string | undefined;
   [data: `data-${string}`]: string | undefined;
 }
 

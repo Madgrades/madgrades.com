@@ -1,0 +1,16 @@
+{
+  "path": ["src"],
+  "ignore": [
+    "**/gen/**",
+    "**/i18n/locales/**",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.spec.ts",
+    "**/*.stories.tsx",
+    "**/*.fixtures.ts",
+    "**/screenshots/**"
+  ],
+  "minTokens": 50,
+  "reporters": ["console"],
+  "noTips": true
+}

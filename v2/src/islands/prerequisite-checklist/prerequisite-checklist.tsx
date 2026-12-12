@@ -343,18 +343,8 @@ export interface PrerequisiteChecklistProps extends ChecklistProps {
 }
 
 /** The tick keys of a requirement's checkboxes: its courses and conditions. */
-function checkboxKeys(
-  tree: Requirement,
-  cards: ChecklistProps["cards"],
-): readonly string[] {
-  if (tree.kind === "condition") {
-    return [tree.key];
-  }
-  if (tree.kind === "course") {
-    const card = cards[tree.listing];
-    return card === undefined ? [] : [card.key];
-  }
-  return tree.parts.flatMap((part) => checkboxKeys(part, cards));
+function checkboxKeys(tree: Requirement): readonly string[] {
+  return isLeaf(tree) ? [tree.key] : tree.parts.flatMap(checkboxKeys);
 }
 
 /** Writes a count into a label such as "Clear ({count})". */
@@ -404,7 +394,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   // checkbox here.
   const pageKeys = new Set([
     ...(requirement.kind === "understood"
-      ? checkboxKeys(requirement.tree, props.cards)
+      ? checkboxKeys(requirement.tree)
       : []),
     ...props.exclusions.map((card) => card.key),
   ]);

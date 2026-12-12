@@ -41,7 +41,8 @@ function counts(
 }
 
 const markup = sourceFiles(/\.(astro|tsx)$/);
-const styled = sourceFiles(/\.(astro|tsx|css)$/);
+// Inline CSS kept in *-css.ts strings (ui/inline-style) is styling too.
+const styled = sourceFiles(/(\.(astro|tsx|css)|-css\.ts)$/);
 
 // An <svg> drawn on the 24 by 24 icon grid is an icon. Icons come from
 // ui/icon (`Icon`, `iconMarkup`), so every icon on the site draws the same.
@@ -106,7 +107,8 @@ function chipClassNames(text: string): number {
 /** Files outside ui/ that style their own chips or pills. */
 const knownChipForks: Readonly<Record<string, number>> = {
   "features/about/about-page/about-page.astro": 1,
-  "features/course/course-comparison/course-comparison.astro": 4,
+  // Moved with the page's CSS into its inline string (#821).
+  "features/course/course-comparison/course-comparison-css.ts": 4,
   "features/course/course-page/course-page.astro": 7,
   "features/directories/instructors-page/instructors-page.astro": 1,
   "features/home/offered-next-term/offered-next-term.astro": 2,

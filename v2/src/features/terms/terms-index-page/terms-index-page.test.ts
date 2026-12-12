@@ -12,13 +12,23 @@ describe("TermsIndexPage", () => {
           index: {
             upcoming: [
               {
-                term: { code: 1272, season: "fall", year: 2026, label: "Fall 2026" },
+                term: {
+                  code: 1272,
+                  season: "fall",
+                  year: 2026,
+                  label: "Fall 2026",
+                },
                 slug: "fall-2026",
                 href: "/terms/fall-2026",
                 status: "upcoming",
               },
               {
-                term: { code: 1266, season: "summer", year: 2026, label: "Summer 2026" },
+                term: {
+                  code: 1266,
+                  season: "summer",
+                  year: 2026,
+                  label: "Summer 2026",
+                },
                 slug: "summer-2026",
                 href: "/terms/summer-2026",
                 status: "directory-only",
@@ -76,7 +86,12 @@ describe("TermsIndexPage", () => {
             decades: [2020, 1990],
             total: 4,
             gradedCount: 3,
-            firstTerm: { code: 972, season: "fall", year: 1996, label: "Fall 1996" },
+            firstTerm: {
+              code: 972,
+              season: "fall",
+              year: 1996,
+              label: "Fall 1996",
+            },
             newestGraded: {
               code: 1264,
               season: "spring",

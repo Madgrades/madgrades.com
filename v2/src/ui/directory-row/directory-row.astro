@@ -27,11 +27,22 @@ interface Props {
   note?: string | undefined;
   /** How many courses, and the newest term one was taught, under the name. */
   activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
-  /** The parts of the name and code a filter matched, to mark. */
+  /**
+   * The parts of the name, code and note a filter matched, to mark; a note
+   * with ranges, even none, is one the filter reads.
+   */
   marks?:
-    { name: readonly MatchRange[]; code: readonly MatchRange[] } | undefined;
+    | {
+        name: readonly MatchRange[];
+        code: readonly MatchRange[];
+        note?: readonly MatchRange[] | undefined;
+      }
+    | undefined;
+  /** Whether the in-page filter matches the note, as the school on /majors. */
+  noteMatched?: boolean | undefined;
 }
-const { name, href, code, grades, graded, activity, marks } = Astro.props;
+const { name, href, code, grades, graded, activity, marks, noteMatched } =
+  Astro.props;
 // Composed text, which the filter's ranges count in.
 const nameSegments = markSegments(shownText(name), marks?.name ?? []);
 const codeSegments =
@@ -66,7 +77,16 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
         segment.marked ? <mark>{segment.text}</mark> : segment.text,
       )}
     </span>
-    {note !== undefined && <span class="note">{note}</span>}
+    {note !== undefined &&
+      (noteMatched === true ? (
+        <span class="note" data-row-note>
+          {markSegments(shownText(note), marks?.note ?? []).map((segment) =>
+            segment.marked ? <mark>{segment.text}</mark> : segment.text,
+          )}
+        </span>
+      ) : (
+        <span class="note">{note}</span>
+      ))}
   </span>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
@@ -135,7 +155,7 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
 
   /*
    * What a directory filter matched (docs/DECISIONS.md, #798). Global, since
-   * the /subjects filter makes marks in the browser without the scope class.
+   * the in-page directory filter (/subjects, /majors) makes marks in the browser without the scope class.
    */
   .directory-row :global(mark) {
     border-radius: 2px;

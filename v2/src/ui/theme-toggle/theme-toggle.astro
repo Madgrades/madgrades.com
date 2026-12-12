@@ -248,11 +248,14 @@ const choices = [
     gap: var(--space-2);
   }
 
-  /* The footer's High contrast also turns on with the system setting. */
-  :global([data-contrast="more"]) .contrast-toggle {
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-    border-color: var(--color-accent);
+  /* The footer's High contrast also turns on with the system setting.
+     Forced colours keep the pill's system highlight. */
+  @media not (forced-colors: active) {
+    :global([data-contrast="more"]) .contrast-toggle {
+      color: var(--color-accent-text);
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+    }
   }
 
   @media (max-width: 768px) {

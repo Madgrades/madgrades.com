@@ -20,7 +20,7 @@ const { label, href, active, activeAriaLabel } = Astro.props;
 ---
 
 <a
-  class:list={["baseline-toggle", { active }, "toggle-pill"]}
+  class="toggle-pill baseline-toggle"
   href={href}
   aria-current={active ? "true" : undefined}
   aria-label={active ? activeAriaLabel : undefined}

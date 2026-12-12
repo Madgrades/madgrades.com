@@ -57,8 +57,10 @@
   font-weight: 700;
 }
 
-.segment.pq-switch-side[aria-selected="true"] {
-  color: var(--color-heading);
+@media not (forced-colors: active) {
+  .segment.pq-switch-side[aria-selected="true"] {
+    color: var(--color-heading);
+  }
 }
 
 .pq-switch-side:focus-visible {

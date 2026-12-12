@@ -224,8 +224,8 @@ reference, not a dashboard.
   chosen segment is the one with `aria-pressed="true"`,
   `aria-current="true"` or `aria-selected="true"`, so its state and its
   look are one thing.
-- A control sets only its own layout (a grid for equal widths) and size;
-  colours, type and press feedback come from the shared file.
+- A control sets only its own layout (a grid for equal widths), size and
+  type scale; colours and press feedback come from the shared file.
 - One on/off setting is a `.toggle-pill` from `ui/primitives/toggle-pill`,
   on when `aria-pressed` or `aria-current` is true.
 

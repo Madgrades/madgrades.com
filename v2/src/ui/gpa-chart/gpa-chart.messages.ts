@@ -11,7 +11,7 @@ export const gpaChartMessages = {
     id: "gpaChart.tipValue",
     message: "{name}: {gpa} ({count, plural, one {# grade} other {# grades}})",
     comment:
-      "A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.",
+      "A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'All instructors: 3.17 (412 grades)'.",
   },
   tipFewGrades: /*i18n*/ {
     id: "gpaChart.tipFewGrades",

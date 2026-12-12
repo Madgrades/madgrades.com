@@ -200,7 +200,7 @@ describe("CoursePage heading", () => {
     expect(html).toContain("Fall 2024, all instructors");
   });
 
-  it("shows the instructor's GPA in CourseHeading, matching the instructor's chart series and the first Sources calculation, with Cumulative explained second", async () => {
+  it("shows the instructor's GPA in CourseHeading, matching the instructor's chart series and the first Sources calculation, with all instructors explained second", async () => {
     const instructorCounts: GradeCounts = {
       A: 10,
       AB: 0,
@@ -236,7 +236,7 @@ describe("CoursePage heading", () => {
       /Marc Renault · 4\.00 GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-selection"/,
     );
     expect(html).toMatch(
-      /Whole course · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
+      /All instructors · 3\.\d\d GPA<\/span><sup[^>]*><a class="gpa-footnote[^"]*" href="#sources-cumulative"/,
     );
     const sources =
       /<details id="sources"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
@@ -251,7 +251,7 @@ describe("CoursePage heading", () => {
     );
     expect(selectionBlock).toContain('<mn class="math-result">4.00</mn>');
     expect(cumulativeBlock).toContain(
-      "GPA calculation (Whole course, Fall 2024 to Spring 2025)",
+      "GPA calculation (All instructors, Fall 2024 to Spring 2025)",
     );
     expect(cumulativeBlock).toMatch(/<mn class="math-result">3\.\d\d<\/mn>/);
   });
@@ -1028,7 +1028,7 @@ describe("CoursePage grades outside A to F comparison scope", () => {
     Other: 0,
   });
 
-  it("labels the active term series and includes Cumulative in the expanded breakdown during a term comparison", async () => {
+  it("labels the active term series and includes all semesters in the expanded breakdown during a term comparison", async () => {
     const courseGrades: CourseGrades = {
       total: { kind: "graded", counts },
       totalNonLetter: cumulativeNonLetter,
@@ -1049,10 +1049,10 @@ describe("CoursePage grades outside A to F comparison scope", () => {
     );
     expect(html).toContain("12 grades outside A to F (Fall 2024)");
     expect(html).toMatch(/class="scope-name[^"]*">Fall 2024<\/span>/);
-    expect(html).toMatch(/class="scope-name[^"]*">Whole course<\/span>/);
+    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
   });
 
-  it("falls back to labeling Cumulative when the selected term has no grades outside A to F", async () => {
+  it("falls back to labeling all semesters when the selected term has no grades outside A to F", async () => {
     const courseGrades: CourseGrades = {
       total: { kind: "graded", counts },
       totalNonLetter: cumulativeNonLetter,
@@ -1071,8 +1071,8 @@ describe("CoursePage grades outside A to F comparison scope", () => {
       {},
       { courseGrades },
     );
-    expect(html).toContain("372 grades outside A to F (Whole course)");
-    expect(html).toMatch(/class="scope-name[^"]*">Whole course<\/span>/);
+    expect(html).toContain("372 grades outside A to F (All semesters)");
+    expect(html).toMatch(/class="scope-name[^"]*">All semesters<\/span>/);
   });
 });
 

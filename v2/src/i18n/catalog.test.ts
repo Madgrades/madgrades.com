@@ -65,7 +65,7 @@ describe("message catalogs", () => {
 // "Designing new features for students"). Common shorthand such as "vs.",
 // "~" and "/yr" is allowed where space is tight.
 const retiredWords =
-  /\b(cumulative|non-letter|term sources?|variants?|pars(e|ed|es|ing)|editions?|provenance|robust|seamless(ly)?|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing))\b|read in full/i;
+  /\b(cumulative|whole course|non-letter|term sources?|variants?|pars(e|ed|es|ing)|editions?|provenance|robust|seamless(ly)?|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing))\b|read in full/i;
 
 // Messages in the owner's own words (#568, #612), kept until the owner
 // rewords them.

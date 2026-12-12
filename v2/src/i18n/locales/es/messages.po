@@ -364,7 +364,7 @@ msgstr "{course}, {term}, {count, plural, one {# sección} other {# secciones}}"
 msgid "course.chartTitle"
 msgstr "{course}: {selection}"
 
-#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
+#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: All semesters, all instructors' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
@@ -512,7 +512,7 @@ msgstr "{name} no tiene calificaciones en el rango seleccionado. Se muestra todo
 msgid "gradeChart.noNonLetterToCompare"
 msgstr "{name} no tiene calificaciones fuera de A a F para comparar."
 
-#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'All instructors: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
@@ -530,7 +530,7 @@ msgstr "{name}: {gpa} (solo {count, plural, one {# calificación} other {# calif
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}: las calificaciones de A a F son de {letter}. Las calificaciones fuera de A a F son de {nonLetter}."
 
-#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. Table and CSV column header when two series are compared, such as 'All instructors: grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
@@ -551,7 +551,7 @@ msgstr "{name}: sin calificaciones"
 msgid "gradeChart.share"
 msgstr "{name}: proporción"
 
-#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
+#. Screen-reader table column header when two series are compared, such as 'All instructors: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.shareLettersNamed"
@@ -693,6 +693,12 @@ msgstr "{timeframe}, {instructor}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleTimeframe"
+msgstr "{timeframe}, todos los profesores"
+
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a timeframe such as 'Last 5 yrs' is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesTimeframeEveryone"
 msgstr "{timeframe}, todos los profesores"
 
 #. js-lingui-explicit-id
@@ -976,11 +982,11 @@ msgstr "Todos los cursos"
 msgid "instructor.cumulative"
 msgstr "Todos los cursos"
 
-#. Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.
+#. Names the course's grades from every instructor: the grey series beside a picked instructor in the grade and GPA by term charts, the GPA by term line with no instructor picked, and the Sources heading before its range of semesters.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.allInstructors"
-msgstr "Todos los instructores"
+msgstr "Todos los profesores"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -1014,6 +1020,12 @@ msgstr "Todo guardado"
 msgid "termDetail.allSemesters"
 msgstr "Todos los semestres"
 
+#. The grade chart's grey series beside a picked semester, in its legend, tips and table headers: every semester's grades from all instructors.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesAllSemesters"
+msgstr "Todos los semestres"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
@@ -1029,6 +1041,12 @@ msgstr "Todos los semestres, {instructor}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleScopeAll"
+msgstr "Todos los semestres y profesores"
+
+#. The grade chart's grey series beside a picked instructor in a picked semester, in its legend, tips and table headers. Also the course comparison page's label for a course with no semester or instructor picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesEveryone"
 msgstr "Todos los semestres y profesores"
 
 #. Timeframe preset showing all historical grades.
@@ -1224,11 +1242,6 @@ msgstr "El GPA promedio toma cada calificación de A a F en la escala de 4 punto
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.courseAverages"
 msgstr "El GPA promedio pasó de aproximadamente {start} ({startYears}) a aproximadamente {end} ({endYears})."
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.gpaTitle"
-msgstr "GPA promedio: todo el curso vs. {instructor}"
 
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
@@ -1961,6 +1974,12 @@ msgstr "Período elegido, {instructor}"
 msgid "course.cardTitleCustom"
 msgstr "Período elegido, todos los profesores"
 
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a custom range of semesters is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesCustomEveryone"
+msgstr "Período elegido, todos los profesores"
+
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -2320,6 +2339,12 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA por semestre"
+
+#. The GPA by term card's header when an instructor is picked. The chart draws the instructor's line beside all instructors', and its legend names both.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "GPA por semestre, {instructor}"
 
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
@@ -5505,17 +5530,6 @@ msgstr "Al rehacer el sitio revisamos de nuevo cada informe de calificaciones y 
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindAudience"
 msgstr "Quién puede tomarlo"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
-msgstr "Todo el curso"
-
-#. The whole course's line on the GPA chart, beside an instructor's.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.courseCumulative"
-msgstr "Todo el curso"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

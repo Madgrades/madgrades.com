@@ -76,6 +76,7 @@ import {
 } from "../../../islands/compare-picker/compare-picker.tsx";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import {
+  baselineSeriesLabel,
   headingListings,
   scopeTitle,
   selectionLabel,
@@ -175,7 +176,8 @@ const activeFilters =
 const compareHref = `/search?compareWith=${course.code}`;
 const title = course.title === "" ? t(m.unknownName) : course.title;
 const selection = selectionLabel(view);
-const cumulative = t(m.cumulative);
+// The chosen timeframe's name, such as "Last 5 yrs", for the timeframe pill
+// and the "Filtered to" subtitle.
 const baselineLabel =
   effectiveTimeframe.kind === "custom"
     ? t(m.customRangeLabel)
@@ -183,7 +185,7 @@ const baselineLabel =
       ? t(tm.fiveYears)
       : effectiveTimeframe.preset === "10y"
         ? t(tm.tenYears)
-        : cumulative;
+        : t(m.seriesAllSemesters);
 const heroGpaLabel =
   effectiveTimeframe.kind === "custom"
     ? t(hm.customGpa)
@@ -216,10 +218,10 @@ const filteredNoGrades =
 const hasAfGrades = comparing
   ? scoped.cumulative.kind === "graded" && scoped.grades.kind === "graded"
   : scoped.grades.kind === "graded";
-const compareBaselineLabel =
-  comparing && scopedActive && view.selection.instructorId !== undefined
-    ? t(m.allInstructors)
-    : baselineLabel;
+const compareBaselineLabel = baselineSeriesLabel(
+  view.selection,
+  effectiveTimeframe,
+);
 const courseListings = headingListings(
   course,
   view.latestSubjectCodes,
@@ -307,6 +309,10 @@ function modeSpansOf(
     ? undefined
     : { letter, nonLetter };
 }
+// Which semesters and instructors the chart counts, such as "All semesters,
+// all instructors": the card's header, and the name of its one series when
+// nothing is picked.
+const scopeCardTitle = scopeTitle(view, effectiveTimeframe);
 const wholeCourse = { instructorId: undefined, termCode: undefined };
 // As v1: a selection is drawn beside the course baseline, red against grey.
 // With a subject baseline overlay, the parent subject sits as the muted
@@ -366,7 +372,7 @@ const series: GradeSeries[] = comparing
         ]
       : [
           {
-            name: baselineLabel,
+            name: scopeCardTitle,
             tone: "primary",
             grades: scoped.grades,
             nonLetter: scoped.nonLetter,
@@ -376,7 +382,6 @@ const series: GradeSeries[] = comparing
 // The card's header says which semesters and instructors the chart counts,
 // not the course, since the page title names it. The legend names each
 // series when a filter draws two.
-const scopeCardTitle = scopeTitle(view, effectiveTimeframe);
 const cardTitle = comparing
   ? scopeCardTitle
   : activeSubjectBaseline !== undefined
@@ -607,12 +612,7 @@ const gpa =
 // back that far, so the two charts read together (docs/DESIGN.md, rule 7).
 const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
 const gpaSeries: GpaSeries[] = [
-  makeGpaSeries(
-    instructorName === undefined ? cumulative : t(m.courseCumulative),
-    "primary",
-    gpa,
-    0,
-  ),
+  makeGpaSeries(t(m.allInstructors), "primary", gpa, 0),
   ...(instructorName === undefined
     ? []
     : [makeGpaSeries(instructorName, "compare", gpa, 1)]),
@@ -744,7 +744,9 @@ const sourcesBlocks = courseSourcesBlocks({
       }
     : undefined,
   cumulative: {
-    label: sourcesShowSelection ? compareBaselineLabel : baselineLabel,
+    // The range beside it names the semesters, so the heading names whose
+    // grades: "GPA calculation (All instructors, Fall 1996 to Spring 2026)".
+    label: t(m.allInstructors),
     range: cumulativeSourcesRange,
     grades: scoped.cumulative,
     nonLetter: scoped.cumulativeNonLetter,

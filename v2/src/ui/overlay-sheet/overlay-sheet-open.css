@@ -1,0 +1,133 @@
+/* The overlay shell's open state, every popup alike: handed to
+   overlay-history.ts, which adds it as the first popup opens, so no page
+   carries it in its CSS budget (a closed or inline shell needs only
+   overlay-sheet.astro's rules). */
+
+/* The parts every open popup shares, phone and wide. */
+.overlay-sheet[open] {
+  flex-direction: column;
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised-hover);
+  /* Opens on one 200ms ease-out; global.css stops it under reduced
+     motion. */
+  transition:
+    transform 200ms ease-out,
+    opacity 200ms ease-out;
+}
+
+.overlay-sheet::backdrop {
+  background: var(--color-backdrop);
+  transition: opacity 200ms ease-out;
+}
+
+@starting-style {
+  .overlay-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.overlay-sheet[open] .overlay-sheet-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) 0 var(--space-4);
+}
+
+.overlay-sheet-head h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.overlay-sheet-close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.overlay-sheet-close:active {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .overlay-sheet-close:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+.overlay-sheet[open] .overlay-sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* The content scrolls its own parts, such as a list under a field. */
+.overlay-sheet-flush[open] .overlay-sheet-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+html.overlay-sheet-open,
+html.overlay-sheet-open body {
+  overflow: hidden;
+}
+
+/* Phones: a bottom sheet fixed to the visible viewport, so the keyboard
+   never covers it and opening a picker list never shifts controls above
+   it out from under a tap. */
+@media (max-width: 767px) and (scripting: enabled) {
+  .overlay-sheet[open] {
+    position: fixed;
+    inset: auto 0 var(--sheet-vv-bottom, 0px);
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    height: min(calc(var(--sheet-vv-height, 85dvh) - 0.75rem), 40rem);
+    max-height: calc(var(--sheet-vv-height, 85dvh) - 0.75rem);
+    margin: 0;
+    border: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  @starting-style {
+    .overlay-sheet[open] {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* Wide screens: a centred card that rises a little as it fades in. */
+@media (min-width: 768px) {
+  .overlay-sheet-card[open] {
+    display: flex;
+    width: min(560px, calc(100vw - 2 * var(--space-4)));
+    max-width: none;
+    max-height: min(76dvh, 38rem);
+    margin: 12vh auto auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  @starting-style {
+    .overlay-sheet-card[open] {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

@@ -534,11 +534,13 @@ describe("GpaChart tooltips", () => {
     });
     const dots =
       /<g class="dots-layer">(.*?)<\/g>/s.exec(html)?.[1] ?? "missing";
-    // The grid is the layer's only path, and the trend its only line.
+    // The grid is the layer's only path, and the trend its only line
+    // besides the COVID-19 band's two dashed edges.
     expect(dots.match(/<path/g)).toHaveLength(1);
     expect(dots).toMatch(/<path class="grid"/);
     expect(dots).not.toMatch(/<polyline/);
-    expect(dots.match(/<line/g)).toHaveLength(1);
+    expect(dots.match(/<line class="gpa-trend-band-edge"/g)).toHaveLength(2);
+    expect(dots.match(/<line/g)).toHaveLength(3);
     expect(dots).toMatch(/<line class="gpa-trend-line"/);
   });
 });

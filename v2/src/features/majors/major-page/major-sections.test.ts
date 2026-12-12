@@ -134,4 +134,28 @@ describe("majorSections", () => {
       ["group-3", 1],
     ]);
   });
+
+  it("makes each option of a pick-one group its own line", () => {
+    const choice: RequirementGroup = {
+      ...group(1, []),
+      rule: { kind: "courses", count: 1 },
+      lines: [
+        { options: [{ listings: ["COMP SCI 300"], title: "" }] },
+        {
+          options: [
+            { listings: ["COMP SCI 400"], title: "" },
+            { listings: ["COMP SCI 999", "COMP SCI 300"], title: "" },
+          ],
+        },
+      ],
+    };
+    const both: RequirementGroup = {
+      ...choice,
+      number: 2,
+      rule: { kind: "all" },
+    };
+    const { groups } = majorSections({ ...view, groups: [choice, both] });
+    expect(groups[0]?.lines.map((line) => line.length)).toEqual([1, 1, 1]);
+    expect(groups[1]?.lines.map((line) => line.length)).toEqual([1, 2]);
+  });
 });

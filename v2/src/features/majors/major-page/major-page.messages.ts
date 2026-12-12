@@ -31,7 +31,7 @@ export const majorPageMessages = {
   },
   orderHeading: /*i18n*/ {
     id: "majorPage.orderHeading",
-    message: "An order that meets the prerequisites",
+    message: "A possible order that meets the requisites",
     comment:
       "Heading of the section that lays a major's core courses out in steps",
   },
@@ -80,21 +80,23 @@ export const majorPageMessages = {
     comment:
       "Help tip beside 'We couldn't tell how many of these you need' on a requirement group",
   },
-  or: /*i18n*/ {
-    id: "majorPage.or",
-    message: "or",
-    comment: "Between two ways to meet one line of a requirement",
-  },
-  takeTogether: /*i18n*/ {
-    id: "majorPage.takeTogether",
-    message: "Take together",
+  oneOfThese: /*i18n*/ {
+    id: "majorPage.oneOfThese",
+    message: "One of these",
     comment:
-      "Small label over courses one choice takes together, such as MATH 211 and MATH 213",
+      "Small label over a box of courses where any one meets the line, as on the requisites page",
   },
-  and: /*i18n*/ {
-    id: "majorPage.and",
-    message: "and",
-    comment: "Between two courses one choice takes together, in a folded list",
+  allOfThese: /*i18n*/ {
+    id: "majorPage.allOfThese",
+    message: "All of these",
+    comment:
+      "Small label over a box of courses taken together, such as MATH 211 and MATH 213",
+  },
+  ruleAllLines: /*i18n*/ {
+    id: "majorPage.ruleAllLines",
+    message: "{count, plural, =2 {Take both} other {Take all #}}",
+    comment:
+      "Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box",
   },
   range: /*i18n*/ {
     id: "majorPage.range",

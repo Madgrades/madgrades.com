@@ -74,6 +74,12 @@ msgstr "{code}：{selection}"
 msgid "course.description"
 msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
 
+#. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAllLines"
+msgstr "{count, plural, =2 {两项都要修} other {全部 # 项都要修}}"
+
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -807,6 +813,12 @@ msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
 msgid "whereToStart.method"
 msgstr "如果一门后续课程在 Guide 中的先修要求列出了这门课，或者列出的课程的先修要求又列出了这门课，依此类推，它就会被计入。只计算最近 5 年开设过的课程；只有研究生或专业学位学生才能选的课程不会出现在列表中。"
 
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "满足修课要求的一种可能顺序"
+
 #. Alt text of the enrollment rank tag's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -972,6 +984,12 @@ msgstr "所有教师（{term}）"
 msgid "majorPage.allMajors"
 msgstr "所有专业"
 
+#. Small label over a box of courses taken together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allOfThese"
+msgstr "以下全部"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
@@ -1034,12 +1052,6 @@ msgstr "历史平均 GPA"
 msgid "course.allTimeGpaStat"
 msgstr "历史平均 GPA"
 
-#. Heading of the section that lays a major's core courses out in steps
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "满足先修要求的一种顺序"
-
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1049,12 +1061,6 @@ msgstr "网站分析与广告"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.and"
-msgstr "和"
-
-#. Between two courses one choice takes together, in a folded list
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.and"
 msgstr "和"
 
 #. One of the other ways to meet a requirement, when it's a set of courses
@@ -3383,6 +3389,12 @@ msgstr "仅在此浏览器中开启，其他人看不到。"
 msgid "prerequisites.neededMixed"
 msgstr "以下任选其一"
 
+#. Small label over a box of courses where any one meets the line, as on the requisites page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.oneOfThese"
+msgstr "以下任选其一"
+
 #. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3476,12 +3488,6 @@ msgstr "通过上方“Cookie”部分的链接退出分析统计和个性化广
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.or"
-msgstr "或"
-
-#. Between two ways to meet one line of a requirement
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.or"
 msgstr "或"
 
 #. Note on a course that may be taken in the same semester
@@ -4683,12 +4689,6 @@ msgstr "以下全部都要修"
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCredits"
 msgstr "从以下课程中至少修 {count} 学分"
-
-#. Small label over courses one choice takes together, such as MATH 211 and MATH 213
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.takeTogether"
-msgstr "一起修读"
 
 #. Chip on a course card the student marked as taken
 #. js-lingui-explicit-id

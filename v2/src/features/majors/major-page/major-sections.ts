@@ -48,6 +48,18 @@ export interface MajorSections {
   readonly order: readonly OrderStep[];
 }
 
+/**
+ * Whether a group's alternatives are choices like any other line: in "Pick
+ * one" or a credits group, MATH 221 or MATH 211 with 213 are just more ways
+ * to meet it, so each option is its own line. Elsewhere a line with options
+ * is one requirement, shown as a "One of these" box.
+ */
+function flattens(rule: GroupRule): boolean {
+  return (
+    rule.kind === "credits" || (rule.kind === "courses" && rule.count === 1)
+  );
+}
+
 /** Lines a group shows before "Show N more". */
 export const shownLines = 6;
 
@@ -76,8 +88,11 @@ export function majorSections(view: MajorView): MajorSections {
       id: `group-${String(group.number)}`,
       heading: groupHeading(group),
       rule: group.rule,
-      lines: group.lines.map((line) =>
-        line.options.map((option) => ({
+      lines: (flattens(group.rule)
+        ? group.lines.flatMap((line) => line.options.map((option) => [option]))
+        : group.lines.map((line) => line.options)
+      ).map((options) =>
+        options.map((option) => ({
           courses: option.listings.map((listing) =>
             entry(listing, option.title),
           ),

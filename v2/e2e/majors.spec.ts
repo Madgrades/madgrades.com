@@ -102,6 +102,12 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(
       groups.filter({ hasText: "Data Modeling" }).locator(".rule"),
     ).toHaveText("Take all of these");
+    // A group with a choice inside never says "Take all of these": Data
+    // Programming is (COMP SCI 220 or 300) and COMP SCI 320.
+    const programming = groups.filter({ hasText: "Data Programming" });
+    await expect(programming.locator(".rule")).toHaveText("Take both");
+    await expect(programming.locator("[data-major-one-of]")).toHaveCount(1);
+    await expect(page.locator("[data-major-requirements] .or")).toHaveCount(0);
     // Data Ethics is pieced together from two groups, so it isn't ordered.
     await expect(
       page.locator("[data-major-order]").filter({ hasText: "L I S 461" }),
@@ -114,7 +120,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(unread.locator(".course-card")).toHaveCount(0);
   });
 
-  test("courses taken together are marked, and Show more is a 44px target", async ({
+  test("courses taken together are one boxed choice", async ({
     page,
     context,
     baseURL,
@@ -123,12 +129,25 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
       { name: "mg_labs", value: "majors", url: baseURL ?? "" },
     ]);
     await page.goto("/majors/economics-ba");
-    const together = page.locator("[data-major-together]").first();
-    await expect(together).toContainText("Take together");
-    await expect(together).toContainText("MATH 211");
-    await expect(together).toContainText("MATH 213");
-    const summary = page.locator("details.more summary").first();
-    const box = await summary.boundingBox();
+    const math = page
+      .locator("[data-major-group]")
+      .filter({ hasText: "Mathematics" })
+      .first();
+    await expect(math.locator(".line")).toHaveCount(3);
+    const pairs = math.locator("[data-major-all-of]");
+    await expect(pairs).toHaveCount(2);
+    await expect(pairs.first()).toContainText("MATH 213");
+  });
+
+  test("Show more is a 44px target", async ({ page, context, baseURL }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    const box = await page
+      .locator("details.more summary")
+      .first()
+      .boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 

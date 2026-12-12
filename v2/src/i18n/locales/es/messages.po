@@ -74,6 +74,12 @@ msgstr "{code}: {selection}"
 msgid "course.description"
 msgstr "{codes} Distribución de calificaciones y GPA promedio de UW-Madison a lo largo del tiempo o por profesor."
 
+#. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAllLines"
+msgstr "{count, plural, =2 {Toma ambos} other {Toma los #}}"
+
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -807,6 +813,12 @@ msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los
 msgid "whereToStart.method"
 msgstr "Un curso posterior cuenta cuando sus requisitos en la Guía nombran este curso, o nombran un curso cuyos requisitos lo nombran, y así sucesivamente. Solo cuentan los cursos ofrecidos en los últimos 5 años, y los cursos que solo pueden tomar estudiantes de posgrado o profesionales no aparecen en la lista."
 
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "Un orden posible que cumple los requisitos"
+
 #. Alt text of the enrollment rank tag's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -972,6 +984,12 @@ msgstr "Todos los profesores ({term})"
 msgid "majorPage.allMajors"
 msgstr "Todas las carreras"
 
+#. Small label over a box of courses taken together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allOfThese"
+msgstr "Todos estos"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
@@ -1034,12 +1052,6 @@ msgstr "GPA prom. histórico"
 msgid "course.allTimeGpaStat"
 msgstr "GPA prom. histórico"
 
-#. Heading of the section that lays a major's core courses out in steps
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "Un orden que cumple los prerrequisitos"
-
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1049,12 +1061,6 @@ msgstr "Analítica y anuncios en el sitio web"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.and"
-msgstr "y"
-
-#. Between two courses one choice takes together, in a folded list
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.and"
 msgstr "y"
 
 #. One of the other ways to meet a requirement, when it's a set of courses
@@ -3383,6 +3389,12 @@ msgstr "Activadas solo en este navegador. Nadie más las ve."
 msgid "prerequisites.neededMixed"
 msgstr "Una de estas opciones"
 
+#. Small label over a box of courses where any one meets the line, as on the requisites page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.oneOfThese"
+msgstr "Uno de estos"
+
 #. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3476,12 +3488,6 @@ msgstr "Desactiva la analítica y los anuncios personalizados con los enlaces de
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.or"
-msgstr "o"
-
-#. Between two ways to meet one line of a requirement
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.or"
 msgstr "o"
 
 #. Note on a course that may be taken in the same semester
@@ -4683,12 +4689,6 @@ msgstr "Cursa todos estos"
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCredits"
 msgstr "Cursa al menos {count} créditos de estos"
-
-#. Small label over courses one choice takes together, such as MATH 211 and MATH 213
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.takeTogether"
-msgstr "Tomar juntos"
 
 #. Chip on a course card the student marked as taken
 #. js-lingui-explicit-id

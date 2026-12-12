@@ -47,6 +47,8 @@ export interface CourseView {
    * heading: the one most students took first.
    */
   readonly latestSubjectCodes: readonly string[];
+  /** Whether the course has a prerequisites page to link to. */
+  readonly hasPrerequisitesPage: boolean;
   /** The whole course's grades, which a selection is compared against. */
   readonly cumulative: Grades;
   readonly grades: Grades;

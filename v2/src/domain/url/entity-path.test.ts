@@ -4,6 +4,8 @@ import {
   coursePath,
   instructorPath,
   isCode,
+  prerequisitesCanonicalPath,
+  prerequisitesPath,
   subjectCodePath,
   subjectLabel,
   subjectPath,
@@ -52,6 +54,15 @@ describe("paths", () => {
     expect(courseCanonicalPath({ code: "ngri" })).toBe("/courses/ngri");
     expect(instructorPath({ code: "vzghw", name: "MARC RENAULT" })).toBe(
       "/instructors/vzghw/marc-renault",
+    );
+  });
+
+  it("puts a course's prerequisites page under its path", () => {
+    expect(
+      prerequisitesPath({ code: "kfxb", title: "Programming III" }),
+    ).toBe("/courses/kfxb/programming-iii/prerequisites");
+    expect(prerequisitesCanonicalPath({ code: "kfxb" })).toBe(
+      "/courses/kfxb/prerequisites",
     );
   });
 

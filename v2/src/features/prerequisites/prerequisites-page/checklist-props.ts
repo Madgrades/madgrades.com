@@ -1,0 +1,220 @@
+import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
+import { sharesOf } from "../../../domain/grades/grades.ts";
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import type {
+  Condition,
+  CourseCard,
+  Requirement,
+} from "../../../domain/prerequisites/requirement.ts";
+import {
+  coursePath,
+  prerequisitesPath,
+} from "../../../domain/url/entity-path.ts";
+import { t } from "../../../i18n/i18n.ts";
+import type {
+  CardData,
+  ChecklistProps,
+  ConditionData,
+  RequirementSection,
+} from "../../../islands/prerequisite-checklist/checklist-props.ts";
+import { gradeSparkMessages } from "../../../ui/grade-spark/grade-spark.messages.ts";
+import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
+
+const genEdNames = {
+  "QR-A": m.quantitativeA,
+  "QR-B": m.quantitativeB,
+  "COMM-A": m.communicationA,
+  "COMM-B": m.communicationB,
+} as const;
+
+const capitalized = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1);
+
+/** A condition's card copy: its kind and a short label. */
+export function conditionCopy(condition: Condition): ConditionData {
+  switch (condition.kind) {
+    case "standing":
+      return {
+        kind: t(m.kindStanding),
+        // A break after each slash, so "graduate/professional" wraps there
+        // on a phone rather than mid-word.
+        label: t(m.standing, {
+          levels: capitalized(condition.levels.join(" or ")).replaceAll(
+            "/",
+            "/\u200b",
+          ),
+        }),
+      };
+    case "program":
+      return {
+        kind: t(m.kindProgram),
+        label: capitalized(
+          `${condition.verb} ${condition.names.join(" or ")}`.trim(),
+        ),
+      };
+    case "placement":
+      return {
+        kind: t(m.kindPlacement),
+        label: t(m.placement, { courses: condition.targets.join(", ") }),
+      };
+    case "gen-ed": {
+      const name =
+        condition.code in genEdNames
+          ? t(genEdNames[condition.code as keyof typeof genEdNames])
+          : condition.code;
+      return { kind: t(m.kindGenEd), label: t(m.genEd, { requirement: name }) };
+    }
+    case "consent":
+      return {
+        kind: t(m.kindConsent),
+        label: t(m.consent, { of: condition.of }),
+      };
+    case "credits":
+      return {
+        kind: t(m.kindCredits),
+        label:
+          condition.subject === ""
+            ? t(m.creditsAny, { count: condition.count })
+            : t(m.credits, {
+                count: condition.count,
+                subject: condition.subject,
+              }),
+      };
+    case "audience":
+      return {
+        kind: t(m.kindAudience),
+        label: capitalized(condition.text),
+      };
+  }
+}
+
+/** A course card's drawing: its link, bars and their label. */
+export function cardData(card: CourseCard): CardData {
+  const { course, grades } = card;
+  const top = mostCommonGrade(grades);
+  return {
+    key: card.key,
+    listing: card.listing,
+    title: course?.title,
+    href:
+      course === undefined
+        ? undefined
+        : card.hasPage
+          ? prerequisitesPath(course)
+          : coursePath(course),
+    bars:
+      grades.kind === "graded"
+        ? sharesOf(grades.counts).map((share) => share.share)
+        : undefined,
+    barsLabel:
+      top === undefined ? "" : t(gradeSparkMessages.label, { grade: top }),
+  };
+}
+
+/** Every node of a requirement, depth first. */
+function nodes(tree: Requirement): readonly Requirement[] {
+  return tree.kind === "course" || tree.kind === "condition"
+    ? [tree]
+    : [tree, ...tree.parts.flatMap(nodes)];
+}
+
+/** The island's props for a course's prerequisites page. */
+export function checklistProps(view: PrerequisitesView): ChecklistProps {
+  const code = view.codes[0] ?? "";
+  const trees = [
+    ...(view.requirement.kind === "understood" ? [view.requirement.tree] : []),
+    ...view.later.flatMap((later) =>
+      later.requirement === undefined ? [] : [later.requirement],
+    ),
+  ];
+  const all = trees.flatMap(nodes);
+  const conditions: Record<string, ConditionData> = {};
+  const minGrades: Record<string, string> = {};
+  const pickWays: Record<number, string> = {};
+  const showMore: Record<number, string> = {};
+  for (const node of all) {
+    if (node.kind === "condition") {
+      conditions[node.key] = conditionCopy(node.condition);
+    } else if (node.kind === "course") {
+      if (node.minGrade !== undefined) {
+        minGrades[node.minGrade] = t(m.minGrade, { grade: node.minGrade });
+      }
+    } else if (node.kind === "any") {
+      pickWays[node.parts.length] = t(m.pickWays, { count: node.parts.length });
+      if (node.parts.length > 4) {
+        showMore[node.parts.length - 4] = t(m.showMore, {
+          count: node.parts.length - 4,
+        });
+      }
+    }
+  }
+  const laterMetCount: Record<number, string> = {};
+  for (let count = 1; count <= view.later.length; count += 1) {
+    laterMetCount[count] = t(m.laterMetCount, { code, count });
+  }
+  const cards: Record<string, CardData> = {};
+  for (const [listing, card] of view.cards) {
+    cards[listing] = cardData(card);
+  }
+  const requirement: RequirementSection =
+    view.requirement.kind === "understood"
+      ? { kind: "understood", tree: view.requirement.tree }
+      : view.requirement.kind === "unclear"
+        ? {
+            kind: "unclear",
+            sentence: t(m.unclear),
+            quote: view.text,
+            named: view.requirement.named,
+          }
+        : { kind: "none", text: t(m.none) };
+  const chips = {
+    required: t(m.required),
+    "one-of": t(m.oneOption),
+    "same-time": t(m.sameTime),
+  };
+  return {
+    labels: {
+      beforeIt: t(m.beforeIt),
+      tapHint: t(m.tapHint),
+      clear: t(m.clear),
+      pickOne: t(m.pickOne),
+      done: t(m.done),
+      taken: t(m.taken),
+      and: t(m.and),
+      or: t(m.or),
+      youConfirm: t(m.youConfirm),
+      sameTimeOk: t(m.sameTimeOk),
+      minGrades,
+      pickWays,
+      showMore,
+      prompt: t(m.prompt),
+      met: t(m.met),
+      stillNeededOne: t(m.stillNeededOne),
+      stillNeededEach: t(m.stillNeededEach),
+      excluded: t(m.excluded, { courses: "{courses}" }),
+      laterHeading: t(m.laterHeading),
+      laterCount: t(m.laterListCount, { count: view.later.length }),
+      laterMetCount,
+      laterNone: t(m.laterNone),
+      showAllLater: t(m.showAllLater, { count: view.later.length }),
+      requirementMet: t(m.requirementMet),
+    },
+    courseKey: view.key,
+    requirement,
+    cards,
+    conditions,
+    exclusions: view.exclusions.map(cardData),
+    exclusionsLabel: t(m.exclusionsLabel),
+    later: view.later.map((later) => ({
+      card: cardData({
+        listing: later.codes[0] ?? "",
+        course: { code: later.code, title: later.title },
+        grades: later.grades,
+        hasPage: true,
+        key: later.key,
+      }),
+      chip: chips[later.kind],
+      requirement: later.requirement,
+    })),
+  };
+}

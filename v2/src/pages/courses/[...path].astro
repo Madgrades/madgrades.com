@@ -2,7 +2,10 @@
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { enrollmentByTerm } from "../../domain/course/enrollment-history.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
-import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  prerequisitesPath,
+} from "../../domain/url/entity-path.ts";
 import { courseRefParam } from "../../domain/url/url-params.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
@@ -109,6 +112,12 @@ const enrollment =
   second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
     ? enrollmentByTerm(await api.courseEnrollment(data.course.id))
     : undefined;
+const prerequisitesHref =
+  second?.kind !== "ready" &&
+  data.view.hasPrerequisitesPage &&
+  isFlagOn(Astro.locals.flags, "prerequisites")
+    ? prerequisitesPath(data.course)
+    : undefined;
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
   .join(", ");
@@ -161,6 +170,7 @@ const classicCourse = {
       timeframeSource={resolvedTimeframe.source}
       hasNonDefaultCookie={hasNonDefaultCookie}
       enrollment={enrollment}
+      prerequisitesHref={prerequisitesHref}
     />
   )}
 </PageLayout>

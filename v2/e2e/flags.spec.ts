@@ -210,6 +210,8 @@ const keyPages = [
   "/",
   "/search?query=math",
   "/courses/gxsj",
+  "/courses/nzbq",
+  "/subjects/600",
   "/explore",
   "/subjects",
   "/labs",

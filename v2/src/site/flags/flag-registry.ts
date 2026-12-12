@@ -90,6 +90,46 @@ export const flagRegistry = [
     removal:
       "Delete with src/features/course/enrollment-history/, src/domain/course/enrollment-history.ts, VisitorApi.courseEnrollment and the course page's enrollment prop once it launches.",
   },
+  {
+    name: "prerequisites",
+    description:
+      "Adds a prerequisites page per course at /courses/<code>/prerequisites (course cards, a checklist kept in this browser, the courses it leads to) and a link to it on course pages.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.prerequisitesTitle,
+      summary: m.prerequisitesSummary,
+      picture: {
+        src: "/labs/prerequisites.webp",
+        width: 640,
+        height: 400,
+        alt: m.prerequisitesAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, the course page's prerequisites link and the route's flag check once it launches.",
+  },
+  {
+    name: "where-to-start",
+    description:
+      "Adds a Where to start section to subject pages: the courses with no course prerequisites that lead to the most other courses, then key next steps.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.whereToStartTitle,
+      summary: m.whereToStartSummary,
+      picture: {
+        src: "/labs/where-to-start.webp",
+        width: 640,
+        height: 400,
+        alt: m.whereToStartAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
+  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

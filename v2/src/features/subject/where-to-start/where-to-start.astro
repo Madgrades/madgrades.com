@@ -1,0 +1,58 @@
+---
+// A subject page's "Where to start": its courses that need no other course
+// first and lead to the most, then the key next steps. Ranked by how much
+// they lead to, never by grades. Shown only with the `where-to-start` flag
+// on; its rules are written beside it, so a subject page without it is
+// unchanged (docs/FEATURE-FLAGS.md).
+import {
+  fewestLater,
+  suggestedOnly,
+  type StartingCourse,
+  type WhereToStart,
+} from "../../../domain/prerequisites/starting-course.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { t } from "../../../i18n/i18n.ts";
+import CourseCard from "../../../ui/course-card/course-card.astro";
+import { whereToStartMessages as m } from "./where-to-start.messages.ts";
+import { whereToStartCss } from "./where-to-start-css.ts";
+
+interface Props {
+  whereToStart: WhereToStart;
+}
+const shown = suggestedOnly(Astro.props.whereToStart);
+const detail = (course: StartingCourse) =>
+  t(m.leadsTo, {
+    count: course.laterCount,
+    subjects: course.laterSubjectCount,
+  });
+const groups = [
+  { heading: undefined, courses: shown.starting },
+  { heading: t(m.nextHeading), courses: shown.nextSteps },
+].filter((group) => group.courses.length > 0);
+---
+
+<section class="where-to-start" id="where-to-start" data-where-to-start>
+  <style is:inline set:html={whereToStartCss} />
+  <h2>{t(m.heading)}</h2>
+  <p class="wts-line">{t(m.line)}</p>
+  {groups.length === 0 && (
+    <p class="wts-empty">{t(m.empty, { count: fewestLater })}</p>
+  )}
+  {groups.map((group) => (
+    <>
+      {group.heading !== undefined && <h3>{group.heading}</h3>}
+      <div class="wts-grid">
+        {group.courses.map((course) => (
+          <CourseCard
+            title={course.title}
+            codes={course.codes}
+            href={coursePath(course)}
+            grades={course.grades}
+            detail={detail(course)}
+          />
+        ))}
+      </div>
+    </>
+  ))}
+  {groups.length > 0 && <p class="wts-note">{t(m.note)}</p>}
+</section>

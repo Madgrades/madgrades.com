@@ -1,0 +1,323 @@
+---
+// A course's prerequisites page: the heading, the notice, the requirement as
+// cards a student can tick (the checklist island), the courses it leads
+// to, the Guide's exact wording behind a fold, and one footer line.
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import { namedListings } from "../../../domain/prerequisites/requirement.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import { checklistProps } from "./checklist-props.ts";
+import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
+
+interface Props {
+  view: PrerequisitesView;
+}
+const { view } = Astro.props;
+const code = view.codes[0] ?? view.course.number;
+const space = code.lastIndexOf(" ");
+const beforeCount =
+  view.requirement.kind === "understood"
+    ? namedListings(view.requirement.tree).length
+    : undefined;
+const citation = view.citation;
+const guideHref =
+  citation === undefined
+    ? "https://guide.wisc.edu/courses/"
+    : citation.page === undefined
+      ? citation.pdfUrl
+      : `${citation.pdfUrl}#page=${String(citation.page)}`;
+const noticeLinks = [
+  { href: guideHref, external: true },
+  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
+];
+const noticeBody =
+  citation?.page === undefined
+    ? t(m.noticeBodyNoPage)
+    : t(m.noticeBody, { page: String(citation.page) });
+const props = checklistProps(view);
+---
+
+<div class="container prerequisites-page" data-prerequisites-page>
+  {/* Without JavaScript, nothing promises a tap will do something. */}
+  <noscript>
+    <style>
+      [data-js-only] {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+  <header class="pp-head">
+    <div class="pp-top">
+      <p class="pp-code">
+        <span class="pp-subject">{code.slice(0, space)}</span>{" "}
+        {code.slice(space + 1)}
+      </p>
+      <a class="pp-pill" href={coursePath(view.course)}>
+        {t(m.grades)}
+      </a>
+    </div>
+    <h1>
+      {t(m.heading)}
+      <span class="visually-hidden">{code}</span>
+    </h1>
+    <p class="pp-title">{view.course.title}</p>
+    <div class="pp-counts">
+      {beforeCount !== undefined && (
+        <p class="pp-count" data-prereq-count="before">
+          <span class="pp-number">{formatCount(beforeCount)}</span>
+          <span class="pp-count-label">
+            {t(m.beforeCount, { count: beforeCount })}
+          </span>
+        </p>
+      )}
+      <p class="pp-count" data-prereq-count="later">
+        <span class="pp-number">{formatCount(view.later.length)}</span>
+        <span class="pp-count-label">
+          {t(m.laterCount, { count: view.later.length })}
+        </span>
+      </p>
+    </div>
+  </header>
+
+  <aside class="pp-notice" data-prereq-notice>
+    <Icon name="info" size={18} />
+    <p>
+      <strong>{t(m.noticeLead)}</strong>{" "}
+      <RichText message={noticeBody} links={noticeLinks} />
+    </p>
+  </aside>
+
+  <PrerequisiteChecklist client:idle {...props}>
+    <p class="pp-notice-text" slot="notice">
+      <strong>{t(m.noticeLead)}</strong>{" "}
+      <RichText message={noticeBody} links={noticeLinks} />
+    </p>
+  </PrerequisiteChecklist>
+
+  {view.text !== "" && view.requirement.kind !== "unclear" && (
+    <details class="pp-fold" data-prereq-wording>
+      <summary>
+        <span>{t(m.showWording)}</span>
+        <Icon name="chevron-down" size={16} />
+      </summary>
+      <blockquote class="pp-quote">{view.text}</blockquote>
+      {citation !== undefined && (
+        <p class="pp-citation">
+          <RichText
+            message={
+              citation.page === undefined
+                ? t(m.citationNoPage, { year: citation.academicYear })
+                : t(m.citation, {
+                    year: citation.academicYear,
+                    page: String(citation.page),
+                  })
+            }
+            links={[
+              { href: guideHref, external: true },
+              { href: citation.archiveUrl, external: true },
+            ]}
+          />
+        </p>
+      )}
+    </details>
+  )}
+
+  <p class="pp-footer">{t(m.footer)}</p>
+</div>
+
+<style>
+  .prerequisites-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .pp-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .pp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .pp-code {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-heading);
+  }
+
+  .pp-subject {
+    color: var(--color-accent);
+  }
+
+  .pp-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text);
+    text-decoration: none;
+    background: var(--color-tint);
+    border-radius: 999px;
+    transition:
+      background-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .pp-pill:hover {
+    background: var(--color-button-hover);
+  }
+
+  .pp-pill:active {
+    opacity: 0.75;
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-2xl);
+    line-height: 1.15;
+    color: var(--color-heading);
+  }
+
+  .pp-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    color: var(--color-text-muted);
+  }
+
+  .pp-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-3);
+  }
+
+  .pp-count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .pp-number {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-2xl);
+    line-height: 1;
+    color: var(--color-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pp-count-label {
+    max-width: 7em;
+    font-size: var(--font-size-sm);
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+
+  .pp-notice {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-4);
+    color: var(--color-info-text);
+    background: var(--color-info-bg);
+    border: 1px solid var(--color-info-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .pp-notice :global(svg) {
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .pp-notice p,
+  .pp-notice-text {
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .pp-notice :global(a),
+  .pp-notice-text :global(a) {
+    font-weight: 700;
+    color: inherit;
+  }
+
+  .pp-notice-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pp-fold {
+    border-top: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .pp-fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    font-weight: 600;
+    color: var(--color-heading);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .pp-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .pp-fold summary:active {
+    opacity: 0.75;
+  }
+
+  .pp-fold[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .pp-quote {
+    margin: 0 0 var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--font-serif);
+    border-left: 3px solid var(--color-border);
+  }
+
+  .pp-citation {
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pp-footer {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 767px) {
+    .prerequisites-page {
+      gap: var(--space-5);
+      padding-top: var(--space-4);
+    }
+  }
+</style>

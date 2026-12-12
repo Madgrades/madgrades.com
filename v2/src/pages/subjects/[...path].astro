@@ -18,6 +18,7 @@ import {
   prefersMarkdown,
 } from "../../site/machine-readable/markdown-response.ts";
 import PageLayout from "../../ui/page-layout/page-layout.astro";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
 
 // `/subjects/<code>/<slug>`: only the code is looked up; bare codes and stale
@@ -53,6 +54,10 @@ const moved = movedSubjectUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
+// Only browsers with "Where to start" on pay for its call.
+const whereToStart = isFlagOn(Astro.locals.flags, "where-to-start")
+  ? await api.subjectWhereToStart(view.subject.code)
+  : undefined;
 const resolvedTimeframe = resolveTimeframe(
   Astro.url.searchParams,
   Astro.locals.timeframePreset,
@@ -80,5 +85,6 @@ const canonicalPath = subjectPath(view.subject);
     latestTermCode={chrome.updatedTermCode}
     timeframe={resolvedTimeframe.timeframe}
     timeframeSource={resolvedTimeframe.source}
+    whereToStart={whereToStart}
   />
 </PageLayout>

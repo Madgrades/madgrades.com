@@ -49,6 +49,7 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
+import PrerequisitesLink from "../prerequisites-link/prerequisites-link.astro";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
@@ -102,6 +103,11 @@ interface Props {
    * is on; undefined renders nothing.
    */
   enrollment?: readonly EnrollmentPoint[] | undefined;
+  /**
+   * The course's prerequisites page, when the prerequisites flag is on and
+   * it has one; undefined renders nothing.
+   */
+  prerequisitesHref?: string | undefined;
 }
 const {
   course,
@@ -116,6 +122,7 @@ const {
   timeframeSource = "default",
   hasNonDefaultCookie = false,
   enrollment,
+  prerequisitesHref,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -1076,6 +1083,9 @@ const pickerLabels: ComparePickerLabels = {
                 "students-enrolled",
               ])}
             />
+          )}
+          {prerequisitesHref !== undefined && (
+            <PrerequisitesLink href={prerequisitesHref} />
           )}
         </div>
         <aside class="rail">

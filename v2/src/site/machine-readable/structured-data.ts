@@ -45,6 +45,64 @@ export function courseData(course: {
   };
 }
 
+/**
+ * A course's prerequisites page: the course with the Guide's wording and
+ * each course it names, and the trail back to the course page.
+ */
+export function coursePrerequisitesData(course: {
+  readonly path: string;
+  readonly coursePath: string;
+  readonly code: string;
+  readonly title: string;
+  /** The Guide's wording, or empty. */
+  readonly text: string;
+  readonly named: readonly {
+    readonly code: string;
+    readonly title: string | undefined;
+    readonly path: string | undefined;
+  }[];
+}): readonly StructuredData[] {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: course.title,
+      courseCode: course.code,
+      url: canonicalUrl(course.coursePath),
+      provider: university,
+      coursePrerequisites: [
+        ...(course.text === "" ? [] : [course.text]),
+        ...course.named.map((named) => ({
+          "@type": "Course",
+          courseCode: named.code,
+          ...(named.title === undefined ? {} : { name: named.title }),
+          ...(named.path === undefined
+            ? {}
+            : { url: canonicalUrl(named.path) }),
+        })),
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: `${course.code}: ${course.title}`,
+          item: canonicalUrl(course.coursePath),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Prerequisites",
+          item: canonicalUrl(course.path),
+        },
+      ],
+    },
+  ];
+}
+
 /** An instructor page: the person and where they taught. */
 export function instructorData(instructor: {
   readonly path: string;

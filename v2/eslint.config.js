@@ -160,7 +160,7 @@ export default defineConfig(
             "^[^a-zA-Z]*$",
             "^(Arrow(Up|Down)|Enter|Escape|Backspace|form|select)$",
             "^\\(prefers-reduced-motion: reduce\\)$",
-            "^\\{(name|level)\\}$",
+            "^\\{(name|level|courses)\\}$",
             "^[/-]",
           ],
           ignoreNames: [

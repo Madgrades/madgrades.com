@@ -64,13 +64,12 @@
   border-radius: var(--radius-md);
 }
 
-.entity-select-chip button {
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
+/* These chips are smaller than the course page's filter pills, so the x's
+   segment is narrower than the chip size's 34px; its target still reaches
+   44px tall. */
+.entity-select-chip .close-button {
+  min-width: 1.25em;
+  margin-inline: -0.2em -0.35em;
   opacity: 0.6;
 }
 

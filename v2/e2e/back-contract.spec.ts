@@ -185,4 +185,26 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await expect(page).toHaveURL(/\/about$/);
     });
   }
+
+  // Its Cancel button closes the dialog itself (<form method="dialog">),
+  // which must give back the entry too.
+  test("cancelling the leave-site dialog gives back its entry", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.goto("/");
+    const url = page.url();
+    const link = page.locator("a[data-external]:visible").first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    const dialog = page.locator("dialog#leave-site");
+    await expect(dialog).toBeVisible();
+
+    await dialog.locator("button[value='cancel']").click();
+    await expect(dialog).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
 });

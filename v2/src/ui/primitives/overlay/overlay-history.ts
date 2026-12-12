@@ -235,13 +235,16 @@ export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
   openStyles = styles;
   watchPage();
   sheet.addEventListener("close", () => {
+    // A Back already on its way takes the entry; a second would leave
+    // the page.
+    const goingBack = sheet.dataset.closing !== undefined;
     delete sheet.dataset.closing;
     delete sheet.dataset.activePicker;
     viewportCleanups.get(sheet)?.();
     viewportCleanups.delete(sheet);
     // Closed without Back: take its entry off too, so Back never stops
     // at a popup that is gone.
-    if (overlayInState(history.state) === sheet.id) {
+    if (!goingBack && overlayInState(history.state) === sheet.id) {
       history.back();
     }
   });

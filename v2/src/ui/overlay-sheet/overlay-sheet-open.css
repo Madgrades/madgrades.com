@@ -90,7 +90,6 @@
   overflow: hidden;
 }
 
-
 /* Phones: a bottom sheet fixed to the visible viewport, so the keyboard
    never covers it and opening a picker list never shifts controls above
    it out from under a tap. */
@@ -116,7 +115,7 @@
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
-  .overlay-sheet-content[open] {
+  .overlay-sheet-fit-content[open] {
     height: auto;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }

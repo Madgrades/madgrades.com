@@ -35,7 +35,8 @@ import { leaveSiteMessages as m } from "./leave-site-dialog.messages.ts";
   import { openOverlay } from "../../../ui/primitives/overlay/overlay-history.ts";
 
   const dialog = document.querySelector<HTMLDialogElement>("[data-leave-site]");
-  if (dialog !== null) {
+  // Without <dialog> support the links open directly.
+  if (dialog !== null && typeof dialog.showModal === "function") {
     let url = "";
     document.addEventListener("click", (event) => {
       const link =

@@ -25,7 +25,8 @@ const notYetMoved: Readonly<Record<string, string>> = {
  * Popups that draw their own frame but open, close and take their history
  * entry through the controller (`watchOverlay`), with the shell's close
  * button. The What's new peel turns like a page from the header's corner,
- * which a bottom sheet or card can't show.
+ * which a bottom sheet or card can't show. Never add to it: a new popup
+ * uses OverlaySheet.
  */
 const ownFrame: Readonly<Record<string, string>> = {
   "ui/page-corner/page-corner.astro":
@@ -86,11 +87,14 @@ describe("the overlay shell", () => {
   }
 
   it("wires each popup with its own frame through the controller", () => {
+    expect(Object.keys(ownFrame)).toEqual(["ui/page-corner/page-corner.astro"]);
     for (const [markup, script] of Object.entries(ownFrame)) {
       expect(code(markup), markup).toMatch(
         /<dialog\b[^>]*\sdata-overlay-sheet\b/,
       );
-      expect(code(markup), markup).toContain('class="overlay-sheet-close');
+      expect(code(markup), markup).toMatch(
+        /<button\b[^>]*class="overlay-sheet-close[^>]*\sdata-closes-sheet\b/,
+      );
       expect(code(script), script).toMatch(/\bwatchOverlay\(/);
     }
   });

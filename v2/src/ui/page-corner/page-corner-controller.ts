@@ -37,7 +37,12 @@ export function watchPageCorner(): void {
   const corner =
     document.querySelector<HTMLAnchorElement>("[data-page-corner]");
   const peel = document.querySelector<HTMLDialogElement>("dialog[data-peel]");
-  if (corner === null || peel === null) {
+  // Without <dialog> support the corner stays a link to /whats-new.
+  if (
+    corner === null ||
+    peel === null ||
+    typeof peel.showModal !== "function"
+  ) {
     return;
   }
   const style = document.createElement("style");

@@ -247,6 +247,7 @@ describe("scopeTitle", () => {
 
 describe("baselineSeriesLabel", () => {
   const all = { kind: "preset", preset: "all" } as const;
+  const fiveYears = { kind: "preset", preset: "5y" } as const;
   const tenYears = { kind: "preset", preset: "10y" } as const;
   const custom = { kind: "custom", fromCode: 1212, toCode: 1244 } as const;
   const semester = { instructorId: undefined, termCode: 1262 };
@@ -265,6 +266,11 @@ describe("baselineSeriesLabel", () => {
     expect(baselineSeriesLabel(semester, tenYears)).toBe("Last 10 yrs");
     expect(baselineSeriesLabel(semester, custom)).toBe("Custom range");
     expect(baselineSeriesLabel(instructor, tenYears)).toBe("All instructors");
+    expect(baselineSeriesLabel(instructor, custom)).toBe("All instructors");
+    expect(baselineSeriesLabel(semester, fiveYears)).toBe("Last 5 yrs");
+    expect(baselineSeriesLabel(both, fiveYears)).toBe(
+      "Last 5 yrs, all instructors",
+    );
     expect(baselineSeriesLabel(both, tenYears)).toBe(
       "Last 10 yrs, all instructors",
     );

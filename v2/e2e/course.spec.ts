@@ -598,7 +598,9 @@ test.describe("course", { tag: "@journey:course" }, () => {
       await cumulativeLegend.innerText(),
     )?.[1];
     await cumulativeLegend
-      .getByRole("link", { name: "View the GPA calculation for All instructors" })
+      .getByRole("link", {
+        name: "View the GPA calculation for All instructors",
+      })
       .click();
     await expect(page).toHaveURL(/#sources-cumulative$/);
     await expect(cumulative.locator(".math-result")).toHaveText(

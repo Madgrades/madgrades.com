@@ -50,7 +50,9 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(esl114);
     const sources = page.locator("details#sources");
     await sources.locator("summary").click();
-    await expect(sources).toContainText("Grades outside A to F (All instructors");
+    await expect(sources).toContainText(
+      "Grades outside A to F (All instructors",
+    );
     const rows = sources.locator(".citation-row");
     await expect(rows).toHaveCount(6);
     const fall2023 = rows.filter({ hasText: "Fall 2023" });

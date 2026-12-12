@@ -674,6 +674,12 @@ msgstr ""
 msgid "footer.uptime"
 msgstr ""
 
+#. Muted line under a course's grade chart comparing its last 5 years with all time; {recentName} and {allName} are the legend's names ('Last 5 yrs', 'All time'), {recent} and {all} term spans such as 'Fall 2021 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fiveYearBaselineNote"
+msgstr ""
+
 #. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
@@ -708,6 +714,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.subjectAverage"
+msgstr ""
+
+#. Muted line under a course's grade chart compared with its subject's average, saying what the average counts; {range} is a term span such as 'Fall 2006 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.subjectBaselineNote"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -942,6 +942,10 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
     expect(active).toContain('aria-label="Hide last 5 years overlay"');
+    // A line under the chart gives the terms each series counts.
+    expect(active).toContain(
+      "Last 5 yrs: this course&#39;s A to F grades, Fall 2024 to Spring 2026. All time: Fall 1996 to Spring 2026.",
+    );
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
@@ -956,6 +960,14 @@ describe("CoursePage subject baseline comparison", () => {
     expect(html).toContain('class="baseline-toggle active');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+    // The average's name links to its subject, and a line under the chart
+    // says what it counts.
+    expect(html).toMatch(
+      /<a class="legend-link[^"]*" href="\/subjects\/266\/computer-sciences">COMP SCI average<\/a>/,
+    );
+    expect(html).toContain(
+      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, including this course&#39;s.",
+    );
   });
 
   it("preserves active timeframe URL params in the baseline toggle link", async () => {

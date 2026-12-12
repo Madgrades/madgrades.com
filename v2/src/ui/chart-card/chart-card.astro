@@ -634,8 +634,12 @@ const hasToolbar =
     border-bottom: 0;
   }
 
-  .chart-card[data-view="table"] :global(tbody tr:hover :is(th, td)) {
-    background: var(--color-surface-hover);
+  /* Only where hover is real: on touch, the tap on "Table" leaves the row
+     that lays out under it shaded for no reason. */
+  @media (hover: hover) {
+    .chart-card[data-view="table"] :global(tbody tr:hover :is(th, td)) {
+      background: var(--color-surface-hover);
+    }
   }
 
   @media (max-width: 767px) {

@@ -24,13 +24,16 @@ const pages = [
   "/about",
   "/shortlist",
   "/no-such-page",
+  // v1's explore, which redirects to the subjects list.
+  "/explore",
 ];
 const course = "/courses/gxsj/introduction-to-algorithms";
-// The search page, and the explore page, which redirects to it.
-const searchPages = ["/search", "/search?query=calculus", "/explore"];
+const searchPages = ["/search", "/search?query=calculus"];
 const search = "/search?query=calculus";
 // A Labs page: there only with its flag on, a 404 otherwise.
 const prerequisites = "/courses/nzbq/psychology-of-personality/prerequisites";
+// The majors Labs pages.
+const majorPage = "/majors/computer-sciences-bs";
 
 const menu = ".site-header .menu-button";
 const logo = ".site-header a.home";
@@ -113,7 +116,7 @@ async function rows(page: Page, paths: readonly string[]): Promise<Row[]> {
 
 async function turnOnLabs(page: Page): Promise<void> {
   await page.goto("/labs");
-  for (const name of ["prerequisites", "gpa-trends"]) {
+  for (const name of ["prerequisites", "gpa-trends", "majors"]) {
     const flag = page.locator(`[data-flag='${name}']`);
     await flag.getByRole("button", { name: "Turn on" }).click();
     await expect(flag).toHaveAttribute("data-flag-on", "");
@@ -186,6 +189,11 @@ for (const width of phoneWidths) {
         const labsPage = await phoneRow(page, prerequisites);
         await expect(page.locator("h1")).toContainText("Prerequisites");
         expect(across(labsPage)).toBe(plain[0]);
+        for (const path of ["/majors", majorPage]) {
+          // Shares the page's cookies, so a 404 means the flag is off.
+          expect((await page.request.get(path)).status(), path).toBe(200);
+          expect(across(await phoneRow(page, path))).toBe(plain[0]);
+        }
       });
     },
   );

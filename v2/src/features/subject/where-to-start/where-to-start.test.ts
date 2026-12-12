@@ -42,6 +42,19 @@ async function render(whereToStart: WhereToStartView): Promise<string> {
 }
 
 describe("WhereToStart", () => {
+  it("renders nothing at all for a subject with no course to suggest", async () => {
+    // PSYCH 202 leads to only one course in the subject, too few to suggest.
+    const html = await render({
+      starting: [course("ngri", "PSYCH 202", 1)],
+      nextSteps: [],
+      source,
+    });
+    expect(html).not.toContain("Where to start");
+    expect(html).not.toContain("data-where-to-start");
+    expect(html).not.toContain("#where-to-start");
+    expect(html).not.toContain("No course in this subject");
+  });
+
   it("lists starting courses, then next steps, with what they lead to", async () => {
     const html = await render({
       starting: [course("abcd", "COMP SCI 220", 263)],
@@ -66,9 +79,7 @@ describe("WhereToStart", () => {
     });
     expect(html).not.toContain("MATH 709");
     expect(html).not.toContain("MATH 96");
-    expect(html).toContain(
-      "No course in this subject both needs no other course first and has several later courses that build on it.",
-    );
+    expect(html).not.toContain("Where to start");
     expect(html).not.toContain("Common next steps");
     expect(html).not.toContain("Report a data issue");
   });
@@ -84,14 +95,14 @@ describe("WhereToStart", () => {
     expect(html).toContain("each of them is counted");
   });
 
-  it("cites the Guide edition and its saved copy, with Report a data issue", async () => {
+  it("cites the Guide edition and its archived copy, with Report a data issue", async () => {
     const html = await render({
       starting: [course("abcd", "COMP SCI 220", 263)],
       nextSteps: [],
       source,
     });
     expect(html).toContain("2026-27 Guide");
-    expect(html).toContain("Saved copy");
+    expect(html).toContain("Archived copy (PDF)");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
   });

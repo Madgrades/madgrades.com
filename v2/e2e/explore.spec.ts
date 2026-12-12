@@ -8,18 +8,19 @@ test.describe(
       request,
     }) => {
       const cases: readonly [string, string][] = [
-        ["/explore", "/search"],
-        ["/explore/course", "/search"],
+        ["/explore", "/subjects"],
+        ["/explore/course", "/subjects"],
         [
           "/explore/courses?subjects=266&instructors=6043085&sort=gpa&page=2",
           "/search?subjects=266&instructors=0006043085",
         ],
         [
           "/explore?minCountAvg=10&minGpaTotal=10&order=desc&page=3&sort=gpa",
-          "/search",
+          "/subjects",
         ],
         ["/explore/subject", "/subjects"],
         ["/explore/subjects?sort=gpa", "/subjects"],
+        ["/explore/subjects?sort=gpa_total", "/subjects?sort=students"],
         ["/explore/instructor", "/instructors"],
         [
           "/explore/instructors?subjects=600&sort=gpa&page=2",

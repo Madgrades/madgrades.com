@@ -66,7 +66,7 @@ const links: readonly {
         <Icon name="menu" size={20} />
       </summary>
     </details>
-    <div class="brand">
+    <div class:list={["brand", { labs: experiments !== undefined }]}>
       <a class="home" href="/" aria-label={t(m.home)}>
         <Logo size={30} />
         <Wordmark class="wordmark" />
@@ -303,30 +303,26 @@ const links: readonly {
 
   /* The logo link, with the Labs line (labs-pill.astro) under the wordmark
      while the visitor has flags on. The line is drawn over the bar's lower
-     edge, not beside the logo, so it takes no width and no height. */
+     half, not beside the logo, so it takes no width and no height. */
   .brand {
-    --bar-height: var(--header-height);
     position: relative;
-    display: flex;
-    align-items: center;
-    height: var(--header-control-height);
   }
 
   /* With the Labs line on, the logo link ends at the wordmark's bottom
-     edge and the wordmark rises to the logo's top, so the line's capitals
-     end about at the logo's bottom and the three read as one block. The
-     Labs target runs from there to the bar's bottom edge (24px on phones),
-     so tapping the name or the logo always goes home. The logo, taller
-     than the link, keeps its whole height as Home through ::after. */
-  .brand:has(> :global(.labs-pill)) .home {
+     edge, with the logo and wordmark at its top, so the line's capitals end
+     about at the logo's bottom and the three read as one block. The Labs
+     target is the 24px from there down, inside the bar on every width, so
+     tapping the name or the logo always goes home. The logo, taller than
+     the link, keeps its whole height as Home through ::after. */
+  .labs .home {
     position: relative;
-    align-self: flex-start;
     align-items: flex-start;
     height: 27px;
-    padding-top: 6px;
+    margin-bottom: 15px;
+    padding-top: 5px;
   }
 
-  .brand:has(> :global(.labs-pill)) .home::after {
+  .labs .home::after {
     position: absolute;
     top: 0;
     left: 0;
@@ -335,17 +331,12 @@ const links: readonly {
     content: "";
   }
 
-  .brand:has(> :global(.labs-pill)) .wordmark {
-    transform: none;
-  }
-
   .brand > :global(.labs-pill) {
     position: absolute;
     top: 27px;
-    bottom: calc((var(--header-control-height) - var(--bar-height)) / 2);
     left: 34px;
-    padding: 0 6px
-      calc((var(--bar-height) - var(--header-control-height)) / 2 + 5px);
+    height: 24px;
+    padding: 0 6px 14px;
   }
 
   .home {
@@ -416,7 +407,6 @@ const links: readonly {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0;
   }
 
   .menu-utilities {
@@ -598,8 +588,6 @@ const links: readonly {
     }
 
     .menu-utilities {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
       gap: var(--space-2);
       margin-top: var(--space-2);
@@ -682,7 +670,6 @@ const links: readonly {
     }
 
     .brand {
-      --bar-height: var(--header-height-phone);
       grid-column: 2;
       grid-row: 1;
     }
@@ -735,10 +722,6 @@ const links: readonly {
 
     .shortlist-phone[hidden] {
       display: none;
-    }
-
-    .search-open {
-      justify-self: end;
     }
 
     .search-open:hover {
@@ -861,27 +844,15 @@ const links: readonly {
       margin: 0 var(--space-4) 0 var(--space-1);
     }
 
-    /* Without the wordmark the Labs line sits centred under the logo. The
-       logo link shrinks to the logo plus the space above it and rises to
-       the bar's top, and the Labs target takes the 24px below it, so
-       neither covers the other. */
-    .search-bar .brand:has(> :global(.labs-pill)) .home {
-      align-self: center;
-      align-items: flex-end;
-      height: 36px;
-      padding-top: 0;
-      transform: translateY(-12px);
+    /* Without the wordmark the Labs line sits centred under the logo,
+       which rises to make room. */
+    .search-bar .labs .home {
+      transform: translateY(-9px);
     }
 
-    .search-bar .brand:has(> :global(.labs-pill)) .home::after {
-      display: none;
-    }
-
-    .search-bar .brand > :global(.labs-pill) {
-      top: auto;
+    .search-bar :global(.labs-pill) {
       left: 15px;
-      height: 24px;
-      padding: 0 2px 11px;
+      padding-inline: 2px;
       transform: translateX(-50%);
     }
   }

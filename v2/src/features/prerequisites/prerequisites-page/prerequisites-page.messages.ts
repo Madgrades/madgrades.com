@@ -46,6 +46,13 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising",
   },
+  resultNotice: /*i18n*/ {
+    id: "prerequisites.resultNotice",
+    message:
+      "Based only on what you tapped. Check your <0>Degree Audit (DARS)</0> before you enroll.",
+    comment:
+      "One line under the live result of the prerequisites checklist; links to the Degree Audit",
+  },
   beforeIt: /*i18n*/ {
     id: "prerequisites.beforeIt",
     message: "Before it",
@@ -120,8 +127,10 @@ export const prerequisitesPageMessages = {
     message: "Requirement met, based on what you checked",
   },
   stillNeededOne: /*i18n*/ {
-    id: "prerequisites.stillNeededOne",
-    message: "Still needed: one of these",
+    id: "prerequisites.stillNeededSingle",
+    message: "Still needed",
+    comment:
+      "Above the one boxed group still needed; the box's own label says how many of it",
   },
   otherWays: /*i18n*/ {
     id: "prerequisites.otherWays",

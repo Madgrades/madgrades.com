@@ -1085,6 +1085,12 @@ msgstr ""
 msgid "course.offeringCadenceHelp"
 msgstr ""
 
+#. One line under the live result of the prerequisites checklist; links to the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.resultNotice"
+msgstr ""
+
 #. Section heading: what a course needs first
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4190,15 +4196,16 @@ msgstr ""
 msgid "entitySelect.startTyping"
 msgstr ""
 
+#. Above the one boxed group still needed; the box's own label says how many of it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.stillNeededSingle"
+msgstr ""
+
 #. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.stillNeededEachGroup"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededOne"
 msgstr ""
 
 #. js-lingui-explicit-id

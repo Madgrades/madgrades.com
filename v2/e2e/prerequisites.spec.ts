@@ -77,7 +77,7 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
       "Requirement met, based on what you checked",
     );
     await expect(page.locator("[data-prereq-before]")).toContainText(
-      "Not official",
+      "Based only on what you tapped.",
     );
     expect(requests).toEqual([]);
     expect(
@@ -130,6 +130,18 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     await expect(needed).not.toContainText("standing");
     await expect(result.locator(".is-other-ways")).toContainText(
       /Or instead:.*standing/,
+    );
+    // One line under the result; the full notice is at the top.
+    await expect(page.locator(".pq-result-notice")).toHaveText(
+      "Based only on what you tapped. Check your Degree Audit (DARS) before you enroll.",
+    );
+    // With one group left, the heading needs no "one from each group".
+    await page
+      .locator("[data-prereq-before] [data-prereq-card='COMP SCI 400']")
+      .click();
+    await expect(groups).toHaveCount(1);
+    await expect(result.locator(".pq-result-line").first()).toHaveText(
+      "Still needed",
     );
   });
 

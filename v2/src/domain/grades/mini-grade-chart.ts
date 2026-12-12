@@ -19,7 +19,10 @@ export const fewGrades = 30;
 /** One grade's bar and label, in view box units to one decimal. */
 export interface MiniGradeBar {
   readonly grade: GpaGrade;
-  /** Whether it's the most common grade. */
+  /**
+   * Whether it's the most common grade, highlighted. Never on a chart of
+   * few grades, where the peak is too uncertain to point at.
+   */
   readonly top: boolean;
   /** The bar, absent for a grade never given. */
   readonly bar:
@@ -60,6 +63,7 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
     return undefined;
   }
   const shares = sharesOf(grades.counts);
+  const few = total < fewGrades;
   return {
     width,
     height,
@@ -70,13 +74,13 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
     top,
     topShare: shares.find((share) => share.grade === top)?.share ?? 0,
     total,
-    few: total < fewGrades,
+    few,
     bars: shares.map((share, index) => {
       // A grade given at all keeps a sliver, so it reads as given.
       const h = share.count === 0 ? 0 : Math.max(1.5, share.share * plotHeight);
       return {
         grade: share.grade,
-        top: share.grade === top,
+        top: !few && share.grade === top,
         bar:
           h === 0
             ? undefined

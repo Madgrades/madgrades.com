@@ -19,7 +19,7 @@ const labels: ChecklistLabels = {
   showMore: {},
   prompt: "Tap the courses you've taken",
   met: "Requirement met, based on what you checked",
-  stillNeededOne: "Still needed: one of these",
+  stillNeededOne: "Still needed",
   stillNeededEach: "Still needed: one from each group",
   neededGroup: {
     subject: { MATH: "One of these MATH courses" },

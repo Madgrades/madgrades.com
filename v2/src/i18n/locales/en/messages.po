@@ -1085,6 +1085,12 @@ msgstr "Based on the last 3 academic years of course schedules."
 msgid "course.offeringCadenceHelp"
 msgstr "Based on the last 3 academic years of course schedules."
 
+#. One line under the live result of the prerequisites checklist; links to the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.resultNotice"
+msgstr "Based only on what you tapped. Check your <0>Degree Audit (DARS)</0> before you enroll."
+
 #. Section heading: what a course needs first
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4190,16 +4196,17 @@ msgstr "Standing"
 msgid "entitySelect.startTyping"
 msgstr "Start typing to see results."
 
+#. Above the one boxed group still needed; the box's own label says how many of it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.stillNeededSingle"
+msgstr "Still needed"
+
 #. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.stillNeededEachGroup"
 msgstr "Still needed: one from each group"
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededOne"
-msgstr "Still needed: one of these"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts

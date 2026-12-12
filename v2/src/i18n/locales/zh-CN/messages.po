@@ -1088,6 +1088,12 @@ msgstr "基于最近 3 个学年的课程安排。"
 msgid "course.offeringCadenceHelp"
 msgstr "基于最近 3 个学年的课程安排。"
 
+#. One line under the live result of the prerequisites checklist; links to the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.resultNotice"
+msgstr "仅根据你勾选的内容。选课前请查看你的 <0>Degree Audit (DARS)</0>。"
+
 #. Section heading: what a course needs first
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4193,16 +4199,17 @@ msgstr "年级身份"
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
 
+#. Above the one boxed group still needed; the box's own label says how many of it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.stillNeededSingle"
+msgstr "仍需"
+
 #. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.stillNeededEachGroup"
 msgstr "仍需：每组各选一项"
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededOne"
-msgstr "还需要：以下之一"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts

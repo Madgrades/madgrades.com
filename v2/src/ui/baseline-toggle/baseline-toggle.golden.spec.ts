@@ -9,5 +9,6 @@ defineGolden({
 defineGolden({
   name: "baseline-toggle-active",
   path: "/courses/gxsj/introduction-to-algorithms?baseline=subject",
-  selector: ".main > .chart-card:first-of-type .baseline-toggle.active",
+  selector:
+    ".main > .chart-card:first-of-type .baseline-toggle[aria-current='true']",
 });

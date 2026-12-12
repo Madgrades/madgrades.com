@@ -23,6 +23,7 @@ import type {
 } from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
+import "../../ui/primitives/segmented/segmented.css";
 import "./prerequisite-checklist.css";
 
 /** How a requirement's open groups read: codes for courses, labels for the rest. */
@@ -313,14 +314,19 @@ function Switch({
     },
   ];
   return (
-    <div className="pq-switch" role="tablist" data-segmented data-js-only>
+    <div
+      className="pq-switch segmented"
+      role="tablist"
+      data-segmented
+      data-js-only
+    >
       {sides.map((side) => (
         <button
           key={side.kind}
           type="button"
           role="tab"
           id={side.id}
-          className={`pq-switch-side${tab === side.kind ? " is-current" : ""}`}
+          className="segment pq-switch-side"
           aria-selected={tab === side.kind}
           aria-controls={side.kind}
           data-prereq-tab={side.kind}

@@ -22,7 +22,7 @@ added here in the same PR.
 | `v2/e2e/` | Playwright journeys and the page screenshot spec |
 | `v2/scripts/` | The bundle budget check and the Lighthouse run |
 | `v2/integrations/` | Astro build integrations: `preload-pages` writes the server start file that loads every page before listening |
-| `v2/proto/descriptor.binpb` | The api-v2 descriptor, vendored from the API repo; `buf generate` makes `src/gen/` from it |
+| `v2/proto/descriptor.binpb` | The api-v2 descriptor, built from the API repo's protos (`npm run proto:sync`) and committed; `buf generate` makes `src/gen/` from it |
 | `docs/` | Architecture, decisions, design, testing, deployment, performance |
 
 ## System diagram

@@ -183,6 +183,25 @@ reference, not a dashboard.
   404 page.
 - No sign-in: the site has no accounts.
 
+### Header (owner, 2026-12-12)
+
+One header, `SiteHeader`, on every page, laid out the same way whatever
+the page, scroll position, Labs flags or NEW bar.
+
+- Phones (below 768px): the menu button is always first, on the left, at
+  the same x on every page. Elsewhere the logo is centred and the search
+  button is on the right, the most common mobile pattern (Material's top
+  app bar, most news and university sites). On /search the box is the
+  search, so the logo icon follows the menu and the box fills the rest of
+  the one row, with no search button.
+- Tablets (768px to 1119px): the menu button, the logo, then the box.
+- Desktop: the logo on the left, the search box, the links, the icons on
+  the right.
+- The Labs line and the NEW bar never move these sideways; the bar only
+  moves the header down.
+- Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
+  every page kind at 375px and on desktop.
+
 ### Footnotes (owner, 2026-12-11)
 
 A † is a footnote mark, and readers expect its footnote further down the

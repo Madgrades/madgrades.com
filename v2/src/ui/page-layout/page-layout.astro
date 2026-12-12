@@ -44,6 +44,7 @@ import SeasonalAmbiance from "../seasonal-ambiance/seasonal-ambiance.astro";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
 import SiteHeader from "../site-header/site-header.astro";
+import { iconSpriteMarkup } from "../icon/icon-markup.ts";
 import type { NavItem } from "../site-header/nav-item.ts";
 import type { SearchBar } from "../site-header/search-bar.ts";
 import { pageLayoutMessages as m } from "./page-layout.messages.ts";
@@ -554,6 +555,7 @@ const printDate = formatCampusDate(chrome.now);
         <span class="print-tagline">{t(m.printMasthead)}</span>
       </div>
     </div>
+    <Fragment set:html={iconSpriteMarkup().html} />
     <main id="content">
       <slot />
     </main>

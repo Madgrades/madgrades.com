@@ -97,6 +97,18 @@ const maxPageSize = 100;
 const versionTtlMs = 60_000;
 
 /**
+ * Fills the cache for a data version before visitors move to it, or just
+ * after the server starts (src/api/server/cache-warmup.ts). Visitors stay
+ * on the cache generation they have until it settles, at most
+ * `warmLimitMs`; `signal` aborts when that time is up, so it starts no
+ * more renders.
+ */
+export type Warmup = (version: string, signal: AbortSignal) => Promise<void>;
+
+/** The longest visitors stay on a release the API has moved past. */
+const warmLimitMs = 60_000;
+
+/**
  * Every item of a List: the first page says how many there are, then every
  * other page is read at once with `skip` (AIP-158), not one after another.
  */
@@ -149,6 +161,9 @@ export class MadgradesApi {
   /** The last version GetVersion answered, and when that check started. */
   #dataVersion: { value: string; checkedAt: number } | undefined;
   #checkingVersion = false;
+  /** A release being warmed before visitors move to it. */
+  #warmingVersion: string | undefined;
+  #warmup: Warmup | undefined;
 
   readonly #now: () => number;
 
@@ -193,6 +208,34 @@ export class MadgradesApi {
   }
 
   /**
+   * The API for one warm-up render of `version`, the release being warmed
+   * or the current one, whose calls `timing` records.
+   */
+  forWarmup(version: string, timing: ApiTiming): VisitorApi {
+    return new VisitorApi(
+      this,
+      timing,
+      {
+        contextValues: createContextValues().set(pageKey, crypto.randomUUID()),
+      },
+      version,
+    );
+  }
+
+  /**
+   * Calls `warmup` when the server first learns the data version, and for
+   * every later release before visitors move to it.
+   */
+  onNewVersion(warmup: Warmup): void {
+    this.#warmup = warmup;
+  }
+
+  /** The release a warm-up render fills: the one being warmed, if any. */
+  get warmupVersion(): string | undefined {
+    return this.#warmingVersion ?? this.#dataVersion?.value;
+  }
+
+  /**
    * @internal The data version to cache under, or undefined until the first
    * GetVersion answers. Never waits: when a check is due, it starts in the
    * background and this request uses what is known, so no page waits on it.
@@ -206,9 +249,7 @@ export class MadgradesApi {
       this.#version
         .getVersion({ name: "version" }, options)
         .then(
-          (v) => {
-            this.#dataVersion = { value: v.dataVersion, checkedAt: now };
-          },
+          (v) => this.#learnVersion(v.dataVersion, now),
           (error: unknown) => {
             // Cached answers keep serving; the next request checks again.
             console.error("GetVersion failed", error);
@@ -219,6 +260,58 @@ export class MadgradesApi {
         });
     }
     return known?.value;
+  }
+
+  /**
+   * Takes the version GetVersion answered. A new release is warmed first,
+   * in a cache generation of its own, while visitors keep the one they
+   * have; no other check starts until it settles.
+   */
+  async #learnVersion(version: string, checkedAt: number): Promise<void> {
+    const known = this.#dataVersion?.value;
+    if (
+      known === undefined ||
+      version === known ||
+      this.#warmup === undefined
+    ) {
+      this.#switchTo(version, checkedAt);
+      if (known === undefined && this.#warmup !== undefined) {
+        void this.#warm(this.#warmup, version);
+      }
+      return;
+    }
+    this.#metadataCache.prepare(version);
+    this.#queryCache.prepare(version);
+    this.#warmingVersion = version;
+    await this.#warm(this.#warmup, version);
+    this.#warmingVersion = undefined;
+    this.#switchTo(version, this.#now());
+  }
+
+  /**
+   * Runs a warm-up for at most `warmLimitMs`, then aborts it, so it can't
+   * run on into the next release's; its failure is logged.
+   */
+  async #warm(warmup: Warmup, version: string): Promise<void> {
+    const abort = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, warmLimitMs);
+    });
+    try {
+      await Promise.race([warmup(version, abort.signal), limit]);
+    } catch (error) {
+      console.error("Cache warm-up failed", error);
+    } finally {
+      clearTimeout(timer);
+      abort.abort();
+    }
+  }
+
+  #switchTo(version: string, checkedAt: number): void {
+    this.#dataVersion = { value: version, checkedAt };
+    this.#metadataCache.promote(version);
+    this.#queryCache.promote(version);
   }
 
   /**
@@ -328,11 +421,19 @@ export class VisitorApi {
   readonly #api: MadgradesApi;
   readonly #timing: ApiTiming;
   readonly #options: CallOptions;
+  /** A warm-up's release; visitors' calls use the current one. */
+  readonly #version: string | undefined;
 
-  constructor(api: MadgradesApi, timing: ApiTiming, options: CallOptions) {
+  constructor(
+    api: MadgradesApi,
+    timing: ApiTiming,
+    options: CallOptions,
+    version?: string,
+  ) {
     this.#api = api;
     this.#timing = timing;
     this.#options = options;
+    this.#version = version;
   }
 
   #cached<T>(
@@ -340,7 +441,7 @@ export class VisitorApi {
     load: (options: CallOptions) => Promise<T>,
     bucket: "metadata" | "query" = "query",
   ): Promise<T> {
-    const version = this.#api.dataVersion(this.#options);
+    const version = this.#version ?? this.#api.dataVersion(this.#options);
     return this.#timing.record((missed) =>
       this.#api.cached(
         version,

@@ -233,6 +233,10 @@ function watchPage(): void {
  */
 export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
   openStyles = styles;
+  // A popup an island opened before this ran gets its styles now.
+  if (sheet.open) {
+    ensureSheetStyles();
+  }
   watchPage();
   sheet.addEventListener("close", () => {
     // A Back already on its way takes the entry; a second would leave

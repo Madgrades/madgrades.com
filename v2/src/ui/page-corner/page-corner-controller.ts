@@ -6,22 +6,15 @@ import {
   shouldWelcome,
   writeStored,
 } from "../../site/whats-new/whats-new-seen.ts";
+import overlayCss from "../overlay-sheet/overlay-sheet-open.css?inline";
+import {
+  openOverlay,
+  watchOverlay,
+} from "../primitives/overlay/overlay-history.ts";
 import cornerCss from "./page-corner.css?inline";
 
 /** Which content the peel shows: the latest entries, or the beta welcome. */
 type PeelMode = "latest" | "welcome";
-
-interface PeelState {
-  readonly whatsNewPeel: true;
-}
-
-function isPeelState(state: unknown): state is PeelState {
-  return (
-    typeof state === "object" &&
-    state !== null &&
-    (state as Partial<PeelState>).whatsNewPeel === true
-  );
-}
 
 /** A click that should follow the link as usual (new tab, download). */
 function isModifiedClick(event: MouseEvent): boolean {
@@ -35,14 +28,16 @@ function isModifiedClick(event: MouseEvent): boolean {
 }
 
 /**
- * Wires the page corner: the unseen dot, opening the peel on a click (one
- * history entry, so one Back closes it, as filter sheets do), closing it on
- * Escape, the close button or a tap outside, and the one-time beta welcome.
+ * Wires the page corner: the unseen dot, opening the peel on a click, and
+ * the one-time beta welcome. The peel draws its own frame (a page turning
+ * from the corner), but opens, closes and takes its one history entry
+ * through the overlay shell's controller, like every popup.
  */
 export function watchPageCorner(): void {
   const corner =
     document.querySelector<HTMLAnchorElement>("[data-page-corner]");
   const peel = document.querySelector<HTMLDialogElement>("dialog[data-peel]");
+  // Without <dialog> support the corner stays a link to /whats-new.
   if (
     corner === null ||
     peel === null ||
@@ -87,7 +82,7 @@ export function watchPageCorner(): void {
     // fold travels just past the page's far corner. Read once per open.
     const top = Math.max(0, corner.getBoundingClientRect().top);
     peel.style.setProperty("--peel-top", `${String(top)}px`);
-    peel.showModal();
+    openOverlay(peel);
     const height = peel.getBoundingClientRect().height;
     peel.style.setProperty(
       "--peel-reach",
@@ -96,18 +91,6 @@ export function watchPageCorner(): void {
     corner.setAttribute("aria-expanded", "true");
     writeStored(seenEntryKey, latest);
     syncDot();
-    // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
-    // a client-side navigation: the URL stays the same.
-    // eslint-disable-next-line no-restricted-syntax
-    history.pushState({ whatsNewPeel: true } satisfies PeelState, "");
-  };
-
-  const requestClose = (): void => {
-    if (isPeelState(history.state)) {
-      history.back();
-    } else {
-      peel.close();
-    }
   };
 
   corner.addEventListener("click", (event) => {
@@ -117,40 +100,14 @@ export function watchPageCorner(): void {
     event.preventDefault();
     open("latest");
   });
-  peel
-    .querySelector<HTMLButtonElement>("[data-peel-close]")
-    ?.addEventListener("click", requestClose);
-  // Escape.
-  peel.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    requestClose();
-  });
-  // A tap outside the page lands on the dialog's backdrop.
-  peel.addEventListener("click", (event) => {
-    if (event.target === peel) {
-      requestClose();
-    }
-  });
+  // Escape, the close button, a tap outside the page and Back.
+  watchOverlay(peel, overlayCss);
   peel.addEventListener("close", () => {
     corner.setAttribute("aria-expanded", "false");
     corner.focus({ preventScroll: true });
   });
 
-  const syncWithHistory = (): void => {
-    if (peel.open && !isPeelState(history.state)) {
-      peel.close();
-    }
-  };
-  // A reload on the peel's entry starts closed; drop the stale state so the
-  // next open pushes one fresh entry.
-  if (isPeelState(history.state)) {
-    history.replaceState(null, "");
-  }
-  addEventListener("popstate", syncWithHistory);
-  addEventListener("pageshow", () => {
-    syncWithHistory();
-    syncDot();
-  });
+  addEventListener("pageshow", syncDot);
 
   if (
     shouldWelcome(

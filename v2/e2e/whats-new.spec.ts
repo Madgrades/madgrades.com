@@ -61,7 +61,7 @@ test.describe("what's new", { tag: "@journey:whats-new" }, () => {
     // Keyboard: Enter on the focused corner opens it again.
     await page.keyboard.press("Enter");
     await expect(dialog).toBeVisible();
-    await dialog.locator("[data-peel-close]").click();
+    await dialog.locator("[data-closes-sheet]").click();
     await expect(dialog).toBeHidden();
 
     // One Back closes the peel and stays on the page.

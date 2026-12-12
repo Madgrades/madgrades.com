@@ -1,38 +1,26 @@
 ---
-// Shared native <dialog> for sharing the current view: a Madgrades-themed QR
+// Sharing the current view, in the overlay shell: a Madgrades-themed QR
 // code, the link on one bar with its own Copy, and Share link for the system
 // share sheet where the browser has one.
 // The QR encoder and controller load lazily on first click so initial JS stays
 // minimal and CLS stays 0.
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import OverlaySheet from "../overlay-sheet/overlay-sheet.astro";
 import { shareButtonMessages as m } from "./share-button.messages.ts";
-
-const titleId = "share-drawer-title";
 ---
 
-<dialog
+<OverlaySheet
+  id="share-drawer"
+  title={t(m.drawerTitle)}
+  closeLabel={t(m.close)}
+  wide="card"
+  fit="content"
   class="share-drawer"
-  data-share-drawer
-  aria-labelledby={titleId}
-  aria-modal="true"
+  data-share-drawer=""
 >
-  <div class="drawer-head">
-    <div class="drawer-titles">
-      <h2 id={titleId}>{t(m.drawerTitle)}</h2>
-      <p class="drawer-subtitle" data-share-subtitle hidden></p>
-    </div>
-    <button
-      type="button"
-      class="drawer-close"
-      data-share-close
-      aria-label={t(m.close)}
-    >
-      <Icon name="close" size={20} />
-    </button>
-  </div>
-
   <div class="drawer-body">
+    <p class="drawer-subtitle" data-share-subtitle hidden></p>
     <div class="qr-card" data-share-qr data-qr-alt={t(m.qrAlt)}></div>
 
     <div class="link-bar" data-share-link-bar data-copied="false">
@@ -135,7 +123,7 @@ const titleId = "share-drawer-title";
     >
     </div>
   </div>
-</dialog>
+</OverlaySheet>
 
 <script>
   import type { CitationTarget } from "../../domain/share/citation.ts";

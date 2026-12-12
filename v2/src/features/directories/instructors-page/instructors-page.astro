@@ -19,6 +19,7 @@ import type {
   InstructorsDirectory,
   InstructorsDirectoryQuery,
 } from "../load-instructors-directory.ts";
+import "../../../ui/directory-row/directory-index.css";
 import { instructorsPageMessages as m } from "./instructors-page.messages.ts";
 
 interface Props {
@@ -148,7 +149,7 @@ const nameMatches = matchRows(
 
   <div class="results" data-instructors-results>
     <ol
-      class="index instructors-skel"
+      class="directory-index index instructors-skel"
       data-instructors-skeleton
       aria-hidden="true"
     >
@@ -172,7 +173,7 @@ const nameMatches = matchRows(
     {directory.entries.length === 0 ? (
       <p class="empty">{t(m.empty)}</p>
     ) : (
-      <ol class="index">
+      <ol class="directory-index index">
         {directory.entries.map((entry, index) => (
           <li>
             <DirectoryRow
@@ -217,12 +218,7 @@ const nameMatches = matchRows(
   }
 
   .index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
-    margin: 0 0 var(--space-5);
-    padding: 0;
-    list-style: none;
+    margin-bottom: var(--space-5);
   }
 
   .index.instructors-skel {
@@ -263,10 +259,6 @@ const nameMatches = matchRows(
   @media (max-width: 767px) {
     .instructors-directory {
       padding-top: var(--space-4);
-    }
-
-    .index {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

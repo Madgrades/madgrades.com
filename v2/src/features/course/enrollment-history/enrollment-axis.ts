@@ -32,15 +32,24 @@ export function countAxis(largest: number): CountAxis {
 
 /**
  * Which of `count` terms get an x-axis label: the first, the last and
- * evenly spaced ones between, `labels` in all.
+ * evenly spaced ones between, `labels` at most. Rounding can put a label a
+ * single slot from the next on a short range, so a label nearer than about
+ * one even step to the last kept one, or to the last term, is left out.
  */
 export function labelledIndexes(count: number, labels: number): Set<number> {
   if (count <= labels) {
     return new Set(Array.from({ length: count }, (_, i) => i));
   }
-  return new Set(
-    Array.from({ length: labels }, (_, i) =>
-      Math.round((i * (count - 1)) / (labels - 1)),
-    ),
-  );
+  const spacing = (count - 1) / (labels - 1);
+  const closest = spacing * 0.75;
+  const kept = [0];
+  for (let i = 1; i < labels - 1; i++) {
+    const index = Math.round(i * spacing);
+    const previous = kept.at(-1) ?? 0;
+    if (index - previous >= closest && count - 1 - index >= closest) {
+      kept.push(index);
+    }
+  }
+  kept.push(count - 1);
+  return new Set(kept);
 }

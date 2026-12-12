@@ -458,7 +458,11 @@ const headlineWords = t(m.headline)
     /* The beta and rollout bars sit above the header, so the hero leaves
        room for them too and still ends, with its scroll cue, at the screen's
        bottom. */
-    :global(body:has([data-beta-banner], [data-rollout-banner])) .home-hero {
+    :global(
+        html:not([data-bar-hidden])
+          body:has([data-beta-banner], [data-rollout-banner])
+      )
+      .home-hero {
       min-height: calc(
         100svh - var(--header-height-phone) - var(--beta-banner-height-phone)
       );

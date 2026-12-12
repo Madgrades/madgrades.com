@@ -243,6 +243,9 @@ for (const [locale, text] of Object.entries(hintText)) {
         test(`moves nothing down at ${name}`, async ({ page }) => {
           await page.setViewportSize({ width, height });
           await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
           // Fails, rather than passing on nothing, if the course loses
           // its hint.
           const hint = page.locator(".course-heading .drift-hint");
@@ -261,6 +264,9 @@ for (const [locale, text] of Object.entries(hintText)) {
         test(`stays whole and readable at ${name}`, async ({ page }) => {
           await page.setViewportSize({ width, height });
           await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
           const hint = page.locator(".course-heading .drift-hint");
           await expect(hint).toHaveText(text);
           // Not clipped: its box shows all its text, inside the page.

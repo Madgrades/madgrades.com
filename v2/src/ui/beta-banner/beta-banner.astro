@@ -6,7 +6,8 @@
 // - rollout: the same bar on madgrades.com for the new variant (and locally
 //   with ?rollout=1), whose classic link switches the visitor in place.
 // The visitor's own experiments show in the header instead (labs-pill.astro),
-// so turning one on adds no bar.
+// so turning one on adds no bar. Its x hides it for 30 days (bar-hidden.ts),
+// and the header menu and the footer keep the way back to classic.
 import { t } from "../../i18n/i18n.ts";
 import { betaFeedbackHref } from "../../site/beta-preview.ts";
 import Icon from "../icon/icon.astro";
@@ -67,11 +68,43 @@ const rollout = props.kind === "rollout";
         <span class="beta-long">{t(m.sendFeedback)}</span>
         <span class="beta-short">{t(m.sendFeedbackShort)}</span>
       </a>
+      <button
+        type="button"
+        class="beta-dismiss"
+        aria-label={t(m.dismiss)}
+        title={t(m.dismiss)}
+        data-bar-dismiss
+      >
+        <Icon name="close" size={14} />
+      </button>
     </div>
   </div>
 </aside>
 
+<script>
+  import { hideBar } from "../../site/bar-hidden.ts";
+
+  for (const button of document.querySelectorAll("[data-bar-dismiss]")) {
+    button.addEventListener("click", () => {
+      hideBar(window);
+      // The x is gone with the bar; focus moves to the header just below
+      // it, so the next Tab reaches the menu and logo, not the page's top.
+      const header = document.querySelector<HTMLElement>("header.site-header");
+      if (header !== null) {
+        header.tabIndex = -1;
+        header.focus({ preventScroll: true });
+      }
+    });
+  }
+</script>
+
 <style>
+  /* Hidden before first paint once dismissed (page-layout.astro's head
+     script), so it never flashes. */
+  :global(html[data-bar-hidden]) .beta-banner {
+    display: none;
+  }
+
   .beta-banner {
     background: var(--color-tint);
     border-bottom: 1px solid var(--color-divider);
@@ -85,8 +118,10 @@ const rollout = props.kind === "rollout";
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2) var(--space-4);
-    min-height: 38px;
-    padding-block: var(--space-1);
+    /* One thin line, 32px with the border, so it costs the first screen as
+       little as it can. */
+    min-height: 31px;
+    padding-block: 0;
   }
 
   .beta-label {
@@ -152,14 +187,50 @@ const rollout = props.kind === "rollout";
     display: none;
   }
 
+  .beta-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* 44px wide, so a tap meant for it can't land on the What's new corner
+       just below; as tall as the 32px bar allows (31px plus its border). */
+    width: 44px;
+    height: 31px;
+    margin-right: calc(-1 * var(--space-3));
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .beta-dismiss:hover {
+    color: var(--color-link-hover);
+  }
+
+  .beta-dismiss:active {
+    opacity: 0.7;
+  }
+
+  /* Without JavaScript the x could not remember anything. */
+  @media (scripting: none) {
+    .beta-dismiss {
+      display: none;
+    }
+  }
+
   /* Phones get one row: the badge plus short link labels. The sentence and
-     long labels would wrap onto a second line below 768px. */
+     long labels would wrap onto a second line below 768px. Each link fills
+     the bar's height as its tap target. */
   @media (max-width: 767px) {
     .beta-inner {
       flex-wrap: nowrap;
       gap: var(--space-3);
       min-height: calc(var(--beta-banner-height-phone) - 1px);
-      padding-block: var(--space-1);
     }
 
     .beta-actions {
@@ -175,8 +246,9 @@ const rollout = props.kind === "rollout";
       display: inline;
     }
 
-    .beta-link {
-      min-height: 36px;
+    .beta-link,
+    .beta-dismiss {
+      min-height: calc(var(--beta-banner-height-phone) - 1px);
     }
   }
 </style>

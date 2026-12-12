@@ -2,6 +2,7 @@ import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import type { Season } from "../../domain/season/season.ts";
 import { withLocale, type RenderLocale } from "../../i18n/i18n.ts";
+import type { ClassicLink } from "../../site/classic-link.ts";
 import SiteFooter from "./site-footer.astro";
 
 async function render(
@@ -132,7 +133,7 @@ describe("SiteFooter links", () => {
 describe("SiteFooter's classic link", () => {
   async function renderWith(
     locale: RenderLocale,
-    classicChoiceHref: string | undefined,
+    classic: ClassicLink | undefined,
   ): Promise<string> {
     const container = await AstroContainer.create();
     return withLocale(locale, () =>
@@ -141,26 +142,39 @@ describe("SiteFooter's classic link", () => {
           updatedTerm: "Fall 2025",
           uptime: { kind: "up", percent: 99.9 },
           now: new Date("2031-03-01T12:00:00Z"),
-          classicChoiceHref,
+          classic,
         },
       }),
     );
   }
 
   it("links to classic Madgrades during the rollout", async () => {
-    const html = await renderWith("en", "/search?query=x&variant=classic");
+    const html = await renderWith("en", {
+      kind: "rollout",
+      href: "/search?query=x&variant=classic",
+    });
     expect(html).toMatch(
       /<a href="\/search\?query=x&amp;variant=classic" rel="nofollow" data-classic-choice[^>]*>\s*Use classic Madgrades\s*<\/a>/,
     );
   });
 
+  it("opens the same page on madgrades.com in a new tab on the beta", async () => {
+    const html = await renderWith("en", {
+      kind: "beta",
+      href: "https://madgrades.com/about",
+    });
+    expect(html).toMatch(
+      /<a[^>]*href="https:\/\/madgrades\.com\/about"[^>]*target="_blank"[^>]*data-classic-choice/,
+    );
+  });
+
   it("is translated", async () => {
-    expect(await renderWith("zh-CN", "/?variant=classic")).toContain(
-      "使用经典版 Madgrades",
-    );
-    expect(await renderWith("es", "/?variant=classic")).toContain(
-      "Usar Madgrades clásico",
-    );
+    expect(
+      await renderWith("zh-CN", { kind: "rollout", href: "/?variant=classic" }),
+    ).toContain("使用经典版 Madgrades");
+    expect(
+      await renderWith("es", { kind: "rollout", href: "/?variant=classic" }),
+    ).toContain("Usar Madgrades clásico");
   });
 
   it("is absent outside the rollout", async () => {

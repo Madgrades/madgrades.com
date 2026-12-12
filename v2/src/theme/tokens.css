@@ -64,8 +64,11 @@
   --color-qr-bg: #ffffff;
   --color-qr-ink: #1f1c17;
   --color-qr-eye: #c5050c;
-  --color-season-winter-1: rgba(120, 140, 162, 0.38);
-  --color-season-winter-2: rgba(155, 172, 190, 0.28);
+  /* Snow on paper: white flakes with a thin cool edge, like snow on a white
+     roof; the dark theme needs no edge. */
+  --color-season-winter-1: #ffffff;
+  --color-season-winter-2: #f6f8fb;
+  --color-season-winter-edge: rgba(96, 112, 132, 0.5);
   --color-season-spring-1: rgba(212, 132, 146, 0.36);
   --color-season-spring-2: rgba(229, 170, 178, 0.32);
   --color-season-newyear-1: rgba(186, 142, 48, 0.42);
@@ -153,6 +156,7 @@
   --color-info-text: #a9d1c4;
   --color-season-winter-1: rgba(236, 240, 246, 0.42);
   --color-season-winter-2: rgba(205, 216, 230, 0.26);
+  --color-season-winter-edge: transparent;
   --color-season-spring-1: rgba(242, 168, 180, 0.38);
   --color-season-spring-2: rgba(232, 196, 202, 0.28);
   --color-season-newyear-1: rgba(240, 202, 108, 0.46);

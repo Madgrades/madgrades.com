@@ -1,25 +1,38 @@
 ---
-// A major's page: its name, a notice that it isn't official, its requirement
-// groups as the Guide groups them, each course a card with its grades, then
-// one order through its core courses, and the Guide cited below. The cards
-// come first: the order is an extra.
+// A major's page, short enough to read on a phone: its name and a notice
+// that it isn't official, then an overview with one line per requirement,
+// one possible order semester by semester, and each requirement's courses
+// as compact rows. A choice shows its 3 most taken courses first and folds
+// the rest; the catalog is cited below.
 import type { MajorView } from "../../../domain/program/major.ts";
+import {
+  formatAndList,
+  formatList,
+  formatOrList,
+} from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
-import CourseCard from "../../../ui/course-card/course-card.astro";
-import HelpTip from "../../../ui/help-tip/help-tip.astro";
+import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import { groupSummary } from "./group-summary.ts";
 import { majorPageMessages as m } from "./major-page.messages.ts";
-import { majorSections, shownLines } from "./major-sections.ts";
+import {
+  majorSections,
+  shownChoices,
+  type GroupSection,
+  type OptionEntry,
+} from "./major-sections.ts";
+import { termPlan, type PlanSlot } from "./term-plan.ts";
 
 interface Props {
   major: MajorView;
 }
 const { major } = Astro.props;
-const { groups, order } = majorSections(major);
+const { groups } = majorSections(major);
+const plan = termPlan(groups, major.links);
 const citation = major.citation;
 const guideHref =
   citation === undefined
@@ -27,25 +40,99 @@ const guideHref =
     : citation.page === undefined
       ? citation.pdfUrl
       : `${citation.pdfUrl}#page=${citation.page}`;
+const darsHref = "https://registrar.wisc.edu/dars/";
 const noticeLinks = [
   {
     href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
     external: true,
   },
-  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: darsHref, external: true },
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
-const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
-  switch (rule.kind) {
+const ruleText = (group: GroupSection): string => {
+  switch (group.rule.kind) {
     case "all":
-      return t(m.ruleAll);
+      // "Take all of these" would hide a line's choice, so a group with
+      // one counts its lines instead ("Take both"), each choice boxed.
+      return group.lines.some((line) => line.length > 1)
+        ? t(m.ruleAllLines, { count: group.lines.length })
+        : t(m.ruleAll);
     case "courses":
-      return t(m.ruleCourses, { count: rule.count });
+      return t(m.ruleCourses, { count: group.rule.count });
     case "credits":
-      return t(m.ruleCredits, { count: rule.count });
+      return t(m.ruleCredits, { count: group.rule.count });
     case "unstated":
       return t(m.ruleUnstated);
   }
+};
+const summaryText = (group: GroupSection): string => {
+  const summary = groupSummary(group);
+  switch (summary.kind) {
+    case "listed":
+      return formatAndList(summary.codes);
+    case "all":
+      return t(m.summaryAll, { count: summary.count });
+    case "allLines":
+      return t(m.summaryAllLines, { count: summary.count });
+    case "pick":
+      return summary.pairs
+        ? t(m.summaryPickOptions, {
+            count: summary.count,
+            total: summary.total,
+          })
+        : t(m.summaryPick, { count: summary.count, total: summary.total });
+    case "credits":
+      return summary.total === undefined
+        ? t(m.summaryCreditsListed, { count: summary.count })
+        : t(m.summaryCredits, { count: summary.count, total: summary.total });
+    case "unstated":
+      return t(m.summaryUnstated, { count: summary.total });
+  }
+};
+// Single-course options as the plan names them: "COMP SCI 537, 564", where
+// a course after one in the same subject drops the subject.
+const optionLabels = (options: readonly OptionEntry[]): string[] => {
+  let previous: string | undefined;
+  return options.map((option) => {
+    const code = option.courses[0]?.codes[0] ?? option.courses[0]?.listing;
+    if (code === undefined) {
+      return "";
+    }
+    const subject = code.replace(/\s+\S+$/, "");
+    const label = subject === previous ? code.slice(subject.length + 1) : code;
+    previous = subject;
+    return label;
+  });
+};
+const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
+  if (slot.kind === "elective") {
+    return t(m.slotElective, {
+      count: slot.count,
+      credits: slot.credits,
+      group: slot.heading,
+    });
+  }
+  // Pairs make a list of codes hard to read, so they're counted instead.
+  if (slot.options.some((option) => option.courses.length > 1)) {
+    return t(m.slotChoiceOptions, {
+      group: slot.heading,
+      count: slot.count,
+      total: slot.options.length,
+    });
+  }
+  const named = 3;
+  return slot.options.length <= named
+    ? t(m.slotChoice, {
+        group: slot.heading,
+        count: slot.count,
+        options: formatOrList(optionLabels(slot.options)),
+      })
+    : t(m.slotChoiceMore, {
+        group: slot.heading,
+        count: slot.count,
+        options: formatList(optionLabels(slot.options.slice(0, 2))),
+        rest: slot.options.length - 2,
+      });
 };
 ---
 
@@ -70,6 +157,64 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     </p>
   </aside>
 
+  {groups.length > 0 && (
+    <nav class="overview" data-major-overview aria-labelledby="major-overview">
+      <h2 id="major-overview" class="overview-heading">
+        {t(m.overviewHeading)}
+      </h2>
+      <ul>
+        {groups.map((group) => (
+          <li>
+            <RichText
+              message={t(m.overviewLine, {
+                group: group.heading,
+                rule: summaryText(group),
+              })}
+              links={[{ href: `#${group.id}` }]}
+            />
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  {plan.length > 0 && (
+    <section class="order" data-major-order>
+      <SectionHeader title={t(m.orderHeading)} />
+      <p class="order-scope">
+        <RichText
+          message={t(m.orderScope)}
+          links={[{ href: darsHref, external: true }]}
+        />
+      </p>
+      <ol class="terms">
+        {plan.map((term) => (
+          <li class="term">
+            <span class="term-label">
+              {t(m.term, { year: term.year, season: term.season })}
+            </span>
+            <ul class="slots">
+              {term.slots.map((slot) => (
+                <li>
+                  {slot.kind === "course" ? (
+                    <SubjectChip
+                      label={slot.course.codes[0] ?? slot.course.listing}
+                      href={slot.course.href}
+                    />
+                  ) : (
+                    <a class="slot" href={`#${slot.groupId}`} data-major-slot>
+                      {slotText(slot)}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
   <section class="requirements" data-major-requirements>
     <SectionHeader title={t(m.requirementsHeading)} />
     {groups.length === 0 && (
@@ -86,31 +231,40 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       </p>
     )}
     {groups.map((group) => {
-      // A group we couldn't read the rule of shows no cards: its courses
-      // wait folded, as plain rows, so the page stays light and nothing in
-      // it reads as required.
+      // A choice shows its most taken courses and folds the rest; a group
+      // we couldn't read the rule of folds all of them, so nothing in it
+      // reads as required. "Take all" groups list every course.
       const unstated = group.rule.kind === "unstated";
-      const shown = unstated ? [] : group.lines.slice(0, shownLines);
-      const hidden = unstated ? group.lines : group.lines.slice(shownLines);
+      const folds =
+        unstated ||
+        (group.rule.kind !== "all" && group.lines.length > shownChoices + 1);
+      const shown = unstated
+        ? []
+        : folds
+          ? group.lines.slice(0, shownChoices)
+          : group.lines;
+      const hidden = folds ? group.lines.slice(shown.length) : [];
       type Line = (typeof group.lines)[number];
       type Course = Line[number]["courses"][number];
       const renderCourse = (course: Course) =>
         course.href === undefined ? (
           <div class="unlisted">
+            <span class="unlisted-code">
+              {course.codes[0] ?? course.listing}
+            </span>
             <span class="unlisted-title">
               {course.title === "" ? course.listing : course.title}
+              <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
             </span>
-            {course.title !== "" && (
-              <span class="unlisted-code">{course.listing}</span>
-            )}
-            <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
           </div>
         ) : (
-          <CourseCard
-            title={course.title}
-            codes={course.codes}
+          <DirectoryRow
+            name={course.title}
+            code={course.codes[0] ?? course.listing}
             href={course.href}
             grades={course.grades}
+            wrap
+            inlineCode
           />
         );
       // Courses one option takes together, such as MATH 211 and MATH 213,
@@ -139,67 +293,20 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
           )}
         </li>
       );
-      // A folded line: the code and title only, no card or grade bars.
-      const renderLightCourse = (course: Course) =>
-        course.href === undefined ? (
-          <span class="light">
-            <b>{course.listing}</b>
-            {course.title !== "" && ` ${course.title}`}
-          </span>
-        ) : (
-          <a class="light" href={course.href}>
-            <b>{course.codes[0] ?? course.listing}</b> {course.title}
-          </a>
-        );
-      const renderLightOption = (option: Line[number]) =>
-        option.courses.length > 1 ? (
-          <span class="light-group">
-            <span class="nested-label">{t(m.allOfThese)}</span>
-            {option.courses.map(renderLightCourse)}
-          </span>
-        ) : (
-          option.courses.map(renderLightCourse)
-        );
-      const renderLightLine = (options: Line) => (
-        <li>
-          {options.length > 1 ? (
-            <span class="light-group">
-              <span class="nested-label">{t(m.oneOfThese)}</span>
-              {options.map(renderLightOption)}
-            </span>
-          ) : (
-            options.map(renderLightOption)
-          )}
-        </li>
-      );
-      // "Take all of these" would hide a line's choice, so a group with
-      // one counts its lines instead ("Take both"), each choice boxed.
-      const hasChoice = group.lines.some((line) => line.length > 1);
-      const rule =
-        group.rule.kind === "all" && hasChoice
-          ? t(m.ruleAllLines, { count: group.lines.length })
-          : ruleText(group.rule);
       return (
         <section class="group" id={group.id} data-major-group>
           <h3 class="group-heading">{group.heading}</h3>
-          <p class:list={["rule", { unstated }]}>
-            {rule}
-            {unstated && (
-              <>
-                {" "}
-                <HelpTip text={t(m.unstatedHelp)} align="end" />
-              </>
-            )}
-          </p>
+          <p class:list={["rule", { unstated }]}>{ruleText(group)}</p>
           {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
           {hidden.length > 0 && (
             <details class="more">
               <summary>
                 {unstated
                   ? t(m.showCourses, { count: hidden.length })
-                  : t(m.showMore, { count: hidden.length })}
+                  : t(m.showAll, { count: group.lines.length })}
               </summary>
-              <ul class="light-lines">{hidden.map(renderLightLine)}</ul>
+              {unstated && <p class="unstated-help">{t(m.unstatedHelp)}</p>}
+              <ul class="lines">{hidden.map(renderLine)}</ul>
             </details>
           )}
           {group.ranges.length > 0 && (
@@ -224,26 +331,6 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       );
     })}
   </section>
-
-  {order.length > 1 && (
-    <section class="order" data-major-order>
-      <SectionHeader title={t(m.orderHeading)} subtitle={t(m.orderSubtitle)} />
-      <ol class="steps">
-        {order.map((step, index) => (
-          <li class="step">
-            <span class="step-label">{t(m.step, { number: index + 1 })}</span>
-            <ul class="chips">
-              {step.courses.map((course) => (
-                <li>
-                  <SubjectChip label={course.listing} href={course.href} />
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )}
 
   <footer class="major-source">
     <SourceAttribution
@@ -346,42 +433,10 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     color: inherit;
   }
 
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .step {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-  }
-
-  .step-label {
-    flex: none;
-    width: 4rem;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
-  }
-
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .requirements {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
   }
 
   .group-heading {
@@ -396,6 +451,12 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     margin: var(--space-2) 0 0;
     font-size: var(--font-size-sm);
     font-weight: 600;
+  }
+
+  .unstated-help {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
   .rule.unstated {
@@ -432,67 +493,112 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     border-top: 1px solid var(--color-divider);
   }
 
-  .light-group {
-    display: flex;
-    flex-direction: column;
-    padding-left: var(--space-3);
-    border-left: 2px solid var(--color-divider);
-  }
-
-  .light-group .nested-label {
-    margin: var(--space-2) 0 0;
-  }
-
+  /* A course Madgrades has no page for, laid out like a directory row. */
   .unlisted {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: var(--space-4) 0;
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 52px;
+    padding: var(--space-2) 0;
   }
 
-  .unlisted-title {
-    font-family: var(--font-serif);
-    font-size: var(--font-size-md);
-    line-height: 1.3;
-  }
-
-  .unlisted-code,
-  .unlisted-note {
+  .unlisted-code {
     font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
     color: var(--color-text-muted);
   }
 
-  .light-lines {
+  .unlisted-title {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .unlisted-note {
+    font-family: var(--font-sans);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .overview-heading {
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+  }
+
+  .overview ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .light-lines li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--space-2);
-    border-top: 1px solid var(--color-divider);
-  }
-
-  .light {
-    padding: var(--space-3) 0;
-    min-width: 0;
+  .overview li {
+    font-size: var(--font-size-sm);
     overflow-wrap: anywhere;
   }
 
-  /* The code as the course cards' subject chip prints it. */
-  .light b {
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
+  .overview :global(a) {
+    font-weight: 600;
     color: var(--color-link-accent);
-    white-space: nowrap;
   }
 
-  a.light:active {
-    opacity: 0.7;
+  .order-scope {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .order-scope :global(a) {
+    color: inherit;
+    font-weight: 700;
+  }
+
+  .terms {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .term {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .term-label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .slot {
+    font-size: var(--font-size-sm);
+    color: var(--color-link-accent);
+    overflow-wrap: anywhere;
   }
 
   .ranges li {
@@ -511,6 +617,11 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   @media (max-width: 767px) {
     .major-page {
       padding-top: var(--space-4);
+    }
+
+    .unlisted {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
   }
 </style>

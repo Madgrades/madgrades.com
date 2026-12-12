@@ -6,7 +6,6 @@ import type {
   GroupRule,
   MajorView,
 } from "../../../domain/program/major.ts";
-import { typicalOrder } from "../../../domain/program/typical-order.ts";
 import type { Grades } from "../../../domain/grades/grades.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 
@@ -19,6 +18,10 @@ export interface CourseEntry {
   /** Its course page; unset when Madgrades has no course for the listing. */
   readonly href: string | undefined;
   readonly grades: Grades | undefined;
+  /** The course's ID, for its requisite links; unset off Madgrades. */
+  readonly courseId: string | undefined;
+  /** A to F grades it has given, to rank choices by how often they're taken. */
+  readonly taken: number;
 }
 
 /** One way to meet a line: its courses, taken together. */
@@ -33,19 +36,12 @@ export interface GroupSection {
   /** Each line's options; any one option meets the line. */
   readonly lines: readonly (readonly OptionEntry[])[];
   readonly ranges: readonly CourseRange[];
-}
-
-/** One step of the order: its courses, as chips. */
-export interface OrderStep {
-  readonly courses: readonly {
-    readonly listing: string;
-    readonly href: string;
-  }[];
+  /** Put together from pieces of the Guide's table, so the plan never fixes its courses. */
+  readonly pieced: boolean;
 }
 
 export interface MajorSections {
   readonly groups: readonly GroupSection[];
-  readonly order: readonly OrderStep[];
 }
 
 /**
@@ -60,10 +56,31 @@ function flattens(rule: GroupRule): boolean {
   );
 }
 
-/** Lines a group shows before "Show N more". */
-export const shownLines = 6;
+/** A choice group's lines, most taken first; other groups keep the Guide's order. */
+function byTaken(
+  rule: GroupRule,
+  lines: readonly (readonly OptionEntry[])[],
+): readonly (readonly OptionEntry[])[] {
+  if (rule.kind !== "courses" && rule.kind !== "credits") {
+    return lines;
+  }
+  const taken = (line: readonly OptionEntry[]) =>
+    Math.max(0, ...line.map(optionTaken));
+  return [...lines].sort((a, b) => taken(b) - taken(a));
+}
 
-/** The page's requirement groups as cards, and the order as chips. */
+/** Choices a pick or credits group shows before "Show all N". */
+export const shownChoices = 3;
+
+/** How often an option is taken: its most-taken course's grade count. */
+export function optionTaken(option: OptionEntry): number {
+  return Math.max(0, ...option.courses.map((course) => course.taken));
+}
+
+/**
+ * The page's requirement groups. A group of choices lists its options most
+ * taken first, by A to F grades given, never by GPA.
+ */
 export function majorSections(view: MajorView): MajorSections {
   const entry = (listing: string, title: string): CourseEntry => {
     const card = view.courses.get(listing);
@@ -74,6 +91,8 @@ export function majorSections(view: MajorView): MajorSections {
       title: course?.title ?? title,
       href: course === undefined ? undefined : coursePath(course),
       grades: course === undefined ? undefined : card?.grades,
+      courseId: course?.id,
+      taken: course?.graded ?? 0,
     };
   };
   // A group naming no course or range is a heading or a note the extractor
@@ -88,17 +107,23 @@ export function majorSections(view: MajorView): MajorSections {
       id: `group-${String(group.number)}`,
       heading: groupHeading(group),
       rule: group.rule,
-      lines: (flattens(group.rule)
-        ? group.lines.flatMap((line) => line.options.map((option) => [option]))
-        : group.lines.map((line) => line.options)
-      ).map((options) =>
-        options.map((option) => ({
-          courses: option.listings.map((listing) =>
-            entry(listing, option.title),
-          ),
-        })),
+      lines: byTaken(
+        group.rule,
+        (flattens(group.rule)
+          ? group.lines.flatMap((line) =>
+              line.options.map((option) => [option]),
+            )
+          : group.lines.map((line) => line.options)
+        ).map((options) =>
+          options.map((option) => ({
+            courses: option.listings.map((listing) =>
+              entry(listing, option.title),
+            ),
+          })),
+        ),
       ),
       ranges: group.ranges,
+      pieced: pieced.has(group.number),
     };
     // A table the Guide breaks over rows or pages comes out as runs of
     // groups under one heading; unread ones show as one.
@@ -117,21 +142,5 @@ export function majorSections(view: MajorView): MajorSections {
     }
     groups.push(section);
   }
-  const order = typicalOrder({
-    ...view,
-    groups: required.filter((group) => !pieced.has(group.number)),
-  }).map((step) => ({
-    courses: step.flatMap((listing) => {
-      const course = view.courses.get(listing)?.course;
-      return course === undefined
-        ? []
-        : [
-            {
-              listing: listingCodes(listing)[0] ?? listing,
-              href: coursePath(course),
-            },
-          ];
-    }),
-  }));
-  return { groups, order };
+  return { groups };
 }

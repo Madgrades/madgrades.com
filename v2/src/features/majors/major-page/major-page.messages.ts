@@ -9,7 +9,7 @@ export const majorPageMessages = {
   description: /*i18n*/ {
     id: "majorPage.description",
     message:
-      "The courses {major} asks for at UW-Madison, with each course's grades and one order to take them in.",
+      "The courses {major} asks for at UW-Madison, with each course's grades and one possible order to take them in.",
     comment: "Search engine description of a major's page",
   },
   subtitle: /*i18n*/ {
@@ -25,26 +25,111 @@ export const majorPageMessages = {
   noticeBody: /*i18n*/ {
     id: "majorPage.noticeBody",
     message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
+      "Madgrades interprets the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
     comment:
       "Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
+  },
+  overviewHeading: /*i18n*/ {
+    id: "majorPage.overviewHeading",
+    message: "What this major asks for",
+    comment:
+      "Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below",
+  },
+  overviewLine: /*i18n*/ {
+    id: "majorPage.overviewLine",
+    message: "<0>{group}</0>: {rule}",
+    comment:
+      "One line of the overview; <0> links {group}, a requirement's name like 'Foundational math', to its courses; {rule} is like '1 of 5 courses'",
+  },
+  summaryAll: /*i18n*/ {
+    id: "majorPage.summaryAll",
+    message: "All {count} courses",
+    comment:
+      "Overview rule for a requirement that needs every one of its courses",
+  },
+  summaryAllLines: /*i18n*/ {
+    id: "majorPage.summaryAllLines",
+    message:
+      "{count, plural, =2 {Both parts, one a choice} other {All # parts, some a choice}}",
+    comment:
+      "Overview rule for a requirement whose every part is needed, where some parts let you choose a course",
+  },
+  summaryPick: /*i18n*/ {
+    id: "majorPage.summaryPick",
+    message: "{count} of {total, plural, one {# course} other {# courses}}",
+    comment:
+      "Overview rule for a requirement where you choose some courses, like '1 of 5 courses'",
+  },
+  summaryPickOptions: /*i18n*/ {
+    id: "majorPage.summaryPickOptions",
+    message: "{count} of {total, plural, one {# option} other {# options}}",
+    comment:
+      "Overview rule for a requirement where you choose some options, some of them pairs of courses taken together",
+  },
+  summaryCredits: /*i18n*/ {
+    id: "majorPage.summaryCredits",
+    message:
+      "{count} credits from {total, plural, one {# course} other {# courses}}",
+    comment:
+      "Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'",
+  },
+  summaryCreditsListed: /*i18n*/ {
+    id: "majorPage.summaryCreditsListed",
+    message: "{count} credits from the courses listed",
+    comment:
+      "Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'",
+  },
+  summaryUnstated: /*i18n*/ {
+    id: "majorPage.summaryUnstated",
+    message:
+      "{count, plural, one {# course listed, rule unclear} other {# courses listed, rule unclear}}",
+    comment:
+      "Overview line for a requirement where the catalog's wording didn't say how many of its courses are needed",
   },
   orderHeading: /*i18n*/ {
     id: "majorPage.orderHeading",
     message: "A possible order that meets the requisites",
     comment:
-      "Heading of the section that lays a major's core courses out in steps",
+      "Heading of the section that lays a major's courses out semester by semester",
   },
-  orderSubtitle: /*i18n*/ {
-    id: "majorPage.orderSubtitle",
+  orderScope: /*i18n*/ {
+    id: "majorPage.orderScope",
     message:
-      "One possible order, not a plan: each course comes after the ones on this page it needs first.",
-    comment: "Line under the order heading on a major's page",
+      "Only this major's courses. Your degree also needs general education and other requirements; see your <0>Degree Audit (DARS)</0>.",
+    comment:
+      "Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page",
   },
-  step: /*i18n*/ {
-    id: "majorPage.step",
-    message: "Step {number}",
-    comment: "Heading of one column of the order on a major's page",
+  term: /*i18n*/ {
+    id: "majorPage.term",
+    message: "Year {year} {season, select, fall {Fall} other {Spring}}",
+    comment:
+      "Label of one semester in the order on a major's page, like 'Year 1 Fall'",
+  },
+  slotChoice: /*i18n*/ {
+    id: "majorPage.slotChoice",
+    message: "{group}: {count, plural, one {one} other {#}} of {options}",
+    comment:
+      "Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'",
+  },
+  slotChoiceMore: /*i18n*/ {
+    id: "majorPage.slotChoiceMore",
+    message:
+      "{group}: {count, plural, one {one} other {#}} of {options}, or {rest, plural, one {# other} other {# others}}",
+    comment:
+      "Places in one semester of the order for courses you choose from a long list; {count} is how many; {options} names the two most taken, like 'MATH 320, 340'",
+  },
+  slotChoiceOptions: /*i18n*/ {
+    id: "majorPage.slotChoiceOptions",
+    message: "{group}: {count, plural, one {one} other {#}} of {total} options",
+    comment:
+      "Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options",
+  },
+  slotElective: /*i18n*/ {
+    id: "majorPage.slotElective",
+    message:
+      "{count, plural, one {Elective} other {# electives}} ({credits, plural, one {# credit} other {# credits}}{count, plural, one {} other { each}}) from {group}",
+    comment:
+      "Places in one semester of the order for electives, like 'Elective (3 credits) from Electives' or '2 electives (3 credits each) from Electives'",
   },
   requirementsHeading: /*i18n*/ {
     id: "majorPage.requirementsHeading",
@@ -78,7 +163,7 @@ export const majorPageMessages = {
     message:
       "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
     comment:
-      "Help tip beside 'We couldn't tell how many of these you need' on a requirement group",
+      "Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'",
   },
   oneOfThese: /*i18n*/ {
     id: "majorPage.oneOfThese",
@@ -114,10 +199,11 @@ export const majorPageMessages = {
     message: "No grades on Madgrades",
     comment: "On a course a requirement names that has no grade reports",
   },
-  showMore: /*i18n*/ {
-    id: "majorPage.showMore",
-    message: "Show {count} more",
-    comment: "Opens the rest of a long requirement group",
+  showAll: /*i18n*/ {
+    id: "majorPage.showAll",
+    message: "Show all {count}",
+    comment:
+      "Opens the rest of a requirement's choices; the 3 most taken show first, and {count} is how many there are in all",
   },
   showCourses: /*i18n*/ {
     id: "majorPage.showCourses",

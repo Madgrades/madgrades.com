@@ -18,22 +18,41 @@ interface Props {
   note?: string | undefined;
   /** Let a long name wrap rather than cut it off. */
   wrap?: boolean | undefined;
+  /**
+   * On a phone, run the code into the name's first line rather than above
+   * it, for long lists such as a major's courses.
+   */
+  inlineCode?: boolean | undefined;
 }
-const { name, href, code, grades, graded, note, wrap } = Astro.props;
+const { name, href, code, grades, graded, note, wrap, inlineCode } =
+  Astro.props;
+const inline = code !== undefined && inlineCode === true;
 ---
 
 <a
-  class:list={["directory-row", { "has-code": code !== undefined }]}
+  class:list={[
+    "directory-row",
+    { "has-code": code !== undefined, "inline-code": inline },
+  ]}
   href={href}
 >
-  {code !== undefined && <span class="code course-code">{code}</span>}
-  {note === undefined ? (
-    <span class:list={["name", { wrap }]}>{name}</span>
-  ) : (
-    <span class="label">
+  {inline ? (
+    <span class="inline-label">
+      <span class="code course-code">{code}</span>{" "}
       <span class:list={["name", { wrap }]}>{name}</span>
-      <span class="note">{note}</span>
     </span>
+  ) : (
+    <>
+      {code !== undefined && <span class="code course-code">{code}</span>}
+      {note === undefined ? (
+        <span class:list={["name", { wrap }]}>{name}</span>
+      ) : (
+        <span class="label">
+          <span class:list={["name", { wrap }]}>{name}</span>
+          <span class="note">{note}</span>
+        </span>
+      )}
+    </>
   )}
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
@@ -65,6 +84,15 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
     grid-template-columns: 6.5rem minmax(0, 1fr) auto;
   }
 
+  /* Room for a long code, such as COMP SCI 577, on one line. */
+  .directory-row.inline-code {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+  }
+
+  .inline-code .code {
+    white-space: nowrap;
+  }
+
   .directory-row:hover {
     color: var(--color-text);
     background: var(--color-tint);
@@ -92,6 +120,11 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
     overflow: visible;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  /* Grid items on a desktop, one wrapping line of text on a phone. */
+  .inline-label {
+    display: contents;
   }
 
   .label {
@@ -135,6 +168,20 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
 
     .has-code .code {
       grid-area: code;
+    }
+
+    .has-code .inline-label {
+      display: block;
+      grid-area: code / code / name / name;
+      min-width: 0;
+    }
+
+    .inline-label .code {
+      margin-right: var(--space-1);
+    }
+
+    .inline-label .name {
+      font-size: 1rem;
     }
 
     .has-code .name {

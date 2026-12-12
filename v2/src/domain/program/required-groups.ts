@@ -49,8 +49,8 @@ export interface ReadGroups {
   readonly groups: readonly RequirementGroup[];
   /**
    * Groups put together from a rule and a list, or from an alternative
-   * wrapped onto a group of its own: shown, but left out of the order, as
-   * the join is our reading, not the Guide's.
+   * wrapped onto a group of its own: shown, but never as fixed courses in
+   * the plan, as the join is our reading, not the Guide's.
    */
   readonly pieced: ReadonlySet<number>;
 }

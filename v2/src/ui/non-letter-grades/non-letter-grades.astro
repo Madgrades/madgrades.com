@@ -52,7 +52,6 @@ const {
 const entries =
   nonLetter.kind === "some" ? nonLetterEntries(nonLetter.counts, afTotal) : [];
 const total = nonLetter.kind === "some" ? nonLetterTotal(nonLetter.counts) : 0;
-const maxCount = Math.max(0, ...entries.map((entry) => entry.count));
 const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
   (best, entry) => (best === undefined || entry.count > best.count ? entry : best),
   undefined,
@@ -105,10 +104,9 @@ const onlySummaryText =
       <p class="only-lead">{onlySummaryText}</p>
       <ul class="bar-list">
         {entries.map((entry) => {
-          const widthPct =
-            maxCount === 0
-              ? 0
-              : Math.max(2, Math.round((entry.count / maxCount) * 1000) / 10);
+          // As long as its labelled share of all grades, on a 0 to 100%
+          // track (#726), like the A to F chart's bars.
+          const widthPct = Math.round(entry.shareOfAll * 1000) / 10;
           const isTop = entry.grade === topGrade;
           const meaning = t(nonLetterNameMessage[entry.grade]);
           const definition = t(nonLetterDefinitionMessage[entry.grade]);
@@ -554,6 +552,9 @@ const onlySummaryText =
 
   .bar-fill {
     display: block;
+    /* A hairline, so a grade given a handful of times out of thousands
+       still shows; every row listed has a count above 0. */
+    min-width: 2px;
     height: 100%;
     background: var(--color-chart-hist-bar);
     border-radius: var(--radius-sm);

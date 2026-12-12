@@ -296,7 +296,7 @@ describe("CoursePage Reset link", () => {
     );
   });
 
-  it("renders the mobile Instructor quick-pill and phone-only instructor picker inside Filters", async () => {
+  it("renders the mobile Instructor quick-pill and an instructor picker for every width inside Filters", async () => {
     const unfiltered = await render({
       instructorId: undefined,
       termCode: undefined,
@@ -305,7 +305,7 @@ describe("CoursePage Reset link", () => {
       /data-opens-sheet="course-filters"[^>]*data-focus-picker="instructor"/,
     );
     expect(unfiltered).toContain('data-picker-field="instructor"');
-    expect(unfiltered).toContain("instructor-field-phone");
+    expect(unfiltered).not.toContain("instructor-field-phone");
 
     const filtered = await render({ instructorId: "001", termCode: 1252 });
     expect(filtered).toMatch(

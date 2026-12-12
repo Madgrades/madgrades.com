@@ -733,12 +733,14 @@ const links: readonly {
     }
 
     /* A ring in the header's colour keeps the badge apart from the icon,
-       in the same red, even with a two-digit count. */
+       in the same red, even with a two-digit count. A wide count may reach
+       over the search button's edge, so taps pass through it. */
     .shortlist-phone-count {
       position: absolute;
       top: 2px;
-      left: 20px;
+      left: 16px;
       box-shadow: 0 0 0 2px var(--color-header-bg);
+      pointer-events: none;
     }
 
     .shortlist-phone[hidden] {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Subject } from "../../../domain/course/course.ts";
 import type { Timeframe } from "../../../domain/terms/timeframe.ts";
 import {
+  baselineSeriesLabel,
   coursePageTitle,
   cumulativeTermRange,
   headingListings,
@@ -240,6 +241,41 @@ describe("scopeTitle", () => {
     // A picked semester is narrower than the timeframe, so it wins.
     expect(title(undefined, 1262, fiveYears)).toBe(
       "Fall 2025, all instructors",
+    );
+  });
+});
+
+describe("baselineSeriesLabel", () => {
+  const all = { kind: "preset", preset: "all" } as const;
+  const fiveYears = { kind: "preset", preset: "5y" } as const;
+  const tenYears = { kind: "preset", preset: "10y" } as const;
+  const custom = { kind: "custom", fromCode: 1212, toCode: 1244 } as const;
+  const semester = { instructorId: undefined, termCode: 1262 };
+  const instructor = { instructorId: "001", termCode: undefined };
+  const both = { instructorId: "001", termCode: 1262 };
+
+  it("names what the selection narrows", () => {
+    expect(baselineSeriesLabel(semester, all)).toBe("All semesters");
+    expect(baselineSeriesLabel(instructor, all)).toBe("All instructors");
+    expect(baselineSeriesLabel(both, all)).toBe(
+      "All semesters, all instructors",
+    );
+  });
+
+  it("names the chosen timeframe in place of all semesters", () => {
+    expect(baselineSeriesLabel(semester, tenYears)).toBe("Last 10 yrs");
+    expect(baselineSeriesLabel(semester, custom)).toBe("Custom range");
+    expect(baselineSeriesLabel(instructor, tenYears)).toBe("All instructors");
+    expect(baselineSeriesLabel(instructor, custom)).toBe("All instructors");
+    expect(baselineSeriesLabel(semester, fiveYears)).toBe("Last 5 yrs");
+    expect(baselineSeriesLabel(both, fiveYears)).toBe(
+      "Last 5 yrs, all instructors",
+    );
+    expect(baselineSeriesLabel(both, tenYears)).toBe(
+      "Last 10 yrs, all instructors",
+    );
+    expect(baselineSeriesLabel(both, custom)).toBe(
+      "Custom range, all instructors",
     );
   });
 });

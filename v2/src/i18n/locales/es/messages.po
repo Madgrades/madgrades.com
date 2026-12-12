@@ -290,6 +290,12 @@ msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coin
 msgid "header.labsOn"
 msgstr "{count, plural, one {Labs #: # experimento activado} other {Labs #: # experimentos activados}}"
 
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.olderSummary"
+msgstr "{count, plural, one {No se ofrece desde {year} (# curso)} other {No se ofrecen desde {year} (# cursos)}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -2662,7 +2668,7 @@ msgstr "Última vez dictado"
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.lastTaught"
-msgstr "Última vez {term}"
+msgstr "Impartido por última vez en {term}"
 
 #. Quiet notice when a course, instructor, or subject has no grades in the selected timeframe and falls back to all-time grades.
 #. js-lingui-explicit-id
@@ -3123,6 +3129,12 @@ msgstr "Sin trabajo: inscrito en el curso pero entregó poco o ningún trabajo."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "No se encontró ninguno de los cursos de este enlace."
+
+#. Above a subject's course list when no course in it was taught in the last 3 academic years. {year} is a year such as 2023.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allOlderNote"
+msgstr "Ninguno de estos cursos se ha ofrecido desde {year}."
 
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id

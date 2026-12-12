@@ -133,6 +133,19 @@ export const subjectPageMessages = {
     comment:
       "Button below an expanded course list on a subject page to collapse back to the initial courses.",
   },
+  olderSummary: /*i18n*/ {
+    id: "subject.olderSummary",
+    message:
+      "{count, plural, one {Not offered since {year} (# course)} other {Not offered since {year} (# courses)}}",
+    comment:
+      "Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.",
+  },
+  allOlderNote: /*i18n*/ {
+    id: "subject.allOlderNote",
+    message: "None of these courses have been offered since {year}.",
+    comment:
+      "Above a subject's course list when no course in it was taught in the last 3 academic years. {year} is a year such as 2023.",
+  },
   noGrades: /*i18n*/ {
     id: "subject.noGrades",
     message: "No grades have been reported for this subject.",

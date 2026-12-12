@@ -549,10 +549,22 @@ msgstr "{levels} standing"
 msgid "majorPage.pageTitle"
 msgstr "{major}: required courses"
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr "{n, plural, one {{count} grade} other {{count} grades}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} · {gpa} GPA"
+
+#. The same column header when the table compares two series, such as 'Whole course grades'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesOf"
+msgstr "{name} grades"
 
 #. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
 #. js-lingui-explicit-id
@@ -2657,6 +2669,12 @@ msgstr "Graded"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGrades"
+msgstr "Grades"
+
+#. Column header in GPA by term's table: how many A to F grades each term's GPA rests on.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGrades"
 msgstr "Grades"
 
 #. Row label for the compact grade distribution chart
@@ -5571,6 +5589,12 @@ msgstr "Turn on"
 msgid "comparePicker.hint"
 msgstr "Type a subject, number, or title to pick a course."
 
+#. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyFew"
+msgstr "Under {count} grades"
+
 #. Course level band for numbers below 100
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -6133,3 +6157,9 @@ msgstr "Your assistant reads the same data as this site: the registrar's public 
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsTitle"
 msgstr "Your choices and rights"
+
+#. Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyWindow"
+msgstr "Your timeframe"

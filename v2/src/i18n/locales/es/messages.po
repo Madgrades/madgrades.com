@@ -2463,12 +2463,6 @@ msgstr "Del catálogo de cursos de UW {year}, página {page}"
 msgid "courseTags.catalogSourceFrom"
 msgstr "Del catálogo de cursos {year} de UW, página {page}"
 
-#. Source link under a list of courses with a designation, opening the PDF of UW's course catalog that is in use now.
-#. js-lingui-explicit-id
-#: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.source"
-msgstr "Del catálogo de cursos actual de UW"
-
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5802,6 +5796,12 @@ msgstr "Catálogo de cursos de UW {year}"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
 msgstr "Catálogo de cursos de UW {year}, página {page}"
+
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "Catálogo de cursos actual de UW"
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id

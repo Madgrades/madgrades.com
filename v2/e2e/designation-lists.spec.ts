@@ -47,7 +47,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await expect(cards.filter({ hasText: "PSYCH 202" })).toHaveCount(1);
     // One line cites the catalog, and it never says "Guide" on its own.
     await expect(
-      page.getByRole("link", { name: "From UW's current course catalog" }),
+      page.getByRole("link", { name: "UW's current course catalog" }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/pdf/courses.pdf");
     await expect(page.locator(".search-page")).not.toContainText(/\bGuide\b/);
     // The search page's sorts, and no GPA sort.

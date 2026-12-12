@@ -232,8 +232,43 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       expect(target.y + target.height).toBeLessThanOrEqual(
         header.y + header.height + 0.5,
       );
+      // It may overlap the wordmark's lower edge, never the logo.
+      const logo = await page
+        .locator("header.site-header .home svg")
+        .first()
+        .boundingBox();
+      expect(target.x).toBeGreaterThanOrEqual(
+        (logo?.x ?? 0) + (logo?.width ?? 0),
+      );
     });
   }
+
+  // The search page hides the wordmark on phones; the line sits under the
+  // logo there, and the two links must not cover each other.
+  test("on the phone search page the Labs line leaves the logo link clear", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await context.addCookies([
+      { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+    ]);
+    await page.goto("/search?query=calculus");
+    const home = await page.locator("header.site-header .home").boundingBox();
+    const target = await page.locator("[data-experiments-pill]").boundingBox();
+    const header = await page.locator("header.site-header").boundingBox();
+    if (!home || !target || !header) {
+      throw new Error("header, logo link or Labs line not laid out");
+    }
+    expect(header.height).toBe(60);
+    expect(target.y).toBeGreaterThanOrEqual(home.y + home.height - 0.5);
+    expect(target.height).toBeGreaterThanOrEqual(24);
+    expect(target.y + target.height).toBeLessThanOrEqual(
+      header.y + header.height + 0.5,
+    );
+  });
 
   // Between the phone layout and 1200px the desktop bar is tight; the Labs
   // line must never add sideways scroll there (#745 tracks what's left).

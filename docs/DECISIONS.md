@@ -507,6 +507,27 @@ a new entry, not an edit.
   api-v2 (Madgrades/api.madgrades.com#300). A bare `/explore` now lands on
   `/subjects` instead of `/search`, and v1's `sort=gpa_total` becomes
   `sort=students`.
+- **The /subjects filter forgives typos in the browser, with its own small
+  matcher** (2026-12-12, #798). The filter runs on the roughly 200 rows
+  already in the page, as the visitor types, with no request, so it can't
+  use api-v2's typo search (an `fst` vocabulary walked by a Levenshtein
+  automaton on the server); /instructors, which searches 32,000 names,
+  keeps using that search and only marks the match. The matcher
+  (`src/domain/text-match/text-match.ts`) folds case and accents, matches
+  word prefixes, codes without spaces and their initials ("cs" for COMP
+  SCI), and then one typo from 4 letters or two from 8, a swap of
+  neighbors counting as one. As in api-v2, a word is treated as a typo only
+  when it starts no word in any row, so typo matches never show beside
+  exact ones and the list keeps its order. /instructors decides that row
+  by row instead, since api-v2 already chose the rows: a search for
+  "smith" that also returns SMYTH marks SMYTH too. Rows that api-v2 found
+  by a rule the matcher lacks show no mark. Text is composed (NFC) before
+  it is shown and matched, so a mark never splits a letter from its
+  accent. Rows mark what matched with
+  `<mark>`, on the server for `?q=` and live as the filter changes. The
+  global search suggestions don't mark matches, so there was no style to
+  match; the mark uses `--color-accent-soft`, and `Mark`/`MarkText` in
+  forced colors.
 - **Enrollment history leaves out summer and counts each student once**
   (2026-12-11, #705). The course page's "Students enrolled each term"
   (Labs) charts fall and spring only. Summer runs in sessions of three to

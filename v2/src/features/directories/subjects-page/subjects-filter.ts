@@ -1,14 +1,15 @@
 /**
  * Instant client-side filter for the `/subjects` directory. Matching runs on
- * the already-rendered subject rows with zero network requests and keeps
- * `?q=...` in sync via `history.replaceState`.
+ * the already-rendered subject rows with zero network requests, with the
+ * same matcher as the server render, and keeps `?q=...` in sync via
+ * `history.replaceState`.
  */
-
-export interface SubjectSearchFields {
-  readonly abbreviation: string;
-  readonly name: string;
-  readonly code: string;
-}
+import {
+  markSegments,
+  matchRows,
+  prepareRows,
+  type MatchRange,
+} from "../../../domain/text-match/text-match.ts";
 
 export interface CountTemplates {
   readonly all: string;
@@ -16,19 +17,30 @@ export interface CountTemplates {
   readonly other: string;
 }
 
-/** Lowercased searchable text for one subject row. */
-export function subjectSearchText(subject: SubjectSearchFields): string {
-  return `${subject.abbreviation} ${subject.name} ${subject.code}`.toLowerCase();
-}
+const shownRanges = new WeakMap<HTMLElement, string>();
 
-/** True when every whitespace-separated word in `query` appears in `haystack`. */
-export function matchesSubjectText(haystack: string, query: string): boolean {
-  const trimmed = query.trim().toLowerCase();
-  if (trimmed === "") {
-    return true;
+/**
+ * Replaces an element's text with the same text, `ranges` in `<mark>`;
+ * leaves it alone when its ranges haven't changed, as most rows' don't
+ * from one keystroke to the next.
+ */
+export function setMarks(el: HTMLElement, ranges: readonly MatchRange[]): void {
+  const key = ranges.map((r) => `${String(r.start)}-${String(r.end)}`).join();
+  if ((shownRanges.get(el) ?? "") === key) {
+    return;
   }
-  const tokens = trimmed.split(/\s+/);
-  return tokens.every((token) => haystack.includes(token));
+  shownRanges.set(el, key);
+  const text = el.textContent;
+  el.replaceChildren(
+    ...markSegments(text, ranges).map((segment) => {
+      if (!segment.marked) {
+        return document.createTextNode(segment.text);
+      }
+      const mark = document.createElement("mark");
+      mark.textContent = segment.text;
+      return mark;
+    }),
+  );
 }
 
 /** Next `/subjects` URL with `?q=...` updated and stale letter hashes cleared. */
@@ -91,23 +103,57 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
     other: countEl?.dataset.countOther ?? "",
   };
 
+  const rows = groups.map((group) =>
+    [...group.querySelectorAll<HTMLElement>("[data-subject-item]")].map(
+      (item) => ({
+        item,
+        code: item.querySelector<HTMLElement>("[data-row-code]"),
+        name: item.querySelector<HTMLElement>("[data-row-name]"),
+      }),
+    ),
+  );
+  // Words split once; the server may have marked rows for ?q=.
+  const prepared = prepareRows(
+    rows
+      .flat()
+      .map(({ item, code, name }) => [
+        code?.textContent ?? "",
+        name?.textContent ?? "",
+        item.dataset.subjectCode ?? "",
+      ]),
+  );
+  for (const { code, name } of rows.flat()) {
+    for (const el of [code, name]) {
+      if (el?.querySelector("mark")) {
+        shownRanges.set(el, "server");
+      }
+    }
+  }
+
   const apply = (value: string, syncUrl: boolean): void => {
     const trimmed = value.trim();
+    const matches = matchRows(prepared, value);
     let totalVisible = 0;
+    let rowIndex = 0;
 
-    for (const group of groups) {
-      const items = group.querySelectorAll<HTMLElement>("[data-subject-item]");
+    groups.forEach((group, groupIndex) => {
+      const groupRows = rows[groupIndex] ?? [];
+      const groupMatches = matches.slice(rowIndex, rowIndex + groupRows.length);
+      rowIndex += groupRows.length;
       let groupVisible = 0;
-      for (const item of items) {
-        const matched = matchesSubjectText(
-          item.dataset.filterText ?? "",
-          value,
-        );
-        item.hidden = !matched;
-        if (matched) {
+      groupRows.forEach(({ item, code, name }, index) => {
+        const match = groupMatches[index];
+        item.hidden = match === undefined;
+        if (match !== undefined) {
           groupVisible += 1;
         }
-      }
+        if (code !== null) {
+          setMarks(code, match?.ranges[0] ?? []);
+        }
+        if (name !== null) {
+          setMarks(name, match?.ranges[1] ?? []);
+        }
+      });
       group.hidden = groupVisible === 0;
       const letter = group.dataset.letter;
       if (letter !== undefined) {
@@ -117,7 +163,7 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
         }
       }
       totalVisible += groupVisible;
-    }
+    });
 
     if (lettersNav !== null) {
       lettersNav.hidden = totalVisible === 0;

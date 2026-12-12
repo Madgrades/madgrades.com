@@ -146,6 +146,11 @@ a:hover {
   padding-right: max(var(--space-4), env(safe-area-inset-right));
 }
 
+/* The page's width comes from PageLayout's `width` prop, never the page. */
+main[data-width="reading"] > .container {
+  max-width: calc(var(--reading-width) + 2 * var(--space-4));
+}
+
 /* A tap acts at once: no double-tap zoom delay on controls. */
 a,
 button,

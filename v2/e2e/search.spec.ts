@@ -587,7 +587,12 @@ test.describe("search", { tag: "@journey:search" }, () => {
       // The island's script never arrives, on a CPU six times slower.
       const cdp = await page.context().newCDPSession(page);
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-      await page.route(/search-box[^/]*\.js$/, (route) => route.abort());
+      // Astro's island loader retries a failed import once, a second later,
+      // with ?astro-retry=<time>; that request is blocked too, or on a busy
+      // runner the island hydrates before the checks below run (#869).
+      await page.route(/\/search-box\.[\w-]+\.js(\?|$)/, (route) =>
+        route.abort(),
+      );
       await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(await looks()).toEqual(hydrated);
       await expect(

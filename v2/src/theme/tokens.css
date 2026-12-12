@@ -110,6 +110,8 @@
   --color-header-outline: var(--color-divider);
   --shadow-raised-hover: var(--shadow-raised);
   --container-width: 1160px;
+  /* Pages of prose (about, privacy, what's new) use the narrower column. */
+  --reading-width: 42rem;
   /* The header and everything in it, in pixels. Every link, button and the
      search box in it is one control height, centred by flex. */
   --header-height: 76px;

@@ -130,4 +130,53 @@ describe("EntitySelect", () => {
       screen.getByText("Start typing to see results."),
     ).toBeInTheDocument();
   });
+
+  it("closes its list, then clears the text, then leaves Escape to the page", () => {
+    render(
+      <EntitySelect
+        kind="subject"
+        name="subjects"
+        selected={[]}
+        labels={subjectLabels}
+        client={fakeSubjectApi()}
+      />,
+    );
+    const box = screen.getByRole("combobox", { name: "Filter subjects" });
+    fireEvent.input(box, { target: { value: "comp" } });
+    expect(box).toHaveAttribute("aria-expanded", "true");
+
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
+    expect(box).toHaveAttribute("aria-expanded", "false");
+    expect(box).toHaveValue("comp");
+
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
+    expect(box).toHaveValue("");
+
+    // Outside a popup there is nothing to close: the key stays the page's.
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(true);
+  });
+
+  it("does not reopen when Escape lands before its search returns", async () => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <EntitySelect
+          kind="subject"
+          name="subjects"
+          selected={[]}
+          labels={subjectLabels}
+          client={fakeSubjectApi()}
+        />,
+      );
+      const box = screen.getByRole("combobox", { name: "Filter subjects" });
+      fireEvent.input(box, { target: { value: "comp" } });
+      fireEvent.keyDown(box, { key: "Escape" });
+      await act(async () => {
+        await vi.runAllTimersAsync();
+      });
+      expect(box).toHaveAttribute("aria-expanded", "false");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -117,7 +117,8 @@ const knownChipForks: Readonly<Record<string, number>> = {
   "features/terms/terms-index-page/terms-index-page.astro": 4,
   "islands/entity-select/entity-select.css": 1,
   "islands/prerequisite-checklist/prerequisite-checklist.css": 1,
-  "islands/search-box/search-box.css": 4,
+  "islands/search-box/search-box.css": 2,
+  "islands/search-box/search-box-open.css": 2,
   "islands/shortlist-compare/shortlist-compare.css": 1,
 };
 

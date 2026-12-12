@@ -26,4 +26,14 @@ describe("minifyCss", () => {
       ".a,.b{gap:0}",
     );
   });
+
+  it("keeps the spaces calc, margins and media queries need", () => {
+    expect(
+      minifyCss(
+        "@media (min-width: 40rem) {\n  .a > :hover { width: calc(100% - 1rem + 2px); margin: -1px -2px; }\n}",
+      ),
+    ).toBe(
+      "@media (min-width:40rem){.a>:hover{width:calc(100% - 1rem + 2px);margin:-1px -2px}}",
+    );
+  });
 });

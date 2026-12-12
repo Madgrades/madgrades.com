@@ -2,6 +2,7 @@
 // (gpa-trend-caption.astro), like gpa-equation-css.ts: the course page's CSS
 // is near its budget and every other visitor would pay for them.
 import { minifyCss } from "../inline-style/minify-css.ts";
+
 const css = `
 .gpa-trend-line {
   stroke: var(--color-text);

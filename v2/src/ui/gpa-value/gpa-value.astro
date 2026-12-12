@@ -34,6 +34,11 @@ const {
 const scope = Astro.slots.has("scope")
   ? (await Astro.slots.render("scope")).trim()
   : "";
+// A note beside the letter scale, such as a course's 5-year GPA, set there
+// so it takes no line of its own on a phone.
+const aside = Astro.slots.has("aside")
+  ? (await Astro.slots.render("aside")).trim()
+  : "";
 ---
 
 <Tag class={size === "compact" ? "gpa-value gpa compact" : "gpa-value gpa"}>
@@ -50,7 +55,14 @@ const scope = Astro.slots.has("scope")
         </a>
       </sup>
     </span>
-    <GpaScale gpa={gpa} tip />
+    {aside === "" ? (
+      <GpaScale gpa={gpa} tip />
+    ) : (
+      <span class="gpa-scale-row">
+        <GpaScale gpa={gpa} tip />
+        <Fragment set:html={aside} />
+      </span>
+    )}
   </span>
 </Tag>
 
@@ -65,6 +77,12 @@ const scope = Astro.slots.has("scope")
     display: flex;
     flex-direction: column;
     line-height: 1.25;
+  }
+  .gpa-scale-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
   }
   .gpa-scope {
     font-size: var(--font-size-sm);

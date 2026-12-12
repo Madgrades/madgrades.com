@@ -1,7 +1,7 @@
 /* The one segmented control: a tinted track (.segmented, marked
    data-segmented for its layout test) holding equal segments (.segment),
    the chosen one raised on the surface. Shared by server components and
-   islands (docs/DESIGN.md, "Segmented controls"); each control sets only
+   islands (docs/DESIGN.md, "Segmented controls and toggle pills"); each control sets only
    its own layout and size. Global class names, so they carry the prefix. */
 .segmented {
   display: inline-flex;

@@ -27,7 +27,7 @@ export interface ConditionData {
   readonly label: string;
 }
 
-/** A course the page's course leads to. */
+/** A course that lists the page's course as a requisite. */
 export interface LaterData {
   readonly card: CardData;
   /** "Required", "One option" or "At the same time". */
@@ -35,25 +35,42 @@ export interface LaterData {
   readonly requirement: Requirement | undefined;
 }
 
+/** The courses of one subject that list the page's course as a requisite. */
+export interface LaterGroupData {
+  /** Such as "COMP SCI (12)". */
+  readonly heading: string;
+  readonly courses: readonly LaterData[];
+}
+
 /** The island's copy, translated on the server. */
 export interface ChecklistLabels {
-  readonly beforeIt: string;
-  readonly tapHint: string;
+  /** The switch's two sides, with their counts: "Requisites (18)". */
+  readonly requisitesTab: string;
+  readonly requiredForTab: string;
+  /** The panels' headings. */
+  readonly requisitesHeading: string;
+  readonly checkHint: string;
   readonly clear: string;
-  readonly pickOne: string;
+  /** Box labels: one course or condition, a choice, a set. */
+  readonly required: string;
+  readonly oneOfThese: string;
+  readonly allOfThese: string;
+  /**
+   * A group inside a box as one row's words, such as "One of: MATH 211,
+   * 221 or 217", by `requirementKey`.
+   */
+  readonly groups: Readonly<Record<string, string>>;
+  /** Above numbered boxes: "You need all of these:". */
+  readonly needAll: string;
   readonly done: string;
   readonly taken: string;
-  readonly and: string;
   readonly or: string;
   readonly youConfirm: string;
   readonly sameTimeOk: string;
   /** By minimum grade, such as `C`: "Grade of C or better". */
   readonly minGrades: Readonly<Record<string, string>>;
-  /** By number of ways: "Pick one of these 3 ways". */
-  readonly pickWays: Readonly<Record<number, string>>;
   /** By number hidden: "Show 2 more". */
   readonly showMore: Readonly<Record<number, string>>;
-  readonly prompt: string;
   readonly met: string;
   readonly stillNeededOne: string;
   readonly stillNeededEach: string;
@@ -66,18 +83,22 @@ export interface ChecklistLabels {
     readonly onlyCourse: string;
     readonly onlyOther: string;
   };
+  /** Warns that a ticked course keeps the student out; has `{courses}`. */
   readonly excluded: string;
+  /** What "Not open to students with credit for" means, in plain words. */
+  readonly exclusionGloss: string;
   readonly laterHeading: string;
+  /** "23 courses in 6 subjects list COMP SCI 540 as a requisite." */
   readonly laterCount: string;
   readonly laterMetCount: Readonly<Record<number, string>>;
-  readonly laterNone: string;
   /** Before the ways not followed, such as "Or instead:". */
   readonly otherWays: string;
   /** Names a way not followed that is a set of courses. */
   readonly otherCourses: string;
-  /** The terms the grade bars cover, named once above each list of cards. */
-  readonly gradeRange: string | undefined;
-  readonly showAllLater: string;
+  /** By number of courses in a subject: "Show all 12". */
+  readonly showAllLater: Readonly<Record<number, string>>;
+  /** By number of subjects hidden: "Show 4 more subjects". */
+  readonly moreSubjects: Readonly<Record<number, string>>;
   readonly requirementMet: string;
   /** In place of the chart on a card for a course with no A to F grades. */
   readonly noGrades: string;
@@ -105,5 +126,6 @@ export interface ChecklistProps {
   readonly conditions: Readonly<Record<string, ConditionData>>;
   readonly exclusions: readonly CardData[];
   readonly exclusionsLabel: string;
-  readonly later: readonly LaterData[];
+  /** By subject, largest first. */
+  readonly later: readonly LaterGroupData[];
 }

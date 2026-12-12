@@ -3,12 +3,17 @@
 // A to Z letter links; rows reuse DirectoryRow with no GPA numbers.
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
+import {
+  matchRows,
+  prepareRows,
+} from "../../../domain/text-match/text-match.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
 import DirectoryChrome, {
   type DirectoryLetterItem,
 } from "../directory-chrome/directory-chrome.astro";
+import { defaultInstructorSort, sortUrlValue } from "../directory-sort.ts";
 import { alphabet, type Letter } from "../letter-index.ts";
 import type {
   InstructorsDirectory,
@@ -29,9 +34,15 @@ const urlFor = (changes: Partial<InstructorsDirectoryQuery>) => {
     letter: next.letter,
     subjects: next.subjects,
     instructors: next.instructors,
+    // A search or letter has its own order.
+    sort:
+      next.query === "" && next.letter === undefined
+        ? sortUrlValue(next.sort, defaultInstructorSort)
+        : undefined,
     page: next.page === 1 ? undefined : next.page,
   })}`;
 };
+const sorted = query.query === "" && query.letter === undefined;
 const chips = [
   ...directory.subjects.map((subject) => ({
     label: subject.label,
@@ -82,6 +93,14 @@ const letterItems: DirectoryLetterItem[] = [
     current: query.letter === letter,
   })),
 ];
+// api-v2 finds the instructors, typos and all; this marks what in each
+// name matched the search, deciding typos row by row since api-v2 already
+// chose the rows (SMYTH beside SMITH for "smith").
+const nameMatches = matchRows(
+  prepareRows(directory.entries.map((entry) => [entry.name])),
+  query.query,
+  { typosPerRow: true },
+);
 ---
 
 <div class="container instructors-directory">
@@ -106,6 +125,25 @@ const letterItems: DirectoryLetterItem[] = [
     }}
     letters={letterItems}
     lettersLabel={t(m.letterNav)}
+    sort={
+      sorted
+        ? {
+            action: "/instructors",
+            current: query.sort,
+            fallback: defaultInstructorSort,
+            keep: [
+              ...query.subjects.map((code) => ({
+                name: "subjects",
+                value: code,
+              })),
+              ...query.instructors.map((id) => ({
+                name: "instructors",
+                value: id,
+              })),
+            ],
+          }
+        : undefined
+    }
   />
 
   <div class="results" data-instructors-results>
@@ -135,13 +173,20 @@ const letterItems: DirectoryLetterItem[] = [
       <p class="empty">{t(m.empty)}</p>
     ) : (
       <ol class="index">
-        {directory.entries.map((entry) => (
+        {directory.entries.map((entry, index) => (
           <li>
             <DirectoryRow
               name={entry.name}
               href={entry.href}
               grades={entry.grades}
               graded={entry.graded}
+              activity={entry.activity}
+              marks={
+                nameMatches[index] && {
+                  name: nameMatches[index].ranges[0] ?? [],
+                  code: [],
+                }
+              }
             />
           </li>
         ))}

@@ -126,6 +126,14 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     second language, guest and signed in, feature toggles on and off.
     Screenshot UI changes at a phone viewport, light and dark, and check
     Back for any popup you touched.
+11. Match what's already there (owner, 2026-12-11). Before adding any UI,
+    find the closest existing component or chart on the site and match it:
+    same chart type for the same kind of data, same card, chip and type
+    styles. If you deviate, say why in the PR.
+12. Charts and statistics follow "Charts and statistics" and "Chart cards:
+    the standard parts" in [docs/DESIGN.md](docs/DESIGN.md) (2026-12-11);
+    a PR that adds or changes one ticks the checklist in
+    `.github/pull_request_template.md`.
 
 ## Site v2 rules (2026-12-08)
 - Preact only where the page is dynamic in the browser (islands in

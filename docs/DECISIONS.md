@@ -29,14 +29,16 @@ a new entry, not an edit.
 
 - **jscpd guards against copy-pasted code** (2026-12-12, #811). Agents
   copied shared components that almost fit, and review only checks
-  screenshots. jscpd 5.4.3 (MIT, a native binary) scans `v2/src` and, with
-  `--baseline-from-ref origin/main`, scans main's tree with the same
-  settings, so only clones main doesn't have fail `npm run check` (about
-  0.8 s). A checked-in baseline was rejected in review: rewriting it
+  screenshots. jscpd 5.4.3 (MIT, a native binary) scans `v2/src` and
+  main's tree (`git archive origin/main`) with the same settings, and only
+  clones main doesn't account for fail `npm run check` (about 1.3 s).
+  `scripts/new-clones.ts` compares per file pair: each pair may keep as
+  many cloned lines as it shares on main plus 5. jscpd's own
+  `--baseline-from-ref` matched clones by exact lines, so adding a line
+  inside a clone main already had failed unrelated PRs (#793). A checked-in baseline was rejected in review: rewriting it
   accepts any new clone along with a legitimate edit, and parallel PRs
   conflict on it. A percentage threshold was rejected too: it allows a new
-  fork whenever other code grows. Editing inside an existing clone counts
-  as new, which points the editor at the copy. Source: `jscpd --help`
+  fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are

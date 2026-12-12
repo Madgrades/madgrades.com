@@ -398,6 +398,7 @@ Before and after, from the 2026-12-11 copy audit (#695):
 | Before | After |
 | --- | --- |
 | Cumulative (chart title) | Whole course |
+| Whole course (grade chart title, owner 2026-12-12) | All semesters, all instructors; Fall 2025, all instructors; All semesters, Chelsea Andrews |
 | B to AB (beside the GPA) | between B and AB |
 | vs. COMP SCI | vs. COMP SCI average |
 | ~810 students/yr | ~810 students graded/yr |
@@ -423,7 +424,7 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | whole course (a course's chart), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every semester we have | all semesters, all instructors (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
 
 ### Translations
 

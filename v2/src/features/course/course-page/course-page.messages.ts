@@ -9,15 +9,29 @@ export const coursePageMessages = {
     id: "course.chartTitle",
     message: "{course}: {selection}",
   },
-  chartTitleCompare: /*i18n*/ {
-    id: "course.chartTitleCompare",
-    message: "{course}: whole course vs. {selection}",
-  },
-  cardTitleCompare: /*i18n*/ {
-    id: "course.cardTitleCompare",
-    message: "Whole course vs. {selection}",
+  cardTitleScope: /*i18n*/ {
+    id: "course.cardTitleScope",
+    message: "{semesters}, {instructors}",
     comment:
-      "The grade chart card's header when an instructor or semester is picked.",
+      "The grade chart card's header: which semesters and which instructors it counts, such as 'All semesters, all instructors', 'Fall 2025, all instructors' or 'All semesters, Chelsea Andrews'. Keep it on one line on a phone.",
+  },
+  cardTitleScopeAll: /*i18n*/ {
+    id: "course.cardTitleScopeAll",
+    message: "All semesters, all instructors",
+    comment:
+      "The grade chart card's header with no semester or instructor picked. It sits on the first screen, so keep it on one line on a phone.",
+  },
+  scopeAllSemesters: /*i18n*/ {
+    id: "course.scopeAllSemesters",
+    message: "All semesters",
+    comment:
+      "First half of the grade chart's header when no semester is picked, before a comma and the instructors.",
+  },
+  scopeAllInstructors: /*i18n*/ {
+    id: "course.scopeAllInstructors",
+    message: "all instructors",
+    comment:
+      "Second half of the grade chart's header when no instructor is picked, after the semesters and a comma, so it starts lowercase.",
   },
   gpaTitle: /*i18n*/ {
     id: "course.gpaTitle",
@@ -126,10 +140,6 @@ export const coursePageMessages = {
     message: "Clear instructor",
     comment:
       "Action link in the timeframe fallback banner to clear the instructor filter and view the course in the chosen timeframe.",
-  },
-  chartTitleBaselineCompare: /*i18n*/ {
-    id: "course.chartTitleBaselineCompare",
-    message: "{course}: {baseline} vs. {selection}",
   },
   cardTitleBaselineCompare: /*i18n*/ {
     id: "course.cardTitleBaselineCompare",

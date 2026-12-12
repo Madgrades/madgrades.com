@@ -4,6 +4,7 @@ import {
   coursePageTitle,
   cumulativeTermRange,
   headingListings,
+  scopeTitle,
   termRangeLabel,
 } from "./course-labels.ts";
 
@@ -184,5 +185,51 @@ describe("cumulativeTermRange", () => {
       cumulativeGpaSeries: [],
     });
     expect(termRangeLabel(empty)).toBeUndefined();
+  });
+});
+
+describe("scopeTitle", () => {
+  const options = {
+    instructorOptions: [
+      { id: "001", name: "Chelsea Andrews", gpa: 3.2, years: undefined },
+    ],
+    termOptions: [
+      {
+        code: 1262,
+        season: "fall",
+        year: 2025,
+        label: "Fall 2025",
+        gpa: 3.1,
+      },
+    ],
+  } as const;
+  const title = (
+    instructorId: string | undefined,
+    termCode: number | undefined,
+    timeframe?: string,
+  ): string =>
+    scopeTitle(
+      { ...options, selection: { instructorId, termCode } },
+      timeframe,
+    );
+
+  it("names the semesters and instructors in every filter state", () => {
+    expect(title(undefined, undefined)).toBe("All semesters, all instructors");
+    expect(title(undefined, 1262)).toBe("Fall 2025, all instructors");
+    expect(title("001", undefined)).toBe("All semesters, Chelsea Andrews");
+    expect(title("001", 1262)).toBe("Fall 2025, Chelsea Andrews");
+  });
+
+  it("names a narrowed timeframe in place of all semesters", () => {
+    expect(title(undefined, undefined, "Last 5 yrs")).toBe(
+      "Last 5 yrs, all instructors",
+    );
+    expect(title("001", undefined, "Last 5 yrs")).toBe(
+      "Last 5 yrs, Chelsea Andrews",
+    );
+    // A picked semester is narrower than the timeframe, so it wins.
+    expect(title(undefined, 1262, "Last 5 yrs")).toBe(
+      "Fall 2025, all instructors",
+    );
   });
 });

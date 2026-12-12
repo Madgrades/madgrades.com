@@ -324,7 +324,7 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await expect(sheet).toBeHidden();
     await expect(page.getByRole("button", { name: "Fall 2024" })).toBeVisible();
     await expect(page.locator(".chart-card h2").first()).toHaveText(
-      "Whole course vs. Fall 2024",
+      "Fall 2024, all instructors",
     );
 
     // The pick took the sheet's history entry: one Back is the course.
@@ -414,6 +414,38 @@ for (const [locale, text] of Object.entries(hintText)) {
           );
         });
       }
+    },
+  );
+}
+
+// The grade chart's header names its semesters and instructors. With no
+// filter it is the first screen's, so it stays one line on a phone in every
+// language and moves nothing down.
+const scopeTitles: Readonly<Record<string, string>> = {
+  "en-US": "All semesters, all instructors",
+  es: "Todos los semestres y profesores",
+  "zh-CN": "所有学期，所有教师",
+};
+
+for (const [locale, text] of Object.entries(scopeTitles)) {
+  test.describe(
+    `the grade chart header in ${locale}`,
+    { tag: "@journey:course" },
+    () => {
+      test.use({ locale });
+
+      test("is one line at 375x812", async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 812 });
+        await page.goto(algorithms);
+        await page.evaluate(() => document.fonts.ready);
+        const title = page.locator(".chart-card h2").first();
+        await expect(title).toHaveText(text);
+        const lines = await title.evaluate((el) => {
+          const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+          return Math.round(el.getBoundingClientRect().height / lineHeight);
+        });
+        expect(lines).toBe(1);
+      });
     },
   );
 }

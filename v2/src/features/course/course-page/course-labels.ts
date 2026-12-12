@@ -109,6 +109,37 @@ export function selectionLabel(view: CourseView): string {
 }
 
 /**
+ * The grade chart's header: which semesters and which instructors it counts,
+ * such as "All semesters, all instructors" or "Fall 2025, Chelsea Andrews".
+ * `timeframe` names a narrowed timeframe ("Last 5 yrs") when no semester is
+ * picked; without one, the chart counts all semesters.
+ */
+export function scopeTitle(
+  view: Pick<CourseView, "instructorOptions" | "termOptions" | "selection">,
+  timeframe: string | undefined,
+): string {
+  const instructor = view.instructorOptions.find(
+    (i) => i.id === view.selection.instructorId,
+  );
+  const term = view.termOptions.find((t) => t.code === view.selection.termCode);
+  // Its own message, so a long language can shorten the first screen's line.
+  if (
+    instructor === undefined &&
+    term === undefined &&
+    timeframe === undefined
+  ) {
+    return t(m.cardTitleScopeAll);
+  }
+  return t(m.cardTitleScope, {
+    semesters:
+      term === undefined
+        ? (timeframe ?? t(m.scopeAllSemesters))
+        : termName(term),
+    instructors: instructor?.name ?? t(m.scopeAllInstructors),
+  });
+}
+
+/**
  * The first and last graded terms across the whole course, so the heading
  * span always matches `view.cumulative` even when a semester or instructor
  * filter narrows `view.range`.

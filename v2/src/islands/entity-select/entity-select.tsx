@@ -172,6 +172,12 @@ export function EntitySelect(props: EntitySelectProps) {
   }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
+    // Keys typed into an input method (such as pinyin) pick its candidates;
+    // Safari sends the key that ends one as keyCode 229.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive(Math.min(active + 1, list.length - 1));
@@ -185,12 +191,20 @@ export function EntitySelect(props: EntitySelectProps) {
         choose(option);
       }
     } else if (event.key === "Escape") {
-      // The first Escape closes the list; with it closed, the popup.
-      event.preventDefault();
-      if (options.kind === "closed") {
-        closeOverlayAround(event.currentTarget);
-      } else {
+      // As in the search box: the first Escape closes the list, the next
+      // clears the text, and then it closes the popup around the field.
+      if (open) {
+        event.preventDefault();
+        clearTimeout(timerRef.current);
+        requestRef.current?.abort();
         setOptions({ kind: "closed" });
+      } else if (text !== "") {
+        event.preventDefault();
+        setText("");
+        search("");
+        setOptions({ kind: "closed" });
+      } else if (closeOverlayAround(event.currentTarget)) {
+        event.preventDefault();
       }
     } else if (
       event.key === "Backspace" &&

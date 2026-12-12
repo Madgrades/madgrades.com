@@ -232,4 +232,37 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await expect(page).toHaveURL(/\/about$/);
     });
   }
+
+  // A subject picker with typed text: Escape closes its list, then clears
+  // the text, then closes the sheet and gives back its entry.
+  test("Escape steps out of the search filters' subject picker", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/search?query=calculus");
+    const url = page.url();
+    await page
+      .locator("[data-opens-sheet='search-filters']:visible")
+      .first()
+      .click();
+    const sheet = page.locator("dialog#search-filters");
+    await expect(sheet).toBeVisible();
+    const box = sheet.getByRole("combobox", { name: /subjects/i });
+    await box.click();
+    await box.pressSequentially("comp");
+    await expect(sheet.getByRole("option").first()).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveValue("");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
 });

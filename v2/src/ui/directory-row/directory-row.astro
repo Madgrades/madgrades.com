@@ -13,6 +13,7 @@ import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { termName } from "../../i18n/term-name.ts";
+import InlineWrap from "./inline-wrap.astro";
 import GradeSpark from "../grade-spark/grade-spark.astro";
 import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
 import { directoryRowMessages as m } from "./directory-row.messages.ts";
@@ -83,7 +84,7 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   href={href}
 >
   {/* One copy of the code and name; only the inline layout wraps them. */}
-  <span class={inline ? "inline-label" : "row-text"}>
+  <InlineWrap when={inline} class="inline-label">
     {code !== undefined && (
       <span class="code course-code" data-row-code>
         {codeSegments.map((segment) =>
@@ -109,7 +110,7 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
           <span class="note">{note}</span>
         ))}
     </span>
-  </span>
+  </InlineWrap>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
@@ -150,11 +151,6 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   }
 
   /* Grid items on a desktop, one wrapping line of text on a phone. */
-  /* Without the inline layout, the code and name sit straight in the row's grid. */
-  .row-text {
-    display: contents;
-  }
-
   .inline-label {
     display: contents;
   }

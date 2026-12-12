@@ -4,10 +4,10 @@ import { expect, test } from "@playwright/test";
 // they repeat can't creep back as one Astro chunk per row
 // (docs/PERFORMANCE.md, "Long lists render as one string"). PSYCH 202 is the
 // fixture's busiest course: every term since 1996, over a hundred
-// instructors. Other specs
-// share the server, so the render is judged by its fastest of 15 warm
-// requests, which they slow the least; the budget fails a page that gets
-// about twice as slow, not a noisy run.
+// instructors. The `budget` project runs this file once the other specs
+// are done (playwright.config.ts), so nothing else is rendering; the render
+// is judged by its fastest of 15 warm requests, which runner noise slows
+// the least, and the budget fails a page that gets about twice as slow.
 const pages = [
   {
     name: "course PSYCH 202",
@@ -42,8 +42,7 @@ test.describe("page budgets", { tag: "@journey:course" }, () => {
   for (const page of pages) {
     test(`${page.name} stays within its HTML and render budget`, async ({
       request,
-    }, info) => {
-      test.skip(info.project.name !== "desktop", "timed once, on desktop");
+    }) => {
       for (let i = 0; i < warmups; i++) {
         expect((await request.get(page.path)).status()).toBe(200);
       }

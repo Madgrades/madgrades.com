@@ -14,6 +14,8 @@ interface Row {
   readonly phoneOnly?: boolean;
   readonly open: (page: Page) => Promise<void>;
   readonly surface: (page: Page) => Locator;
+  /** A menu, closed with Escape: its close button shows only on phones. */
+  readonly menu?: boolean;
   readonly pending?: string;
 }
 
@@ -119,7 +121,7 @@ const rows: readonly Row[] = [
       page.locator("details[data-timeframe-popover] summary").first().click(),
     surface: (page) =>
       page.locator("details[data-timeframe-popover] .popover-panel").first(),
-    pending: "#809, anchored menus",
+    menu: true,
   },
   {
     popup: "report a data issue menu",
@@ -131,7 +133,7 @@ const rows: readonly Row[] = [
     },
     surface: (page) =>
       page.locator("details.report[open] .report-panel").first(),
-    pending: "#809, anchored menus",
+    menu: true,
   },
 ];
 
@@ -177,7 +179,12 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await row.open(page);
       await expect(row.surface(page)).toBeVisible();
 
-      await row.surface(page).locator("[data-closes-sheet]").dblclick();
+      if (row.menu === true) {
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Escape");
+      } else {
+        await row.surface(page).locator("[data-closes-sheet]").dblclick();
+      }
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 
@@ -202,6 +209,39 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
 
     await dialog.locator("button[value='cancel']").click();
     await expect(dialog).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A choice made in a menu loads its page in place of the menu's entry.
+  // A timeframe is saved and the same page comes back, so one Back goes to
+  // the page before it, not to the menu or to the page a second time.
+  test("a timeframe chosen in its menu takes the menu's entry", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    const url = page.url();
+    await page
+      .locator("details[data-timeframe-popover] summary")
+      .first()
+      .click();
+    const choice = page
+      .locator(
+        "details[data-timeframe-popover][open] a[data-timeframe-choice]:not([aria-current])",
+      )
+      .first();
+    const preset = await choice.getAttribute("data-timeframe-choice");
+    await choice.click();
+    await expect(
+      page
+        .locator(
+          `details[data-timeframe-popover] [data-timeframe-option="${preset ?? ""}"]`,
+        )
+        .first(),
+    ).toHaveAttribute("aria-current", "true");
     expect(page.url()).toBe(url);
 
     await page.goBack();

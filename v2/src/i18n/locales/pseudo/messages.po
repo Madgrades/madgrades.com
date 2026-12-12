@@ -1551,6 +1551,12 @@ msgstr ""
 msgid "course.clearTimeframe"
 msgstr ""
 
+#. Accessible label for the close button of a menu shown as a sheet on phones.
+#. js-lingui-explicit-id
+#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
+msgid "overlayMenu.close"
+msgstr ""
+
 #. Accessible label for closing the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts

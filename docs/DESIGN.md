@@ -159,6 +159,7 @@ reference, not a dashboard.
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
 | Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
+| Menus anchored to a trigger: a dropdown on wide screens, a bottom sheet on phones | `<details data-overlay-menu>` with `OverlayMenuHead`, wired by `overlay-menu.ts` | `v2/src/ui/overlay-sheet/`, `v2/src/ui/primitives/overlay/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
 ### Usage rules

@@ -1,8 +1,9 @@
 ---
 // Inline timeframe trigger and compact popover for Course, Instructor, Subject,
 // and Shortlist headers. Uses native <details> so it works without JavaScript
-// and causes zero layout shift; a small script closes open popovers on outside
-// click or Escape.
+// and causes zero layout shift. With JavaScript it is an overlay menu
+// (ui/primitives/overlay/overlay-menu.ts): a bottom sheet on phones, one
+// history entry, and Back, Escape or a tap outside closes it.
 import {
   allTimeframesAvailable,
   defaultTimeframe,
@@ -12,6 +13,7 @@ import {
 } from "../../domain/terms/timeframe.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import OverlayMenuHead from "../overlay-sheet/overlay-menu-head.astro";
 import { timeframeSwitchHref } from "../timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../timeframe-toggle/timeframe-toggle.messages.ts";
 import { timeframePopoverMessages as m } from "./timeframe-popover.messages.ts";
@@ -51,6 +53,7 @@ const noGradesLabel = t(m.noGrades);
 <details
   class:list={["timeframe-popover", align]}
   data-timeframe-popover
+  data-overlay-menu
   data-no-grades-label={noGradesLabel}
 >
   <summary class="timeframe-trigger">
@@ -63,8 +66,10 @@ const noGradesLabel = t(m.noGrades);
     class="popover-panel"
     role="group"
     aria-label={t(tm.groupLabel)}
+    data-overlay-menu-panel
     data-print-hide
   >
+    <OverlayMenuHead title={t(tm.groupLabel)} />
     <div class="popover-options">
       {choices.map((choice) => {
         const isCurrent = activePreset === choice.preset;
@@ -85,6 +90,7 @@ const noGradesLabel = t(m.noGrades);
             href={timeframeSwitchHref(choice.preset, Astro.url)}
             data-timeframe-option={choice.preset}
             data-timeframe-choice={choice.preset}
+            data-overlay-reload
             aria-current={isCurrent ? "true" : undefined}
             rel="nofollow"
             data-astro-prefetch="false"
@@ -105,37 +111,14 @@ const noGradesLabel = t(m.noGrades);
 
 <script>
   import { timeframeAvailabilityEvent } from "../../domain/terms/timeframe.ts";
+  import { watchOverlayMenu } from "../primitives/overlay/overlay-menu.ts";
+  import overlayCss from "../overlay-sheet/overlay-sheet-open.css?inline";
 
-  document.addEventListener("click", (event) => {
-    const target = event.target;
-    const inside =
-      target instanceof Element
-        ? target.closest<HTMLDetailsElement>("details[data-timeframe-popover]")
-        : null;
-    document
-      .querySelectorAll<HTMLDetailsElement>(
-        "details[data-timeframe-popover][open]",
-      )
-      .forEach((openPopover) => {
-        if (openPopover !== inside) {
-          openPopover.open = false;
-        }
-      });
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") {
-      return;
-    }
-    document
-      .querySelectorAll<HTMLDetailsElement>(
-        "details[data-timeframe-popover][open]",
-      )
-      .forEach((openPopover) => {
-        openPopover.open = false;
-        openPopover.querySelector<HTMLElement>("summary")?.focus();
-      });
-  });
+  for (const popover of document.querySelectorAll<HTMLDetailsElement>(
+    "details[data-timeframe-popover]",
+  )) {
+    watchOverlayMenu(popover, overlayCss);
+  }
 
   // Personal /shortlist loads its courses from localStorage after SSR; allow
   // the island to disable unavailable 5y/10y rows inside the closed popover
@@ -186,6 +169,7 @@ const noGradesLabel = t(m.noGrades);
             link.href = el.dataset.savedHref;
             link.dataset.timeframeOption = preset;
             link.dataset.timeframeChoice = preset;
+            link.dataset.overlayReload = "";
             link.rel = "nofollow";
             link.dataset.astroPrefetch = "false";
             const labelSpan = document.createElement("span");

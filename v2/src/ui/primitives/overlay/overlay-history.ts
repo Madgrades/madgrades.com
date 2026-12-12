@@ -32,10 +32,43 @@ function overlays(): readonly HTMLDialogElement[] {
   ];
 }
 
+/** A popup that isn't a dialog, such as an anchored menu (overlay-menu.ts). */
+export interface TrackedPopup {
+  readonly id: string;
+  readonly isOpen: () => boolean;
+  readonly close: () => void;
+}
+
+const trackedPopups = new Set<TrackedPopup>();
+
 /** Whether a popup is open on its own history entry. */
 export function overlayEntryOnTop(): boolean {
   const id = overlayInState(history.state);
-  return id !== undefined && overlays().some((s) => s.id === id && s.open);
+  return (
+    id !== undefined &&
+    (overlays().some((s) => s.id === id && s.open) ||
+      [...trackedPopups].some((p) => p.id === id && p.isOpen()))
+  );
+}
+
+/**
+ * Gives a popup that isn't a dialog the same contract: Back closes it, and
+ * a choice made in it replaces its entry (`overlayEntryOnTop`). It calls
+ * `pushOverlayEntry` as it opens.
+ */
+export function trackPopup(popup: TrackedPopup): void {
+  watchPage();
+  trackedPopups.add(popup);
+}
+
+/** The opened popup's own history entry, so one Back closes it. */
+export function pushOverlayEntry(id: string): void {
+  if (overlayInState(history.state) === id) {
+    return;
+  }
+  // Not a client-side navigation: the URL stays the same.
+  // eslint-disable-next-line no-restricted-syntax
+  history.pushState({ overlay: id } satisfies OverlayState, "");
 }
 
 const openClass = "overlay-sheet-open";
@@ -80,14 +113,19 @@ function bindSheetViewport(sheet: HTMLDialogElement): () => void {
 const viewportCleanups = new WeakMap<HTMLDialogElement, () => void>();
 
 /** The shell's open-state CSS (overlay-sheet-open.css), handed over by
- * `watchOverlay`. */
+ * `watchOverlay` or `setOverlayStyles`. */
 let openStyles = "";
+
+/** Hands over the shell's open-state CSS for popups that aren't dialogs. */
+export function setOverlayStyles(styles: string): void {
+  openStyles = styles;
+}
 
 /**
  * Adds the open state's styles as the first popup opens: every page with a
  * shell would otherwise carry them in its 20 KB CSS budget.
  */
-function ensureSheetStyles(): void {
+export function ensureSheetStyles(): void {
   if (
     openStyles === "" ||
     document.querySelector("style[data-overlay-sheet-styles]") !== null
@@ -143,10 +181,8 @@ export function openOverlay(
       input.click();
     }
   }
-  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
-  // a client-side navigation: the URL stays the same.
-  // eslint-disable-next-line no-restricted-syntax
-  history.pushState({ overlay: sheet.id } satisfies OverlayState, "");
+  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2).
+  pushOverlayEntry(sheet.id);
 }
 
 /**
@@ -172,6 +208,11 @@ function syncWithHistory(): void {
   for (const sheet of overlays()) {
     if (sheet.open && sheet.id !== id) {
       sheet.close();
+    }
+  }
+  for (const popup of trackedPopups) {
+    if (popup.isOpen() && popup.id !== id) {
+      popup.close();
     }
   }
 }

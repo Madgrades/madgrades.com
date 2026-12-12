@@ -152,6 +152,20 @@ export interface ListQuery {
  * the API's data version. One instance per process; `forVisitor` binds a
  * request's visitor address and a new page ID. Not found is `undefined`; other errors throw.
  */
+/**
+ * Whether the API turned down a search for naming a designation it doesn't
+ * have. Its InvalidArgument carries no details, only the message
+ * `designations has "<slug>", which isn't a designation.`
+ * (api.madgrades.com v2/src/data/search/designations.rs).
+ */
+export function isUnknownDesignation(error: unknown): boolean {
+  return (
+    error instanceof ConnectError &&
+    error.code === Code.InvalidArgument &&
+    error.rawMessage.includes("which isn't a designation")
+  );
+}
+
 export class MadgradesApi {
   readonly #metadataCache = new ResponseCache(500);
   readonly #queryCache: ResponseCache;
@@ -976,14 +990,9 @@ export class VisitorApi {
         .showSearchPage(wire, o)
         .then(searchViewFromWire)
         .catch((error: unknown) => {
-          // The site checks every other field before asking, so with
-          // designations the API's INVALID_ARGUMENT names a slug it no
-          // longer has, such as an old link's.
-          if (
-            wire.designations.length > 0 &&
-            error instanceof ConnectError &&
-            error.code === Code.InvalidArgument
-          ) {
+          // A slug the API no longer has, such as an old link's, is a list
+          // that's gone. Any other bad argument is a bug, so it throws.
+          if (isUnknownDesignation(error)) {
             return undefined;
           }
           throw error;

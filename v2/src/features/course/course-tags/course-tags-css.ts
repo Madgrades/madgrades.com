@@ -32,15 +32,6 @@ export const courseTagsCss = `
 .course-tag-rank {
   margin: 0;
 }
-.course-tag-list {
-  text-decoration: underline;
-  text-decoration-color: var(--link-underline-color, var(--color-text-faint));
-  text-decoration-thickness: var(--link-underline-width, 1px);
-  text-underline-offset: 3px;
-}
-.course-tag-list:hover {
-  text-decoration-color: currentColor;
-}
 .course-tag-gloss {
   display: block;
   font-size: var(--font-size-xs);

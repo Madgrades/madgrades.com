@@ -101,9 +101,29 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
       "This course catalog list doesn't exist anymore.",
     );
+    // Searching from here leaves the list behind rather than coming back.
+    await expect(
+      page.locator('form[role="search"] input[name="designation"]'),
+    ).toHaveCount(0);
     await page.getByRole("link", { name: "Search all courses" }).click();
     await expect(page).toHaveURL("/search");
     await expect(page.locator(".course-card").first()).toBeVisible();
+  });
+
+  test("a malformed list is gone too, and a long query keeps a list", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    const malformed = await page.goto("/search?designation=..%2Fetc");
+    expect(malformed?.status()).toBe(404);
+    const words = "a b c d e f g h i j k l";
+    const long = await page.goto(
+      `${socialList}&query=${encodeURIComponent(words)}`,
+    );
+    expect(long?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
   });
 
   test("with the flag off, the course page links nothing and search ignores the list", async ({

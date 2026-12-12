@@ -20,7 +20,7 @@ production build, on home, search, a course page and explore.
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
 | HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
-| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job) |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
 (`⚠`, and a GitHub annotation in CI) and still passes, so a pull request

@@ -630,6 +630,12 @@ msgstr ""
 msgid "about.methodologyMatching"
 msgstr ""
 
+#. Alt text of the GPA trend line's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.pictureAlt"
+msgstr ""
+
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -670,6 +676,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
 msgid "courseCues.cues"
+msgstr ""
+
+#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW courses it rose about 0.3 in that time.'
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campus"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1550,6 +1562,12 @@ msgstr ""
 msgid "footer.updated"
 msgstr ""
 
+#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.pandemic"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt3"
@@ -1966,6 +1984,12 @@ msgstr ""
 msgid "privacy.sharingGoogle"
 msgstr ""
 
+#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.course"
+msgstr ""
+
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1988,6 +2012,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
 msgid "sourcesCalculation.gpaHeadingScoped"
+msgstr ""
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.title"
 msgstr ""
 
 #. Screen-reader description of a MathML weighted GPA equation, such as 'Weighted GPA: (12 × 4.0 + 3 × 3.5) divided by 15 equals 3.90'.
@@ -2944,6 +2974,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
 msgid "flagRow.on"
+msgstr ""
+
+#. One line on the Labs page saying what the GPA trend line does
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.gpaTrends.summary"
 msgstr ""
 
 #. Subtitle of the owner-only flags page

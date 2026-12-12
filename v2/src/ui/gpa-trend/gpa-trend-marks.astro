@@ -1,0 +1,34 @@
+---
+// A course's trend line, or the shaded pandemic terms behind the grid,
+// drawn into one of the GPA chart's layers (bars or dots, each on its own y
+// scale) in the chart's viewBox units. Rendered only for a course with a
+// trend.
+import type { TrendMarks } from "./trend-marks.ts";
+
+interface Props {
+  marks: TrendMarks;
+  part: "band" | "line";
+  height: number;
+}
+const { marks, part, height } = Astro.props;
+---
+
+{part === "band" ? (
+  marks.band !== undefined && (
+    <rect
+      class="gpa-trend-band"
+      x={marks.band.x}
+      y="0"
+      width={marks.band.width}
+      height={height}
+    />
+  )
+) : (
+  <line
+    class="gpa-trend-line"
+    x1={marks.line.x1}
+    y1={marks.line.y1}
+    x2={marks.line.x2}
+    y2={marks.line.y2}
+  />
+)}

@@ -49,13 +49,13 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // Only the rank's row, labelled "Size".
     await expect(block.locator("dt")).toHaveText(["Size"]);
     const rank = block.locator("[data-enrollment-rank]");
-    await expect(rank).toHaveText("#4 at UW by enrollment in 2025–26");
+    await expect(rank).toHaveText("#4 at UW by enrollment in 2025\u2060–\u206026");
     // Plain text: nothing to click, focus or hover, and nothing hidden.
     await expect(rank.locator("a, button, summary, [tabindex]")).toHaveCount(0);
     await expect(block.locator("details:not(.report)")).toHaveCount(0);
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
     const report = block.getByRole("link", {
-      name: "UW enrollment report, 2025–26",
+      name: "UW enrollment report, 2025\u2060–\u206026",
     });
     await expect(report).toBeVisible();
     await expect(report).toHaveAttribute(
@@ -81,7 +81,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
       "Size",
-      "In the 2026–27 Guide",
+      "In the 2026\u2060–\u206027 Guide",
     ]);
     const layout = await page.evaluate(() => {
       const card = document
@@ -143,7 +143,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-enrollment-rank]")).toHaveCount(0);
     // Only the Guide's row.
     const block = page.locator(".course-tags");
-    await expect(block.locator("dt")).toHaveText(["In the 2026–27 Guide"]);
+    await expect(block.locator("dt")).toHaveText(["In the 2026\u2060–\u206027 Guide"]);
     const tags = page.locator("[data-catalog-tags]");
     await expect(tags.locator("li")).toHaveText([
       "Gen Ed: Social & Behavioral Science",
@@ -162,7 +162,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       block.getByRole("link", { name: "Guide", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
-      block.getByRole("link", { name: "2026–27 Guide, page 3100" }),
+      block.getByRole("link", { name: "2026\u2060–\u206027 Guide, page 3100" }),
     ).toHaveAttribute(
       "href",
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
@@ -177,7 +177,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // "Source:" sits on the first source link's line, not alone above it.
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
-      .getByRole("link", { name: "2026–27 Guide, page 3100" })
+      .getByRole("link", { name: "2026\u2060–\u206027 Guide, page 3100" })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,

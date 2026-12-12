@@ -6,14 +6,14 @@
 // component's root so they stay as specific as the scoped rules they
 // replace.
 export const nonLetterGradesCss = `
-.non-letter-disclosure {
+.non-letter-grades.non-letter-disclosure {
   margin-top: var(--space-3);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   text-align: center;
 }
 
-.non-letter-disclosure.align-start {
+.non-letter-grades.non-letter-disclosure.align-start {
   margin-top: 0;
   text-align: left;
 }
@@ -60,7 +60,7 @@ export const nonLetterGradesCss = `
   transition: transform var(--duration-fast);
 }
 
-.non-letter-disclosure[open] .disclosure-chevron {
+.non-letter-grades.non-letter-disclosure[open] .disclosure-chevron {
   transform: rotate(180deg);
 }
 
@@ -215,7 +215,7 @@ export const nonLetterGradesCss = `
 }
 
 /* Expanded mode for courses or selections with only non-letter grades. */
-.non-letter-expanded {
+.non-letter-grades.non-letter-expanded {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

@@ -100,6 +100,7 @@ const onlySummaryText =
     : t(m.onlySummary, { count: total });
 
 const minifiedCss = nonLetterGradesCss
+  .replace(/\/\*[\s\S]*?\*\//g, "")
   .replace(/\s+/g, " ")
   .replace(/ ?([{}:;,>]) ?/g, "$1")
   .replaceAll(";}", "}")

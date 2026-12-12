@@ -1,12 +1,16 @@
 ---
 // A single directory row for a subject or instructor: whole-row link in the
 // almanac index style, with optional code/abbreviation, mini grade histogram,
-// and compact grade count. Never prints a GPA number.
+// compact grade count, and how many courses and when last taught when known.
+// Never prints a GPA number.
 import type { Grades } from "../../domain/grades/grades.ts";
+import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import { termName } from "../../i18n/term-name.ts";
 import GradeSpark from "../grade-spark/grade-spark.astro";
 import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
+import { directoryRowMessages as m } from "./directory-row.messages.ts";
 
 interface Props {
   name: string;
@@ -16,10 +20,21 @@ interface Props {
   graded?: number | undefined;
   /** A muted line under the name, such as the school offering a major. */
   note?: string | undefined;
-  /** Let a long name wrap rather than cut it off. */
-  wrap?: boolean | undefined;
+  /** How many courses, and the newest term one was taught, under the name. */
+  activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
 }
-const { name, href, code, grades, graded, note, wrap } = Astro.props;
+const { name, href, code, grades, graded, activity } = Astro.props;
+
+let note = Astro.props.note;
+if (note === undefined && activity !== undefined && activity.courseCount > 0) {
+  note =
+    activity.lastTerm === undefined
+      ? t(m.courses, { count: activity.courseCount })
+      : t(m.coursesLastTaught, {
+          count: activity.courseCount,
+          term: termName(activity.lastTerm),
+        });
+}
 ---
 
 <a
@@ -27,14 +42,10 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
   href={href}
 >
   {code !== undefined && <span class="code course-code">{code}</span>}
-  {note === undefined ? (
-    <span class:list={["name", { wrap }]}>{name}</span>
-  ) : (
-    <span class="label">
-      <span class:list={["name", { wrap }]}>{name}</span>
-      <span class="note">{note}</span>
-    </span>
-  )}
+  <span class="label">
+    <span class="name">{name}</span>
+    {note !== undefined && <span class="note">{note}</span>}
+  </span>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
@@ -78,30 +89,25 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
     color: var(--color-link-accent);
   }
 
-  .name {
-    overflow: hidden;
-    font-family: var(--font-serif);
-    font-size: 1.1rem;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--color-heading);
-  }
-
-  .name.wrap {
-    overflow: visible;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   .label {
     display: flex;
     flex-direction: column;
     min-width: 0;
   }
 
+  /* Labels wrap rather than truncate (DESIGN.md). */
+  .name {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    color: var(--color-heading);
+  }
+
   .note {
     font-size: var(--font-size-xs);
+    overflow-wrap: anywhere;
     color: var(--color-text-muted);
   }
 
@@ -137,7 +143,7 @@ const { name, href, code, grades, graded, note, wrap } = Astro.props;
       grid-area: code;
     }
 
-    .has-code .name {
+    .has-code .label {
       grid-area: name;
     }
 

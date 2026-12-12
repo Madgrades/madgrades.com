@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { gradesFromCounts } from "../../../domain/grades/grades.ts";
+import { termFromCode } from "../../../domain/terms/term.ts";
 import { withLocale } from "../../../i18n/i18n.ts";
 import SubjectsPage from "./subjects-page.astro";
 
@@ -20,8 +21,10 @@ describe("SubjectsPage", () => {
     const html = await withLocale("en", () =>
       container.renderToString(SubjectsPage, {
         props: {
+          sort: "name",
           directory: {
             total: 2,
+            sorted: [],
             groups: [
               {
                 letter: "C",
@@ -33,6 +36,8 @@ describe("SubjectsPage", () => {
                     href: "/subjects/266",
                     graded: 238780,
                     grades: sampleGrades,
+                    courseCount: 48,
+                    lastTerm: termFromCode(1262),
                   },
                 ],
               },
@@ -46,6 +51,8 @@ describe("SubjectsPage", () => {
                     href: "/subjects/600",
                     graded: 405078,
                     grades: sampleGrades,
+                    courseCount: 120,
+                    lastTerm: termFromCode(1262),
                   },
                 ],
               },
@@ -68,8 +75,10 @@ describe("SubjectsPage", () => {
       container.renderToString(SubjectsPage, {
         props: {
           query: "comp",
+          sort: "name",
           directory: {
             total: 2,
+            sorted: [],
             groups: [
               {
                 letter: "C",
@@ -81,6 +90,8 @@ describe("SubjectsPage", () => {
                     href: "/subjects/266",
                     graded: 238780,
                     grades: sampleGrades,
+                    courseCount: 48,
+                    lastTerm: termFromCode(1262),
                   },
                 ],
               },
@@ -94,6 +105,8 @@ describe("SubjectsPage", () => {
                     href: "/subjects/600",
                     graded: 405078,
                     grades: sampleGrades,
+                    courseCount: 120,
+                    lastTerm: termFromCode(1262),
                   },
                 ],
               },
@@ -106,5 +119,45 @@ describe("SubjectsPage", () => {
     expect(html).toContain('value="comp"');
     expect(html).toContain("Computer Sciences");
     expect(html).toContain("Mathematics");
+  });
+
+  it("lists another sort as one list with no letters, and keeps it in the forms", async () => {
+    const math = {
+      code: "600",
+      abbreviation: "MATH",
+      name: "Mathematics",
+      href: "/subjects/600",
+      graded: 405078,
+      grades: sampleGrades,
+      courseCount: 120,
+      lastTerm: termFromCode(1262),
+    };
+    const cs = {
+      ...math,
+      code: "266",
+      abbreviation: "COMP SCI",
+      name: "Computer Sciences",
+      href: "/subjects/266",
+      courseCount: 48,
+    };
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(SubjectsPage, {
+        props: {
+          sort: "courses",
+          query: "m",
+          directory: { total: 2, groups: [], sorted: [math, cs] },
+        },
+      }),
+    );
+    expect(html).not.toContain('href="#letter-');
+    expect(html).not.toContain("group-letter");
+    expect(html.indexOf("Mathematics")).toBeLessThan(
+      html.indexOf("Computer Sciences"),
+    );
+    expect(html).toMatch(/<option value="courses" selected/);
+    expect(html).toMatch(/<input type="hidden" name="sort" value="courses"/);
+    expect(html).toMatch(/<input type="hidden" name="q" value="m"/);
+    expect(html).toContain("120 courses · last taught Fall 2025");
   });
 });

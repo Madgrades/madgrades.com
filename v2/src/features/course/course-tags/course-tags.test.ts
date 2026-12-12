@@ -83,7 +83,7 @@ describe("CatalogTags", () => {
     expect(tags).toEqual([
       "Breadth: Physical Science",
       "Level: Advanced",
-      "L&amp;S credit",
+      "Counts as liberal arts and science credit in L&amp;S (Letters &amp; Science)",
       "Honors Optional (%) (some sections)",
     ]);
   });

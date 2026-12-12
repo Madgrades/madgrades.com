@@ -78,7 +78,8 @@ describe("PrerequisitesPage", () => {
         printed: "PSYCH 202",
       }),
     );
-    expect(html).toContain("Not official, and may be wrong or out of date.");
+    expect(html).toContain("Not official. Check the <a");
+    expect(html).toContain('href="https://advising.wisc.edu/find-an-advisor/"');
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=1958"',
     );

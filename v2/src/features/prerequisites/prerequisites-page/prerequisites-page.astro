@@ -37,13 +37,16 @@ const guideHref =
     : citation.page === undefined
       ? citation.pdfUrl
       : `${citation.pdfUrl}#page=${String(citation.page)}`;
+// One short line, so the first course cards fit on a phone's first screen;
+// the advisor link waits in the footer.
 const noticeLinks = [
   { href: guideHref, external: true },
   { href: "https://registrar.wisc.edu/dars/", external: true },
+];
+const advisorLinks = [
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
-const noticeBody = t(m.noticeBody);
-// The result's own line is short: the full notice is at the top of the page.
+// The result's own line links only DARS: the notice at the top links the Guide too.
 const resultNoticeLinks = [
   { href: "https://registrar.wisc.edu/dars/", external: true },
 ];
@@ -99,13 +102,12 @@ const savedHref =
     </div>
   </header>
 
-  <aside class="pp-notice" data-prereq-notice>
-    <Icon name="info" size={18} />
-    <p>
-      <strong>{t(m.noticeLead)}</strong>{" "}
-      <RichText message={noticeBody} links={noticeLinks} />
-    </p>
-  </aside>
+  <p class="pp-notice" data-prereq-notice>
+    <Icon name="info" size={14} />
+    <span>
+      <RichText message={t(m.notice)} links={noticeLinks} />
+    </span>
+  </p>
 
   <PrerequisiteChecklist client:idle {...props}>
     <p class="pp-notice-text" slot="notice">
@@ -152,7 +154,9 @@ const savedHref =
     />
   )}
 
-  <p class="pp-footer">{t(m.footer)}</p>
+  <p class="pp-footer">
+    <RichText message={t(m.advisor)} links={advisorLinks} /> {t(m.footer)}
+  </p>
 </div>
 
 <style>
@@ -227,36 +231,37 @@ const savedHref =
   }
 
   .pp-count-label {
-    max-width: 7em;
+    max-width: 11em;
     font-size: var(--font-size-sm);
     line-height: 1.2;
     color: var(--color-text-muted);
   }
 
+  /* The site's small notice, like the course tags' disclaimer: no box. */
   .pp-notice {
     display: flex;
-    gap: var(--space-3);
-    align-items: flex-start;
-    padding: var(--space-4);
-    color: var(--color-info-text);
-    background: var(--color-info-bg);
-    border: 1px solid var(--color-info-border);
-    border-radius: var(--radius-lg);
+    gap: var(--space-2);
+    align-items: baseline;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
+  /* Beside the first line, as the box had it. */
   .pp-notice :global(svg) {
     flex-shrink: 0;
-    margin-top: 3px;
+    align-self: flex-start;
+    margin-top: 0.2em;
   }
 
-  .pp-notice p,
+  .pp-notice,
   .pp-notice-text {
     margin: 0;
     line-height: 1.5;
   }
 
   .pp-notice :global(a),
-  .pp-notice-text :global(a) {
+  .pp-notice-text :global(a),
+  .pp-footer :global(a) {
     font-weight: 700;
     color: inherit;
   }

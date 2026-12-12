@@ -41,9 +41,12 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     await page.goBack();
     await expect(page).toHaveURL(psych403);
     await page.goForward();
-    await expect(page.locator("main")).toContainText(
-      "Not official, and may be wrong or out of date.",
+    await expect(page.locator("[data-prereq-notice]")).toHaveText(
+      "Not official. Check the Guide and your Degree Audit (DARS) before you enroll.",
     );
+    await expect(
+      page.getByRole("link", { name: "academic advisor" }),
+    ).toHaveAttribute("href", "https://advising.wisc.edu/find-an-advisor/");
     await expect(
       page.getByRole("link", { name: "Degree Audit (DARS)" }).first(),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
@@ -56,6 +59,20 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     // A course with no course links has no page.
     const none = await page.goto("/courses/gxsj/prerequisites");
     expect(none?.status()).toBe(404);
+  });
+
+  test("show the first course card on a phone's first screen", async ({
+    page,
+  }) => {
+    // COMP SCI 566's requirement opens with a box of alternative routes, so
+    // the notice and counts above it must stay short.
+    await turnOn(page, "prerequisites");
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/courses/pmlx/prerequisites");
+    const card = page.locator("[data-prereq-before] [data-prereq-card]");
+    const box = await card.first().locator(".pq-top").boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(812);
   });
 
   test("checks taps in the browser and keeps them", async ({ page }) => {

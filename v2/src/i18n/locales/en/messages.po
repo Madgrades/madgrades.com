@@ -269,11 +269,11 @@ msgstr "{count, plural, one {~# student graded/yr} other {~# students graded/yr}
 msgid "prerequisites.laterCount"
 msgstr "{count, plural, one {course it leads to} other {courses it leads to}}"
 
-#. Label beside a big number: how many courses the requirement names
+#. Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.beforeCount"
-msgstr "{count, plural, one {course named} other {courses named}}"
+msgid "prerequisites.beforeCountListed"
+msgstr "{count, plural, one {course listed in its requirement} other {courses listed in its requirement}}"
 
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
@@ -1661,6 +1661,12 @@ msgstr "Count"
 msgid "prerequisites.laterMetCount"
 msgstr "Counting {code} and what you checked, the requirement is met for {count, plural, one {# of these} other {# of these}}."
 
+#. A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.lsCreditPlain"
+msgstr "Counts as liberal arts and science credit in L&S (Letters & Science)"
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
@@ -2562,12 +2568,6 @@ msgstr "Keep the courses you're deciding between and compare them side by side, 
 msgid "privacy.use2"
 msgstr "Keep the service secure and available, including limiting very heavy use."
 
-#. A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.lsCredit"
-msgstr "L&S credit"
-
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2806,12 +2806,6 @@ msgstr "Madgrades makes UW-Madison's public grade reports searchable by course, 
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.notice"
-msgstr "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll."
-
-#. Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeBodyNoPage"
 msgstr "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll."
 
 #. js-lingui-explicit-id
@@ -3145,17 +3139,17 @@ msgstr "Not offered since {term}"
 msgid "course.offeringNotRecent"
 msgstr "Not offered since {term}"
 
-#. Bold first sentence of the warning on prerequisites pages
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeLead"
-msgstr "Not official, and may be wrong or out of date."
-
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
 msgstr "Not official, and may be wrong or out of date. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>."
+
+#. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.noticeShort"
+msgstr "Not official. Check the <0>Guide</0> and your <1>Degree Audit (DARS)</1> before you enroll."
 
 #. Label before a row of course codes
 #. js-lingui-explicit-id
@@ -3168,6 +3162,12 @@ msgstr "Not open to students with credit for"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.excluded"
 msgstr "Not open to students with credit for {courses}."
+
+#. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.advisor"
+msgstr "Not sure? Ask your <0>academic advisor</0>."
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id

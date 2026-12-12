@@ -170,11 +170,18 @@ const trailingCode =
     inset: 0;
   }
 
+  /* Cross-listed codes hold spaces of their own ("E C E 252"), so they sit
+     further apart, and the later ones muted, as on the course heading. */
   .codes {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--space-1) var(--space-2);
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .codes > :global(.subject-chip:not(:first-child)),
+  .codes-tail :global(.subject-chip) {
+    color: var(--color-text-muted);
   }
 
   .codes-tail {

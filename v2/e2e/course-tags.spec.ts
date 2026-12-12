@@ -59,17 +59,18 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       "href",
       /^https:\/\/uwmadison\.box\.com\//,
     );
-    // The short label keeps "· Saved copy" on its line at a phone's width.
     const saved = source.getByRole("link", { name: "Saved copy" });
     await expect(saved).toHaveAttribute(
       "href",
       "/sources/enrollment-report/2025-26.xlsx",
     );
+    // "Source:" shares the first link's line and never sits alone; the
+    // links after it wrap whole when the line is full.
+    const labelBox = await source.getByText("Source:").boundingBox();
     const reportBox = await report.boundingBox();
-    const savedBox = await saved.boundingBox();
-    expect(Math.abs((savedBox?.y ?? 0) - (reportBox?.y ?? 100))).toBeLessThan(
-      4,
-    );
+    const middle = (box: typeof reportBox) =>
+      (box?.y ?? 0) + (box?.height ?? 0) / 2;
+    expect(Math.abs(middle(labelBox) - middle(reportBox))).toBeLessThan(4);
     await expect(source.getByText("Report a data issue")).toBeVisible();
   });
 
@@ -86,7 +87,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       "Gen Ed: Social & Behavioral Science",
       "Breadth: Social Science",
       "Level: Elementary",
-      "L&S credit",
+      "Counts as liberal arts and science credit in L&S (Letters & Science)",
     ]);
     await expect(page.getByText("Not official, and may be wrong")).toHaveCount(
       1,
@@ -106,6 +107,14 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // Madgrades' copy opens inline on the site, at the same page.
     const saved = tags.getByRole("link", { name: "Saved copy" });
     await expect(saved).toHaveAttribute("href", `${guideCopy}#page=3100`);
+    // "Source:" sits on the first source link's line, not alone above it.
+    const labelBox = await tags.getByText("Source:").boundingBox();
+    const linkBox = await tags
+      .getByRole("link", { name: "2026–27 Guide, page 3100" })
+      .boundingBox();
+    expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
+      (linkBox?.height ?? 0) / 2,
+    );
     await expect(tags.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
     const block = await tags.boundingBox();

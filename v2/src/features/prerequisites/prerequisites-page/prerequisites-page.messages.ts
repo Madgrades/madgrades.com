@@ -22,10 +22,11 @@ export const prerequisitesPageMessages = {
     comment: "Button back to the course's grades page",
   },
   beforeCount: /*i18n*/ {
-    id: "prerequisites.beforeCount",
-    message: "{count, plural, one {course named} other {courses named}}",
+    id: "prerequisites.beforeCountListed",
+    message:
+      "{count, plural, one {course listed in its requirement} other {courses listed in its requirement}}",
     comment:
-      "Label beside a big number: how many courses the requirement names",
+      "Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'",
   },
   laterCount: /*i18n*/ {
     id: "prerequisites.laterCount",
@@ -34,17 +35,18 @@ export const prerequisitesPageMessages = {
     comment:
       "Label beside a big number: how many courses list this one in their requirement",
   },
-  noticeLead: /*i18n*/ {
-    id: "prerequisites.noticeLead",
-    message: "Not official, and may be wrong or out of date.",
-    comment: "Bold first sentence of the warning on prerequisites pages",
-  },
-  noticeBody: /*i18n*/ {
-    id: "prerequisites.noticeBodyNoPage",
+  notice: /*i18n*/ {
+    id: "prerequisites.noticeShort",
     message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
+      "Not official. Check the <0>Guide</0> and your <1>Degree Audit (DARS)</1> before you enroll.",
     comment:
-      "Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising",
+      "One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit",
+  },
+  advisor: /*i18n*/ {
+    id: "prerequisites.advisor",
+    message: "Not sure? Ask your <0>academic advisor</0>.",
+    comment:
+      "Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page",
   },
   resultNotice: /*i18n*/ {
     id: "prerequisites.resultNotice",

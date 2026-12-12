@@ -167,7 +167,7 @@ const citationRows = isMultiTerm
 
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
   {isSingleTerm ? (
-    <p class="source-line">
+    <p class="source-line is-inline">
       <span class="label">{t(m.label)}</span>
       <span class="links">
         {singleTermLinks.map((link, index) => (
@@ -314,6 +314,11 @@ const citationRows = isMultiTerm
   }
   .source-line {
     display: flex;
+  }
+  /* "Source:" and its links flow as one wrapping line, so the label never
+     sits alone on a phone. */
+  .source-attribution .source-line.is-inline .links {
+    display: contents;
   }
   .source-attribution .sep {
     color: var(--color-text-faint);
@@ -488,7 +493,7 @@ const citationRows = isMultiTerm
       align-items: stretch;
       gap: 0.2rem;
     }
-    .source-line {
+    .source-line:not(.is-inline) {
       flex-direction: column;
       gap: 0.15rem;
     }

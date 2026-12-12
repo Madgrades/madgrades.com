@@ -1,4 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
+import { CloseButton } from "../close-button/close-button.tsx";
+import "../../ui/primitives/close-button/close-button.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
@@ -724,10 +726,10 @@ export function SearchBox(props: SearchBoxProps) {
             }}
           />
           {query !== "" && (
-            <button
+            <CloseButton
+              size="field"
               className="search-box-clear"
-              type="button"
-              aria-label={labels.clear}
+              label={labels.clear}
               onClick={() => {
                 setQuery("");
                 setPreviewId(undefined);
@@ -735,21 +737,7 @@ export function SearchBox(props: SearchBoxProps) {
                 close();
                 inputRef.current?.focus();
               }}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="M6 6l12 12M18 6 6 18"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
+            />
           )}
           <button
             className="search-box-submit"

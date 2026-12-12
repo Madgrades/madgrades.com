@@ -1,19 +1,47 @@
-import { expect } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { defineGolden } from "../../../../e2e/golden.ts";
 
 // Opened, on a course with most terms since Fall 2006, with the Labs
 // experiment turned on first.
+async function open(page: Page): Promise<void> {
+  const row = page.locator("[data-flag='enrollment-history']");
+  await row.getByRole("button", { name: "Turn on" }).click();
+  await expect(row).toHaveAttribute("data-flag-on", "");
+  await page.goto("/courses/gxsj/introduction-to-algorithms", {
+    waitUntil: "networkidle",
+  });
+  await page.locator("[data-enrollment-history] .eh-toggle").click();
+  // The chart opens under the pointer; move it off so no tip shows.
+  await page.mouse.move(0, 0);
+}
+
 defineGolden({
   name: "enrollment-history",
   path: "/labs",
   selector: "[data-enrollment-history]",
+  prepare: open,
+});
+
+// Its sources. The pinned api-v2 sends no per-term Instructional Report
+// sources yet, so this is the one-line credit until the fixture has them.
+defineGolden({
+  name: "enrollment-history-sources",
+  path: "/labs",
+  selector: "[data-enrollment-history] .source-attribution",
+  prepare: open,
+});
+
+// The table view, with each term's sources.
+defineGolden({
+  name: "enrollment-history-table",
+  path: "/labs",
+  selector: "[data-enrollment-history] .chart-card",
+  projects: ["phone"],
   prepare: async (page) => {
-    const row = page.locator("[data-flag='enrollment-history']");
-    await row.getByRole("button", { name: "Turn on" }).click();
-    await expect(row).toHaveAttribute("data-flag-on", "");
-    await page.goto("/courses/gxsj/introduction-to-algorithms", {
-      waitUntil: "networkidle",
-    });
-    await page.locator("[data-enrollment-history] summary").click();
+    await open(page);
+    await page
+      .locator("[data-enrollment-history]")
+      .getByRole("button", { name: "Table", exact: true })
+      .click();
   },
 });

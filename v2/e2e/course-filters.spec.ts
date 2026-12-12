@@ -48,7 +48,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await context.setOffline(false);
     await pick(semesters(page), "All semesters");
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
   });
 
   test("a failed page load leaves the pickers on what is shown", async ({
@@ -108,7 +108,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(semesters(page)).toHaveValue("Spring 2022");
     await pick(semesters(page), "All semesters");
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
 
     await page.goBack();
     await expect(page).toHaveURL(bonnerSpring);
@@ -122,7 +122,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
 
     await page.goForward();
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: whole course vs. GAGE BONNER",
     );
@@ -147,7 +147,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await page.mouse.up();
     await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
     await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: whole course vs. GAGE BONNER",
     );
@@ -266,6 +266,33 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     }
   });
 
+  test("desktop sidebar lists Timeframe, Instructor and Semesters in order", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop sidebar only");
+    await page.goto(physics104Url);
+    const rail = page.locator("aside.rail");
+    await expect(picker(page, "Instructor")).toBeVisible();
+    await expect(rail.locator(".course-filters-wrap .field-label")).toHaveText([
+      "Timeframe",
+      "Instructor",
+      "Semesters",
+    ]);
+
+    // Picking from it filters the page, as on a phone. The picker is the
+    // only place the rail names the instructor, and the Semesters "All"
+    // choice stays short enough to read.
+    await pick(picker(page, "Instructor"), "GAGE BONNER");
+    await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
+    await expect(picker(page, "Instructor")).toHaveValue("GAGE BONNER");
+    await expect(rail.getByText("GAGE BONNER", { exact: true })).toHaveCount(0);
+    await expect(semesters(page)).toHaveValue("All semesters");
+
+    // "All instructors" clears the choice.
+    await pick(picker(page, "Instructor"), "All instructors");
+    await expect(page).not.toHaveURL(/instructorId=/);
+  });
+
   test("mobile quick-action row keeps Semester, Instructor, and Compare on one row and opens Instructor picker in Filters sheet", async ({
     page,
   }, info) => {
@@ -296,8 +323,8 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     }
 
     // Tapping Instructor opens the Filters sheet with both pickers visible and
-    // focuses Instructors without forcing the on-screen keyboard.
-    await picker(page, "Instructors").waitFor({ state: "attached" });
+    // focuses Instructor without forcing the on-screen keyboard.
+    await picker(page, "Instructor").waitFor({ state: "attached" });
     await page.getByRole("button", { name: "Instructor" }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await expect(sheet).toBeVisible();
@@ -308,7 +335,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       sheet.locator('[data-picker-field="semester"]'),
     ).toBeVisible();
 
-    const instInput = picker(page, "Instructors");
+    const instInput = picker(page, "Instructor");
     await expect(instInput).toHaveAttribute("inputmode", "none");
     await expect(instInput).toHaveAttribute("aria-expanded", "true");
 

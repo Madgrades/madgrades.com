@@ -85,7 +85,6 @@ const rows: readonly Row[] = [
     open: (page) =>
       page.locator("[data-share-trigger]:visible").first().click(),
     surface: (page) => page.locator("dialog[data-share-drawer]"),
-    pending: "#809, share sheet",
   },
   {
     popup: "leave-site dialog",
@@ -96,7 +95,6 @@ const rows: readonly Row[] = [
       await link.click();
     },
     surface: (page) => page.locator("dialog[data-leave-site]"),
-    pending: "#809, leave-site dialog",
   },
   {
     popup: "header search",

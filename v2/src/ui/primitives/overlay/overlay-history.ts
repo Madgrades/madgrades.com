@@ -79,7 +79,8 @@ function bindSheetViewport(sheet: HTMLDialogElement): () => void {
 
 const viewportCleanups = new WeakMap<HTMLDialogElement, () => void>();
 
-/** The shell's open-state CSS, handed over by `watchOverlays`. */
+/** The shell's open-state CSS (overlay-sheet-open.css), handed over by
+ * `watchOverlay`. */
 let openStyles = "";
 
 /**
@@ -177,48 +178,18 @@ function getUrl(form: HTMLFormElement): string {
   return url.href;
 }
 
-/**
- * Wires up the shell popups on this page and their open buttons. `styles`
- * is the shell's open-state CSS, added when the first one opens.
- */
-export function watchOverlays(styles: string): void {
-  openStyles = styles;
+let pageWatched = false;
+
+/** The listeners every page with popups needs once. */
+function watchPage(): void {
+  if (pageWatched) {
+    return;
+  }
+  pageWatched = true;
   // A reload on a popup's entry starts with it closed; drop the stale
   // entry's state so opening it again pushes one fresh entry.
   if (overlayInState(history.state) !== undefined) {
     history.replaceState(null, "");
-  }
-  for (const sheet of overlays()) {
-    for (const button of document.querySelectorAll<HTMLButtonElement>(
-      `[data-opens-sheet="${sheet.id}"]`,
-    )) {
-      button.addEventListener("click", () => {
-        openOverlay(sheet, { focusPicker: button.dataset.focusPicker });
-      });
-    }
-    sheet.addEventListener("close", () => {
-      delete sheet.dataset.activePicker;
-      viewportCleanups.get(sheet)?.();
-      viewportCleanups.delete(sheet);
-    });
-    for (const button of sheet.querySelectorAll<HTMLButtonElement>(
-      "[data-closes-sheet]",
-    )) {
-      button.addEventListener("click", () => {
-        requestOverlayClose(sheet);
-      });
-    }
-    // Escape.
-    sheet.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      requestOverlayClose(sheet);
-    });
-    // A tap on the backdrop, outside the sheet's box.
-    sheet.addEventListener("click", (event) => {
-      if (event.target === sheet) {
-        requestOverlayClose(sheet);
-      }
-    });
   }
   // A GET form sent from an open popup takes its entry, so Back goes to
   // the page before, not to the popup. Forms that send themselves (the
@@ -239,4 +210,64 @@ export function watchOverlays(styles: string): void {
   addEventListener("popstate", syncWithHistory);
   // Back from the next page restores this one as it was left.
   addEventListener("pageshow", syncWithHistory);
+}
+
+/**
+ * Wires one popup: its close buttons (`data-closes-sheet`), Escape, a tap
+ * on the backdrop, and its history entry when something else closes it,
+ * such as a `<form method="dialog">` button. For a popup that draws its
+ * own frame (the What's new peel); OverlaySheet's are wired by
+ * `watchOverlays`. `styles` is the shell's open-state CSS, added when the
+ * first popup opens, which also styles the shared close button.
+ */
+export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
+  openStyles = styles;
+  watchPage();
+  sheet.addEventListener("close", () => {
+    delete sheet.dataset.activePicker;
+    viewportCleanups.get(sheet)?.();
+    viewportCleanups.delete(sheet);
+    // Closed without Back: take its entry off too, so Back never stops
+    // at a popup that is gone.
+    if (overlayInState(history.state) === sheet.id) {
+      history.back();
+    }
+  });
+  for (const button of sheet.querySelectorAll<HTMLButtonElement>(
+    "[data-closes-sheet]",
+  )) {
+    button.addEventListener("click", () => {
+      requestOverlayClose(sheet);
+    });
+  }
+  // Escape.
+  sheet.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    requestOverlayClose(sheet);
+  });
+  // A tap on the backdrop, outside the sheet's box.
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) {
+      requestOverlayClose(sheet);
+    }
+  });
+}
+
+/**
+ * Wires up OverlaySheet's popups on this page and their open buttons.
+ * `styles` is the shell's open-state CSS, added when the first one opens.
+ */
+export function watchOverlays(styles: string): void {
+  for (const sheet of document.querySelectorAll<HTMLDialogElement>(
+    "dialog.overlay-sheet",
+  )) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      `[data-opens-sheet="${sheet.id}"]`,
+    )) {
+      button.addEventListener("click", () => {
+        openOverlay(sheet, { focusPicker: button.dataset.focusPicker });
+      });
+    }
+    watchOverlay(sheet, styles);
+  }
 }

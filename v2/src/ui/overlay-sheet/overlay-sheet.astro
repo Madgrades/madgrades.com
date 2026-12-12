@@ -19,10 +19,25 @@ interface Props {
   wide: "inline" | "card";
   /** "flush" when the content lays out and scrolls its own parts. */
   body?: "padded" | "flush";
+  /** A phone sheet's height: "fill" holds one height so opening a list
+   * inside never moves controls; "content" fits short content, such as a
+   * share card or a confirmation. */
+  fit?: "fill" | "content";
+  /** A class for the content's own styles to hang on. */
+  class?: string | undefined;
   /** Extra attributes for the dialog, such as a page's own marker. */
   [attribute: `data-${string}`]: string | undefined;
 }
-const { id, title, closeLabel, wide, body = "padded", ...data } = Astro.props;
+const {
+  id,
+  title,
+  closeLabel,
+  wide,
+  body = "padded",
+  fit = "fill",
+  class: className,
+  ...data
+} = Astro.props;
 const titleId = `${id}-title`;
 ---
 
@@ -31,6 +46,8 @@ const titleId = `${id}-title`;
     "overlay-sheet",
     `overlay-sheet-${wide}`,
     `overlay-sheet-${body}`,
+    `overlay-sheet-${fit}`,
+    className,
   ]}
   id={id}
   data-overlay-sheet

@@ -1,14 +1,22 @@
 ---
 // Today's "Leaving madgrades.com" confirmation for links marked
-// `data-external`, as a native dialog. Without JavaScript the links open
+// `data-external`, in the overlay shell. Without JavaScript the links open
 // directly.
 import { t } from "../../../i18n/i18n.ts";
+import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
 import { leaveSiteMessages as m } from "./leave-site-dialog.messages.ts";
 ---
 
-<dialog class="leave-site" data-leave-site aria-labelledby="leave-site-title">
+<OverlaySheet
+  id="leave-site"
+  title={t(m.title)}
+  closeLabel={t(m.close)}
+  wide="card"
+  fit="content"
+  class="leave-site"
+  data-leave-site=""
+>
   <form method="dialog">
-    <h2 id="leave-site-title">{t(m.title)}</h2>
     <p>{t(m.intro)}</p>
     <pre><code data-leave-url></code></pre>
     <p>{t(m.warning)}</p>
@@ -21,56 +29,46 @@ import { leaveSiteMessages as m } from "./leave-site-dialog.messages.ts";
       </button>
     </div>
   </form>
-</dialog>
+</OverlaySheet>
 
-<script is:inline>
-  (() => {
-    const dialog = document.querySelector("[data-leave-site]");
-    if (!dialog || typeof dialog.showModal !== "function") return;
+<script>
+  import { openOverlay } from "../../../ui/primitives/overlay/overlay-history.ts";
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-leave-site]");
+  if (dialog !== null) {
     let url = "";
     document.addEventListener("click", (event) => {
-      const link = event.target.closest("a[data-external]");
-      if (!link) return;
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>("a[data-external]")
+          : null;
+      if (link === null) {
+        return;
+      }
       event.preventDefault();
       url = link.href.replace(/^http:\/\//, "https://");
-      dialog.querySelector("[data-leave-url]").textContent = url;
-      dialog.showModal();
+      const shown = dialog.querySelector("[data-leave-url]");
+      if (shown !== null) {
+        shown.textContent = url;
+      }
+      dialog.returnValue = "";
+      openOverlay(dialog);
     });
     dialog.addEventListener("close", () => {
       if (dialog.returnValue === "continue") {
         window.open(url, "_blank", "noopener,noreferrer");
       }
     });
-    dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) dialog.close("cancel");
-    });
-  })();
+  }
 </script>
 
 <style>
-  .leave-site {
-    width: min(600px, calc(100% - 2rem));
-    padding: 0;
-    color: var(--color-text);
-    background: var(--color-surface);
-    border: 0;
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-raised-hover);
-  }
-
-  .leave-site::backdrop {
-    background: var(--color-backdrop);
-  }
-
-  form {
-    padding: var(--space-5);
-  }
-
-  h2 {
-    font-size: var(--font-size-lg);
+  form p {
+    margin: 0 0 var(--space-3);
   }
 
   pre {
+    margin: 0 0 var(--space-3);
     padding: var(--space-2);
     overflow-x: auto;
     background: var(--color-surface-hover);

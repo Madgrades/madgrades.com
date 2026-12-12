@@ -105,6 +105,11 @@ html.overlay-sheet-open body {
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
+  .overlay-sheet-content[open] {
+    height: auto;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
   @starting-style {
     .overlay-sheet[open] {
       transform: translateY(100%);

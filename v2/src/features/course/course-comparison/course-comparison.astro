@@ -28,6 +28,7 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
+import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
@@ -241,7 +242,6 @@ const columns = [
 const pickerLabels: ComparePickerLabels = {
   searchLabel: t(pm.searchLabel),
   searchPlaceholder: t(pm.searchPlaceholder),
-  close: t(pm.close),
   hint: t(pm.hint),
   noResults: t(pm.noResults),
   unavailable: t(pm.unavailable),
@@ -530,19 +530,27 @@ const pickerLabels: ComparePickerLabels = {
     id={sourcesAnchors.disclosure}
     blocks={courses.map((c) => c.sourcesBlock)}
   />
-  <ComparePicker
-    client:idle
-    firstCourse={{ code: first.course.code, title: one.title }}
-    secondCode={second.course.code}
-    firstSelection={firstSelection}
-    secondSelection={secondSelection}
-    excludeCodes={[first.course.code, second.course.code]}
-    defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
-    defaultFallbackHref={
-      columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
-    }
-    labels={pickerLabels}
-  />
+  <OverlaySheet
+    id="compare-picker"
+    title={columns[1]?.pickerHeading ?? t(m.replace)}
+    closeLabel={t(pm.close)}
+    wide="card"
+    body="flush"
+  >
+    <ComparePicker
+      client:idle
+      firstCourse={{ code: first.course.code, title: one.title }}
+      secondCode={second.course.code}
+      firstSelection={firstSelection}
+      secondSelection={secondSelection}
+      excludeCodes={[first.course.code, second.course.code]}
+      defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
+      defaultFallbackHref={
+        columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
+      }
+      labels={pickerLabels}
+    />
+  </OverlaySheet>
 </div>
 
 <script>

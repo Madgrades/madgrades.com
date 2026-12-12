@@ -8,7 +8,6 @@ import { ComparePicker, type ComparePickerLabels } from "./compare-picker.tsx";
 const labels: ComparePickerLabels = {
   searchLabel: "Search for a course to compare",
   searchPlaceholder: "Search courses",
-  close: "Close",
   hint: "Type a subject, number, or title to pick a course.",
   noResults: "No matching courses found.",
   unavailable: "Search is unavailable right now.",
@@ -57,6 +56,33 @@ function mockClient(courses: readonly CourseSuggestion[]): BrowserApi {
   };
 }
 
+// jsdom has no modal dialogs; the shell needs only open and close.
+Object.defineProperties(HTMLDialogElement.prototype, {
+  showModal: {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = true;
+    },
+  },
+  close: {
+    configurable: true,
+    value(this: HTMLDialogElement) {
+      this.open = false;
+      this.dispatchEvent(new Event("close"));
+    },
+  },
+});
+
+/** The overlay shell's dialog the page draws the picker in, closed or open. */
+function shell(open = false): { container: HTMLDialogElement } {
+  const dialog = document.createElement("dialog");
+  dialog.open = open;
+  dialog.id = "compare-picker";
+  dialog.dataset.overlaySheet = "";
+  document.body.append(dialog);
+  return { container: dialog };
+}
+
 describe("ComparePicker", () => {
   it("opens from a trigger link, searches /suggest, shows mini grade preview, and navigates on pick", async () => {
     const client = mockClient(suggestions);
@@ -70,6 +96,10 @@ describe("ComparePicker", () => {
     trigger.textContent = "Compare";
     document.body.append(trigger);
 
+    const { container: dialog } = shell();
+    const heading = document.createElement("h2");
+    heading.dataset.overlayTitle = "";
+    dialog.append(heading);
     try {
       const { getByRole, getByText } = render(
         <ComparePicker
@@ -81,9 +111,14 @@ describe("ComparePicker", () => {
           client={client}
           onNavigate={onNavigate}
         />,
+        { container: dialog },
       );
 
       fireEvent.click(trigger);
+      // The shell opens on its own history entry with the trigger's title.
+      expect(dialog.open).toBe(true);
+      expect(history.state).toEqual({ overlay: "compare-picker" });
+      expect(heading.textContent).toBe("Compare with COMP SCI 577");
 
       const input = getByRole("combobox");
       fireEvent.input(input, { target: { value: "linear" } });
@@ -117,9 +152,9 @@ describe("ComparePicker", () => {
         defaultHeading="Compare with COMP SCI 577"
         defaultFallbackHref="/search?compareWith=gxsj"
         labels={labels}
-        initialOpen
         client={emptyClient}
       />,
+      shell(true),
     );
 
     const input = getByRole("combobox");
@@ -141,7 +176,6 @@ describe("ComparePicker", () => {
         defaultHeading="Compare with COMP SCI 577"
         defaultFallbackHref="/search?compareWith=gxsj"
         labels={labels}
-        initialOpen
         client={failingClient}
       />,
     );
@@ -166,9 +200,9 @@ describe("ComparePicker", () => {
         defaultHeading="Compare with COMP SCI 577"
         defaultFallbackHref="/search?compareWith=gxsj"
         labels={labels}
-        initialOpen
         client={pendingClient}
       />,
+      shell(true),
     );
 
     const input = getByRole("combobox");
@@ -203,6 +237,7 @@ describe("ComparePicker", () => {
           labels={labels}
           client={mockClient(suggestions)}
         />,
+        shell(),
       );
       fireEvent.click(trigger);
       expect(analyticsEvent).toHaveBeenCalledOnce();

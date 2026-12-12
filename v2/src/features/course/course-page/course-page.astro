@@ -65,6 +65,7 @@ import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import FilterSheet from "../../../ui/filter-sheet/filter-sheet.astro";
 import Icon from "../../../ui/icon/icon.astro";
+import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
@@ -783,7 +784,6 @@ const compareHeading = t(pm.headingAdd, {
 const pickerLabels: ComparePickerLabels = {
   searchLabel: t(pm.searchLabel),
   searchPlaceholder: t(pm.searchPlaceholder),
-  close: t(pm.close),
   hint: t(pm.hint),
   noResults: t(pm.noResults),
   unavailable: t(pm.unavailable),
@@ -1194,15 +1194,23 @@ const pickerLabels: ComparePickerLabels = {
       )}
     </>
   )}
-  <ComparePicker
-    client:idle
-    firstCourse={{ code: course.code, title }}
-    firstSelection={view.selection}
-    excludeCodes={[course.code]}
-    defaultHeading={compareHeading}
-    defaultFallbackHref={compareHref}
-    labels={pickerLabels}
-  />
+  <OverlaySheet
+    id="compare-picker"
+    title={compareHeading}
+    closeLabel={t(pm.close)}
+    wide="card"
+    body="flush"
+  >
+    <ComparePicker
+      client:idle
+      firstCourse={{ code: course.code, title }}
+      firstSelection={view.selection}
+      excludeCodes={[course.code]}
+      defaultHeading={compareHeading}
+      defaultFallbackHref={compareHref}
+      labels={pickerLabels}
+    />
+  </OverlaySheet>
 </div>
 
 <style is:global>

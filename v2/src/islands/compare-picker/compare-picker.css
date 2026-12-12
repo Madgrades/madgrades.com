@@ -1,78 +1,15 @@
-.compare-picker-dialog {
-  width: min(560px, calc(100vw - 2 * var(--space-4)));
-  max-width: none;
-  max-height: min(76dvh, 38rem);
-  margin: 12vh auto auto;
-  padding: 0;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised-hover);
-  overflow: hidden;
-}
-
-.compare-picker-dialog:not([open]) {
-  display: none;
-}
-
-.compare-picker-dialog[open] {
+/* The overlay shell (OverlaySheet, body="flush") draws the sheet and its
+   header; the picker fills its body: the field, the list that scrolls,
+   then the footer. */
+.compare-picker {
   display: flex;
+  flex: 1;
   flex-direction: column;
-}
-
-.compare-picker-dialog::backdrop {
-  background: var(--color-backdrop);
-  transition: opacity var(--duration-fast);
-}
-
-.compare-picker-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4);
-}
-
-.compare-picker-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  line-height: 1.25;
-  color: var(--color-heading);
-  min-width: 0;
-}
-
-.compare-picker-close {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast),
-    color var(--duration-fast),
-    opacity var(--duration-fast);
-}
-
-.compare-picker-close:hover {
-  color: var(--color-text);
-  background: var(--color-surface-hover);
-}
-
-.compare-picker-close:active {
-  opacity: 0.65;
+  min-height: 0;
 }
 
 .compare-picker-search {
-  padding: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-3);
   border-bottom: 1px solid var(--color-divider);
 }
 
@@ -285,33 +222,6 @@
 }
 
 @media (max-width: 767px) {
-  .compare-picker-dialog {
-    inset: auto 0 0;
-    width: 100%;
-    max-width: 100%;
-    height: min(85dvh, 42rem);
-    max-height: 85dvh;
-    margin: 0;
-    border: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    transition: transform 200ms ease-out;
-  }
-
-  @starting-style {
-    .compare-picker-dialog[open] {
-      transform: translateY(100%);
-    }
-
-    .compare-picker-dialog[open]::backdrop {
-      opacity: 0;
-    }
-  }
-
-  .compare-picker-close {
-    width: 48px;
-    height: 48px;
-  }
-
   .compare-picker-option {
     min-height: 58px;
     padding: var(--space-2) var(--space-4);
@@ -319,8 +229,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .compare-picker-dialog,
-  .compare-picker-dialog::backdrop,
   .compare-picker-spinner {
     transition: none;
     animation: none;

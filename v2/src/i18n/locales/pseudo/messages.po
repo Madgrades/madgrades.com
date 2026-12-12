@@ -386,6 +386,12 @@ msgstr ""
 msgid "course.gradesCompact"
 msgstr ""
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {count} is compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gradesCompact"
@@ -400,12 +406,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.resultsCount"
-msgstr ""
-
-#. Key under GPA by term beside a filled dot or solid bar: a term whose GPA rests on {count} (30) or more A to F grades. Keep it short.
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.keyEnough"
 msgstr ""
 
 #. js-lingui-explicit-id

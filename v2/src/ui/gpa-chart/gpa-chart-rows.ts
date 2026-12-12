@@ -150,6 +150,7 @@ export function tableRowsMarkup(table: {
   readonly citationIdPrefix?: string | undefined;
 }): Markup {
   const { terms, series, rowSources, citationIdPrefix } = table;
+  const paired = series.length > 1;
   const noGradesLabel = t(m.noGrades);
   const csvLabel = t(m.sourceCsv);
   const reportTitle = t(m.sourceReportTitle);
@@ -197,7 +198,15 @@ export function tableRowsMarkup(table: {
       // The grades each GPA rests on, which the key's hollow dot and faded
       // bar refer to; blank with no grades, never 0.
       const graded = value === undefined ? undefined : s.graded[index];
-      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}">${graded === undefined ? "" : formatCompactCount(graded)}</td>`;
+      const count = graded === undefined ? "" : formatCompactCount(graded);
+      // A pair's table has no room for two Grades columns on a phone, so
+      // there the count also sits under the GPA (gpa-chart.astro shows one
+      // or the other); the CSV keeps only the column.
+      const inline =
+        paired && graded !== undefined
+          ? markup`<span class="graded-inline" data-csv-skip>${t(m.tableGradesInline, { count })}</span>`
+          : undefined;
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}${inline}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}">${count}</td>`;
     });
     const sourceCell = table.hasSources
       ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(

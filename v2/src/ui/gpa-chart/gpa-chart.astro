@@ -172,7 +172,6 @@ const drawn = series.map((s, seriesIndex) => {
 // What the key names: each way some term is drawn differently.
 const drawnFew = drawn.flatMap((s) => s.bars.map((bar) => bar.few));
 const keyFew = drawnFew.includes(true);
-const keyEnough = drawnFew.includes(false);
 const keyWindow = hasWindow && terms.some((_, index) => !inWindowAt(index));
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
@@ -309,9 +308,7 @@ const tableRowsHtml = tableRowsMarkup({
         )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
-        {barsTrend !== undefined && (
-          <GpaTrendMarks marks={barsTrend} />
-        )}
+        {barsTrend !== undefined && <GpaTrendMarks marks={barsTrend} />}
       </g>
       <g class="dots-layer">
         {windowBand !== undefined && (
@@ -324,9 +321,7 @@ const tableRowsHtml = tableRowsMarkup({
           />
         )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
-        {dotsTrend !== undefined && (
-          <GpaTrendMarks marks={dotsTrend} />
-        )}
+        {dotsTrend !== undefined && <GpaTrendMarks marks={dotsTrend} />}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
@@ -335,7 +330,6 @@ const tableRowsHtml = tableRowsMarkup({
   <GpaChartKey
     pandemic={band !== undefined}
     window={keyWindow}
-    enough={keyEnough}
     few={keyFew}
     paired={paired}
   />
@@ -349,8 +343,19 @@ const tableRowsHtml = tableRowsMarkup({
           {series.map((s) => (
             <>
               <th scope="col">{s.name}</th>
-              <th scope="col">
-                {paired ? t(m.tableGradesOf, { name: s.name }) : t(m.tableGrades)}
+              {/* Beside its series' column, so a pair's heads say only
+                  "Grades"; screen readers and the CSV get whose. */}
+              <th
+                scope="col"
+                class="graded-col"
+                aria-label={
+                  paired ? t(m.tableGradesOf, { name: s.name }) : undefined
+                }
+                data-csv-label={
+                  paired ? t(m.tableGradesOf, { name: s.name }) : undefined
+                }
+              >
+                {t(m.tableGrades)}
               </th>
             </>
           ))}
@@ -987,6 +992,25 @@ const tableRowsHtml = tableRowsMarkup({
 
     .x-ticks:is(.gpa-chart *) .minor:is(.gpa-chart *) {
       display: none;
+    }
+  }
+
+  /* The Grades column, or in a pair's table on a phone the count under
+     each GPA instead, since two more columns would not fit. */
+  .graded-inline:is(.gpa-chart *) {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .paired.gpa-chart :is(.graded-cell, .graded-col):is(.gpa-chart *) {
+      display: none;
+    }
+
+    .paired.gpa-chart .graded-inline:is(.gpa-chart *) {
+      display: block;
+      font-size: var(--font-size-xs);
+      white-space: normal;
+      color: var(--color-text-muted);
     }
   }
 

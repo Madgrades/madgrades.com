@@ -30,6 +30,12 @@ export const gpaChartMessages = {
     comment:
       "Column header in GPA by term's table: how many A to F grades each term's GPA rests on.",
   },
+  tableGradesInline: /*i18n*/ {
+    id: "gpaChart.tableGradesInline",
+    message: "{count} grades",
+    comment:
+      "Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {count} is compact, such as '1.2K'.",
+  },
   tableGradesOf: /*i18n*/ {
     id: "gpaChart.tableGradesOf",
     message: "{name} grades",
@@ -41,12 +47,6 @@ export const gpaChartMessages = {
     message: "Your timeframe",
     comment:
       "Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.",
-  },
-  keyEnough: /*i18n*/ {
-    id: "gpaChart.keyEnough",
-    message: "{count}+ grades",
-    comment:
-      "Key under GPA by term beside a filled dot or solid bar: a term whose GPA rests on {count} (30) or more A to F grades. Keep it short.",
   },
   keyFew: /*i18n*/ {
     id: "gpaChart.keyFew",

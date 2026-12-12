@@ -235,8 +235,17 @@ const hasToolbar =
         "[data-download-csv]",
       );
       csvBtn?.addEventListener("click", () => {
+        // Text shown only on a phone, such as a pair's grade counts under
+        // each GPA, is marked data-csv-skip: the CSV has them as columns.
+        const textOf = (cell: Element): string => {
+          const copy = cell.cloneNode(true) as Element;
+          copy.querySelectorAll("[data-csv-skip]").forEach((n) => {
+            n.remove();
+          });
+          return copy.textContent ?? "";
+        };
         const cellOf = (cell: Element): CsvCell => ({
-          text: cell.textContent ?? "",
+          text: textOf(cell),
           links: Array.from(
             cell.querySelectorAll<HTMLAnchorElement>(
               "a[href]:not([data-term-report])",
@@ -262,9 +271,11 @@ const hasToolbar =
         }
         const csv = tableCsv(
           {
+            // A head may give a fuller label than it shows, such as whose
+            // grades a pair's "Grades" column counts.
             head: Array.from(
-              table.querySelectorAll("thead tr > *"),
-              (cell) => cell.textContent ?? "",
+              table.querySelectorAll<HTMLElement>("thead tr > *"),
+              (cell) => cell.dataset.csvLabel ?? cell.textContent ?? "",
             ),
             rows: Array.from(
               table.querySelectorAll<HTMLTableRowElement>("tbody tr"),
@@ -474,9 +485,32 @@ const hasToolbar =
     background: var(--color-tint);
   }
 
+  /* On a phone the sources wrap rather than widen the table past the
+     screen; the table cells' nowrap below would win without the view. */
   @media (max-width: 767px) {
-    .chart-card :global(.source-cell) {
+    .chart-card[data-view="table"] :global(tbody td.source-cell) {
+      font-size: var(--font-size-xs);
       white-space: normal;
+    }
+
+    /* Narrower gutters, so a per-term table with its Grades column fits a
+       375px screen in every language without scrolling sideways. */
+    .chart-card[data-view="table"]
+      :global(table :is(thead th, tbody th, tbody td)) {
+      padding-inline: 0.375rem;
+    }
+
+    /* Heads and cells may wrap onto lines, which a table only does when
+       its columns would not otherwise fit, so long series names or "No
+       grades" in Spanish never push it past the screen. Terms stay whole. */
+    .chart-card[data-view="table"] :global(table :is(thead th, tbody td)) {
+      white-space: normal;
+    }
+
+    /* A long word in a cell, such as "calificaciones" in a Spanish source
+       link, may break with a hyphen; heads and names never do. */
+    .chart-card[data-view="table"] :global(table tbody td) {
+      hyphens: auto;
     }
 
     .chart-card :global(.source-cell-inner) {

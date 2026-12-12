@@ -121,12 +121,38 @@ describe("GpaChart grade counts", () => {
     expect(html).toContain("Average GPA: 3.40 (only 12 grades)");
     expect(html.match(/class="mark primary few"/g)).toHaveLength(1);
     expect(html.match(/class="bar-gpa few"/g)).toHaveLength(1);
-    // The key names both kinds of mark, since both are drawn.
-    expect(html).toContain("30+ grades");
+    // The key names the hollow, faded kind; filled is every other term.
     expect(html).toContain("Under 30 grades");
+    expect(html).not.toContain("30+ grades");
     // The table gives each term's count, which the key refers to.
-    expect(html).toContain('<th scope="col">Grades</th>');
+    expect(html).toContain('<th scope="col" class="graded-col">Grades</th>');
     expect(html).toMatch(/<td class="graded-cell" data-sort="412">412<\/td>/);
+  });
+
+  it("says whose grades a pair's Grades columns count", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2020"],
+        series: [
+          {
+            name: "Whole course",
+            tone: "primary",
+            values: [3.1],
+            graded: [412],
+          },
+          { name: "Jane Doe", tone: "compare", values: [3.4], graded: [1200] },
+        ],
+      },
+    });
+    // Each head reads "Grades" beside its series; screen readers and the
+    // CSV get whose.
+    expect(html).toContain('aria-label="Jane Doe grades"');
+    expect(html).toContain('data-csv-label="Jane Doe grades"');
+    // On a phone the count sits under each GPA instead, kept out of the CSV.
+    expect(html).toContain(
+      '<span class="graded-inline" data-csv-skip>1.2K grades</span>',
+    );
   });
 
   it("keys only the kinds of mark a chart draws", async () => {
@@ -136,17 +162,21 @@ describe("GpaChart grade counts", () => {
         props: {
           terms: ["Fall 2020", "Spring 2021"],
           series: [
-            { name: "Whole course", tone: "primary", values: [3.1, 3.4], graded },
+            {
+              name: "Whole course",
+              tone: "primary",
+              values: [3.1, 3.4],
+              graded,
+            },
           ],
         },
       });
     // All on 30 or more: nothing drawn differently, so no key at all.
     const enough = await render([412, 300]);
     expect(enough).not.toContain("gpa-key");
-    // All on fewer: only the hollow kind is named.
+    // All on fewer: the hollow kind is named.
     const few = await render([12, 8]);
     expect(few).toContain("Under 30 grades");
-    expect(few).not.toContain("30+ grades");
   });
 
   it("keys the timeframe band only when some term is outside it", async () => {
@@ -448,10 +478,10 @@ describe("GpaChart tooltips", () => {
       )?.[1] ?? "";
     // The row's GPA is the instructor's when they taught, else the course's.
     expect(row("Spring 2025")).toMatch(
-      /<td[^>]*>3\.00<\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>3\.20<a class="term-cite" href="#gpa-term-1254"[^>]*>§<\/a><\/td>/,
+      /<td[^>]*>3\.00(?:<span class="graded-inline"[^>]*>[^<]*<\/span>)?<\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>3\.20<a class="term-cite" href="#gpa-term-1254"[^>]*>§<\/a>(?:<span class="graded-inline"[^>]*>[^<]*<\/span>)?<\/td>/,
     );
     expect(row("Fall 2025")).toMatch(
-      /<td[^>]*>3\.10<a class="term-cite" href="#gpa-term-1262"[^>]*>§<\/a><\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>No grades<\/td>/,
+      /<td[^>]*>3\.10<a class="term-cite" href="#gpa-term-1262"[^>]*>§<\/a>(?:<span class="graded-inline"[^>]*>[^<]*<\/span>)?<\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>No grades<\/td>/,
     );
     // No sources for Spring 2026, so no row to link to.
     expect(row("Spring 2026")).not.toContain("term-cite");

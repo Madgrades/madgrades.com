@@ -1,9 +1,11 @@
 ---
 // The key under GPA by term: one line, centred under the term labels, that
 // names each way a term is drawn differently, and only the ways this chart
-// uses. The COVID-19 band (#722), the timeframe band, and a term on 30 or
-// more grades beside one on fewer (#724): a filled dot or solid bar against
-// a hollow dot or faded bar, swapped with the Dots and Bars views.
+// uses: the COVID-19 band (#722), the timeframe band, and a term on fewer
+// than 30 grades (#724), drawn as a hollow dot or a faded bar, swapped with
+// the Dots and Bars views. Only the exception is keyed: a filled dot or
+// solid bar is every other term, and a second entry for it wrapped the key
+// onto two lines on a 375px phone.
 import { fewGradesBelow } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import { pandemicBandMessages } from "../pandemic-band/pandemic-band.messages.ts";
@@ -14,14 +16,12 @@ interface Props {
   pandemic: boolean;
   /** Some terms are outside the chosen timeframe, so drawn dimmed. */
   window: boolean;
-  /** Some term rests on `fewGradesBelow` grades or more. */
-  enough: boolean;
   /** Some term rests on fewer than `fewGradesBelow` grades. */
   few: boolean;
   /** Two series: the swatches take the first series' colour. */
   paired: boolean;
 }
-const { pandemic, window, enough, few, paired } = Astro.props;
+const { pandemic, window, few, paired } = Astro.props;
 ---
 
 {(pandemic || window || few) && (
@@ -36,15 +36,6 @@ const { pandemic, window, enough, few, paired } = Astro.props;
       <li>
         <span class="sw sw-window" aria-hidden="true" />
         {t(m.keyWindow)}
-      </li>
-    )}
-    {few && enough && (
-      <li>
-        <span class="sw sw-mark" aria-hidden="true">
-          <span class="dot" />
-          <span class="bar" />
-        </span>
-        {t(m.keyEnough, { count: fewGradesBelow })}
       </li>
     )}
     {few && (
@@ -149,6 +140,10 @@ const { pandemic, window, enough, few, paired } = Astro.props;
     .gpa-key {
       gap: var(--space-1) var(--space-3);
       font-size: var(--font-size-xs);
+    }
+
+    .gpa-key li {
+      gap: var(--space-1);
     }
   }
 

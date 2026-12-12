@@ -786,11 +786,6 @@ msgstr "所有学期"
 msgid "courseFilters.allSemesters"
 msgstr "所有学期"
 
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.allSemestersFor"
-msgstr "所有学期（{name}）"
-
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
@@ -2140,6 +2135,11 @@ msgid "course.instructorLabel"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.instructors"
 msgstr "教师"
@@ -2173,11 +2173,6 @@ msgstr "教师"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
 msgstr "讲师"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructors"
-msgstr "教师"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

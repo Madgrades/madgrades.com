@@ -17,6 +17,8 @@ import {
   groupCoursesByLevel,
   latestOfferedTerm,
   nextRegularSeason,
+  notOfferedSinceYear,
+  splitByRecentOffering,
   type LevelBucket,
 } from "../../../domain/subject/subject-catalog.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
@@ -28,6 +30,7 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
+import { termFromCode } from "../../../domain/terms/term.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
@@ -276,10 +279,33 @@ const termRows = filteringByTerm
     ? filterUsuallySeason(allRows, nextSeason)
     : allRows;
 const visibleRows = filterByLevels(termRows, selectedLevels);
-const groups = groupCoursesByLevel(visibleRows);
+// Courses not taught in the last 3 academic years fold below the list, so
+// it opens on courses a student can take; a list of only those shows them
+// with a note instead (#780).
+const split = splitByRecentOffering(visibleRows);
+const listRows = split.kind === "current" ? split.current : split.older;
+const olderRows =
+  split.kind === "current"
+    ? groupCoursesByLevel(split.older).flatMap((group) => group.courses)
+    : [];
+const newestDataTerm =
+  latestTermCode === undefined ? undefined : termFromCode(latestTermCode);
+const newestTerm =
+  latestTerm === undefined ||
+  (newestDataTerm !== undefined && newestDataTerm.code > latestTerm.code)
+    ? newestDataTerm
+    : latestTerm;
+const olderSince =
+  newestTerm === undefined
+    ? undefined
+    : String(notOfferedSinceYear(newestTerm));
+// A list of only older courses says when the newest of them last ran.
+const olderLastTerm =
+  split.kind === "all-older" ? latestOfferedTerm(split.older) : undefined;
+const groups = groupCoursesByLevel(listRows);
 const coursesExpandId = "sp-courses-expand-all";
 const initialCoursesVisible = 18;
-const hasMoreCourses = visibleRows.length > initialCoursesVisible;
+const hasMoreCourses = listRows.length > initialCoursesVisible;
 let remainingVisible = initialCoursesVisible;
 const partitionedGroups = groups.map((group) => {
   const visibleCourses = group.courses.slice(0, remainingVisible);
@@ -597,6 +623,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               data-print-expand
             />
           )}
+          {olderLastTerm !== undefined && (
+            <p class="older-note">
+              {t(m.allOlderNote, { term: termName(olderLastTerm) })}
+            </p>
+          )}
           <div class="levels">
             {partitionedGroups.map((group) => (
               <section
@@ -624,6 +655,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                         }
                         href={coursePath(row.course)}
                         cues={row.cues}
+                        lastTaughtCue={split.kind === "all-older"}
                       />
                     ))}
                   </div>
@@ -640,6 +672,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                         }
                         href={coursePath(row.course)}
                         cues={row.cues}
+                        lastTaughtCue={split.kind === "all-older"}
                       />
                     ))}
                   </div>
@@ -654,10 +687,38 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               data-print-hide
             >
               <span class="courses-more-label">
-                {t(m.showAllCount, { count: visibleRows.length })}
+                {t(m.showAllCount, { count: listRows.length })}
               </span>
               <span class="courses-less-label">{t(m.showFewer)}</span>
             </label>
+          )}
+          {olderRows.length > 0 && olderSince !== undefined && (
+            <details class="older" id="older-courses" data-print-expand>
+              <summary class="older-summary">
+                <span>
+                  {t(m.olderSummary, {
+                    count: olderRows.length,
+                    year: olderSince,
+                  })}
+                </span>
+                <Icon name="chevron-down" size={18} />
+              </summary>
+              <div class="course-list">
+                {olderRows.map((row) => (
+                  <CourseCard
+                    title={row.course.title}
+                    codes={
+                      row.codes.length > 0
+                        ? row.codes
+                        : subjectCodes(row.course, subjects)
+                    }
+                    href={coursePath(row.course)}
+                    cues={row.cues}
+                    lastTaughtCue
+                  />
+                ))}
+              </div>
+            </details>
           )}
         </>
       )}
@@ -1076,6 +1137,53 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
   .courses-more-toggle:active {
     opacity: 0.75;
+  }
+
+  .older {
+    margin-top: var(--space-3);
+  }
+
+  /* Set like the level headings above it, muted, as it holds what a
+     student can't take now. */
+  .older-summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 48px;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--color-text-muted);
+    text-wrap: balance;
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  .older-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .older-summary:hover {
+    color: var(--color-heading);
+  }
+
+  .older-summary:active {
+    opacity: 0.75;
+  }
+
+  .older[open] .older-summary :global(.icon) {
+    transform: rotate(180deg);
+  }
+
+  .older-note {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
   }
 
   .empty-term {

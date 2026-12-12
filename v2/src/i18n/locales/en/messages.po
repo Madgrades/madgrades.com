@@ -287,6 +287,12 @@ msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches
 msgid "header.labsOn"
 msgstr "{count, plural, one {Labs #: # experiment on} other {Labs #: # experiments on}}"
 
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.olderSummary"
+msgstr "{count, plural, one {Not offered since {year} (# course)} other {Not offered since {year} (# courses)}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -3132,6 +3138,12 @@ msgstr "No Work: enrolled in the course but submitted little or no work."
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "None of the courses in this link were found."
+
+#. Above a subject's course list when no course in it was taught in the last 3 academic years. {term} is when the newest of them last ran, such as Fall 2001.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allOlderNote"
+msgstr "None of these courses have been offered since {term}."
 
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id

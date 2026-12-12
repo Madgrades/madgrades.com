@@ -48,7 +48,17 @@ import {
   type Suggestions,
   type TryChip,
 } from "./suggestions.ts";
+import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+// What the server renders (the field, its buttons and the hero's chips) is
+// styled with the page, so a tap before hydration already finds a styled
+// box. The results, live preview and open states arrive with the script.
 import "./search-box.css";
+import searchBoxCss from "./search-box-open.css?inline";
+
+if (typeof document !== "undefined") {
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  injectStyle("search-box", searchBoxCss);
+}
 
 /** The box's text, translated on the server so the island ships no catalog. */
 export interface SearchBoxLabels {

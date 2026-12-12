@@ -1,39 +1,82 @@
 export const prerequisitesPageMessages = {
   title: /*i18n*/ {
-    id: "prerequisites.title",
-    message: "{code} Prerequisites: {title}",
+    id: "requisites.pageTitle",
+    message: "{code} Requisites: {title}",
     comment:
-      "Browser tab title of a course's prerequisites page; {code} such as COMP SCI 400, {title} its name",
+      "Browser tab title of a course's requisites page; {code} such as COMP SCI 400, {title} its name. 'Requisites' is the Guide's own label",
   },
   description: /*i18n*/ {
-    id: "prerequisites.description",
+    id: "requisites.pageDescription",
     message:
-      "What {code} ({title}) needs first and what it leads to at UW-Madison, from the {year} Guide, with grades for each course.",
-    comment: "Search result description of a course's prerequisites page",
+      "The requisites of {code} ({title}) at UW-Madison and the courses that list it as a requisite, from the {year} Guide, with grades for each course.",
+    comment: "Search result description of a course's requisites page",
   },
   heading: /*i18n*/ {
-    id: "prerequisites.heading",
-    message: "Prerequisites",
-    comment: "Main heading of a course's prerequisites page",
-  },
-  grades: /*i18n*/ {
-    id: "prerequisites.grades",
-    message: "Grades",
-    comment: "Button back to the course's grades page",
-  },
-  beforeCount: /*i18n*/ {
-    id: "prerequisites.beforeCountListed",
-    message:
-      "{count, plural, one {course listed in its requirements} other {courses listed in its requirements}}",
+    id: "requisites.heading",
+    message: "Requisites for {code}",
     comment:
-      "Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirements'",
+      "Main heading of a course's requisites page, such as 'Requisites for COMP SCI 540'",
   },
-  laterCount: /*i18n*/ {
-    id: "prerequisites.laterCount",
-    message:
-      "{count, plural, one {course it leads to} other {courses it leads to}}",
+  crumb: /*i18n*/ {
+    id: "requisites.crumb",
+    message: "Requisites",
     comment:
-      "Label beside a big number: how many courses list this one in their requirement",
+      "Last step of the breadcrumb 'COMP SCI 540 > Requisites' at the top of a course's requisites page",
+  },
+  back: /*i18n*/ {
+    id: "requisites.backTo",
+    message: "Back to {code}",
+    comment: "Accessible name of the breadcrumb's link back to the course page",
+  },
+  requisitesTab: /*i18n*/ {
+    id: "requisites.tab",
+    message: "Requisites ({count})",
+    comment:
+      "One side of the switch on a course's requisites page: the courses it lists as requisites, with how many",
+  },
+  requiredForTab: /*i18n*/ {
+    id: "requisites.requiredForTab",
+    message: "Required for ({count})",
+    comment:
+      "Other side of the switch: the courses that list this course as a requisite, with how many",
+  },
+  requisitesHeading: /*i18n*/ {
+    id: "requisites.sectionHeading",
+    message: "Requisites",
+    comment: "Heading of the list of a course's requisites",
+  },
+  oneOfThese: /*i18n*/ {
+    id: "requisites.oneOfThese",
+    message: "One of these",
+    comment: "Label of a box of requisite options, any one of which counts",
+  },
+  allOfThese: /*i18n*/ {
+    id: "requisites.allOfThese",
+    message: "All of these",
+    comment: "Label of a box of requisites that are all needed",
+  },
+  needAll: /*i18n*/ {
+    id: "requisites.needAll",
+    message: "You need all of these:",
+    comment: "Above numbered boxes of requisites, each of which is needed",
+  },
+  exclusionGloss: /*i18n*/ {
+    id: "requisites.exclusionGloss",
+    message:
+      "If you already have credit for {courses}, you can't also take this course for credit. They usually cover similar material.",
+    comment:
+      "Plain words under the Guide's 'Not open to students with credit for' line",
+  },
+  subjectCount: /*i18n*/ {
+    id: "requisites.subjectCount",
+    message: "{subject} ({count})",
+    comment:
+      "Heading of a subject's courses that list this course as a requisite, such as 'COMP SCI (12)'",
+  },
+  moreSubjects: /*i18n*/ {
+    id: "requisites.moreSubjects",
+    message:
+      "{count, plural, one {Show # more subject} other {Show # more subjects}}",
   },
   notice: /*i18n*/ {
     id: "prerequisites.noticeShort",
@@ -49,36 +92,21 @@ export const prerequisitesPageMessages = {
       "Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page",
   },
   resultNotice: /*i18n*/ {
-    id: "prerequisites.resultNotice",
+    id: "requisites.resultNotice",
     message:
-      "Based only on what you tapped. Check your <0>Degree Audit (DARS)</0> before you enroll.",
+      "This only counts the courses you checked here. Your <0>Degree Audit (DARS)</0> has your real record.",
     comment:
       "One line under the live result of the prerequisites checklist; links to the Degree Audit",
   },
-  beforeIt: /*i18n*/ {
-    id: "prerequisites.beforeIt",
-    message: "Before it",
-    comment: "Section heading: what a course needs first",
-  },
-  tapHint: /*i18n*/ {
-    id: "prerequisites.tapHint",
-    message: "Tap what you've taken",
+  checkHint: /*i18n*/ {
+    id: "requisites.checkHint",
+    message: "Check what you've taken to see what's left",
+    comment: "One line above the first checkbox of a course's requisites",
   },
   clear: /*i18n*/ {
     id: "prerequisites.clear",
     message: "Clear",
     comment: "Button that removes every course the student marked as taken",
-  },
-  pickOne: /*i18n*/ {
-    id: "prerequisites.pickOne",
-    message: "Pick one",
-    comment: "Chip on a group of courses where any one is enough",
-  },
-  pickWays: /*i18n*/ {
-    id: "prerequisites.pickWays",
-    message: "Pick one of these {count} ways",
-    comment:
-      "Chip on a box of alternative routes, each a group of courses; any one route is enough",
   },
   done: /*i18n*/ {
     id: "prerequisites.done",
@@ -90,11 +118,6 @@ export const prerequisitesPageMessages = {
     message: "Taken",
     comment: "Chip on a course card the student marked as taken",
   },
-  and: /*i18n*/ {
-    id: "prerequisites.and",
-    message: "and",
-    comment: "Small connector between groups that are all needed",
-  },
   or: /*i18n*/ {
     id: "prerequisites.or",
     message: "or",
@@ -105,14 +128,14 @@ export const prerequisitesPageMessages = {
     message: "Show {count} more",
   },
   youConfirm: /*i18n*/ {
-    id: "prerequisites.youConfirm",
-    message: "You confirm this",
+    id: "requisites.checkYourself",
+    message: "Check this yourself",
     comment:
       "Line on a card for a condition Madgrades can't check, such as class standing",
   },
   sameTimeOk: /*i18n*/ {
-    id: "prerequisites.sameTimeOk",
-    message: "Or at the same time",
+    id: "requisites.sameTimeOk",
+    message: "Or take it at the same time",
     comment: "Note on a course that may be taken in the same semester",
   },
   minGrade: /*i18n*/ {
@@ -120,17 +143,13 @@ export const prerequisitesPageMessages = {
     message: "Grade of {grade} or better",
     comment: "Note on a course the requirement needs a minimum grade in",
   },
-  prompt: /*i18n*/ {
-    id: "prerequisites.prompt",
-    message: "Tap the courses you've taken",
-  },
   met: /*i18n*/ {
-    id: "prerequisites.met",
-    message: "Requirement met, based on what you checked",
+    id: "requisites.metChecked",
+    message: "Based on what you checked, you've met the requisites.",
   },
   stillNeededOne: /*i18n*/ {
-    id: "prerequisites.stillNeededSingle",
-    message: "Still needed",
+    id: "requisites.stillNeed",
+    message: "You still need",
     comment:
       "Above the one boxed group still needed; the box's own label says how many of it",
   },
@@ -157,14 +176,14 @@ export const prerequisitesPageMessages = {
       "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}",
   },
   gradeRange: /*i18n*/ {
-    id: "prerequisites.gradeRange",
-    message: "Grades: {first} to {last}",
+    id: "requisites.gradeRange",
+    message: "Small grade charts include every term from {first} to {last}.",
     comment:
-      "The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026",
+      "Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026",
   },
   stillNeededEach: /*i18n*/ {
-    id: "prerequisites.stillNeededEachGroup",
-    message: "Still needed: one from each group",
+    id: "requisites.stillNeedEach",
+    message: "You still need one from each group:",
     comment:
       "Above several boxed groups of courses; the student needs one course from every group",
   },
@@ -198,10 +217,11 @@ export const prerequisitesPageMessages = {
       "Label of a boxed group holding one still-needed condition, such as a class standing",
   },
   excluded: /*i18n*/ {
-    id: "prerequisites.excluded",
-    message: "Not open to students with credit for {courses}.",
+    id: "requisites.excludedWarning",
+    message:
+      "You checked {courses} as taken, so you can't also take this course for credit.",
     comment:
-      "Shown when the student marked a course whose credit keeps them out",
+      "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
   exclusionsLabel: /*i18n*/ {
     id: "prerequisites.exclusionsLabel",
@@ -209,38 +229,31 @@ export const prerequisitesPageMessages = {
     comment: "Label before a row of course codes",
   },
   laterHeading: /*i18n*/ {
-    id: "prerequisites.laterHeading",
-    message: "Courses this leads to",
-  },
-  laterListCount: /*i18n*/ {
-    id: "prerequisites.laterListCount",
-    message:
-      "{count, plural, one {# course lists it} other {# courses list it}}",
-    comment: "How many courses name this one in their requirement",
+    id: "requisites.requiredForHeading",
+    message: "Courses that list {code} as a requisite",
+    comment:
+      "Heading of the list of courses whose requisites name this one; the Guide has no word for this direction, so it is said literally",
   },
   laterMetCount: /*i18n*/ {
-    id: "prerequisites.laterMetCount",
+    id: "requisites.laterMet",
     message:
-      "Counting {code} and what you checked, the requirement is met for {count, plural, one {# of these} other {# of these}}.",
-  },
-  laterNone: /*i18n*/ {
-    id: "prerequisites.laterNoneInGuide",
-    message: "No course in the {year} Guide lists {code} as a requirement.",
+      "{count, plural, one {With {code} and the courses you checked, you'd meet the requisites for # of these.} other {With {code} and the courses you checked, you'd meet the requisites for # of these.}}",
   },
   showAllLater: /*i18n*/ {
     id: "prerequisites.showAllLater",
     message: "Show all {count}",
   },
   requirementMet: /*i18n*/ {
-    id: "prerequisites.requirementMet",
-    message: "Requirement met",
+    id: "requisites.requisitesMet",
+    message: "Requisites met",
     comment:
-      "Foot of a course card whose requirement the student's marked courses meet",
+      "On a course row whose requisites the student's checked courses meet",
   },
   required: /*i18n*/ {
     id: "prerequisites.required",
     message: "Required",
-    comment: "Chip: every way to meet that course's requirement needs this one",
+    comment:
+      "Chip on a course that needs this one in every way, and the label of a box holding one required course",
   },
   oneOption: /*i18n*/ {
     id: "prerequisites.oneOption",
@@ -253,27 +266,23 @@ export const prerequisitesPageMessages = {
     comment: "Chip: that course is taken in the same semester as this one",
   },
   unclear: /*i18n*/ {
-    id: "prerequisites.unclear",
+    id: "requisites.unclear",
     message:
-      "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the Guide.",
+      "We couldn't fully read these requisites, so we can't check them for you. The Guide's exact words are below.",
   },
   none: /*i18n*/ {
-    id: "prerequisites.none",
-    message: "The Guide lists nothing this course needs first.",
-  },
-  showWording: /*i18n*/ {
-    id: "prerequisites.showWording",
-    message: "Show the Guide's exact wording",
+    id: "requisites.noneInGuide",
+    message: "The Guide lists no requisites for this course.",
   },
   citation: /*i18n*/ {
-    id: "prerequisites.citation",
-    message: "{year} Guide, page {page}",
+    id: "requisites.citation",
+    message: "From UW's {year} Guide, page {page}",
     comment:
-      "Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'",
+      "Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 Guide, page 834'",
   },
   citationNoPage: /*i18n*/ {
-    id: "prerequisites.citationNoPage",
-    message: "{year} Guide",
+    id: "requisites.citationNoPage",
+    message: "From UW's {year} Guide",
     comment: "Source link to the Guide's PDF when its page is unknown",
   },
   savedCopy: /*i18n*/ {
@@ -282,9 +291,9 @@ export const prerequisitesPageMessages = {
     comment: "Source link to Madgrades' archived copy of the Guide's PDF",
   },
   footer: /*i18n*/ {
-    id: "prerequisites.footer",
+    id: "requisites.footer",
     message:
-      "Madgrades isn't part of UW-Madison. Your taps stay in this browser.",
+      "Madgrades isn't part of UW-Madison. Your checks stay in this browser.",
   },
   kindStanding: /*i18n*/ {
     id: "prerequisites.kindStanding",

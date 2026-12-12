@@ -141,12 +141,12 @@ export function formatList(items: readonly string[]): string {
   return formats().list.format(items);
 }
 
-/** Items joined by "and", such as `MATH 221 and MATH 222`. */
+/** Items joined with "and", such as `MATH 221, 222, and 234`. */
 export function formatAndList(items: readonly string[]): string {
   return formats().andList.format(items);
 }
 
-/** Items joined by "or", such as `MATH 320, MATH 340, or MATH 341`. */
+/** Items joined with "or", such as `COMP SCI 300 or 320`. */
 export function formatOrList(items: readonly string[]): string {
   return formats().orList.format(items);
 }

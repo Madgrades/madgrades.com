@@ -39,6 +39,14 @@ import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import WhereToStart from "../where-to-start/where-to-start.astro";
+import EnrollmentHistory from "../../course/enrollment-history/enrollment-history.astro";
+import { enrollmentHistoryMessages } from "../../course/enrollment-history/enrollment-history.messages.ts";
+import {
+  enrollmentFrom,
+  enrollmentPoints,
+} from "../../../domain/course/enrollment-history.ts";
+import { termSourceMap } from "../../../domain/course/term-source.ts";
+import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
 import type { WhereToStart as WhereToStartView } from "../../../domain/prerequisites/starting-course.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -81,6 +89,11 @@ interface Props {
    * undefined renders nothing.
    */
   whereToStart?: WhereToStartView | undefined;
+  /**
+   * Students enrolled in the subject's courses each term, when the
+   * subject-enrollment flag is on; undefined renders nothing.
+   */
+  enrollment?: SubjectEnrollment | undefined;
 }
 const {
   view,
@@ -90,6 +103,7 @@ const {
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   whereToStart,
+  enrollment,
 } = Astro.props;
 const { subject } = view;
 const displayName =
@@ -228,6 +242,16 @@ const gpaDownloadName = buildDownloadStem([
   "gpa-by-term",
   spanSlug,
 ]);
+
+// The enrollment chart starts where GPA by term does when the reports reach
+// back that far, as on course pages.
+const enrollmentShown =
+  enrollment === undefined
+    ? []
+    : enrollmentFrom(
+        enrollmentPoints(enrollment.terms, latestTermCode),
+        gpa.terms[0]?.code,
+      );
 
 const allRows = view.courseRows;
 const latestTerm = latestOfferedTerm(allRows);
@@ -726,6 +750,17 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         />
       </ChartCard>
     </section>
+  )}
+  {/* Below the course list and GPA by term, as on course pages. */}
+  {enrollment !== undefined && enrollmentShown.length > 0 && (
+    <EnrollmentHistory
+      of="subject"
+      points={enrollmentShown}
+      downloadName={buildDownloadStem([displayName, "students-enrolled"])}
+      report={{ entityKind: "subject", ...entityReportBase }}
+      sources={termSourceMap(enrollment.sources)}
+      imageTitle={`${displayName}: ${t(enrollmentHistoryMessages.title)}`}
+    />
   )}
   {hasSourcesDisclosure && (
     <SourcesCalculation

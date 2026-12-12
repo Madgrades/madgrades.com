@@ -4,6 +4,11 @@
 // compact grade count, and how many courses and when last taught when known.
 // Never prints a GPA number.
 import type { Grades } from "../../domain/grades/grades.ts";
+import {
+  markSegments,
+  shownText,
+  type MatchRange,
+} from "../../domain/text-match/text-match.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -27,9 +32,17 @@ interface Props {
    * it, for long lists such as a major's courses.
    */
   inlineCode?: boolean | undefined;
+  /** The parts of the name and code a filter matched, to mark. */
+  marks?:
+    { name: readonly MatchRange[]; code: readonly MatchRange[] } | undefined;
 }
-const { name, href, code, grades, graded, activity, inlineCode } = Astro.props;
+const { name, href, code, grades, graded, activity, inlineCode, marks } =
+  Astro.props;
 const inline = code !== undefined && inlineCode === true;
+// Composed text, which the filter's ranges count in.
+const nameSegments = markSegments(shownText(name), marks?.name ?? []);
+const codeSegments =
+  code === undefined ? [] : markSegments(shownText(code), marks?.code ?? []);
 
 let note = Astro.props.note;
 if (note === undefined && activity !== undefined && activity.courseCount > 0) {
@@ -50,23 +63,25 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   ]}
   href={href}
 >
-  {inline ? (
-    <span class="inline-label">
-      <span class="code course-code">{code}</span>{" "}
-      <span class="label">
-        <span class="name">{name}</span>
-        {note !== undefined && <span class="note">{note}</span>}
+  {/* One copy of the code and name; only the inline layout wraps them. */}
+  <span class={inline ? "inline-label" : "row-text"}>
+    {code !== undefined && (
+      <span class="code course-code" data-row-code>
+        {codeSegments.map((segment) =>
+          segment.marked ? <mark>{segment.text}</mark> : segment.text,
+        )}
       </span>
+    )}
+    {inline && " "}
+    <span class="label">
+      <span class="name" data-row-name>
+        {nameSegments.map((segment) =>
+          segment.marked ? <mark>{segment.text}</mark> : segment.text,
+        )}
+      </span>
+      {note !== undefined && <span class="note">{note}</span>}
     </span>
-  ) : (
-    <>
-      {code !== undefined && <span class="code course-code">{code}</span>}
-      <span class="label">
-        <span class="name">{name}</span>
-        {note !== undefined && <span class="note">{note}</span>}
-      </span>
-    </>
-  )}
+  </span>
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
@@ -107,6 +122,11 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   }
 
   /* Grid items on a desktop, one wrapping line of text on a phone. */
+  /* Without the inline layout, the code and name sit straight in the row's grid. */
+  .row-text {
+    display: contents;
+  }
+
   .inline-label {
     display: contents;
   }
@@ -144,6 +164,23 @@ if (note === undefined && activity !== undefined && activity.courseCount > 0) {
     font-size: var(--font-size-xs);
     overflow-wrap: anywhere;
     color: var(--color-text-muted);
+  }
+
+  /*
+   * What a directory filter matched (docs/DECISIONS.md, #798). Global, since
+   * the /subjects filter makes marks in the browser without the scope class.
+   */
+  .directory-row :global(mark) {
+    border-radius: 2px;
+    background: var(--color-accent-soft);
+    color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .directory-row :global(mark) {
+      background: Mark;
+      color: MarkText;
+    }
   }
 
   .directory-row:hover .name {

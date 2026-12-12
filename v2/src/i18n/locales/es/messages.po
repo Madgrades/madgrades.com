@@ -41,6 +41,12 @@ msgstr "{baseline} frente a {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ofrecido ocasionalmente}}"
 
+#. A designation as UW's course catalog prints it, in English: its category, then its value, such as Core GenEd: Social & Behavioral Science. Used in the list's heading and its removable filter chip.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.name"
+msgstr "{category}: {value}"
+
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -1767,6 +1773,12 @@ msgstr "Cursos impartidos"
 msgid "instructorTimeline.regionLabel"
 msgstr "Cursos impartidos por semestre"
 
+#. Heading of a list of courses that UW's course catalog gives a designation, such as: Courses that count for Core GenEd: Social & Behavioral Science. {designations} is one or more of them, each as the catalog prints it in English, joined as a list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.title"
+msgstr "Cursos que cuentan para {designations}"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterHeading"
@@ -2162,6 +2174,12 @@ msgstr "Del catálogo de cursos {year} de UW"
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSourceFrom"
 msgstr "Del catálogo de cursos {year} de UW, página {page}"
+
+#. Source link under a list of courses with a designation, opening the PDF of UW's course catalog that is in use now.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "Del catálogo de cursos actual de UW"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -4053,6 +4071,12 @@ msgstr "Buscar"
 msgid "instructorsDir.searchButton"
 msgstr "Buscar"
 
+#. Button that opens search with every course.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.searchAll"
+msgstr "Buscar todos los cursos"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
@@ -4442,7 +4466,7 @@ msgstr "Mostrando resultados para {query}"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.summary"
-msgstr "Muestra para qué cuenta un curso según el catálogo, como \"Breadth: Humanities\" o \"Quantitative Reasoning A\", bajo sus notas."
+msgstr "Muestra para qué cuenta un curso según el catálogo, como \"Breadth: Humanities\" o \"Quantitative Reasoning A\", bajo sus notas, con un enlace a todos los cursos que cuentan para lo mismo."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4925,6 +4949,12 @@ msgstr "Cuenta a todos los estudiantes de las secciones del curso. Las gráficas
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.neededOnlyCourse"
 msgstr "Este curso"
+
+#. Shown when a link names a list of courses that UW's course catalog no longer has, such as an old link to a Gen Ed list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.gone"
+msgstr "Esta lista del catálogo de cursos ya no existe."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

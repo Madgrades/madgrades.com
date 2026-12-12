@@ -41,6 +41,12 @@ msgstr "{baseline} 对比 {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
+#. A designation as UW's course catalog prints it, in English: its category, then its value, such as Core GenEd: Social & Behavioral Science. Used in the list's heading and its removable filter chip.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.name"
+msgstr "{category}：{value}"
+
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -1767,6 +1773,12 @@ msgstr "所授课程"
 msgid "instructorTimeline.regionLabel"
 msgstr "按学期排列的授课课程"
 
+#. Heading of a list of courses that UW's course catalog gives a designation, such as: Courses that count for Core GenEd: Social & Behavioral Science. {designations} is one or more of them, each as the catalog prints it in English, joined as a list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.title"
+msgstr "可计入 {designations} 的课程"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterHeading"
@@ -2162,6 +2174,12 @@ msgstr "出自 UW {year} 课程目录"
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSourceFrom"
 msgstr "出自 UW {year} 课程目录，第 {page} 页"
+
+#. Source link under a list of courses with a designation, opening the PDF of UW's course catalog that is in use now.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "出自 UW 当前的课程目录"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -4053,6 +4071,12 @@ msgstr "搜索"
 msgid "instructorsDir.searchButton"
 msgstr "搜索"
 
+#. Button that opens search with every course.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.searchAll"
+msgstr "搜索所有课程"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
@@ -4442,7 +4466,7 @@ msgstr "以下为“{query}”的结果"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.summary"
-msgstr "在成绩下方显示课程目录中这门课可计入的要求，例如“Breadth: Humanities”或“Quantitative Reasoning A”。"
+msgstr "在成绩下方显示课程目录中这门课可计入的要求，例如“Breadth: Humanities”或“Quantitative Reasoning A”，并链接到可计入同一要求的所有课程。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4925,6 +4949,12 @@ msgstr "此处统计课程各班级的全部学生。上方的成绩图只统计
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.neededOnlyCourse"
 msgstr "这门课程"
+
+#. Shown when a link names a list of courses that UW's course catalog no longer has, such as an old link to a Gen Ed list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.gone"
+msgstr "课程目录中的这个列表已不存在。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

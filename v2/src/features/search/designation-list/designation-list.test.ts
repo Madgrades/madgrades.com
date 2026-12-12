@@ -1,0 +1,49 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
+import { withLocale } from "../../../i18n/i18n.ts";
+import DesignationGone from "./designation-gone.astro";
+import { designationListTitle } from "./designation-list-name.ts";
+
+const designation = (category: string, value: string) => ({
+  slug: "x/y",
+  category,
+  value,
+  courseCount: 1,
+});
+
+describe("designationListTitle", () => {
+  it("prints the category and value as the catalog does", () => {
+    expect(
+      withLocale("en", () =>
+        designationListTitle([
+          designation("Core GenEd", "Social & Behavioral Science"),
+        ]),
+      ),
+    ).toBe("Courses that count for Core GenEd: Social & Behavioral Science");
+  });
+
+  it("names every designation of a list that needs them all", () => {
+    expect(
+      withLocale("en", () =>
+        designationListTitle([
+          designation("Breadth", "Social Science"),
+          designation("Level", "Elementary"),
+        ]),
+      ),
+    ).toBe("Courses that count for Breadth: Social Science, Level: Elementary");
+  });
+});
+
+describe("DesignationGone", () => {
+  it("says the list is gone and links back to search", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(DesignationGone),
+    );
+    expect(html).toContain(
+      "This course catalog list doesn&#39;t exist anymore.",
+    );
+    expect(html).toMatch(/<a class="button[^"]*" href="\/search"/);
+    expect(html).toContain("Search all courses");
+  });
+});

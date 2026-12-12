@@ -34,6 +34,8 @@ export interface SearchQuery {
   readonly levels: readonly CourseLevel[];
   readonly termCode: number | undefined;
   readonly offering: OfferingFilter | undefined;
+  /** Catalog designations' slugs, from the API; a course must have all. */
+  readonly designations: readonly string[];
 }
 
 function levelsParam(params: URLSearchParams): readonly CourseLevel[] {
@@ -70,11 +72,30 @@ function termCodeParam(params: URLSearchParams): number | undefined {
   return undefined;
 }
 
+/** The most catalog designations one search takes. */
+const maxDesignations = 5;
+
+// The API's slugs: a category and a value, each lowercase words and dashes,
+// such as `core-gened/social-and-behavioral-science`. Anything else names no
+// designation, so it isn't sent.
+const designationSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function designationsParam(params: URLSearchParams): readonly string[] {
+  return listParam(params, "designation", Number.MAX_SAFE_INTEGER)
+    .filter((slug) => slug.length <= 200 && designationSlug.test(slug))
+    .slice(0, maxDesignations);
+}
+
 /**
  * Parses a search URL. Instructors the API doesn't know are ignored, as v1
- * ignored them; the API leaves them out of its chips.
+ * ignored them; the API leaves them out of its chips. `designation` is read
+ * only with `designations` on (the Labs `catalog-tags` flag) and ignored
+ * otherwise.
  */
-export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
+export function searchQueryFromUrl(
+  params: URLSearchParams,
+  options: { readonly designations: boolean } = { designations: false },
+): SearchQuery {
   const sort = choiceParam(params, "sort", [
     "relevance",
     "number",
@@ -98,6 +119,7 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
     levels: levelsParam(params),
     termCode: termCodeParam(params),
     offering: choiceParam(params, "offering", offeringChoices),
+    designations: options.designations ? designationsParam(params) : [],
   };
 }
 

@@ -26,6 +26,7 @@ function makeQuery(overrides: Partial<SearchQuery> = {}): SearchQuery {
     levels: [],
     termCode: undefined,
     offering: undefined,
+    designations: [],
     ...overrides,
   };
 }
@@ -41,6 +42,7 @@ function makeResults(overrides: Partial<SearchResults> = {}): SearchResults {
     compareCourse: undefined,
     correctedQuery: undefined,
     matchingInstructors: [],
+    designations: [],
     ...overrides,
   };
 }
@@ -243,5 +245,73 @@ describe("SearchPage exact matches", () => {
     expect(html).toContain("Exact match for “cs 577”");
     expect(html).not.toContain("other courses");
     expect(html).not.toContain('class="empty-state');
+  });
+});
+
+describe("SearchPage for a catalog designation's list", () => {
+  const genEd = {
+    slug: "core-gened/social-and-behavioral-science",
+    category: "Core GenEd",
+    value: "Social & Behavioral Science",
+    courseCount: 691,
+  };
+  const listQuery = (overrides: Partial<SearchQuery> = {}) =>
+    makeQuery({ designations: [genEd.slug], ...overrides });
+
+  it("heads the list with what the courses count for and how many match", async () => {
+    const html = await render(
+      listQuery(),
+      makeResults({ designations: [genEd], subjects: [], total: 691 }),
+    );
+    expect(html).toMatch(
+      /<h1[^>]*>Courses that count for Core GenEd: Social &amp; Behavioral Science<\/h1>/,
+    );
+    expect(html).toMatch(/class="designation-count[^"]*"[^>]*>691 courses</);
+    // Cited once, like the course page's catalog line.
+    expect(html).toContain("From UW&#39;s current course catalog");
+    expect(html).toContain('href="https://guide.wisc.edu/pdf/courses.pdf"');
+    expect(html).not.toMatch(/\bGuide\b/);
+  });
+
+  it("counts the courses left after the other filters", async () => {
+    const html = await render(
+      listQuery({ levels: [200] }),
+      makeResults({ designations: [genEd], subjects: [], total: 12 }),
+    );
+    expect(html).toMatch(/class="designation-count[^"]*"[^>]*>12 courses</);
+  });
+
+  it("shows the designation as a removable chip that keeps the other filters", async () => {
+    const html = await render(
+      listQuery({ levels: [600], sort: "number" }),
+      makeResults({ designations: [genEd], subjects: [] }),
+    );
+    expect(html).toContain(
+      'aria-label="Remove filter Core GenEd: Social &amp; Behavioral Science"',
+    );
+    expect(html).toContain('href="/search?level=600&amp;sort=number"');
+    // Pages and the filter form keep the list.
+    expect(html).toContain(
+      'href="/search?level=600&amp;designation=core-gened%2Fsocial-and-behavioral-science&amp;sort=number&amp;page=2"',
+    );
+    expect(html).toMatch(
+      /<input type="hidden" name="designation" value="core-gened\/social-and-behavioral-science"/,
+    );
+  });
+
+  it("offers the search page's sorts and no GPA sort", async () => {
+    const html = await render(
+      listQuery(),
+      makeResults({ designations: [genEd], subjects: [] }),
+    );
+    expect(html).toContain("Most graded");
+    expect(html).toContain("Number (lowest first)");
+    expect(html).not.toMatch(/GPA/);
+  });
+
+  it("keeps the count as the heading without a designation", async () => {
+    const html = await render(makeQuery(), makeResults({ total: 42 }));
+    expect(html).toMatch(/<h1[^>]*>42 courses<\/h1>/);
+    expect(html).not.toContain("designation-heading");
   });
 });

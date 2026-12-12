@@ -38,6 +38,12 @@ msgstr ""
 msgid "course.offeringCadence"
 msgstr ""
 
+#. A designation as UW's course catalog prints it, in English: its category, then its value, such as Core GenEd: Social & Behavioral Science. Used in the list's heading and its removable filter chip.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.name"
+msgstr ""
+
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -1764,6 +1770,12 @@ msgstr ""
 msgid "instructorTimeline.regionLabel"
 msgstr ""
 
+#. Heading of a list of courses that UW's course catalog gives a designation, such as: Courses that count for Core GenEd: Social & Behavioral Science. {designations} is one or more of them, each as the catalog prints it in English, joined as a list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.title"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterHeading"
@@ -2158,6 +2170,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSourceFrom"
+msgstr ""
+
+#. Source link under a list of courses with a designation, opening the PDF of UW's course catalog that is in use now.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
 msgstr ""
 
 #. Small caps label on a general education requirement card
@@ -4050,6 +4068,12 @@ msgstr ""
 msgid "instructorsDir.searchButton"
 msgstr ""
 
+#. Button that opens search with every course.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.searchAll"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.description"
@@ -4921,6 +4945,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.neededOnlyCourse"
+msgstr ""
+
+#. Shown when a link names a list of courses that UW's course catalog no longer has, such as an old link to a Gen Ed list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.gone"
 msgstr ""
 
 #. js-lingui-explicit-id

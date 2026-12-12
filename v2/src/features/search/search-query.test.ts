@@ -18,7 +18,47 @@ describe("searchQueryFromUrl", () => {
       levels: [],
       termCode: undefined,
       offering: undefined,
+      designations: [],
     });
+  });
+
+  it("reads catalog designations' slugs only with the flag on", () => {
+    const params = new URLSearchParams(
+      "designation=core-gened%2Fsocial-and-behavioral-science&designation=level/elementary",
+    );
+    expect(searchQueryFromUrl(params).designations).toEqual([]);
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toEqual(["core-gened/social-and-behavioral-science", "level/elementary"]);
+  });
+
+  it("drops designations that aren't shaped like the API's slugs, and repeats", () => {
+    const params = new URLSearchParams(
+      [
+        "designation=level/elementary",
+        "designation=level/elementary",
+        "designation=Level/Elementary",
+        "designation=level",
+        "designation=level/elementary/extra",
+        "designation=../etc",
+        "designation=",
+      ].join("&"),
+    );
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toEqual(["level/elementary"]);
+  });
+
+  it("takes at most five designations", () => {
+    const params = new URLSearchParams(
+      Array.from(
+        { length: 8 },
+        (_, i) => `designation=level/l${String(i)}`,
+      ).join("&"),
+    );
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toHaveLength(5);
   });
 
   it("parses single and multiple level, term and offering facets and ignores invalid values", () => {

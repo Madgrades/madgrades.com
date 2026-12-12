@@ -23,3 +23,20 @@ defineGolden({
   path: "/search?query=renault",
   selector: ".search-page",
 });
+
+// A catalog designation's list (Labs, `catalog-tags`): its heading, count and
+// source line, with the Filters button beside them on phones.
+defineGolden({
+  name: "search-page-designation-heading",
+  path: "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+  selector: ".search-page .heading",
+  prepare: async (page) => {
+    await page
+      .context()
+      .addCookies([
+        { name: "mg_labs", value: "catalog-tags", url: page.url() },
+      ]);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+  },
+});

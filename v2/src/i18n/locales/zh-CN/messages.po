@@ -2481,12 +2481,6 @@ msgstr "出自 UW {year} 课程目录，第 {page} 页"
 msgid "courseTags.catalogSourceFrom"
 msgstr "出自 UW {year} 课程目录，第 {page} 页"
 
-#. Source link under a list of courses with a designation, opening the PDF of UW's course catalog that is in use now.
-#. js-lingui-explicit-id
-#: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.source"
-msgstr "出自 UW 当前的课程目录"
-
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5826,6 +5820,12 @@ msgstr "UW {year} 课程目录"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
 msgstr "UW {year} 课程目录，第 {page} 页"
+
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "UW 当前的课程目录"
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id

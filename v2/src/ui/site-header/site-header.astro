@@ -1,8 +1,9 @@
 ---
 // Today's header: a dark bar with the logo, the search box (except on the
 // home page, which has its own), Courses, Explore, About and the dark mode
-// toggle. On phones the links fold behind a menu button (no JavaScript),
-// and the search box behind a search button that opens it full screen; on
+// toggle. On phones the links fold behind a menu button (a disclosure, with
+// a history entry through the overlay controller when JavaScript runs), and
+// the search box behind a search button that opens it full screen; on
 // /search the box is the bar itself (`bar`), prefilled and sticky. The box
 // is one island in a native dialog: drawn in place where it shows inline,
 // opened as a modal on phones. Without JavaScript the search button is a
@@ -61,7 +62,7 @@ const links: readonly {
 
 <header class:list={["site-header", { "search-bar": bar !== undefined }]}>
   <div class="container bar">
-    <details class="menu">
+    <details class="menu" id="header-menu" data-header-menu>
       <summary class="menu-button" aria-label={t(m.menu)}>
         <Icon name="menu" size={20} />
       </summary>
@@ -102,13 +103,19 @@ const links: readonly {
       </div>
     )}
     {search !== undefined && (
-      <dialog class="search-view" aria-label={t(m.openSearch)} data-search-view>
+      <dialog
+        class="search-view"
+        id="header-search"
+        aria-label={t(m.openSearch)}
+        data-search-view
+        data-overlay-sheet
+      >
         <div class="search-view-bar">
           <button
-            class="search-close"
+            class="overlay-sheet-close search-close"
             type="button"
             aria-label={t(m.closeSearch)}
-            data-close-search
+            data-closes-sheet
           >
             <Icon name="chevron-left" size={22} />
           </button>
@@ -133,7 +140,7 @@ const links: readonly {
         </div>
       </dialog>
     )}
-    <div class="collapsible">
+    <div class="collapsible" data-header-menu-panel>
       <nav class="links" aria-label={t(m.navigation)}>
         {links.map((link) => (
           <a
@@ -200,26 +207,6 @@ const links: readonly {
 
 <script is:inline>
   (() => {
-    const view = document.querySelector("[data-search-view]");
-    if (view && typeof view.showModal === "function") {
-      document.addEventListener("click", (event) => {
-        if (event.target.closest("[data-open-search]")) {
-          event.preventDefault();
-          if (!view.open) {
-            view.showModal();
-          }
-          const input = view.querySelector('input[name="query"]');
-          if (input instanceof HTMLInputElement) {
-            // Flush layout after unhiding the dialog so mobile browsers
-            // accept synchronous focus in the tap gesture and open the keyboard.
-            void view.offsetHeight;
-            input.focus();
-          }
-        } else if (event.target.closest("[data-close-search]")) {
-          view.close();
-        }
-      });
-    }
     // Sync the header shortlist count before first paint so returning visitors
     // with saved courses never see the nav links shift when module scripts run.
     try {
@@ -247,10 +234,52 @@ const links: readonly {
 </script>
 
 <script>
+  import overlayCss from "../overlay-sheet/overlay-sheet-open.css?inline";
+  import {
+    openOverlay,
+    watchOverlay,
+  } from "../primitives/overlay/overlay-history.ts";
+  import { watchOverlayMenu } from "../primitives/overlay/overlay-menu.ts";
   import {
     readShortlist,
     subscribeShortlist,
   } from "../../api/browser/shortlist-storage.ts";
+
+  // The phone search: a full-screen view on its own history entry, so Back
+  // closes it. Until this runs (and without JavaScript) its button is a
+  // link to /search.
+  const view = document.querySelector<HTMLDialogElement>("[data-search-view]");
+  if (view !== null) {
+    watchOverlay(view, overlayCss);
+    document.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("[data-open-search]") !== null
+      ) {
+        event.preventDefault();
+        openOverlay(view);
+        const input = view.querySelector('input[name="query"]');
+        if (input instanceof HTMLInputElement) {
+          // Flush layout after unhiding the dialog so mobile browsers
+          // accept synchronous focus in the tap gesture and open the keyboard.
+          void view.offsetHeight;
+          input.focus();
+        }
+      }
+    });
+  }
+
+  // The phone menu: the links fold behind it, with one history entry while
+  // it is open.
+  const menu = document.querySelector<HTMLDetailsElement>("[data-header-menu]");
+  if (menu !== null) {
+    watchOverlayMenu(
+      menu,
+      overlayCss,
+      document.querySelector<HTMLElement>("[data-header-menu-panel]") ??
+        undefined,
+    );
+  }
 
   function syncHeaderShortlist(codes: readonly string[]): void {
     const count = codes.length;

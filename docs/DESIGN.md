@@ -46,6 +46,12 @@ Every v2 page follows these. The first one wins any conflict.
 9. **Speed budgets hold.** LCP, CLS, TBT, CSS and island limits in
    [PERFORMANCE.md](PERFORMANCE.md); server-rendered, no new libraries.
    The two self-hosted fonts in Foundations are the only web fonts.
+10. **Match what's already there** (owner, 2026-12-11). Before adding any
+    UI, find the closest existing component or chart on the site and match
+    it: the same chart type for the same kind of data, the same card, chip
+    and type styles. Per-term values are dots like GPA by term; a chart
+    card has the parts in "Chart cards: the standard parts". If you
+    deviate, say why in the pull request.
 
 ## 1. Principles
 
@@ -217,21 +223,114 @@ never numbers and operators in plain text.
   `<math>`, has a number beside ×, ÷ or =, a Σ, a `(…) / n` or a list of
   grade counts.
 
-### Charts (owner, 2026-12-11)
+### Charts and statistics (owner, 2026-12-11)
 
-Per-term values are discrete: draw dots, not connecting lines. Lines only
-for continuous quantities such as a fitted trend.
+Every chart and every number derived from grades or enrollment follows
+these. Each rule names the check a reviewer makes. Background: Tufte, *The
+Visual Display of Quantitative Information* (data-ink, lie factor);
+Cleveland and McGill, "Graphical Perception" (1984: position on a common
+scale reads best, area and angle worst); Few, *Show Me the Numbers*; the
+ASA's statement on p-values (2016) and its *Ethical Guidelines for
+Statistical Practice*.
 
-- GPA by term is dots (or bars in its Bars view); students enrolled each
-  term is bars. Neither has a line or area fill between terms, and a term
-  with no value has no mark.
-- The only line on a per-term chart is a fitted one, such as the Labs GPA
-  trend (`v2/src/ui/gpa-trend/`). Grid and baseline hairlines are not data.
-- A view toggle names what each view draws ("Dots", "Bars", "Table"),
-  never just "Chart".
-- Guards: `gpa-chart.test.ts` and `enrollment-history.test.ts` fail when a
-  chart's per-term series renders a connecting path, and
-  `chart-card.test.ts` when the toggle says "Chart".
+1. **Discrete or continuous.** Per-term values are discrete: draw dots,
+   not connecting lines. Lines only for continuous quantities such as a
+   fitted trend. A value per term is a separate measurement, so it is a
+   dot (GPA by term's Dots view) or a bar (counts, such as students
+   enrolled). A line joins points only when the quantity is
+   continuous between them or the line is a fitted model. Fall and spring
+   joined by a line read as a zigzag that never happened. A view toggle
+   names what each view draws ("Dots", "Bars", "Table"), never just
+   "Chart". *Check:* no `path`/`polyline` through per-term values
+   (`gpa-chart.test.ts`, `enrollment-history.test.ts` and
+   `e2e/enrollment-history.spec.ts` fail on one).
+2. **Bars start at zero.** A bar's length is its value, so its axis starts
+   at 0 (GPA bars on 0 to 4; percentages on 0 to the top tick). Dots and
+   lines may zoom to the data, like GPA by term's Dots view on 2.5 to 4.0,
+   but the axis labels its range with at least two ticks. *Check:* no bar
+   on an axis that doesn't start at 0; a zoomed axis shows its ticks.
+3. **Say what is counted, and out of what.** "Students graded" (A to F
+   grades in the Registrar's grade reports), "students enrolled" (the
+   Departmental Instructional Report's section counts) and "enrolled on
+   the 10th day" (DAPIR) are different numbers; never call one by
+   another's name. A percentage names its denominator: the grade chart's
+   shares are of A to F grades, and grades outside A to F are not in it.
+   *Check:* axis title, caption and tip each name the unit; two numbers
+   with different definitions on one page say so.
+4. **Small n is visible.** Every GPA or distribution shows how many grades
+   it rests on, near it (the heading's "11.6K grades"; a term's count in
+   its tip and table row). Grade points spread about 0.8 to 1.0 within a
+   course (COMP SCI 300, PSYCH 202), so below 30 A to F grades a GPA's
+   standard error is 0.15 or more, as big as the differences the chart
+   invites people to read. A term, instructor or course under 30 is
+   marked: a hollow or faded mark and "only N grades" in its tip. Never
+   rank or highlight anything on a handful of grades. *Check:* the count
+   is one glance away from every GPA.
+5. **No false precision.** GPAs to two decimals, percentages to one
+   decimal, big counts compact ("11.6K"). Anything modelled or
+   approximate is rounded further and says "about" (trend ends to 0.05).
+   No p-values, r or confidence language on data that isn't a sample
+   (#683). *Check:* no third decimal; modelled numbers say "about".
+6. **Missing is a gap, never zero.** A term with no grades or no count is
+   empty space on its own slot, with "No grades" or "No count" in its tip
+   and table row. The time axis keeps every term in range, so a gap looks
+   like a gap. *Check:* Container API test renders a gap; no 0 or 0.0
+   stands in for missing.
+7. **Compare on one scale.** Two series share one axis and one time range
+   (compare page, a course beside its instructor). Two charts meant to be
+   read together line their terms up. When the things compared cover
+   different years, say so beside the comparison. *Check:* no chart pair
+   with silently different axes or ranges.
+8. **Describe, don't explain.** The data is a census of grades, not an
+   experiment. Say what changed and when; never why ("got easier", "because
+   of the new instructor"). An instructor's GPA is not their effect on
+   grades. *Check:* captions and copy have no causal verbs.
+9. **No chart junk.** No dual axes, no truncated bars, no 3D, no pie or
+   area for counts, no gradient fills that carry no data. *Check:* one
+   value axis per chart.
+10. **Color is never the only cue.** Series differ by color and by shape
+    or pattern (compare: grey bars and red striped bars; grey circles and
+    red diamonds), from the theme's chart tokens, readable with color
+    blindness and in high contrast. Red marks data that matters, never one
+    bar picked out without a label (#689). *Check:* each series is told
+    apart in greyscale.
+11. **A fitted line only when the fit rules pass.** A trend line is drawn
+    only under `gpaTrendRule` (docs/DECISIONS.md, "Course GPA trend
+    lines"): 8 or more graded terms over 6 or more years, weighted R² of
+    0.65 or more, a change of 0.15 or more, ends on the 0 to 4 scale. A
+    line must describe the data at both ends; a step change is not a
+    straight line. Its caption reads the data, not the model's extremes.
+    *Check:* a new model has a rule in DECISIONS.md with the share of
+    courses it draws for.
+12. **Source and time range on every chart.** The card's subtitle or
+    heading names the range ("Fall 1996 to Spring 2026"); the footer cites
+    the sources through `SourceAttribution` (below). *Check:* both present
+    in the card.
+
+### Chart cards: the standard parts (owner, 2026-12-11)
+
+The course grade chart and GPA by term are the reference. Every chart or
+statistic on the site, Labs included, has each part below or says in its
+pull request why it can't.
+
+| Part | How the grade charts do it |
+| --- | --- |
+| Card | `ChartCard`: serif heading, subtitle with the time range, actions on the right |
+| Chart type | The same type as the closest existing chart for that kind of data (per-term: dots; counts: bars; distribution: `GradeChart`) |
+| Table view | `tableToggle` (Bars, Table) or `dotsToggle` (Dots, Bars, Table) over a real `<table>` that is also the screen reader's view |
+| CSV | `downloadName` on `ChartCard`, built from the same table (`table-csv.ts`) |
+| Saved image | `SaveImage` where people share the chart (grade chart, GPA by term) |
+| Citations | `SourceAttribution` in the footer: "Source: ..." and "N semester reports", unfolding to one row per term that links the archived PDF at its page and the CSV rows (`term-citations.ts`, #682). One term links straight to its page. No one-off source sentences or raw GitHub links |
+| Report a data issue | The `report` prop of `SourceAttribution` (`DataIssueContext`), and per-row report links in the table (`reportable`) |
+| Calculation | A † beside a derived number links to its footnote below (Footnotes), whose formula is MathML (Formulas); "Sources & calculation" holds the full working |
+| Methodology | `methodologyHref` to /about#methodology where a number needs its method explained |
+| Empty and gaps | "No grades for this selection." in place of the chart; missing terms as gaps (rule 6 above) |
+| Small n | The count beside every GPA or distribution, and the under-30 mark (rule 4 above) |
+| Accessibility | `role="img"` with a summary label, keyboard-movable term columns with tips, the hidden table, color plus shape, and a screenshot baseline light and dark at phone and desktop |
+
+A Labs feature that is not a chart, such as a tag or a list, still cites
+its source with its edition and page through the same citation and report
+parts.
 
 ## 6. Copy voice
 
@@ -358,6 +457,7 @@ text uses CJK system fonts listed after the Latin web fonts in
 | Back lands where expected | back-contract e2e spec |
 | Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
 | Every calculation is typeset as MathML | `e2e/math-style.spec.ts` |
+| Charts and statistics rules; chart card parts | the pull request checklist (`.github/pull_request_template.md`); reviewed |
 | Every island has stories; every server component a Container API test or page screenshot | `*.stories.tsx` beside each island; `e2e/screenshots.spec.ts` |
 | Light and dark look right | screenshot tests |
 | Every string translated | i18n lint and catalog test |
@@ -366,7 +466,9 @@ text uses CJK system fonts listed after the Latin web fonts in
 
 Before adding any UI:
 
-1. Find the pattern in section 4. Use it; if it almost fits, extend it.
+1. Find the closest existing component or chart on the site (section 4)
+   and match it; if it almost fits, extend it. Say why in the pull
+   request if you deviate.
 2. Name the one most important fact on the screen or row; rank the rest.
 3. Tokens only (section 3).
 4. One primary button, at the bottom on phones, verb-first label.
@@ -377,6 +479,8 @@ Before adding any UI:
 8. Copy: one short line max, no em-dashes, errors from the error-copy
    module, every string through i18n.
 9. Animate only opacity and transform; check reduced motion.
-10. Add the back-contract row, run the guards, screenshot light and dark at
+10. A chart or statistic: follow "Charts and statistics" and "Chart cards:
+    the standard parts" in section 5, and tick the pull request checklist.
+11. Add the back-contract row, run the guards, screenshot light and dark at
     a phone viewport. A new or changed component gets its stories and
     baselines.

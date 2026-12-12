@@ -39,6 +39,7 @@ import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
+import { gpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
@@ -647,13 +648,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           subtitle={range}
           downloadName={gpaDownloadName}
           terms={gpa.terms.map(termName)}
-          series={[
-            {
-              name: baselineLabel,
-              tone: "primary",
-              values: gpa.values[0] ?? [],
-            },
-          ]}
+          series={[gpaSeries(baselineLabel, "primary", gpa, 0)]}
         />
         <GpaChart
           terms={gpa.terms.map(termName)}
@@ -662,13 +657,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
           sources={termSourcesByCode}
           reportable
           citationIdPrefix={gpaCitationIdPrefix}
-          series={[
-            {
-              name: baselineLabel,
-              tone: "primary",
-              values: gpa.values[0] ?? [],
-            },
-          ]}
+          series={[gpaSeries(baselineLabel, "primary", gpa, 0)]}
         />
         <SourceAttribution
           slot="footer"

@@ -402,9 +402,16 @@ msgstr ""
 msgid "gradeChart.noNonLetterToCompare"
 msgstr ""
 
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
+msgstr ""
+
+#. The same tip line when the GPA rests on fewer than 30 A to F grades, so it is less certain; its dot is drawn hollow.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipFewGrades"
 msgstr ""
 
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'

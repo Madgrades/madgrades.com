@@ -12,6 +12,7 @@ import {
   plainCsvHref,
   type TermSource,
 } from "../../domain/course/term-source.ts";
+import { fewGradesBelow } from "../../domain/grades/grades.ts";
 import { formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
@@ -26,6 +27,8 @@ export interface GpaBar {
   readonly height: string;
   readonly active: boolean;
   readonly outOfWindow: boolean;
+  /** Rests on fewer than `fewGradesBelow` grades. */
+  readonly few: boolean;
 }
 
 export interface GpaColumn {
@@ -42,6 +45,8 @@ export interface GpaColumn {
     readonly name: string;
     readonly tone: GpaSeries["tone"];
     readonly value: number | undefined;
+    /** The A to F grades behind `value`. */
+    readonly graded: number | undefined;
     /** The mark's `--y-bars` and `--y-dots`, when there is a value. */
     readonly markStyle: string | undefined;
   }[];
@@ -49,6 +54,9 @@ export interface GpaColumn {
 
 const state = (item: { active: boolean; outOfWindow: boolean }) =>
   `${item.active ? " active" : ""}${item.outOfWindow ? " out-of-window" : ""}`;
+
+const isFew = (graded: number | undefined) =>
+  graded !== undefined && graded < fewGradesBelow;
 
 /** Each series' bars, one group per series. */
 export function barsMarkup(
@@ -58,7 +66,7 @@ export function barsMarkup(
     (s) =>
       markup`<g class="series ${s.tone}">${s.bars.map(
         (bar) =>
-          markup`<rect class="bar-gpa${state(bar)}" x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}"/>`,
+          markup`<rect class="bar-gpa${state(bar)}${bar.few ? " few" : ""}" x="${bar.x}" y="${bar.y}" width="${bar.width}" height="${bar.height}"/>`,
       )}</g>`,
   )}`;
 }
@@ -71,14 +79,18 @@ export function columnsMarkup(columns: readonly GpaColumn[]): Markup {
     const marks = column.values.map((v) =>
       v.markStyle === undefined
         ? undefined
-        : markup`<span class="mark ${v.tone}" style="${v.markStyle}"></span>`,
+        : markup`<span class="mark ${v.tone}${isFew(v.graded) ? " few" : ""}" style="${v.markStyle}"></span>`,
     );
     const tipRows = column.values.map(
       (v) =>
         markup`<span class="tip-row"><span class="swatch ${v.tone}"></span>${
-          v.value === undefined
+          v.value === undefined || v.graded === undefined
             ? t(m.tipNoGrades, { name: v.name })
-            : t(m.tipValue, { name: v.name, gpa: formatShortGpa(v.value) })
+            : t(isFew(v.graded) ? m.tipFewGrades : m.tipValue, {
+                name: v.name,
+                gpa: formatShortGpa(v.value),
+                count: v.graded,
+              })
         }</span>`,
     );
     const tip = markup`<strong>${column.term}</strong>${tipRows}`;
@@ -86,6 +98,25 @@ export function columnsMarkup(columns: readonly GpaColumn[]): Markup {
       ? markup`<a class="column ${column.side} clickable${state(column)}" href="${column.href}" style="${column.style}" tabindex="${column.tabIndex}"${attr("aria-label", column.actionLabel)} aria-describedby="${column.id}"${attr("aria-current", column.active ? "true" : undefined)}>${marks}<div class="tip" id="${column.id}">${tip}<span class="tip-hint">${column.active ? tapAgainClear : tapAgainFilter}</span></div></a>`
       : markup`<div class="column ${column.side}${state(column)}" style="${column.style}" role="img" tabindex="${column.tabIndex}" aria-labelledby="${column.id}">${marks}<div class="tip" id="${column.id}">${tip}</div></div>`;
   })}`;
+}
+
+/**
+ * Whether the index-th of `count` term labels shows when only every
+ * `every`-th fits. Counted back from the newest term, so the last term is
+ * always labelled; the first is too, in place of the label just after it,
+ * so the axis names the chart's whole range.
+ */
+export function isLabelledTerm(
+  index: number,
+  count: number,
+  every: number,
+): boolean {
+  const last = count - 1;
+  const firstOnGrid = last % every;
+  if (index === 0) {
+    return true;
+  }
+  return index !== firstOnGrid && (last - index) % every === 0;
 }
 
 /** The x-axis term labels, thinned on desktop and on phones. */
@@ -96,8 +127,8 @@ export function xTicksMarkup(
 ): Markup {
   return markup`${terms.map((term, index) => {
     const classes = [
-      index % every.desktop !== 0 ? "thin" : "",
-      index % every.phone !== 0 ? "minor" : "",
+      isLabelledTerm(index, terms.length, every.desktop) ? "" : "thin",
+      isLabelledTerm(index, terms.length, every.phone) ? "" : "minor",
     ]
       .filter((c) => c !== "")
       .join(" ");

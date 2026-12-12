@@ -28,6 +28,7 @@ import {
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
+import { fewGradesBelow } from "../../domain/grades/grades.ts";
 
 interface Props {
   terms: readonly string[];
@@ -158,6 +159,7 @@ const drawn = series.map((s, seriesIndex) => {
         height: coordinate(barH),
         active: index === selectedIndex,
         outOfWindow: hasWindow && !inWindowAt(index),
+        few: (s.graded[index] ?? fewGradesBelow) < fewGradesBelow,
       },
     ];
   });
@@ -191,6 +193,7 @@ const columns: GpaColumn[] = terms.map((term, index) => {
         name: paired ? s.name : t(m.axis),
         tone: s.tone,
         value,
+        graded: s.graded[index],
         markStyle:
           value === undefined
             ? undefined
@@ -621,6 +624,23 @@ const tableRowsHtml = tableRowsMarkup({
     background: var(--color-chart-bar-compare);
     border-radius: 2px;
     transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  /* A GPA on fewer than 30 grades: a hollow mark and a faded bar. */
+  .chart-card[data-view="dots"] .mark.few:is(.gpa-chart *) {
+    border-color: var(--color-chart-bar-compare);
+    background: var(--color-surface);
+  }
+
+  .chart-card[data-view="dots"]
+    .paired.gpa-chart
+    .mark.primary.few:is(.gpa-chart *) {
+    border-color: var(--color-chart-bar);
+    background: var(--color-surface);
+  }
+
+  .bar-gpa.few:is(.gpa-chart *) {
+    fill-opacity: 0.4;
   }
 
   .chart-card[data-view="dots"]

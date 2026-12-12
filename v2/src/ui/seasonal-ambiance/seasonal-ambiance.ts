@@ -26,6 +26,7 @@ import {
   type StirredFlake,
 } from "./snow-rim.ts";
 import type { SnowLedges } from "./snow-ledges.ts";
+import { paintSnowBlobs, type SnowBlob } from "./snow-paint.ts";
 
 /**
  * The visitor's footer choice: "1" off, "0" on, absent for no choice
@@ -102,6 +103,20 @@ function readColors(season: ActiveSeason): readonly [string, string] {
     styles.getPropertyValue(first).trim(),
     styles.getPropertyValue(second).trim(),
   ];
+}
+
+/**
+ * The edge drawn around white snow on a light page, or `null` where snow
+ * needs none (the dark theme, or a season without the token).
+ */
+function readSnowEdge(season: ActiveSeason): string | null {
+  if (season !== "winter") {
+    return null;
+  }
+  const edge = getComputedStyle(document.documentElement)
+    .getPropertyValue("--color-season-winter-edge")
+    .trim();
+  return edge === "" || edge === "transparent" ? null : edge;
 }
 
 function spawnParticle(
@@ -207,8 +222,18 @@ function drawParticle(
   season: ActiveSeason,
   p: Particle,
   color: string,
+  edge: string | null,
   elapsed: number,
 ): void {
+  // White flakes on a light page get a faint ring so they show on paper.
+  if (season === "winter" && edge !== null) {
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = edge;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size + 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle = color;
   if (season === "winter") {
     ctx.beginPath();
@@ -247,10 +272,28 @@ function drawHeroSettledFlakes(
   mount: HeroCanvasMount,
   settled: readonly SettledFlake[],
   colors: readonly [string, string],
+  edge: string | null,
 ): void {
   const { ctx, cssWidth, localLeft, localTop, span, rimId } = mount;
   ctx.clearRect(0, 0, cssWidth, HERO_CANVAS_HEIGHT_PX);
   if (settled.length === 0 || span <= 0) {
+    return;
+  }
+
+  // On a light page: one crisp white drift with a thin edge, no halo.
+  if (edge !== null) {
+    const blobs: SnowBlob[] = [];
+    for (const flake of settled) {
+      if (flake.rimId === rimId && flake.offsetX <= span) {
+        blobs.push({
+          x: localLeft + flake.offsetX,
+          y: localTop - flake.offsetY,
+          rx: flake.size * 1.05,
+          ry: flake.size * 0.78,
+        });
+      }
+    }
+    paintSnowBlobs(ctx, blobs, colors[0], edge);
     return;
   }
 
@@ -290,6 +333,7 @@ function drawHeaderSettledFlakes(
   rims: readonly SnowRim[],
   settled: readonly SettledFlake[],
   colors: readonly [string, string],
+  edge: string | null,
 ): void {
   if (settled.length === 0 || rims.length === 0) {
     return;
@@ -301,6 +345,23 @@ function drawHeaderSettledFlakes(
     }
   }
   if (rimById.size === 0) {
+    return;
+  }
+
+  if (edge !== null) {
+    const blobs: SnowBlob[] = [];
+    for (const flake of settled) {
+      const rim = rimById.get(flake.rimId);
+      if (rim !== undefined && rim.left + flake.offsetX <= rim.right) {
+        blobs.push({
+          x: rim.left + flake.offsetX,
+          y: rim.top - flake.offsetY,
+          rx: flake.size * 1.15,
+          ry: flake.size * 0.8,
+        });
+      }
+    }
+    paintSnowBlobs(ctx, blobs, colors[0], edge);
     return;
   }
 
@@ -401,6 +462,7 @@ export function initSeasonalAmbiance(): void {
     canvas.dataset.seasonalDefault !== "off",
   );
   let colors = readColors(season);
+  let snowEdge = readSnowEdge(season);
   let width = 0;
   let height = 0;
   let particles: Particle[] = [];
@@ -620,9 +682,9 @@ export function initSeasonalAmbiance(): void {
     if (season === "winter") {
       refreshRims();
       ledges?.edges();
-      drawHeaderSettledFlakes(ctx, rims, settled, colors);
+      drawHeaderSettledFlakes(ctx, rims, settled, colors, snowEdge);
       if (heroCanvasDirty && heroMount !== null) {
-        drawHeroSettledFlakes(heroMount, settled, colors);
+        drawHeroSettledFlakes(heroMount, settled, colors, snowEdge);
         heroCanvasDirty = false;
       }
 
@@ -702,7 +764,7 @@ export function initSeasonalAmbiance(): void {
         }
         continue;
       }
-      drawParticle(ctx, season, p, colors[p.tone], elapsed);
+      drawParticle(ctx, season, p, colors[p.tone], snowEdge, elapsed);
     }
     ledges?.draw();
     frameId = requestAnimationFrame(tick);
@@ -746,7 +808,7 @@ export function initSeasonalAmbiance(): void {
         ledgesLoading = false;
         // Snow may have been turned off while the chunk loaded.
         if (ledges === null && !optedOut && !reducedMotion.matches) {
-          ledges = startSnowLedges(colors);
+          ledges = startSnowLedges(colors, snowEdge);
         }
       })
       .catch((error: unknown) => {
@@ -861,7 +923,8 @@ export function initSeasonalAmbiance(): void {
 
   new MutationObserver(() => {
     colors = readColors(season);
-    ledges?.setColors(colors);
+    snowEdge = readSnowEdge(season);
+    ledges?.setColors(colors, snowEdge);
     if (heroMount !== null) {
       heroCanvasDirty = true;
     }

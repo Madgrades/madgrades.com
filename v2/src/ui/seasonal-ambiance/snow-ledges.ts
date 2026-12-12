@@ -8,8 +8,13 @@
 // shifts layout. Only ledges near the viewport are tracked
 // (IntersectionObserver), at most MAX_ACTIVE_LEDGES at once.
 
-/** How a surface holds snow: a card or pill top, a bar top, or a line of text. */
-export type LedgeKind = "edge" | "bar" | "text";
+import { paintSnowCap } from "./snow-paint.ts";
+
+/**
+ * How a surface holds snow: a card or pill top, a thin cap (a bar top, the
+ * wordmark), or a line of text.
+ */
+export type LedgeKind = "edge" | "thin" | "text";
 
 interface LedgeTarget {
   readonly selector: string;
@@ -21,10 +26,10 @@ interface LedgeTarget {
  * sits clear of the bar top (the unpaired course chart and the home chart).
  */
 const LEDGE_TARGETS: readonly LedgeTarget[] = [
-  { selector: ".site-header:not(.search-bar) .home .wordmark", kind: "edge" },
+  { selector: ".site-header:not(.search-bar) .home .wordmark", kind: "thin" },
   { selector: ".site-header:not(.search-bar) .link.active", kind: "edge" },
-  { selector: ".home-hero .bar", kind: "bar" },
-  { selector: ".grade-chart:not(.paired) .bar", kind: "bar" },
+  { selector: ".home-hero .bar", kind: "thin" },
+  { selector: ".grade-chart:not(.paired) .bar", kind: "thin" },
   { selector: ".course-page .filters", kind: "edge" },
   { selector: ".ci-tile", kind: "edge" },
   { selector: ".offered-next-term .chip", kind: "edge" },
@@ -55,11 +60,12 @@ interface KindShape {
   readonly height: number;
 }
 
-// Bars get one thin layer: the bar's label sits 4px above its top.
+// Thin caps get one small layer: a bar's label sits 4px above its top, and
+// the wordmark's letters sit just under its box.
 const SHAPES: Record<LedgeKind, KindShape> = {
   edge: { layers: 2, dusting: 0.9, fill: 0.8, scale: 1, height: 10 },
-  bar: { layers: 1, dusting: 0.9, fill: 1, scale: 0.85, height: 5 },
-  text: { layers: 2, dusting: 0.8, fill: 0.7, scale: 0.85, height: 9 },
+  thin: { layers: 1, dusting: 0.9, fill: 1, scale: 0.7, height: 6 },
+  text: { layers: 1, dusting: 0.8, fill: 1, scale: 0.8, height: 7 },
 };
 
 const HALO_PASS = { alpha: 0.45, width: 1.7, height: 1.1 };
@@ -93,7 +99,7 @@ export function ledgeEdge(
     return null;
   }
   const inset =
-    kind === "bar" ? 3 : kind === "text" ? 1 : Math.min(12, rect.width * 0.08);
+    kind === "thin" ? 3 : kind === "text" ? 1 : Math.min(12, rect.width * 0.08);
   return {
     left: rect.left + inset,
     right: rect.left + rect.width - inset,
@@ -171,6 +177,29 @@ export function landOnLedge(
   return makeFlake(kind, bucket, layer, size, random);
 }
 
+/**
+ * The cap's height over each bucket: its top flake's layer plus its size,
+ * and 0 over empty buckets, so the cap dips to the edge between drifts.
+ */
+export function capHeights(
+  kind: LedgeKind,
+  edge: LedgeEdge | null,
+  flakes: readonly LedgeFlake[],
+): number[] {
+  if (edge === null) {
+    return [];
+  }
+  const heights = new Array<number>(bucketCount(edge)).fill(0);
+  const scale = SHAPES[kind].scale;
+  for (const flake of flakes) {
+    const top = flake.layer * LAYER_STEP_PX + flake.size * 1.3 + 0.6 * scale;
+    if (top > (heights[flake.bucket] ?? 0)) {
+      heights[flake.bucket] = top;
+    }
+  }
+  return heights;
+}
+
 /** The first line of a heading's text, so snow never floats past its end. */
 function firstLineRect(element: Element): DOMRect | null {
   const range = document.createRange();
@@ -224,15 +253,20 @@ export interface SnowLedges {
   ) => boolean;
   /** Redraws ledges that changed since the last frame. */
   readonly draw: () => void;
-  readonly setColors: (colors: readonly [string, string]) => void;
+  readonly setColors: (
+    colors: readonly [string, string],
+    edge: string | null,
+  ) => void;
   readonly stop: () => void;
 }
 
 /** Finds the page's ledges and starts tracking the ones on screen. */
 export function startSnowLedges(
   initialColors: readonly [string, string],
+  initialEdge: string | null,
 ): SnowLedges {
   let colors = initialColors;
+  let edge = initialEdge;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const ledges: Ledge[] = [];
   const seen = new Set<Element>();
@@ -436,19 +470,40 @@ export function startSnowLedges(
     const height = SHAPES[ledge.kind].height;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // A faint wide halo, then the cores, as on the home search box drift.
-    // Bars skip the halo: their label sits 4px above.
-    const passes = ledge.kind === "bar" ? [CORE_PASS] : [HALO_PASS, CORE_PASS];
+    // Each flake rests on the edge or the flake under it, never below the
+    // edge, so it can't cover the surface's own content.
+    const blobAt = (flake: LedgeFlake, rx: number, ry: number) => ({
+      x: PAD_PX + (flake.bucket + 0.15 + flake.jitter * 0.7) * BUCKET_PX,
+      y: height - ry - flake.layer * LAYER_STEP_PX,
+      rx,
+      ry,
+    });
+    if (edge !== null) {
+      // On a light page: one crisp white cap with a soft shadow.
+      paintSnowCap(
+        ctx,
+        {
+          left: PAD_PX,
+          step: BUCKET_PX,
+          baseY: height,
+          heights: capHeights(ledge.kind, ledge.edge, ledge.flakes),
+        },
+        colors[0],
+        edge,
+      );
+      return;
+    }
+    // On a dark page: a faint wide halo, then the cores, as on the home
+    // search box drift. Thin caps skip the halo.
+    const passes = ledge.kind === "thin" ? [CORE_PASS] : [HALO_PASS, CORE_PASS];
     for (const pass of passes) {
       ctx.globalAlpha = pass.alpha;
       for (const flake of ledge.flakes) {
-        // Each flake rests on the edge or the flake under it, never below
-        // the edge, so it can't cover the surface's own content.
-        const rx = flake.size * pass.width;
-        const ry = flake.size * pass.height;
-        const x =
-          PAD_PX + (flake.bucket + 0.15 + flake.jitter * 0.7) * BUCKET_PX;
-        const y = height - ry - flake.layer * LAYER_STEP_PX;
+        const { x, y, rx, ry } = blobAt(
+          flake,
+          flake.size * pass.width,
+          flake.size * pass.height,
+        );
         ctx.fillStyle = colors[flake.tone];
         ctx.beginPath();
         ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
@@ -470,8 +525,9 @@ export function startSnowLedges(
     edges,
     trySettle,
     draw,
-    setColors(next) {
-      colors = next;
+    setColors(nextColors, nextEdge) {
+      colors = nextColors;
+      edge = nextEdge;
       for (const ledge of active) {
         ledge.dirty = true;
       }

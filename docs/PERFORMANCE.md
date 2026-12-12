@@ -29,7 +29,7 @@ a click load their styles with their script, not in the page's inline CSS:
 the share drawer and the course compare picker (2026-12-11, which took the
 course page from 20.0 KB to 19.3 KB). Winter snow settling on the header,
 cards, grade chart bars and headings (2026-12-12) is a lazy chunk loaded
-only while snow is on (`snow-ledges.ts`, 2.1 KB gzipped), with its styles
+only while snow is on (`snow-ledges.ts`, 2.4 KB gzipped), with its styles
 set from that script, so no page's CSS grows.
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,

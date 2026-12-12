@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bucketCount,
+  capHeights,
   dustLedge,
   landOnLedge,
   ledgeEdge,
@@ -22,7 +23,7 @@ describe("ledgeEdge", () => {
 
   it("insets a bar by its corner radius and text by a pixel", () => {
     expect(
-      ledgeEdge("bar", { left: 10, top: 200, width: 88, height: 40 }),
+      ledgeEdge("thin", { left: 10, top: 200, width: 88, height: 40 }),
     ).toEqual({ left: 13, right: 95, top: 200 });
     expect(
       ledgeEdge("text", { left: 10, top: 20, width: 140, height: 30 }),
@@ -37,7 +38,7 @@ describe("ledgeEdge", () => {
       ledgeEdge("text", { left: 0, top: 0, width: 1, height: 1 }),
     ).toBeNull();
     expect(
-      ledgeEdge("bar", { left: 0, top: 0, width: 88, height: 0 }),
+      ledgeEdge("thin", { left: 0, top: 0, width: 88, height: 0 }),
     ).toBeNull();
   });
 });
@@ -58,10 +59,10 @@ describe("dustLedge", () => {
     expect(dustLedge("text", edge, never)).toEqual([]);
   });
 
-  it("keeps bar flakes smaller than card flakes", () => {
-    const bar = dustLedge("bar", edge, always);
+  it("keeps thin caps smaller than card flakes", () => {
+    const thin = dustLedge("thin", edge, always);
     const card = dustLedge("edge", edge, always);
-    expect(Math.max(...bar.map((flake) => flake.size))).toBeLessThan(
+    expect(Math.max(...thin.map((flake) => flake.size))).toBeLessThan(
       Math.max(...card.map((flake) => flake.size)),
     );
   });
@@ -85,10 +86,10 @@ describe("landOnLedge", () => {
   });
 
   it("stops at the kind's layer limit so drifts stay thin", () => {
-    const one = landOnLedge("bar", edge, [], 150, 2, always);
+    const one = landOnLedge("thin", edge, [], 150, 2, always);
     expect(one).not.toBeNull();
     expect(
-      landOnLedge("bar", edge, one === null ? [] : [one], 150, 2, always),
+      landOnLedge("thin", edge, one === null ? [] : [one], 150, 2, always),
     ).toBeNull();
   });
 
@@ -107,5 +108,33 @@ describe("landOnLedge", () => {
       tone: 0,
     }));
     expect(landOnLedge("text", edge, full, 150, 2, always)).toBeNull();
+  });
+});
+
+describe("capHeights", () => {
+  const edge = { left: 0, right: 20, top: 0 };
+
+  it("is 0 over empty buckets and highest where flakes stack", () => {
+    const flake = (bucket: number, layer: number): LedgeFlake => ({
+      bucket,
+      layer,
+      jitter: 0,
+      size: 2,
+      tone: 0,
+    });
+    const heights = capHeights("edge", edge, [
+      flake(1, 0),
+      flake(1, 1),
+      flake(3, 0),
+    ]);
+    expect(heights).toHaveLength(bucketCount(edge));
+    expect(heights[0]).toBe(0);
+    expect(heights[2]).toBe(0);
+    expect(heights[1]).toBeGreaterThan(heights[3] ?? 0);
+    expect(heights[3]).toBeGreaterThan(0);
+  });
+
+  it("is empty for a hidden ledge", () => {
+    expect(capHeights("thin", null, [])).toEqual([]);
   });
 });

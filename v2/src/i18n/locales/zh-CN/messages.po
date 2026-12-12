@@ -2718,6 +2718,12 @@ msgstr "教师"
 msgid "course.instructorsTitle"
 msgstr "讲师"
 
+#. Line under the heading on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.text"
+msgstr "它可能已改名或停办。请在专业列表中查找，或搜索它的课程。"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
@@ -4067,6 +4073,12 @@ msgstr "正在保存..."
 msgid "searchBox.submit"
 msgstr "搜索"
 
+#. Button that runs the search on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.search"
+msgstr "搜索"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchButton"
@@ -4106,6 +4118,12 @@ msgstr "搜索课程"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.searchPlaceholder"
 msgstr "搜索课程（如 MATH 340、Algorithms）"
+
+#. Label and placeholder of the search box on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.searchLabel"
+msgstr "搜索课程和学科"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4161,6 +4179,12 @@ msgstr "按课号、学科、课程名称或教师搜索 UW-Madison 课程。"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
 msgstr "搜索..."
+
+#. Button from a missing major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.allMajors"
+msgstr "查看所有专业"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -4996,6 +5020,12 @@ msgstr "这门课程"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "此链接将前往："
+
+#. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.title"
+msgstr "UW 当前的课程目录中没有这个专业"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

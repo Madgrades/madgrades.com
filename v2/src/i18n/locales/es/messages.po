@@ -2718,6 +2718,12 @@ msgstr "Profesores"
 msgid "course.instructorsTitle"
 msgstr "Profesores"
 
+#. Line under the heading on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.text"
+msgstr "Puede que haya cambiado de nombre o que ya no exista. Búscala en la lista de carreras o busca sus cursos."
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
@@ -4067,6 +4073,12 @@ msgstr "Guardando..."
 msgid "searchBox.submit"
 msgstr "Buscar"
 
+#. Button that runs the search on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.search"
+msgstr "Buscar"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchButton"
@@ -4106,6 +4118,12 @@ msgstr "Buscar cursos"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.searchPlaceholder"
 msgstr "Buscar cursos (p. ej. MATH 340, Algorithms)"
+
+#. Label and placeholder of the search box on a missing major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.searchLabel"
+msgstr "Buscar cursos y materias"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4161,6 +4179,12 @@ msgstr "Busca cursos de UW-Madison por número, materia, título o profesor."
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.placeholder"
 msgstr "Buscar..."
+
+#. Button from a missing major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.allMajors"
+msgstr "Ver todas las carreras"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -4996,6 +5020,12 @@ msgstr "Este curso"
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
 msgstr "Este enlace lleva a:"
+
+#. Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued
+#. js-lingui-explicit-id
+#: src/features/majors/major-not-found/major-not-found.messages.ts
+msgid "majorNotFound.title"
+msgstr "Esta carrera no está en el catálogo de cursos actual de UW"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts

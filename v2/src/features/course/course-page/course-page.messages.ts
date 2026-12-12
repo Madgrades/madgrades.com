@@ -85,11 +85,11 @@ export const coursePageMessages = {
   },
   clearInstructor: /*i18n*/ {
     id: "course.clearInstructor",
-    message: "Clear {name}",
+    message: "Remove {name}",
   },
   clearTerm: /*i18n*/ {
     id: "course.clearTerm",
-    message: "Clear {term}",
+    message: "Remove {term}",
   },
   semesterAllPill: /*i18n*/ {
     id: "course.semesterAllPill",
@@ -97,7 +97,7 @@ export const coursePageMessages = {
   },
   clearTimeframe: /*i18n*/ {
     id: "course.clearTimeframe",
-    message: "Clear timeframe",
+    message: "Reset timeframe",
   },
   customRangeLabel: /*i18n*/ {
     id: "course.customRangeLabel",

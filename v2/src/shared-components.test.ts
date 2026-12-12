@@ -41,7 +41,8 @@ function counts(
 }
 
 const markup = sourceFiles(/\.(astro|tsx)$/);
-const styled = sourceFiles(/\.(astro|tsx|css)$/);
+// Inline CSS kept in *-css.ts strings (ui/inline-style) is styling too.
+const styled = sourceFiles(/(\.(astro|tsx|css)|-css\.ts)$/);
 
 // An <svg> drawn on the 24 by 24 icon grid is an icon. Icons come from
 // ui/icon (`Icon`, `iconMarkup`), so every icon on the site draws the same.
@@ -76,14 +77,10 @@ const closeHomes = [
 /** Close and remove controls outside their shared component. */
 const knownCloseForks: Readonly<Record<string, number>> = {
   "features/course/course-comparison/course-comparison.astro": 1,
-  "features/course/course-page/course-page.astro": 3,
-  "features/directories/directory-chrome/directory-chrome.astro": 1,
   "features/search/compare-banner/compare-banner.astro": 1,
   "features/search/search-page/search-page.astro": 1,
   "islands/entity-select/entity-select.tsx": 1,
   "ui/baseline-toggle/baseline-toggle.astro": 1,
-  "ui/beta-banner/beta-banner.astro": 1,
-  "ui/sponsor-banner/sponsor-banner.astro": 1,
   // Popups moving to the overlay shell (#809).
   "ui/page-corner/page-corner.astro": 1,
   "ui/share-button/share-drawer.astro": 1,
@@ -106,7 +103,8 @@ function chipClassNames(text: string): number {
 /** Files outside ui/ that style their own chips or pills. */
 const knownChipForks: Readonly<Record<string, number>> = {
   "features/about/about-page/about-page.astro": 1,
-  "features/course/course-comparison/course-comparison.astro": 4,
+  // Moved with the page's CSS into its inline string (#821).
+  "features/course/course-comparison/course-comparison-css.ts": 4,
   "features/course/course-page/course-page.astro": 7,
   "features/directories/instructors-page/instructors-page.astro": 1,
   "features/home/offered-next-term/offered-next-term.astro": 2,
@@ -177,7 +175,13 @@ const colorFiles = sourceFiles(/\.(astro|tsx|ts|css)$/).filter(
 
 describe("shared components", () => {
   it.each([
-    ["icons outside ui/icon", markup, countOf(iconSvg), knownIconForks],
+    [
+      "icons outside ui/icon",
+      markup,
+      countOf(iconSvg),
+      knownIconForks,
+      "ui/icon",
+    ],
     [
       "close and remove controls",
       markup.filter(
@@ -185,6 +189,7 @@ describe("shared components", () => {
       ),
       countOf(closeControl),
       knownCloseForks,
+      "ui/close-button",
     ],
     [
       "chip and pill styles outside ui/",
@@ -193,19 +198,24 @@ describe("shared components", () => {
       ),
       chipClassNames,
       knownChipForks,
+      "the chip and pill components in ui/",
     ],
     [
       "literal colors outside the theme",
       colorFiles,
       countOf(colorLiteral),
       knownColorForks,
+      "the theme's color tokens",
     ],
-  ] as const)("%s stay within the known forks", (_, files, measure, known) => {
-    expect(
-      overCount(counts(files, measure), known),
-      "Reuse the shared component (CLAUDE.md, UI rule 13). If none exists yet, add a `fork-allowance: #<issue>` comment naming the issue that adds it.",
-    ).toEqual([]);
-  });
+  ] as const)(
+    "%s stay within the known forks",
+    (_, files, measure, known, shared) => {
+      expect(
+        overCount(counts(files, measure), known),
+        `Use ${shared} instead (CLAUDE.md, UI rule 13). If it can't be used yet, add a \`fork-allowance: #<issue>\` comment naming the issue that removes the fork.`,
+      ).toEqual([]);
+    },
+  );
 
   it("names only color homes that exist", () => {
     const files = sourceFiles(/./);

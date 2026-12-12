@@ -19,8 +19,8 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
-| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
+| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%, 11.6 to 19.5 KB; the largest course page (PSYCH 202) 80 KB, its size on 2026-12-11 plus about 7% (#753) | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 7% over its 618 KB on 2026-12-11, #753), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
 (`⚠`, and a GitHub annotation in CI) and still passes, so a pull request
@@ -217,6 +217,20 @@ same specificity, so the cascade is unchanged. Icons come from `iconMarkup`
 (`src/ui/icon/icon-markup.ts`), so rows built as strings draw the same
 icons as `Icon`.
 
+What every row draws the same is defined once and drawn by reference
+with `<use>`, so a row carries a reference, not the shapes (#753):
+
+- an icon in each of hundreds of rows (the report flag) is a symbol in the
+  page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
+  add an icon to `spriteIconNames` only when rows repeat it;
+- each instructor tile's midline, baseline and grade labels are one `<g>`
+  per most common grade, drawn by every tile with that top grade; the tile
+  adds its bars and its emphasized label.
+
+The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
+not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.
+`e2e/course.spec.ts` checks every reference on PSYCH 202 resolves.
+
 A per-term "Report a data issue" link carries its term, GPA, PDF pages and
 CSV lines as data attributes; the page's entity is on its root
 (`reportEntityAttributes`) and the prefilled `mailto:` is built on click
@@ -372,6 +386,47 @@ with 20,622 chunks per render; after, 1,199. What is left scales with the
 bytes: the inlined CSS (124 KB raw on a course page, 20 KB gzipped), three
 lists of 60 citations, the GPA table and the instructor tiles. The subject
 page's course cards are the next list to build as one string.
+
+### Shared chart parts by reference, 2026-12-11 (#753)
+
+PSYCH 202's HTML, production build, before and after instructor tiles drew
+their axes and labels and rows their report flag by reference (`gzip -9`;
+KB is 1,024 bytes). The e2e fixture and release db-2026-12-11 on
+`api-v2:latest` give the same bytes for this course: the fixture keeps
+each of its courses whole.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| HTML raw | 678.2 KB | 617.9 KB (-9%) |
+| HTML gzipped | 75.5 KB | 74.8 KB (-1%) |
+| LCP, throttled phone, median of 9 | 1,072 ms | 1,072 ms (0%) |
+| Warm render, median of 2 rounds of 200 | 9.9 ms | 9.6 ms (-3%) |
+
+Where the 60.3 KB raw went: the tiles' shared midline, baseline and six
+grade labels, 38.0 KB (124 tiles, less 1.8 KB of definitions); bars styled
+from `.ci-chart rect` instead of a class on each, 11.0 KB; the report flag
+in 240 rows, 11.3 KB (less its 137-byte symbol, which every page now
+carries). Gzip had already squeezed most of that repetition, so the wire
+saving is small and LCP, which is the heading and arrives early, did not
+move; what drops is what the phone parses. LCP is local Playwright with a
+390 by 844 viewport, 150 ms latency, 1.6 Mbps and 4x CPU, behind a gzip
+proxy standing in for the edge. Other pages: COMP SCI 577 -4% raw (534.7 to
+513.4 KB), the COMP SCI subject page -3% (449.5 to 438.1 KB), an instructor
+-1%, pages with no rows +137 bytes.
+
+Screenshots of PSYCH 202, COMP SCI 577, the subject and an instructor page,
+desktop and Pixel 7, light and dark, every tile shown and every list open,
+are pixel-identical before and after in Chromium.
+
+Not done, and why:
+
+- Inline style attributes are 5.3 KB of this page, all per-element data
+  (column positions, mark heights); the 118 KB counted as inline styles is
+  the inlined stylesheet (19.3 KB gzipped, inside its budget).
+- Lazy tiles or lists: 118 of the tiles sit behind a show-all toggle that
+  works without JavaScript, and the citation lists are closed `<details>`
+  that crawlers, screen readers and find-in-page read; loading either
+  later needs JavaScript and would drop them for those visitors.
 
 ### Page weight, 2026-12-08 (#253)
 

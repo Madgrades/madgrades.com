@@ -29,6 +29,29 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(description).toContain("COMP SCI 577");
   });
 
+  test("draws every shared chart part and icon it references", async ({
+    page,
+  }) => {
+    // Instructor tiles' axes and rows' report icons are defined once and
+    // drawn with <use> (docs/PERFORMANCE.md, "Page weight"); a reference
+    // to nothing would draw nothing.
+    await page.goto("/courses/ngri/introduction-to-psychology");
+    const refs = await page.evaluate(() =>
+      [...document.querySelectorAll("use")].map(
+        (use) => use.getAttribute("href") ?? "",
+      ),
+    );
+    expect(refs.length).toBeGreaterThan(100);
+    const missing = await page.evaluate(
+      (hrefs) =>
+        [...new Set(hrefs)].filter(
+          (href) => document.querySelector(href) === null,
+        ),
+      refs,
+    );
+    expect(missing).toEqual([]);
+  });
+
   test("picking a semester puts termCode in the URL", async ({ page }) => {
     await page.goto(algorithmsUrl);
     await pick(picker(page, "Semesters"), "Fall 2024");

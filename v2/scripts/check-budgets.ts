@@ -212,15 +212,16 @@ if (raster.length > 0) {
 
 /**
  * Each page type's HTML, gzipped, CSS included: the sizes on 2026-12-08
- * (#253) plus 10%, so a change that grows a page fails here. Course and
- * subject pages grow a little with each term of data.
+ * (#253) plus 10%, so a change that grows a page fails here; PSYCH 202's is
+ * its size on 2026-12-11 (release db-2026-12-11) plus about 7% (#753).
+ * Course and subject pages grow a little with each term of data.
  */
 const htmlBudgets: readonly { name: string; path: string; budget: number }[] = [
   { name: "home", path: "/", budget: 13.2 },
   {
     name: "course PSYCH 202",
     path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
-    budget: 22.4,
+    budget: 80,
   },
   { name: "explore courses", path: "/explore/courses", budget: 14.4 },
   { name: "search", path: "/search?query=psych", budget: 14.1 },

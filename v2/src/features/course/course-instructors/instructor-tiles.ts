@@ -1,5 +1,5 @@
 import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { sharesOf } from "../../../domain/grades/grades.ts";
+import { gpaGrades, sharesOf } from "../../../domain/grades/grades.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
@@ -36,31 +36,63 @@ function yearsLabel(instructor: InstructorSummary): string | undefined {
       });
 }
 
-function miniChart(instructor: InstructorSummary): Markup | undefined {
+const gradeX = (index: number) => coordinate(index * slotWidth + slotWidth / 2);
+
+const axisId = (topIndex: number) => `ci-axis-${String(topIndex)}`;
+
+/**
+ * What tiles whose most common grade is `topIndex` draw the same: the
+ * midline, the baseline and every other grade's label. A tile draws it by
+ * reference and adds its bars and its top label, so over a hundred tiles
+ * don't each repeat it.
+ */
+function axisMarkup(topIndex: number): Markup {
+  return markup`<g id="${axisId(topIndex)}"><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${gpaGrades.map(
+    (grade, index) =>
+      index === topIndex
+        ? undefined
+        : markup`<text x="${gradeX(index)}" y="${labelY}" class="ci-grade">${grade}</text>`,
+  )}</g>`;
+}
+
+interface MiniChart {
+  readonly topIndex: number;
+  readonly svg: Markup;
+}
+
+function miniChart(instructor: InstructorSummary): MiniChart | undefined {
   const shares =
     instructor.grades.kind === "graded"
       ? sharesOf(instructor.grades.counts)
       : [];
   const top = mostCommonGrade(instructor.grades);
-  if (shares.length === 0 || top === undefined) {
+  const topIndex = shares.findIndex((s) => s.grade === top);
+  const topShare = shares[topIndex];
+  if (top === undefined || topShare === undefined) {
     return undefined;
   }
-  const topShare = shares.find((s) => s.grade === top)?.share ?? 0;
   const label = t(m.chartLabel, {
     name: instructor.name,
     grade: top,
-    percent: Math.round(topShare * 100),
+    percent: Math.round(topShare.share * 100),
   });
-  const marks = shares.map((s, index) => {
+  const bars = shares.map((s, index) => {
     const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-    const isTop = s.grade === top ? " top" : "";
-    const bar =
-      h > 0
-        ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2" class="ci-bar${isTop}"/>`
-        : undefined;
-    return markup`${bar}<text x="${coordinate(index * slotWidth + slotWidth / 2)}" y="${labelY}" class="ci-grade${isTop}">${s.grade}</text>`;
+    return h > 0
+      ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2"${index === topIndex ? markup` class="top"` : undefined}/>`
+      : undefined;
   });
-  return markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
+  return {
+    topIndex,
+    svg: markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><use href="#${axisId(topIndex)}"/>${bars}<text x="${gradeX(topIndex)}" y="${labelY}" class="ci-grade top">${top}</text></svg>`,
+  };
+}
+
+/** The tiles and the shared chart parts they draw by reference. */
+export interface InstructorTiles {
+  /** An undrawn SVG of the axes the tiles use, if any tile has a chart. */
+  readonly axes: Markup | undefined;
+  readonly tiles: Markup;
 }
 
 /**
@@ -71,9 +103,10 @@ export function instructorTilesMarkup(
   instructors: readonly InstructorSummary[],
   selectedId: string | undefined,
   links: TileLinks,
-): Markup {
+): InstructorTiles {
   const showing = t(m.showing);
-  return markup`${instructors.map((instructor) => {
+  const topIndexes = new Set<number>();
+  const tiles = markup`${instructors.map((instructor) => {
     const active = selectedId === instructor.id;
     const years = yearsLabel(instructor);
     const meta =
@@ -83,6 +116,16 @@ export function instructorTilesMarkup(
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })
       : t(m.filterLabel, { name: instructor.name });
-    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="ci-badge">${showing}</span>` : undefined}</div>${meta}${miniChart(instructor)}</article>`;
+    const chart = miniChart(instructor);
+    if (chart !== undefined) {
+      topIndexes.add(chart.topIndex);
+    }
+    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="ci-badge">${showing}</span>` : undefined}</div>${meta}${chart?.svg}</article>`;
   })}`;
+  // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
+  const axes =
+    topIndexes.size === 0
+      ? undefined
+      : markup`<svg style="display:none"><defs>${[...topIndexes].sort((a, b) => a - b).map((i) => axisMarkup(i))}</defs></svg>`;
+  return { axes, tiles };
 }

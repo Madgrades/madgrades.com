@@ -100,7 +100,7 @@ describe("requiredForSentence", () => {
       "48 courses in 9 subjects list MATH 221 as a requisite.",
     );
     expect(requiredForSentence("COMP SCI 540", 0, 0, "2026-27")).toBe(
-      "No course in the 2026-27 Guide lists COMP SCI 540 as a requisite.",
+      "No course in the 2026-27 catalog lists COMP SCI 540 as a requisite.",
     );
   });
 });

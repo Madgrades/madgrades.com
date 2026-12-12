@@ -68,7 +68,7 @@ export const majorsPageMessages = {
   },
   guidePage: /*i18n*/ {
     id: "majorsPage.guidePage",
-    message: "Guide page {page}",
+    message: "Catalog page {page}",
     comment:
       "Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown",
   },

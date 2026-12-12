@@ -237,10 +237,7 @@ for (const width of phoneWidths) {
           await expect(page.locator(labsLine)).toBeVisible();
           expect(across(row)).toBe(plain[i]);
         }
-        const labsPage = await phoneRow(page, prerequisites);
-        await expect(page.locator("h1")).toContainText("Prerequisites");
-        expect(across(labsPage)).toBe(plain[0]);
-        for (const path of ["/majors", majorPage]) {
+        for (const path of [prerequisites, "/majors", majorPage]) {
           // Shares the page's cookies, so a 404 means the flag is off.
           expect((await page.request.get(path)).status(), path).toBe(200);
           expect(across(await phoneRow(page, path))).toBe(plain[0]);

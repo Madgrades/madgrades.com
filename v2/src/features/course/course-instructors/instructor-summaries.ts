@@ -1,14 +1,25 @@
 import type { CourseGrades } from "../../../domain/course/course.ts";
 import type { InstructorOption } from "../../../domain/course/course-view.ts";
-import { noGrades, sumGrades, type Grades } from "../../../domain/grades/grades.ts";
-import { isTermInBounds, type TermBounds } from "../../../domain/terms/timeframe.ts";
+import {
+  noGrades,
+  sumGrades,
+  type Grades,
+} from "../../../domain/grades/grades.ts";
+import { termFromCode } from "../../../domain/terms/term.ts";
+import {
+  isTermInBounds,
+  type TermBounds,
+} from "../../../domain/terms/timeframe.ts";
 
 /** One instructor tile in the course page's small-multiples grid. */
 export interface InstructorSummary {
   readonly id: string;
   readonly name: string;
   readonly years: { readonly first: number; readonly last: number } | undefined;
-  /** Distinct graded terms this instructor taught the course. */
+  /**
+   * Distinct graded terms this instructor taught the course, over the same
+   * scope as `grades`: the selected term, the timeframe or all time.
+   */
   readonly termCount: number | undefined;
   /** Grade distribution for the active term, or across all terms. */
   readonly grades: Grades;
@@ -19,7 +30,9 @@ export interface InstructorSummary {
  * with each instructor's grade distribution and distinct term count from
  * `courseGrades`. When a term is selected, each tile reflects that term's
  * sections; otherwise it shows the instructor's cumulative distribution for
- * this course.
+ * this course. The years and term count always cover the same terms as the
+ * grades, so a tile never pairs one semester's grades with "2015 to 2026,
+ * 11 terms".
  */
 export function buildInstructorSummaries(
   instructors: readonly InstructorOption[],
@@ -84,9 +97,21 @@ export function buildInstructorSummaries(
         });
 
   return filtered.map((instructor) => {
-    const termSet = termsByInstructor.get(instructor.id);
+    const allTerms = termsByInstructor.get(instructor.id);
+    const scopedTerms =
+      termCode === undefined
+        ? allTerms
+        : allTerms?.has(termCode) === true
+          ? new Set([termCode])
+          : undefined;
     const termCount =
-      termSet !== undefined && termSet.size > 0 ? termSet.size : undefined;
+      scopedTerms !== undefined && scopedTerms.size > 0
+        ? scopedTerms.size
+        : undefined;
+    const years =
+      termCode === undefined && bounds === undefined
+        ? instructor.years
+        : yearsOf(scopedTerms);
     // When a term is selected, use only that term's sections; never fall back
     // to all-time grades if the instructor had no A to F grades in that term.
     const grades =
@@ -99,9 +124,21 @@ export function buildInstructorSummaries(
     return {
       id: instructor.id,
       name: instructor.name,
-      years: instructor.years,
+      years,
       termCount,
       grades,
     };
   });
+}
+
+/** The calendar years of the first and last of these terms. */
+function yearsOf(
+  terms: ReadonlySet<number> | undefined,
+): InstructorSummary["years"] {
+  const years = [...(terms ?? [])]
+    .map((code) => termFromCode(code)?.year)
+    .filter((year) => year !== undefined);
+  return years.length === 0
+    ? undefined
+    : { first: Math.min(...years), last: Math.max(...years) };
 }

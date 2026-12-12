@@ -1564,26 +1564,6 @@ msgid "prerequisites.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.clear"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/directories/instructors-page/instructors-page.messages.ts
-msgid "instructorsDir.clear"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearInstructor"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTerm"
-msgstr ""
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr ""
@@ -1610,8 +1590,18 @@ msgid "searchBox.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTimeframe"
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.clear"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
 msgstr ""
 
 #. Accessible label for closing the Share drawer
@@ -1623,6 +1613,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.close"
+msgstr ""
+
+#. Accessible name of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2088,11 +2084,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsRegions"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/ui/sponsor-banner/sponsor-banner.messages.ts
-msgid "sponsor.dismiss"
 msgstr ""
 
 #. Chip on a group the student's marked courses meet
@@ -2596,12 +2587,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.hideLast5Years"
-msgstr ""
-
-#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.dismiss"
 msgstr ""
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
@@ -3934,6 +3919,16 @@ msgid "entitySelect.remove"
 msgstr ""
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr ""
+
+#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.remove"
 msgstr ""
@@ -3942,6 +3937,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
 msgid "filterChips.remove"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
 msgstr ""
 
 #. Screen reader status announcement when a course is removed from the shortlist

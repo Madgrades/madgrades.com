@@ -3,8 +3,8 @@
 // (/subjects and /instructors). Keeps heading rhythm, tonal search controls,
 // and 44px touch targets cohesive while preserving each directory's underlying
 // anchor-jump or server-paginated behavior.
+import CloseButton from "../../../ui/close-button/close-button.astro";
 import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
 import {
   directorySorts,
   sortUrlValue,
@@ -143,18 +143,16 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
         {search.showSpinner === true && (
           <span class="spinner search-spinner" aria-hidden="true"></span>
         )}
-        <button
-          type="button"
+        <CloseButton
+          size="field"
+          label={search.clearLabel}
           class="search-clear"
-          aria-label={search.clearLabel}
           data-subjects-clear={search.filterKey === "subjects" ? "" : undefined}
           data-instructors-clear={
             search.filterKey === "instructors" ? "" : undefined
           }
           hidden={!search.showClear}
-        >
-          <Icon name="close" size={16} />
-        </button>
+        />
       </div>
       <button class="visually-hidden" type="submit">
         {search.submitLabel}
@@ -298,33 +296,6 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     top: 0;
     right: 0;
     bottom: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .search-clear:hover {
-    color: var(--color-text);
-  }
-
-  .search-clear:active {
-    opacity: 0.65;
-  }
-
-  .search-clear[hidden] {
-    display: none;
   }
 
   .search-spinner {

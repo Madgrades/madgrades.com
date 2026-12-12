@@ -76,14 +76,10 @@ const closeHomes = [
 /** Close and remove controls outside their shared component. */
 const knownCloseForks: Readonly<Record<string, number>> = {
   "features/course/course-comparison/course-comparison.astro": 1,
-  "features/course/course-page/course-page.astro": 3,
-  "features/directories/directory-chrome/directory-chrome.astro": 1,
   "features/search/compare-banner/compare-banner.astro": 1,
   "features/search/search-page/search-page.astro": 1,
   "islands/entity-select/entity-select.tsx": 1,
   "ui/baseline-toggle/baseline-toggle.astro": 1,
-  "ui/beta-banner/beta-banner.astro": 1,
-  "ui/sponsor-banner/sponsor-banner.astro": 1,
   // Popups moving to the overlay shell (#809).
   "ui/page-corner/page-corner.astro": 1,
   "ui/share-button/share-drawer.astro": 1,

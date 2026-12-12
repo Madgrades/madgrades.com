@@ -1,7 +1,8 @@
 import { defineGolden } from "../../../e2e/golden.ts";
 
-// PSYCH 202's GPA by term with the Labs trend line on: the line, the shaded
-// pandemic terms and the caption.
+// PSYCH 202's GPA by term with the Labs trend line on. Its grades moved in
+// one step, so it gets no line or caption (#717); no fixture course
+// qualifies for one.
 defineGolden({
   name: "gpa-trend",
   path: "/courses/ngri/introduction-to-psychology",

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { GpaPoint } from "../../../domain/course/course-view.ts";
 import type { TermSource } from "../../../domain/course/term-source.ts";
 import type { GradeCounts } from "../../../domain/grades/grades.ts";
-import { courseSourcesBlocks, sourcesAnchors } from "./course-sources.ts";
+import {
+  courseFootnotes,
+  courseSourcesBlocks,
+  sourcesAnchors,
+  sourcesFootnotes,
+} from "./course-sources.ts";
 
 const fall2018 = {
   code: 1192,
@@ -204,5 +209,41 @@ describe("courseSourcesBlocks", () => {
     });
     expect(blocks[0]?.grades).toEqual({ kind: "none" });
     expect(blocks[0]?.citations.map((c) => c.termCode)).toEqual([1264]);
+  });
+});
+
+describe("courseFootnotes", () => {
+  it("keeps † and ‡ without the trend's campus footnote", () => {
+    expect(courseFootnotes({ comparing: true, campus: false })).toEqual({
+      ...sourcesFootnotes,
+      campus: undefined,
+    });
+  });
+
+  it("gives the campus figure ‡ beside the course's †", () => {
+    const marks = courseFootnotes({ comparing: false, campus: true });
+    expect(marks.disclosure.mark).toBe("†");
+    expect(marks.campus).toEqual({ href: "#sources-campus", mark: "‡" });
+  });
+
+  it("numbers three footnotes †1 to †3 with a filter", () => {
+    const marks = courseFootnotes({ comparing: true, campus: true });
+    expect(
+      [marks.selection, marks.cumulative, marks.campus].map((f) => f?.mark),
+    ).toEqual(["†1", "†2", "†3"]);
+    const blocks = courseSourcesBlocks({
+      selection: {
+        label: "Fall 2024",
+        range: undefined,
+        grades: { kind: "graded", counts: allBs },
+        series: courseSeries,
+        term: fall2024,
+      },
+      cumulative,
+      bounds: undefined,
+      sources,
+      footnotes: marks,
+    });
+    expect(blocks.map((b) => b.mark)).toEqual(["†1", "†2"]);
   });
 });

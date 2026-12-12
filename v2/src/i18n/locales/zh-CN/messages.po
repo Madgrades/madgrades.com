@@ -338,6 +338,12 @@ msgstr "{course}：整门课程 vs. {selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}年代"
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr "{first} 至 {last}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -889,6 +895,12 @@ msgstr "全部时期"
 msgid "course.allTime"
 msgstr "全部时期"
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr "UW 全部课程（{startYears} 和 {endYears}）"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -1016,6 +1028,12 @@ msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "平均 GPA 按 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）计算每个 A 至 F 成绩，再除以这些成绩的数量。A 至 F 以外的成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。“全部时间”涵盖我们拥有的所有学期，因此比较评分方式随年代变化的课程时，请选择近几年。"
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
+msgstr "平均 GPA 从约 {start}（{startYears}）变为约 {end}（{endYears}）。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1801,6 +1819,12 @@ msgstr "发邮件至 hello@madgrades.com"
 msgid "about.feedback"
 msgstr "发邮件至 hello@madgrades.com"
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr "UW 全部课程的所有 A 至 F 成绩，{years}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -2029,12 +2053,6 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google 提供 Google Analytics 和 Google AdSense 服务。你可以在 <0>Google 隐私页面</0> 了解 Google 如何使用合作伙伴网站的信息。"
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr "{firstYear} 年至 {lastYear} 年间，GPA 从约 {start} {direction, select, rose {上升} other {下降}}到约 {end}。"
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2250,6 +2268,12 @@ msgstr "GPA 的计算方式"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
+msgstr "UW 全部课程数字的计算方法"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -4349,6 +4373,12 @@ msgstr "学期"
 msgid "demoFlagPage.title"
 msgstr "测试页面"
 
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
+msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4433,6 +4463,12 @@ msgstr "主题"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.lineBuildOn"
 msgstr "这些课程不需要先修其他课程，并且有后续课程以它们为基础。后续课程越多，排得越靠前。"
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id

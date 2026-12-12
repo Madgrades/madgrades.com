@@ -335,6 +335,12 @@ msgstr "{course}: whole course vs. {selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}s"
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr "{first} to {last}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -886,6 +892,12 @@ msgstr "All time"
 msgid "course.allTime"
 msgstr "All time"
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr "All UW courses ({startYears} and {endYears})"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -1013,6 +1025,12 @@ msgstr "Average GPA by term, from {first} to {last}."
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "Average GPA counts each A to F grade on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) and divides by the number of those grades. Grades outside A to F (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) don't count toward GPA. \"All time\" covers every semester we have, so pick recent years when comparing courses whose grading changed over the decades."
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
+msgstr "Average GPA went from about {start} ({startYears}) to about {end} ({endYears})."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1798,6 +1816,12 @@ msgstr "Email hello@madgrades.com"
 msgid "about.feedback"
 msgstr "Email hello@madgrades.com"
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr "Every A to F grade in every UW course, {years}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -2026,12 +2050,6 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google provides Google Analytics and Google AdSense. You can read how Google uses information from partner sites at <0>Google's privacy page</0>."
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr "GPA {direction, select, rose {rose} other {fell}} from about {start} to {end} between {firstYear} and {lastYear}."
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2247,6 +2265,12 @@ msgstr "How GPA is calculated"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
+msgstr "How the all UW courses figure is worked out"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -4346,6 +4370,12 @@ msgstr "Term"
 msgid "demoFlagPage.title"
 msgstr "Test page"
 
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
+msgstr "The caption gives the later GPA minus the earlier one, rounded to 0.05."
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4430,6 +4460,12 @@ msgstr "Theme"
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.lineBuildOn"
 msgstr "These courses don't need another course first, and later courses build on them. The more later courses, the higher on the list."
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "These cover different years: {first} from {firstRange}, {second} from {secondRange}."
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id

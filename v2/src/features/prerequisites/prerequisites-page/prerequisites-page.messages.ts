@@ -28,12 +28,6 @@ export const prerequisitesPageMessages = {
     message: "Back to {code}",
     comment: "Accessible name of the breadcrumb's link back to the course page",
   },
-  requisitesTab: /*i18n*/ {
-    id: "requisites.tab",
-    message: "Requisites ({count})",
-    comment:
-      "One side of the switch on a course's requisites page: the courses it lists as requisites, with how many",
-  },
   requiredForTab: /*i18n*/ {
     id: "requisites.requiredForTab",
     message: "Required for ({count})",
@@ -54,6 +48,18 @@ export const prerequisitesPageMessages = {
     id: "requisites.allOfThese",
     message: "All of these",
     comment: "Label of a box of requisites that are all needed",
+  },
+  checkCourse: /*i18n*/ {
+    id: "requisites.checkCourse",
+    message: "I've taken {name}",
+    comment:
+      "Screen reader name of the checkbox on a course row of a requisites page, such as 'I've taken COMP SCI 300'",
+  },
+  checkCondition: /*i18n*/ {
+    id: "requisites.checkCondition",
+    message: "This applies to me: {name}",
+    comment:
+      "Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'",
   },
   needAll: /*i18n*/ {
     id: "requisites.needAll",
@@ -223,6 +229,12 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
+  exclusionLine: /*i18n*/ {
+    id: "requisites.exclusionLine",
+    message: "Not open to students with credit for {courses}.",
+    comment:
+      "The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'",
+  },
   exclusionsLabel: /*i18n*/ {
     id: "prerequisites.exclusionsLabel",
     message: "Not open to students with credit for",
@@ -253,17 +265,25 @@ export const prerequisitesPageMessages = {
     id: "prerequisites.required",
     message: "Required",
     comment:
-      "Chip on a course that needs this one in every way, and the label of a box holding one required course",
+      "Label of a requisites box holding one course or condition every student needs",
   },
-  oneOption: /*i18n*/ {
-    id: "prerequisites.oneOption",
-    message: "One option",
-    comment: "Chip: this course is one of several options in that requirement",
+  laterRequired: /*i18n*/ {
+    id: "requisites.laterRequired",
+    message: "{code} is required",
+    comment:
+      "Chip on a course in the 'Required for' list: that course requires this one ({code}) in every case, such as 'PSYCH 202 is required'",
   },
-  sameTime: /*i18n*/ {
-    id: "prerequisites.sameTime",
-    message: "At the same time",
-    comment: "Chip: that course is taken in the same semester as this one",
+  laterOneOption: /*i18n*/ {
+    id: "requisites.laterOneOption",
+    message: "{code} is one option",
+    comment:
+      "Chip on a course in the 'Required for' list: this course ({code}) is one of several courses that meet that course's requisite",
+  },
+  laterSameTime: /*i18n*/ {
+    id: "requisites.laterSameTime",
+    message: "{code} can be taken at the same time",
+    comment:
+      "Chip on a course in the 'Required for' list: this course ({code}) may be taken in the same semester as that one",
   },
   unclear: /*i18n*/ {
     id: "requisites.unclear",

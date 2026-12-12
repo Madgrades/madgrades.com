@@ -125,7 +125,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  background: var(--color-tint);
   border-radius: var(--radius-lg);
 }
 
@@ -175,6 +175,7 @@
 
 /* "or" between two ways through courses: a rule with the word on it. */
 .pq-or {
+  margin: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -584,4 +585,8 @@ label.pq-card .pq-check {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.pq-result-line.is-warning {
+  color: var(--color-accent);
 }

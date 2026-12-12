@@ -62,6 +62,10 @@ export interface ChecklistLabels {
   readonly groups: Readonly<Record<string, string>>;
   /** Above numbered boxes: "You need all of these:". */
   readonly needAll: string;
+  /** A course row's checkbox name, with `{name}`: "I've taken COMP SCI 300". */
+  readonly checkCourse: string;
+  /** A condition row's checkbox name, with `{name}`: "This applies to me: ...". */
+  readonly checkCondition: string;
   readonly done: string;
   readonly taken: string;
   readonly or: string;

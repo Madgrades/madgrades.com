@@ -57,7 +57,11 @@ function Leaf({
         kind={condition?.kind ?? ""}
         label={condition?.label ?? node.key}
         confirm={labels.youConfirm}
-        tick={tickFor(context, node.key, condition?.label ?? node.key)}
+        tick={tickFor(
+          context,
+          node.key,
+          labels.checkCondition.replace("{name}", condition?.label ?? node.key),
+        )}
       />
     );
   }
@@ -76,7 +80,11 @@ function Leaf({
   return (
     <PrerequisiteCard
       card={{ ...card, key: node.key }}
-      tick={tickFor(context, node.key, node.listing)}
+      tick={tickFor(
+        context,
+        node.key,
+        labels.checkCourse.replace("{name}", node.listing),
+      )}
       note={notes.length === 0 ? undefined : notes.join(" · ")}
     />
   );
@@ -264,12 +272,15 @@ function OrInstead({
   );
 }
 
-/** A plain "or" between two ways through courses, as a section break. */
+/**
+ * A plain "or" between two ways through courses, as a section break. It
+ * stays in the text, so a screen reader hears that the ways are a choice.
+ */
 function OrDivider({ label }: { readonly label: string }) {
   return (
-    <div className="pq-or" aria-hidden="true">
+    <p className="pq-or">
       <span>{label}</span>
-    </div>
+    </p>
   );
 }
 
@@ -278,8 +289,8 @@ function OrDivider({ label }: { readonly label: string }) {
  * joins ways with "or", the first way is the main content; other ways
  * through courses follow it after a plain "or" break, and ways that are one
  * thing (a standing, a program, a single course) gather in a small "Or
- * instead:" box. Deeper groups show inside their box as rows joined by
- * "and" or "or", so at most one level nests.
+ * instead:" box. A deeper group shows inside its box as one labelled row
+ * that opens, so at most one level nests.
  */
 export function RequirementTree({
   node,
@@ -291,9 +302,10 @@ export function RequirementTree({
   if (node.kind !== "any" || node.parts.every(isLeaf)) {
     return <Boxes node={node} context={context} />;
   }
-  const [first, ...rest] = node.parts;
-  const paths = rest.filter((part) => !isLeaf(part));
-  const single = rest.filter(isLeaf);
+  // The main way is the first one through courses; ways that are one thing
+  // gather in "Or instead:", wherever the Guide lists them.
+  const [first, ...paths] = node.parts.filter((part) => !isLeaf(part));
+  const single = node.parts.filter(isLeaf);
   return (
     <div className="pq-ways">
       {first === undefined ? null : <Boxes node={first} context={context} />}

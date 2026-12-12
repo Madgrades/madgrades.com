@@ -41,16 +41,19 @@ function clauseWords(clause: SummaryClause): string {
   switch (clause.kind) {
     case "one":
       return optionWords([clause.option])[0] ?? "";
-    case "one-of":
-      // A long choice is named by what it is; the rows below list it.
-      if (clause.more === 0) {
-        return t(m.oneOf, {
-          options: formatOrList(optionWords(clause.options)),
-        });
-      }
-      return clause.subject === undefined
-        ? t(m.oneOfCourses, { count: clause.options.length + clause.more })
-        : t(m.oneSubjectCourse, { subject: clause.subject });
+    case "one-of": {
+      // A long choice names its first options and counts the rest, so a
+      // student sees real courses to look up, not just a number.
+      const words = optionWords(clause.options);
+      const options = formatOrList(
+        clause.more === 0
+          ? words
+          : [...words, t(m.others, { count: clause.more })],
+      );
+      return clause.more > 0 && clause.subject !== undefined
+        ? t(m.oneSubjectCourseOf, { subject: clause.subject, options })
+        : t(m.oneOf, { options });
+    }
     case "ways":
       return t(m.ways, { count: clause.count });
   }
@@ -81,19 +84,31 @@ export function summaryLines(
   if (summary === undefined || summary.first.length === 0) {
     return [{ kind: "text", text: t(m.none) }];
   }
-  const way = (clauses: readonly SummaryClause[]) =>
-    formatAndList(clauses.map(clauseWords));
   const listed =
     summary.first.length > sentenceClauses ||
     summary.first.some((clause) => clause.kind === "ways");
-  // Other ways are spelled out when each is a course or two or a standing;
-  // bigger sets are only counted, as the rows show them.
-  const spelled =
-    summary.otherWays.length <= 2 &&
-    summary.otherWays.every(
-      (clauses) =>
-        clauses.length <= 2 && clauses.every((clause) => clause.kind === "one"),
+  // Other ways are spelled out when the words can't blur "and" with "or":
+  // each is one thing, such as a standing, or there is only one, such as
+  // "A A E 636 and 637". Others are counted, as the rows show them.
+  const plain = (clauses: readonly SummaryClause[]) =>
+    clauses.every((clause) => clause.kind === "one");
+  // Courses a way needs all of read as the Guide prints them: "ECON 101
+  // and 102".
+  const way = (clauses: readonly SummaryClause[]) =>
+    formatAndList(
+      clauses.every((clause) => clause.kind === "one")
+        ? optionWords(clauses.map((clause) => clause.option))
+        : clauses.map(clauseWords),
     );
+  const spelled =
+    (summary.otherWays.length <= 2 &&
+      summary.otherWays.every(
+        (clauses) => clauses.length === 1 && plain(clauses),
+      )) ||
+    (summary.otherWays.length === 1 &&
+      summary.otherWays.every(
+        (clauses) => clauses.length <= 2 && plain(clauses),
+      ));
   const first: SummaryLine = listed
     ? {
         kind: "list",
@@ -123,11 +138,14 @@ export function requiredForSentence(
   code: string,
   count: number,
   subjects: number,
-  year: string,
+  /** The Guide's academic year, such as 2026-27, when the page has one. */
+  year: string | undefined,
 ): string {
-  return count === 0
-    ? t(m.requiredForNone, { code, year })
-    : t(m.requiredFor, { code, count, subjects });
+  return count > 0
+    ? t(m.requiredFor, { code, count, subjects })
+    : year === undefined || year === ""
+      ? t(m.requiredForNoneNoYear, { code })
+      : t(m.requiredForNone, { code, year });
 }
 
 /** Options a group's row names before it's only counted. */
@@ -156,7 +174,12 @@ export function groupLabel(node: Requirement): string {
           options: formatOrList(optionWords(leaves.map(leafOption))),
         })
       : plain
-        ? t(m.oneOfCourses, { count: leaves.length })
+        ? t(m.groupOneOf, {
+            options: formatOrList([
+              ...optionWords(leaves.slice(0, groupOptions - 1).map(leafOption)),
+              t(m.others, { count: leaves.length - (groupOptions - 1) }),
+            ]),
+          })
         : t(m.groupSets, { count: node.parts.length });
   }
   return plain && leaves.length <= groupOptions

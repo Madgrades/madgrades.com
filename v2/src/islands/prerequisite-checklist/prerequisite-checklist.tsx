@@ -62,10 +62,13 @@ function Result({
   tree,
   context,
   notice,
+  warning,
 }: {
   readonly tree: Requirement;
   readonly context: TreeContext & { ticks: ReadonlySet<string> };
   readonly notice: ComponentChildren;
+  /** Set when a checked course keeps the student out of this one. */
+  readonly warning: string | undefined;
 }) {
   const { labels, ticks } = context;
   const { groups: needed, otherWays } = stillNeeded(tree, ticks);
@@ -76,6 +79,10 @@ function Result({
     return null;
   }
   const status = (() => {
+    // Credit for an excluded course outweighs any requisites met.
+    if (warning !== undefined) {
+      return <p className="pq-result-line is-warning">{warning}</p>;
+    }
     if (met) {
       return <p className="pq-result-line">{labels.met}</p>;
     }
@@ -115,7 +122,7 @@ function Result({
   })();
   return (
     <div
-      className={`pq-result${met && ticks.size > 0 ? " is-met" : ""}`}
+      className={`pq-result${met && warning === undefined ? " is-met" : ""}`}
       data-js-only
     >
       <div role="status" aria-live="polite" data-prereq-result>
@@ -312,6 +319,20 @@ function Switch({
       id: "required-for-tab",
     },
   ];
+  // The tabs pattern: one Tab stop, and the arrow keys move between sides.
+  const onKeyDown = (event: KeyboardEvent) => {
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    const other = sides.find((side) => side.kind !== tab);
+    if (other !== undefined) {
+      onChange(other.kind);
+      document.getElementById(other.id)?.focus();
+    }
+  };
   return (
     <div className="pq-switch" role="tablist" data-segmented data-js-only>
       {sides.map((side) => (
@@ -319,6 +340,8 @@ function Switch({
           key={side.kind}
           type="button"
           role="tab"
+          tabIndex={tab === side.kind ? 0 : -1}
+          onKeyDown={onKeyDown}
           id={side.id}
           className={`pq-switch-side${tab === side.kind ? " is-current" : ""}`}
           aria-selected={tab === side.kind}
@@ -375,6 +398,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const excluded = props.exclusions
     .filter((card) => current.has(card.key))
     .map((card) => card.listing);
+  const warning =
+    excluded.length === 0
+      ? undefined
+      : labels.excluded.replace("{courses}", excluded.join(", "));
   return (
     <div className="pq-checklist">
       {props.exclusions.length > 0 ? (
@@ -382,11 +409,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           exclusions={props.exclusions}
           label={props.exclusionsLabel}
           gloss={labels.exclusionGloss}
-          warning={
-            excluded.length === 0
-              ? undefined
-              : labels.excluded.replace("{courses}", excluded.join(", "))
-          }
+          warning={warning}
         />
       ) : null}
       {props.later.length === 0 ? null : (
@@ -425,6 +448,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 tree={requirement.tree}
                 context={{ ...context, ticks: current }}
                 notice={props.notice}
+                warning={warning}
               />
             </>
           ) : requirement.kind === "unclear" ? (
@@ -456,7 +480,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
             later={props.later}
             labels={labels}
             ticks={ticks}
-            ownMet={ownMet}
+            ownMet={ownMet && warning === undefined}
             courseKey={props.courseKey}
             hidden={tab !== "required-for"}
           />

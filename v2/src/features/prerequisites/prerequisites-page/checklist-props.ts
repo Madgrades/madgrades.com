@@ -2,7 +2,6 @@ import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import {
-  namedListings,
   requirementKey,
   type Condition,
   type CourseCard,
@@ -168,12 +167,6 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
   for (let count = 1; count <= groups.length; count++) {
     moreSubjects[count] = t(m.moreSubjects, { count });
   }
-  const requisiteCount =
-    view.requirement.kind === "understood"
-      ? namedListings(view.requirement.tree).length
-      : view.requirement.kind === "unclear"
-        ? view.requirement.named.length
-        : 0;
   const laterMetCount: Record<number, string> = {};
   for (let count = 1; count <= view.later.length; count += 1) {
     laterMetCount[count] = t(m.laterMetCount, { code, count });
@@ -193,14 +186,17 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
             named: view.requirement.named,
           }
         : { kind: "none", text: t(m.none) };
+  // Said in full, naming this course: a bare "Required" on another
+  // course's row read as if that course were required.
   const chips = {
-    required: t(m.required),
-    "one-of": t(m.oneOption),
-    "same-time": t(m.sameTime),
+    required: t(m.laterRequired, { code }),
+    "one-of": t(m.laterOneOption, { code }),
+    "same-time": t(m.laterSameTime, { code }),
   };
   return {
     labels: {
-      requisitesTab: t(m.requisitesTab, { count: requisiteCount }),
+      // No count: a choice of 12 courses needs one of them, not 12.
+      requisitesTab: t(m.requisitesHeading),
       requiredForTab: t(m.requiredForTab, { count: view.later.length }),
       requisitesHeading: t(m.requisitesHeading),
       checkHint: t(m.checkHint),
@@ -209,6 +205,8 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       oneOfThese: t(m.oneOfThese),
       allOfThese: t(m.allOfThese),
       needAll: t(m.needAll),
+      checkCourse: t(m.checkCourse, { name: "{name}" }),
+      checkCondition: t(m.checkCondition, { name: "{name}" }),
       groups: groupLabels,
       done: t(m.done),
       taken: t(m.taken),

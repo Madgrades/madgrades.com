@@ -13,6 +13,8 @@ const labels: ChecklistLabels = {
   oneOfThese: "One of these",
   allOfThese: "All of these",
   needAll: "You need all of these:",
+  checkCourse: "I've taken {name}",
+  checkCondition: "This applies to me: {name}",
   groups: {},
   done: "Done",
   taken: "Taken",

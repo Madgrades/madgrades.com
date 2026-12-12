@@ -85,10 +85,52 @@ describe("EnrollmentHistory", () => {
     const plot = /<svg[^>]*role="img"[^>]*>(.*?)<\/svg>/s.exec(html)?.[1] ?? "";
     // Three counts, so three bars; Spring 2025 has none.
     expect(plot.match(/<rect class="eh-bar"/g)).toHaveLength(3);
-    // The only path is the grid: per-term counts are discrete.
-    expect(plot.match(/<path/g)).toHaveLength(1);
-    expect(plot).toMatch(/<path class="eh-grid"/);
-    expect(plot).not.toMatch(/<polyline/);
+    // The only paths are the two views' grids: per-term counts are
+    // discrete, so no line joins them.
+    expect(plot.match(/<path/g)).toHaveLength(2);
+    expect(plot.match(/<path class="eh-grid"/g)).toHaveLength(2);
+    expect(plot).not.toMatch(/<(polyline|line)\b/);
+  });
+
+  it("offers GPA by term's Dots, Bars and Table views, Dots first", async () => {
+    const html = await render();
+    expect(html).toMatch(
+      /<section[^>]*class="chart-card[^"]*"[^>]*data-view="dots"/,
+    );
+    const views = [...html.matchAll(/data-chart-view="(\w+)"/g)].map(
+      (match) => match[1],
+    );
+    expect(views).toEqual(["dots", "chart", "table"]);
+    expect(html).toMatch(
+      /data-chart-view="dots" aria-pressed="true"[\s\S]*?<span[^>]*>Dots<\/span>/,
+    );
+  });
+
+  it("draws a dot per term with a count on an axis zoomed to the counts", async () => {
+    const html = await render();
+    // Three counts, so three dots; Spring 2025 has none, a gap.
+    const marks = [
+      ...html.matchAll(/<span class="eh-mark[^"]*" style="top:([\d.]+)%"/g),
+    ].map((match) => Number(match[1]));
+    expect(marks).toHaveLength(3);
+    // 1,180 to 1,302 on 1,000 to 1,400: none at the axis's ends.
+    expect(marks[0]).toBeCloseTo(55);
+    expect(marks[2]).toBeCloseTo(24.5);
+    const dotsTicks =
+      /<div class="eh-y-ticks eh-dots-ticks"[^>]*>(.*?)<\/div>/s.exec(
+        html,
+      )?.[1] ?? "";
+    expect(
+      [...dotsTicks.matchAll(/>([^<]+)<\/span>/g)].map((m) => m[1]?.trim()),
+    ).toEqual(["1K", "1.2K", "1.4K"]);
+  });
+
+  it("marks a term in progress's dot as it marks its bar", async () => {
+    const html = await render([
+      { term: term(1252), students: 400, soFar: false },
+      { term: term(1254), students: 120, soFar: true },
+    ]);
+    expect(html).toContain('<span class="eh-mark eh-so-far"');
   });
 
   it("tips each term with its count, or says it has none", async () => {

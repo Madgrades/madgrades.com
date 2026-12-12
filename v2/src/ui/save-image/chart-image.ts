@@ -62,6 +62,20 @@ export interface CountChartImage {
   /** The axis top and its ticks from 0, labels in the page's language. */
   readonly max: number;
   readonly ticks: readonly { readonly value: number; readonly label: string }[];
+  /**
+   * The Dots view's axis, zoomed to the counts as on the page; an image
+   * saved from that view draws a dot per term on it.
+   */
+  readonly dots?:
+    | {
+        readonly min: number;
+        readonly max: number;
+        readonly ticks: readonly {
+          readonly value: number;
+          readonly label: string;
+        }[];
+      }
+    | undefined;
 }
 
 export type ChartImage = GradeChartImage | GpaChartImage | CountChartImage;
@@ -476,8 +490,9 @@ function drawGpaChart(
 }
 
 /**
- * One bar per term on a count axis from 0, as the page's students enrolled
- * chart draws it: terms are discrete, so no line joins them.
+ * One bar per term on a count axis from 0, or one dot per term on the
+ * zoomed axis, as the page's students enrolled chart draws them: terms are
+ * discrete, so no line joins them.
  */
 function drawCountChart(
   context: CanvasRenderingContext2D,
@@ -485,6 +500,7 @@ function drawCountChart(
   colors: ChartColors,
   width: number,
   height: number,
+  mode: "bars" | "dots",
 ): void {
   const top = drawFrame(
     context,
@@ -500,15 +516,20 @@ function drawCountChart(
   const bottom = height - 74;
   const plotTop = top + 10;
   const plotHeight = bottom - plotTop;
+  const dots = mode === "dots" ? chart.dots : undefined;
+  const axis = dots ?? { min: 0, max: chart.max, ticks: chart.ticks };
   const yOf = (value: number) =>
-    bottom - (Math.min(value, chart.max) / chart.max) * plotHeight;
+    bottom -
+    ((Math.max(axis.min, Math.min(value, axis.max)) - axis.min) /
+      (axis.max - axis.min)) *
+      plotHeight;
 
   drawGridlines(
     context,
     colors,
     left,
     right,
-    chart.ticks.map((tick) => ({ y: yOf(tick.value), label: tick.label })),
+    axis.ticks.map((tick) => ({ y: yOf(tick.value), label: tick.label })),
   );
   drawAxisLabel(context, colors, chart.axisLabel, plotTop, plotHeight);
 
@@ -519,6 +540,27 @@ function drawCountChart(
       return;
     }
     const y = yOf(value);
+    if (dots !== undefined) {
+      // A term in progress is a lighter dot with a dashed ring, as on the page.
+      const cx = left + (index + 0.5) * slotWidth;
+      context.save();
+      context.fillStyle = colors.compare;
+      context.beginPath();
+      context.arc(cx, y, 4, 0, Math.PI * 2);
+      if (chart.soFar?.[index] === true) {
+        context.globalAlpha = 0.3;
+        context.fill();
+        context.globalAlpha = 1;
+        context.strokeStyle = colors.compare;
+        context.lineWidth = 1.5;
+        context.setLineDash([2, 2]);
+        context.stroke();
+      } else {
+        context.fill();
+      }
+      context.restore();
+      return;
+    }
     const x = left + (index + 0.5) * slotWidth - barW / 2;
     const h = Math.max(1, bottom - y);
     context.fillStyle = colors.compare;
@@ -628,7 +670,7 @@ export function drawChart(
     return;
   }
   if (chart.kind === "counts") {
-    drawCountChart(context, chart, colors, width, height);
+    drawCountChart(context, chart, colors, width, height, mode);
     return;
   }
   drawGradeChart(context, chart, colors, width, height);

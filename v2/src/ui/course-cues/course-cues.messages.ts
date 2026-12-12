@@ -21,5 +21,11 @@ export const courseCuesMessages = {
     message:
       "{count, plural, one {~# student graded/yr} other {~# students graded/yr}}",
   },
+  gradedInAll: /*i18n*/ {
+    id: "courseCues.gradedInAll",
+    comment:
+      "In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.",
+    message: "{count, plural, one {# grade in all} other {# grades in all}}",
+  },
   cues: /*i18n*/ { id: "courseCues.cues", message: "About this course" },
 };

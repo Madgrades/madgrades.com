@@ -8,6 +8,7 @@ import {
   type CourseCues,
   type Offering,
 } from "../../domain/course/course-cues.ts";
+import { gradedTotal } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { courseCuesMessages as m } from "./course-cues.messages.ts";
@@ -25,6 +26,12 @@ const selectKey: Readonly<Record<Offering, string>> = {
 };
 const offering = offeringOf(cues.recentTerms);
 const perYear = roughly(cues.gradedPerYear);
+// A course not given lately has no yearly figure, so the row says how many
+// grades its spark rests on instead (#724).
+const total =
+  perYear === 0 && cues.grades.kind === "graded"
+    ? gradedTotal(cues.grades.counts)
+    : undefined;
 ---
 
 <ul class="course-cues" aria-label={t(m.cues)}>
@@ -62,6 +69,14 @@ const perYear = roughly(cues.gradedPerYear);
       <span class="cue">
         <Icon name="users" size={13} />
         <span>{t(m.perYear, { count: perYear })}</span>
+      </span>
+    </li>
+  )}
+  {total !== undefined && (
+    <li>
+      <span class="cue">
+        <Icon name="users" size={13} />
+        <span>{t(m.gradedInAll, { count: total })}</span>
       </span>
     </li>
   )}

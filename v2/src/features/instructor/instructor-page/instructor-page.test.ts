@@ -119,9 +119,10 @@ describe("InstructorPage", () => {
       'href="/courses/aaaa/introduction-to-algorithms?instructorId=7"',
     );
     expect(html).toContain("COMP SCI 577");
-    expect(html).toContain("2024 to 2025");
+    // With the 4 grades its faded spark rests on (#724).
+    expect(html).toContain("2024 to 2025, only 4 grades");
     expect(html).toContain("2025");
-    expect(html).toMatch(/class="grade-spark\b/);
+    expect(html).toMatch(/class="grade-spark few\b/);
   });
 
   it("lists courses even when no grades were reported", async () => {

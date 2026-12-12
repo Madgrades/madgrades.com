@@ -1,0 +1,79 @@
+---
+// The Labs course tags under the grade chart: the enrollment rank
+// (`enrollment-rank`) and the Guide's catalog tags (`catalog-tags`), then
+// one source line naming where each comes from. Nothing is hidden behind a
+// click or hover.
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import {
+  academicYearLabel,
+  guidePdfHref,
+  type CatalogDesignations,
+  type EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
+import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
+import { t } from "../../../i18n/i18n.ts";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import CatalogTags from "./catalog-tags.astro";
+import EnrollmentRankTag from "./enrollment-rank-tag.astro";
+import { courseTagsMessages as m } from "./course-tags.messages.ts";
+
+interface Props {
+  rank?: EnrollmentRank | undefined;
+  line?: CatalogDesignations | undefined;
+  /** The page's report context; the report names each source too. */
+  report: DataIssueContext;
+}
+const { rank, line, report } = Astro.props;
+
+const links = [];
+const cited = [];
+if (line !== undefined) {
+  const year = academicYearLabel(line.academicYear);
+  links.push(
+    {
+      label:
+        line.page === undefined
+          ? t(m.catalogSourceNoPage, { year })
+          : t(m.catalogSource, { year, page: String(line.page) }),
+      href: guidePdfHref(line),
+      external: true,
+    },
+    // Madgrades' copy opens inline on the site, at the same page.
+    {
+      label: t(m.savedCopy),
+      href: guideArchiveHref(line.archiveUrl, line.page),
+      external: true,
+    },
+  );
+  cited.push({
+    label:
+      line.page === undefined
+        ? `Guide ${line.academicYear}`
+        : `Guide ${line.academicYear} (p. ${String(line.page)})`,
+    url: line.archiveUrl,
+  });
+}
+if (rank !== undefined) {
+  const year = academicYearLabel(rank.academicYear);
+  // "Rank:" says which tag it backs when the Guide's links sit beside it.
+  links.push({
+    label:
+      line === undefined
+        ? t(m.rankDocument, { year })
+        : t(m.rankSourceLink, { year }),
+    href: enrollmentReportHref(rank.archiveUrl),
+    external: true,
+  });
+  cited.push({
+    label: `UW enrollment report, 100 largest courses ${rank.academicYear} (#${String(rank.rank)})`,
+    url: rank.archiveUrl,
+  });
+}
+---
+
+<div class="course-tags">
+  {rank !== undefined && <EnrollmentRankTag rank={rank} />}
+  {line !== undefined && <CatalogTags line={line} />}
+  <SourceAttribution links={links} report={{ ...report, cited }} />
+</div>

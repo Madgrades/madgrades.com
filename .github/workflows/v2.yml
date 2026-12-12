@@ -183,6 +183,10 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # The pushed image's digest, for the pin job; empty when nothing was
+    # pushed.
+    outputs:
+      image: ${{ steps.push.outputs.image }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -239,12 +243,60 @@ jobs:
       # after a newer one. Every commit's sha tag is pushed; `latest` moves
       # only while this commit is still main's tip, so it never goes back.
       - name: Push the checked image from main
+        id: push
         if: steps.changes.outputs.v2 == 'true' && github.event_name == 'push'
         run: |
           docker push ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
+          digest=$(docker inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' \
+            ghcr.io/madgrades/site-v2:sha-${{ github.sha }} \
+            | grep -m1 '^ghcr.io/madgrades/site-v2@sha256:' | cut -d@ -f2)
+          test -n "$digest"
+          echo "image=ghcr.io/madgrades/site-v2:sha-${{ github.sha }}@$digest" >>"$GITHUB_OUTPUT"
           tip=$(git ls-remote origin refs/heads/main | cut -f1)
           if [ "$tip" = "${{ github.sha }}" ]; then
             docker push ghcr.io/madgrades/site-v2:latest
           else
             echo "main moved on to $tip; leaving latest to its run"
           fi
+
+  pin:
+    name: Pin on the beta and production
+    # Continuous deployment: once main's checks, end-to-end suite and image
+    # all pass, open a Madgrades/dockerfiles PR pinning the image in
+    # compose.beta.yml and compose.production.yml, with auto-merge on. Its
+    # checks take about a minute; the deployer on each host rolls it out at
+    # its next pull, and rolls it back by itself if the site turns unready
+    # or answers 5xx (dockerfiles README, "Continuous deployment").
+    needs: [check, e2e, docker]
+    if: github.event_name == 'push' && needs.docker.outputs.image != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One pin at a time, newest last, so two quick merges can't race.
+    concurrency:
+      group: pin-site-v2
+      cancel-in-progress: false
+    steps:
+      # The madgrades-automator app, installed on the org: a pull request it
+      # opens runs its checks and can auto-merge, which one opened with this
+      # workflow's GITHUB_TOKEN would not.
+      - name: Get a token for Madgrades/dockerfiles
+        id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.MADGRADES_AUTOMATOR_APP_ID }}
+          private-key: ${{ secrets.MADGRADES_AUTOMATOR_PRIVATE_KEY }}
+          owner: Madgrades
+          repositories: dockerfiles
+      - name: Checkout Madgrades/dockerfiles
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Madgrades/dockerfiles
+          token: ${{ steps.token.outputs.token }}
+          path: dockerfiles
+      - name: Open the pin PR with auto-merge
+        working-directory: dockerfiles
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          IMAGE: ${{ needs.docker.outputs.image }}
+          SHA: ${{ github.sha }}
+        run: scripts/pin-site-v2 "$IMAGE" "$SHA"

@@ -171,10 +171,17 @@ open PRs; only the coordinator deploys.
 Only the coordinator deploys, in batches.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
-- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main.
-  Pinning its digest in Madgrades/dockerfiles deploys it to the beta, and
-  the beta's api-v2 runs the api-v2 digest pinned there too. Promoting to
-  production is pinning the same digest for production there.
+- v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main,
+  and deploys it continuously (#773): once check, End-to-end and Docker
+  image pass on main, its `pin` job opens a Madgrades/dockerfiles PR
+  pinning the image for the beta and production, with auto-merge on (the
+  madgrades-automator app's token). The PR's checks take about a minute;
+  each deployer pulls it within a minute and rolls the site. For 10 minutes
+  after, the deployer watches `/readyz` and the new variant's 5xx rate and
+  rolls the site back by itself on a failure, and that repo's `Verify
+  deploy` re-pins the previous image with an issue (Madgrades/dockerfiles
+  README, "Continuous deployment"). A merge is live in about 12 to 15
+  minutes. api-v2 is still pinned by hand.
 - Deploys don't drop requests: the new container starts beside the old
   one, takes traffic once its healthcheck (`/healthz`, 200 when the server
   is up and api-v2 answers) passes, and the old one finishes its requests
@@ -185,8 +192,9 @@ Only the coordinator deploys, in batches.
 
 ## Rolling back
 
-v1: revert the merge on main; `prod.yml` redeploys. v2: run the previous
-image tag.
+v1: revert the merge on main; `prod.yml` redeploys. v2: automatic after a
+failed watch (above); by hand, revert the pin in Madgrades/dockerfiles, or
+revert the change on main, which pins a new image without it.
 
 ## Database backups
 

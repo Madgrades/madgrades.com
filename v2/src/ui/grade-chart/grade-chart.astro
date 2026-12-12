@@ -303,7 +303,13 @@ const notes = [...layout.notes, ...modeSpans];
               {bars.series.map((s) => (
                 <>
                   <th scope="col">
-                    {paired ? t(m.share, { name: s.name }) : t(m.shareSingle)}
+                    {bars.kind === "letters"
+                      ? paired
+                        ? t(m.shareLettersNamed, { name: s.name })
+                        : t(m.shareLetters)
+                      : paired
+                        ? t(m.share, { name: s.name })
+                        : t(m.shareSingle)}
                   </th>
                   <th scope="col">
                     {paired ? t(m.count, { name: s.name }) : t(m.countSingle)}

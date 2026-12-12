@@ -29,7 +29,10 @@ import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
+import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import { termSourceMap } from "../../../domain/course/term-source.ts";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
@@ -108,11 +111,28 @@ const courses = [first, second].map((data, index) => {
       pagePath: `${coursePath(data.course)}${ownQuery === "" ? "" : `?${ownQuery}`}`,
     },
   };
+  // Each chart card cites both courses' reports, each under its own code,
+  // and a report names this course on the comparison the reader saw (#725).
+  const report: DataIssueContext = {
+    entityKind: "course",
+    entityName: sourcesBlock.reportEntity.entityName,
+    entityCode: data.course.code,
+    pagePath: `${Astro.url.pathname}${Astro.url.search}`,
+    instructorFilter: data.view.instructorOptions.find(
+      (option) => option.id === instructorId,
+    )?.name,
+    termFilter:
+      termCode === undefined
+        ? undefined
+        : data.view.termOptions.find((term) => term.code === termCode)
+            ?.label,
+  };
   return {
     data,
     title,
     footnote,
     sourcesBlock,
+    report,
     href: coursePath(data.course),
     selection,
     range,
@@ -124,6 +144,21 @@ const courses = [first, second].map((data, index) => {
   };
 });
 const [one, two] = courses as [(typeof courses)[0], (typeof courses)[0]];
+// An older course's all-time grades partly compare eras with a newer
+// one's, so the grade card says when the two cover different years (#725,
+// DESIGN.md "Charts and statistics" rule 7).
+const differentYears =
+  one.range !== undefined &&
+  two.range !== undefined &&
+  (first.view.range?.first.code !== second.view.range?.first.code ||
+    first.view.range?.last.code !== second.view.range?.last.code)
+    ? t(m.differentYears, {
+        first: one.listings.main.label,
+        firstRange: one.range,
+        second: two.listings.main.label,
+        secondRange: two.range,
+      })
+    : undefined;
 
 const series: GradeSeries[] = courses.map((c) => ({
   name: c.legend,
@@ -407,6 +442,25 @@ const pickerLabels: ComparePickerLabels = {
       series={series}
       caption="hidden"
     />
+    <div slot="footer" class="compare-sources">
+      {/* Below the chart, not above it, so the chart stays on the first
+          screen on a phone. */}
+      {differentYears !== undefined && (
+        <p class="different-years" data-different-years>
+          <Icon name="calendar" size={14} />
+          <span>{differentYears}</span>
+        </p>
+      )}
+      {courses.map((c) => (
+        <div {...reportEntityAttributes(c.sourcesBlock.reportEntity)}>
+          <SourceAttribution
+            scope={c.listings.main.label}
+            termCitations={c.sourcesBlock.citations}
+            report={c.report}
+          />
+        </div>
+      ))}
+    </div>
   </ChartCard>
 
   {gpa.terms.length > 0 && (
@@ -430,6 +484,17 @@ const pickerLabels: ComparePickerLabels = {
         termCodes={gpa.terms.map((term) => term.code)}
         series={courses.map((c, i) => gpaSeries(c.legend, c.tone, gpa, i))}
       />
+      <div slot="footer" class="compare-sources">
+        {courses.map((c) => (
+          <div {...reportEntityAttributes(c.sourcesBlock.reportEntity)}>
+            <SourceAttribution
+              scope={c.listings.main.label}
+              termCitations={c.sourcesBlock.citations}
+              report={c.report}
+            />
+          </div>
+        ))}
+      </div>
     </ChartCard>
   )}
 
@@ -686,6 +751,21 @@ const pickerLabels: ComparePickerLabels = {
 
   .quick-pills {
     display: none;
+  }
+
+  .different-years {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .compare-sources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
   .filter-columns {

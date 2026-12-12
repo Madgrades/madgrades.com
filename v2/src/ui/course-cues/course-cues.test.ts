@@ -1,5 +1,5 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { noGrades } from "../../domain/grades/grades.ts";
+import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import CourseCues from "./course-cues.astro";
 
@@ -32,6 +32,31 @@ describe("CourseCues", () => {
     expect(html).toContain("Fall &amp; Spring");
     expect(html).toContain("Last taught Fall 2026");
     expect(html).toContain("~810 students graded/yr");
+  });
+
+  it("gives a course not given lately its grades in all, in place of a yearly figure", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCues, {
+      props: {
+        cues: {
+          grades: gradesFromCounts({
+            A: 100,
+            AB: 80,
+            B: 70,
+            BC: 30,
+            C: 20,
+            D: 8,
+            F: 4,
+          }),
+          lastTerm: term(1002, "fall", 1999),
+          recentTerms: [],
+          gradedPerYear: 0,
+        },
+      },
+    });
+    expect(html).toContain("Not offered since Fall 1999");
+    expect(html).toContain("312 grades in all");
+    expect(html).not.toContain("graded/yr");
   });
 
   it("shows Not offered recently with last term for dormant courses and Offered occasionally for irregular ones", async () => {

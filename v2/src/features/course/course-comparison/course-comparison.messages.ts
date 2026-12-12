@@ -52,7 +52,7 @@ export const courseComparisonMessages = {
     id: "compare.sourcesScope",
     message: "{course}: {selection}",
     comment:
-      "Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.",
+      "Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: All instructors' or 'Elementary Matrix and Linear Algebra: Fall 2024'.",
   },
   filterPill: /*i18n*/ {
     id: "compare.filterPill",

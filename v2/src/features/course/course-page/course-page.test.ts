@@ -666,6 +666,39 @@ describe("CoursePage timeframe scoping", () => {
     expect(html).not.toContain(">Clear (");
   });
 
+  it("says Clear and keeps a saved timeframe when only the term or instructor is set", async () => {
+    const fromCookie = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "5y" },
+        timeframeSource: "cookie",
+        hasNonDefaultCookie: true,
+      },
+    );
+    expect(fromCookie).toMatch(
+      /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms"/,
+    );
+    expect(fromCookie).toContain(">Clear (1)</span>");
+    expect(fromCookie).not.toContain(">Reset</span>");
+
+    const explicitAll = await render(
+      { instructorId: undefined, termCode: 1252 },
+      {},
+      {
+        latestTermCode: spring2026.code,
+        timeframe: { kind: "preset", preset: "all" },
+        timeframeSource: "url",
+        hasNonDefaultCookie: true,
+      },
+      "https://madgrades.com/courses/gxsj/introduction-to-algorithms?range=all&termCode=1252",
+    );
+    expect(explicitAll).toMatch(
+      /class="clear-link[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?range=all"/,
+    );
+  });
+
   it("preserves explicit ?range=all across BaselineToggle and in-page links when mg_range=5y cookie is active", async () => {
     const html = await render(
       { instructorId: undefined, termCode: undefined },

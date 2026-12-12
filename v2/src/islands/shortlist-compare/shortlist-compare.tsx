@@ -649,10 +649,7 @@ export function ShortlistCompare({
               }}
             >
               <span>
-                {fillCount(
-                  labels.clearAll,
-                  formatNumber(locale, courses.length),
-                )}
+                {fillCount(labels.clearAll, formatNumber(locale, codes.length))}
               </span>
             </button>
           )}

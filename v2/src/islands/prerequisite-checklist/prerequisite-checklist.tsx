@@ -342,17 +342,18 @@ export interface PrerequisiteChecklistProps extends ChecklistProps {
   readonly deeper?: ComponentChildren;
 }
 
+/** Writes a count into a label such as "Clear ({count})". */
+function fillCount(template: string, count: string): string {
+  // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
+  return template.replace("{count}", count);
+}
+
 /**
  * A course's requisites as rows a student taps to mark what they've taken,
  * the live result, and the courses that list it as a requisite, behind one
  * two-way switch on phones and side by side on wide screens. Ticks stay in
  * this browser (localStorage), shared by every page and every tab.
  */
-/** Writes a count into a label such as "Clear ({count})". */
-function fillCount(template: string, count: string): string {
-  // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
-  return template.replace("{count}", count);
-}
 
 export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const { labels, requirement } = props;
@@ -381,6 +382,14 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const excluded = props.exclusions
     .filter((card) => current.has(card.key))
     .map((card) => card.listing);
+  // Ticks are shared by every page; Clear counts and removes only the rows
+  // this page shows, so its number matches what the student sees.
+  const pageKeys = new Set([
+    ...Object.values(props.cards).map((card) => card.key),
+    ...Object.keys(props.conditions),
+    ...props.exclusions.map((card) => card.key),
+  ]);
+  const pageTicks = [...current].filter((key) => pageKeys.has(key)).length;
   return (
     <div className="pq-checklist">
       {props.exclusions.length > 0 ? (
@@ -411,17 +420,21 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           {requirement.kind === "understood" ? (
             <div className="pq-tickbar" data-js-only>
               <span className="pq-hint">{labels.checkHint}</span>
-              {current.size > 0 ? (
+              {pageTicks > 0 ? (
                 <button
                   type="button"
                   className="button is-clear"
                   onClick={() => {
-                    writeTicks(new Set());
+                    writeTicks(
+                      new Set(
+                        [...readTicks()].filter((key) => !pageKeys.has(key)),
+                      ),
+                    );
                   }}
                 >
                   {fillCount(
                     labels.clear,
-                    new Intl.NumberFormat(props.locale).format(current.size),
+                    new Intl.NumberFormat(props.locale).format(pageTicks),
                   )}
                 </button>
               ) : null}

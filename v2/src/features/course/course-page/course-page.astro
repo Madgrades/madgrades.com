@@ -431,10 +431,12 @@ const extraTimeframeParams = timeframeQueryParams(
   Astro.url.searchParams,
 );
 const courseUrl = coursePath(course);
-// Resetting goes back to all time when the timeframe is not the default,
-// so it says Reset; otherwise it only empties the term and instructor
-// (docs/DESIGN.md, "Close, Clear and Reset").
-const resetsTimeframe = scopedActive || hasNonDefaultCookie;
+// Only a timeframe chosen in the URL is something to reset (to all time),
+// so then the link says Reset. Otherwise it empties the term and
+// instructor, keeps the timeframe (and a saved one in the cookie) as it
+// is, and says Clear with how many (docs/DESIGN.md, "Close, Clear and
+// Reset").
+const resetsTimeframe = timeframeSource === "url" && scopedActive;
 const filtersAction: ClearAction = resetsTimeframe
   ? { kind: "reset" }
   : {
@@ -443,9 +445,12 @@ const filtersAction: ClearAction = resetsTimeframe
         (view.selection.instructorId === undefined ? 0 : 1) +
         (view.selection.termCode === undefined ? 0 : 1),
     };
+const clearFiltersQuery = new URLSearchParams(extraTimeframeParams).toString();
 const resetFiltersHref = resetsTimeframe
   ? timeframeSwitchHref("all", new URL(courseUrl, "https://madgrades.invalid"))
-  : courseUrl;
+  : clearFiltersQuery === ""
+    ? courseUrl
+    : `${courseUrl}?${clearFiltersQuery}`;
 const baselineToggleHref =
   !comparing && primarySubjectAbbr !== undefined
     ? (() => {

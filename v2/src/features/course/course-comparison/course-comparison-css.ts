@@ -227,11 +227,16 @@ export const courseComparisonCss = `
     gap: var(--space-2);
   }
 
+  /* A label too long for half the row wraps inside its button instead
+     of running into the edge ("Remove comparison" at 375px). */
   .course-comparison .action-btn, .course-comparison .remove-link {
     justify-content: center;
     min-height: 44px;
-    padding: 0 var(--space-2);
+    padding: var(--space-1) var(--space-2);
     font-size: var(--font-size-xs);
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
 
   .course-comparison .summary-grid {

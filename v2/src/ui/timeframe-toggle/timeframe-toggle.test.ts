@@ -17,12 +17,8 @@ describe("TimeframeToggle", () => {
       },
     });
     expect(html).toContain('data-timeframe-choice="5y" aria-current="true"');
-    expect(html).toContain(
-      'href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"',
-    );
-    expect(html).toContain(
-      'href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"',
-    );
+    expect(html).toContain('href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"');
   });
 
   it("leaves all three presets unselected when a custom range is active in the URL", async () => {
@@ -39,14 +35,8 @@ describe("TimeframeToggle", () => {
       },
     });
     expect(html).not.toContain('aria-current="true"');
-    expect(html).toContain(
-      'href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"',
-    );
-    expect(html).toContain(
-      'href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"',
-    );
-    expect(html).toContain(
-      'href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"',
-    );
+    expect(html).toContain('href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain('href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"');
   });
 });

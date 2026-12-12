@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  timeframeReturnPath,
-  timeframeSwitchHref,
-} from "./timeframe-switch.ts";
+import { timeframeReturnPath, timeframeSwitchHref } from "./timeframe-switch.ts";
 
 describe("timeframeSwitchHref", () => {
   it("builds a /timeframe link that strips URL range/from/to/termCode overrides", () => {

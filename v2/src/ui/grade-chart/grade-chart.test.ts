@@ -283,9 +283,7 @@ describe("GradeChart", () => {
       expect(html).not.toMatch(/<ul class="legend\b/);
       expect(html).toContain("non-letter-expanded");
       expect(html).toContain("313 grades for LUDMILA RAO, all outside A to F");
-      expect(html).toContain(
-        "Cumulative has no grades outside A to F to compare.",
-      );
+      expect(html).toContain("Cumulative has no grades outside A to F to compare.");
     });
   });
 

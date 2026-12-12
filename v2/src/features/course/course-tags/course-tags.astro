@@ -1,7 +1,8 @@
 ---
 // The Labs "Course details" section under the grade chart: labelled rows
-// for the enrollment rank (`enrollment-rank`) and the Guide's catalog tags
-// (`catalog-tags`), each shown only when its flag is on, then the tags'
+// for the enrollment rank (`enrollment-rank`) and for each designation UW's
+// course catalog prints for the course (`catalog-tags`), with what the
+// catalog says it means, each shown only when its flag is on; then the
 // disclaimer and one source line naming where each comes from. Nothing is
 // hidden behind a click or hover.
 import SectionHeader from "../../../ui/section-header/section-header.astro";
@@ -19,9 +20,13 @@ import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
-import CatalogTags from "./catalog-tags.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
+import {
+  designationRows,
+  glossSource,
+  hasGlosses,
+} from "./designation-rows.ts";
 
 interface Props {
   rank?: EnrollmentRank | undefined;
@@ -30,6 +35,7 @@ interface Props {
   report: DataIssueContext;
 }
 const { rank, line, report } = Astro.props;
+const rows = line === undefined ? [] : designationRows(line);
 
 const links = [];
 const cited = [];
@@ -52,6 +58,23 @@ if (line !== undefined) {
       archived: true,
     },
   );
+  // The notes under the rows quote the catalog's definitions pages.
+  if (hasGlosses(line)) {
+    links.push({
+      label: t(m.glossSource, {
+        year,
+        first: String(glossSource.firstPage),
+        last: String(glossSource.lastPage),
+      }),
+      href: guideArchiveHref(line.archiveUrl, glossSource.firstPage),
+      external: true,
+      archived: true,
+    });
+    cited.push({
+      label: `Guide ${line.academicYear} definitions (pp. ${String(glossSource.firstPage)}-${String(glossSource.lastPage)})`,
+      url: line.archiveUrl,
+    });
+  }
   cited.push({
     label:
       line.page === undefined
@@ -89,16 +112,17 @@ if (rank !== undefined) {
         </dd>
       </div>
     )}
-    {line !== undefined && (
+    {rows.map((row) => (
       <div class="course-tag-row" data-catalog-tags>
-        <dt>
-          {t(m.guideLabel, { year: academicYearLabel(line.academicYear) })}
-        </dt>
+        <dt>{row.label}</dt>
         <dd>
-          <CatalogTags line={line} />
+          <span>{row.value}</span>{" "}
+          {row.gloss !== undefined && (
+            <span class="course-tag-gloss">{row.gloss}</span>
+          )}
         </dd>
       </div>
-    )}
+    ))}
   </dl>
   {line !== undefined && (
     <p class="catalog-tags-note">

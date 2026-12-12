@@ -289,9 +289,8 @@ with `<use>`, so a row carries a reference, not the shapes (#753):
 - an icon in each of hundreds of rows (the report flag) is a symbol in the
   page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
   add an icon to `spriteIconNames` only when rows repeat it;
-- each instructor tile's midline, baseline and grade labels are one `<g>`
-  per most common grade, drawn by every tile with that top grade; the tile
-  adds its bars and its emphasized label.
+- each instructor tile's midline, baseline and grade labels are one `<g>`,
+  drawn by every tile; the tile adds only its bars.
 
 The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
 not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.

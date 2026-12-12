@@ -84,11 +84,6 @@ export function designationTag(
   return { kind: "printed", text: value, someSections };
 }
 
-/** An academic year such as "2025-26" as people write it: "2025–26". */
-export function academicYearLabel(academicYear: string): string {
-  return academicYear.replace("-", "–");
-}
-
 /** The Guide's search for the course, which lands on its official entry. */
 export function guideCourseUrl(catalogCode: string): string {
   return `https://guide.wisc.edu/search/?P=${encodeURIComponent(catalogCode)}`;

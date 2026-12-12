@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  academicYearLabel,
-  designationTag,
-  guideCourseUrl,
-} from "./course-tags.ts";
+import { designationTag, guideCourseUrl } from "./course-tags.ts";
 
 describe("designationTag", () => {
   it("puts a plain prefix before labels that need one", () => {
@@ -65,12 +61,6 @@ describe("designationTag", () => {
       text: "Honors Optional (%)",
       someSections: true,
     });
-  });
-});
-
-describe("academicYearLabel", () => {
-  it("writes a year span with an en dash", () => {
-    expect(academicYearLabel("2025-26")).toBe("2025–26");
   });
 });
 

@@ -4,9 +4,9 @@
 // (`catalog-tags`), each shown only when its flag is on, then the tags'
 // disclaimer and one source line naming where each comes from. Nothing is
 // hidden behind a click or hover.
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import {
-  academicYearLabel,
   darsUrl,
   guideCourseUrl,
   guidePdfHref,
@@ -33,7 +33,7 @@ const { rank, line, report } = Astro.props;
 const links = [];
 const cited = [];
 if (line !== undefined) {
-  const year = academicYearLabel(line.academicYear);
+  const year = formatAcademicYear(line.academicYear);
   links.push(
     {
       label:
@@ -60,7 +60,7 @@ if (line !== undefined) {
   });
 }
 if (rank !== undefined) {
-  const year = academicYearLabel(rank.academicYear);
+  const year = formatAcademicYear(rank.academicYear);
   // "Rank:" says which tag it backs when the Guide's links sit beside it.
   links.push({
     label:
@@ -91,7 +91,7 @@ if (rank !== undefined) {
     {line !== undefined && (
       <div class="course-tag-row" data-catalog-tags>
         <dt>
-          {t(m.guideLabel, { year: academicYearLabel(line.academicYear) })}
+          {t(m.guideLabel, { year: formatAcademicYear(line.academicYear) })}
         </dt>
         <dd>
           <CatalogTags line={line} />

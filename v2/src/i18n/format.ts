@@ -152,6 +152,14 @@ export function formatOrList(items: readonly string[]): string {
 }
 
 /**
+ * An academic year such as "2025-26" as people write it, "2025–26", with
+ * word joiners around the en dash so a line never breaks inside it.
+ */
+export function formatAcademicYear(academicYear: string): string {
+  return academicYear.replace(/[-–]/, "\u2060–\u2060");
+}
+
+/**
  * A plain calendar day, `YYYY-MM-DD`, such as `December 10, 2026`: the same
  * day in every time zone, on the server and in the browser.
  */

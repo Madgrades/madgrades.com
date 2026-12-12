@@ -5,6 +5,7 @@
 // Registrar with an expandable per-term citation list; cumulative fallback
 // links to the Registrar archive repositories. A page quoting the Guide
 // links to its edition's page instead.
+import { formatAcademicYear } from "../../i18n/format.ts";
 import {
   buildDataIssueLinks,
   type DataIssueContext,
@@ -138,9 +139,9 @@ if (guide !== undefined) {
   singleTermLinks.push({
     label:
       guide.page === undefined
-        ? t(m.guide, { year: guide.academicYear })
+        ? t(m.guide, { year: formatAcademicYear(guide.academicYear) })
         : t(m.guideWithPage, {
-            year: guide.academicYear,
+            year: formatAcademicYear(guide.academicYear),
             page: String(guide.page),
           }),
     href: guide.href,

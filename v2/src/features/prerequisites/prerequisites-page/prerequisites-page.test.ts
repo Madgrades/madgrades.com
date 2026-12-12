@@ -51,7 +51,7 @@ describe("PrerequisitesPage", () => {
     expect(html).toContain('aria-label="PSYCH 202"');
     // The Guide's own words, always shown, above its citation.
     expect(html).toMatch(/<blockquote[^>]*>PSYCH 202<\/blockquote>/);
-    expect(html).toContain("From UW&#39;s 2026-27 Guide, page 1958");
+    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 Guide, page 1958");
     for (const label of banned) {
       expect(html).not.toContain(label);
     }

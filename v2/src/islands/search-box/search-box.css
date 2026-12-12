@@ -188,3 +188,14 @@
     display: none;
   }
 }
+
+/* The live preview's top grade. It belongs with search-box-open.css, but
+   stays here, where it matches shortlist-compare.css's .shortlist-grade.peak,
+   until both use one shared rule. */
+.search-box-live-grade.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+}

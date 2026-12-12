@@ -367,14 +367,6 @@
   color: var(--color-text);
 }
 
-.search-box-live-grade.top {
-  font-weight: 800;
-  color: var(--color-chart-hist-label-peak);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 2px;
-}
-
 .search-box-live-foot {
   display: flex;
   align-items: center;

@@ -210,8 +210,14 @@ test.describe("hiding the bar", { tag: "@journey:beta-preview" }, () => {
         await page.goto(`${course}?${param}`);
         const bar = page.locator(selector);
         await expect(bar).toBeVisible();
-        await bar.getByRole("button", { name: "Hide this bar" }).click();
+        const dismiss = bar.getByRole("button", { name: "Hide this bar" });
+        const box = await dismiss.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        await dismiss.focus();
+        await page.keyboard.press("Enter");
         await expect(bar).toBeHidden();
+        // Focus lands on the header, not back at the top of the page.
+        await expect(page.locator("header.site-header")).toBeFocused();
         expect(await headerAndHeadingY(page)).toEqual(noBar);
 
         // Still hidden on the next page, from first paint, in the same place

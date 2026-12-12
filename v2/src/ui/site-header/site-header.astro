@@ -685,15 +685,6 @@ const links: readonly {
       padding-inline: 0;
     }
 
-    /* Below 375px the full wordmark leaves no room for both buttons, so the
-       logo shows alone while the shortlist button does; the link keeps its
-       accessible name. */
-    @media (max-width: 374px) {
-      .bar:has(.shortlist-phone:not([hidden])) .wordmark {
-        display: none;
-      }
-    }
-
     .search-open {
       display: flex;
     }
@@ -741,10 +732,13 @@ const links: readonly {
       transition: opacity var(--duration-fast);
     }
 
+    /* A ring in the header's colour keeps the badge apart from the icon,
+       in the same red, even with a two-digit count. */
     .shortlist-phone-count {
       position: absolute;
-      top: 3px;
-      right: -2px;
+      top: 2px;
+      left: 20px;
+      box-shadow: 0 0 0 2px var(--color-header-bg);
     }
 
     .shortlist-phone[hidden] {
@@ -878,6 +872,25 @@ const links: readonly {
     }
 
     .search-bar :global(.labs-pill) {
+      left: 15px;
+      padding-inline: 2px;
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Below 375px the full wordmark leaves no room for both buttons, so the
+     logo shows alone while the shortlist button does (the link keeps its
+     accessible name), with the Labs line under it as on the search page. */
+  @media (max-width: 374px) {
+    .bar:has(.shortlist-phone:not([hidden])) .wordmark {
+      display: none;
+    }
+
+    .bar:has(.shortlist-phone:not([hidden])) .labs .home {
+      transform: translateY(-9px);
+    }
+
+    .bar:has(.shortlist-phone:not([hidden])) :global(.labs-pill) {
       left: 15px;
       padding-inline: 2px;
       transform: translateX(-50%);

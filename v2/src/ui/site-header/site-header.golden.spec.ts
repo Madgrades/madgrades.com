@@ -33,22 +33,34 @@ defineGolden({
   },
 });
 
-// A saved course: the compact shortlist button beside the search button,
-// the logo still centred; below 375px the logo shows without its wordmark.
-for (const width of [320, 375]) {
+// Saved courses (a two-digit count, the widest badge): the compact
+// shortlist button beside the search button, the logo still centred; below
+// 375px the logo shows without its wordmark, with Labs on too.
+const saved = Array.from({ length: 12 }, (_, i) => `test${String(i)}`);
+for (const [width, labs] of [
+  [320, false],
+  [375, false],
+  [320, true],
+] as const) {
   defineGolden({
-    name: `site-header-shortlist-${String(width)}`,
+    name: `site-header-shortlist-${String(width)}${labs ? "-labs" : ""}`,
     path: "/courses/gxsj",
     projects: ["phone"],
     selector: "header.site-header",
     prepare: async (page) => {
       await page.setViewportSize({ width, height: 812 });
-      await page.evaluate(() => {
+      await page.evaluate((codes) => {
         localStorage.setItem(
           "madgrades.shortlist.v1",
-          JSON.stringify({ v: 1, codes: ["gxsj", "gmup", "kxsx", "nzbq"] }),
+          JSON.stringify({ v: 1, codes }),
         );
-      });
+      }, saved);
+      if (labs) {
+        // The mg_labs cookie needs no key, unlike the owner's.
+        await page
+          .context()
+          .addCookies([{ name: "mg_labs", value: "majors", url: page.url() }]);
+      }
       await page.reload({ waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
     },

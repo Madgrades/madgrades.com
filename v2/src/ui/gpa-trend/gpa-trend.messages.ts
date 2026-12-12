@@ -44,10 +44,4 @@ export const gpaTrendMessages = {
     comment:
       "Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.",
   },
-  pandemic: /*i18n*/ {
-    id: "gpaTrend.pandemic",
-    message: "COVID-19 semesters",
-    comment:
-      "Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.",
-  },
 };

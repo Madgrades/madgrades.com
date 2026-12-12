@@ -3,10 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiTiming } from "../../api/server/api-timing.ts";
 import { termName } from "../../i18n/term-name.ts";
 import PageLayout from "./page-layout.astro";
-import {
-  noFlags,
-  type FlagState,
-} from "../../site/flags/flag-evaluation.ts";
+import { noFlags, type FlagState } from "../../site/flags/flag-evaluation.ts";
 
 const env = vi.hoisted((): { siteOrigin: string } => ({
   siteOrigin: "https://beta.madgrades.com",
@@ -74,34 +71,34 @@ describe("PageLayout's beta preview", () => {
     }
   });
 
-  it("counts the visitor's own flags in the bar and keeps their pages unindexed", async () => {
+  it("counts the visitor's own flags in the header and keeps their pages unindexed", async () => {
     const labs: FlagState = {
       on: new Set(["a", "b"]),
       optedIn: ["a", "b"],
       owner: undefined,
     };
+    const pill =
+      /<header[^>]*class="[^"]*site-header[\s\S]*<a[^>]*class="labs-pill[^"]*"[^>]*href="\/labs"[^>]*aria-label="Labs 2: 2 experiments on"[\s\S]*<\/header>/;
     const beta = await render("https://beta.madgrades.com", "/", labs);
-    expect(beta).toMatch(
-      /<a[^>]*class="beta-pill experiments-pill[^"]*"[^>]*href="\/labs"[^>]*>2 experiments on</,
-    );
+    expect(beta).toMatch(pill);
     const production = await render("https://madgrades.com", "/", labs);
     expect(production).toMatch(/data-rollout-banner/);
-    expect(production).toContain("2 experiments on");
+    expect(production).toMatch(pill);
     expect(production).toMatch(noindexPattern);
     const owner = await render("http://localhost:4321", "/", {
       ...labs,
       optedIn: ["a"],
       owner: { names: ["a"], expires: 0 },
     });
-    expect(owner).toMatch(/data-flags-banner/);
-    expect(owner).not.toContain("data-beta-banner");
-    expect(owner).toMatch(/href="\/flags"[^>]*>1 experiment on</);
+    expect(owner).not.toContain("beta-banner");
+    expect(owner).toMatch(
+      /href="\/flags"[^>]*aria-label="Labs 1: 1 experiment on"/,
+    );
   });
 
-  it("shows no experiments pill to a visitor with none on", async () => {
+  it("shows no Labs pill to a visitor with none on", async () => {
     const html = await render("https://madgrades.com", "/");
     expect(html).not.toContain("data-experiments-pill");
-    expect(html).not.toContain("data-flags-banner");
   });
 
   it("shows both for ?beta=1 on a local server", async () => {

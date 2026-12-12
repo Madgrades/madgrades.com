@@ -83,12 +83,6 @@ msgstr ""
 msgid "search.count"
 msgstr ""
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr ""
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -99,6 +93,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummaryScoped"
+msgstr ""
+
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
 msgstr ""
 
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
@@ -135,6 +135,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
+msgstr ""
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -223,6 +229,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
+msgstr ""
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
 msgstr ""
 
 #. Says how many of a requirement group's courses are needed
@@ -601,6 +613,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.range"
+msgstr ""
+
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1549,10 +1567,10 @@ msgstr ""
 msgid "footer.updated"
 msgstr ""
 
-#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.pandemic"
+#: src/ui/pandemic-band/pandemic-band.messages.ts
+msgid "pandemicBand.key"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2027,6 +2045,12 @@ msgstr ""
 msgid "gradeSpark.label"
 msgstr ""
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr ""
+
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2134,6 +2158,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.hide"
+msgstr ""
+
+#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
 msgstr ""
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
@@ -2335,6 +2365,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
+msgstr ""
+
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
 msgstr ""
 
 #. Footer link to the page of experimental features visitors can turn on
@@ -2668,12 +2704,6 @@ msgstr ""
 msgid "labsPage.experiments"
 msgstr ""
 
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr ""
-
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2987,6 +3017,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.orderSubtitle"
+msgstr ""
+
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
 msgstr ""
 
 #. Label on an unfinished feature only the site's owner can turn on
@@ -4365,6 +4401,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
 msgid "whatsNewPage.entries"
+msgstr ""
+
+#. Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.useClassic"
 msgstr ""
 
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.

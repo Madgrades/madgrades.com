@@ -18,6 +18,9 @@ import {
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
 import { trendMarks } from "../gpa-trend/trend-marks.ts";
+import PandemicBand from "../pandemic-band/pandemic-band.astro";
+import PandemicKey from "../pandemic-band/pandemic-key.astro";
+import { pandemicBand } from "../pandemic-band/pandemic-band.ts";
 import {
   barsMarkup,
   columnsMarkup,
@@ -209,9 +212,12 @@ const trendFrame = (yOfLayer: (value: number) => number) =>
         width,
         termCodes,
         centerOf: slotCenterOf,
-        slotStep,
         yOf: yOfLayer,
       });
+const band =
+  termCodes === undefined
+    ? undefined
+    : pandemicBand(termCodes, slotStep, width);
 const barsTrend = trendFrame(yOf);
 const dotsTrend = trendFrame(yDotsOf);
 const firstTerm = terms[0] ?? "";
@@ -283,6 +289,8 @@ const tableRowsHtml = tableRowsMarkup({
           </pattern>
         </defs>
       )}
+      {/* Full height whatever the y scale, so one band serves both layers. */}
+      {band !== undefined && <PandemicBand band={band} height={height} />}
       <g class="bars-layer">
         {windowBand !== undefined && (
           <rect
@@ -293,13 +301,10 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
-        {barsTrend !== undefined && (
-          <GpaTrendMarks marks={barsTrend} part="band" height={height} />
-        )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
         {barsTrend !== undefined && (
-          <GpaTrendMarks marks={barsTrend} part="line" height={height} />
+          <GpaTrendMarks marks={barsTrend} />
         )}
       </g>
       <g class="dots-layer">
@@ -312,18 +317,16 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
-        {dotsTrend !== undefined && (
-          <GpaTrendMarks marks={dotsTrend} part="band" height={height} />
-        )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
         {dotsTrend !== undefined && (
-          <GpaTrendMarks marks={dotsTrend} part="line" height={height} />
+          <GpaTrendMarks marks={dotsTrend} />
         )}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
   </div>
   <div class="x-ticks" aria-hidden="true" set:html={xTicksHtml} />
+  {band !== undefined && <PandemicKey />}
   <div class="visually-hidden">
     <table>
       <thead>
@@ -478,6 +481,13 @@ const tableRowsHtml = tableRowsMarkup({
     background-color: var(--color-chart-bar-compare);
     background-image: none;
     transform: rotate(45deg);
+  }
+
+  /* Under the rotated term labels, centred like the legend. */
+  .pandemic-key:is(.gpa-chart *) {
+    grid-row: 4;
+    grid-column: 1 / -1;
+    justify-content: center;
   }
 
   .axis-title:is(.gpa-chart *) {

@@ -1,5 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openFilters, pick, picker } from "./option-select.ts";
+import {
+  flagRegistry,
+  type FlagDefinition,
+} from "../src/site/flags/flag-registry.ts";
 
 // COMP SCI 252 / E C E 252, cross-listed, so its heading has two chips and
 // a title that wraps on a phone. In the e2e fixture (e2e/fixture/).
@@ -7,6 +11,21 @@ const computerEngineering =
   "/courses/ixjw/introduction-to-computer-engineering";
 const algorithms = "/courses/gxsj/introduction-to-algorithms";
 const bonner = "/instructors/wupnv/gage-bonner";
+
+// Widened, so this still compiles while the registry has no Labs flag.
+const labsNames = (flagRegistry as readonly FlagDefinition[]).flatMap((flag) =>
+  flag.stage.kind === "labs" ? [flag.name] : [],
+);
+
+async function headerAndHeadingY(
+  page: Page,
+): Promise<{ header: number; heading: number }> {
+  const header = await page.locator("header.site-header").boundingBox();
+  const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(header).not.toBeNull();
+  expect(heading).not.toBeNull();
+  return { header: header?.height ?? -1, heading: heading?.y ?? -1 };
+}
 
 test.describe("course above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
@@ -31,6 +50,64 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
           height,
         );
       }
+    });
+  }
+});
+
+test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["900x768", 900, 768],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`turning Labs on moves nothing down at ${name}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      await page.setViewportSize({ width, height });
+      await page.goto(computerEngineering);
+      await expect(page.locator("[data-experiments-pill]")).toHaveCount(0);
+      const off = await headerAndHeadingY(page);
+
+      await context.addCookies([
+        { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+      ]);
+      await page.goto(computerEngineering);
+      const pill = page.getByRole("link", {
+        name: `Labs ${labsNames.length}: ${labsNames.length} experiment${labsNames.length === 1 ? "" : "s"} on`,
+      });
+      await expect(pill).toBeVisible();
+      await expect(pill).toHaveAttribute("href", "/labs");
+      const on = await headerAndHeadingY(page);
+
+      expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
+      expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
+    });
+  }
+
+  // Between the phone layout and 1200px the desktop bar is tight; the pill
+  // must never add sideways scroll there (#745 tracks what's left).
+  for (const width of [1024, 1180]) {
+    test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      await page.setViewportSize({ width, height: 768 });
+      const scrollWidth = (): Promise<number> =>
+        page.evaluate(() => document.documentElement.scrollWidth);
+      await page.goto(computerEngineering);
+      const off = await scrollWidth();
+
+      await context.addCookies([
+        { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+      ]);
+      await page.goto(computerEngineering);
+      await expect(page.locator("[data-experiments-pill]")).toBeVisible();
+      expect(await scrollWidth()).toBeLessThanOrEqual(off);
     });
   }
 });
@@ -87,9 +164,7 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const sheet = page.getByRole("dialog", { name: "Filters" });
     const semesters = picker(page, "Semesters");
     await expect(sheet).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Instructor" }),
     ).toBeVisible();
@@ -130,12 +205,8 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     });
     const page = await context.newPage();
     await page.goto(algorithms);
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Instructor" }),
-    ).toBeHidden();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Instructor" })).toBeHidden();
     const semesters = page.getByRole("combobox", { name: "Semesters" });
     await expect(semesters).toBeVisible();
     await semesters.selectOption({ label: "Fall 2024" });

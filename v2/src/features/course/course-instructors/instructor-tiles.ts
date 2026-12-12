@@ -1,5 +1,9 @@
 import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { sharesOf } from "../../../domain/grades/grades.ts";
+import {
+  fewGradesBelow,
+  gradedTotal,
+  sharesOf,
+} from "../../../domain/grades/grades.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
@@ -36,6 +40,24 @@ function yearsLabel(instructor: InstructorSummary): string | undefined {
       });
 }
 
+/** How many A to F grades a tile rests on, or undefined without any. */
+function gradeCount(instructor: InstructorSummary): number | undefined {
+  return instructor.grades.kind === "graded"
+    ? gradedTotal(instructor.grades.counts)
+    : undefined;
+}
+
+/** "1,240 grades", or "only 12 grades" under `fewGradesBelow` (#724). */
+function gradesLabel(count: number): string {
+  return count < fewGradesBelow
+    ? t(m.fewGrades, { count })
+    : t(m.grades, { count });
+}
+
+/**
+ * A tile's bars. Under `fewGradesBelow` grades they are faded, as GPA by
+ * term fades a term's bar (#720), and no grade is singled out.
+ */
 function miniChart(instructor: InstructorSummary): Markup | undefined {
   const shares =
     instructor.grades.kind === "graded"
@@ -45,6 +67,7 @@ function miniChart(instructor: InstructorSummary): Markup | undefined {
   if (shares.length === 0 || top === undefined) {
     return undefined;
   }
+  const few = (gradeCount(instructor) ?? 0) < fewGradesBelow;
   const topShare = shares.find((s) => s.grade === top)?.share ?? 0;
   const label = t(m.chartLabel, {
     name: instructor.name,
@@ -53,14 +76,14 @@ function miniChart(instructor: InstructorSummary): Markup | undefined {
   });
   const marks = shares.map((s, index) => {
     const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-    const isTop = s.grade === top ? " top" : "";
+    const isTop = s.grade === top && !few ? " top" : "";
     const bar =
       h > 0
         ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2" class="ci-bar${isTop}"/>`
         : undefined;
     return markup`${bar}<text x="${coordinate(index * slotWidth + slotWidth / 2)}" y="${labelY}" class="ci-grade${isTop}">${s.grade}</text>`;
   });
-  return markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
+  return markup`<svg class="ci-chart${few ? " few" : ""}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
 }
 
 /**
@@ -76,9 +99,12 @@ export function instructorTilesMarkup(
   return markup`${instructors.map((instructor) => {
     const active = selectedId === instructor.id;
     const years = yearsLabel(instructor);
+    const count = gradeCount(instructor);
     const meta =
-      years !== undefined || instructor.termCount !== undefined
-        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}</div>`
+      years !== undefined ||
+      instructor.termCount !== undefined ||
+      count !== undefined
+        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}${count === undefined ? undefined : markup`<span>${gradesLabel(count)}</span>`}</div>`
         : undefined;
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })

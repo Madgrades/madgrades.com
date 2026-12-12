@@ -24,8 +24,8 @@ const counts = (a: number): GradeCounts => ({
 });
 const trend: CourseTrend = {
   line: { first: term(972), last: term(1264), start: 2.5, end: 3.4, fit: 0.8 },
-  early: { firstYear: 1996, lastYear: 1998, gpa: 2.71 },
-  late: { firstYear: 2024, lastYear: 2026, gpa: 3.22 },
+  early: { firstYear: 1996, lastYear: 1998, gpa: 2.71, grades: 900 },
+  late: { firstYear: 2024, lastYear: 2026, gpa: 3.22, grades: 900 },
   campus: {
     early: {
       firstYear: 1996,

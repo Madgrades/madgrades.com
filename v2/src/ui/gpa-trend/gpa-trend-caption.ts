@@ -1,8 +1,9 @@
 import {
   roundToTwentieth,
   type CourseTrend,
+  type PeriodAverage,
 } from "../../domain/course/gpa-trend.ts";
-import { gpaOf } from "../../domain/grades/grades.ts";
+import { fewGradesBelow, gpaOf } from "../../domain/grades/grades.ts";
 import { formatRoughGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gpaTrendMessages as m } from "./gpa-trend.messages.ts";
@@ -18,6 +19,17 @@ export function trendYears(span: {
         first: String(span.firstYear),
         last: String(span.lastYear),
       });
+}
+
+/**
+ * One end's bracket: its years, and "only N grades" when the average rests
+ * on fewer than `fewGradesBelow` A to F grades (DESIGN.md rule 4).
+ */
+function endYears(end: PeriodAverage): string {
+  const years = trendYears(end);
+  return end.grades < fewGradesBelow
+    ? t(m.yearsFew, { years, count: end.grades })
+    : years;
 }
 
 /** The change in every UW course's average over the caption's years. */
@@ -40,9 +52,9 @@ export function gpaTrendCaption(trend: CourseTrend): {
   const { early, late } = trend;
   const course = t(m.course, {
     start: formatRoughGpa(roundToTwentieth(early.gpa)),
-    startYears: trendYears(early),
+    startYears: endYears(early),
     end: formatRoughGpa(roundToTwentieth(late.gpa)),
-    endYears: trendYears(late),
+    endYears: endYears(late),
   });
   const moved = campusChange(trend);
   if (moved === undefined) {

@@ -26,7 +26,7 @@ export async function loadCourseTrend(
 ): Promise<CourseTrend | undefined> {
   const points = trendPoints(series);
   const line = courseTrendLine(points);
-  const ends = line === undefined ? undefined : trendEnds(points, line);
+  const ends = line === undefined ? undefined : trendEnds(points);
   if (line === undefined || ends === undefined) {
     return undefined;
   }

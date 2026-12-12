@@ -36,8 +36,8 @@ const trend = (
   // The line's ends are well past the data's averages: the caption must
   // read the averages.
   line: { first: term(972), last: term(1264), start: 2.1, end: 3.9, fit: 0.7 },
-  early: { firstYear: 1996, lastYear: 1998, gpa: early },
-  late: { firstYear: 2024, lastYear: 2026, gpa: late },
+  early: { firstYear: 1996, lastYear: 1998, gpa: early, grades: 900 },
+  late: { firstYear: 2024, lastYear: 2026, gpa: late, grades: 900 },
   campus:
     campus === undefined
       ? undefined
@@ -79,9 +79,20 @@ describe("gpaTrendCaption", () => {
   it("names a single year once", () => {
     const one = {
       ...trend(2.5, 3, undefined),
-      late: { firstYear: 2026, lastYear: 2026, gpa: 3 },
+      late: { firstYear: 2026, lastYear: 2026, gpa: 3, grades: 900 },
     };
     expect(gpaTrendCaption(one).course).toContain("about 3.0 (2026).");
+  });
+
+  it("says an end rests on under 30 grades, and only that end", () => {
+    const thin = {
+      ...trend(3.8, 3.4, undefined),
+      early: { firstYear: 1999, lastYear: 2004, gpa: 3.8, grades: 29 },
+      late: { firstYear: 2024, lastYear: 2026, gpa: 3.4, grades: 30 },
+    };
+    expect(gpaTrendCaption(thin).course).toBe(
+      "Average GPA went from about 3.8 (1999 to 2004, only 29 grades) to about 3.4 (2024 to 2026).",
+    );
   });
 
   it("writes years without a thousands separator in every language", () => {

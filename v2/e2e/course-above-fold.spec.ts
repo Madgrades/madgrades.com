@@ -223,7 +223,7 @@ const psychology = "/courses/ngri/introduction-to-psychology";
 // Each language's hint, so a longer translation that wraps fails too.
 const hintText: Readonly<Record<string, RegExp>> = {
   "en-US": /^\d\.\d\d last 5 yrs$/,
-  es: /^\d,\d\d en 5 años$/,
+  es: /^\d,\d\d últ\. 5 años$/,
   "zh-CN": /^近 5 年 \d\.\d\d$/,
 };
 

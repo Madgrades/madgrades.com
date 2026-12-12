@@ -341,7 +341,7 @@ msgstr "{first}–{last}"
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.driftHint"
-msgstr "{gpa} en 5 años"
+msgstr "{gpa} últ. 5 años"
 
 #. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id

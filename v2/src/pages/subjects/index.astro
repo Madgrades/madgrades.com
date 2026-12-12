@@ -1,5 +1,9 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import {
+  defaultSubjectSort,
+  directorySortParam,
+} from "../../features/directories/directory-sort.ts";
 import { loadSubjectsDirectory } from "../../features/directories/load-subjects-directory.ts";
 import SubjectsPage from "../../features/directories/subjects-page/subjects-page.astro";
 import { subjectsPageMessages as m } from "../../features/directories/subjects-page/subjects-page.messages.ts";
@@ -19,9 +23,10 @@ const query = (
 )
   .trim()
   .slice(0, 200);
+const sort = directorySortParam(Astro.url.searchParams, defaultSubjectSort);
 const [chrome, directory] = await Promise.all([
   loadChrome(api),
-  loadSubjectsDirectory(api, htmlLang()),
+  loadSubjectsDirectory(api, sort, htmlLang()),
 ]);
 ---
 
@@ -31,5 +36,5 @@ const [chrome, directory] = await Promise.all([
   active="subjects"
   chrome={chrome}
 >
-  <SubjectsPage directory={directory} query={query} />
+  <SubjectsPage directory={directory} sort={sort} query={query} />
 </PageLayout>

@@ -413,6 +413,7 @@ function courseCuesFromWire(row: {
 }
 
 function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
+  const isCourse = row.resource.startsWith("courses/");
   return {
     id: idOf(row.resource),
     code: row.code,
@@ -422,8 +423,17 @@ function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
     averageGraded: row.averageGraded,
     gpa: row.gpa,
     grades: row.grades === undefined ? undefined : gradesFromWire(row.grades),
-    // Only course rows have a last term.
-    cues: row.lastTerm === undefined ? undefined : courseCuesFromWire(row),
+    // A course row's last term goes in its cues; an instructor's or
+    // subject's stands alone.
+    cues:
+      isCourse && row.lastTerm !== undefined
+        ? courseCuesFromWire(row)
+        : undefined,
+    courseCount: row.courseCount,
+    lastTerm:
+      isCourse || row.lastTerm === undefined
+        ? undefined
+        : termFromWire(row.lastTerm),
   };
 }
 

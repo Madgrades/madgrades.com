@@ -31,6 +31,16 @@ export interface ExploreRowView {
   readonly grades: Grades | undefined;
   /** A course's row cues; instructors and subjects have none. */
   readonly cues: CourseCues | undefined;
+  /**
+   * How many courses the instructor taught or the subject lists; 0 for
+   * courses.
+   */
+  readonly courseCount: number;
+  /**
+   * The newest term the instructor taught or the subject had a course in;
+   * undefined for courses, whose cues carry it.
+   */
+  readonly lastTerm: Term | undefined;
 }
 
 /** A page of the explore table, with what its filters and notes show. */
@@ -104,7 +114,9 @@ export interface SearchView {
 /** What an explore page asks for. */
 export interface ExploreRequest {
   readonly entity: "course" | "instructor" | "subject";
-  readonly sort: "graded" | "gpa" | "averageGraded";
+  /** `name`, `courses` and `lastTerm` are for instructors and subjects only. */
+  readonly sort:
+    "graded" | "gpa" | "averageGraded" | "name" | "courses" | "lastTerm";
   readonly ascending: boolean;
   readonly subjects: readonly string[];
   readonly instructors: readonly string[];

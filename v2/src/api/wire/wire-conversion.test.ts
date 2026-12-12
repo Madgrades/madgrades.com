@@ -17,6 +17,10 @@ import {
   InstructorGradesSchema,
   SectionGradesSchema,
 } from "../../gen/madgrades/v2/grades_pb.ts";
+import {
+  ExploreRowSchema,
+  ShowExplorePageResponseSchema,
+} from "../../gen/madgrades/v2/explore_page_pb.ts";
 import { InstructorSchema } from "../../gen/madgrades/v2/instructor_pb.ts";
 import {
   SearchPageCourseSchema,
@@ -25,9 +29,11 @@ import {
   SuggestResponseSchema,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { SubjectSchema } from "../../gen/madgrades/v2/subject_pb.ts";
+import { TermSchema, Term_Season } from "../../gen/madgrades/v2/term_pb.ts";
 import {
   courseGradesFromWire,
   coursePageCourseFromWire,
+  exploreViewFromWire,
   instructorFromWire,
   instructorOfferingsFromWire,
   nonLetterFromWire,
@@ -432,5 +438,53 @@ describe("offeringEnrollmentFromWire", () => {
     expect(
       offeringEnrollmentFromWire(create(CourseOfferingSchema, { term: "" })),
     ).toBeUndefined();
+  });
+});
+
+describe("exploreViewFromWire", () => {
+  const fall2025 = create(TermSchema, {
+    name: "terms/1262",
+    displayName: "Fall 2025",
+    season: Term_Season.FALL,
+    year: 2025,
+  });
+
+  it("gives instructor and subject rows their course count and last term, and no course cues", () => {
+    const view = exploreViewFromWire(
+      create(ShowExplorePageResponseSchema, {
+        rows: [
+          create(ExploreRowSchema, {
+            resource: "instructors/0006043085",
+            displayName: "MARC RENAULT",
+            courseCount: 7,
+            lastTerm: fall2025,
+          }),
+        ],
+        pageCount: 1,
+      }),
+    );
+    expect(view.rows[0]).toMatchObject({
+      courseCount: 7,
+      lastTerm: { code: 1262, label: "Fall 2025" },
+      cues: undefined,
+    });
+  });
+
+  it("keeps a course row's last term in its cues", () => {
+    const view = exploreViewFromWire(
+      create(ShowExplorePageResponseSchema, {
+        rows: [
+          create(ExploreRowSchema, {
+            resource: "courses/c1",
+            displayName: "Algorithms",
+            codes: ["COMP SCI 577"],
+            lastTerm: fall2025,
+          }),
+        ],
+        pageCount: 1,
+      }),
+    );
+    expect(view.rows[0]?.lastTerm).toBeUndefined();
+    expect(view.rows[0]?.cues).toBeDefined();
   });
 });

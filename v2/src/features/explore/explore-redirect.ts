@@ -7,10 +7,13 @@ import { entityFromPath } from "./explore-query.ts";
 
 /**
  * Maps legacy `/explore`, `/explore/course`, `/explore/subject` and
- * `/explore/instructor` URLs to the course browser or directories,
- * keeping the subject and instructor filters. v2 has no GPA leaderboard, so
- * `sort`, `order` and the minimums go, and so does `page`: every v1 explore
- * list was ranked by a GPA or graded column, so its page 3 is not page 3 of
+ * `/explore/instructor` URLs to the directories or the course browser,
+ * keeping the subject and instructor filters. v1's explore pages were where
+ * visitors browsed sorted lists, so a bare `/explore` lands on the sortable
+ * subjects list (#782); a course explore with filters lands on search with
+ * them. v2 has no GPA leaderboard, so a GPA `sort`, `order` and the
+ * minimums go; v1's `gpa_total` sort, by A to F grades, is `students` on
+ * the directories. `page` goes too: page 3 of a v1 list is not page 3 of
  * the list it lands on (#757). Returns undefined for unknown
  * `/explore/<other>` paths.
  */
@@ -24,12 +27,15 @@ export function exploreRedirectPath(
   }
   const subjects = subjectsParam(params, "subjects");
   const instructors = instructorsParam(params, "instructors");
+  const sort = params.get("sort") === "gpa_total" ? "students" : undefined;
   switch (entity) {
     case "course": {
-      return `/search${queryString({ subjects, instructors })}`;
+      return subjects.length === 0 && instructors.length === 0
+        ? "/subjects"
+        : `/search${queryString({ subjects, instructors })}`;
     }
     case "subject":
-      return "/subjects";
+      return `/subjects${queryString({ sort })}`;
     case "instructor":
       return `/instructors${queryString({ subjects, instructors })}`;
   }

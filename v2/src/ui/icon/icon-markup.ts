@@ -1,6 +1,6 @@
 import { attr, Markup, markup } from "../markup/markup.ts";
-import type { IconName } from "./icon-name.ts";
-import { iconShapes } from "./icon-shapes.ts";
+import type { IconName } from "../primitives/icon/icon-name.ts";
+import { iconShapes } from "../primitives/icon/icon-shapes.ts";
 
 /**
  * A line icon as inline SVG: decorative (hidden from assistive technology)

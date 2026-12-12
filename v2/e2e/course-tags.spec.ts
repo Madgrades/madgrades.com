@@ -68,10 +68,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const middle = (box: typeof reportBox) =>
       (box?.y ?? 0) + (box?.height ?? 0) / 2;
     expect(Math.abs(middle(labelBox) - middle(reportBox))).toBeLessThan(4);
-    // One report menu; its phone sheet's heading stays hidden until opened.
-    await expect(
-      block.getByText("Report a data issue").filter({ visible: true }),
-    ).toHaveCount(1);
+    await expect(block.getByText("Report a data issue")).toHaveCount(1);
   });
 
   test("Course details is a page section like the ones below it, with labelled rows", async ({
@@ -185,10 +182,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,
     );
-    // One report menu; its phone sheet's heading stays hidden until opened.
-    await expect(
-      block.getByText("Report a data issue").filter({ visible: true }),
-    ).toHaveCount(1);
+    await expect(block.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
     const tagsBox = await tags.boundingBox();
     expect(tagsBox?.y ?? 0).toBeGreaterThan(

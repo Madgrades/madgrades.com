@@ -57,12 +57,24 @@ export function watchOverlayMenu(
     },
   });
   const summary = menu.querySelector<HTMLElement>(":scope > summary");
+  // A sheet without its own title repeats the trigger's words, added as
+  // it opens so the closed page doesn't carry them twice.
+  const heading = menu.querySelector("[data-overlay-menu-head] h2");
+  const untitled = heading !== null && heading.textContent.trim() === "";
   // Before the menu opens, so the phone sheet never draws as a dropdown
   // for a frame.
-  summary?.addEventListener("click", ensureSheetStyles);
+  summary?.addEventListener("click", () => {
+    ensureSheetStyles();
+    if (untitled && !menu.open) {
+      heading.textContent = summary.textContent.trim();
+    }
+  });
   menu.addEventListener("toggle", () => {
     // The page behind a phone sheet holds still (overlay-sheet-open.css).
     document.documentElement.classList.toggle("overlay-sheet-open", menu.open);
+    if (untitled && !menu.open) {
+      heading.textContent = "";
+    }
     if (menu.open) {
       pushOverlayEntry(menu.id);
     } else if (overlayInState(history.state) === menu.id) {

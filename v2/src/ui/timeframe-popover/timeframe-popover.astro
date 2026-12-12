@@ -90,10 +90,10 @@ const noGradesLabel = t(m.noGrades);
             href={timeframeSwitchHref(choice.preset, Astro.url)}
             data-timeframe-option={choice.preset}
             data-timeframe-choice={choice.preset}
-            data-overlay-reload
             aria-current={isCurrent ? "true" : undefined}
             rel="nofollow"
             data-astro-prefetch="false"
+            data-overlay-reload
           >
             <span>{choice.label}</span>
             {isCurrent && (

@@ -7,8 +7,9 @@ import Icon from "../icon/icon.astro";
 import { overlayMenuHeadMessages as m } from "./overlay-menu-head.messages.ts";
 
 interface Props {
-  /** The sheet's heading. */
-  title: string;
+  /** The sheet's heading; without one it repeats the menu's trigger text
+   * as it opens, so the page doesn't carry the words twice. */
+  title?: string | undefined;
 }
 const { title } = Astro.props;
 ---

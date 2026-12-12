@@ -94,3 +94,12 @@ describe("BetaBanner for the rollout", () => {
     expect(zh).toContain("使用经典版 Madgrades");
   });
 });
+
+describe("BetaBanner's x", () => {
+  it("is a labelled button that hides the bar", async () => {
+    const html = await render("en", "https://madgrades.com/");
+    expect(html).toMatch(
+      /<button[^>]*type="button"[^>]*aria-label="Hide this bar"[^>]*data-bar-dismiss/,
+    );
+  });
+});

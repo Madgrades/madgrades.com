@@ -886,9 +886,10 @@ const showNav = navSections.length > 2;
 // On a phone the bar holds at the top only inside its containing block, so
 // the columns dissolve into the page and it stays up past the main column,
 // through the sections that follow it. From 768px the filter card and the
-// rail's gaps tighten so the requisites start on the first screen.
+// rail's gaps tighten and Compare joins Share and Save at the top, so the
+// requisites start on the first screen.
 const layoutCss =
-  "@media (max-width:767px){.with-section-nav.course-page{gap:var(--space-5)}.with-section-nav .layout,.with-section-nav .layout>.main,.with-section-nav .layout>.rail{display:contents}}@media (min-width:768px){.with-section-nav .layout>.rail{gap:var(--space-5)}.with-section-nav .filters-col{gap:var(--space-2)}.with-section-nav.course-page .filters{gap:var(--space-3);padding:var(--space-3)}.with-section-nav .rail .course-filters-wrap,.with-section-nav .rail .course-filters{gap:var(--space-3)}.with-section-nav .rail .timeframe-field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-1) var(--space-2)}.with-section-nav .rail .timeframe-presets{grid-column:1/-1}.with-section-nav .rail .custom-range:not([open]){grid-row:1;grid-column:2}.with-section-nav .rail .custom-range[open]{grid-column:1/-1}.with-section-nav .rail .rail-section .prerequisites-link{border-top:0;padding-top:0}.with-section-nav .rail-section:has(>.course-tags){padding-top:var(--space-4);border-top:1px solid var(--color-divider)}}";
+  "@media (max-width:767px){.with-section-nav.course-page{gap:var(--space-5)}.with-section-nav .layout,.with-section-nav .layout>.main,.with-section-nav .layout>.rail{display:contents}.heading-compare{display:none}}@media (min-width:768px){.with-section-nav .rail a.compare{display:none}.heading-compare{display:inline-flex;align-items:center;gap:.35rem;min-height:36px;padding:0 .7rem;font-size:var(--font-size-xs);font-weight:600;line-height:1;color:var(--color-text-muted);white-space:nowrap;text-decoration:none;background:var(--color-tint);border-radius:999px;transition:background-color var(--duration-fast)}.heading-compare:hover{color:var(--color-text-muted);background:var(--color-button-hover)}.heading-compare:active{opacity:.72}.with-section-nav .layout>.rail{gap:var(--space-5)}.with-section-nav.course-page .filters{gap:var(--space-3);padding:var(--space-3)}.with-section-nav .rail .course-filters-wrap,.with-section-nav .rail .course-filters{gap:var(--space-3)}.with-section-nav .rail .timeframe-field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-1) var(--space-2)}.with-section-nav .rail .timeframe-presets{grid-column:1/-1}.with-section-nav .rail .custom-range:not([open]){grid-row:1;grid-column:2}.with-section-nav .rail .custom-range[open]{grid-column:1/-1}.with-section-nav .rail .rail-section .prerequisites-link{border-top:0;padding-top:0}.with-section-nav .rail .course-requisites{padding:0;border-top:0;font-size:var(--font-size-sm)}.with-section-nav .rail .course-requisites :is(.cr-gloss,[data-course-requisites-list]){display:none}.with-section-nav .rail-section:has(>.course-tags){padding-top:var(--space-4);border-top:1px solid var(--color-divider)}}";
 const tagsInRail = sectionNav && hasTags;
 const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
 ---
@@ -900,6 +901,8 @@ const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
   {(enrollmentRank !== undefined || designations !== undefined) && (
     <CourseTagsStyle />
   )}
+  {/* Before the heading, so its Compare pill is never drawn unstyled. */}
+  {showNav && <style is:inline set:html={layoutCss} />}
   {/* The heading shows a GPA only for graded grades, and those always get a
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
@@ -919,7 +922,21 @@ const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
     footnote={headlineIsSelection ? footnotes.selection : footnotes.disclosure}
-  />
+  >
+    {showNav && (
+      <a
+        slot="actions"
+        class="heading-compare"
+        href={compareHref}
+        data-compare-picker
+        data-compare-mode="add"
+        data-compare-heading={compareHeading}
+      >
+        <Icon name="swap" size={14} />
+        <span>{t(m.comparePill)}</span>
+      </a>
+    )}
+  </CourseHeading>
   {unfilteredNoGrades ? (
     <div class="no-grades">
       <Icon name="chart" size={24} />
@@ -1149,7 +1166,6 @@ const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
           </ChartCard>
           {showNav && (
             <>
-              <style is:inline set:html={layoutCss} />
               <SectionNav sections={navSections} place="bar" withStyle />
             </>
           )}

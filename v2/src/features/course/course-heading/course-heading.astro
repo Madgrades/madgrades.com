@@ -129,6 +129,7 @@ function parts(listing: Listing): { subject: string; number: string } {
       )}
     </div>
     <div class="heading-actions" data-print-hide>
+      <slot name="actions" />
       <ShareButton
         title={title}
         timeframe={timeframe}

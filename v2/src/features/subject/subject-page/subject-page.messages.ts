@@ -142,9 +142,9 @@ export const subjectPageMessages = {
   },
   allOlderNote: /*i18n*/ {
     id: "subject.allOlderNote",
-    message: "None of these courses have been offered since {year}.",
+    message: "None of these courses have been offered since {term}.",
     comment:
-      "Above a subject's course list when no course in it was taught in the last 3 academic years. {year} is a year such as 2023.",
+      "Above a subject's course list when no course in it was taught in the last 3 academic years. {term} is when the newest of them last ran, such as Fall 2001.",
   },
   noGrades: /*i18n*/ {
     id: "subject.noGrades",

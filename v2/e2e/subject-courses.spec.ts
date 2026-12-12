@@ -48,7 +48,10 @@ test.describe(
       const courses = page.locator("section#courses");
       await expect(courses.locator("details#older-courses")).toHaveCount(0);
       await expect(courses.locator(".older-note")).toHaveText(
-        "None of these courses have been offered since 2023.",
+        "None of these courses have been offered since Fall 2018.",
+      );
+      await expect(courses.locator(".levels")).toContainText(
+        "Last taught Fall 2018",
       );
       await expect(courses.locator(".levels .course-card")).toHaveCount(1);
       await expect(courses.locator(".levels")).toContainText("MATH 136");
@@ -60,7 +63,12 @@ test.describe(
       await page.goto(anthropology);
       const courses = page.locator("section#courses");
       await expect(courses.locator("details#older-courses")).toHaveCount(0);
-      await expect(courses.locator(".older-note")).toBeVisible();
+      await expect(courses.locator(".older-note")).toHaveText(
+        "None of these courses have been offered since Spring 2004.",
+      );
+      await expect(courses.locator(".levels")).toContainText(
+        "Last taught Spring 2004",
+      );
       await expect(courses.locator(".levels .course-card")).toHaveCount(1);
       await expect(courses.locator(".levels")).toContainText("ANTHRO 107");
     });

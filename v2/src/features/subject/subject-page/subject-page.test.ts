@@ -292,10 +292,11 @@ describe("SubjectPage", () => {
       });
       expect(html).not.toContain('id="older-courses"');
       expect(html).toContain(
-        "None of these courses have been offered since 2023.",
+        "None of these courses have been offered since Fall 2001.",
       );
       expect(html).toContain("COMP SCI 110");
-      expect(html).toContain("Not offered since Fall 2001");
+      expect(html).toContain("Last taught Fall 2001");
+      expect(html).not.toContain("Not offered since");
     });
 
     it("adds nothing when every course ran lately", async () => {

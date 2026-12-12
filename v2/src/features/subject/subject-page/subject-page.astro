@@ -275,6 +275,9 @@ const olderSince =
   newestTerm === undefined
     ? undefined
     : String(notOfferedSinceYear(newestTerm));
+// A list of only older courses says when the newest of them last ran.
+const olderLastTerm =
+  split.kind === "all-older" ? latestOfferedTerm(split.older) : undefined;
 const groups = groupCoursesByLevel(listRows);
 const coursesExpandId = "sp-courses-expand-all";
 const initialCoursesVisible = 18;
@@ -596,8 +599,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               data-print-expand
             />
           )}
-          {split.kind === "all-older" && olderSince !== undefined && (
-            <p class="older-note">{t(m.allOlderNote, { year: olderSince })}</p>
+          {olderLastTerm !== undefined && (
+            <p class="older-note">
+              {t(m.allOlderNote, { term: termName(olderLastTerm) })}
+            </p>
           )}
           <div class="levels">
             {partitionedGroups.map((group) => (
@@ -626,6 +631,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                         }
                         href={coursePath(row.course)}
                         cues={row.cues}
+                        lastTaughtCue={split.kind === "all-older"}
                       />
                     ))}
                   </div>
@@ -642,6 +648,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                         }
                         href={coursePath(row.course)}
                         cues={row.cues}
+                        lastTaughtCue={split.kind === "all-older"}
                       />
                     ))}
                   </div>

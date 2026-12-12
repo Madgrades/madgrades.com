@@ -1,0 +1,35 @@
+---
+// The key under a chart that shades the COVID-19 semesters (#722): a swatch
+// drawn like the band, with a dashed edge at 3:1 or more, and its name.
+import { t } from "../../i18n/i18n.ts";
+import { pandemicBandMessages as m } from "./pandemic-band.messages.ts";
+---
+
+<p class="pandemic-key">
+  <span class="pandemic-swatch" aria-hidden="true"></span>
+  {t(m.key)}
+</p>
+
+<style>
+  .pandemic-key {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+  .pandemic-swatch {
+    display: inline-block;
+    width: 1rem;
+    height: 0.8rem;
+    background: var(--color-tint);
+    border: 1px dashed var(--color-text-faint);
+    border-radius: var(--radius-sm);
+  }
+  @media (forced-colors: active) {
+    .pandemic-swatch {
+      border-color: CanvasText;
+    }
+  }
+</style>

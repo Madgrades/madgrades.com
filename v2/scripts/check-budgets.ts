@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { htmlBudgets } from "./html-budgets.ts";
 
 const assets = "dist/client/_astro";
 const islandBudget = 30 * 1024;
@@ -210,25 +211,6 @@ if (raster.length > 0) {
   console.log(`  note: raster images in the build: ${raster.join(", ")}`);
 }
 
-/**
- * Each page type's HTML, gzipped, CSS included: the sizes on 2026-12-08
- * (#253) plus 10%, so a change that grows a page fails here. Course and
- * subject pages grow a little with each term of data.
- */
-const htmlBudgets: readonly { name: string; path: string; budget: number }[] = [
-  { name: "home", path: "/", budget: 13.2 },
-  {
-    name: "course PSYCH 202",
-    path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
-    budget: 22.4,
-  },
-  { name: "explore courses", path: "/explore/courses", budget: 14.4 },
-  { name: "search", path: "/search?query=psych", budget: 14.1 },
-  { name: "about", path: "/about", budget: 11.6 },
-  { name: "subject COMP SCI", path: "/subjects/266", budget: 19.5 },
-  { name: "instructor", path: "/instructors/0001036355", budget: 12.3 },
-];
-
 /** Where a page's bytes go, raw, for the line under each HTML check. */
 function htmlParts(html: string): string {
   const parts: Record<string, RegExp> = {
@@ -255,13 +237,13 @@ if (site === undefined) {
     const response = await fetch(new URL(page.path, site));
     const html = await response.text();
     const size = gzipSync(html, { level: 9 }).length;
-    const ok = response.ok && size <= page.budget * 1024;
+    const ok = response.ok && size <= page.budgetKb * 1024;
     failed ||= !ok;
     const mark = response.ok
-      ? sizeMark(`HTML ${page.name}`, size, page.budget * 1024)
+      ? sizeMark(`HTML ${page.name}`, size, page.budgetKb * 1024)
       : "✘";
     console.log(
-      `${mark} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budget * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
+      `${mark} HTML ${page.name}: ${kb(size)} gzipped, ${kb(html.length)} raw (budget ${kb(page.budgetKb * 1024)})${response.ok ? "" : `, status ${String(response.status)}`}`,
     );
     console.log(`    raw: ${htmlParts(html)}`);
   }

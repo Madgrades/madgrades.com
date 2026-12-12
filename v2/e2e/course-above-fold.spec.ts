@@ -120,6 +120,7 @@ test("Where to start leaves the subject's course list where it was", async ({
 test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
+    ["900x768", 900, 768],
     ["1366x768", 1366, 768],
   ] as const) {
     test(`turning Labs on moves nothing down at ${name}`, async ({
@@ -276,4 +277,47 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/termCode=1252/);
     await context.close();
   });
+});
+
+// PSYCH 202's all-time GPA differs from its last 5 years', so its heading
+// shows the "last 5 yrs" hint. In the e2e fixture (e2e/fixture/).
+const psychology = "/courses/ngri/introduction-to-psychology";
+
+test.describe("the 5-year GPA hint", { tag: "@journey:course" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["412x915", 412, 915],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`moves nothing down at ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(psychology);
+      const hint = page.locator(".course-heading .drift-hint");
+      await expect(hint).toBeVisible();
+      const chart = page.locator("#grade-chart");
+      const withHint = (await chart.boundingBox())?.y ?? -1;
+      // The same heading, title wrap and all, without the hint.
+      await hint.evaluate((el) => {
+        el.remove();
+      });
+      const withoutHint = (await chart.boundingBox())?.y ?? -2;
+      expect(withHint).toBe(withoutHint);
+    });
+
+    test(`stays whole and readable at ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(psychology);
+      const hint = page.locator(".course-heading .drift-hint");
+      await expect(hint).toHaveText(/^\d\.\d\d last 5 yrs$/);
+      // Not clipped: its box shows all its text, inside the page.
+      const clipped = await hint.evaluate(
+        (el) => el.scrollWidth > el.clientWidth,
+      );
+      expect(clipped).toBe(false);
+      const box = await hint.boundingBox();
+      expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+  }
 });

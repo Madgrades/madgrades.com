@@ -7,8 +7,8 @@ import {
   type Grades,
 } from "./grades.ts";
 
-// A mini bar chart of a course's or instructor's A to F grades: the
-// instructor tiles' and the prerequisites cards'. Every one shares the same
+// A mini bar chart of a course's A to F grades for the prerequisites cards,
+// the size and scale of the instructor tiles'. Every one shares the same
 // 0 to 100% vertical scale, with a dashed guide at 50%, so cards compare
 // honestly side by side.
 const width = 182;

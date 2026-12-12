@@ -1675,10 +1675,10 @@ msgstr "之后可以修的课程"
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
 
-#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.pandemic"
+#: src/ui/pandemic-band/pandemic-band.messages.ts
+msgid "pandemicBand.key"
 msgstr "新冠疫情学期"
 
 #. js-lingui-explicit-id
@@ -2285,6 +2285,12 @@ msgstr "隐藏近 5 年叠加"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.hide"
 msgstr "隐藏每学期选课人数"
+
+#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
+msgstr "隐藏此栏"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -4670,6 +4676,12 @@ msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
 #: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
 msgid "whatsNewPage.entries"
 msgstr "更新"
+
+#. Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.useClassic"
+msgstr "使用经典版 Madgrades"
 
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id

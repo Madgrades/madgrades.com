@@ -116,8 +116,8 @@ describe("CourseInstructors", () => {
     expect(html).toContain("<span>1,240 grades</span>");
     expect(html).toContain("<span>only 20 grades</span>");
     // One chart faded, with no grade singled out on it.
-    expect(html.match(/class="gc is-few"/g)).toHaveLength(1);
-    const few = html.slice(html.indexOf('class="gc is-few"'));
+    expect(html.match(/class="ci-chart few"/g)).toHaveLength(1);
+    const few = html.slice(html.indexOf('class="ci-chart few"'));
     expect(few.slice(0, few.indexOf("</svg>"))).not.toContain(" top");
   });
 

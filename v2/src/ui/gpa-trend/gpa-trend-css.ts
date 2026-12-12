@@ -9,16 +9,6 @@ const css = `
   opacity: 0.75;
   vector-effect: non-scaling-stroke;
 }
-.gpa-trend-band, .gpa-trend-swatch {
-  fill: var(--color-tint);
-  background: var(--color-tint);
-}
-.gpa-trend-band-edge {
-  stroke: var(--color-text-faint);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-  vector-effect: non-scaling-stroke;
-}
 .gpa-trend-caption {
   margin: var(--space-3) 0 0;
   font-size: var(--font-size-sm);
@@ -26,18 +16,6 @@ const css = `
 }
 .gpa-trend-caption p {
   margin: 0 0 var(--space-1);
-}
-.gpa-trend-key {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.gpa-trend-swatch {
-  display: inline-block;
-  width: 1rem;
-  height: 0.8rem;
-  border: 1px dashed var(--color-text-faint);
-  border-radius: var(--radius-sm);
 }
 .gpa-trend-sup {
   line-height: 0;
@@ -57,7 +35,7 @@ const css = `
   color: var(--color-link-accent);
 }
 @media (forced-colors: active) {
-  .gpa-trend-line, .gpa-trend-band-edge { stroke: CanvasText; }
+  .gpa-trend-line { stroke: CanvasText; }
 }
 `;
 

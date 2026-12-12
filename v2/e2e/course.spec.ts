@@ -29,6 +29,29 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(description).toContain("COMP SCI 577");
   });
 
+  test("draws every shared chart part and icon it references", async ({
+    page,
+  }) => {
+    // Instructor tiles' axes and rows' report icons are defined once and
+    // drawn with <use> (docs/PERFORMANCE.md, "Page weight"); a reference
+    // to nothing would draw nothing.
+    await page.goto("/courses/ngri/introduction-to-psychology");
+    const refs = await page.evaluate(() =>
+      [...document.querySelectorAll("use")].map(
+        (use) => use.getAttribute("href") ?? "",
+      ),
+    );
+    expect(refs.length).toBeGreaterThan(100);
+    const missing = await page.evaluate(
+      (hrefs) =>
+        [...new Set(hrefs)].filter(
+          (href) => document.querySelector(href) === null,
+        ),
+      refs,
+    );
+    expect(missing).toEqual([]);
+  });
+
   test("picking a semester puts termCode in the URL", async ({ page }) => {
     await page.goto(algorithmsUrl);
     await pick(picker(page, "Semesters"), "Fall 2024");
@@ -347,6 +370,22 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(response?.status()).toBe(404);
   });
 
+  test("/courses/null and /courses/ are a plain 404, never cached", async ({
+    request,
+  }) => {
+    // Links built from a missing value end up as /courses/null (#758).
+    for (const path of ["/courses/null", "/courses/"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()["cache-control"], path).toBe(
+        "private, no-store",
+      );
+      expect(await response.text(), path).toContain(
+        "<title>Page not found - Madgrades</title>",
+      );
+    }
+  });
+
   test("never attributes GPA by term to a single semester when termCode is active", async ({
     page,
   }) => {
@@ -591,4 +630,24 @@ test.describe("course comparison sources", { tag: "@journey:course" }, () => {
       firstGpa,
     );
   });
+});
+
+// Grading rules changed from Spring 2020 to Spring 2021, so every GPA by
+// term chart shades those terms and names them, with or without a trend
+// line (#722).
+test.describe("COVID-19 semesters", { tag: "@journey:course" }, () => {
+  for (const path of [
+    "/courses/gxsj/introduction-to-algorithms",
+    "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
+    "/subjects/266/computer-sciences",
+  ]) {
+    test(`are shaded with a key on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const chart = page.locator(".gpa-chart").last();
+      await expect(chart.locator(".pandemic-band")).toBeVisible();
+      await expect(chart.locator(".pandemic-key")).toHaveText(
+        "COVID-19 semesters",
+      );
+    });
+  }
 });

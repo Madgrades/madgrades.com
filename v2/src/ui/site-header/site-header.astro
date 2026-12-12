@@ -7,6 +7,7 @@
 // is one island in a native dialog: drawn in place where it shows inline,
 // opened as a modal on phones. Without JavaScript the search button is a
 // link to /search.
+import type { ClassicLink } from "../../site/classic-link.ts";
 import type { Chrome } from "../../site/load-chrome.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
@@ -32,8 +33,17 @@ interface Props {
   welcome?: boolean;
   /** The visitor's own feature flags that are on, shown as a Labs pill. */
   experiments?: ExperimentsOn | undefined;
+  /** On the beta and during the rollout, a menu row back to classic. */
+  classic?: ClassicLink | undefined;
 }
-const { active, search, bar, welcome = false, experiments } = Astro.props;
+const {
+  active,
+  search,
+  bar,
+  welcome = false,
+  experiments,
+  classic,
+} = Astro.props;
 
 const links: readonly {
   item: NavItem;
@@ -149,6 +159,28 @@ const links: readonly {
             0
           </span>
         </a>
+        {classic?.kind === "rollout" && (
+          <a
+            href={classic.href}
+            class="link mobile-only classic-link"
+            rel="nofollow"
+            data-classic-choice
+          >
+            {t(m.useClassic)}
+          </a>
+        )}
+        {classic?.kind === "beta" && (
+          <a
+            href={classic.href}
+            class="link mobile-only classic-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-classic-choice
+          >
+            {t(m.useClassic)}
+            <Icon name="external" size={16} />
+          </a>
+        )}
       </nav>
       <div class="menu-utilities">
         <div class="menu-languages">
@@ -419,9 +451,186 @@ const links: readonly {
     display: none;
   }
 
-  /* Below 1200px the full bar doesn't fit beside the Labs pill, so the
-     logo drops its wordmark there; the link keeps its accessible name. */
-  @media (min-width: 768px) and (max-width: 1199px) {
+  /* Below 1120px the nav links, Shortlist and the theme toggle don't fit
+     in the bar (#745), so they fold behind the menu button, which opens
+     them as a second row. Phones also fold the search box (below). */
+  @media (max-width: 1119px) {
+    .menu {
+      display: block;
+    }
+
+    .menu-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      color: var(--color-header-text);
+      border-radius: var(--radius-md);
+      touch-action: manipulation;
+      list-style: none;
+      cursor: pointer;
+      transition: opacity var(--duration-fast);
+    }
+
+    .menu-button:active {
+      opacity: 0.7;
+    }
+
+    .menu-button::-webkit-details-marker {
+      display: none;
+    }
+
+    .site-header:has(.menu[open]) {
+      position: relative;
+      z-index: 30;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      box-shadow: var(--shadow-raised);
+    }
+
+    .collapsible {
+      display: none;
+      grid-column: 1 / -1;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-2);
+      padding: 0 0 var(--space-4);
+    }
+
+    .menu[open] ~ .collapsible {
+      display: flex;
+    }
+
+    .links {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      margin-left: 0;
+    }
+
+    .link {
+      justify-content: flex-start;
+      height: 48px;
+      padding: 0 var(--space-2);
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-heading);
+      border-radius: var(--radius-md);
+    }
+
+    .mobile-only {
+      display: flex;
+    }
+
+    .shortlist-link {
+      justify-content: flex-start;
+      min-width: 0;
+      padding: 0 var(--space-2);
+      gap: 6px;
+    }
+
+    .shortlist-label {
+      display: inline;
+    }
+
+    .link.active {
+      color: var(--color-link-accent);
+      background: none;
+    }
+
+    /* The way back to classic: a quieter row under the site's own links. */
+    .classic-link {
+      gap: 6px;
+      font-family: inherit;
+      font-size: var(--font-size-md);
+      color: var(--color-text-muted);
+    }
+
+    .menu-utilities {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--color-divider);
+    }
+
+    .menu-utilities :global(.theme-toggle) {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      color: var(--color-text);
+      background: var(--color-tint);
+      border-radius: var(--radius-md);
+    }
+
+    .menu-languages {
+      display: block;
+    }
+
+    .menu-languages :global(.language-switcher.menu) {
+      justify-content: flex-start;
+    }
+  }
+
+  /* Tablets keep the search box in the bar: the menu button, the logo and
+     the box in one row, the opened menu below them. */
+  @media (min-width: 768px) and (max-width: 1119px) {
+    .bar {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr);
+      grid-template-rows: var(--header-height);
+      grid-auto-rows: auto;
+      align-items: center;
+      gap: 0 var(--space-4);
+      height: auto;
+    }
+
+    .menu {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .home {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .search-view {
+      grid-column: 3;
+      grid-row: 1;
+      justify-self: start;
+      margin-left: 0;
+    }
+
+    .search-bar .search-view {
+      justify-self: stretch;
+    }
+
+    /* The Labs pill takes its own column between the logo and the box, so
+       the bar keeps its one row. */
+    .bar:has(> :global(.labs-pill)) {
+      grid-template-columns: auto auto auto minmax(0, 1fr);
+    }
+
+    .bar > :global(.labs-pill) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .bar:has(> :global(.labs-pill)) .search-view {
+      grid-column: 4;
+    }
+  }
+
+  /* From 1120px to 1199px the full bar doesn't fit beside the Labs pill,
+     so the logo drops its wordmark there; the link keeps its accessible
+     name. Below 1120px the links are in the menu and it fits. */
+  @media (min-width: 1120px) and (max-width: 1199px) {
     .bar:has(> :global(.labs-pill)) .wordmark {
       display: none;
     }
@@ -442,7 +651,6 @@ const links: readonly {
     }
 
     .menu {
-      display: block;
       grid-column: 1;
       grid-row: 1;
       justify-self: start;
@@ -462,12 +670,11 @@ const links: readonly {
       margin-left: 44px;
     }
 
-    .menu-button,
     .search-open {
       display: flex;
     }
 
-    .menu-button,
+    /* The same bare icon button as the menu's. */
     .search-open,
     .search-close {
       align-items: center;
@@ -480,20 +687,9 @@ const links: readonly {
       transition: opacity var(--duration-fast);
     }
 
-    .menu-button:active,
     .search-open:active,
     .search-close:active {
       opacity: 0.7;
-    }
-
-    /* A bare icon, as the search button beside it. */
-    .menu-button {
-      list-style: none;
-      cursor: pointer;
-    }
-
-    .menu-button::-webkit-details-marker {
-      display: none;
     }
 
     .phone-actions {
@@ -611,93 +807,6 @@ const links: readonly {
       border: 0;
       border-radius: 0;
       box-shadow: none;
-    }
-
-    .site-header:has(.menu[open]) {
-      position: relative;
-      z-index: 30;
-      background: var(--color-surface);
-      border-bottom: 1px solid var(--color-border);
-      box-shadow: var(--shadow-raised);
-    }
-
-    .collapsible {
-      display: none;
-      grid-column: 1 / -1;
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-2);
-      padding: 0 0 var(--space-4);
-    }
-
-    .menu[open] ~ .collapsible {
-      display: flex;
-    }
-
-    .links {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-      margin-left: 0;
-    }
-
-    .link {
-      justify-content: flex-start;
-      height: 48px;
-      padding: 0 var(--space-2);
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--color-heading);
-      border-radius: var(--radius-md);
-    }
-
-    .mobile-only {
-      display: flex;
-    }
-
-    .shortlist-link {
-      justify-content: flex-start;
-      min-width: 0;
-      padding: 0 var(--space-2);
-      gap: 6px;
-    }
-
-    .shortlist-label {
-      display: inline;
-    }
-
-    .link.active {
-      color: var(--color-link-accent);
-      background: none;
-    }
-
-    .menu-utilities {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-      margin-top: var(--space-2);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--color-divider);
-    }
-
-    .menu-utilities :global(.theme-toggle) {
-      flex-shrink: 0;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      color: var(--color-text);
-      background: var(--color-tint);
-      border-radius: var(--radius-md);
-    }
-
-    .menu-languages {
-      display: block;
-    }
-
-    .menu-languages :global(.language-switcher.menu) {
-      justify-content: flex-start;
     }
 
     /* The search page: the logo, the box across the bar, then the menu,

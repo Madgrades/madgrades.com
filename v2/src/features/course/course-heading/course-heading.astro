@@ -150,6 +150,18 @@ function parts(listing: Listing): { subject: string; number: string } {
           timeframe={timeframe}
           availability={timeframeAvailability}
         />
+        {/* Beside the letter scale, not on the grades line, where it would
+            wrap to a line of its own on a phone and push the chart down. */}
+        {driftHint !== undefined && (
+          <a
+            slot="aside"
+            class="drift-hint"
+            href={driftHint.href}
+            data-print-hide
+          >
+            {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
+          </a>
+        )}
       </GpaValue>
       <p class="meta">
         <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
@@ -164,11 +176,6 @@ function parts(listing: Listing): { subject: string; number: string } {
             </span>
             <span>{range}</span>
           </>
-        )}
-        {driftHint !== undefined && (
-          <a class="drift-hint" href={driftHint.href} data-print-hide>
-            {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
-          </a>
         )}
       </p>
     </div>
@@ -319,6 +326,9 @@ function parts(listing: Listing): { subject: string; number: string } {
   .drift-hint {
     display: inline-flex;
     align-items: center;
+    /* The pill's padding overhangs the letter scale's line rather than
+       making it taller, so the hint moves nothing down. */
+    margin-block: -0.25rem;
     padding: 0.1rem 0.5rem;
     font-size: var(--font-size-xs);
     font-weight: 600;

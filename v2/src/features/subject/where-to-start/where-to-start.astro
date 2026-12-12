@@ -11,6 +11,7 @@ import {
   type StartingCourse,
   type WhereToStart,
 } from "../../../domain/prerequisites/starting-course.ts";
+import { previewCount } from "../../../domain/paging/preview-count.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -39,7 +40,12 @@ const detail = (course: StartingCourse) =>
 const groups = [
   { heading: undefined, courses: shown.starting },
   { heading: t(m.nextHeading), courses: shown.nextSteps },
-].filter((group) => group.courses.length > 0);
+]
+  .filter((group) => group.courses.length > 0)
+  .map((group) => ({
+    ...group,
+    first: previewCount(group.courses.length, shownFirst),
+  }));
 // Madgrades' saved copy, opened on this site when it can be.
 const savedHref =
   source === undefined ? "" : guideArchiveHref(source.archiveUrl, undefined);
@@ -54,13 +60,13 @@ const noticeLinks = [
 <section class="where-to-start" id="where-to-start" data-where-to-start>
   <style is:inline set:html={whereToStartCss} />
   <h2>{t(m.heading)}</h2>
-  <p class="wts-line">{t(m.line)}</p>
+  {groups.length > 0 && <p class="wts-line">{t(m.line)}</p>}
   {groups.length === 0 && <p class="wts-empty">{t(m.empty)}</p>}
   {groups.map((group) => (
     <>
       {group.heading !== undefined && <h3>{group.heading}</h3>}
       <div class="wts-grid">
-        {group.courses.slice(0, shownFirst).map((course) => (
+        {group.courses.slice(0, group.first).map((course) => (
           <CourseCard
             title={course.title}
             codes={course.codes}
@@ -70,13 +76,13 @@ const noticeLinks = [
           />
         ))}
       </div>
-      {group.courses.length > shownFirst && (
+      {group.courses.length > group.first && (
         <details class="wts-more" data-where-to-start-more>
           <summary class="button">
-            {t(m.showMore, { count: group.courses.length - shownFirst })}
+            {t(m.showMore, { count: group.courses.length - group.first })}
           </summary>
           <div class="wts-grid">
-            {group.courses.slice(shownFirst).map((course) => (
+            {group.courses.slice(group.first).map((course) => (
               <CourseCard
                 title={course.title}
                 codes={course.codes}

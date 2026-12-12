@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMet, stillNeeded } from "./checklist.ts";
+import { isMet, neededGroupKind, stillNeeded } from "./checklist.ts";
 import type { Requirement } from "./requirement.ts";
 import { parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
 
@@ -138,5 +138,36 @@ describe("ticks", () => {
     expect(parseTicks("{").size).toBe(0);
     expect(parseTicks('{"a":1}').size).toBe(0);
     expect([...parseTicks('["a",1]')]).toEqual(["a"]);
+  });
+});
+
+describe("neededGroupKind", () => {
+  it("names a group of one subject's courses by that subject", () => {
+    expect(neededGroupKind([course("MATH 222"), course("MATH 276")])).toEqual({
+      kind: "subject",
+      subject: "MATH",
+    });
+    expect(
+      neededGroupKind([course("COMP SCI 300"), course("COMP SCI 367")]),
+    ).toEqual({ kind: "subject", subject: "COMP SCI" });
+  });
+
+  it("names a group of several subjects' courses as courses", () => {
+    expect(neededGroupKind([course("STAT 240"), course("MATH 309")])).toEqual({
+      kind: "courses",
+    });
+  });
+
+  it("names a group with a condition as a mix", () => {
+    expect(neededGroupKind([course("MATH 222"), standing])).toEqual({
+      kind: "mixed",
+    });
+  });
+
+  it("names a single option as that one course or condition", () => {
+    expect(neededGroupKind([course("COMP SCI 300")])).toEqual({
+      kind: "only-course",
+    });
+    expect(neededGroupKind([standing])).toEqual({ kind: "only-other" });
   });
 });

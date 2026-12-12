@@ -20,7 +20,14 @@ const labels: ChecklistLabels = {
   prompt: "Tap the courses you've taken",
   met: "Requirement met, based on what you checked",
   stillNeededOne: "Still needed: one of these",
-  stillNeededEach: "Still needed: one from each line",
+  stillNeededEach: "Still needed: one from each group",
+  neededGroup: {
+    subject: { MATH: "One of these MATH courses" },
+    courses: "One of these courses",
+    mixed: "One of these",
+    onlyCourse: "This course",
+    onlyOther: "This requirement",
+  },
   excluded: "Not open to students with credit for {courses}.",
   laterHeading: "Courses this leads to",
   laterCount: "1 course lists it",
@@ -32,6 +39,7 @@ const labels: ChecklistLabels = {
   gradeRange: "Grades: Fall 1996 to Spring 2026",
   showAllLater: "Show all",
   requirementMet: "Requirement met",
+  noGrades: "No grades",
 };
 
 const card = (key: string, listing: string, title: string): CardData => ({

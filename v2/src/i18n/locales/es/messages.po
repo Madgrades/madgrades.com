@@ -3113,6 +3113,24 @@ msgstr "En la gráfica de GPA por semestre de un curso, dibuja una línea cuando
 msgid "flagsPage.subtitle"
 msgstr "Activadas solo en este navegador. Nadie más las ve."
 
+#. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededMixed"
+msgstr "Una de estas opciones"
+
+#. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededSubject"
+msgstr "Uno de estos cursos de {subject}"
+
+#. Label of a boxed group of still-needed courses of several subjects
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededCourses"
+msgstr "Uno de estos cursos"
+
 #. Chip: this course is one of several options in that requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4175,10 +4193,11 @@ msgstr "Nivel"
 msgid "entitySelect.startTyping"
 msgstr "Escribe para ver resultados."
 
+#. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededEach"
-msgstr "Aún falta: uno de cada línea"
+msgid "prerequisites.stillNeededEachGroup"
+msgstr "Aún falta: uno de cada grupo"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4492,6 +4511,12 @@ msgstr "Cubren años distintos: {first} de {firstRange}, {second} de {secondRang
 msgid "enrollmentHistory.definitionHelp"
 msgstr "Cuenta a todos los estudiantes de las secciones del curso. Las gráficas de calificaciones de arriba cuentan solo las calificaciones de la A a la F, así que sus cifras de estudiantes suelen ser menores."
 
+#. Label of a boxed group holding the one course still needed
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyCourse"
+msgstr "Este curso"
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -4506,6 +4531,12 @@ msgstr "Esta página no existe o se movió."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
 msgstr "Esta política cubre madgrades.com, api.madgrades.com y el conector de Madgrades para asistentes de IA como Claude, ChatGPT, Google Gemini y Grok. Madgrades es un proyecto gratuito y de código abierto dirigido por Keenan Thompson (\"nosotros\" más adelante). A veces hay voluntarios que aportan código, pero no pueden ver la información de los visitantes ni de los titulares de cuentas. Madgrades no está afiliado ni respaldado por la University of Wisconsin-Madison."
+
+#. Label of a boxed group holding one still-needed condition, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyOther"
+msgstr "Este requisito"
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id

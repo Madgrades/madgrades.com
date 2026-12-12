@@ -1,6 +1,7 @@
 import { Fragment } from "preact";
 import { useState } from "preact/hooks";
 import { noGrades } from "../../domain/grades/grades.ts";
+import { previewCount } from "../../domain/paging/preview-count.ts";
 import { isMet } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
@@ -65,7 +66,7 @@ function Leaf({
     title: undefined,
     href: undefined,
     grades: noGrades,
-    barsLabel: "",
+    barsLabel: labels.noGrades,
   };
   const notes = [
     node.minGrade === undefined ? undefined : labels.minGrades[node.minGrade],
@@ -108,9 +109,10 @@ function PickOne({
   readonly context: TreeContext;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const hidden = node.parts.length - groupPreview;
+  const hidden =
+    node.parts.length - previewCount(node.parts.length, groupPreview);
   const shown =
-    expanded || hidden <= 0 ? node.parts : node.parts.slice(0, groupPreview);
+    expanded || hidden === 0 ? node.parts : node.parts.slice(0, groupPreview);
   const met = context.ticks !== undefined && isMet(node, context.ticks);
   return (
     <div className={`pq-group${met ? " is-met" : ""}`}>

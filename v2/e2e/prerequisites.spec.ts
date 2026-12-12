@@ -117,14 +117,59 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
       .locator("[data-prereq-before] [data-prereq-card='MATH 340'] .pq-title")
       .click();
     const result = page.locator("[data-prereq-result]");
-    await expect(result).toContainText("Still needed: one from each line");
+    await expect(result).toContainText("Still needed: one from each group");
+    // Each group in its own labelled box, so a long group wrapping onto
+    // several rows on a phone still reads as one group.
+    const groups = result.locator("[data-prereq-needed]");
+    await expect(groups).toHaveCount(2);
+    await expect(groups.nth(0)).toContainText("This course");
+    await expect(groups.nth(0)).toContainText("COMP SCI 400");
+    await expect(groups.nth(1)).toContainText("One of these courses");
+    await expect(groups.nth(1)).toContainText("STAT 311");
     const needed = result.locator(".pq-needed");
-    await expect(needed).toContainText("COMP SCI 400");
-    await expect(needed).toContainText("STAT 311");
     await expect(needed).not.toContainText("standing");
     await expect(result.locator(".is-other-ways")).toContainText(
       /Or instead:.*standing/,
     );
+  });
+
+  test("show a group one longer than its preview whole", async ({ page }) => {
+    // COMP SCI 566's math group has five courses: a "Show 1 more" button
+    // would take the room of the card it hides, so all five show.
+    await turnOn(page, "prerequisites");
+    await page.goto("/courses/pmlx/prerequisites");
+    await hydrated(page);
+    const before = page.locator("[data-prereq-before]");
+    for (const listing of [
+      "MATH 320",
+      "MATH 340",
+      "MATH 341",
+      "MATH 345",
+      "MATH 375",
+    ]) {
+      await expect(
+        before.locator(`[data-prereq-card='${listing}']`),
+      ).toBeVisible();
+    }
+    await expect(
+      before.getByRole("button", { name: "Show 1 more" }),
+    ).toHaveCount(0);
+  });
+
+  test("say No grades on a card for a course without any", async ({ page }) => {
+    await turnOn(page, "prerequisites");
+    await page.goto("/courses/pmlx/prerequisites");
+    const card = page.locator(
+      "[data-prereq-before] [data-prereq-card='MATH 320']",
+    );
+    await expect(card).toContainText("No grades");
+    await expect(card.locator("svg")).toHaveCount(0);
+    // A course with grades draws its chart instead.
+    const graded = page.locator(
+      "[data-prereq-before] [data-prereq-card='MATH 340']",
+    );
+    await expect(graded.locator("svg.gc")).toBeVisible();
+    await expect(graded).not.toContainText("No grades");
   });
 
   test("keep a ticked card's tint while it's hovered", async ({ page }) => {
@@ -206,6 +251,10 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     await page.goto("/subjects/820");
     await expect(page.locator("[data-where-to-start]")).toContainText(
       "No course in this subject both needs no other course first and has several later courses that build on it.",
+    );
+    // The intro describes a list, so it's gone when there is none.
+    await expect(page.locator("[data-where-to-start]")).not.toContainText(
+      "These courses",
     );
   });
 });

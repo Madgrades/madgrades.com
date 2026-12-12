@@ -97,3 +97,41 @@ export function stillNeeded(
     }
   }
 }
+
+/** A listing's subject code: `COMP SCI` for `COMP SCI 300`. */
+export function listingSubject(listing: string): string {
+  return listing.slice(0, listing.lastIndexOf(" "));
+}
+
+/**
+ * How a still-needed group is named above its options: one course on its
+ * own, courses of one subject ("One of these MATH courses"), courses of
+ * several subjects, or a mix with conditions such as a standing.
+ */
+export type NeededGroupKind =
+  | { readonly kind: "only-course" }
+  | { readonly kind: "only-other" }
+  | { readonly kind: "subject"; readonly subject: string }
+  | { readonly kind: "courses" }
+  | { readonly kind: "mixed" };
+
+/** A still-needed group's kind, for its label ({@link NeededGroupKind}). */
+export function neededGroupKind(
+  group: readonly Requirement[],
+): NeededGroupKind {
+  const [first] = group;
+  if (group.length === 1 && first !== undefined) {
+    return { kind: first.kind === "course" ? "only-course" : "only-other" };
+  }
+  const subjects = new Set<string>();
+  for (const option of group) {
+    if (option.kind !== "course") {
+      return { kind: "mixed" };
+    }
+    subjects.add(listingSubject(option.listing));
+  }
+  const [subject] = subjects;
+  return subjects.size === 1 && subject !== undefined && subject !== ""
+    ? { kind: "subject", subject }
+    : { kind: "courses" };
+}

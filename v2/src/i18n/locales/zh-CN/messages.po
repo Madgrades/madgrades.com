@@ -3113,6 +3113,24 @@ msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学
 msgid "flagsPage.subtitle"
 msgstr "仅在此浏览器中开启，其他人看不到。"
 
+#. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededMixed"
+msgstr "以下任选其一"
+
+#. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededSubject"
+msgstr "以下 {subject} 课程任选一门"
+
+#. Label of a boxed group of still-needed courses of several subjects
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededCourses"
+msgstr "以下课程任选一门"
+
 #. Chip: this course is one of several options in that requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4175,10 +4193,11 @@ msgstr "年级身份"
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
 
+#. Above several boxed groups of courses; the student needs one course from every group
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.stillNeededEach"
-msgstr "还需要：每行各选一门"
+msgid "prerequisites.stillNeededEachGroup"
+msgstr "仍需：每组各选一项"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4492,6 +4511,12 @@ msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 
 msgid "enrollmentHistory.definitionHelp"
 msgstr "此处统计课程各班级的全部学生。上方的成绩图只统计 A 到 F 的成绩，因此其学生数通常较少。"
 
+#. Label of a boxed group holding the one course still needed
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyCourse"
+msgstr "这门课程"
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -4506,6 +4531,12 @@ msgstr "此页面不存在或已移动。"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.scope"
 msgstr "本政策适用于 madgrades.com、api.madgrades.com 以及面向 Claude、ChatGPT、Google Gemini 和 Grok 等 AI 助手的 Madgrades 连接器。Madgrades 是由 Keenan Thompson 运营的免费开源项目（下文简称“我们”）。志愿者有时会贡献代码，但他们无法访问访客或账号持有者的信息。Madgrades 与威斯康星大学麦迪逊分校（UW-Madison）无任何隶属或背书关系。"
+
+#. Label of a boxed group holding one still-needed condition, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.neededOnlyOther"
+msgstr "这项要求"
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id

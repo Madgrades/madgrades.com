@@ -5,16 +5,15 @@
 // per-course filters (2-column tonal row on desktop, shared bottom sheet from
 // quick-pills on phones). The second course's choices live in
 // `course2InstructorId` and `course2TermCode`.
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import {
-  ComparePicker,
-  type ComparePickerLabels,
-} from "../../../islands/compare-picker/compare-picker.tsx";
+import { ComparePicker } from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerLabels } from "../../../islands/compare-picker/compare-picker-labels.ts";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import { buildSwapCompareUrl } from "../../../islands/compare-picker/compare-url.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -28,6 +27,7 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
+import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
@@ -94,7 +94,15 @@ const courses = [first, second].map((data, index) => {
   const sourcesBlock = {
     ...selectionSourcesBlock({
       selection: {
-        label: t(m.sourcesScope, { course: title, selection }),
+        // The range beside it names the semesters, so with nothing picked
+        // the heading names whose grades, as the course page's does.
+        label: t(m.sourcesScope, {
+          course: title,
+          selection:
+            instructorId === undefined && termCode === undefined
+              ? t(coursePageMessages.allInstructors)
+              : selection,
+        }),
         // A term filter already names its term.
         range: termCode === undefined ? range : undefined,
         grades: data.view.grades,
@@ -238,22 +246,7 @@ const columns = [
   },
 ];
 
-const pickerLabels: ComparePickerLabels = {
-  searchLabel: t(pm.searchLabel),
-  searchPlaceholder: t(pm.searchPlaceholder),
-  close: t(pm.close),
-  hint: t(pm.hint),
-  noResults: t(pm.noResults),
-  unavailable: t(pm.unavailable),
-  current: t(pm.current),
-  browseAll: t(pm.browseAll),
-  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
-};
-const minifiedCss = courseComparisonCss
-  .replace(/\s+/g, " ")
-  .replace(/ ?([{}:;,>]) ?/g, "$1")
-  .replaceAll(";}", "}")
-  .trim();
+const minifiedCss = minifyCss(courseComparisonCss);
 ---
 
 <style is:inline set:html={minifiedCss} />
@@ -262,12 +255,16 @@ const minifiedCss = courseComparisonCss
     <h1>{t(m.title)}</h1>
     <div class="compare-actions">
       <a class="action-btn" href={swapHref}>
-        <Icon name="swap" size={16} />
-        <span>{t(m.swap)}</span>
+        <span class="action-label">
+          <Icon name="swap" size={16} />
+          <span>{t(m.swap)}</span>
+        </span>
       </a>
       <a class="action-btn" href={shortlistHref}>
-        <Icon name="bookmark" size={16} />
-        <span>{t(m.openShortlist)}</span>
+        <span class="action-label">
+          <Icon name="bookmark" size={16} />
+          <span>{t(m.openShortlist)}</span>
+        </span>
       </a>
       <button
         type="button"
@@ -281,12 +278,16 @@ const minifiedCss = courseComparisonCss
         }
         aria-label={t(m.copyLinkAria)}
       >
-        <Icon name="copy" size={16} />
-        <span data-copy-text>{t(m.copyLink)}</span>
+        <span class="action-label">
+          <Icon name="copy" size={16} />
+          <span data-copy-text>{t(m.copyLink)}</span>
+        </span>
       </button>
       <a class="remove-link" href={removeHref}>
-        <Icon name="close" size={16} />
-        <span>{t(m.remove)}</span>
+        <span class="action-label">
+          <Icon name="close" size={16} />
+          <span>{t(m.remove)}</span>
+        </span>
       </a>
     </div>
   </div>
@@ -536,19 +537,27 @@ const minifiedCss = courseComparisonCss
     id={sourcesAnchors.disclosure}
     blocks={courses.map((c) => c.sourcesBlock)}
   />
-  <ComparePicker
-    client:idle
-    firstCourse={{ code: first.course.code, title: one.title }}
-    secondCode={second.course.code}
-    firstSelection={firstSelection}
-    secondSelection={secondSelection}
-    excludeCodes={[first.course.code, second.course.code]}
-    defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
-    defaultFallbackHref={
-      columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
-    }
-    labels={pickerLabels}
-  />
+  <OverlaySheet
+    id="compare-picker"
+    title={columns[1]?.pickerHeading ?? t(m.replace)}
+    closeLabel={t(pm.close)}
+    wide="card"
+    body="flush"
+  >
+    <ComparePicker
+      client:idle
+      firstCourse={{ code: first.course.code, title: one.title }}
+      secondCode={second.course.code}
+      firstSelection={firstSelection}
+      secondSelection={secondSelection}
+      excludeCodes={[first.course.code, second.course.code]}
+      defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
+      defaultFallbackHref={
+        columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
+      }
+      labels={comparePickerLabels()}
+    />
+  </OverlaySheet>
 </div>
 
 <script>

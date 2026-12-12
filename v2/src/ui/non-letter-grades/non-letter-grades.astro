@@ -3,6 +3,7 @@
 // Other). Renders as a compact native <details> disclosure beneath an A-F
 // chart or instructor heading, or expanded with horizontal proportion bars
 // when a course or selection has only non-letter grades.
+import { minifyCss } from "../inline-style/minify-css.ts";
 import {
   nonLetterEntries,
   nonLetterTotal,
@@ -99,12 +100,7 @@ const onlySummaryText =
     ? t(m.onlySummaryScoped, { count: total, scope: scopeLabel })
     : t(m.onlySummary, { count: total });
 
-const minifiedCss = nonLetterGradesCss
-  .replace(/\/\*[\s\S]*?\*\//g, "")
-  .replace(/\s+/g, " ")
-  .replace(/ ?([{}:;,>]) ?/g, "$1")
-  .replaceAll(";}", "}")
-  .trim();
+const minifiedCss = minifyCss(nonLetterGradesCss);
 ---
 
 {entries.length > 0 && <style is:inline set:html={minifiedCss} />}

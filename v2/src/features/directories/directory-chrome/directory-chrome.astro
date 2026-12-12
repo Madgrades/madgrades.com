@@ -1,10 +1,10 @@
 ---
 // Shared header, search bar, and A to Z letter navigation for directory pages
-// (/subjects and /instructors). Keeps heading rhythm, tonal search controls,
+// (/subjects, /instructors and /majors). Keeps heading rhythm, tonal search controls,
 // and 44px touch targets cohesive while preserving each directory's underlying
 // anchor-jump or server-paginated behavior.
+import CloseButton from "../../../ui/close-button/close-button.astro";
 import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
 import {
   directorySorts,
   sortUrlValue,
@@ -21,9 +21,15 @@ export interface DirectoryLetterItem {
   readonly isAll?: boolean | undefined;
 }
 
+/**
+ * How a directory filters: "local" hides and marks the rows already in the
+ * page (subjects, majors); "instructors" searches on the server.
+ */
+export type DirectoryFilterKind = "local" | "instructors";
+
 export interface DirectorySubtitle {
   readonly text: string;
-  readonly dataAttr: "subjects" | "instructors";
+  readonly dataAttr: DirectoryFilterKind;
   readonly countTemplates?:
     | {
         readonly all: string;
@@ -43,7 +49,7 @@ export interface DirectorySearch {
   readonly submitLabel: string;
   readonly clearLabel: string;
   readonly showClear: boolean;
-  readonly filterKey: "subjects" | "instructors";
+  readonly filterKey: DirectoryFilterKind;
   readonly showSpinner?: boolean | undefined;
   /** Parameters a submitted search keeps, such as the sort. */
   readonly keep?:
@@ -69,7 +75,7 @@ interface Props {
   letters: readonly DirectoryLetterItem[];
   lettersLabel: string;
   lettersHidden?: boolean | undefined;
-  lettersDataAttr?: "subjects" | undefined;
+  lettersDataAttr?: "local" | undefined;
   sort?: DirectorySortControl | undefined;
 }
 
@@ -100,9 +106,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       {subtitle !== undefined && (
         <p
           class="subtitle"
-          data-subjects-count={
-            subtitle.dataAttr === "subjects" ? "" : undefined
-          }
+          data-local-count={subtitle.dataAttr === "local" ? "" : undefined}
           data-instructors-subtitle={
             subtitle.dataAttr === "instructors" ? "" : undefined
           }
@@ -119,7 +123,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
       action={search.action}
       method="get"
       role="search"
-      data-subjects-filter={search.filterKey === "subjects" ? "" : undefined}
+      data-local-filter={search.filterKey === "local" ? "" : undefined}
       data-instructors-filter={
         search.filterKey === "instructors" ? "" : undefined
       }
@@ -143,18 +147,16 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
         {search.showSpinner === true && (
           <span class="spinner search-spinner" aria-hidden="true"></span>
         )}
-        <button
-          type="button"
+        <CloseButton
+          size="field"
+          label={search.clearLabel}
           class="search-clear"
-          aria-label={search.clearLabel}
-          data-subjects-clear={search.filterKey === "subjects" ? "" : undefined}
+          data-local-clear={search.filterKey === "local" ? "" : undefined}
           data-instructors-clear={
             search.filterKey === "instructors" ? "" : undefined
           }
           hidden={!search.showClear}
-        >
-          <Icon name="close" size={16} />
-        </button>
+        />
       </div>
       <button class="visually-hidden" type="submit">
         {search.submitLabel}
@@ -166,7 +168,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     <nav
       class="letters"
       aria-label={lettersLabel}
-      data-subjects-letters={lettersDataAttr === "subjects" ? "" : undefined}
+      data-local-letters={lettersDataAttr === "local" ? "" : undefined}
       hidden={lettersHidden}
     >
       {letters.map((item) => (
@@ -298,33 +300,6 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     top: 0;
     right: 0;
     bottom: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .search-clear:hover {
-    color: var(--color-text);
-  }
-
-  .search-clear:active {
-    opacity: 0.65;
-  }
-
-  .search-clear[hidden] {
-    display: none;
   }
 
   .search-spinner {

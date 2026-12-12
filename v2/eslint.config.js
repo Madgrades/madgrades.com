@@ -12,6 +12,10 @@ import tseslint from "typescript-eslint";
 /**
  * Layers import downward only: pages -> features -> islands and ui ->
  * site -> api -> i18n -> domain. Each entry lists what a layer may not import.
+ * `ui/primitives` is the framework-free part of ui (icon shapes, the overlay
+ * controller) that islands may import too, so an island never copies a
+ * shared mechanism; it imports nothing else from ui, nor anything an island
+ * may not.
  */
 const layers = [
   {
@@ -51,13 +55,31 @@ const layers = [
     files: ["src/islands/**"],
     banned: [
       "**/features/**",
-      "**/ui/**",
+      "**/ui/*",
+      "!**/ui/primitives",
       "**/site/**",
       "**/pages/**",
       "**/api/server/**",
     ],
   },
   { files: ["src/ui/**"], banned: ["**/features/**", "**/pages/**"] },
+  {
+    files: ["src/ui/primitives/**"],
+    banned: [
+      "**/features/**",
+      "**/pages/**",
+      "**/islands/**",
+      "**/site/**",
+      "**/api/server/**",
+      "preact",
+      "preact/**",
+      "astro",
+      "astro/**",
+      "astro:*",
+    ],
+    // Where a relative import lands is checked by
+    // src/ui/primitives/primitives-layer.test.ts, at any folder depth.
+  },
   { files: ["src/features/**"], banned: ["**/pages/**"] },
 ];
 
@@ -167,7 +189,7 @@ export default defineConfig(
             {
               regex: {
                 pattern:
-                  "className|kind|name|role|type|autoComplete|id|key|variant|method|action|aria-autocomplete|block|search_target",
+                  "className|kind|name|role|type|autoComplete|id|key|variant|size|method|action|aria-autocomplete|block|search_target",
               },
             },
           ],

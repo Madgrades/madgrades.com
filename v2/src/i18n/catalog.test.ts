@@ -65,7 +65,7 @@ describe("message catalogs", () => {
 // "Designing new features for students"). Common shorthand such as "vs.",
 // "~" and "/yr" is allowed where space is tight.
 const retiredWords =
-  /\b(cumulative|non-letter|term sources?|variants?|pars(e|ed|es|ing)|editions?|provenance|robust|seamless(ly)?|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing))\b|read in full/i;
+  /\b(cumulative|whole course|non-letter|term sources?|variants?|pars(e|ed|es|ing)|editions?|provenance|robust|seamless(ly)?|leverag(e|es|ed|ing)|utiliz(e|es|ed|ing))\b|read in full/i;
 
 // Messages in the owner's own words (#568, #612), kept until the owner
 // rewords them.
@@ -85,6 +85,29 @@ describe("English copy", () => {
         )
         .map(([id, text]) => `${id}: ${text}`),
       "Say it in the reader's words; see docs/DESIGN.md",
+    ).toEqual([]);
+  });
+
+  it("names UW's catalog, not the Guide alone", () => {
+    const english = catalogText("en");
+    expect(
+      [...english]
+        .filter(([, text]) =>
+          /\bGuide\b/.test(text.replaceAll("(the Guide)", "")),
+        )
+        .map(([id, text]) => `${id}: ${text}`),
+      'Say "UW-Madison\'s course catalog (the Guide)" first, then "the catalog"; see docs/DESIGN.md',
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["es", "(la Guía)", /\bGu[ií]a\b|\bGuide\b/],
+    ["zh-CN", "（Guide）", /Guide|指南/],
+  ] as const)("names UW's catalog in %s", (locale, gloss, bare) => {
+    expect(
+      [...catalogText(locale)]
+        .filter(([, text]) => bare.test(text.replaceAll(gloss, "")))
+        .map(([id, text]) => `${id}: ${text}`),
     ).toEqual([]);
   });
 });

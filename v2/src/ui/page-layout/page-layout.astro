@@ -75,6 +75,11 @@ interface Props {
   ogImagePath?: string;
   /** Legacy UUIDs for mapping v2 course pages back to classic `madgrades.com`. */
   classicCourse?: ClassicUrlOptions | undefined;
+  /**
+   * The page column: "wide" for data pages, "reading" (about 70
+   * characters) for prose. Either way it is centred in the window.
+   */
+  width?: "wide" | "reading";
 }
 const {
   title,
@@ -89,6 +94,7 @@ const {
   canonicalPath,
   ogImagePath,
   classicCourse,
+  width = "wide",
 } = Astro.props;
 const fullTitle =
   title === undefined ? t(m.siteName) : t(m.titleSuffix, { title });
@@ -556,7 +562,7 @@ const printDate = formatCampusDate(chrome.now);
       </div>
     </div>
     <Fragment set:html={iconSpriteMarkup().html} />
-    <main id="content">
+    <main id="content" data-width={width}>
       <slot />
     </main>
     <div class="print-colophon" aria-hidden="true">

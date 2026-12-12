@@ -147,7 +147,7 @@ a:hover {
 }
 
 /* The page's width comes from PageLayout's `width` prop, never the page. */
-main[data-width="reading"] .container {
+main[data-width="reading"] > .container {
   max-width: calc(var(--reading-width) + 2 * var(--space-4));
 }
 

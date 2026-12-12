@@ -361,10 +361,11 @@ const grokSteps = [m.grok2, m.grok3];
 
   /* Chat bubbles, not boxes: they are things to say, not fields to fill.
      Chip grey reads as a bubble in both themes; the red tint vanished in
-     dark mode. */
+     dark mode. One column: in the reading column two would leave the
+     fifth prompt alone on its row. */
   .examples {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-3);
     margin: 0;
     padding: 0;
@@ -388,9 +389,11 @@ const grokSteps = [m.grok2, m.grok3];
     color: var(--color-link-accent);
   }
 
+  /* One column, like the prompts: three notes in two columns leave one
+     alone. */
   .notes {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     color: var(--color-text-muted);
     line-height: 1.6;

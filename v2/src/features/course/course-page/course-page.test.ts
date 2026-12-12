@@ -23,6 +23,12 @@ import type {
   TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import {
+  course as guideCourse,
+  Coverage,
+  view,
+} from "../../prerequisites/prerequisites-view.fixtures.ts";
 import CoursePage from "./course-page.astro";
 
 const fall1996 = {
@@ -124,7 +130,7 @@ async function render(
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
     enrollment?: readonly EnrollmentPoint[];
-    prerequisitesHref?: string;
+    requisites?: PrerequisitesView;
     enrollmentRank?: EnrollmentRank;
     designations?: CatalogDesignations;
   } = {},
@@ -1078,7 +1084,7 @@ describe("CoursePage enrollment history", () => {
     expect(html).not.toContain("Students enrolled each term");
   });
 
-  it("folds the chart below the grades when given the data", async () => {
+  it("shows the chart below the grades when given the data", async () => {
     const html = await render(
       allTerms,
       {},
@@ -1086,34 +1092,35 @@ describe("CoursePage enrollment history", () => {
         enrollment: [{ term: fall, students: 321, soFar: false }],
       },
     );
-    expect(html).toMatch(/<details class="enrollment-history"/);
-    expect(html).not.toMatch(/<details class="enrollment-history"[^>]*\sopen/);
+    expect(html).toMatch(/<section class="enrollment-history"/);
     expect(html.indexOf("enrollment-history")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
     );
   });
 });
 
-describe("CoursePage prerequisites link", () => {
+describe("CoursePage requisites", () => {
   const allTerms = { instructorId: undefined, termCode: undefined };
-  it("shows nothing without the flag's link", async () => {
+  it("shows nothing without the flag's data", async () => {
     const html = await render(allTerms);
-    expect(html).not.toContain("prerequisites-link");
+    expect(html).not.toContain("course-requisites");
   });
 
-  it("links to the prerequisites page when given one", async () => {
+  it("shows the requisites section before enrollment, after the grades", async () => {
     const html = await render(
       allTerms,
       {},
       {
-        prerequisitesHref:
-          "/courses/nzbq/psychology-of-personality/prerequisites",
+        requisites: view(Coverage.FULL, "PSYCH 202", guideCourse("PSYCH 202")),
+        enrollment: [{ term: fall, students: 321, soFar: false }],
       },
     );
-    expect(html).toMatch(
-      /<a class="prerequisites-link" href="\/courses\/nzbq\/psychology-of-personality\/prerequisites"/,
+    const at = html.indexOf("data-course-requisites");
+    expect(at).toBeGreaterThan(html.indexOf('id="grade-chart"'));
+    expect(at).toBeLessThan(html.indexOf("data-enrollment-history"));
+    expect(html).toContain(
+      'href="/courses/nzbq/psychology-of-personality/prerequisites"',
     );
-    expect(html).toContain("What it needs first and what it leads to");
   });
 });
 

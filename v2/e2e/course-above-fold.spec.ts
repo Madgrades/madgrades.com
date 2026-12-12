@@ -59,9 +59,9 @@ test.describe(
   { tag: "@journey:course" },
   () => {
     // Nothing new goes between the title and the GPA (owner, 2026-12-11):
-    // the prerequisites link sits below the first screen's title, GPA and
-    // grade chart, so turning it on moves none of them.
-    test("the prerequisites link moves nothing on the first screen", async ({
+    // the Requisites and enrollment sections sit below the first screen's
+    // title, GPA and grade chart, so turning them on moves none of them.
+    test("the Labs sections move nothing on the first screen", async ({
       page,
       baseURL,
     }) => {
@@ -78,15 +78,19 @@ test.describe(
           ].map(async (locator) => (await locator.boundingBox())?.y ?? -1),
         );
       await page.goto(psych403);
-      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(0);
+      await expect(page.locator("[data-course-requisites]")).toHaveCount(0);
       const off = await tops();
       await page
         .context()
         .addCookies([
-          { name: "mg_labs", value: "prerequisites", url: baseURL ?? "" },
+          {
+            name: "mg_labs",
+            value: "enrollment-history_prerequisites",
+            url: baseURL ?? "",
+          },
         ]);
       await page.goto(psych403);
-      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(1);
+      await expect(page.locator("[data-course-requisites]")).toHaveCount(1);
       const on = await tops();
       on.forEach((y, index) => {
         expect(Math.abs(y - (off[index] ?? 0))).toBeLessThanOrEqual(4);

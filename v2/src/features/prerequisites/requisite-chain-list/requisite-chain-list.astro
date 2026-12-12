@@ -1,0 +1,43 @@
+---
+// The requisites' own requisites, folded: "What COMP SCI 300 needs" opens
+// to its requisites sentence and rows, and inside it, a fold for each of
+// those the chain reached. A course gets one fold on the page, the first
+// time it's named, so a long chain stays short. Rows use the checklist's
+// row styles, which the island's CSS sets on the page.
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { chainFolds, type RequisiteChain } from "../requisite-chain.ts";
+import { requisiteChainListMessages as m } from "./requisite-chain-list.messages.ts";
+import RequisiteFold from "./requisite-fold.astro";
+
+interface Props {
+  view: PrerequisitesView;
+  chain: RequisiteChain;
+}
+const { view, chain } = Astro.props;
+const folds = chainFolds(view, chain);
+---
+
+{folds.length > 0 && (
+  <div class="rc-list" data-requisite-chain>
+    <h3 class="rc-heading">{t(m.heading)}</h3>
+    {folds.map((fold) => (
+      <RequisiteFold fold={fold} nested={false} />
+    ))}
+  </div>
+)}
+
+<style>
+  .rc-list {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-3);
+  }
+
+  .rc-heading {
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-heading);
+  }
+</style>

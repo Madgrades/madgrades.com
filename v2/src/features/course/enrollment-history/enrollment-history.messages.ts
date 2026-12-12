@@ -1,15 +1,4 @@
 export const enrollmentHistoryMessages = {
-  show: /*i18n*/ {
-    id: "enrollmentHistory.show",
-    message: "Show students enrolled each term",
-    comment:
-      "Toggle on a course page that opens a chart of how many students enrolled in the course each semester",
-  },
-  hide: /*i18n*/ {
-    id: "enrollmentHistory.hide",
-    message: "Hide students enrolled each term",
-    comment: "The same toggle once the enrollment chart is open; closes it",
-  },
   title: /*i18n*/ {
     id: "enrollmentHistory.title",
     message: "Students enrolled each term",

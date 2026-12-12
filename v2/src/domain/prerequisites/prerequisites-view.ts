@@ -1,9 +1,10 @@
 import type { Course } from "../course/course.ts";
 import type { Grades } from "../grades/grades.ts";
-import type {
-  CourseCard,
-  Requirement,
-  RequirementState,
+import {
+  namedListings,
+  type CourseCard,
+  type Requirement,
+  type RequirementState,
 } from "./requirement.ts";
 
 /** How a later course's requirement names the page's course. */
@@ -51,4 +52,13 @@ export interface PrerequisitesView {
   readonly cards: ReadonlyMap<string, CourseCard>;
   readonly later: readonly LaterCourse[];
   readonly citation: GuideCitation | undefined;
+}
+
+/** The listings a view's requisites name, each once, in the Guide's order. */
+export function requisiteListings(view: PrerequisitesView): readonly string[] {
+  return view.requirement.kind === "understood"
+    ? namedListings(view.requirement.tree)
+    : view.requirement.kind === "unclear"
+      ? view.requirement.named
+      : [];
 }

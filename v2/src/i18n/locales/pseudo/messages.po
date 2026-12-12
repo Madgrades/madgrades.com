@@ -1085,6 +1085,24 @@ msgstr ""
 msgid "searchFilters.apply"
 msgstr ""
 
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
@@ -2851,6 +2869,12 @@ msgstr ""
 msgid "about.dataSource"
 msgstr ""
 
+#. Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.archivedCopyTitle"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
@@ -3838,24 +3862,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
 msgstr ""
 
 #. js-lingui-explicit-id

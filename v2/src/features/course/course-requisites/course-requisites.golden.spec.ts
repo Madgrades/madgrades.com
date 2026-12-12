@@ -1,11 +1,12 @@
 import { expect } from "@playwright/test";
 import { defineGolden } from "../../../../e2e/golden.ts";
 
-// PSYCH 403's course page row, with the Labs experiment turned on first.
+// PSYCH 403's course page Requisites section, with the Labs experiment
+// turned on first.
 defineGolden({
-  name: "prerequisites-link",
+  name: "course-requisites",
   path: "/labs",
-  selector: "[data-prerequisites-link]",
+  selector: "[data-course-requisites]",
   prepare: async (page) => {
     const row = page.locator("[data-flag='prerequisites']");
     await row.getByRole("button", { name: "Turn on" }).click();

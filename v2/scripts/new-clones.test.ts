@@ -54,25 +54,52 @@ describe("newClones", () => {
     expect(newClones([fresh], [clone(248)])).toEqual([fresh]);
   });
 
-  it("passes main's clone paired anew once one of its three copies goes", () => {
-    const share = "  cursor: pointer;\n  touch-action: manipulation;";
-    const onMain: Clone = {
-      files: ["ui/share-button/share-button.astro", "islands/a/a.css"],
+  describe("a block main has in three places", () => {
+    const block = "  cursor: pointer;\n  touch-action: manipulation;";
+    const onMain = (other: string, firstStart: number): Clone => ({
+      files: ["islands/a/a.css", other],
       lines: 12,
-      firstStart: 80,
-      secondStart: 450,
-      fragment: `  padding: 0;\n${share}\n  transition: none;`,
-    };
-    const paired: Clone = {
-      files: ["ui/share-button/share-button.astro", "ui/theme/theme.astro"],
+      firstStart,
+      secondStart: 80,
+      fragment: `  padding: 0;\n${block}\n  transition: none;`,
+    });
+    const base = [
+      onMain("ui/share-button/share-button.astro", 450),
+      onMain("ui/theme/theme.astro", 470),
+    ];
+    const paired = (files: readonly [string, string]): Clone => ({
+      files,
       lines: 8,
       firstStart: 88,
       secondStart: 271,
-      fragment: share.replace(/ {2}/g, "    "),
-    };
-    expect(newClones([paired], [onMain])).toEqual([]);
-    expect(
-      newClones([{ ...paired, fragment: "  cursor: wait;" }], [onMain]),
-    ).toEqual([{ ...paired, fragment: "  cursor: wait;" }]);
+      fragment: block.replace(/ {2}/g, "    "),
+    });
+
+    it("passes the two copies left paired anew once the third goes", () => {
+      expect(
+        newClones(
+          [
+            paired([
+              "ui/share-button/share-button.astro",
+              "ui/theme/theme.astro",
+            ]),
+          ],
+          base,
+        ),
+      ).toEqual([]);
+    });
+
+    it("fails a fourth copy pasted into a new file", () => {
+      const pasted = paired([
+        "ui/share-button/share-button.astro",
+        "ui/new/new.css",
+      ]);
+      expect(newClones([pasted], base)).toEqual([pasted]);
+    });
+
+    it("fails a second copy pasted inside a file that has one", () => {
+      const pasted = paired(["ui/theme/theme.astro", "ui/theme/theme.astro"]);
+      expect(newClones([pasted], base)).toEqual([pasted]);
+    });
   });
 });

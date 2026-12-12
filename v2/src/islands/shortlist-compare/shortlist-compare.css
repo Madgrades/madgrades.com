@@ -369,8 +369,11 @@
 }
 
 /* A 48px target around each 32px chip: a transparent border, unpainted,
-   taken back by the margin so the layout keeps the chip's size. */
-.shortlist-col-head-actions > button {
+   taken back by the margin so the layout keeps the chip's size. The hover
+   selector keeps the clip when a hover rule's background shorthand would
+   reset it and paint the whole 48px. */
+.shortlist-col-head-actions > button,
+.shortlist-col-head-actions > button:hover {
   box-sizing: content-box;
   margin: -8px;
   border: 8px solid transparent;

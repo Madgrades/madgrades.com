@@ -4,8 +4,8 @@
 // Instead, each pair of files may keep as many cloned lines as it shares on
 // main, plus a small margin; anything past that is a new copy. A block
 // main already has in three places can also pair differently once one copy
-// goes (jscpd reports pairs, not groups), so a clone whose text is inside
-// one of main's clones is not new either.
+// goes (jscpd reports pairs, not groups), so a clone is not new either when
+// each of its two files already holds its text in one of main's clones.
 
 export interface Clone {
   /** Paths relative to v2/src. */
@@ -51,7 +51,15 @@ export function newClones(
       clone.lines + growthMargin,
     ]);
   }
-  const baseWords = base.map((clone) => words(clone.fragment));
+  const baseWords = base.map((clone) => ({
+    files: clone.files,
+    text: words(clone.fragment),
+  }));
+  // Whether main already has this text cloned in this file.
+  const known = (file: string, text: string) =>
+    baseWords.some(
+      (clone) => clone.files.includes(file) && clone.text.includes(text),
+    );
   return [...current]
     .sort((a, b) => b.lines - a.lines)
     .filter((clone) => {
@@ -63,7 +71,8 @@ export function newClones(
       const room = left[roomiest];
       if (room === undefined || room < clone.lines) {
         const text = words(clone.fragment);
-        return !baseWords.some((known) => known.includes(text));
+        const [first, second] = clone.files;
+        return first === second || !known(first, text) || !known(second, text);
       }
       left[roomiest] = room - clone.lines;
       return false;

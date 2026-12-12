@@ -1592,12 +1592,6 @@ msgstr "自定义范围"
 msgid "courseFilters.customRange"
 msgstr "自定义范围..."
 
-#. Source link under the enrollment rank tag's note, to the university's published list. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr "DAPIR 选课人数最多的 100 门课程，{year}"
-
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.dark"
@@ -3300,7 +3294,7 @@ msgstr "已保存"
 msgid "shortlistSave.announcedSaved"
 msgstr "已将 {course} 保存到收藏夹。"
 
-#. Source link to Madgrades' archived copy of a document (the Guide's PDF or DAPIR's workbook), beside the link to the original.
+#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.savedCopy"
@@ -4059,11 +4053,11 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 msgid "footer.theme"
 msgstr "主题"
 
-#. The second line under the enrollment rank tag. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation.
+#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankCount"
-msgstr "这是 DAPIR 的统计，因此与本页其他地方的成绩人数和每学期选课人数不同。"
+msgstr "此人数来自 UW 的选课人数报告，因此与本页其他地方的成绩人数和每学期选课人数不同。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -4337,6 +4331,12 @@ msgstr "UW-Madison 注册处成绩报告"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison 学期"
+
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "UW 官方选课人数报告，{year}（Data, Academic Planning & Institutional Research）"
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id

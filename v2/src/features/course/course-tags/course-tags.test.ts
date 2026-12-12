@@ -5,7 +5,7 @@ import CatalogTags from "./catalog-tags.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 
 describe("EnrollmentRankTag", () => {
-  it("names the rank and its year, and opens to a note citing DAPIR's list", async () => {
+  it("names the rank and its year, and opens to a note citing UW's enrollment report", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(EnrollmentRankTag, {
@@ -32,7 +32,10 @@ describe("EnrollmentRankTag", () => {
       "2,394 students were enrolled on the 10th day of class, fall and spring 2025–26 together.",
     );
     expect(html).toContain('href="https://uwmadison.box.com/s/example"');
-    expect(html).toContain("DAPIR&#39;s 100 largest courses, 2025–26");
+    expect(html).toContain(
+      "UW&#39;s official enrollment report, 2025–26 (Data, Academic Planning &amp; Institutional Research)",
+    );
+    expect(html).not.toContain("DAPIR");
     expect(html).toContain("differs from the counts of grades");
     expect(html).toContain('href="https://example.org/dapir.xlsx"');
     expect(html).toContain("Report a data issue");

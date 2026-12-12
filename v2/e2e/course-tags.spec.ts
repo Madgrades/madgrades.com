@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
-// PSYCH 202 is #4 on DAPIR's 2025-26 list of UW's largest courses, and the
+// PSYCH 202 is #4 on UW's 2025-26 list of UW's largest courses, and the
 // 2026-27 Guide prints four designations for it; COMP SCI 252 / E C E 252's
 // heading wraps on a phone. Both are in the e2e fixture (e2e/fixture/).
 const psychology = "/courses/ngri/introduction-to-psychology";
@@ -44,10 +44,11 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(source).toBeHidden();
     await summary.click();
     await expect(source).toBeVisible();
-    await expect(source).toContainText("DAPIR");
+    await expect(source).toContainText("UW's enrollment report");
+    await expect(source).not.toContainText("DAPIR");
     await expect(
       source.getByRole("link", {
-        name: /DAPIR's 100 largest courses, 2025–26/,
+        name: /UW's official enrollment report, 2025–26/,
       }),
     ).toHaveAttribute("href", /^https:\/\/uwmadison\.box\.com\//);
     await expect(

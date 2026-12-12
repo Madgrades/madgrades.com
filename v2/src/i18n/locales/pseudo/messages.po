@@ -1589,12 +1589,6 @@ msgstr ""
 msgid "courseFilters.customRange"
 msgstr ""
 
-#. Source link under the enrollment rank tag's note, to the university's published list. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.dark"
@@ -3297,7 +3291,7 @@ msgstr ""
 msgid "shortlistSave.announcedSaved"
 msgstr ""
 
-#. Source link to Madgrades' archived copy of a document (the Guide's PDF or DAPIR's workbook), beside the link to the original.
+#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.savedCopy"
@@ -4056,7 +4050,7 @@ msgstr ""
 msgid "footer.theme"
 msgstr ""
 
-#. The second line under the enrollment rank tag. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation.
+#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankCount"
@@ -4333,6 +4327,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.pageTitle"
+msgstr ""
+
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
 msgstr ""
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.

@@ -15,21 +15,22 @@ export const courseTagsMessages = {
   rankCount: /*i18n*/ {
     id: "courseTags.rankCount",
     message:
-      "This is DAPIR's count, so it differs from the counts of grades and of students enrolled each term elsewhere on this page.",
+      "This count comes from UW's enrollment report, so it differs from the counts of grades and of students enrolled each term elsewhere on this page.",
     comment:
-      "The second line under the enrollment rank tag. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation.",
+      "The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.",
   },
   savedCopy: /*i18n*/ {
     id: "courseTags.savedCopy",
     message: "Saved copy",
     comment:
-      "Source link to Madgrades' archived copy of a document (the Guide's PDF or DAPIR's workbook), beside the link to the original.",
+      "Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.",
   },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
-    message: "DAPIR's 100 largest courses, {year}",
+    message:
+      "UW's official enrollment report, {year} (Data, Academic Planning & Institutional Research)",
     comment:
-      "Source link under the enrollment rank tag's note, to the university's published list. DAPIR is UW–Madison's Office of Data, Academic Planning and Institutional Research; keep the abbreviation. {year} is an academic year such as 2025–26.",
+      "Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.",
   },
   catalogTitle: /*i18n*/ {
     id: "courseTags.catalogTitle",

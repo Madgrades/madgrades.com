@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { termFromCode } from "../../domain/terms/term.ts";
 import { gradesFromCounts } from "../../domain/grades/grades.ts";
 import {
   instructorsQueryFromUrl,
@@ -16,6 +17,12 @@ const sampleGrades = gradesFromCounts({
 });
 
 describe("instructorsQueryFromUrl", () => {
+  it("reads the sort", () => {
+    expect(
+      instructorsQueryFromUrl(new URLSearchParams("sort=courses")).sort,
+    ).toBe("courses");
+  });
+
   it("parses query, letter, subjects, instructors and page", () => {
     expect(
       instructorsQueryFromUrl(new URLSearchParams("letter=m&page=2")),
@@ -24,6 +31,7 @@ describe("instructorsQueryFromUrl", () => {
       letter: "M",
       subjects: [],
       instructors: [],
+      sort: "students",
       page: 2,
     });
     expect(
@@ -35,6 +43,7 @@ describe("instructorsQueryFromUrl", () => {
       letter: undefined,
       subjects: ["266"],
       instructors: [],
+      sort: "students",
       page: 1,
     });
     expect(instructorsQueryFromUrl(new URLSearchParams("q=bonner"))).toEqual({
@@ -42,6 +51,7 @@ describe("instructorsQueryFromUrl", () => {
       letter: undefined,
       subjects: [],
       instructors: [],
+      sort: "students",
       page: 1,
     });
     expect(
@@ -53,6 +63,7 @@ describe("instructorsQueryFromUrl", () => {
       letter: undefined,
       subjects: ["490"],
       instructors: ["0003024902"],
+      sort: "students",
       page: 1,
     });
   });
@@ -242,6 +253,8 @@ describe("loadInstructorsDirectory", () => {
                 gpa: 2.99,
                 grades: sampleGrades,
                 cues: undefined,
+                courseCount: 0,
+                lastTerm: undefined,
               },
             ],
             pages: 3,
@@ -280,8 +293,56 @@ describe("loadInstructorsDirectory", () => {
       "en",
     );
     expect(requests).toEqual([
-      expect.objectContaining({ instructors: ["0003024902"] }),
+      expect.objectContaining({
+        instructors: ["0003024902"],
+        sort: "graded",
+        ascending: false,
+      }),
     ]);
     expect(dir.instructors).toEqual([{ id: "0003024902", label: "ERIC BACH" }]);
+  });
+
+  it("asks for the page in the URL's sort and keeps each row's activity", async () => {
+    const requests: unknown[] = [];
+    const dir = await loadInstructorsDirectory(
+      {
+        searchInstructors: () => {
+          throw new Error("should not call searchInstructors");
+        },
+        explorePage: (request) => {
+          requests.push(request);
+          return Promise.resolve({
+            rows: [
+              {
+                id: "0006043085",
+                code: "vzghw",
+                name: "MARC RENAULT",
+                codes: [],
+                graded: 6001,
+                averageGraded: 166,
+                gpa: 2.99,
+                grades: sampleGrades,
+                cues: undefined,
+                courseCount: 4,
+                lastTerm: termFromCode(1262),
+              },
+            ],
+            pages: 1,
+            subjects: [],
+            instructors: [],
+            firstTerm: undefined,
+          });
+        },
+      },
+      instructorsQueryFromUrl(new URLSearchParams("sort=name")),
+      "en",
+    );
+    expect(requests).toEqual([
+      expect.objectContaining({ sort: "name", ascending: true }),
+    ]);
+    expect(dir.entries[0]?.activity).toEqual({
+      courseCount: 4,
+      lastTerm: termFromCode(1262),
+    });
   });
 });

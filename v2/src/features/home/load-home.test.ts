@@ -37,6 +37,8 @@ describe("loadHome", () => {
       gpa: 3.1,
       grades: sampleGrades,
       cues: undefined,
+      courseCount: 0,
+      lastTerm: undefined,
     }));
 
     const data = await loadHome({

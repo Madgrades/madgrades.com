@@ -140,6 +140,7 @@ function parts(listing: Listing): { subject: string; number: string } {
     </div>
   </div>
   <h1>{title}</h1>
+  <slot name="tags" />
   {grades.kind === "graded" && (
     <div class="facts">
       <GpaValue gpa={gpaOf(grades.counts)} footnote={footnote}>

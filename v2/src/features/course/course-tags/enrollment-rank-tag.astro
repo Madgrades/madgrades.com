@@ -1,0 +1,50 @@
+---
+// Labs (`enrollment-rank`): a small tag under a course's name for UW's 100
+// largest courses, which opens to a one-line note and DAPIR's list as its
+// source. A <details>, so it needs no JavaScript.
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import {
+  academicYearLabel,
+  type EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { courseTagsMessages as m } from "./course-tags.messages.ts";
+
+interface Props {
+  rank: EnrollmentRank;
+  /** The page's report context; the report names DAPIR's list too. */
+  report: DataIssueContext;
+}
+const { rank, report } = Astro.props;
+const year = academicYearLabel(rank.academicYear);
+const rankReport: DataIssueContext = {
+  ...report,
+  cited: {
+    label: `DAPIR 100 largest courses ${rank.academicYear} (#${String(rank.rank)})`,
+    url: rank.archiveUrl,
+  },
+};
+---
+
+<details class="course-tag-note" data-enrollment-rank data-print-expand>
+  <summary class="course-tag-hit">
+    <StatBadge>
+      <strong>{t(m.rank, { rank: rank.rank, year })}</strong>
+      <Icon name="info" size={13} />
+    </StatBadge>
+  </summary>
+  <div class="course-tag-source">
+    <p>{t(m.rankSource, { students: rank.students, year })}</p>
+    <p>{t(m.rankCount)}</p>
+    <SourceAttribution
+      links={[
+        { label: t(m.rankDocument, { year }), href: rank.url, external: true },
+        { label: t(m.savedCopy), href: rank.archiveUrl, external: true },
+      ]}
+      report={rankReport}
+    />
+  </div>
+</details>

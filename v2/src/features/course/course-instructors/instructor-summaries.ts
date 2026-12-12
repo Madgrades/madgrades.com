@@ -1,7 +1,14 @@
 import type { CourseGrades } from "../../../domain/course/course.ts";
 import type { InstructorOption } from "../../../domain/course/course-view.ts";
-import { noGrades, sumGrades, type Grades } from "../../../domain/grades/grades.ts";
-import { isTermInBounds, type TermBounds } from "../../../domain/terms/timeframe.ts";
+import {
+  noGrades,
+  sumGrades,
+  type Grades,
+} from "../../../domain/grades/grades.ts";
+import {
+  isTermInBounds,
+  type TermBounds,
+} from "../../../domain/terms/timeframe.ts";
 
 /** One instructor tile in the course page's small-multiples grid. */
 export interface InstructorSummary {

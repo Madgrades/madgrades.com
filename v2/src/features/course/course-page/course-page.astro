@@ -90,8 +90,17 @@ import {
 } from "./course-timeframe.ts";
 import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
+import type {
+  CatalogDesignations,
+  EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
+// Last, so the Labs tags' imports leave the page's bundled CSS in the order
+// it has without them.
+import CatalogTags from "../course-tags/catalog-tags.astro";
+import CourseTagsStyle from "../course-tags/course-tags-style.astro";
+import EnrollmentRankTag from "../course-tags/enrollment-rank-tag.astro";
 
 interface Props {
   course: Course;
@@ -112,6 +121,10 @@ interface Props {
   enrollment?: readonly EnrollmentPoint[] | undefined;
   /** The whole course's GPA trend (Labs, `gpa-trends`), when it qualifies. */
   trend?: CourseTrend | undefined;
+  /** The course's enrollment rank tag (Labs, `enrollment-rank`), if shown. */
+  enrollmentRank?: EnrollmentRank | undefined;
+  /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
+  designations?: CatalogDesignations | undefined;
 }
 const {
   course,
@@ -127,6 +140,8 @@ const {
   hasNonDefaultCookie = false,
   enrollment,
   trend,
+  enrollmentRank,
+  designations,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -775,6 +790,9 @@ const pickerLabels: ComparePickerLabels = {
   class="container course-page"
   {...reportEntityAttributes(entityReportBase)}
 >
+  {(enrollmentRank !== undefined || designations !== undefined) && (
+    <CourseTagsStyle />
+  )}
   {/* The heading shows a GPA only for graded grades, and those always get a
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
@@ -798,7 +816,15 @@ const pickerLabels: ComparePickerLabels = {
         ? sourcesFootnotes.selection
         : sourcesFootnotes.disclosure
     }
-  />
+  >
+    {enrollmentRank !== undefined && (
+      <EnrollmentRankTag
+        slot="tags"
+        rank={enrollmentRank}
+        report={{ entityKind: "course", ...entityReportBase }}
+      />
+    )}
+  </CourseHeading>
   {unfilteredNoGrades ? (
     <div class="no-grades">
       <Icon name="chart" size={24} />
@@ -1025,6 +1051,12 @@ const pickerLabels: ComparePickerLabels = {
               report={reportContext}
             />
           </ChartCard>
+          {designations !== undefined && (
+            <CatalogTags
+              line={designations}
+              report={{ entityKind: "course", ...entityReportBase }}
+            />
+          )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (
             <div class="course-details">
               <CourseInstructors

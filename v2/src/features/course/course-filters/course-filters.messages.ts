@@ -26,7 +26,8 @@ export const courseFiltersMessages = {
   customRange: /*i18n*/ {
     id: "courseFilters.customRange",
     message: "Custom range...",
-    comment: "Disclosure toggle inside course filters for picking a custom start and end semester.",
+    comment:
+      "Disclosure toggle inside course filters for picking a custom start and end semester.",
   },
   fromTerm: /*i18n*/ {
     id: "courseFilters.fromTerm",

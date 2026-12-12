@@ -1,5 +1,6 @@
 import type { GradeCounts, Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
+import type { CatalogDesignations, EnrollmentRank } from "./course-tags.ts";
 import type { TermSource } from "./term-source.ts";
 
 /** What the course page shows: everything, one instructor, one term, or both. */
@@ -58,4 +59,8 @@ export interface CourseView {
   readonly cumulativeGpaSeries: readonly GpaPoint[];
   /** Per-term provenance links back to Registrar PDFs and CSV rows. */
   readonly termSources?: readonly TermSource[] | undefined;
+  /** Its place among UW's 100 largest courses in the newest ranked year. */
+  readonly enrollmentRank?: EnrollmentRank | undefined;
+  /** Its Course Designation line in the newest Guide. */
+  readonly designations?: CatalogDesignations | undefined;
 }

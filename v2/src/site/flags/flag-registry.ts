@@ -111,6 +111,46 @@ export const flagRegistry = [
     removal:
       "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro; if it is dropped instead, delete src/domain/course/gpa-trend.ts, src/features/course/course-trend/, src/ui/gpa-trend/, the chart's trend prop and public/labs/gpa-trends.webp.",
   },
+  {
+    name: "enrollment-rank",
+    description:
+      "Shows \"#N at UW by enrollment (year)\" under a course's name for courses on DAPIR's newest list of UW's 100 largest courses, opening to a one-line source note (#647).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.enrollmentRankTitle,
+      summary: labs.enrollmentRankSummary,
+      picture: {
+        src: "/labs/enrollment-rank.webp",
+        width: 640,
+        height: 220,
+        alt: labs.enrollmentRankPictureAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
+  },
+  {
+    name: "catalog-tags",
+    description:
+      "Shows the labels on a course's Course Designation line in the newest Guide (breadth, level, Gen Ed and so on) as small tags under the grade chart, with one disclaimer (#651).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.catalogTagsTitle,
+      summary: labs.catalogTagsSummary,
+      picture: {
+        src: "/labs/catalog-tags.webp",
+        width: 640,
+        height: 220,
+        alt: labs.catalogTagsPictureAlt,
+      },
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
+  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

@@ -35,6 +35,81 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
   }
 });
 
+// PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
+// and the Guide's designations.
+const psychology = "/courses/ngri/introduction-to-psychology";
+
+test.describe(
+  "course above the fold with Labs tags",
+  { tag: "@journey:course" },
+  () => {
+    for (const [name, width, height] of [
+      ["375x812", 375, 812],
+      ["1366x768", 1366, 768],
+    ] as const) {
+      test(`the tags leave the GPA and grade chart where they are at ${name}`, async ({
+        browser,
+        baseURL,
+      }) => {
+        async function tops(
+          flags: string,
+        ): Promise<{ gpa: number; chart: number; tag: number }> {
+          const context = await browser.newContext({
+            viewport: { width, height },
+          });
+          if (flags !== "") {
+            await context.addCookies([
+              { name: "mg_labs", value: flags, url: baseURL ?? "" },
+            ]);
+          }
+          const page = await context.newPage();
+          await page.goto(psychology);
+          // Each top is measured from the course heading's top: any Labs
+          // flag adds the site's "experiments on" bar above the page, which
+          // isn't these tags'. From the heading, the click's scroll doesn't
+          // matter either.
+          const top = async (selector: string): Promise<number> =>
+            page
+              .locator(selector)
+              .first()
+              .evaluate(
+                (el) =>
+                  el.getBoundingClientRect().top -
+                  (document
+                    .querySelector(".course-heading")
+                    ?.getBoundingClientRect().top ?? 0),
+              );
+          const gpa = await top(".course-heading .gpa");
+          const chart = await top("#grade-chart");
+          let tag = -1;
+          if (flags !== "") {
+            // Opening the rank's note moves nothing above it either.
+            const summary = page.locator("[data-enrollment-rank] > summary");
+            tag = await top("[data-enrollment-rank] > summary");
+            await summary.click();
+            await expect(
+              page.locator("[data-enrollment-rank] .course-tag-source"),
+            ).toBeVisible();
+            expect(await top(".course-heading .gpa")).toBe(gpa);
+            expect(await top("#grade-chart")).toBe(chart);
+          }
+          await context.close();
+          return { gpa, chart, tag };
+        }
+
+        const off = await tops("");
+        const on = await tops("enrollment-rank_catalog-tags");
+        expect(off.gpa).toBeGreaterThan(0);
+        expect(off.chart).toBeGreaterThan(off.gpa);
+        expect(Math.abs(on.gpa - off.gpa)).toBeLessThanOrEqual(4);
+        expect(Math.abs(on.chart - off.chart)).toBeLessThanOrEqual(4);
+        // Nothing new above the GPA or the chart: the tags come after it.
+        expect(on.tag).toBeGreaterThan(on.chart);
+      });
+    }
+  },
+);
+
 test.describe("subject above the fold", { tag: "@journey:course" }, () => {
   test("the name, GPA and whole grade chart fit a phone's first screen", async ({
     page,
@@ -87,9 +162,7 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const sheet = page.getByRole("dialog", { name: "Filters" });
     const semesters = picker(page, "Semesters");
     await expect(sheet).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Instructor" }),
     ).toBeVisible();
@@ -130,12 +203,8 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     });
     const page = await context.newPage();
     await page.goto(algorithms);
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Instructor" }),
-    ).toBeHidden();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Instructor" })).toBeHidden();
     const semesters = page.getByRole("combobox", { name: "Semesters" });
     await expect(semesters).toBeVisible();
     await semesters.selectOption({ label: "Fall 2024" });

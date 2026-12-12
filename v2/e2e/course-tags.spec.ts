@@ -1,11 +1,10 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
 // PSYCH 202 is #4 on UW's 2025-26 list of UW's largest courses, and the
-// 2026-27 Guide prints four designations for it; COMP SCI 252 / E C E 252's
-// heading wraps on a phone. Both are in the e2e fixture (e2e/fixture/).
+// 2026-27 Guide prints four designations for it. In the e2e fixture
+// (e2e/fixture/). e2e/course-above-fold.spec.ts checks the tags move nothing
+// above the fold.
 const psychology = "/courses/ngri/introduction-to-psychology";
-const computerEngineering =
-  "/courses/ixjw/introduction-to-computer-engineering";
 
 async function turnOn(
   context: BrowserContext,
@@ -29,14 +28,17 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     expect(html).not.toContain("at UW by enrollment");
   });
 
-  test("the enrollment rank tag sits under the name and opens to its source", async ({
+  test("the enrollment rank tag sits under the grade chart and opens to its source", async ({
     page,
     context,
     baseURL,
   }) => {
     await turnOn(context, baseURL, ["enrollment-rank"]);
     await page.goto(psychology);
-    const tag = page.locator(".course-heading [data-enrollment-rank]");
+    await expect(
+      page.locator(".course-heading [data-enrollment-rank]"),
+    ).toHaveCount(0);
+    const tag = page.locator(".course-tags [data-enrollment-rank]");
     const summary = tag.locator(":scope > summary");
     await expect(summary).toHaveText("#4 at UW by enrollment (2025–26)");
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
@@ -102,26 +104,5 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     expect(block?.y ?? 0).toBeGreaterThan(
       (chart?.y ?? 0) + (chart?.height ?? 0),
     );
-  });
-
-  test("with both on, the name, GPA and grade chart still fit a phone's first screen", async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    await turnOn(context, baseURL, ["enrollment-rank", "catalog-tags"]);
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(computerEngineering);
-    await expect(page.locator("[data-enrollment-rank]")).toBeVisible();
-    for (const locator of [
-      page.getByRole("heading", { level: 1 }),
-      page.locator(".course-heading .gpa"),
-      page.locator("#grade-chart"),
-    ]) {
-      const box = await locator.boundingBox();
-      expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
-        812,
-      );
-    }
   });
 });

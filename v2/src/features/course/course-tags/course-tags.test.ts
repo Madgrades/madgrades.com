@@ -27,7 +27,8 @@ describe("EnrollmentRankTag", () => {
       }),
     );
     expect(html).toContain("<details");
-    expect(html).toContain("#4 at UW by enrollment (2025–26)");
+    // Only the rank is bold, as StatBadge's numbers are.
+    expect(html).toContain("<strong>#4</strong> at UW by enrollment (2025–26)");
     expect(html).toContain(
       "2,394 students were enrolled on the 10th day of class, fall and spring 2025–26 together.",
     );

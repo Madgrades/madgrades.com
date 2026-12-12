@@ -1120,15 +1120,15 @@ describe("CoursePage Labs course tags", () => {
     expect(html).not.toContain("data-catalog-tags");
   });
 
-  it("puts the rank tag under the name and the catalog tags under the grade chart, with their CSS once", async () => {
+  it("puts both tags under the grade chart, the rank first, with their CSS once", async () => {
     const html = await render(unfiltered, {}, { enrollmentRank, designations });
     const heading = headingOf(html);
-    expect(heading).toContain("#4 at UW by enrollment");
-    expect(heading.indexOf("</h1>")).toBeLessThan(
-      heading.indexOf("data-enrollment-rank"),
-    );
+    // Nothing new above the GPA: the top screen is the name, GPA and chart.
+    expect(heading).not.toContain("data-enrollment-rank");
     expect(heading).not.toContain("data-catalog-tags");
-    expect(html.indexOf('id="grade-chart"')).toBeLessThan(
+    const chart = html.indexOf('id="grade-chart"');
+    expect(chart).toBeLessThan(html.indexOf("data-enrollment-rank"));
+    expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
       html.indexOf("data-catalog-tags"),
     );
     expect(html.match(/\.course-tag-note\{/g)).toHaveLength(1);

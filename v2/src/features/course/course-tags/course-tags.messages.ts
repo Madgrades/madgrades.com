@@ -1,9 +1,9 @@
 export const courseTagsMessages = {
   rank: /*i18n*/ {
     id: "courseTags.rank",
-    message: "#{rank} at UW by enrollment ({year})",
+    message: "<0>#{rank}</0> at UW by enrollment ({year})",
     comment:
-      "A small tag beside a course's name for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. {year} is an academic year such as 2025–26.",
+      "A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
   },
   rankSource: /*i18n*/ {
     id: "courseTags.rankSource",

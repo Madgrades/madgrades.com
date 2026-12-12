@@ -816,15 +816,7 @@ const pickerLabels: ComparePickerLabels = {
         ? sourcesFootnotes.selection
         : sourcesFootnotes.disclosure
     }
-  >
-    {enrollmentRank !== undefined && (
-      <EnrollmentRankTag
-        slot="tags"
-        rank={enrollmentRank}
-        report={{ entityKind: "course", ...entityReportBase }}
-      />
-    )}
-  </CourseHeading>
+  />
   {unfilteredNoGrades ? (
     <div class="no-grades">
       <Icon name="chart" size={24} />
@@ -1051,11 +1043,21 @@ const pickerLabels: ComparePickerLabels = {
               report={reportContext}
             />
           </ChartCard>
-          {designations !== undefined && (
-            <CatalogTags
-              line={designations}
-              report={{ entityKind: "course", ...entityReportBase }}
-            />
+          {(enrollmentRank !== undefined || designations !== undefined) && (
+            <div class="course-tags">
+              {enrollmentRank !== undefined && (
+                <EnrollmentRankTag
+                  rank={enrollmentRank}
+                  report={{ entityKind: "course", ...entityReportBase }}
+                />
+              )}
+              {designations !== undefined && (
+                <CatalogTags
+                  line={designations}
+                  report={{ entityKind: "course", ...entityReportBase }}
+                />
+              )}
+            </div>
           )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (
             <div class="course-details">

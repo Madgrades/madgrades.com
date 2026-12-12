@@ -16,12 +16,15 @@ export const courseTagsCss = `
 .course-tag-hit::-webkit-details-marker {
   display: none;
 }
+.course-tag-hit .stat-badge {
+  transition: opacity var(--duration-fast);
+}
+.course-tag-hit:hover .stat-badge {
+  color: var(--color-text);
+  background: var(--color-button-hover);
+}
 .course-tag-hit:active .stat-badge {
-  gap: var(--space-1);
-  color: var(--color-link-accent);
-  background: var(--color-accent-soft);
-  border-color: transparent;
-  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 .course-tag-source p {
   margin: 0 0 var(--space-1);
@@ -32,7 +35,9 @@ export const courseTagsCss = `
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
-.catalog-tags {
+.course-tags {
+  display: grid;
+  gap: var(--space-3);
   margin-top: var(--space-4);
 }
 .catalog-tags-title {

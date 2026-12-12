@@ -565,12 +565,6 @@ msgstr ""
 msgid "home.range"
 msgstr ""
 
-#. A small tag beside a course's name for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rank"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -580,6 +574,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
+msgstr ""
+
+#. A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rank"
 msgstr ""
 
 #. js-lingui-explicit-id

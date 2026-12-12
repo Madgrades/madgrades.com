@@ -1,4 +1,8 @@
-import type { DesignationList } from "../../domain/course/course-tags.ts";
+import {
+  type DesignationList,
+  type DesignationTexts,
+  designationLabel,
+} from "../../domain/course/course-tags.ts";
 import { designationListPath } from "../../domain/url/entity-path.ts";
 import { fillCount } from "./suggestions.ts";
 
@@ -8,6 +12,8 @@ export interface DesignationLabels {
   readonly designations: string;
   /** `{category}` and `{value}`, such as "{category}: {value}". */
   readonly designationName: string;
+  /** The plain words a course page's rows use for each category. */
+  readonly designationTexts: DesignationTexts;
   readonly designationOneCourse: string;
   /** `{count}` courses. */
   readonly designationCourses: string;
@@ -24,20 +30,27 @@ interface Props {
   readonly hover: (index: number) => (event: PointerEvent) => void;
 }
 
-/** A designation as the catalog prints it, such as "Core GenEd: Social ...". */
+/**
+ * A designation by the plain label its course page row uses, such as
+ * "Gen Ed: Social & Behavioral Science" for Core GenEd.
+ */
 export function designationName(
   designation: DesignationList,
   labels: DesignationLabels,
 ): string {
+  const { label, value } = designationLabel(
+    designation,
+    labels.designationTexts,
+  );
   return labels.designationName
-    .replace(/\{category\}/, () => designation.category)
-    .replace(/\{value\}/, () => designation.value);
+    .replace(/\{category\}/, () => label)
+    .replace(/\{value\}/, () => value);
 }
 
 /**
  * The search box's group of catalog designation lists (Labs,
- * `catalog-tags`): one option per list, named as the catalog prints it with
- * its course count, opening `/search?designation=<slug>`. Options follow
+ * `catalog-tags`): one option per list, named as its course page row names
+ * it, with its course count, opening `/search?designation=<slug>`. Options follow
  * the subject and instructor groups' listbox pattern.
  */
 export function DesignationOptions(props: Props) {
@@ -64,7 +77,7 @@ export function DesignationOptions(props: Props) {
             href={designationListPath(designation.slug)}
             onPointerMove={hover(at)}
           >
-            <span className="search-box-title" lang="en">
+            <span className="search-box-title">
               {designationName(designation, labels)}
             </span>{" "}
             <span className="search-box-level">

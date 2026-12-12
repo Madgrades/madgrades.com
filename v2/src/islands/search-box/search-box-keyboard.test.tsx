@@ -120,7 +120,7 @@ describe("SearchBox catalog designation lists", () => {
     const input = await typeQuery("gen ed social");
     expect(client.askedForDesignations).toEqual([true]);
     const option = screen.getByRole("option", {
-      name: "Core GenEd: Social & Behavioral Science 691 courses",
+      name: "Gen Ed: Social & Behavioral Science 691 courses",
     });
     expect(option).toHaveAttribute(
       "href",
@@ -163,7 +163,7 @@ describe("SearchBox catalog designation lists", () => {
     await typeQuery("gen ed social");
     expect(
       screen.getByRole("option", {
-        name: "Core GenEd: Social & Behavioral Science 1 course",
+        name: "Gen Ed: Social & Behavioral Science 1 course",
       }),
     ).toBeVisible();
   });

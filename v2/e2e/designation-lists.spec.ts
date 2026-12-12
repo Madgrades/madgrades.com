@@ -134,7 +134,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
       name: "Lists from the course catalog",
     });
     const option = group.getByRole("option", {
-      name: "Core GenEd: Social & Behavioral Science 8 courses",
+      name: "Gen Ed: Social & Behavioral Science 8 courses",
     });
     await expect(option).toBeVisible();
     await option.click();

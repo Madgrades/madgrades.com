@@ -38,7 +38,7 @@ msgstr "{baseline} vs. {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {Fall & Spring} fall {Fall} spring {Spring} summer {Summer} other {Offered occasionally}}"
 
-#. A list of courses in the search suggestions, named by a designation as UW's course catalog prints it in English: its category, then its value, such as Core GenEd: Social & Behavioral Science.
+#. A list of courses in the search suggestions, named by a designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science.
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.designationName"

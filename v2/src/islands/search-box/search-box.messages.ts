@@ -33,7 +33,7 @@ export const searchBoxMessages = {
   designationName: /*i18n*/ {
     id: "searchBox.designationName",
     comment:
-      "A list of courses in the search suggestions, named by a designation as UW's course catalog prints it in English: its category, then its value, such as Core GenEd: Social & Behavioral Science.",
+      "A list of courses in the search suggestions, named by a designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science.",
     message: "{category}: {value}",
   },
   designationOneCourse: /*i18n*/ {

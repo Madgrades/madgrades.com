@@ -21,6 +21,8 @@ export interface PrerequisiteCardProps {
         readonly checked: boolean;
         readonly onToggle: () => void;
         readonly takenLabel: string;
+        /** The checkbox's name, such as "Taken: COMP SCI 300". */
+        readonly checkLabel: string;
       }
     | undefined;
   /** A chip beside the code, such as "Required". */
@@ -31,9 +33,10 @@ export interface PrerequisiteCardProps {
 }
 
 /**
- * A course as a card: its code, title and grade bars. A tickable card is a
- * label around a real checkbox named by its code; its code still links to
- * the course's page, as an instructor tile's name does.
+ * A course as a compact row: a visible checkbox when it can be ticked, its
+ * code and title, and its grade bars at the end. The checkbox and its
+ * 44px label toggle; the rest of the row is the course's link, so a tap
+ * there never ticks and a tick never navigates.
  */
 export function PrerequisiteCard({
   card,
@@ -47,58 +50,53 @@ export function PrerequisiteCard({
     card.href === undefined ? (
       <Code listing={card.listing} />
     ) : (
-      <a className="pq-link" href={card.href}>
+      <a className="pq-link is-row" href={card.href}>
         <Code listing={card.listing} />
       </a>
     );
   const body = (
     <>
-      <span className="pq-top">
-        {code}
-        {checked ? (
-          <span className="card-badge">{tick.takenLabel}</span>
-        ) : chip === undefined ? null : (
-          <span className="card-badge is-quiet">{chip}</span>
+      {tick === undefined ? null : (
+        <label className="pq-check">
+          <input
+            type="checkbox"
+            aria-label={tick.checkLabel}
+            checked={checked}
+            onChange={tick.onToggle}
+          />
+        </label>
+      )}
+      <span className="pq-text">
+        <span className="pq-top">
+          {code}
+          {checked ? (
+            <span className="card-badge">{tick.takenLabel}</span>
+          ) : chip === undefined ? null : (
+            <span className="card-badge is-quiet">{chip}</span>
+          )}
+        </span>
+        {card.title === undefined ? null : (
+          <span className="pq-title">{card.title}</span>
+        )}
+        {note === undefined ? null : <span className="pq-note">{note}</span>}
+        {metLabel === undefined ? null : (
+          <span className="pq-met">{metLabel}</span>
         )}
       </span>
-      {card.title === undefined ? null : (
-        <span className="pq-title">{card.title}</span>
-      )}
-      {note === undefined ? null : <span className="pq-note">{note}</span>}
       {miniGradeChart(card.grades) === undefined ? (
         <span className="pq-no-grades">{card.barsLabel}</span>
       ) : (
         <MiniGradeChart grades={card.grades} label={card.barsLabel} />
       )}
-      {metLabel === undefined ? null : (
-        <span className="pq-met">{metLabel}</span>
-      )}
     </>
   );
-  if (tick === undefined) {
-    return (
-      <div
-        className={`pq-card${checked ? " is-taken" : ""}${metLabel === undefined ? "" : " is-met"}`}
-        data-prereq-card={card.listing}
-      >
-        {body}
-      </div>
-    );
-  }
   return (
-    <label
-      className={`pq-card is-tickable${checked ? " is-taken" : ""}${metLabel === undefined ? "" : " is-met"}`}
+    <div
+      className={`pq-card${tick === undefined ? "" : " is-tickable"}${checked ? " is-taken" : ""}${metLabel === undefined ? "" : " is-met"}`}
       data-prereq-card={card.listing}
     >
-      <input
-        type="checkbox"
-        className="visually-hidden"
-        aria-label={card.listing}
-        checked={checked}
-        onChange={tick.onToggle}
-      />
       {body}
-    </label>
+    </div>
   );
 }
 
@@ -128,12 +126,16 @@ export function ConditionCard({
   const checked = tick?.checked === true;
   const body = (
     <>
-      <span className="pq-top">
-        <span className="pq-kind">{kind}</span>
-        {checked ? <span className="card-badge">{tick.takenLabel}</span> : null}
+      <span className="pq-text">
+        <span className="pq-top">
+          <span className="pq-kind">{kind}</span>
+          {checked ? (
+            <span className="card-badge">{tick.takenLabel}</span>
+          ) : null}
+        </span>
+        <span className="pq-condition">{label}</span>
+        <span className="pq-note">{confirm}</span>
       </span>
-      <span className="pq-condition">{label}</span>
-      <span className="pq-note">{confirm}</span>
     </>
   );
   if (tick === undefined) {
@@ -143,13 +145,14 @@ export function ConditionCard({
     <label
       className={`pq-card is-condition is-tickable${checked ? " is-taken" : ""}`}
     >
-      <input
-        type="checkbox"
-        className="visually-hidden"
-        aria-label={label}
-        checked={checked}
-        onChange={tick.onToggle}
-      />
+      <span className="pq-check">
+        <input
+          type="checkbox"
+          aria-label={label}
+          checked={checked}
+          onChange={tick.onToggle}
+        />
+      </span>
       {body}
     </label>
   );

@@ -24,7 +24,7 @@ import { freePort, startApiV2, waitForCourseData } from "./api-v2.ts";
  * overrides it, as the API's own CI does with a pull request's image.
  */
 const pinnedImage =
-  "ghcr.io/madgrades/api-v2@sha256:577f9ceb4e7e35e37564fee03b091ede1c1266d86c94094763a6a54cf67404f9";
+  "ghcr.io/madgrades/api-v2@sha256:d4cf787db1190e8d686d8ba1d0a4b530b83226a650a5991e13ed2ef9dd568e7e";
 const image = process.env.E2E_API_IMAGE ?? pinnedImage;
 const fixture = join(import.meta.dirname, "..", "e2e", "fixture");
 

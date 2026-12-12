@@ -1,44 +1,44 @@
 /* A mini grade chart's look, shared by the instructor tiles and the
    prerequisites cards (mini-grade-chart.ts). Global, since both draw it
    outside Astro's scope. */
-.mgc {
+.gc {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.mgc.is-few {
+.gc.is-few {
   opacity: 0.45;
 }
 
-.mgc-mid {
+.gc-mid {
   stroke: var(--color-border);
   stroke-width: 1;
   stroke-dasharray: 2 2;
   opacity: 0.7;
 }
 
-.mgc-base {
+.gc-base {
   stroke: var(--color-divider);
   stroke-width: 1;
 }
 
-.mgc-bar {
+.gc-bar {
   fill: var(--color-chart-hist-bar);
 }
 
-.mgc-bar.top {
+.gc-bar.top {
   fill: var(--color-chart-hist-bar-peak);
 }
 
-.mgc-grade {
+.gc-grade {
   text-anchor: middle;
   font-size: 9px;
   font-weight: 500;
   fill: var(--color-chart-axis);
 }
 
-.mgc-grade.top {
+.gc-grade.top {
   font-weight: 800;
   fill: var(--color-chart-hist-label-peak);
   text-decoration: underline;

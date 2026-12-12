@@ -20,18 +20,18 @@ export function MiniGradeChart({
   }
   return (
     <svg
-      className={`mgc${chart.few ? " is-few" : ""}`}
+      className={`gc${chart.few ? " is-few" : ""}`}
       viewBox={`0 0 ${String(chart.width)} ${String(chart.height)}`}
       role="img"
       aria-label={label}
     >
       <title>{label}</title>
       <path
-        className="mgc-mid"
+        className="gc-mid"
         d={`M0,${String(chart.midY)}H${String(chart.width)}`}
       />
       <path
-        className="mgc-base"
+        className="gc-base"
         d={`M0,${String(chart.baselineY)}H${String(chart.width)}`}
       />
       {chart.bars.map((bar) => (
@@ -43,13 +43,13 @@ export function MiniGradeChart({
               width={chart.barWidth}
               height={bar.bar.height}
               rx={2}
-              className={`mgc-bar${bar.top ? " top" : ""}`}
+              className={`gc-bar${bar.top ? " top" : ""}`}
             />
           )}
           <text
             x={bar.labelX}
             y={chart.labelY}
-            className={`mgc-grade${bar.top ? " top" : ""}`}
+            className={`gc-grade${bar.top ? " top" : ""}`}
           >
             {bar.grade}
           </text>

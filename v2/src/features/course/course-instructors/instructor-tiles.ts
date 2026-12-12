@@ -33,7 +33,7 @@ function miniChart(instructor: InstructorSummary): Markup | undefined {
     grade: chart.top,
     percent: Math.round(chart.topShare * 100),
   });
-  return miniGradeChartMarkup(chart, label, "ci-chart");
+  return miniGradeChartMarkup(chart, label);
 }
 
 /**

@@ -220,7 +220,7 @@
   color: var(--color-badge-ok);
 }
 
-.pq-card .mgc {
+.pq-card .gc {
   margin-top: auto;
   padding-top: var(--space-1);
 }

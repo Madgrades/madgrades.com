@@ -680,17 +680,17 @@ msgstr "一门课程每学期选课人数的柱状图"
 msgid "about.methodologyMatching"
 msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各院系页面显示相同的成绩。教师信息来自 UW-Madison 的教学报告和课程表：合授班级计入每位教师，由助教主讲或未列出教师的班级可能不会显示在任何教师名下。"
 
-#. Alt text of the enrollment rank tag's picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "课程页面标题下有一个小标签，写着“UW 选课人数第 2 名（2025–26）”。"
-
 #. Alt text of the GPA trend line's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
+
+#. Alt text of the enrollment rank tag's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "课程成绩图下方有一个小标签，写着“UW 选课人数第 2 名（2025–26）”，下面是该课程的 Guide 标签。"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -2239,7 +2239,7 @@ msgstr "在对话中输入 @ 并选择 Madgrades。然后尽管提问。"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogTitle"
-msgstr "{year} 学年 Guide 中的标注"
+msgstr "UW {year} 学年课程 Guide 中的标注"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -4389,6 +4389,12 @@ msgstr "通常秋季开设"
 msgid "search.offering.spring"
 msgstr "通常春季开设"
 
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "UW 选课人数报告，{year}"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
@@ -4481,12 +4487,6 @@ msgstr "UW-Madison 注册处成绩报告"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison 学期"
-
-#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr "UW 官方选课人数报告，{year}（Data, Academic Planning & Institutional Research）"
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id

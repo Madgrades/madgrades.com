@@ -114,7 +114,7 @@ export const flagRegistry = [
   {
     name: "enrollment-rank",
     description:
-      "Shows \"#N at UW by enrollment (year)\" under a course's name for courses on DAPIR's newest list of UW's 100 largest courses, opening to a one-line source note (#647).",
+      "Shows \"#N at UW by enrollment (year)\" below the grade chart, with the course Guide tags, for courses on UW's newest list of its 100 largest courses. It opens to a short note and UW's enrollment report as its source (#647).",
     owner: "thekeenant",
     stage: {
       kind: "labs",

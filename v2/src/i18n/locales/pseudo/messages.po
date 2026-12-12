@@ -677,16 +677,16 @@ msgstr ""
 msgid "about.methodologyMatching"
 msgstr ""
 
-#. Alt text of the enrollment rank tag's picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr ""
-
 #. Alt text of the GPA trend line's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
+msgstr ""
+
+#. Alt text of the enrollment rank tag's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
 msgstr ""
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
@@ -4386,6 +4386,12 @@ msgstr ""
 msgid "search.offering.spring"
 msgstr ""
 
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
@@ -4477,12 +4483,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.pageTitle"
-msgstr ""
-
-#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
 msgstr ""
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.

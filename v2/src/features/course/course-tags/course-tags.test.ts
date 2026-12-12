@@ -33,9 +33,7 @@ describe("EnrollmentRankTag", () => {
       "2,394 students were enrolled on the 10th day of class, fall and spring 2025–26 together.",
     );
     expect(html).toContain('href="https://uwmadison.box.com/s/example"');
-    expect(html).toContain(
-      "UW&#39;s official enrollment report, 2025–26 (Data, Academic Planning &amp; Institutional Research)",
-    );
+    expect(html).toContain("UW enrollment report, 2025–26");
     expect(html).not.toContain("DAPIR");
     expect(html).toContain("differs from the counts of grades");
     expect(html).toContain('href="https://example.org/dapir.xlsx"');
@@ -78,7 +76,7 @@ describe("CatalogTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CatalogTags, { props: { line, report } }),
     );
-    expect(html).toContain("In the 2026–27 Guide");
+    expect(html).toContain("In UW&#39;s 2026–27 course Guide");
     const tags = [
       ...html.matchAll(/<span class="stat-badge[^"]*"[^>]*>([^<]*)</g),
     ].map((m) => m[1]);

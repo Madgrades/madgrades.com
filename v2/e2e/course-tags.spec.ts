@@ -52,16 +52,23 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(source).toBeVisible();
     await expect(source).toContainText("UW's enrollment report");
     await expect(source).not.toContainText("DAPIR");
-    await expect(
-      source.getByRole("link", {
-        name: /UW's official enrollment report, 2025–26/,
-      }),
-    ).toHaveAttribute("href", /^https:\/\/uwmadison\.box\.com\//);
-    await expect(
-      source.getByRole("link", { name: "Saved copy" }),
-    ).toHaveAttribute(
+    const report = source.getByRole("link", {
+      name: "UW enrollment report, 2025–26",
+    });
+    await expect(report).toHaveAttribute(
       "href",
-      /^https:\/\/github\.com\/Madgrades\/madgrades-pdf-archive\/blob\//,
+      /^https:\/\/uwmadison\.box\.com\//,
+    );
+    // The short label keeps "· Saved copy" on its line at a phone's width.
+    const saved = source.getByRole("link", { name: "Saved copy" });
+    await expect(saved).toHaveAttribute(
+      "href",
+      "/sources/enrollment-report/2025-26.xlsx",
+    );
+    const reportBox = await report.boundingBox();
+    const savedBox = await saved.boundingBox();
+    expect(Math.abs((savedBox?.y ?? 0) - (reportBox?.y ?? 100))).toBeLessThan(
+      4,
     );
     await expect(source.getByText("Report a data issue")).toBeVisible();
   });
@@ -120,6 +127,26 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
     expect(
       (await request.get("/sources/guide/" + "0".repeat(64) + ".pdf")).status(),
+    ).toBe(404);
+  });
+
+  test("UW's enrollment report's saved copy downloads from the site", async ({
+    request,
+  }) => {
+    const response = await request.get(
+      "/sources/enrollment-report/2025-26.xlsx",
+    );
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe(
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    expect(response.headers()["content-disposition"]).toBe(
+      'attachment; filename="uw-100-largest-courses-2025-26.xlsx"',
+    );
+    // A workbook is a zip file.
+    expect((await response.body()).subarray(0, 2).toString()).toBe("PK");
+    expect(
+      (await request.get("/sources/enrollment-report/2030-31.xlsx")).status(),
     ).toBe(404);
   });
 });

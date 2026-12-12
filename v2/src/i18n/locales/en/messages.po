@@ -677,17 +677,17 @@ msgstr "A bar chart of students enrolled in a course each term"
 msgid "about.methodologyMatching"
 msgstr "A course listed under several subjects (cross-listed) is counted once, with the same grades on each subject's page. Instructors come from UW-Madison's teaching reports and course schedules: a co-taught section counts for each instructor, and sections led by a TA or with no instructor listed may not show under anyone."
 
-#. Alt text of the enrollment rank tag's picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "A course page heading with a small tag under the title reading \"#2 at UW by enrollment (2025–26)\"."
-
 #. Alt text of the GPA trend line's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "A GPA by term chart with a straight line rising through the dots."
+
+#. Alt text of the enrollment rank tag's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "A small tag reading \"#2 at UW by enrollment (2025–26)\" below a course's grade chart, above its course Guide tags."
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -2236,7 +2236,7 @@ msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogTitle"
-msgstr "In the {year} Guide"
+msgstr "In UW's {year} course Guide"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -4386,6 +4386,12 @@ msgstr "Usually fall"
 msgid "search.offering.spring"
 msgstr "Usually spring"
 
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "UW enrollment report, {year}"
+
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
@@ -4478,12 +4484,6 @@ msgstr "UW-Madison Registrar grade reports"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison Semesters"
-
-#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr "UW's official enrollment report, {year} (Data, Academic Planning & Institutional Research)"
 
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id

@@ -13,11 +13,12 @@ import Icon from "../../../ui/icon/icon.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { richParts } from "../../../ui/rich-text/rich-text.ts";
+import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 
 interface Props {
   rank: EnrollmentRank;
-  /** The page's report context; the report names DAPIR's list too. */
+  /** The page's report context; the report names UW's enrollment report too. */
   report: DataIssueContext;
 }
 const { rank, report } = Astro.props;
@@ -50,7 +51,11 @@ const rankReport: DataIssueContext = {
     <SourceAttribution
       links={[
         { label: t(m.rankDocument, { year }), href: rank.url, external: true },
-        { label: t(m.savedCopy), href: rank.archiveUrl, external: true },
+        {
+          label: t(m.savedCopy),
+          href: enrollmentReportHref(rank.archiveUrl),
+          external: true,
+        },
       ]}
       report={rankReport}
     />

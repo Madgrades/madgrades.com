@@ -27,14 +27,13 @@ export const courseTagsMessages = {
   },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
-    message:
-      "UW's official enrollment report, {year} (Data, Academic Planning & Institutional Research)",
+    message: "UW enrollment report, {year}",
     comment:
-      "Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses. Data, Academic Planning & Institutional Research is the name of UW–Madison's office that publishes it. {year} is an academic year such as 2025–26.",
+      "Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.",
   },
   catalogTitle: /*i18n*/ {
     id: "courseTags.catalogTitle",
-    message: "In the {year} Guide",
+    message: "In UW's {year} course Guide",
     comment:
       "Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.",
   },

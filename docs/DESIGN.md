@@ -200,7 +200,7 @@ the page, scroll position, Labs flags or NEW bar.
 - The Labs line and the NEW bar never move these sideways; the bar only
   moves the header down.
 - Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
-  every page kind at 375px and on desktop.
+  every page kind at 320px, 375px, a tablet and desktop.
 
 ### Footnotes (owner, 2026-12-11)
 

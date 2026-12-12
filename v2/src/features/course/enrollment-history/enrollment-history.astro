@@ -1,10 +1,21 @@
 ---
-// Students enrolled in a course each fall and spring, as a line with a dot
-// per term, folded away under a toggle below the grade content. A term with
-// no count breaks the line. Its rules ride inline with it, so only pages
-// that show it pay for them (the course page's CSS is near its budget).
-import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
-import { PDF_ARCHIVE_URL } from "../../../domain/course/term-source.ts";
+// Students enrolled in a course each fall and spring, as one bar per term,
+// folded away under a toggle below the grade content. Terms are discrete,
+// so no line joins them (docs/DESIGN.md, Charts); a term with no count has
+// no bar. Its rules ride inline with it, so only pages that show it pay for
+// them (the course page's CSS is near its budget).
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import {
+  INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE,
+  type EnrollmentPoint,
+} from "../../../domain/course/enrollment-history.ts";
+import {
+  buildTermCitations,
+  termCitationId,
+} from "../../../domain/course/term-citations.ts";
+import type { TermSource } from "../../../domain/course/term-source.ts";
+import { termFromCode, type Term } from "../../../domain/terms/term.ts";
+import { termFootnoteMark } from "../../../domain/share/footnote-mark.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -14,8 +25,13 @@ import {
   gridPath,
   percent,
 } from "../../../ui/chart-geometry/chart-geometry.ts";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
-import RichText from "../../../ui/rich-text/rich-text.astro";
+import SaveImage from "../../../ui/save-image/save-image.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { sourceAttributionMessages as sm } from "../../../ui/source-attribution/source-attribution.messages.ts";
+import TermReportScript from "../../../ui/term-report-link/term-report-script.astro";
+import { termSourceLinksMarkup } from "../../../ui/term-report-link/term-source-links.ts";
 import { countAxis, labelledIndexes } from "./enrollment-axis.ts";
 import { enrollmentHistoryCss } from "./enrollment-history-css.ts";
 import { enrollmentHistoryMessages as m } from "./enrollment-history.messages.ts";
@@ -25,8 +41,23 @@ interface Props {
   points: readonly EnrollmentPoint[];
   /** The CSV download's file name, without its extension. */
   downloadName: string;
+  /** Page context for the "Report a data issue" disclosure under the chart. */
+  report: DataIssueContext;
+  /**
+   * Each term's place in its Departmental Instructional Report, by term
+   * code; without any, the card credits the reports in one line.
+   */
+  sources: ReadonlyMap<number, TermSource>;
+  /**
+   * The first term GPA by term shows above, so a later start here is said,
+   * with why, beside the chart.
+   */
+  gpaFirstTerm?: Term | undefined;
+  /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
+  imageTitle: string;
 }
-const { points, downloadName } = Astro.props;
+const { points, downloadName, report, imageTitle, sources, gpaFirstTerm } =
+  Astro.props;
 
 const width = 1000;
 const height = 160;
@@ -36,25 +67,107 @@ const axis = countAxis(
 const step = 1 / Math.max(points.length, 1);
 const xOf = (index: number) => (index + 0.5) * step;
 const yOf = (students: number) => 1 - students / axis.max;
-// One path of runs of consecutive counts: a term without one starts a new
-// run, so no line crosses it.
-let line = "";
-let previous = false;
-points.forEach((point, index) => {
+// One bar per term with a count, centred in its slot, as wide as the GPA
+// chart's bars at most.
+const slotWidth = width * step;
+const barWidth = Math.min(28, Math.max(3, slotWidth * 0.66));
+const bars = points.flatMap((point, index) => {
   if (point.students === undefined) {
-    previous = false;
-    return;
+    return [];
   }
-  const x = coordinate(xOf(index) * width);
-  const y = coordinate(yOf(point.students) * height);
-  line += `${previous ? "L" : "M"}${x},${y}`;
-  previous = true;
+  const y = yOf(point.students) * height;
+  return [
+    {
+      soFar: point.soFar,
+      x: coordinate(xOf(index) * width - barWidth / 2),
+      y: coordinate(y),
+      width: coordinate(barWidth),
+      height: coordinate(Math.max(1, height - y)),
+    },
+  ];
 });
 const names = points.map((point) => termName(point.term));
+// A term in progress says so wherever its count is read: tip and table.
+const labels = points.map((point, index) =>
+  point.students !== undefined && point.soFar
+    ? t(m.termSoFar, { term: names[index] ?? "" })
+    : (names[index] ?? ""),
+);
+const gapLabel = (point: EnrollmentPoint) =>
+  point.students === undefined && point.missing === "not-offered"
+    ? t(m.notOffered)
+    : t(m.noCount);
+const soFarIndex = points.findIndex(
+  (point) => point.students !== undefined && point.soFar,
+);
+const soFarTerm = soFarIndex === -1 ? undefined : names[soFarIndex];
+// GPA by term can start years earlier: the Instructional Reports start in
+// Fall 2006, and some courses have no count in their early reports. Its end
+// differs only by a term in progress, which the "so far" key explains.
+const firstCode = points[0]?.term.code;
+const reportsFirst = termFromCode(INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE);
+const startNote =
+  gpaFirstTerm === undefined ||
+  firstCode === undefined ||
+  gpaFirstTerm.code >= firstCode
+    ? undefined
+    : firstCode === INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE &&
+        reportsFirst !== undefined
+      ? t(m.reportsStart, {
+          reportsFirst: termName(reportsFirst),
+          gpaFirst: termName(gpaFirstTerm),
+        })
+      : t(m.countsStart, {
+          first: names[0] ?? "",
+          gpaFirst: termName(gpaFirstTerm),
+        });
+// Each term's column is a keyboard stop named by its tip, as GPA by term's.
+const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
+// Each term's Departmental Instructional Report, cited as the grade charts
+// cite their grade reports; a table count's § links to its term's row.
+const citationIdPrefix = "enrollment-term";
+const citations = buildTermCitations({
+  terms: points.flatMap((point, index) =>
+    point.students === undefined
+      ? []
+      : [{ termCode: point.term.code, termLabel: names[index] ?? "" }],
+  ),
+  sources,
+  reportable: true,
+  report: "instructional",
+});
+const hasSources = citations.length > 0;
+const citationOf = new Map(
+  citations.map((citation) => [citation.termCode, citation]),
+);
+const pdfLabel = (pages: string | undefined) =>
+  pages === undefined
+    ? t(sm.rowInstructionalPdf)
+    : t(sm.rowInstructionalPdfWithPages, { pages });
+const csvLabel = t(sm.csv);
+const reportTitle = t(sm.reportIssue);
 const first = names[0] ?? "";
 const last = names.at(-1) ?? "";
+// One term reads as itself, not "Spring 2024 to Spring 2024".
+const span = points.length === 1 ? first : t(m.span, { first, last });
+const summary =
+  points.length === 1
+    ? t(m.summaryOne, { term: first })
+    : t(m.summary, { first, last });
+// A phone's plot is about four term names wide: two names on a short
+// range, where each is centred under its bar, and three on a long one,
+// where the ends sit against the plot's edges.
 const desktopLabels = labelledIndexes(points.length, 4);
-const phoneLabels = labelledIndexes(points.length, 3);
+const phoneLabels = labelledIndexes(points.length, points.length <= 4 ? 2 : 3);
+const edgeLabels = points.length >= 5;
+const tickLeft = (index: number) =>
+  !edgeLabels
+    ? xOf(index)
+    : index === 0
+      ? 0
+      : index === points.length - 1
+        ? 1
+        : xOf(index);
 const minified = enrollmentHistoryCss
   .replace(/\s+/g, " ")
   .replace(/ ?([{}:;,>]) ?/g, "$1")
@@ -73,9 +186,26 @@ const minified = enrollmentHistoryCss
   </summary>
   <ChartCard
     title={t(m.title)}
-    subtitle={t(m.span, { first, last })}
+    subtitle={span}
     downloadName={downloadName}
+    csvSource={t(m.csvSource)}
   >
+    <SaveImage
+      slot="action"
+      kind="counts"
+      title={imageTitle}
+      subtitle={span}
+      downloadName={downloadName}
+      axisLabel={t(m.axis)}
+      terms={labels}
+      values={points.map((point) => point.students)}
+      soFar={points.map((point) => point.students !== undefined && point.soFar)}
+      max={axis.max}
+      ticks={axis.ticks.map((tick) => ({
+        value: tick,
+        label: formatCompactCount(tick),
+      }))}
+    />
     <figure class="eh-chart">
       <div class="eh-axis-title" aria-hidden="true">
         {t(m.axis)}
@@ -92,7 +222,7 @@ const minified = enrollmentHistoryCss
           viewBox={`0 0 ${String(width)} ${String(height)}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={t(m.summary, { first, last })}
+          aria-label={summary}
         >
           <path
             class="eh-grid"
@@ -101,9 +231,17 @@ const minified = enrollmentHistoryCss
               width,
             )}
           />
-          <path class="eh-line" d={line} />
+          {bars.map((bar) => (
+            <rect
+              class:list={["eh-bar", { "eh-so-far": bar.soFar }]}
+              x={bar.x}
+              y={bar.y}
+              width={bar.width}
+              height={bar.height}
+            />
+          ))}
         </svg>
-        <div class="eh-columns" aria-hidden="true">
+        <div class="eh-columns">
           {points.map((point, index) => (
             <div
               class:list={[
@@ -111,18 +249,14 @@ const minified = enrollmentHistoryCss
                 xOf(index) > 0.5 ? "eh-end" : "eh-start",
               ]}
               style={`left:${percent(index * step)};width:${percent(step)};--at:50%`}
-              tabindex="-1"
+              role="img"
+              tabindex={index === 0 ? "0" : "-1"}
+              aria-labelledby={`${tipIdPrefix}-${String(index)}`}
             >
-              {point.students !== undefined && (
-                <span
-                  class="eh-dot"
-                  style={`top:${percent(yOf(point.students))}`}
-                />
-              )}
-              <span class="eh-tip">
-                <strong>{names[index]}</strong>
+              <span class="eh-tip" id={`${tipIdPrefix}-${String(index)}`}>
+                <strong>{labels[index]}</strong>
                 {point.students === undefined
-                  ? t(m.noCount)
+                  ? gapLabel(point)
                   : t(m.students, { count: point.students })}
               </span>
             </div>
@@ -136,13 +270,13 @@ const minified = enrollmentHistoryCss
               class:list={[
                 { "eh-desktop-only": !phoneLabels.has(index) },
                 { "eh-phone-only": !desktopLabels.has(index) },
-                index === 0
+                edgeLabels && index === 0
                   ? "eh-first"
-                  : index === points.length - 1
+                  : edgeLabels && index === points.length - 1
                     ? "eh-last"
                     : undefined,
               ]}
-              style={`left:${percent(xOf(index))}`}
+              style={`left:${percent(tickLeft(index))}`}
             >
               {names[index]}
             </span>
@@ -155,33 +289,100 @@ const minified = enrollmentHistoryCss
             <tr>
               <th scope="col">{t(m.term)}</th>
               <th scope="col">{t(m.axis)}</th>
+              {hasSources && <th scope="col">{t(m.source)}</th>}
             </tr>
           </thead>
           <tbody>
-            {[...points.keys()].reverse().map((index) => {
-              const students = points[index]?.students;
-              return (
-                <tr>
-                  <th scope="row" data-sort={index}>
-                    {names[index]}
-                  </th>
-                  <td data-sort={students ?? ""}>
-                    {students === undefined
-                      ? t(m.noCount)
-                      : formatCount(students)}
-                  </td>
-                </tr>
-              );
-            })}
+            {points
+              .map((point, index) => ({ point, index }))
+              .reverse()
+              .map(({ point, index }) => {
+                const students = point.students;
+                const term = labels[index] ?? "";
+                const citation = citationOf.get(point.term.code);
+                return (
+                  <tr>
+                    <th scope="row" data-sort={index}>
+                      {term}
+                    </th>
+                    <td data-sort={students ?? ""}>
+                      {point.students === undefined
+                        ? gapLabel(point)
+                        : formatCount(point.students)}
+                      {citation !== undefined && (
+                        <a
+                          class="term-cite"
+                          href={`#${termCitationId(citationIdPrefix, citation.termCode)}`}
+                          aria-label={t(m.termCiteAria, { term })}
+                        >
+                          {termFootnoteMark}
+                        </a>
+                      )}
+                    </td>
+                    {hasSources && (
+                      <td class="source-cell">
+                        {citation !== undefined && (
+                          <span
+                            class="source-cell-inner"
+                            set:html={
+                              termSourceLinksMarkup({
+                                pdfHref: citation.pdfHref,
+                                pdfLabel: pdfLabel(citation.pdfPages),
+                                csvHref: citation.csvHref,
+                                csvLabel,
+                                csvWrapClass: "source-csv-wrap",
+                                report:
+                                  citation.report === undefined
+                                    ? undefined
+                                    : {
+                                        className: "source-report-btn",
+                                        row: citation.report,
+                                        label: t(sm.rowReportAria, { term }),
+                                        title: reportTitle,
+                                      },
+                              }).html
+                            }
+                          />
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                );
+              })}
           </tbody>
         </table>
+        <TermReportScript />
       </div>
     </figure>
-    <p slot="footer" class="eh-source">
-      <RichText
-        message={t(m.source)}
-        links={[{ href: `${PDF_ARCHIVE_URL}/tree/main/dir`, external: true }]}
-      />
-    </p>
+    <div class="eh-notes">
+      <p>
+        {t(m.definition)}
+        <HelpTip text={t(m.definitionHelp)} align="end" />
+      </p>
+      {soFarTerm !== undefined && (
+        <p class="eh-key">
+          <span class="eh-swatch" aria-hidden="true" />
+          {t(m.soFarKey, { term: soFarTerm })}
+        </p>
+      )}
+      {startNote !== undefined && <p>{startNote}</p>}
+    </div>
+    <SourceAttribution
+      slot="footer"
+      termCitations={citations}
+      citationIdPrefix={citationIdPrefix}
+      citedReport="instructional"
+      report={report}
+    />
   </ChartCard>
 </details>
+
+<script>
+  import { moveBetweenTermColumns } from "../../../ui/term-columns/term-column-keys.ts";
+
+  for (const group of document.querySelectorAll(
+    ".enrollment-history .eh-columns",
+  )) {
+    moveBetweenTermColumns(group, ".eh-column");
+  }
+</script>

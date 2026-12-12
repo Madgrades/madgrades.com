@@ -98,6 +98,19 @@ describe("coursePageCourseFromWire termSources", () => {
     ]);
     expect(fromFallback?.view.termSources).toEqual([sampleWireSource]);
   });
+
+  it("reads where each term's enrollment comes from, empty when absent", () => {
+    expect(
+      coursePageCourseFromWire(baseCourse)?.view.enrollmentSources,
+    ).toEqual([]);
+    const parsed = coursePageCourseFromWire({
+      ...baseCourse,
+      enrollmentSources: [create(TermSourceSchema, sampleWireSource)],
+    });
+    expect(parsed?.view.enrollmentSources).toEqual([sampleWireSource]);
+    // Grade sources stay their own.
+    expect(parsed?.view.termSources).toEqual([]);
+  });
 });
 
 describe("coursePageCourseFromWire course tags", () => {

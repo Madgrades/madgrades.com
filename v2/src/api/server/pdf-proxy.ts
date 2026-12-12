@@ -1,6 +1,13 @@
 const TERM_CODE_RE = /^\d{3,4}$/;
 const PDF_ARCHIVE_RAW_BASE =
-  "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/grades";
+  "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main";
+
+/**
+ * The archived Registrar reports the site opens inline: the grade report
+ * (`grades/<term>-grades.pdf`) and the Departmental Instructional Report
+ * the enrollment counts come from (`dir/<term>-dir.pdf`).
+ */
+export type ArchivedReport = "grades" | "dir";
 
 const PASSTHROUGH_HEADERS = [
   "accept-ranges",
@@ -10,7 +17,7 @@ const PASSTHROUGH_HEADERS = [
 ] as const;
 
 /**
- * Streams a UW-Madison registrar grade report PDF from madgrades-pdf-archive
+ * Streams a UW-Madison registrar report PDF from madgrades-pdf-archive
  * with `Content-Type: application/pdf` and `Content-Disposition: inline` so
  * browsers open it inline at `#page=<N>` instead of forcing a file download.
  */
@@ -18,13 +25,15 @@ export async function handlePdfSourceRequest(
   term: string | undefined,
   request: Request,
   fetchFn: typeof fetch = fetch,
+  report: ArchivedReport = "grades",
 ): Promise<Response> {
   if (term === undefined || !TERM_CODE_RE.test(term)) {
     return new Response("Not found", { status: 404 });
   }
+
   return proxyPdf(
-    `${PDF_ARCHIVE_RAW_BASE}/${term}-grades.pdf`,
-    `${term}-grades.pdf`,
+    `${PDF_ARCHIVE_RAW_BASE}/${report}/${term}-${report}.pdf`,
+    `${term}-${report}.pdf`,
     request,
     fetchFn,
   );
@@ -82,4 +91,12 @@ export async function proxyPdf(
     status: upstream.status,
     headers,
   });
+}
+
+/** Streams a term's Departmental Instructional Report (`/sources/dir`). */
+export function handleDirPdfRequest(
+  term: string | undefined,
+  request: Request,
+): Promise<Response> {
+  return handlePdfSourceRequest(term, request, fetch, "dir");
 }

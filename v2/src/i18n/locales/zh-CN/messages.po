@@ -665,6 +665,12 @@ msgstr "{page} · 来源：UW-Madison 教务处成绩报告"
 msgid "footer.uptime"
 msgstr "在线率 {percent}%"
 
+#. Muted line under a course's grade chart comparing its last 5 years with all time; {recentName} and {allName} are the legend's names ('Last 5 yrs', 'All time'), {recent} and {all} term spans such as 'Fall 2021 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.fiveYearBaselineNote"
+msgstr "{recentName}：本课程 {recent} 的 A 到 F 成绩。{allName}：{all}。"
+
 #. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
@@ -700,6 +706,12 @@ msgstr "{subject}（{count}）"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.subjectAverage"
 msgstr "{subject} 平均"
+
+#. Muted line under a course's grade chart compared with its subject's average, saying what the average counts; {range} is a term span such as 'Fall 2006 to Spring 2026'.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.subjectBaselineNote"
+msgstr "{subject} 平均：{range} 期间 {subject} 所有课程的全部 A 到 F 成绩，包括本课程。"
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts

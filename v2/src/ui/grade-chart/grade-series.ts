@@ -8,6 +8,8 @@ export interface GradeSeries {
   readonly tone: "primary" | "compare";
   readonly grades: Grades;
   readonly nonLetter?: NonLetterGrades | undefined;
+  /** A page for what the series counts, such as a subject average's subject. */
+  readonly href?: string | undefined;
   /** This series' GPA calculation further down the page, for the legend's dagger. */
   readonly footnote?: FootnoteRef | undefined;
   /**

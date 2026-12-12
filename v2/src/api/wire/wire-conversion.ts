@@ -342,6 +342,7 @@ export function coursePageCourseFromWire(
       termSources: termSourcesFromWire(
         page.termSources.length > 0 ? page.termSources : fallbackTermSources,
       ),
+      enrollmentSources: termSourcesFromWire(page.enrollmentSources),
     },
   };
 }

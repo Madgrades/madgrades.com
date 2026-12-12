@@ -14,7 +14,7 @@ export const flagRegistryMessages = {
   },
   enrollmentHistoryAlt: /*i18n*/ {
     id: "flagRegistry.enrollmentHistoryAlt",
-    message: "A line chart of students enrolled in a course each term",
+    message: "A bar chart of students enrolled in a course each term",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
   prerequisitesTitle: /*i18n*/ {

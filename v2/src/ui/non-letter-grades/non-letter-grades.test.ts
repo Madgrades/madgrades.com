@@ -100,6 +100,31 @@ describe("NonLetterGrades", () => {
     expect(html).not.toContain("<details");
   });
 
+  it("draws each bar as long as its share of all grades", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(NonLetterGrades, {
+      props: {
+        nonLetter: nonLetterFromCounts({
+          S: 50,
+          U: 0,
+          CR: 0,
+          N: 0,
+          P: 1,
+          I: 0,
+          NW: 0,
+          NR: 0,
+          Other: 0,
+        }),
+        afTotal: 49,
+        mode: "expanded",
+      },
+    });
+    // S is half of all 100 grades, so half the track, not the full track
+    // as the most common grade; P is 1%, with no 2% floor.
+    expect(html).toMatch(/class="bar-fill[^"]*" style="width:50%"/);
+    expect(html).toMatch(/class="bar-fill[^"]*" style="width:1%"/);
+  });
+
   it("labels the active series in expanded mode when scoped", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(NonLetterGrades, {

@@ -4,7 +4,6 @@ export const coursePageMessages = {
     message:
       "{codes} UW Madison course grade distribution and average GPA over time or by instructor.",
   },
-  cumulative: /*i18n*/ { id: "course.cumulative", message: "Whole course" },
   chartTitle: /*i18n*/ {
     id: "course.chartTitle",
     message: "{course}: {selection}",
@@ -59,13 +58,9 @@ export const coursePageMessages = {
   },
   gpaTitle: /*i18n*/ {
     id: "course.gpaTitle",
-    message: "Average GPA: whole course vs. {instructor}",
-  },
-  courseCumulative: /*i18n*/ {
-    id: "course.courseCumulative",
-    message: "Whole course",
+    message: "GPA by term, {instructor}",
     comment:
-      "The whole course's line on the GPA chart, beside an instructor's.",
+      "The GPA by term card's header when an instructor is picked. The chart draws the instructor's line beside all instructors', and its legend names both.",
   },
   instructorAndTerm: /*i18n*/ {
     id: "course.instructorAndTerm",
@@ -90,11 +85,11 @@ export const coursePageMessages = {
   },
   clearInstructor: /*i18n*/ {
     id: "course.clearInstructor",
-    message: "Clear {name}",
+    message: "Remove {name}",
   },
   clearTerm: /*i18n*/ {
     id: "course.clearTerm",
-    message: "Clear {term}",
+    message: "Remove {term}",
   },
   semesterAllPill: /*i18n*/ {
     id: "course.semesterAllPill",
@@ -102,7 +97,7 @@ export const coursePageMessages = {
   },
   clearTimeframe: /*i18n*/ {
     id: "course.clearTimeframe",
-    message: "Clear timeframe",
+    message: "Reset timeframe",
   },
   customRangeLabel: /*i18n*/ {
     id: "course.customRangeLabel",
@@ -112,7 +107,31 @@ export const coursePageMessages = {
     id: "course.allInstructors",
     message: "All instructors",
     comment:
-      "Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.",
+      "Names the course's grades from every instructor: the grey series beside a picked instructor in the grade and GPA by term charts, the GPA by term line with no instructor picked, and the Sources heading before its range of semesters.",
+  },
+  seriesAllSemesters: /*i18n*/ {
+    id: "course.seriesAllSemesters",
+    message: "All semesters",
+    comment:
+      "The grade chart's grey series beside a picked semester, in its legend, tips and table headers: every semester's grades from all instructors.",
+  },
+  seriesEveryone: /*i18n*/ {
+    id: "course.seriesEveryone",
+    message: "All semesters, all instructors",
+    comment:
+      "The grade chart's grey series beside a picked instructor in a picked semester, in its legend, tips and table headers. Also the course comparison page's label for a course with no semester or instructor picked.",
+  },
+  seriesTimeframeEveryone: /*i18n*/ {
+    id: "course.seriesTimeframeEveryone",
+    message: "{timeframe}, all instructors",
+    comment:
+      "The grade chart's grey series beside a picked instructor in a picked semester, when a timeframe such as 'Last 5 yrs' is chosen.",
+  },
+  seriesCustomEveryone: /*i18n*/ {
+    id: "course.seriesCustomEveryone",
+    message: "Custom range, all instructors",
+    comment:
+      "The grade chart's grey series beside a picked instructor in a picked semester, when a custom range of semesters is chosen.",
   },
   filteredToRange: /*i18n*/ {
     id: "course.filteredToRange",

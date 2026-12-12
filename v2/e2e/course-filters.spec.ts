@@ -225,7 +225,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(sheet).toBeHidden();
 
     // Tapping the semester pill's clear button removes termCode and keeps instructorId.
-    const clearTerm = page.getByRole("link", { name: "Clear Spring 2022" });
+    const clearTerm = page.getByRole("link", { name: "Remove Spring 2022" });
     await expect(clearTerm).toBeVisible();
     await clearTerm.click();
     await expect(page).toHaveURL(`${physics104Url}?instructorId=${bonner}`);
@@ -349,7 +349,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       '.quick-pills [data-focus-picker="instructor"]',
     );
     await expect(activeInstBtn).toContainText("GAGE BONNER");
-    const clearInst = page.getByRole("link", { name: "Clear GAGE BONNER" });
+    const clearInst = page.getByRole("link", { name: "Remove GAGE BONNER" });
     await expect(clearInst).toBeVisible();
     await clearInst.click();
     await expect(page).toHaveURL(physics104Url);

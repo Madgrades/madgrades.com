@@ -433,7 +433,7 @@ msgstr "{course}，{term}，{count, plural, other {# 个班次}}"
 msgid "course.chartTitle"
 msgstr "{course}：{selection}"
 
-#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
+#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: All instructors' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
@@ -581,7 +581,7 @@ msgstr "{name} 在所选范围内没有成绩记录，已改显示全部学期�
 msgid "gradeChart.noNonLetterToCompare"
 msgstr "{name}没有可比较的 A 至 F 以外的成绩。"
 
-#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'All instructors: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
@@ -599,7 +599,7 @@ msgstr "{name}：{gpa}（仅 {count, plural, other {# 个成绩}}）"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}：A 至 F 成绩来自{letter}。A 至 F 以外的成绩来自{nonLetter}。"
 
-#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. Table and CSV column header when two series are compared, such as 'All instructors: grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
@@ -620,7 +620,7 @@ msgstr "{name}：无成绩"
 msgid "gradeChart.share"
 msgstr "{name}：占比"
 
-#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
+#. Screen-reader table column header when two series are compared, such as 'All instructors: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.shareLettersNamed"
@@ -776,40 +776,16 @@ msgstr "{timeframe}，{instructor}"
 msgid "course.cardTitleTimeframe"
 msgstr "{timeframe}，所有教师"
 
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a timeframe such as 'Last 5 yrs' is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesTimeframeEveryone"
+msgstr "{timeframe}，所有教师"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
-
-#. Source link to the Guide edition the prerequisites come from
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.citation"
-msgstr "{year} Guide"
-
-#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceNoPage"
-msgstr "{year} 年 Guide"
-
-#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSource"
-msgstr "{year} 年 Guide，第 {page} 页"
-
-#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.guide"
-msgstr "{year} Undergraduate Guide"
-
-#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
-#. js-lingui-explicit-id
-#: src/ui/source-attribution/source-attribution.messages.ts
-msgid "sourceAttribution.guideWithPage"
-msgstr "{year} Undergraduate Guide（第 {page} 页）"
 
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
@@ -878,7 +854,7 @@ msgstr "700+"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "课程成绩图下方有一行文字，写着“2025–26 UW 选课人数第 4 名”，下面是该课程的 Guide 标签。"
+msgstr "“课程详情”部分，其中“规模”一行写着“2025–26 UW 选课人数第 4 名”。"
 
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
@@ -1052,11 +1028,11 @@ msgstr "全部课程"
 msgid "instructor.cumulative"
 msgstr "全部课程"
 
-#. Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.
+#. Names the course's grades from every instructor: the grey series beside a picked instructor in the grade and GPA by term charts, the GPA by term line with no instructor picked, and the Sources heading before its range of semesters.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.allInstructors"
-msgstr "全部讲师"
+msgstr "所有教师"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -1102,6 +1078,12 @@ msgstr "已全部保存"
 msgid "termDetail.allSemesters"
 msgstr "所有学期"
 
+#. The grade chart's grey series beside a picked semester, in its legend, tips and table headers: every semester's grades from all instructors.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesAllSemesters"
+msgstr "所有学期"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
@@ -1117,6 +1099,12 @@ msgstr "所有学期，{instructor}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleScopeAll"
+msgstr "所有学期，所有教师"
+
+#. The grade chart's grey series beside a picked instructor in a picked semester, in its legend, tips and table headers. Also the course comparison page's label for a course with no semester or instructor picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesEveryone"
 msgstr "所有学期，所有教师"
 
 #. Timeframe preset showing all historical grades.
@@ -1307,11 +1295,6 @@ msgstr "平均 GPA 按 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、
 msgid "gpaTrend.courseAverages"
 msgstr "平均 GPA 从约 {start}（{startYears}）变为约 {end}（{endYears}）。"
 
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.gpaTitle"
-msgstr "平均 GPA：整门课程 vs. {instructor}"
-
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -1490,6 +1473,12 @@ msgstr "取消"
 msgid "shortlist.viewCards"
 msgstr "卡片"
 
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "课程目录第 {page} 页"
+
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1591,26 +1580,6 @@ msgid "majorsPage.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.clear"
-msgstr "清除"
-
-#. js-lingui-explicit-id
-#: src/features/directories/instructors-page/instructors-page.messages.ts
-msgid "instructorsDir.clear"
-msgstr "清除"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearInstructor"
-msgstr "清除 {name}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTerm"
-msgstr "清除 {term}"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr "全部清空"
@@ -1637,14 +1606,18 @@ msgid "searchBox.clear"
 msgstr "清除搜索"
 
 #. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTimeframe"
-msgstr "清除时间范围"
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
+msgstr "清除搜索"
 
-#. Accessible label for the close button of a menu shown as a sheet on phones.
 #. js-lingui-explicit-id
-#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
-msgid "overlayMenu.close"
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.clear"
+msgstr "清除搜索"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
 msgstr "关闭"
 
 #. Accessible label for closing the Share drawer
@@ -1656,6 +1629,18 @@ msgstr "关闭"
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.close"
+msgstr "关闭"
+
+#. Accessible label for the close button of a menu shown as a sheet on phones.
+#. js-lingui-explicit-id
+#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
+msgid "overlayMenu.close"
+msgstr "关闭"
+
+#. Accessible name of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
@@ -1975,7 +1960,7 @@ msgstr "没有先修要求的课程，按有多少其他课程（直接或通过
 #. js-lingui-explicit-id
 #: src/features/course/course-requisites/course-requisites.messages.ts
 msgid "courseRequisites.gloss"
-msgstr "需要先修的课程，来自 UW 的 Guide"
+msgstr "需要先修的课程，来自 UW 课程目录"
 
 #. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
@@ -2075,6 +2060,12 @@ msgstr "自定义范围，{instructor}"
 msgid "course.cardTitleCustom"
 msgstr "自定义范围，所有教师"
 
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a custom range of semesters is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesCustomEveryone"
+msgstr "自定义范围，所有教师"
+
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -2122,11 +2113,6 @@ msgstr "发送邮件即可申请删除账号，或查看、更正我们保存的
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsRegions"
 msgstr "根据你所在的地区，你可能享有更多权利，例如反对我们使用你的信息或向当地数据保护机构投诉。如果你位于欧盟或英国：我们处理你的信息是为了提供你请求的服务、运行和保护 Madgrades（我们的合法利益），以及在获得你同意的情况下使用广告 Cookie。Madgrades 在美国运行，因此你的信息将在美国处理。"
-
-#. js-lingui-explicit-id
-#: src/ui/sponsor-banner/sponsor-banner.messages.ts
-msgid "sponsor.dismiss"
-msgstr "关闭"
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id
@@ -2355,19 +2341,19 @@ msgstr "起始学期"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.subtitle"
-msgstr "来自 {year} Undergraduate Guide"
+msgstr "出自威斯康星大学麦迪逊分校 {year} 课程目录（Guide）"
 
 #. Source link to the Guide's PDF when its page is unknown
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.citationNoPage"
-msgstr "来自 UW {year} Guide"
+msgstr "出自 UW {year} 课程目录"
 
-#. Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 Guide, page 834'
+#. Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.citation"
-msgstr "来自 UW {year} Guide，第 {page} 页"
+msgstr "出自 UW {year} 课程目录，第 {page} 页"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -2458,6 +2444,12 @@ msgstr "GPA {gpa}，{years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "各学期 GPA"
+
+#. The GPA by term card's header when an instructor is picked. The chart draws the instructor's line beside all instructors', and its legend names both.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "各学期 GPA，{instructor}"
 
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
@@ -2608,12 +2600,6 @@ msgstr "A 至 F 以外的成绩 (%)"
 msgid "ai.grok"
 msgstr "Grok"
 
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
-msgstr "Guide 第 {page} 页"
-
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
@@ -2643,11 +2629,11 @@ msgstr "隐藏近 5 年对比"
 msgid "course.hideLast5Years"
 msgstr "隐藏近 5 年叠加"
 
-#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. Tooltip on the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.dismiss"
-msgstr "隐藏此栏"
+msgid "betaBanner.dismissHint"
+msgstr "隐藏此栏 30 天"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -2743,7 +2729,7 @@ msgstr "在对话中输入 @ 并选择 Madgrades。然后尽管提问。"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.guideLabel"
-msgstr "{year} Guide 中"
+msgstr "UW {year} 课程目录中"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -3066,6 +3052,18 @@ msgstr "Madgrades 不运营这个网站，也无法为它担保。请谨慎提�
 msgid "header.home"
 msgstr "Madgrades 首页"
 
+#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
+
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
+msgstr "Madgrades 自动解读威斯康星大学麦迪逊分校课程目录（Guide），可能会出错。选课前请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.openSource"
@@ -3095,18 +3093,6 @@ msgstr "Madgrades 不隶属于 UW-Madison。你的勾选只保存在此浏览器
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
 msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科和教师轻松搜索。它免费、开源，由 UW-Madison 的学生和校友共同维护。"
-
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
-msgstr "Madgrades 自动读取 Guide，可能会出错。选课前请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
-
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr "Madgrades 自动读取 Guide，可能出错。请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -3295,7 +3281,7 @@ msgstr "报告中无人数"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.requiredForNone"
-msgstr "{year} Guide 中没有课程把 {code} 列为先修要求。"
+msgstr "{year} 课程目录中没有课程把 {code} 列为先修要求。"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -3511,13 +3497,13 @@ msgstr "非官方信息，可能有误或已过时。"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
-msgstr "非官方信息，可能有误或已过时。请查看官方 <0>Guide</0> 和你的 <1>Degree Audit（DARS）</1>。"
+msgstr "非官方信息，可能有误或已过时。请查看<0>威斯康星大学麦迪逊分校官方课程目录（Guide）</0>和你的 <1>Degree Audit（DARS）</1>。"
 
 #. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.noticeShort"
-msgstr "非官方信息。选课前请查看 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>。"
+msgstr "非官方信息。选课前请查看<0>威斯康星大学麦迪逊分校课程目录（Guide）</0>和你的 <1>Degree Audit (DARS)</1>。"
 
 #. Label before a row of course codes
 #. js-lingui-explicit-id
@@ -3991,6 +3977,16 @@ msgid "entitySelect.remove"
 msgstr "移除 {name}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr "移除 {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr "移除 {term}"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.remove"
 msgstr "移除对比"
@@ -4154,6 +4150,11 @@ msgstr "先修要求：以下全部都需要。"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "重置"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
+msgstr "重置时间范围"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -4722,7 +4723,7 @@ msgstr "小型成绩图包含从 {first} 到 {last} 的每个学期。"
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看官方 Guide 和 DARS。"
+msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看 UW 官方课程目录和 DARS。"
 
 #. Footer toggle label to turn winter snowfall animation on or off.
 #. js-lingui-explicit-id
@@ -5072,6 +5073,17 @@ msgstr "测试页面"
 msgid "gpaTrend.campusChange"
 msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05。"
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.noneInGuide"
+msgstr "课程目录没有列出这门课程的先修要求。"
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
+msgstr "课程目录对这份列表的说明没有写明需要修其中几门课程，所以我们不把它列为必修，也不放进修课顺序。"
+
 #. Search engine description of a major's page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -5092,17 +5104,6 @@ msgstr "成绩记录最多的院系。"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary1"
 msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处发布的统计报告，不包含任何学生个人信息。"
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.noneInGuide"
-msgstr "Guide 没有列出这门课程的先修要求。"
-
-#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.unstatedHelp"
-msgstr "指南对这份列表的说明没有写明需要修其中几门课程，所以我们不把它列为必修，也不放进修课顺序。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5135,7 +5136,7 @@ msgstr "教务处会隐去人数少于 5 人的班级的成绩（显示为 ***�
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.pageDescription"
-msgstr "UW-Madison {code}（{title}）的先修要求，以及把它列为先修要求的课程，来自 {year} Guide，并附每门课程的成绩。"
+msgstr "UW-Madison {code}（{title}）的先修要求，以及把它列为先修要求的课程，来自 UW {year} 课程目录，并附每门课程的成绩。"
 
 #. Description of a screenshot.
 #. js-lingui-explicit-id
@@ -5502,6 +5503,36 @@ msgstr "UW-Madison 注册处成绩报告"
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison 学期"
 
+#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guide"
+msgstr "UW {year} 课程目录"
+
+#. Source link to the Guide edition the prerequisites come from
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
+msgstr "UW {year} 课程目录"
+
+#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceNoPage"
+msgstr "UW {year} 课程目录"
+
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guideWithPage"
+msgstr "UW {year} 课程目录，第 {page} 页"
+
+#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as 'UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSource"
+msgstr "UW {year} 课程目录，第 {page} 页"
+
 #. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -5579,19 +5610,19 @@ msgstr "vs. 近 5 年"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.unclear"
-msgstr "我们无法完整读懂这些先修要求，所以无法替你核对。Guide 的原文在下方。"
+msgstr "我们无法完整读懂这些先修要求，所以无法替你核对。课程目录的原文在下方。"
 
 #. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noRequirements"
-msgstr "我们无法从 Guide 中读取该专业的要求。<0>请查看 Guide 页面。</0>"
+msgstr "我们无法从课程目录中读取该专业的要求。<0>请查看它在课程目录中的页面。</0>"
 
 #. Shown on a requirement group when the Guide's wording didn't say how many are needed
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleUnstated"
-msgstr "我们无法判断这些课程你需要修几门。请查看 Guide。"
+msgstr "我们无法判断这些课程你需要修几门。请查看课程目录。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5658,7 +5689,7 @@ msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，�
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogTags"
-msgstr "Guide 中这门课程可计入的要求"
+msgstr "课程目录中这门课程可计入的要求"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -5759,17 +5790,6 @@ msgstr "重建时我们把每份成绩报告重新过了一遍，修正了发现
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindAudience"
 msgstr "可选对象"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
-msgstr "整门课程"
-
-#. The whole course's line on the GPA chart, beside an instructor's.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.courseCumulative"
-msgstr "整门课程"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

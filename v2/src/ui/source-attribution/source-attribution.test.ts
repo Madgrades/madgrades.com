@@ -65,7 +65,7 @@ describe("SourceAttribution", () => {
         },
       },
     });
-    expect(html).toContain("2026-27 Undergraduate Guide (p. 757)");
+    expect(html).toContain("UW&#39;s 2026-27 course catalog, page 757");
     expect(html).toContain('href="https://example.com/undergrad.pdf#page=757"');
     expect(html).toContain(
       encodeURIComponent("Guide: https://example.com/undergrad.pdf#page=757"),

@@ -17,6 +17,8 @@ interface Row {
   /** A menu, closed with Escape: its close button shows only on phones. */
   readonly menu?: boolean;
   readonly pending?: string;
+  /** Opens with a combobox's list open, which the first Escape closes. */
+  readonly listOpen?: boolean;
 }
 
 const rows: readonly Row[] = [
@@ -30,6 +32,7 @@ const rows: readonly Row[] = [
         .first()
         .click(),
     surface: (page) => page.locator("dialog#course-filters"),
+    listOpen: true,
   },
   {
     popup: "search filters sheet",
@@ -190,7 +193,72 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await page.goBack();
       await expect(page).toHaveURL(/\/about$/);
     });
+
+    // Escape closes the popup and gives back its entry, wherever focus is
+    // inside it (a combobox keeps Escape only while its list is open).
+    test(`Escape closes the ${row.popup} and gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        row.phoneOnly === true && testInfo.project.name !== "phone",
+        "inline on wide screens",
+      );
+      test.fixme(row.pending !== undefined, row.pending);
+      await page.goto("/about");
+      await page.goto(row.url);
+      const url = page.url();
+
+      await row.open(page);
+      await expect(row.surface(page)).toBeVisible();
+
+      if (row.listOpen === true) {
+        const list = row.surface(page).locator("[role=combobox]:focus");
+        await expect(list).toHaveAttribute("aria-expanded", "true");
+        await page.keyboard.press("Escape");
+        await expect(list).toHaveAttribute("aria-expanded", "false");
+        await expect(row.surface(page)).toBeVisible();
+      }
+      await page.keyboard.press("Escape");
+      await expect(row.surface(page)).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
   }
+
+  // A subject picker with typed text: Escape closes its list, then clears
+  // the text, then closes the sheet and gives back its entry.
+  test("Escape steps out of the search filters' subject picker", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/search?query=calculus");
+    const url = page.url();
+    await page
+      .locator("[data-opens-sheet='search-filters']:visible")
+      .first()
+      .click();
+    const sheet = page.locator("dialog#search-filters");
+    await expect(sheet).toBeVisible();
+    const box = sheet.getByRole("combobox", { name: /subjects/i });
+    await box.click();
+    await box.pressSequentially("comp");
+    await expect(sheet.getByRole("option").first()).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveValue("");
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
 
   // Its Cancel button closes the dialog itself (<form method="dialog">),
   // which must give back the entry too.

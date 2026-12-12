@@ -20,7 +20,6 @@ describe("SectionNav", () => {
     expect(html).toContain("On this page");
     expect(html).toContain('href="#instructors"');
     expect(html).toContain('href="#requisites"');
-    expect(html).not.toContain("<script");
   });
 
   it("writes its rules only when asked, once per page", async () => {

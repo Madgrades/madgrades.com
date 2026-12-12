@@ -885,9 +885,10 @@ const navSections: readonly (NavSection & { where: "main" | "rail" })[] =
 const showNav = navSections.length > 2;
 // On a phone the bar holds at the top only inside its containing block, so
 // the columns dissolve into the page and it stays up past the main column,
-// through the sections that follow it.
-const phoneFlowCss =
-  "@media (max-width:767px){.with-section-nav.course-page{gap:var(--space-5)}.with-section-nav .layout,.with-section-nav .layout>.main,.with-section-nav .layout>.rail{display:contents}}";
+// through the sections that follow it. From 768px the filter card and the
+// rail's gaps tighten so the requisites start on the first screen.
+const layoutCss =
+  "@media (max-width:767px){.with-section-nav.course-page{gap:var(--space-5)}.with-section-nav .layout,.with-section-nav .layout>.main,.with-section-nav .layout>.rail{display:contents}}@media (min-width:768px){.with-section-nav .layout>.rail{gap:var(--space-5)}.with-section-nav .filters-col{gap:var(--space-2)}.with-section-nav.course-page .filters{gap:var(--space-3);padding:var(--space-3)}.with-section-nav .rail .course-filters-wrap,.with-section-nav .rail .course-filters{gap:var(--space-3)}.with-section-nav .rail .timeframe-field{display:grid;grid-template-columns:1fr auto;align-items:center;gap:var(--space-1) var(--space-2)}.with-section-nav .rail .timeframe-presets{grid-column:1/-1}.with-section-nav .rail .custom-range:not([open]){grid-row:1;grid-column:2}.with-section-nav .rail .custom-range[open]{grid-column:1/-1}.with-section-nav .rail .rail-section .prerequisites-link{border-top:0;padding-top:0}.with-section-nav .rail-section:has(>.course-tags){padding-top:var(--space-4);border-top:1px solid var(--color-divider)}}";
 const tagsInRail = sectionNav && hasTags;
 const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
 ---
@@ -1148,7 +1149,7 @@ const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
           </ChartCard>
           {showNav && (
             <>
-              <style is:inline set:html={phoneFlowCss} />
+              <style is:inline set:html={layoutCss} />
               <SectionNav sections={navSections} place="bar" withStyle />
             </>
           )}

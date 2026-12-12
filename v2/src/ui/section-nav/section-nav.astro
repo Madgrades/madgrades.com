@@ -43,3 +43,15 @@ const titleId = `section-nav-${place}`;
     ))}
   </ul>
 </nav>
+
+<script>
+  import { watchSections } from "./section-spy.ts";
+
+  if (!CSS.supports("selector(:target-current)")) {
+    for (const nav of document.querySelectorAll<HTMLElement>(
+      ".section-nav-bar",
+    )) {
+      watchSections(nav);
+    }
+  }
+</script>

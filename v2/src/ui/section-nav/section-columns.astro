@@ -10,7 +10,7 @@ interface Props {
 }
 const { on } = Astro.props;
 const css =
-  "@media (min-width:1024px){.section-columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:var(--space-7)}.section-columns>.rail{display:flex;flex-direction:column;gap:var(--space-6);align-self:stretch;min-width:0}.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}}@media (max-width:1023px){.section-columns,.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6)}.section-columns>.rail{display:contents}.with-section-nav .section-nav-bar{display:block}.with-section-nav .section-nav-rail{display:none}html:has(.with-section-nav){scroll-padding-top:64px}}";
+  "@media (min-width:1024px){.section-columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:var(--space-7)}.section-columns>.rail{display:flex;flex-direction:column;gap:var(--space-6);align-self:stretch;min-width:0}.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}}@media (max-width:1023px){.section-columns,.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6)}.section-columns>.rail{display:contents}.with-section-nav .section-nav-bar{display:block}.with-section-nav .section-nav-rail{display:none}html:has(.with-section-nav){scroll-padding-top:52px}}";
 ---
 
 {on ? (

@@ -31,32 +31,42 @@ export const sectionNavCss = `
   top: 0;
   z-index: 20;
   margin-inline: calc(var(--space-4) * -1);
-  padding: var(--space-1) var(--space-4);
+  padding: 0 var(--space-2);
   background: var(--color-bg);
   border-bottom: 1px solid var(--color-divider);
 }
 .section-nav-bar .section-nav-list {
+  gap: 0;
   overflow-x: auto;
   scrollbar-width: none;
   mask-image: linear-gradient(to right, var(--color-text) calc(100% - var(--space-6)), transparent);
 }
+/* Text tabs: a 40px bar, each tab's tap area 2px taller on both sides. */
 .section-nav-bar a {
+  position: relative;
+  min-height: 40px;
   padding: 0 var(--space-3);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  background: var(--color-tint);
-  border-radius: 999px;
+  color: var(--color-text-muted);
 }
-/* Browsers with CSS scroll markers mark the section on screen; others
-   show plain links, with no script either way. */
+.section-nav-bar a::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+/* The section on screen: CSS scroll markers where the browser has them
+   (no script), else section-spy.ts sets aria-current. */
 .section-nav-list {
   scroll-target-group: auto;
 }
-.section-nav-bar a:target-current {
-  color: var(--color-accent-text);
-  background: var(--color-accent);
+.section-nav-bar a:target-current,
+.section-nav-bar a[aria-current] {
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--color-accent);
 }
-.section-nav-rail a:target-current {
+.section-nav-rail a:target-current,
+.section-nav-rail a[aria-current] {
   color: var(--color-text);
   font-weight: 600;
 }
@@ -90,31 +100,26 @@ export const sectionNavCss = `
 }
 @media (max-width: 767px) {
   html:has(.with-section-nav) {
-    scroll-padding-top: 64px;
+    scroll-padding-top: 52px;
   }
 }
 @media (min-width: 768px) {
   .with-section-nav .section-nav-bar {
     display: none;
   }
-  .with-section-nav /* Browsers with CSS scroll markers mark the section on screen; others
-   show plain links, with no script either way. */
-.section-nav-list {
-  scroll-target-group: auto;
-}
-.section-nav-bar a:target-current {
-  color: var(--color-accent-text);
-  background: var(--color-accent);
-}
-.section-nav-rail a:target-current {
-  color: var(--color-text);
-  font-weight: 600;
-}
-.section-nav-rail {
+  .with-section-nav .section-nav-rail {
     display: block;
   }
-  .with-section-nav .rail {
-    align-self: stretch;
+}
+/* A short screen keeps the list in place rather than covering the page. */
+@media (max-height: 560px) {
+  .section-nav-rail {
+    position: static;
+  }
+}
+@media print {
+  .section-nav {
+    display: none;
   }
 }
 `;

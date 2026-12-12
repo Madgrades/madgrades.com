@@ -123,9 +123,6 @@
 .compare-picker-option-code {
   font-size: var(--font-size-xs);
   color: var(--color-accent);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .compare-picker-option-title {
@@ -134,9 +131,8 @@
   font-weight: 600;
   line-height: 1.25;
   color: var(--color-heading);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Names wrap, never truncate (docs/DESIGN.md). */
+  overflow-wrap: anywhere;
 }
 
 .compare-picker-option-right {

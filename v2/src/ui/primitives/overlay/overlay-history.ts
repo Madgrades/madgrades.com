@@ -194,6 +194,10 @@ export function formSubmissionUrl(form: HTMLFormElement): string {
  */
 export function watchOverlays(styles: string): void {
   openStyles = styles;
+  // A popup an island opened before this ran gets its styles now.
+  if (overlays().some((sheet) => sheet.open)) {
+    ensureSheetStyles();
+  }
   // A reload on a popup's entry starts with it closed; drop the stale
   // entry's state so opening it again pushes one fresh entry.
   if (overlayInState(history.state) !== undefined) {

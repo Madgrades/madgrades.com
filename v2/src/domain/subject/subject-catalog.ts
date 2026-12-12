@@ -216,12 +216,3 @@ export function splitByRecentOffering(
     ? { kind: "all-older", older }
     : { kind: "current", current, older };
 }
-
-/**
- * The year an older course last ran at the latest, given the newest term in
- * the data: the recent window is that term and the 8 before it, so the
- * newest term outside it is the same season 3 years earlier.
- */
-export function notOfferedSinceYear(newestTerm: Term): number {
-  return newestTerm.year - 3;
-}

@@ -48,6 +48,7 @@ import type {
 } from "../../domain/listing/list-views.ts";
 import { noGrades, type Grades } from "../../domain/grades/grades.ts";
 import type { OfferingEnrollment } from "../../domain/course/enrollment-history.ts";
+import type { SubjectEnrollment } from "../../domain/subject/subject-enrollment.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
 import type { WhereToStart } from "../../domain/prerequisites/starting-course.ts";
 import {
@@ -67,6 +68,7 @@ import {
   instructorFromWire,
   instructorOfferingsFromWire,
   offeringEnrollmentFromWire,
+  subjectEnrollmentFromWire,
   searchViewFromWire,
   suggestFromWire,
   instructorPageFromWire,
@@ -638,6 +640,27 @@ export class VisitorApi {
             o,
           )
           .then(whereToStartFromWire),
+      ),
+    );
+  }
+
+  /**
+   * The students enrolled in a subject's courses each term, with their
+   * sources. Undefined when the subject doesn't exist.
+   */
+  subjectEnrollment(code: string): Promise<SubjectEnrollment | undefined> {
+    return this.#cached(`subject-enrollment:${code}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.subjectPages
+          .showSubjectPage(
+            {
+              name: `subjects/${code}`,
+              pageSize: 1,
+              includeEnrollment: true,
+            },
+            o,
+          )
+          .then(subjectEnrollmentFromWire),
       ),
     );
   }

@@ -43,10 +43,6 @@ export const courseFiltersMessages = {
     message: "Apply",
     comment: "Submit button for a custom semester range.",
   },
-  allSemestersFor: /*i18n*/ {
-    id: "courseFilters.allSemestersFor",
-    message: "All semesters ({name})",
-  },
   allSemesters: /*i18n*/ {
     id: "courseFilters.allSemesters",
     message: "All semesters",

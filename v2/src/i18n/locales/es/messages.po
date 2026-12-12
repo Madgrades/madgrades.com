@@ -761,11 +761,6 @@ msgstr "Todos los semestres"
 msgid "courseFilters.allSemesters"
 msgstr "Todos los semestres"
 
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.allSemestersFor"
-msgstr "Todos los semestres ({name})"
-
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts

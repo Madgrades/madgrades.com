@@ -96,17 +96,16 @@ const termOptions: SelectOption[] = terms.map((term) => ({
   label: termName(term),
   note: note(term.gpa),
 }));
-// As v1 did, each "All" choice names what the other picker narrows it to.
+// As v1 did, "All instructors" names the semester the other picker narrows it to.
 const chosenTerm = terms.find((term) => term.code === termCode);
 const chosenInstructor = instructors.find((i) => i.id === instructorId);
 const allInstructors =
   chosenTerm === undefined
     ? t(m.allInstructors)
     : t(m.allInstructorsIn, { term: termName(chosenTerm) });
-const allSemesters =
-  chosenInstructor === undefined
-    ? t(m.allSemesters)
-    : t(m.allSemestersFor, { name: chosenInstructor.name });
+// The Instructor field beside it already names the chosen instructor, and
+// a long name would not fit after "All semesters".
+const allSemesters = t(m.allSemesters);
 const noResults = t(entitySelectMessages.noResults);
 const showTimeframe =
   timeframe !== undefined &&

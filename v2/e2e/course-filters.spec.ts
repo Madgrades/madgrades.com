@@ -48,7 +48,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await context.setOffline(false);
     await pick(semesters(page), "All semesters");
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
   });
 
   test("a failed page load leaves the pickers on what is shown", async ({
@@ -108,7 +108,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(semesters(page)).toHaveValue("Spring 2022");
     await pick(semesters(page), "All semesters");
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
 
     await page.goBack();
     await expect(page).toHaveURL(bonnerSpring);
@@ -122,7 +122,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
 
     await page.goForward();
     await expect(page).not.toHaveURL(/termCode=/);
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: whole course vs. GAGE BONNER",
     );
@@ -147,7 +147,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await page.mouse.up();
     await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
     await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
-    await expect(semesters(page)).toHaveValue("All semesters (GAGE BONNER)");
+    await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
       "General Physics: whole course vs. GAGE BONNER",
     );
@@ -279,9 +279,18 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       "Semesters",
     ]);
 
-    // Picking from it filters the page, as on a phone.
+    // Picking from it filters the page, as on a phone. The picker is the
+    // only place the rail names the instructor, and the Semesters "All"
+    // choice stays short enough to read.
     await pick(picker(page, "Instructor"), "GAGE BONNER");
     await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
+    await expect(picker(page, "Instructor")).toHaveValue("GAGE BONNER");
+    await expect(rail.getByText("GAGE BONNER", { exact: true })).toHaveCount(0);
+    await expect(semesters(page)).toHaveValue("All semesters");
+
+    // "All instructors" clears the choice.
+    await pick(picker(page, "Instructor"), "All instructors");
+    await expect(page).not.toHaveURL(/instructorId=/);
   });
 
   test("mobile quick-action row keeps Semester, Instructor, and Compare on one row and opens Instructor picker in Filters sheet", async ({

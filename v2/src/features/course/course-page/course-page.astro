@@ -37,7 +37,8 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { coursePath } from "../../../domain/url/entity-path.ts";
+import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
@@ -80,6 +81,7 @@ import {
   headingListings,
   scopeTitle,
   selectionLabel,
+  cumulativeTermRange,
   termRangeLabel,
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -239,6 +241,18 @@ const primarySubjectAbbr =
     : primarySubject.abbreviation.trim() === ""
       ? primarySubject.name
       : primarySubject.abbreviation;
+const extraTimeframeParams = timeframeQueryParams(
+  { timeframe: effectiveTimeframe, source: timeframeSource },
+  Astro.url.searchParams,
+);
+const subjectGradedRange =
+  subjectBaseline === undefined
+    ? undefined
+    : cumulativeTermRange({
+        cumulativeGpaSeries: [],
+        gpaSeries: subjectBaseline.gpaSeries,
+        range: subjectBaseline.range,
+      });
 const scopedSubjectBaseline =
   !comparing && subjectBaseline !== undefined
     ? scopeSubjectToTimeframe(
@@ -261,6 +275,28 @@ const activeSubjectBaseline =
         grades: scopedSubjectBaseline.grades,
         label: subjectAverageLabel,
         abbr: primarySubjectAbbr,
+        // The subject's page, over the timeframe the average was summed
+        // for (all time when the course fell back to it), shows what the
+        // average counts and its sources.
+        href:
+          primarySubject === undefined
+            ? undefined
+            : `${subjectPath(primarySubject)}${queryString(
+                timeframeQueryParams(
+                  {
+                    timeframe: scopedSubjectBaseline.effectiveTimeframe,
+                    source: "url",
+                  },
+                  new URLSearchParams(),
+                ),
+              )}`,
+        // Graded terms only, as summed: all time's API range also spans
+        // terms with only grades outside A to F.
+        range: termRangeLabel(
+          scopedSubjectBaseline.effectiveBounds === undefined
+            ? subjectGradedRange
+            : scopedSubjectBaseline.range,
+        ),
       }
     : undefined;
 const subjectBaselineActive = activeSubjectBaseline !== undefined;
@@ -349,6 +385,7 @@ const series: GradeSeries[] = comparing
           tone: "primary",
           grades: activeSubjectBaseline.grades,
           nonLetter: scopedSubjectBaseline?.nonLetter,
+          href: activeSubjectBaseline.href,
         },
         {
           name: courseListings.main.label,
@@ -381,6 +418,27 @@ const series: GradeSeries[] = comparing
             modeSpans: modeSpansOf(view.selection),
           },
         ];
+// What a compared baseline counts, in one line under the chart: the
+// subject average's courses and terms, or the two spans of a last 5 years
+// comparison.
+const heroRange = termRangeLabel(scoped.cumulativeRange);
+const fiveYearRange = termRangeLabel(fiveYear?.cumulativeRange);
+const baselineNote =
+  activeSubjectBaseline?.range !== undefined
+    ? t(m.subjectBaselineNote, {
+        subject: activeSubjectBaseline.abbr,
+        range: activeSubjectBaseline.range,
+      })
+    : activeFiveYearBaseline !== undefined &&
+        fiveYearRange !== undefined &&
+        heroRange !== undefined
+      ? t(m.fiveYearBaselineNote, {
+          recentName: activeFiveYearBaseline.label,
+          recent: fiveYearRange,
+          allName: allTimeLabel,
+          all: heroRange,
+        })
+      : undefined;
 // The card's header says which semesters and instructors the chart counts,
 // not the course, since the page title names it. The legend names each
 // series when a filter draws two.
@@ -399,7 +457,6 @@ const cardTitle = comparing
       : scopeCardTitle;
 const chartTitle = t(m.chartTitle, { course: title, selection: cardTitle });
 const range = termRangeLabel(scoped.selectionRange);
-const heroRange = termRangeLabel(scoped.cumulativeRange);
 const headlineIsSelection = comparing && scoped.grades.kind === "graded";
 // A term filter already names its term, so its span would repeat it.
 const selectionSpan = view.selection.termCode === undefined ? range : undefined;
@@ -423,10 +480,6 @@ const headingFallbackNotice =
   scoped.fallback?.kind === "retired-course"
     ? t(m.fallbackRetired, { term: termName(scoped.fallback.lastTerm) })
     : undefined;
-const extraTimeframeParams = timeframeQueryParams(
-  { timeframe: effectiveTimeframe, source: timeframeSource },
-  Astro.url.searchParams,
-);
 const courseUrl = coursePath(course);
 const resetFiltersHref =
   scopedActive || hasNonDefaultCookie
@@ -1020,6 +1073,7 @@ const compareHeading = t(pm.headingAdd, {
                 title={chartTitle}
                 series={series}
                 caption="hidden"
+                note={baselineNote}
               />
             )}
             <SourceAttribution

@@ -58,6 +58,13 @@ export interface BarSeries {
   readonly name: string;
   readonly tone: GradeSeries["tone"];
   readonly legend: string;
+  /**
+   * With an `href`: the legend split around the series' name, so the name
+   * alone links there whatever order the translation puts it in.
+   */
+  readonly linked?:
+    | { readonly href: string; readonly before: string; readonly after: string }
+    | undefined;
   readonly footnote: GradeSeries["footnote"];
 }
 
@@ -161,6 +168,18 @@ function barsOf(
   return { kind, series, columns, max, ticks: axisTicks(max) };
 }
 
+const nameSlot = "\u0000";
+
+function linkedLegend(s: LetterSeries, gpa: string): BarSeries["linked"] {
+  if (s.href === undefined) {
+    return undefined;
+  }
+  const [before = "", after = ""] = t(m.legend, { name: nameSlot, gpa }).split(
+    nameSlot,
+  );
+  return { href: s.href, before, after };
+}
+
 function letterBars(letters: readonly LetterSeries[]): Bars {
   const shares = letters.map((s) => sharesOf(s.counts));
   return barsOf(
@@ -172,6 +191,7 @@ function letterBars(letters: readonly LetterSeries[]): Bars {
         name: s.name,
         gpa: formatShortGpa(gpaOf(s.counts)),
       }),
+      linked: linkedLegend(s, formatShortGpa(gpaOf(s.counts))),
       footnote: s.footnote,
     })),
     letters.map((s) => mostCommonGrade({ kind: "graded", counts: s.counts })),

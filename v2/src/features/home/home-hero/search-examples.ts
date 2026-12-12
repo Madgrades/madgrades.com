@@ -48,7 +48,7 @@ export const searchExampleCourses: readonly SearchExample[] = [
   { query: "General Chemistry I", number: "103", title: "General Chemistry I" },
   { query: "Chem 103", number: "103", title: "General Chemistry I" },
   { query: "Chem 104", number: "104", title: "General Chemistry II" },
-  { query: "Organic Chemistry", number: "345", title: "Organic Chemistry II" },
+  { query: "Organic Chemistry", number: "343", title: "Organic Chemistry I" },
   { query: "Chem 343", number: "343", title: "Organic Chemistry I" },
   { query: "Chem 345", number: "345", title: "Organic Chemistry II" },
   { query: "Bio 101", number: "101", title: "Animal Biology" },
@@ -158,7 +158,11 @@ export const searchExampleCourses: readonly SearchExample[] = [
     number: "101",
     title: "Introduction to Philosophy",
   },
-  { query: "Ethics", number: "241", title: "Introductory Ethics" },
+  {
+    query: "Ethics",
+    number: "461",
+    title: "Data and Algorithms: Ethics and Policy",
+  },
   { query: "Logic", number: "211", title: "Elementary Logic" },
   {
     query: "History 101",
@@ -209,10 +213,10 @@ export const searchExampleCourses: readonly SearchExample[] = [
   },
   {
     query: "African American Studies",
-    number: "231",
-    title: "Introduction to African American History",
+    number: "156",
+    title: "Black Music and American Cultural History",
   },
-  { query: "Folklore", number: "100", title: "Introduction to Folklore" },
+  { query: "Folklore", number: "210", title: "The African Storyteller" },
   {
     query: "Astron 103",
     number: "103",
@@ -243,11 +247,11 @@ export const searchExampleCourses: readonly SearchExample[] = [
     title: "Managing Organizations",
   },
   {
-    query: "Operations Management",
+    query: "Supply Chain Management",
     number: "300",
     title: "Operations and Supply Chain Management",
   },
-  { query: "Consumer Science", number: "657", title: "Consumer Behavior" },
+  { query: "Consumer Science", number: "111", title: "Financial Life Skills" },
   {
     query: "Personal Finance",
     number: "275",
@@ -261,7 +265,7 @@ export const searchExampleCourses: readonly SearchExample[] = [
   { query: "Music 113", number: "113", title: "Music in Performance" },
   { query: "Varsity Band", number: "42", title: "Varsity Band" },
   { query: "Concert Choir", number: "50", title: "Concert Choir" },
-  { query: "Drawing I", number: "232", title: "Life Drawing I" },
+  { query: "Drawing I", number: "112", title: "Drawing for Non-Art Majors" },
   {
     query: "Theatre 120",
     number: "120",
@@ -274,8 +278,8 @@ export const searchExampleCourses: readonly SearchExample[] = [
   },
   {
     query: "Intro to Media Production",
-    number: "155",
-    title: "Introduction to Digital Media Production",
+    number: "355",
+    title: "Introduction to Media Production",
   },
   {
     query: "Contemporary Hollywood Cinema",
@@ -326,7 +330,11 @@ export const searchExampleCourses: readonly SearchExample[] = [
     number: "318",
     title: "Principles of Wildlife Ecology",
   },
-  { query: "Entomology", number: "302", title: "Introduction to Entomology" },
+  {
+    query: "Entomology",
+    number: "201",
+    title: "Insects and Human Culture-A Survey Course in Entomology",
+  },
   { query: "Physics in the Arts", number: "109", title: "Physics in the Arts" },
   { query: "Genetics 466", number: "466", title: "Principles of Genetics" },
   {

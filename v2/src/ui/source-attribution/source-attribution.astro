@@ -58,6 +58,17 @@ interface Props {
   scope?: string | undefined;
   /** Which Registrar report the citations link; the grade report by default. */
   citedReport?: CitedReport | undefined;
+  /**
+   * A source other than the Registrar's reports, such as the Guide: its
+   * links, shown as one source line in place of a term's.
+   */
+  links?: readonly SourceLink[] | undefined;
+}
+
+interface SourceLink {
+  readonly label: string;
+  readonly href: string;
+  readonly external: boolean;
 }
 
 const {
@@ -73,15 +84,10 @@ const {
   report,
   scope,
   citedReport = "grades",
+  links,
 } = Astro.props;
 
-interface SourceLink {
-  readonly label: string;
-  readonly href: string;
-  readonly external: boolean;
-}
-
-const singleTermLinks: SourceLink[] = [];
+const singleTermLinks: SourceLink[] = [...(links ?? [])];
 if (termSource !== undefined && termLabel !== undefined) {
   const pages = formatPdfPages(termSource);
   const pdfHref = inlinePdfHref(termSource);

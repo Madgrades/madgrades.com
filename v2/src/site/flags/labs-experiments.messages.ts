@@ -18,4 +18,39 @@ export const labsExperimentsMessages = {
       "A GPA by term chart with a straight line rising through the dots.",
     comment: "Alt text of the GPA trend line's picture on the Labs page",
   },
+  enrollmentRankTitle: /*i18n*/ {
+    id: "labsExperiments.enrollmentRank.title",
+    message: "Biggest courses at UW",
+    comment: "Name of an experiment on the Labs page",
+  },
+  enrollmentRankSummary: /*i18n*/ {
+    id: "labsExperiments.enrollmentRank.summary",
+    message:
+      'Tags UW\'s 100 largest courses by enrollment on their course pages, such as "#2 at UW by enrollment".',
+    comment:
+      "One line on the Labs page saying what the enrollment rank tag does",
+  },
+  enrollmentRankPictureAlt: /*i18n*/ {
+    id: "labsExperiments.enrollmentRank.pictureAlt",
+    message:
+      'A small tag reading "#2 at UW by enrollment (2025–26)" below a course\'s grade chart, above its course Guide tags.',
+    comment: "Alt text of the enrollment rank tag's picture on the Labs page",
+  },
+  catalogTagsTitle: /*i18n*/ {
+    id: "labsExperiments.catalogTags.title",
+    message: "Breadth and Gen Ed tags",
+    comment: "Name of an experiment on the Labs page",
+  },
+  catalogTagsSummary: /*i18n*/ {
+    id: "labsExperiments.catalogTags.summary",
+    message:
+      'Shows what the course catalog says a course counts toward, such as "Breadth: Humanities" or "Quantitative Reasoning A", under its grades.',
+    comment: "One line on the Labs page saying what the catalog tags do",
+  },
+  catalogTagsPictureAlt: /*i18n*/ {
+    id: "labsExperiments.catalogTags.pictureAlt",
+    message:
+      'Small tags such as "Breadth: Humanities" and "Level: Intermediate" under a course\'s grade chart, with a note to check the official Guide and DARS.',
+    comment: "Alt text of the catalog tags' picture on the Labs page",
+  },
 };

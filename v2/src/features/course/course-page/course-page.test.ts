@@ -1,4 +1,8 @@
 import { getContainerRenderer } from "@astrojs/preact/container-renderer";
+import type {
+  CatalogDesignations,
+  EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
@@ -119,6 +123,8 @@ async function render(
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
     enrollment?: readonly EnrollmentPoint[];
+    enrollmentRank?: EnrollmentRank;
+    designations?: CatalogDesignations;
   } = {},
   requestUrl?: string,
 ) {
@@ -1083,5 +1089,48 @@ describe("CoursePage enrollment history", () => {
     expect(html.indexOf("enrollment-history")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
     );
+  });
+});
+
+describe("CoursePage Labs course tags", () => {
+  const enrollmentRank: EnrollmentRank = {
+    rank: 4,
+    students: 2394,
+    academicYear: "2025-26",
+    url: "https://uwmadison.box.com/s/example",
+    archiveUrl: "https://example.org/dapir.xlsx",
+  };
+  const designations: CatalogDesignations = {
+    catalogCode: "COMP SCI 577",
+    academicYear: "2026-27",
+    url: "https://guide.wisc.edu/pdf/courses.pdf",
+    archiveUrl: "https://example.org/courses.pdf",
+    page: 811,
+    designations: [
+      { category: "Level", value: "Advanced", someSections: false },
+    ],
+  };
+  const unfiltered = { instructorId: undefined, termCode: undefined };
+
+  it("adds nothing, not even CSS, when neither tag is shown", async () => {
+    const html = await render(unfiltered);
+    expect(html).not.toContain('class="course-tag');
+    expect(html).not.toContain(".course-tag-note{");
+    expect(html).not.toContain("data-enrollment-rank");
+    expect(html).not.toContain("data-catalog-tags");
+  });
+
+  it("puts both tags under the grade chart, the rank first, with their CSS once", async () => {
+    const html = await render(unfiltered, {}, { enrollmentRank, designations });
+    const heading = headingOf(html);
+    // Nothing new above the GPA: the top screen is the name, GPA and chart.
+    expect(heading).not.toContain("data-enrollment-rank");
+    expect(heading).not.toContain("data-catalog-tags");
+    const chart = html.indexOf('id="grade-chart"');
+    expect(chart).toBeLessThan(html.indexOf("data-enrollment-rank"));
+    expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
+      html.indexOf("data-catalog-tags"),
+    );
+    expect(html.match(/\.course-tag-note\{/g)).toHaveLength(1);
   });
 });

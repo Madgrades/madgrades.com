@@ -54,6 +54,81 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
   }
 });
 
+// PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
+// and the Guide's designations. Its all-time GPA also differs from its last
+// 5 years', so its heading shows the "last 5 yrs" hint.
+const psychology = "/courses/ngri/introduction-to-psychology";
+
+test.describe(
+  "course above the fold with Labs tags",
+  { tag: "@journey:course" },
+  () => {
+    for (const [name, width, height] of [
+      ["375x812", 375, 812],
+      ["1366x768", 1366, 768],
+    ] as const) {
+      test(`the tags leave the GPA and grade chart where they are at ${name}`, async ({
+        browser,
+        baseURL,
+      }) => {
+        async function tops(
+          flags: string,
+        ): Promise<{ gpa: number; chart: number; tag: number }> {
+          const context = await browser.newContext({
+            viewport: { width, height },
+          });
+          if (flags !== "") {
+            await context.addCookies([
+              { name: "mg_labs", value: flags, url: baseURL ?? "" },
+            ]);
+          }
+          const page = await context.newPage();
+          await page.goto(psychology);
+          // Each top is measured from the course heading's top, so the
+          // click's scroll doesn't matter. The Labs pill's own effect on the
+          // header is "Labs flags above the fold" below.
+          const top = async (selector: string): Promise<number> =>
+            page
+              .locator(selector)
+              .first()
+              .evaluate(
+                (el) =>
+                  el.getBoundingClientRect().top -
+                  (document
+                    .querySelector(".course-heading")
+                    ?.getBoundingClientRect().top ?? 0),
+              );
+          const gpa = await top(".course-heading .gpa");
+          const chart = await top("#grade-chart");
+          let tag = -1;
+          if (flags !== "") {
+            // Opening the rank's note moves nothing above it either.
+            const summary = page.locator("[data-enrollment-rank] > summary");
+            tag = await top("[data-enrollment-rank] > summary");
+            await summary.click();
+            await expect(
+              page.locator("[data-enrollment-rank] .course-tag-source"),
+            ).toBeVisible();
+            expect(await top(".course-heading .gpa")).toBe(gpa);
+            expect(await top("#grade-chart")).toBe(chart);
+          }
+          await context.close();
+          return { gpa, chart, tag };
+        }
+
+        const off = await tops("");
+        const on = await tops("enrollment-rank_catalog-tags");
+        expect(off.gpa).toBeGreaterThan(0);
+        expect(off.chart).toBeGreaterThan(off.gpa);
+        expect(Math.abs(on.gpa - off.gpa)).toBeLessThanOrEqual(4);
+        expect(Math.abs(on.chart - off.chart)).toBeLessThanOrEqual(4);
+        // Nothing new above the GPA or the chart: the tags come after it.
+        expect(on.tag).toBeGreaterThan(on.chart);
+      });
+    }
+  },
+);
+
 test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
@@ -215,10 +290,6 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await context.close();
   });
 });
-
-// PSYCH 202's all-time GPA differs from its last 5 years', so its heading
-// shows the "last 5 yrs" hint. In the e2e fixture (e2e/fixture/).
-const psychology = "/courses/ngri/introduction-to-psychology";
 
 // Each language's hint, so a longer translation that wraps fails too.
 const hintText: Readonly<Record<string, RegExp>> = {

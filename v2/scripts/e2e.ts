@@ -24,7 +24,7 @@ import { freePort, startApiV2, waitForCourseData } from "./api-v2.ts";
  * overrides it, as the API's own CI does with a pull request's image.
  */
 const pinnedImage =
-  "ghcr.io/madgrades/api-v2@sha256:40f775800c2edc692d4a4f54c5e8678d218a574f22847d5b4fed5038b93e053b";
+  "ghcr.io/madgrades/api-v2@sha256:c050fe73c54cdf9fa622a784f5638fa6f9a9949af67bc0c903dac9196b37c367";
 const image = process.env.E2E_API_IMAGE ?? pinnedImage;
 const fixture = join(import.meta.dirname, "..", "e2e", "fixture");
 
@@ -78,6 +78,8 @@ try {
     SITE_ORIGIN: origin,
     TRUSTED_PROXY: "false",
     ANALYTICS: "off",
+    // Specs see the cache their own requests fill, as before.
+    CACHE_WARMUP: "false",
     // A flag key for this run only, which e2e/flags.spec.ts signs with.
     MADGRADES_FLAG_KEY: randomBytes(32).toString("base64url"),
   };

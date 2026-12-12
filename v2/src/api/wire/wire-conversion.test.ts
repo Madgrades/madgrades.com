@@ -4,7 +4,10 @@ import {
   CourseSchema,
 } from "../../gen/madgrades/v2/course_pb.ts";
 import {
+  CatalogDesignationsSchema,
+  CatalogDesignations_DesignationSchema,
   CoursePageCourseSchema,
+  EnrollmentRankSchema,
   TermSourceSchema,
 } from "../../gen/madgrades/v2/course_page_pb.ts";
 import {
@@ -110,6 +113,77 @@ describe("coursePageCourseFromWire termSources", () => {
   });
 });
 
+describe("coursePageCourseFromWire course tags", () => {
+  const baseCourse = create(CoursePageCourseSchema, {
+    course: create(CourseSchema, {
+      name: "courses/ngri",
+      code: "ngri",
+      number: "202",
+      title: "Introduction to Psychology",
+      subjects: ["subjects/920"],
+    }),
+  });
+
+  it("leaves both out when the API sends neither", () => {
+    const parsed = coursePageCourseFromWire(baseCourse);
+    expect(parsed?.view.enrollmentRank).toBeUndefined();
+    expect(parsed?.view.designations).toBeUndefined();
+  });
+
+  it("reads the enrollment rank and the Course Designation line", () => {
+    const parsed = coursePageCourseFromWire({
+      ...baseCourse,
+      enrollmentRank: create(EnrollmentRankSchema, {
+        rank: 4,
+        students: 2394,
+        academicYear: "2025-26",
+        url: "https://uwmadison.box.com/s/example",
+        archiveUrl: "https://github.com/example",
+      }),
+      designations: create(CatalogDesignationsSchema, {
+        catalogCode: "PSYCH 202",
+        academicYear: "2026-27",
+        url: "https://guide.wisc.edu/pdf/courses.pdf",
+        archiveUrl: "https://github.com/example/courses.pdf",
+        page: 811,
+        designations: [
+          create(CatalogDesignations_DesignationSchema, {
+            category: "Breadth",
+            value: "Social Science",
+          }),
+          create(CatalogDesignations_DesignationSchema, {
+            category: "Honors",
+            value: "Honors Optional (%)",
+            someSections: true,
+          }),
+        ],
+      }),
+    });
+    expect(parsed?.view.enrollmentRank).toEqual({
+      rank: 4,
+      students: 2394,
+      academicYear: "2025-26",
+      url: "https://uwmadison.box.com/s/example",
+      archiveUrl: "https://github.com/example",
+    });
+    expect(parsed?.view.designations).toEqual({
+      catalogCode: "PSYCH 202",
+      academicYear: "2026-27",
+      url: "https://guide.wisc.edu/pdf/courses.pdf",
+      archiveUrl: "https://github.com/example/courses.pdf",
+      page: 811,
+      designations: [
+        { category: "Breadth", value: "Social Science", someSections: false },
+        {
+          category: "Honors",
+          value: "Honors Optional (%)",
+          someSections: true,
+        },
+      ],
+    });
+  });
+});
+
 describe("suggestFromWire", () => {
   it("converts courses, subjects, and instructors from SuggestResponse", () => {
     const response = create(SuggestResponseSchema, {
@@ -175,6 +249,19 @@ describe("exact matches from the wire", () => {
     expect(view.exactMatches.map((c) => c.code)).toEqual(["BIOLOGY 130"]);
     expect(view.courses.map((c) => c.code)).toEqual(["COMP BIO 501"]);
     expect(view.total).toBe(855);
+  });
+
+  it("keeps a course's grades in the searched term only when there is one", () => {
+    const view = searchViewFromWire(
+      create(ShowSearchPageResponseSchema, {
+        courses: [
+          { ...card("COMP SCI 300", false), termGraded: 1412 },
+          { ...card("COMP SCI 400", false), termGraded: 0 },
+          card("COMP SCI 577", false),
+        ],
+      }),
+    );
+    expect(view.courses.map((c) => c.termGraded)).toEqual([1412, 0, undefined]);
   });
 
   it("flags the suggestions a subject and number name", () => {

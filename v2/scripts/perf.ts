@@ -69,7 +69,14 @@ async function startSite(
     process.execPath,
     ["dist/server/start.mjs"],
     {
-      env: { ...process.env, ...env, HOST: "127.0.0.1", PORT: String(port) },
+      env: {
+        ...process.env,
+        ...env,
+        HOST: "127.0.0.1",
+        PORT: String(port),
+        // Every timed render must be a cache miss.
+        CACHE_WARMUP: "false",
+      },
       stdio: ["ignore", "ignore", "inherit"],
     },
   );

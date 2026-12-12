@@ -88,7 +88,7 @@ test.describe("feature flags", { tag: "@journey:flags" }, () => {
     expect(headers["x-robots-tag"]).toBe("noindex");
     expect(headers.vary).toContain("Cookie");
     const pill = page.locator("[data-experiments-pill]");
-    await expect(pill).toHaveAccessibleName("1 Labs experiment on");
+    await expect(pill).toHaveAccessibleName("Labs 1: 1 experiment on");
     await expect(pill).toHaveAttribute("href", "/flags");
 
     // The same link works once.

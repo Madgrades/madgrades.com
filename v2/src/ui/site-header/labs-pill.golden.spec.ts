@@ -12,8 +12,9 @@ const firstLabs = (flagRegistry as readonly FlagDefinition[]).find(
 );
 
 async function turnOnLabs(page: Page): Promise<void> {
+  // Without a Labs flag this would quietly shoot a flags-off header.
   if (firstLabs === undefined) {
-    return;
+    throw new Error("No Labs flag in the registry: retarget this golden");
   }
   await page
     .context()

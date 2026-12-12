@@ -19,8 +19,8 @@ export const siteHeaderMessages = {
   labsOn: /*i18n*/ {
     id: "header.labsOn",
     message:
-      "{count, plural, one {# Labs experiment on} other {# Labs experiments on}}",
+      "{count, plural, one {Labs #: # experiment on} other {Labs #: # experiments on}}",
     comment:
-      "Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on",
+      "Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.",
   },
 };

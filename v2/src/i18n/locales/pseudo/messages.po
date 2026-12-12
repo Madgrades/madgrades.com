@@ -141,12 +141,6 @@ msgstr ""
 msgid "instructorsDir.totalCount"
 msgstr ""
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -217,6 +211,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
+msgstr ""
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
 msgstr ""
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.

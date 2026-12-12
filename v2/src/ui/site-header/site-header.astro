@@ -419,6 +419,14 @@ const links: readonly {
     display: none;
   }
 
+  /* Below 1200px the full bar doesn't fit beside the Labs pill, so the
+     logo drops its wordmark there; the link keeps its accessible name. */
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .bar:has(> :global(.labs-pill)) .wordmark {
+      display: none;
+    }
+  }
+
   /* Phones: the menu button, the logo in the middle and the search button,
      each in a column, so the logo is centred on the page. The menu opens
      below as a second row. */
@@ -451,7 +459,7 @@ const links: readonly {
       grid-column: 1;
       grid-row: 1;
       justify-self: start;
-      margin-left: 38px;
+      margin-left: 44px;
     }
 
     .menu-button,

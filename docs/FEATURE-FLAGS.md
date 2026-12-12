@@ -41,7 +41,7 @@ other visitors no page weight.
   sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists fixed
   pages only).
 - **The pill.** While any of their own flags are on, the header row shows
-  a "Labs 2" pill (read as "2 Labs experiments on") that links to `/flags`
+  a "Labs 2" pill (read as "Labs 2: 2 experiments on") that links to `/flags`
   (the owner) or `/labs` (everyone else). It sits in the header's one row,
   beside the menu button on phones, so turning a flag on moves nothing on
   the page (#742).

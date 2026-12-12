@@ -64,7 +64,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       context,
       baseURL,
     }) => {
-      test.skip(labsNames.length === 0, "No Labs flag to turn on.");
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
       await page.setViewportSize({ width, height });
       await page.goto(computerEngineering);
       await expect(page.locator("[data-experiments-pill]")).toHaveCount(0);
@@ -75,7 +75,7 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       ]);
       await page.goto(computerEngineering);
       const pill = page.getByRole("link", {
-        name: `${labsNames.length} Labs experiment${labsNames.length === 1 ? "" : "s"} on`,
+        name: `Labs ${labsNames.length}: ${labsNames.length} experiment${labsNames.length === 1 ? "" : "s"} on`,
       });
       await expect(pill).toBeVisible();
       await expect(pill).toHaveAttribute("href", "/labs");
@@ -83,6 +83,30 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
 
       expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
       expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
+    });
+  }
+
+  // Between the phone layout and 1200px the desktop bar is tight; the pill
+  // must never add sideways scroll there (#745 tracks what's left).
+  for (const width of [1024, 1180]) {
+    test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      await page.setViewportSize({ width, height: 768 });
+      const scrollWidth = (): Promise<number> =>
+        page.evaluate(() => document.documentElement.scrollWidth);
+      await page.goto(computerEngineering);
+      const off = await scrollWidth();
+
+      await context.addCookies([
+        { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+      ]);
+      await page.goto(computerEngineering);
+      await expect(page.locator("[data-experiments-pill]")).toBeVisible();
+      expect(await scrollWidth()).toBeLessThanOrEqual(off);
     });
   }
 });

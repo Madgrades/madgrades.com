@@ -144,12 +144,6 @@ msgstr "{count, plural, one {# profesor que empieza por {letter}} other {# profe
 msgid "instructorsDir.totalCount"
 msgstr "{count, plural, one {# profesor} other {# profesores}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, one {# experimento de Labs activado} other {# experimentos de Labs activados}}"
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -221,6 +215,12 @@ msgstr "{count, plural, one {~# estudiante calificado/año} other {~# estudiante
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, one {Labs #: # experimento activado} other {Labs #: # experimentos activados}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id

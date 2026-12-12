@@ -78,7 +78,7 @@ describe("PageLayout's beta preview", () => {
       owner: undefined,
     };
     const pill =
-      /<header[^>]*class="[^"]*site-header[\s\S]*<a[^>]*class="labs-pill[^"]*"[^>]*href="\/labs"[^>]*aria-label="2 Labs experiments on"[\s\S]*<\/header>/;
+      /<header[^>]*class="[^"]*site-header[\s\S]*<a[^>]*class="labs-pill[^"]*"[^>]*href="\/labs"[^>]*aria-label="Labs 2: 2 experiments on"[\s\S]*<\/header>/;
     const beta = await render("https://beta.madgrades.com", "/", labs);
     expect(beta).toMatch(pill);
     const production = await render("https://madgrades.com", "/", labs);
@@ -92,7 +92,7 @@ describe("PageLayout's beta preview", () => {
     });
     expect(owner).not.toContain("beta-banner");
     expect(owner).toMatch(
-      /href="\/flags"[^>]*aria-label="1 Labs experiment on"/,
+      /href="\/flags"[^>]*aria-label="Labs 1: 1 experiment on"/,
     );
   });
 

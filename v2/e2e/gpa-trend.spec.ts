@@ -31,7 +31,7 @@ test.describe("GPA trend line in Labs", { tag: "@journey:flags" }, () => {
     await expect(card.locator(".dots-layer .gpa-trend-line")).toBeVisible();
     await expect(card.locator(".dots-layer .gpa-trend-band")).toBeVisible();
     await expect(page.locator("[data-experiments-pill]")).toHaveAccessibleName(
-      "1 Labs experiment on",
+      "Labs 1: 1 experiment on",
     );
 
     // A course whose grades don't follow a line gets nothing.

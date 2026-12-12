@@ -144,12 +144,6 @@ msgstr "{count, plural, other {以 {letter} 开头的 # 位教师}}"
 msgid "instructorsDir.totalCount"
 msgstr "{count, plural, other {共 # 位教师}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, other {已开启 # 项实验室实验}}"
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -221,6 +215,12 @@ msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id

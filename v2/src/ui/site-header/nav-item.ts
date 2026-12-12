@@ -1,3 +1,8 @@
 /** The header link that is highlighted for a page. */
 export type NavItem =
-  "courses" | "subjects" | "instructors" | "semesters" | "about" | "shortlist";
+  | "courses"
+  | "subjects"
+  | "instructors"
+  | "semesters"
+  | "about"
+  | "shortlist";

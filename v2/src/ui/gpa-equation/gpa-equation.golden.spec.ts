@@ -23,8 +23,10 @@ defineGolden({
     await page.addStyleTag({
       content: "#gpa-by-term .citation-row:nth-child(n + 4) { display: none }",
     });
-    await page.locator("#gpa-by-term details.citations").evaluate((details) => {
-      (details as HTMLDetailsElement).open = true;
-    });
+    await page
+      .locator("#gpa-by-term details.citations")
+      .evaluate((details) => {
+        (details as HTMLDetailsElement).open = true;
+      });
   },
 });

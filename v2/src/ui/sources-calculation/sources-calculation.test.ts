@@ -142,9 +142,7 @@ describe("SourcesCalculation", () => {
         html,
       )?.[0] ?? "";
     const cumulative = /id="sources-cumulative"[\s\S]*$/.exec(html)?.[0] ?? "";
-    expect(selection).toContain(
-      "GPA calculation (DENISE RATTERMAN, Spring 2026)",
-    );
+    expect(selection).toContain("GPA calculation (DENISE RATTERMAN, Spring 2026)");
     expect(selection).toContain('<mn class="math-result">4.00</mn>');
     expect(selection).toContain("grade reports (1)");
     expect(selection).not.toContain("1252.pdf");

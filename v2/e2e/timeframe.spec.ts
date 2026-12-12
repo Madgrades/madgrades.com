@@ -229,7 +229,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
     expect(Math.abs(scrollAfter - scrollBefore)).toBeLessThan(120);
   });
 
-  test("clearing timeframe via x or Reset syncs mg_range cookie and ?range=all survives BaselineToggle", async ({
+  test("clearing the timeframe via x or Reset syncs mg_range, Clear keeps it, and ?range=all survives BaselineToggle", async ({
     page,
     context,
     isMobile,
@@ -251,9 +251,9 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
         "All-time Avg GPA",
       );
       const cookiesAfterClear = await context.cookies();
-      expect(
-        cookiesAfterClear.find((c) => c.name === "mg_range")?.value,
-      ).toBe("all");
+      expect(cookiesAfterClear.find((c) => c.name === "mg_range")?.value).toBe(
+        "all",
+      );
 
       // Re-set mg_range=5y for the Reset test below.
       await page
@@ -264,24 +264,47 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
       );
     }
 
-    // Add an instructor filter and verify Reset switches back to All time and syncs cookie.
+    // With the timeframe saved in the cookie, the filters' link is Clear: it
+    // drops the instructor and leaves the saved timeframe alone.
     await page.locator(".course-instructors .ci-focus").first().click();
     await expect(page).toHaveURL(/instructorId=/);
-
     if (isMobile) {
-      await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
+      await expect(page.locator(".quick-pills a.reset-pill")).toHaveText(
+        "Clear (1)",
+      );
       await page.locator(".quick-pills a.reset-pill").click();
     } else {
-      await page.locator(".filters a.reset-filters").click();
+      await expect(page.locator(".filters a.clear-link")).toHaveText(
+        "Clear (1)",
+      );
+      await page.locator(".filters a.clear-link").click();
     }
+    await expect(page).toHaveURL(algorithmsUrl);
+    await expect(page.locator("header.course-heading")).toContainText(
+      "Last 5 yrs Avg GPA",
+    );
+    expect(
+      (await context.cookies()).find((c) => c.name === "mg_range")?.value,
+    ).toBe("5y");
+
+    // With the timeframe picked in the URL, it is Reset: back to All time,
+    // and the cookie follows.
+    await page.goto(`${algorithmsUrl}?range=5y`);
+    await page.locator(".course-instructors .ci-focus").first().click();
+    await expect(page).toHaveURL(/instructorId=/);
+    const reset = isMobile
+      ? page.locator(".quick-pills a.reset-pill")
+      : page.locator(".filters a.clear-link");
+    await expect(reset).toHaveText("Reset");
+    await reset.click();
     await expect(page).toHaveURL(algorithmsUrl);
     await expect(page.locator("header.course-heading")).toContainText(
       "All-time Avg GPA",
     );
     const cookiesAfterReset = await context.cookies();
-    expect(
-      cookiesAfterReset.find((c) => c.name === "mg_range")?.value,
-    ).toBe("all");
+    expect(cookiesAfterReset.find((c) => c.name === "mg_range")?.value).toBe(
+      "all",
+    );
 
     // With mg_range=5y cookie and explicit ?range=all URL, vs. COMP SCI stays on All time.
     await page

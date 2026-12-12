@@ -65,6 +65,15 @@ function nextTerm(term: Term): Term | undefined {
 }
 
 /**
+ * The students enrolled in one term: in a course, or in a subject's
+ * courses. Unset when the term had offerings but no section with a count.
+ */
+export interface TermEnrollment {
+  readonly termCode: number;
+  readonly students: number | undefined;
+}
+
+/**
  * Students enrolled each fall and spring, oldest first, from the first term
  * with a count to the last, with a gap for each term between that has
  * none. Summer terms are left out: their sessions run from three to twelve
@@ -77,17 +86,40 @@ export function enrollmentByTerm(
   offerings: readonly OfferingEnrollment[],
   newestGradedTermCode?: number,
 ): EnrollmentPoint[] {
+  const byTerm = new Map<number, number | undefined>();
+  for (const offering of offerings) {
+    const students = offeringStudents(offering.sections);
+    const sum = byTerm.get(offering.termCode);
+    // A course can have two offerings in a term, such as two numbers.
+    byTerm.set(
+      offering.termCode,
+      students === undefined ? sum : (sum ?? 0) + students,
+    );
+  }
+  return enrollmentPoints(
+    [...byTerm].map(([termCode, students]) => ({ termCode, students })),
+    newestGradedTermCode,
+  );
+}
+
+/**
+ * `terms`' fall and spring counts as points, as `enrollmentByTerm` makes
+ * them: from the first term with a count to the last, a term offered
+ * without a count as "no count" and a term not in `terms` as "not offered".
+ */
+export function enrollmentPoints(
+  terms: readonly TermEnrollment[],
+  newestGradedTermCode?: number,
+): EnrollmentPoint[] {
   const byTerm = new Map<number, number>();
   const offered = new Set<number>();
-  for (const offering of offerings) {
-    const term = termFromCode(offering.termCode);
+  for (const { termCode, students } of terms) {
+    const term = termFromCode(termCode);
     if (term === undefined || term.season === "summer") {
       continue;
     }
     offered.add(term.code);
-    const students = offeringStudents(offering.sections);
     if (students !== undefined) {
-      // A course can have two offerings in a term, such as two numbers.
       byTerm.set(term.code, (byTerm.get(term.code) ?? 0) + students);
     }
   }

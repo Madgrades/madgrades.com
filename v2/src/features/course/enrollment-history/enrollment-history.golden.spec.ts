@@ -10,9 +10,7 @@ async function open(page: Page): Promise<void> {
   await page.goto("/courses/gxsj/introduction-to-algorithms", {
     waitUntil: "networkidle",
   });
-  await page.locator("[data-enrollment-history] .eh-toggle").click();
-  // The chart opens under the pointer; move it off so no tip shows.
-  await page.mouse.move(0, 0);
+  await page.locator("[data-enrollment-history]").scrollIntoViewIfNeeded();
 }
 
 defineGolden({

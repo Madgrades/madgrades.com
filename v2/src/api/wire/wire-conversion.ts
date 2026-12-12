@@ -39,6 +39,7 @@ import type {
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
 import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
+import type { SubjectEnrollment } from "../../domain/subject/subject-enrollment.ts";
 import {
   Term_Season,
   type Term as WireTerm,
@@ -653,4 +654,20 @@ export function offeringEnrollmentFromWire(
           enrollment: section.enrollment,
         })),
       };
+}
+
+/** A subject's enrollment each term, from ShowSubjectPage with `includeEnrollment`. */
+export function subjectEnrollmentFromWire(
+  page: ShowSubjectPageResponse,
+): SubjectEnrollment {
+  return {
+    terms: page.enrollmentSeries.flatMap((point) => {
+      const termCode =
+        point.term === undefined ? undefined : termCodeOf(point.term.name);
+      return termCode === undefined
+        ? []
+        : [{ termCode, students: point.students }];
+    }),
+    sources: termSourcesFromWire(page.enrollmentSources),
+  };
 }

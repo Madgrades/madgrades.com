@@ -811,6 +811,12 @@ msgstr "700+"
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr "Un gráfico de barras de los estudiantes inscritos en un curso cada semestre"
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentAlt"
+msgstr "Un gráfico de barras de los estudiantes inscritos en los cursos de una materia cada semestre"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -2510,12 +2516,6 @@ msgstr "Ocultar comparación de los últimos 5 años"
 msgid "course.hideLast5Years"
 msgstr "Ocultar superposición de últimos 5 años"
 
-#. The same toggle once the enrollment chart is open; closes it
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.hide"
-msgstr "Ocultar estudiantes inscritos cada semestre"
-
 #. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
@@ -3177,6 +3177,12 @@ msgstr "Ningún curso coincide con estos filtros."
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.empty"
 msgstr "No hay cursos que coincidan. Prueba con menos palabras o filtros."
+
+#. In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectNotOffered"
+msgstr "No se ofreció ningún curso"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -4151,6 +4157,12 @@ msgstr "Mira cómo le fue a cada curso en {term}."
 msgid "flagRegistry.enrollmentHistorySummary"
 msgstr "Mira cuántos estudiantes tomaron un curso cada otoño y primavera, debajo de sus calificaciones."
 
+#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentSummary"
+msgstr "Mira cuántos estudiantes tomaron los cursos de una materia cada otoño y primavera, debajo de su lista de cursos."
+
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -4403,12 +4415,6 @@ msgstr "Mostrar menos"
 msgid "whereToStart.howCounted"
 msgstr "Mostrar cómo se cuenta"
 
-#. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.show"
-msgstr "Mostrar estudiantes inscritos cada semestre"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showWording"
@@ -4614,6 +4620,12 @@ msgstr "Estudiantes inscritos cada semestre"
 msgid "enrollmentHistory.title"
 msgstr "Estudiantes inscritos cada semestre"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentTitle"
+msgstr "Estudiantes inscritos en una materia"
+
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4625,6 +4637,12 @@ msgstr "Estudiantes inscritos en las secciones del curso, según el Departmental
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
 msgstr "Estudiantes calificados / año"
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
+msgstr "Estudiantes de los cursos de esta materia cada otoño y primavera, según los Departmental Instructional Reports de la Oficina de Registro."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -4927,6 +4945,12 @@ msgstr "Cubren años distintos: {first} de {firstRange}, {second} de {secondRang
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
 msgstr "Cuenta a todos los estudiantes de las secciones del curso. Las gráficas de calificaciones de arriba cuentan solo las calificaciones de la A a la F, así que sus cifras de estudiantes suelen ser menores."
+
+#. Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinitionHelp"
+msgstr "Cuenta a todos los estudiantes de las secciones de los cursos de la materia. Un curso que aparece en más de una materia cuenta una sola vez aquí, con todos sus estudiantes. Las gráficas de calificaciones de arriba cuentan solo las calificaciones de la A a la F, así que sus cifras de estudiantes suelen ser menores."
 
 #. Label of a boxed group holding the one course still needed
 #. js-lingui-explicit-id

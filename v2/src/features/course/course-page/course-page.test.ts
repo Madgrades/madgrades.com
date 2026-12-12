@@ -1078,7 +1078,7 @@ describe("CoursePage enrollment history", () => {
     expect(html).not.toContain("Students enrolled each term");
   });
 
-  it("folds the chart below the grades when given the data", async () => {
+  it("shows the chart below the grades when given the data", async () => {
     const html = await render(
       allTerms,
       {},
@@ -1086,8 +1086,7 @@ describe("CoursePage enrollment history", () => {
         enrollment: [{ term: fall, students: 321, soFar: false }],
       },
     );
-    expect(html).toMatch(/<details class="enrollment-history"/);
-    expect(html).not.toMatch(/<details class="enrollment-history"[^>]*\sopen/);
+    expect(html).toMatch(/<section class="enrollment-history"/);
     expect(html.indexOf("enrollment-history")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
     );

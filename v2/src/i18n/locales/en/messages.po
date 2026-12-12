@@ -808,6 +808,12 @@ msgstr "700+"
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr "A bar chart of students enrolled in a course each term"
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentAlt"
+msgstr "A bar chart of students enrolled in a subject's courses each term"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -2507,12 +2513,6 @@ msgstr "Hide last 5 years comparison"
 msgid "course.hideLast5Years"
 msgstr "Hide last 5 years overlay"
 
-#. The same toggle once the enrollment chart is open; closes it
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.hide"
-msgstr "Hide students enrolled each term"
-
 #. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
@@ -3174,6 +3174,12 @@ msgstr "No courses match these filters."
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.empty"
 msgstr "No courses match. Try fewer words or filters."
+
+#. In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectNotOffered"
+msgstr "No courses offered"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -4148,6 +4154,12 @@ msgstr "See how every course did in {term}."
 msgid "flagRegistry.enrollmentHistorySummary"
 msgstr "See how many students took a course each fall and spring, below its grades."
 
+#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentSummary"
+msgstr "See how many students took a subject's courses each fall and spring, below its course list."
+
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -4400,12 +4412,6 @@ msgstr "Show fewer"
 msgid "whereToStart.howCounted"
 msgstr "Show how this is counted"
 
-#. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.show"
-msgstr "Show students enrolled each term"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showWording"
@@ -4611,6 +4617,12 @@ msgstr "Students enrolled each term"
 msgid "enrollmentHistory.title"
 msgstr "Students enrolled each term"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentTitle"
+msgstr "Students enrolled in a subject"
+
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4622,6 +4634,12 @@ msgstr "Students enrolled in the course's sections, from the Registrar's Departm
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
 msgstr "Students graded / yr"
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
+msgstr "Students in this subject's courses each fall and spring, from the Registrar's Departmental Instructional Reports."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -4924,6 +4942,12 @@ msgstr "These cover different years: {first} from {firstRange}, {second} from {s
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
 msgstr "This counts every student in the course's sections. The grade charts above count only A to F grades, so their student numbers are often lower."
+
+#. Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinitionHelp"
+msgstr "This counts every student in the sections of the subject's courses. A course listed under more than one subject counts once here, with all of its students. The grade charts above count only A to F grades, so their student numbers are often lower."
 
 #. Label of a boxed group holding the one course still needed
 #. js-lingui-explicit-id

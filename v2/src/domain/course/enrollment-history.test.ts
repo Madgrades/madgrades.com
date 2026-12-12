@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   enrollmentByTerm,
   enrollmentFrom,
+  enrollmentPoints,
   offeringStudents,
 } from "./enrollment-history.ts";
 
@@ -101,6 +102,40 @@ describe("enrollmentByTerm", () => {
 
   it("is empty with no offerings", () => {
     expect(enrollmentByTerm([])).toEqual([]);
+  });
+});
+
+describe("enrollmentPoints", () => {
+  it("turns a subject's counts each term into fall and spring points", () => {
+    // Fall 2024 counted, Spring 2025 offered without a count, Summer 2025
+    // left out, Fall 2025 not offered, Spring 2026 in progress.
+    const points = enrollmentPoints(
+      [
+        { termCode: 1252, students: 2864 },
+        { termCode: 1254, students: undefined },
+        { termCode: 1256, students: 300 },
+        { termCode: 1264, students: 2806 },
+      ],
+      1262,
+    );
+    expect(
+      points.map((point) => [
+        point.term.code,
+        point.students ?? ("missing" in point ? point.missing : undefined),
+      ]),
+    ).toEqual([
+      [1252, 2864],
+      [1254, "no-count"],
+      [1262, "not-offered"],
+      [1264, 2806],
+    ]);
+    expect(points.at(-1)).toMatchObject({ soFar: true });
+  });
+
+  it("has no points without a count", () => {
+    expect(enrollmentPoints([{ termCode: 1252, students: undefined }])).toEqual(
+      [],
+    );
   });
 });
 

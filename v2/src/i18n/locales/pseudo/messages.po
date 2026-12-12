@@ -3017,12 +3017,6 @@ msgstr ""
 msgid "prerequisites.laterNoneInGuide"
 msgstr ""
 
-#. Where to start section on a subject page with no courses to show
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.emptyPlain"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"

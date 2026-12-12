@@ -22,15 +22,13 @@ const { experiments } = Astro.props;
   data-experiments-pill
 >
   <span class="labs-pill-inner" aria-hidden="true">
-    <span class="labs-pill-name">{t(m.labs)}</span>
-    <span class="labs-pill-count">{formatCount(experiments.count)}</span>
+    <span>{t(m.labs)}</span>·<span>{formatCount(experiments.count)}</span>
   </span>
 </a>
 
 <style>
-  /* site-header.astro places and sizes the link under the wordmark: its
-     hit target runs from the line to the bar's bottom edge, clear of the
-     logo link. */
+  /* site-header.astro places and sizes the link under the wordmark: a
+     24px hit target from the line down, clear of the logo link. */
   .labs-pill {
     display: flex;
     align-items: flex-end;
@@ -44,8 +42,7 @@ const { experiments } = Astro.props;
   }
 
   /* Small capitals in the link accent the course heading's chips use,
-     which keeps its contrast in dark mode and high contrast. Trimmed to
-     its capitals, so the box is exactly the letters' height. */
+     which keeps its contrast in dark mode and high contrast. */
   .labs-pill-inner {
     display: inline-flex;
     align-items: center;
@@ -53,7 +50,6 @@ const { experiments } = Astro.props;
     font-size: 0.625rem;
     font-weight: 700;
     line-height: 1;
-    text-box: trim-both cap alphabetic;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -61,10 +57,5 @@ const { experiments } = Astro.props;
     /* The letters' line box reaches above the trimmed capitals; only the
        link's own box takes taps, so none spill onto the wordmark. */
     pointer-events: none;
-  }
-
-  .labs-pill-count::before {
-    content: "·";
-    margin-inline-end: 0.35em;
   }
 </style>

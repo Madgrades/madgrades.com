@@ -7,7 +7,19 @@ export const gpaChartMessages = {
   axis: /*i18n*/ { id: "gpaChart.axis", message: "Average GPA" },
   term: /*i18n*/ { id: "gpaChart.term", message: "Term" },
   noGrades: /*i18n*/ { id: "gpaChart.noGrades", message: "No grades" },
-  tipValue: /*i18n*/ { id: "gpaChart.tipValue", message: "{name}: {gpa}" },
+  tipValue: /*i18n*/ {
+    id: "gpaChart.tipValue",
+    message: "{name}: {gpa} ({count, plural, one {# grade} other {# grades}})",
+    comment:
+      "A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.",
+  },
+  tipFewGrades: /*i18n*/ {
+    id: "gpaChart.tipFewGrades",
+    message:
+      "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})",
+    comment:
+      "The same tip line when the GPA rests on fewer than 30 A to F grades, so it is less certain; its dot is drawn hollow.",
+  },
   tipNoGrades: /*i18n*/ {
     id: "gpaChart.tipNoGrades",
     message: "{name}: no grades",

@@ -8,7 +8,7 @@ export const prerequisitesPageMessages = {
   description: /*i18n*/ {
     id: "prerequisites.description",
     message:
-      "What {code} ({title}) needs first and what it leads to at UW-Madison, from the {year} Guide, with grades for each course.",
+      "What {code} ({title}) needs first and what it leads to at UW-Madison, from UW's {year} course catalog, with grades for each course.",
     comment: "Search result description of a course's prerequisites page",
   },
   heading: /*i18n*/ {
@@ -38,7 +38,7 @@ export const prerequisitesPageMessages = {
   notice: /*i18n*/ {
     id: "prerequisites.noticeShort",
     message:
-      "Not official. Check the <0>Guide</0> and your <1>Degree Audit (DARS)</1> before you enroll.",
+      "Not official. Check UW-Madison's <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1> before you enroll.",
     comment:
       "One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit",
   },
@@ -225,7 +225,7 @@ export const prerequisitesPageMessages = {
   },
   laterNone: /*i18n*/ {
     id: "prerequisites.laterNoneInGuide",
-    message: "No course in the {year} Guide lists {code} as a requirement.",
+    message: "No course in the {year} catalog lists {code} as a requirement.",
   },
   showAllLater: /*i18n*/ {
     id: "prerequisites.showAllLater",
@@ -255,25 +255,25 @@ export const prerequisitesPageMessages = {
   unclear: /*i18n*/ {
     id: "prerequisites.unclear",
     message:
-      "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the Guide.",
+      "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the catalog.",
   },
   none: /*i18n*/ {
     id: "prerequisites.none",
-    message: "The Guide lists nothing this course needs first.",
+    message: "The catalog lists nothing this course needs first.",
   },
   showWording: /*i18n*/ {
     id: "prerequisites.showWording",
-    message: "Show the Guide's exact wording",
+    message: "Show the catalog's exact wording",
   },
   citation: /*i18n*/ {
     id: "prerequisites.citation",
-    message: "{year} Guide, page {page}",
+    message: "UW's {year} course catalog, page {page}",
     comment:
-      "Source link to the Guide's PDF at the page with this course, such as '2026-27 Guide, page 834'",
+      "Source link to the Guide's PDF at the page with this course, such as 'UW's 2026-27 course catalog, page 834'",
   },
   citationNoPage: /*i18n*/ {
     id: "prerequisites.citationNoPage",
-    message: "{year} Guide",
+    message: "UW's {year} course catalog",
     comment: "Source link to the Guide's PDF when its page is unknown",
   },
   savedCopy: /*i18n*/ {

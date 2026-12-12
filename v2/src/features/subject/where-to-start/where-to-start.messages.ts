@@ -36,7 +36,7 @@ export const whereToStartMessages = {
   method: /*i18n*/ {
     id: "whereToStart.method",
     message:
-      "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list.",
+      "A later course counts when its prerequisites in UW's course catalog name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list.",
   },
   methodOptions: /*i18n*/ {
     id: "whereToStart.methodOptions",
@@ -46,13 +46,13 @@ export const whereToStartMessages = {
   notice: /*i18n*/ {
     id: "whereToStart.notice",
     message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
+      "Madgrades reads UW-Madison's course catalog (the Guide) automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
     comment:
       "Warning under Where to start: links to the Guide, the Degree Audit and advising",
   },
   citation: /*i18n*/ {
     id: "whereToStart.citation",
-    message: "{year} Guide",
+    message: "UW's {year} course catalog",
     comment: "Source link to the Guide edition the prerequisites come from",
   },
   savedCopy: /*i18n*/ {

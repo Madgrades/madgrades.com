@@ -114,12 +114,12 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       tags.getByRole("link", { name: "Degree Audit (DARS)" }),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     await expect(
-      tags.getByRole("link", { name: "Guide", exact: true }),
+      tags.getByRole("link", { name: "course catalog (the Guide)", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     // The source line is the block's, after the tags and their disclaimer.
     const block = page.locator(".course-tags");
     await expect(
-      block.getByRole("link", { name: "2026–27 Guide, page 3100" }),
+      block.getByRole("link", { name: "UW's 2026–27 course catalog, page 3100" }),
     ).toHaveAttribute(
       "href",
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
@@ -134,7 +134,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // "Source:" sits on the first source link's line, not alone above it.
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
-      .getByRole("link", { name: "2026–27 Guide, page 3100" })
+      .getByRole("link", { name: "UW's 2026–27 course catalog, page 3100" })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,

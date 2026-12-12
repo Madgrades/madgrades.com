@@ -44,7 +44,7 @@ export const labsExperimentsMessages = {
   enrollmentRankPictureAlt: /*i18n*/ {
     id: "labsExperiments.enrollmentRank.pictureAlt",
     message:
-      'A line reading "#4 at UW by enrollment in 2025–26" below a course\'s grade chart, above its course Guide tags.',
+      'A line reading "#4 at UW by enrollment in 2025–26" below a course\'s grade chart, above its course catalog tags.',
     comment: "Alt text of the enrollment rank's picture on the Labs page",
   },
   catalogTagsTitle: /*i18n*/ {
@@ -61,7 +61,7 @@ export const labsExperimentsMessages = {
   catalogTagsPictureAlt: /*i18n*/ {
     id: "labsExperiments.catalogTags.pictureAlt",
     message:
-      'Small tags such as "Breadth: Humanities" and "Level: Intermediate" under a course\'s grade chart, with a note to check the official Guide and DARS.',
+      'Small tags such as "Breadth: Humanities" and "Level: Intermediate" under a course\'s grade chart, with a note to check UW\'s official course catalog and DARS.',
     comment: "Alt text of the catalog tags' picture on the Labs page",
   },
 };

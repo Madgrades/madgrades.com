@@ -25,13 +25,13 @@ export const courseTagsMessages = {
   },
   catalogTitle: /*i18n*/ {
     id: "courseTags.catalogTitle",
-    message: "In UW's {year} course Guide",
+    message: "In UW's {year} course catalog",
     comment:
       "Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.",
   },
   catalogTags: /*i18n*/ {
     id: "courseTags.catalogTags",
-    message: "What the Guide says this course counts toward",
+    message: "What the catalog says this course counts toward",
     comment: "Screen-reader label of the list of a course's catalog tags.",
   },
   breadth: /*i18n*/ {
@@ -67,20 +67,20 @@ export const courseTagsMessages = {
   },
   catalogSource: /*i18n*/ {
     id: "courseTags.catalogSource",
-    message: "{year} Guide, page {page}",
+    message: "UW's {year} course catalog, page {page}",
     comment:
-      "Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.",
+      "Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as 'UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.",
   },
   catalogSourceNoPage: /*i18n*/ {
     id: "courseTags.catalogSourceNoPage",
-    message: "{year} Guide",
+    message: "UW's {year} course catalog",
     comment:
       "Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.",
   },
   disclaimer: /*i18n*/ {
     id: "courseTags.disclaimer",
     message:
-      "Not official, and may be wrong or out of date. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>.",
+      "Not official, and may be wrong or out of date. Check UW-Madison's official <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1>.",
     comment:
       "Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).",
   },

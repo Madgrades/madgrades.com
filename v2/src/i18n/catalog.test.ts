@@ -87,6 +87,29 @@ describe("English copy", () => {
       "Say it in the reader's words; see docs/DESIGN.md",
     ).toEqual([]);
   });
+
+  it("names UW's catalog, not the Guide alone", () => {
+    const english = catalogText("en");
+    expect(
+      [...english]
+        .filter(([, text]) =>
+          /\bGuide\b/.test(text.replaceAll("(the Guide)", "")),
+        )
+        .map(([id, text]) => `${id}: ${text}`),
+      'Say "UW-Madison\'s course catalog (the Guide)" first, then "the catalog"; see docs/DESIGN.md',
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["es", "(la Guía)", /\bGu[ií]a\b|\bGuide\b/],
+    ["zh-CN", "（Guide）", /Guide|指南/],
+  ] as const)("names UW's catalog in %s", (locale, gloss, bare) => {
+    expect(
+      [...catalogText(locale)]
+        .filter(([, text]) => bare.test(text.replaceAll(gloss, "")))
+        .map(([id, text]) => `${id}: ${text}`),
+    ).toEqual([]);
+  });
 });
 
 interface Descriptor {

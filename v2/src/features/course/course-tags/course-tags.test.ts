@@ -63,7 +63,7 @@ describe("CatalogTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CatalogTags, { props: { line } }),
     );
-    expect(html).toContain("In UW&#39;s 2026–27 course Guide");
+    expect(html).toContain("In UW&#39;s 2026–27 course catalog");
     const tags = [
       ...html.matchAll(/<span class="stat-badge[^"]*"[^>]*>([^<]*)</g),
     ].map((m) => m[1]);
@@ -109,7 +109,7 @@ describe("CourseTags", () => {
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
     );
-    expect(html).toContain("2026–27 Guide, page 811");
+    expect(html).toContain("UW&#39;s 2026–27 course catalog, page 811");
     expect(html).toContain("Rank: UW enrollment report, 2025–26");
     // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');

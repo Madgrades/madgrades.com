@@ -466,6 +466,30 @@ a new entry, not an edit.
   prevention cheat sheet, "Verifying Origin with standard headers"
   (cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
+- **The site warms its own API cache after a release or a restart**
+  (2026-12-12, #752). The site's API cache is keyed by the data version,
+  so each course-db release (13 in 24 hours on 2026-12-11) and each
+  restart left the next visitors with cold pages. When `GetVersion`
+  answers a new release, the site fills a second cache generation for it
+  by rendering about 40 pages through itself (home, explore, the pages
+  asked for most since it started, then the courses, subjects and
+  instructors with the most students graded), 2 at a time, while visitors
+  keep reading the generation they had; then it switches in one step, at
+  most 60 s later, aborting a warm-up still running. Releases can still
+  mix within a page as on main: a visitor's miss during the warm-up loads
+  the new release from api-v2 and keeps it under the old version, the
+  same as in the up to 60 s before the version check notices. After
+  a restart it renders the same pages just after it starts listening.
+  Rendering the real pages (a request to itself with a per-process token)
+  rather than calling the API methods keeps every cache key exactly what a
+  visitor's render asks for, with no second list of a page's calls to keep
+  in step. Not chosen: keeping the old release's answers past the switch
+  (stale-while-revalidate), which would show visitors a mix of releases;
+  an edge-cache crawl from the host (the old `staging-prewarm` work in
+  Madgrades/dockerfiles), which warms Cloudflare, not this cache, and only
+  in the data centers near the host. `src/api/server/cache-warmup.ts`,
+  docs/PERFORMANCE.md "Cache warm-up".
+
 ## Product
 
 - **Enrollment history leaves out summer and counts each student once**

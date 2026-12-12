@@ -157,7 +157,7 @@ reference, not a dashboard.
 | A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
 | Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
-| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones, inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
+| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 

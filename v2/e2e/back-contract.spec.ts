@@ -14,11 +14,7 @@ interface Row {
   readonly phoneOnly?: boolean;
   readonly open: (page: Page) => Promise<void>;
   readonly surface: (page: Page) => Locator;
-  /** Its close button, inside the surface; the shell's by default. */
-  readonly closeButton?: string;
   readonly pending?: string;
-  /** Back works but a double tap on close leaves the page. */
-  readonly closePending?: string;
   /** Opens with a combobox's list open, which the first Escape closes. */
   readonly listOpen?: boolean;
 }
@@ -85,16 +81,13 @@ const rows: readonly Row[] = [
     url: "/courses/gxsj",
     open: (page) => page.locator("a[data-page-corner]").click(),
     surface: (page) => page.locator("dialog[data-peel]"),
-    closeButton: "[data-peel-close]",
-    closePending: "#809, What's new peel",
   },
   {
     popup: "share sheet",
     url: "/courses/gxsj",
     open: (page) =>
       page.locator("[data-share-trigger]:visible").first().click(),
-    surface: (page) => page.locator("dialog[data-share-drawer]"),
-    pending: "#809, share sheet",
+    surface: (page) => page.locator("dialog#share-drawer"),
   },
   {
     popup: "leave-site dialog",
@@ -104,8 +97,7 @@ const rows: readonly Row[] = [
       await link.scrollIntoViewIfNeeded();
       await link.click();
     },
-    surface: (page) => page.locator("dialog[data-leave-site]"),
-    pending: "#809, leave-site dialog",
+    surface: (page) => page.locator("dialog#leave-site"),
   },
   {
     popup: "header search",
@@ -181,7 +173,6 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
         "inline on wide screens",
       );
       test.fixme(row.pending !== undefined, row.pending);
-      test.fixme(row.closePending !== undefined, row.closePending);
       await page.goto("/about");
       await page.goto(row.url);
       const url = page.url();
@@ -189,10 +180,7 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await row.open(page);
       await expect(row.surface(page)).toBeVisible();
 
-      await row
-        .surface(page)
-        .locator(row.closeButton ?? "[data-closes-sheet]")
-        .dblclick();
+      await row.surface(page).locator("[data-closes-sheet]").dblclick();
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 
@@ -260,6 +248,28 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
     await expect(sheet).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
+    expect(page.url()).toBe(url);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // Its Cancel button closes the dialog itself (<form method="dialog">),
+  // which must give back the entry too.
+  test("cancelling the leave-site dialog gives back its entry", async ({
+    page,
+  }) => {
+    await page.goto("/about");
+    await page.goto("/");
+    const url = page.url();
+    const link = page.locator("a[data-external]:visible").first();
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    const dialog = page.locator("dialog#leave-site");
+    await expect(dialog).toBeVisible();
+
+    await dialog.locator("button[value='cancel']").click();
+    await expect(dialog).toBeHidden();
     expect(page.url()).toBe(url);
 
     await page.goBack();

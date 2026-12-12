@@ -28,11 +28,11 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const html = (await response?.text()) ?? "";
     expect(html).not.toContain("data-enrollment-rank");
     expect(html).not.toContain("data-catalog-tags");
-    expect(html).not.toContain(".course-tag-note{");
+    expect(html).not.toContain(".course-tag-rank{");
     expect(html).not.toContain("at UW by enrollment");
   });
 
-  test("the enrollment rank tag sits under the grade chart and opens to its source", async ({
+  test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
     page,
     context,
     baseURL,
@@ -42,36 +42,54 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(
       page.locator(".course-heading [data-enrollment-rank]"),
     ).toHaveCount(0);
-    const tag = page.locator(".course-tags [data-enrollment-rank]");
-    const summary = tag.locator(":scope > summary");
-    await expect(summary).toHaveText("#4 at UW by enrollment (2025–26)");
+    const block = page.locator(".course-tags");
+    const rank = block.locator("[data-enrollment-rank]");
+    await expect(rank).toHaveText("#4 at UW by enrollment in 2025–26");
+    // Plain text: nothing to click, focus or hover, and nothing hidden.
+    await expect(rank.locator("a, button, summary, [tabindex]")).toHaveCount(0);
+    await expect(block.locator("details:not(.report)")).toHaveCount(0);
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
-    const source = tag.locator(".course-tag-source");
-    await expect(source).toBeHidden();
-    await summary.click();
-    await expect(source).toBeVisible();
-    await expect(source).toContainText("UW's enrollment report");
-    await expect(source).not.toContainText("DAPIR");
-    const report = source.getByRole("link", {
+    const report = block.getByRole("link", {
       name: "UW enrollment report, 2025–26",
     });
+    await expect(report).toBeVisible();
     await expect(report).toHaveAttribute(
-      "href",
-      /^https:\/\/uwmadison\.box\.com\//,
-    );
-    const saved = source.getByRole("link", { name: "Saved copy" });
-    await expect(saved).toHaveAttribute(
       "href",
       "/sources/enrollment-report/2025-26.xlsx",
     );
-    // "Source:" shares the first link's line and never sits alone; the
-    // links after it wrap whole when the line is full.
-    const labelBox = await source.getByText("Source:").boundingBox();
+    // "Source:" shares the link's line and never sits alone.
+    const labelBox = await block.getByText("Source:").boundingBox();
     const reportBox = await report.boundingBox();
     const middle = (box: typeof reportBox) =>
       (box?.y ?? 0) + (box?.height ?? 0) / 2;
     expect(Math.abs(middle(labelBox) - middle(reportBox))).toBeLessThan(4);
-    await expect(source.getByText("Report a data issue")).toBeVisible();
+    await expect(block.getByText("Report a data issue")).toHaveCount(1);
+  });
+
+  test("the rank sits one section gap below the grade chart's source line", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    // The same gap as between the page's other sections (.main's gap), with
+    // no margin or tap-target padding stacked on top.
+    await turnOn(context, baseURL, ["enrollment-rank", "catalog-tags"]);
+    await page.goto(psychology);
+    const gaps = await page.evaluate(() => {
+      const card = document
+        .querySelector("#grade-chart")
+        ?.closest(".chart-card");
+      const tags = document.querySelector(".course-tags");
+      const main = card?.parentElement;
+      if (!card || !tags || !main) return undefined;
+      return {
+        gap:
+          tags.getBoundingClientRect().top -
+          card.getBoundingClientRect().bottom,
+        section: parseFloat(getComputedStyle(main).rowGap),
+      };
+    });
+    expect(gaps?.gap).toBeCloseTo(gaps?.section ?? -1, 0);
   });
 
   test("catalog tags sit under the grade chart with one disclaimer", async ({
@@ -98,27 +116,29 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(
       tags.getByRole("link", { name: "Guide", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
+    // The source line is the block's, after the tags and their disclaimer.
+    const block = page.locator(".course-tags");
     await expect(
-      tags.getByRole("link", { name: "2026–27 Guide, page 3100" }),
+      block.getByRole("link", { name: "2026–27 Guide, page 3100" }),
     ).toHaveAttribute(
       "href",
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
     );
     // Madgrades' copy opens inline on the site, at the same page.
-    const saved = tags.getByRole("link", { name: "Saved copy" });
+    const saved = block.getByRole("link", { name: "Saved copy" });
     await expect(saved).toHaveAttribute("href", `${guideCopy}#page=3100`);
     // "Source:" sits on the first source link's line, not alone above it.
-    const labelBox = await tags.getByText("Source:").boundingBox();
-    const linkBox = await tags
+    const labelBox = await block.getByText("Source:").boundingBox();
+    const linkBox = await block
       .getByRole("link", { name: "2026–27 Guide, page 3100" })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,
     );
-    await expect(tags.getByText("Report a data issue")).toHaveCount(1);
+    await expect(block.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
-    const block = await tags.boundingBox();
-    expect(block?.y ?? 0).toBeGreaterThan(
+    const tagsBox = await tags.boundingBox();
+    expect(tagsBox?.y ?? 0).toBeGreaterThan(
       (chart?.y ?? 0) + (chart?.height ?? 0),
     );
   });

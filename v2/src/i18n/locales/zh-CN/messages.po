@@ -600,12 +600,6 @@ msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {通常在春季开设} other {通常在秋季开设}}"
 
-#. The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankSource"
-msgstr "{year} 学年秋季和春季学期合计，开课第 10 天共有 {students, plural, other {# 名学生}}选课。"
-
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -721,11 +715,11 @@ msgstr "© 2018–{year} Madgrades 版权所有"
 msgid "course.moreListings"
 msgstr "另有 {count} 个"
 
-#. A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rank"
-msgstr "UW 选课人数<0>第 {rank} 名</0>（{year}）"
+msgid "courseTags.rankIn"
+msgstr "{year} UW 选课人数<0>第 {rank} 名</0>"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -783,11 +777,11 @@ msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
 msgid "whereToStart.method"
 msgstr "如果一门后续课程在 Guide 中的先修要求列出了这门课，或者列出的课程的先修要求又列出了这门课，依此类推，它就会被计入。只计算最近 5 年开设过的课程；只有研究生或专业学位学生才能选的课程不会出现在列表中。"
 
-#. Alt text of the enrollment rank tag's picture on the Labs page
+#. Alt text of the enrollment rank's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "课程成绩图下方有一个小标签，写着“UW 选课人数第 2 名（2025–26）”，下面是该课程的 Guide 标签。"
+msgstr "课程成绩图下方有一行文字，写着“2025–26 UW 选课人数第 4 名”，下面是该课程的 Guide 标签。"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -3599,6 +3593,12 @@ msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
 msgid "search.quickFilters"
 msgstr "快捷筛选"
 
+#. The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankSourceLink"
+msgstr "排名：UW 选课人数报告，{year}"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3835,7 +3835,7 @@ msgstr "已保存的副本"
 msgid "prerequisites.savedCopy"
 msgstr "保存的副本"
 
-#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.savedCopy"
@@ -4716,12 +4716,6 @@ msgstr "这些课程不需要先修其他课程，并且有后续课程以它们
 msgid "compare.differentYears"
 msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
 
-#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankCount"
-msgstr "此人数来自 UW 的选课人数报告，因此与本页其他地方的成绩人数和每学期选课人数不同。"
-
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4938,7 +4932,7 @@ msgstr "通常秋季开设"
 msgid "search.offering.spring"
 msgstr "通常春季开设"
 
-#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. Source link under a course's enrollment rank, to Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankDocument"

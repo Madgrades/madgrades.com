@@ -1,63 +1,25 @@
 ---
-// Labs (`enrollment-rank`): a small tag under a course's grade chart, with
-// its catalog tags, for UW's 100 largest courses. It opens to a short note
-// and UW's enrollment report as its source. A <details>, so it needs no
-// JavaScript; below the chart, opening it moves nothing above the fold.
-import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+// Labs (`enrollment-rank`): one line of plain text under a course's grade
+// chart, with its catalog tags, for UW's 100 largest courses. Its source,
+// UW's enrollment report, is on the tags' source line (course-tags.astro).
 import {
   academicYearLabel,
   type EnrollmentRank,
 } from "../../../domain/course/course-tags.ts";
 import { t } from "../../../i18n/i18n.ts";
-import Icon from "../../../ui/icon/icon.astro";
-import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
-import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { richParts } from "../../../ui/rich-text/rich-text.ts";
-import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 
 interface Props {
   rank: EnrollmentRank;
-  /** The page's report context; the report names UW's enrollment report too. */
-  report: DataIssueContext;
 }
-const { rank, report } = Astro.props;
+const { rank } = Astro.props;
 const year = academicYearLabel(rank.academicYear);
-// The badge's number goes in <strong>, as StatBadge's other numbers do.
 const label = richParts(t(m.rank, { rank: rank.rank, year }));
-const rankReport: DataIssueContext = {
-  ...report,
-  cited: {
-    label: `UW enrollment report, 100 largest courses ${rank.academicYear} (#${String(rank.rank)})`,
-    url: rank.archiveUrl,
-  },
-};
 ---
 
-<details class="course-tag-note" data-enrollment-rank data-print-expand>
-  <summary class="course-tag-hit">
-    <StatBadge>
-      <span>
-        {label.map((part) =>
-          part.kind === "text" ? part.text : <strong>{part.text}</strong>,
-        )}
-      </span>
-      <Icon name="info" size={13} />
-    </StatBadge>
-  </summary>
-  <div class="course-tag-source">
-    <p>{t(m.rankSource, { students: rank.students, year })}</p>
-    <p>{t(m.rankCount)}</p>
-    <SourceAttribution
-      links={[
-        { label: t(m.rankDocument, { year }), href: rank.url, external: true },
-        {
-          label: t(m.savedCopy),
-          href: enrollmentReportHref(rank.archiveUrl),
-          external: true,
-        },
-      ]}
-      report={rankReport}
-    />
-  </div>
-</details>
+<p class="course-tag-rank" data-enrollment-rank>
+  {label.map((part) =>
+    part.kind === "text" ? part.text : <strong>{part.text}</strong>,
+  )}
+</p>

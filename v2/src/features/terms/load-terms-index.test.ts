@@ -83,9 +83,9 @@ describe("loadTermsIndex", () => {
       "fall-2025",
       "spring-2026",
     ]);
-    expect(index.years[1]?.terms.map((entry) => [entry.slug, entry.status])).toEqual([
-      ["summer-2020", "directory-only"],
-    ]);
+    expect(
+      index.years[1]?.terms.map((entry) => [entry.slug, entry.status]),
+    ).toEqual([["summer-2020", "directory-only"]]);
     expect(index.years[2]?.terms.map((entry) => entry.slug)).toEqual([
       "fall-1996",
       "spring-1997",

@@ -312,16 +312,36 @@ const links: readonly {
     height: var(--header-control-height);
   }
 
-  /* The wordmark rises to the logo's top and the line's capitals end about
-     at the logo's bottom, clear of the wordmark's descender, so the three
-     read as one block. The link's 44px target reaches down to the bar's
-     bottom edge. */
+  /* With the Labs line on, the logo link ends at the wordmark's bottom
+     edge and the wordmark rises to the logo's top, so the line's capitals
+     end about at the logo's bottom and the three read as one block. The
+     Labs target runs from there to the bar's bottom edge (24px on phones),
+     so tapping the name or the logo always goes home. The logo, taller
+     than the link, keeps its whole height as Home through ::after. */
+  .brand:has(> :global(.labs-pill)) .home {
+    position: relative;
+    align-self: flex-start;
+    align-items: flex-start;
+    height: 27px;
+    padding-top: 6px;
+  }
+
+  .brand:has(> :global(.labs-pill)) .home::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: var(--header-control-height);
+    content: "";
+  }
+
   .brand:has(> :global(.labs-pill)) .wordmark {
-    transform: translateY(-6px);
+    transform: none;
   }
 
   .brand > :global(.labs-pill) {
     position: absolute;
+    top: 27px;
     bottom: calc((var(--header-control-height) - var(--bar-height)) / 2);
     left: 34px;
     padding: 0 6px
@@ -846,12 +866,19 @@ const links: readonly {
        the bar's top, and the Labs target takes the 24px below it, so
        neither covers the other. */
     .search-bar .brand:has(> :global(.labs-pill)) .home {
+      align-self: center;
       align-items: flex-end;
       height: 36px;
+      padding-top: 0;
       transform: translateY(-12px);
     }
 
+    .search-bar .brand:has(> :global(.labs-pill)) .home::after {
+      display: none;
+    }
+
     .search-bar .brand > :global(.labs-pill) {
+      top: auto;
       left: 15px;
       height: 24px;
       padding: 0 2px 11px;

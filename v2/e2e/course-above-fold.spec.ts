@@ -215,31 +215,43 @@ test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
       expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
       expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
 
-      // The line sits under the wordmark, not beside the logo, and its
-      // 44px tap target stays inside the header.
-      const wordmark = await page
-        .locator("header.site-header .home .wordmark")
-        .boundingBox();
+      // The line sits under the wordmark, and its tap target runs from the
+      // line to the header's bottom edge, at least 24px, clear of the logo
+      // and the wordmark, so tapping the name or the logo goes home.
+      const home = page.locator("header.site-header .home");
+      const wordmark = await home.locator(".wordmark").boundingBox();
+      const logo = await home.locator("svg").first().boundingBox();
       const text = await pill.locator(".labs-pill-inner").boundingBox();
       const target = await pill.boundingBox();
       const header = await page.locator("header.site-header").boundingBox();
-      if (!wordmark || !text || !target || !header) {
-        throw new Error("header, wordmark or Labs line not laid out");
+      if (!wordmark || !logo || !text || !target || !header) {
+        throw new Error("header, logo or Labs line not laid out");
       }
-      expect(text.y).toBeGreaterThanOrEqual(wordmark.y + wordmark.height - 4);
+      expect(text.y).toBeGreaterThanOrEqual(wordmark.y + wordmark.height);
       expect(Math.abs(text.x - wordmark.x)).toBeLessThanOrEqual(2);
-      expect(target.height).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(24);
+      expect(target.y).toBeGreaterThanOrEqual(
+        wordmark.y + wordmark.height - 0.5,
+      );
+      expect(target.x).toBeGreaterThanOrEqual(logo.x + logo.width);
       expect(target.y + target.height).toBeLessThanOrEqual(
         header.y + header.height + 0.5,
       );
-      // It may overlap the wordmark's lower edge, never the logo.
-      const logo = await page
-        .locator("header.site-header .home svg")
-        .first()
-        .boundingBox();
-      expect(target.x).toBeGreaterThanOrEqual(
-        (logo?.x ?? 0) + (logo?.width ?? 0),
+      // What a tap actually hits: the wordmark's bottom corners and the
+      // logo's bottom go home, the line goes to Labs.
+      const hits = await page.evaluate(
+        (points) =>
+          points.map(([x, y]) =>
+            document.elementFromPoint(x, y)?.closest("a")?.getAttribute("href"),
+          ),
+        [
+          [wordmark.x + 2, wordmark.y + wordmark.height - 1],
+          [wordmark.x + wordmark.width - 2, wordmark.y + wordmark.height - 1],
+          [logo.x + logo.width / 2, logo.y + logo.height - 1],
+          [text.x + text.width / 2, text.y + text.height / 2],
+        ] as const,
       );
+      expect(hits).toEqual(["/", "/", "/", "/labs"]);
     });
   }
 

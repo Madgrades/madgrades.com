@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   drawChart,
   type ChartColors,
+  type CountChartImage,
   type GpaChartImage,
   type GradeChartImage,
 } from "./chart-image.ts";
@@ -281,5 +282,33 @@ describe("drawChart", () => {
     expect(dots.arcs).toHaveLength(3);
     // 2 compare diamonds + 1 compare legend diamond = 3 closed diamond paths.
     expect(dots.getClosedPaths()).toBe(3);
+  });
+
+  it("draws a count chart as one bar per counted term, no line", () => {
+    const chart: CountChartImage = {
+      kind: "counts",
+      credit: CREDIT,
+      title: "Students enrolled each term",
+      subtitle: "Fall and spring, Fall 2023 to Fall 2024",
+      axisLabel: "Students",
+      terms: ["Fall 2023", "Spring 2024", "Fall 2024"],
+      values: [400, null, 462],
+      max: 600,
+      ticks: [
+        { value: 0, label: "0" },
+        { value: 300, label: "300" },
+        { value: 600, label: "600" },
+      ],
+    };
+    const mock = mockContext();
+    drawChart(mock.ctx, chart, colors, 900, 520);
+    expect(mock.texts).toContain("Students enrolled each term");
+    expect(mock.texts).toContain("600");
+    expect(mock.texts).toContain(CREDIT);
+    // Background fill + 2 bars; the term with no count has none.
+    expect(mock.rects).toHaveLength(3);
+    expect(mock.arcs).toHaveLength(0);
+    // Only the 3 gridlines are stroked: no line joins the bars.
+    expect(mock.strokes).toHaveLength(3);
   });
 });

@@ -35,62 +35,90 @@ type Props =
       downloadName?: string | undefined;
       terms: readonly string[];
       series: readonly GpaSeries[];
+    }
+  | {
+      kind: "counts";
+      title: string;
+      subtitle?: string | undefined;
+      /** Clean filename stem (without extension) for PNG downloads. */
+      downloadName?: string | undefined;
+      axisLabel: string;
+      terms: readonly string[];
+      values: readonly (number | undefined)[];
+      /** The axis top and its ticks from 0, labels already formatted. */
+      max: number;
+      ticks: readonly { value: number; label: string }[];
     };
 
 const props = Astro.props;
 // The image names the exact page, filters included, so a copy can be traced
 // back to its Sources.
-const credit = t(m.credit, {
-  page: canonicalUrl(`${Astro.url.pathname}${Astro.url.search}`).replace(
-    /^https:\/\//,
-    "",
-  ),
+const page = canonicalUrl(`${Astro.url.pathname}${Astro.url.search}`).replace(
+  /^https:\/\//,
+  "",
+);
+const credit = t(props.kind === "counts" ? m.creditInstructional : m.credit, {
+  page,
 });
 const chart: ChartImage =
-  props.kind === "gpa"
+  props.kind === "counts"
     ? {
-        kind: "gpa",
+        kind: "counts",
         credit,
         title: props.title,
         subtitle: props.subtitle,
-        axisLabel: t(gpaChartMessages.axis),
+        axisLabel: props.axisLabel,
         terms: props.terms,
-        series: props.series.map((s) => ({
-          legend: s.name,
-          tone: s.tone,
-          values: s.values.map((v) => v ?? null),
-        })),
+        values: props.values.map((v) => v ?? null),
+        max: props.max,
+        ticks: props.ticks,
       }
-    : {
-        kind: "grades",
-        credit,
-        title: props.title,
-        subtitle: props.subtitle,
-        series: props.series.flatMap((s) =>
-          s.grades.kind === "graded"
-            ? [
-                {
-                  legend: t(gradeChartMessages.legend, {
-                    name: s.name,
-                    gpa: formatShortGpa(gpaOf(s.grades.counts)),
-                  }),
-                  tone: s.tone,
-                  bars: sharesOf(s.grades.counts).map((b) => ({
-                    grade: b.grade,
-                    share: b.share,
-                    percent: formatPercent(b.share),
-                    count: formatCount(b.count),
-                  })),
-                },
-              ]
-            : [],
-        ),
-      };
+    : props.kind === "gpa"
+      ? {
+          kind: "gpa",
+          credit,
+          title: props.title,
+          subtitle: props.subtitle,
+          axisLabel: t(gpaChartMessages.axis),
+          terms: props.terms,
+          series: props.series.map((s) => ({
+            legend: s.name,
+            tone: s.tone,
+            values: s.values.map((v) => v ?? null),
+          })),
+        }
+      : {
+          kind: "grades",
+          credit,
+          title: props.title,
+          subtitle: props.subtitle,
+          series: props.series.flatMap((s) =>
+            s.grades.kind === "graded"
+              ? [
+                  {
+                    legend: t(gradeChartMessages.legend, {
+                      name: s.name,
+                      gpa: formatShortGpa(gpaOf(s.grades.counts)),
+                    }),
+                    tone: s.tone,
+                    bars: sharesOf(s.grades.counts).map((b) => ({
+                      grade: b.grade,
+                      share: b.share,
+                      percent: formatPercent(b.share),
+                      count: formatCount(b.count),
+                    })),
+                  },
+                ]
+              : [],
+          ),
+        };
 
 const hasData =
   chart.kind === "gpa"
     ? chart.terms.length > 0 && chart.series.length > 0
-    : chart.series.length > 0;
+    : chart.kind === "counts"
+      ? chart.values.some((v) => v !== null)
+      : chart.series.length > 0;
 const filename = buildDownloadStem(
   props.downloadName !== undefined ? [props.downloadName] : [props.title],
   "madgrades-chart",

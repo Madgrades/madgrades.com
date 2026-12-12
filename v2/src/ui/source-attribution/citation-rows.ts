@@ -11,6 +11,9 @@ import { attr, Markup, markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
+/** Which of a term's Registrar reports a citation list links. */
+export type CitedReport = "grades" | "instructional";
+
 /**
  * A list of per-term citations as one string (ui/markup), since a course
  * page shows three lists of up to 60 terms. `"card"` is a chart card's
@@ -18,11 +21,14 @@ import { sourceAttributionMessages as m } from "./source-attribution.messages.ts
  * parentheses. `"sources"` is the page's "Sources & calculation" list.
  * With `idPrefix`, each row gets an id (`termCitationId`) a chart's GPA
  * links to, and a row with counts shows how its GPA is calculated.
+ * `report` names the PDF each row links: the grade report, or the
+ * Departmental Instructional Report enrollment counts come from.
  */
 export function citationRowsMarkup(
   citations: readonly TermCitation[],
   style: "card" | "sources",
   idPrefix?: string,
+  report: CitedReport = "grades",
 ): Markup {
   const card = style === "card";
   const selectedLabel = t(m.selectedTerm);
@@ -42,9 +48,11 @@ export function citationRowsMarkup(
     const links = termSourceLinksMarkup({
       pdfHref: citation.pdfHref,
       pdfLabel:
-        citation.pdfPages === undefined
-          ? t(m.rowPdf)
-          : t(m.rowPdfWithPages, { pages: citation.pdfPages }),
+        report === "instructional"
+          ? t(m.rowInstructionalPdf)
+          : citation.pdfPages === undefined
+            ? t(m.rowPdf)
+            : t(m.rowPdfWithPages, { pages: citation.pdfPages }),
       csvHref: citation.csvHref,
       csvLabel,
       csvWrapClass: card ? "citation-csv-wrap" : undefined,

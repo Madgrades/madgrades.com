@@ -217,6 +217,22 @@ never numbers and operators in plain text.
   `<math>`, has a number beside ×, ÷ or =, a Σ, a `(…) / n` or a list of
   grade counts.
 
+### Charts (owner, 2026-12-11)
+
+Per-term values are discrete: draw dots, not connecting lines. Lines only
+for continuous quantities such as a fitted trend.
+
+- GPA by term is dots (or bars in its Bars view); students enrolled each
+  term is bars. Neither has a line or area fill between terms, and a term
+  with no value has no mark.
+- The only line on a per-term chart is a fitted one, such as the Labs GPA
+  trend (`v2/src/ui/gpa-trend/`). Grid and baseline hairlines are not data.
+- A view toggle names what each view draws ("Dots", "Bars", "Table"),
+  never just "Chart".
+- Guards: `gpa-chart.test.ts` and `enrollment-history.test.ts` fail when a
+  chart's per-term series renders a connecting path, and
+  `chart-card.test.ts` when the toggle says "Chart".
+
 ## 6. Copy voice
 
 - Plain words that say what the tap does. Sentence case.

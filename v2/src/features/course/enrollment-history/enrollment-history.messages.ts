@@ -50,10 +50,22 @@ export const enrollmentHistoryMessages = {
     comment: "Screen reader label of the enrollment chart",
   },
   source: /*i18n*/ {
-    id: "enrollmentHistory.source",
-    message:
-      "Students enrolled in every section, from the Registrar's <0>Departmental Instructional Report</0>.",
+    id: "enrollmentHistory.sourceColumn",
+    message: "Source",
     comment:
-      "One line under the enrollment chart saying where the counts come from; the tags wrap a link to the archived reports",
+      "Column heading in the enrollment table: links to the semester's Registrar report the count comes from",
+  },
+  termCiteAria: /*i18n*/ {
+    id: "enrollmentHistory.termCiteAria",
+    message: "View {term}'s sources",
+    comment:
+      "Screen reader label of the mark after a semester's enrollment count in the table; it jumps to that semester's report in the chart's sources",
+  },
+  csvSource: /*i18n*/ {
+    id: "enrollmentHistory.csvSource",
+    message:
+      "UW-Madison Office of the Registrar Departmental Instructional Reports",
+    comment:
+      "Where the counts in the enrollment chart's downloaded CSV come from. Keep 'UW-Madison' untranslated.",
   },
 };

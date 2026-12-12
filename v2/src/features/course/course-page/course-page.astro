@@ -53,6 +53,7 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
+import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
@@ -1092,6 +1093,11 @@ const pickerLabels: ComparePickerLabels = {
                 courseListings.main.label,
                 "students-enrolled",
               ])}
+              report={{ entityKind: "course", ...entityReportBase }}
+              imageTitle={t(m.chartTitle, {
+                course: title,
+                selection: t(enrollmentHistoryMessages.title),
+              })}
             />
           )}
         </div>

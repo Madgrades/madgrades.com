@@ -21,7 +21,7 @@ import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
-import { citationRowsMarkup } from "./citation-rows.ts";
+import { citationRowsMarkup, type CitedReport } from "./citation-rows.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -48,6 +48,8 @@ interface Props {
   methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
+  /** Which Registrar report the citations link; the grade report by default. */
+  citedReport?: CitedReport | undefined;
 }
 
 const {
@@ -61,6 +63,7 @@ const {
   spanRange,
   methodologyHref,
   report,
+  citedReport = "grades",
 } = Astro.props;
 
 interface SourceLink {
@@ -132,7 +135,7 @@ const hasEquations =
   citationIdPrefix !== undefined &&
   citations.some((c) => c.counts !== undefined);
 const citationRows = isMultiTerm
-  ? citationRowsMarkup(citations, "card", citationIdPrefix)
+  ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
   : undefined;
 ---
 

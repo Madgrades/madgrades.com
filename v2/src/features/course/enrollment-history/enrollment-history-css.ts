@@ -86,12 +86,9 @@ export const enrollmentHistoryCss = `
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.enrollment-history .eh-line {
-  fill: none;
-  stroke: var(--color-chart-bar-compare);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
+.enrollment-history .eh-bar {
+  fill: var(--color-chart-bar-compare);
+  opacity: 0.88;
 }
 .enrollment-history .eh-columns {
   position: absolute;
@@ -103,25 +100,6 @@ export const enrollmentHistoryCss = `
   bottom: 0;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-}
-.enrollment-history .eh-column::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--at);
-  border-left: 1px dashed var(--color-chart-axis);
-  opacity: 0;
-}
-.enrollment-history .eh-dot {
-  position: absolute;
-  left: var(--at);
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 1.5px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-chart-bar-compare);
-  transform: translate(-50%, -50%);
 }
 .enrollment-history .eh-tip {
   position: absolute;
@@ -145,17 +123,14 @@ export const enrollmentHistoryCss = `
 .enrollment-history .eh-end .eh-tip {
   right: calc(100% - var(--at) + var(--space-3));
 }
-.enrollment-history .eh-column:is(:hover, :focus)::before {
-  opacity: 1;
+.enrollment-history .eh-column:is(:hover, :focus) {
+  background: color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 .enrollment-history .eh-column:is(:hover, :focus) .eh-tip {
   display: flex;
 }
-.enrollment-history .eh-column:is(:hover, :focus) .eh-dot {
-  transform: translate(-50%, -50%) scale(1.35);
-}
-.enrollment-history .eh-columns:hover .eh-column:not(:hover)::before {
-  opacity: 0;
+.enrollment-history .eh-columns:hover .eh-column:not(:hover) {
+  background: none;
 }
 .enrollment-history .eh-columns:hover .eh-column:not(:hover) .eh-tip {
   display: none;
@@ -179,22 +154,6 @@ export const enrollmentHistoryCss = `
 }
 .enrollment-history .eh-phone-only {
   display: none;
-}
-.enrollment-history .eh-source {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  text-align: center;
-}
-.enrollment-history .eh-source a {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border);
-  text-underline-offset: 2px;
-}
-.enrollment-history .eh-source a:hover {
-  color: var(--color-link-hover);
-  text-decoration-color: currentColor;
 }
 @media (max-width: 767px) {
   .enrollment-history .eh-chart {
@@ -231,7 +190,7 @@ export const enrollmentHistoryCss = `
   }
 }
 @media (forced-colors: active) {
-  .enrollment-history .eh-dot {
+  .enrollment-history .eh-bar {
     forced-color-adjust: none;
   }
 }

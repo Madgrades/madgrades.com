@@ -25,7 +25,7 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await turnOn(page);
     await page.goto(course);
     const history = page.locator("[data-enrollment-history]");
-    const toggle = history.locator("summary");
+    const toggle = history.locator(".eh-toggle");
     await expect(toggle.locator(".eh-show")).toHaveText(
       "Show students enrolled each term",
     );
@@ -44,9 +44,26 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await expect(history.getByRole("heading")).toHaveText(
       "Students enrolled each term",
     );
+    // One bar per counted term and no line joining them: the plot's only
+    // path is its grid (docs/DESIGN.md, Charts).
+    const plot = history.locator(".eh-plot svg");
+    expect(await plot.locator("rect.eh-bar").count()).toBeGreaterThan(10);
+    await expect(plot.locator("path")).toHaveCount(1);
+    await expect(plot.locator("path.eh-grid")).toHaveCount(1);
+    await expect(plot.locator("polyline, line")).toHaveCount(0);
     await expect(
-      history.getByRole("link", { name: "Departmental Instructional Report" }),
-    ).toHaveAttribute("href", /madgrades-pdf-archive\/tree\/main\/dir$/);
+      history.getByRole("button", { name: "Bars", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    // Each term cites its Instructional Report as the grade charts cite
+    // theirs, with a data issue report beside it.
+    await history.locator(".citations-trigger").click();
+    const row = history.locator(".citation-row").first();
+    await expect(
+      row.getByRole("link", { name: "Instructional Report" }),
+    ).toHaveAttribute("href", /^\/sources\/dir\/\d+\.pdf$/);
+    await expect(row.locator("[data-term-report]")).toHaveCount(1);
+    await expect(history.locator(".report-trigger")).toBeVisible();
 
     // A term's tip says its name and how many students enrolled.
     const column = history.locator(".eh-column").last();
@@ -55,6 +72,13 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await expect(column.locator(".eh-tip")).toContainText(
       /^(Fall|Spring) \d{4}(\d[\d,]* students?|Not offered or no count)$/,
     );
+
+    // It saves as a PNG, as the grade charts do.
+    const [png] = await Promise.all([
+      page.waitForEvent("download"),
+      history.getByRole("button", { name: "Download PNG" }).click(),
+    ]);
+    expect(png.suggestedFilename()).toBe("comp-sci-577-students-enrolled.png");
 
     // The table view lists the same terms.
     await history.getByRole("button", { name: "Table" }).click();

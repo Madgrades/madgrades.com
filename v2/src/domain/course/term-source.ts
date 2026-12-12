@@ -108,6 +108,21 @@ export function termReportSource(termCode: number): TermSource {
 }
 
 /**
+ * A term's Departmental Instructional Report, where enrollment counts come
+ * from: the same-origin inline viewer path of its archived PDF. The API
+ * doesn't carry a course's page in it yet, so the link opens the whole
+ * report.
+ */
+export function instructionalReportHref(termCode: number): string {
+  return `/sources/dir/${String(termCode)}.pdf`;
+}
+
+/** A term's Departmental Instructional Report as cleaned CSV rows. */
+export function instructionalReportCsvHref(termCode: number): string {
+  return `${COURSE_DATA_URL}/blob/main/clean/dir/${String(termCode)}.csv`;
+}
+
+/**
  * Ensures GitHub CSV blob URLs with line fragments include `plain=1` so GitHub
  * opens the plain-text view where `#L<start>-L<end>` highlights and scrolls to
  * the exact rows.

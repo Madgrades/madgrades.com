@@ -458,6 +458,12 @@ msgstr "{name} 的主页"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
+#. Small credit in the corner of a downloaded students enrolled chart image: the page's web address without https://, then where the counts come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.creditInstructional"
+msgstr "{page} · 来源：UW-Madison 教务处院系教学报告"
+
 #. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -582,6 +588,12 @@ msgstr "有 1 条建议"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryAlt"
+msgstr "一门课程每学期选课人数的柱状图"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -592,12 +604,6 @@ msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.enrollmentHistoryAlt"
-msgstr "一门课程每学期选课人数的折线图"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -1053,11 +1059,6 @@ msgstr "取消"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
 msgstr "卡片"
-
-#. js-lingui-explicit-id
-#: src/ui/chart-card/chart-card.messages.ts
-msgid "chartCard.chart"
-msgstr "图表"
 
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
@@ -2102,6 +2103,12 @@ msgstr "未完成：临时成绩，待后续补交剩余课程作业。"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
 msgstr "我们收集的信息"
+
+#. Compact source link in an expanded term citation row under the students enrolled chart: the Registrar's Departmental Instructional Report PDF for that semester, which lists each section's enrollment.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowInstructionalPdf"
+msgstr "教学报告"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -3617,6 +3624,12 @@ msgstr "来源"
 msgid "chartCard.csvSource"
 msgstr "来源"
 
+#. Column heading in the enrollment table: links to the semester's Registrar report the count comes from
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.sourceColumn"
+msgstr "来源"
+
 #. Label introducing the grade data source line under a chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3698,12 +3711,6 @@ msgstr "每学期选课人数"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.title"
 msgstr "每学期选课人数"
-
-#. One line under the enrollment chart saying where the counts come from; the tags wrap a link to the archived reports
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.source"
-msgstr "各教学班的选课人数，来自注册处的<0>Departmental Instructional Report</0>。"
 
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
@@ -4182,6 +4189,12 @@ msgstr "UW-Madison 成绩分布"
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "UW-Madison 教务处"
 
+#. Where the counts in the enrollment chart's downloaded CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.csvSource"
+msgstr "UW-Madison 教务处院系教学报告"
+
 #. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -4216,6 +4229,12 @@ msgstr "UW-Madison 学期"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"
 msgstr "查看 {term} 的 GPA 计算方式和来源"
+
+#. Screen reader label of the mark after a semester's enrollment count in the table; it jumps to that semester's report in the chart's sources
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.termCiteAria"
+msgstr "查看{term}的来源"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts

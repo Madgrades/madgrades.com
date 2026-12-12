@@ -26,7 +26,17 @@ async function render(
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
     container.renderToString(EnrollmentHistory, {
-      props: { points: shown, downloadName: "comp-sci-577-students-enrolled" },
+      props: {
+        points: shown,
+        downloadName: "comp-sci-577-students-enrolled",
+        imageTitle: "Introduction to Algorithms: Students enrolled each term",
+        report: {
+          entityKind: "course",
+          entityName: "COMP SCI 577: Introduction to Algorithms",
+          entityCode: "577",
+          pagePath: "/courses/gxsj",
+        },
+      },
     }),
   );
 }
@@ -41,12 +51,15 @@ describe("EnrollmentHistory", () => {
     expect(html).toContain("Fall and spring, Spring 2024 to Fall 2025");
   });
 
-  it("breaks the line at a term with no count", async () => {
+  it("draws a bar per term with a count and no line joining them", async () => {
     const html = await render();
-    const line = /class="eh-line" d="([^"]*)"/.exec(html)?.[1] ?? "";
-    // Two runs: Spring 2024 to Fall 2024, then Fall 2025 alone.
-    expect(line.match(/M/g)).toHaveLength(2);
-    expect(line.match(/L/g)).toHaveLength(1);
+    const plot = /<svg[^>]*role="img"[^>]*>(.*?)<\/svg>/s.exec(html)?.[1] ?? "";
+    // Three counts, so three bars; Spring 2025 has none.
+    expect(plot.match(/<rect class="eh-bar"/g)).toHaveLength(3);
+    // The only path is the grid: per-term counts are discrete.
+    expect(plot.match(/<path/g)).toHaveLength(1);
+    expect(plot).toMatch(/<path class="eh-grid"/);
+    expect(plot).not.toMatch(/<polyline/);
   });
 
   it("tips each term with its count, or says it has none", async () => {
@@ -57,17 +70,43 @@ describe("EnrollmentHistory", () => {
     );
   });
 
-  it("cites the Registrar's report with a link", async () => {
+  it("cites each term's Instructional Report like the grade charts", async () => {
     const html = await render();
+    // The grade charts' per-term citation list, one row per counted term.
+    expect(html).toMatch(/<details class="citations"/);
+    expect(
+      html.match(/<li id="enrollment-term-\d+" class="citation-row/g),
+    ).toHaveLength(3);
     expect(html).toMatch(
-      /<a href="https:\/\/github.com\/Madgrades\/madgrades-pdf-archive\/tree\/main\/dir"[^>]*>Departmental Instructional Report<\/a>/,
+      /<a href="\/sources\/dir\/1262.pdf" target="_blank" rel="noopener noreferrer">Instructional Report<\/a>/,
     );
+    expect(html).toContain(
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/dir/1262.csv",
+    );
+    // No page: the API doesn't say where a course is in the report yet.
+    expect(html).not.toMatch(/Instructional Report p\./);
+    // No bare link to the archive's folder.
+    expect(html).not.toContain("madgrades-pdf-archive/tree/main/dir");
   });
 
-  it("has a table of every term for the table view", async () => {
+  it("offers a data issue report for the chart and each term", async () => {
+    const html = await render();
+    expect(html).toContain("Report a data issue");
+    expect(html).toMatch(/data-issue-report="email"/);
+    expect(html).toMatch(/data-term-report="Fall 2025"/);
+  });
+
+  it("has a table of every term with its sources for the table view", async () => {
     const html = await render();
     expect(html).toMatch(
-      /<th scope="row"[^>]*>Fall 2025<\/th><td[^>]*>1,302<\/td>/,
+      /<th scope="row"[^>]*>Fall 2025<\/th><td[^>]*>1,302<a class="term-cite" href="#enrollment-term-1262"/,
+    );
+    expect(html).toMatch(
+      /<td class="source-cell"[^>]*><span class="source-cell-inner"/,
+    );
+    // A term with no count has no source to cite.
+    expect(html).toMatch(
+      /<th scope="row"[^>]*>Spring 2025<\/th><td[^>]*>Not offered or no count<\/td><td class="source-cell"[^>]*><\/td>/,
     );
   });
 

@@ -914,67 +914,7 @@ const tableRowsHtml = tableRowsMarkup({
     display: none;
   }
 
-  /* A term GPA's dagger, to its row in the chart's sources. */
-  .term-cite:is(.gpa-chart *) {
-    position: relative;
-    top: -0.4em;
-    display: inline-block;
-    padding: 0.2em 0.3em;
-    font-size: 0.75em;
-    line-height: 1;
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .term-cite:is(.gpa-chart *):hover {
-    color: var(--color-link-accent);
-  }
-
-  .source-cell-inner:is(.gpa-chart *) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.25rem;
-    color: var(--color-text-muted);
-  }
-
-  .source-cell:is(.gpa-chart *) a:is(.gpa-chart *) {
-    color: var(--color-text-muted);
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 2px;
-  }
-
-  .source-cell:is(.gpa-chart *) a:hover:is(.gpa-chart *) {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
-  .source-cell:is(.gpa-chart *) .source-report-btn:is(.gpa-chart *) {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    color: var(--color-text-faint);
-    text-decoration: none;
-    border-radius: var(--radius-sm);
-  }
-
-  .source-cell:is(.gpa-chart *) .source-report-btn:hover:is(.gpa-chart *) {
-    background: var(--color-tint);
-  }
-
   @media (max-width: 767px) {
-    .source-cell:is(.gpa-chart *) {
-      white-space: normal;
-    }
-
-    .source-cell-inner:is(.gpa-chart *) {
-      flex-wrap: wrap;
-      gap: 0.15rem 0.25rem;
-    }
-
     .gpa-chart.gpa-chart {
       grid-template-columns: 2rem 1fr;
       grid-template-rows: auto 132px 5.25rem;

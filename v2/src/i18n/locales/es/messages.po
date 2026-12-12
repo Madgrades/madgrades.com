@@ -458,6 +458,12 @@ msgstr "Página de {name}"
 msgid "courseCues.offering"
 msgstr "{offering, select, every {Otoño y Primavera} fall {Otoño} spring {Primavera} summer {Verano} other {Ofrecido ocasionalmente}}"
 
+#. Small credit in the corner of a downloaded students enrolled chart image: the page's web address without https://, then where the counts come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/save-image/save-image.messages.ts
+msgid "saveImage.creditInstructional"
+msgstr "{page} · Fuente: informes de instrucción por departamento de la Oficina de Registro de UW-Madison"
+
 #. Small credit in the corner of a downloaded chart image: the page's web address without https://, then where the grades come from. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -582,6 +588,12 @@ msgstr "1 sugerencia disponible"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryAlt"
+msgstr "Un gráfico de barras de los estudiantes inscritos en un curso cada semestre"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -592,12 +604,6 @@ msgstr "Un curso que aparece en varias materias (listado cruzado) se cuenta una 
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los puntos."
-
-#. Description of the experiment's screenshot on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.enrollmentHistoryAlt"
-msgstr "Un gráfico de líneas de los estudiantes inscritos en un curso cada semestre"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -1053,11 +1059,6 @@ msgstr "Cancelar"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
 msgstr "Tarjetas"
-
-#. js-lingui-explicit-id
-#: src/ui/chart-card/chart-card.messages.ts
-msgid "chartCard.chart"
-msgstr "Gráfica"
 
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
 #. js-lingui-explicit-id
@@ -2102,6 +2103,12 @@ msgstr "Incompleto: marca temporal pendiente de completar el trabajo restante de
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectTitle"
 msgstr "Información que recopilamos"
+
+#. Compact source link in an expanded term citation row under the students enrolled chart: the Registrar's Departmental Instructional Report PDF for that semester, which lists each section's enrollment.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowInstructionalPdf"
+msgstr "Informe de instrucción"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -3617,6 +3624,12 @@ msgstr "Fuente"
 msgid "chartCard.csvSource"
 msgstr "Fuente"
 
+#. Column heading in the enrollment table: links to the semester's Registrar report the count comes from
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.sourceColumn"
+msgstr "Fuente"
+
 #. Label introducing the grade data source line under a chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3698,12 +3711,6 @@ msgstr "Estudiantes inscritos cada semestre"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.title"
 msgstr "Estudiantes inscritos cada semestre"
-
-#. One line under the enrollment chart saying where the counts come from; the tags wrap a link to the archived reports
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.source"
-msgstr "Estudiantes inscritos en cada sección, según el <0>Departmental Instructional Report</0> de la Oficina de Registro."
 
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
@@ -4182,6 +4189,12 @@ msgstr "Distribuciones de calificaciones de UW-Madison"
 msgid "sourceAttribution.officeOfRegistrar"
 msgstr "Oficina de Registro de UW-Madison"
 
+#. Where the counts in the enrollment chart's downloaded CSV come from. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.csvSource"
+msgstr "Informes de instrucción por departamento de la Oficina de Registro de UW-Madison"
+
 #. Where the grades in a downloaded chart CSV come from. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -4216,6 +4229,12 @@ msgstr "Semestres de UW-Madison"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"
 msgstr "Ver el cálculo del GPA y las fuentes de {term}"
+
+#. Screen reader label of the mark after a semester's enrollment count in the table; it jumps to that semester's report in the chart's sources
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.termCiteAria"
+msgstr "Ver las fuentes de {term}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts

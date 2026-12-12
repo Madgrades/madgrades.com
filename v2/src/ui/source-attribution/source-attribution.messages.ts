@@ -80,6 +80,12 @@ export const sourceAttributionMessages = {
     comment:
       "Compact Grade Report source link in an expanded term citation row without a page number.",
   },
+  rowInstructionalPdf: /*i18n*/ {
+    id: "sourceAttribution.rowInstructionalPdf",
+    message: "Instructional Report",
+    comment:
+      "Compact source link in an expanded term citation row under the students enrolled chart: the Registrar's Departmental Instructional Report PDF for that semester, which lists each section's enrollment.",
+  },
   rowReportAria: /*i18n*/ {
     id: "sourceAttribution.rowReportAria",
     message: "Report a data issue for {term}",

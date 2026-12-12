@@ -66,6 +66,7 @@ const sampleCourses: CourseCardView[] = [
       recentTerms: [fall2025, spring2026],
       gradedPerYear: 900,
     },
+    termGraded: 1412,
   },
   {
     id: "c2",
@@ -78,6 +79,7 @@ const sampleCourses: CourseCardView[] = [
       recentTerms: [fall2025, spring2026],
       gradedPerYear: 1800,
     },
+    termGraded: 640,
   },
 ];
 
@@ -113,8 +115,13 @@ describe("loadTermPage", () => {
     expect(result.view.previous?.href).toBe("/terms/fall-2025");
     expect(result.view.next?.href).toBe("/terms/summer-2026");
 
-    expect(result.view.courses.map((c) => c.code)).toEqual(["gmup", "gxsj"]);
-    expect(result.view.courses[0]?.href).toBe("/courses/gmup?termCode=1264");
+    // In the search's order, most graded this term first, not by the
+    // yearly average (#728), with this term's count.
+    expect(result.view.courses.map((c) => [c.code, c.termGraded])).toEqual([
+      ["gxsj", 1412],
+      ["gmup", 640],
+    ]);
+    expect(result.view.courses[0]?.href).toBe("/courses/gxsj?termCode=1264");
 
     expect(result.view.popularSubjects.map((s) => s.code)).toEqual([
       "266",
@@ -136,6 +143,13 @@ describe("loadTermPage", () => {
     if (result.kind !== "ok") return;
     expect(result.view.status).toBe("upcoming");
     expect(result.view.grades).toEqual(noGrades);
+    // No grades yet, so no term count.
+    expect(result.view.courses.map((c) => c.termGraded)).toEqual([
+      undefined,
+      undefined,
+    ]);
+    // ...so its courses go by students graded a year, not the search's order.
+    expect(result.view.courses.map((c) => c.code)).toEqual(["gmup", "gxsj"]);
     expect(result.view.termSource).toBeUndefined();
     expect(termGrades).not.toHaveBeenCalled();
     expect(result.view.next).toBeUndefined();

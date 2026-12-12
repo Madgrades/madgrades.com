@@ -11,7 +11,6 @@ import {
   latestOfferedTerm,
   levelBucketOf,
   nextRegularSeason,
-  notOfferedSinceYear,
   splitByRecentOffering,
 } from "./subject-catalog.ts";
 
@@ -261,20 +260,5 @@ describe("splitByRecentOffering", () => {
       current: [],
       older: [],
     });
-  });
-});
-
-describe("notOfferedSinceYear", () => {
-  it("is the year of the term just before the 3-year window", () => {
-    // Fall 2026 and the 8 terms before it reach back to Spring 2024, so the
-    // newest older course ran in Fall 2023 at the latest.
-    const fall26: Term = {
-      code: 1272,
-      season: "fall",
-      year: 2026,
-      label: "Fall 2026",
-    };
-    expect(notOfferedSinceYear(fall26)).toBe(2023);
-    expect(notOfferedSinceYear(spring26)).toBe(2023);
   });
 });

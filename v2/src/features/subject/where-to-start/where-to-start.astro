@@ -46,7 +46,7 @@ const groups = [
     ...group,
     first: previewCount(group.courses.length, shownFirst),
   }));
-// Madgrades' saved copy, opened on this site when it can be.
+// Madgrades' archived copy, opened on this site when it can be.
 const savedHref =
   source === undefined ? "" : guideArchiveHref(source.archiveUrl, undefined);
 const guideHref = source?.pdfUrl ?? "https://guide.wisc.edu/courses/";
@@ -121,6 +121,7 @@ const noticeLinks = [
               label: t(m.savedCopy),
               href: savedHref,
               external: !savedHref.startsWith("/"),
+              archived: true,
             },
           ]}
           report={{ entityKind: "subject", ...report }}

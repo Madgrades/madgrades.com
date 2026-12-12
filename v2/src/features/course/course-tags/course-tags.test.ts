@@ -137,7 +137,7 @@ describe("CourseTags", () => {
     );
     expect(html).toContain("2026–27 Guide, page 811");
     expect(html).toContain("Rank: UW enrollment report, 2025–26");
-    // Madgrades' saved copy, served by the site.
+    // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
     expect(html).not.toContain("DAPIR");
     // One report, naming both sources.

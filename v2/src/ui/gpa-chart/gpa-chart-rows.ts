@@ -215,7 +215,10 @@ export function tableRowsMarkup(table: {
             pdfLabel:
               pages === undefined
                 ? t(m.sourcePdf)
-                : t(m.sourcePdfWithPages, { pages }),
+                : // "p. 230" stays on one line when the cell wraps.
+                  t(m.sourcePdfWithPages, {
+                    pages: pages.replace(" ", "\u00a0"),
+                  }),
             csvHref,
             csvLabel,
             csvWrapClass: "source-csv-wrap",

@@ -59,7 +59,10 @@ const searchBar = {
     ...query.subjects.map((code) => ["subjects", code] as const),
     ...query.instructors.map((id) => ["instructors", id] as const),
     ...query.levels.map((level) => ["level", String(level)] as const),
-    ...query.designations.map((slug) => ["designation", slug] as const),
+    // A list that's gone isn't kept, so searching from its 404 leaves it.
+    ...(results === undefined ? [] : query.designations).map(
+      (slug) => ["designation", slug] as const,
+    ),
     ...(query.termCode === undefined
       ? []
       : ([["term", String(query.termCode)]] as const)),

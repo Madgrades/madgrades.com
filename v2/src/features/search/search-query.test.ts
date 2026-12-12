@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { searchQueryFromUrl, sortParams } from "./search-query.ts";
+import {
+  queryWithinLimits,
+  searchQueryFromUrl,
+  sortParams,
+} from "./search-query.ts";
 
 describe("searchQueryFromUrl", () => {
   it("reads v1's search URLs", () => {
@@ -32,21 +36,35 @@ describe("searchQueryFromUrl", () => {
     ).toEqual(["core-gened/social-and-behavioral-science", "level/elementary"]);
   });
 
-  it("drops designations that aren't shaped like the API's slugs, and repeats", () => {
+  it("keeps a malformed designation for the API to turn down, once", () => {
     const params = new URLSearchParams(
       [
         "designation=level/elementary",
         "designation=level/elementary",
-        "designation=Level/Elementary",
-        "designation=level",
-        "designation=level/elementary/extra",
         "designation=../etc",
         "designation=",
       ].join("&"),
     );
     expect(
       searchQueryFromUrl(params, { designations: true }).designations,
-    ).toEqual(["level/elementary"]);
+    ).toEqual(["level/elementary", "../etc"]);
+  });
+
+  it("keeps the words to the API's limits: 10 different words, 200 bytes", () => {
+    const eleven = "a b c d e f g h i j k";
+    expect(queryWithinLimits(eleven)).toBe("a b c d e f g h i j");
+    // Repeats and case don't count twice; "cs252" is two words.
+    expect(queryWithinLimits("a A a b c d e f g h i j")).toBe(
+      "a A a b c d e f g h i j",
+    );
+    expect(queryWithinLimits("a b c d e f g h i cs252")).toBe(
+      "a b c d e f g h i cs",
+    );
+    // Bytes, not characters: 100 two-byte letters fill the 200.
+    expect(queryWithinLimits("é".repeat(150))).toBe("é".repeat(100));
+    expect(
+      searchQueryFromUrl(new URLSearchParams(`query=${eleven}`)).query,
+    ).toBe("a b c d e f g h i j");
   });
 
   it("takes at most five designations", () => {

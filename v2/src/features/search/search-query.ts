@@ -75,15 +75,45 @@ function termCodeParam(params: URLSearchParams): number | undefined {
 /** The most catalog designations one search takes. */
 const maxDesignations = 5;
 
-// The API's slugs: a category and a value, each lowercase words and dashes,
-// such as `core-gened/social-and-behavioral-science`. Anything else names no
-// designation, so it isn't sent.
-const designationSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
+// Every slug goes to the API as given, so a malformed one gets the same
+// "list doesn't exist" page as one the catalog dropped.
 function designationsParam(params: URLSearchParams): readonly string[] {
   return listParam(params, "designation", Number.MAX_SAFE_INTEGER)
-    .filter((slug) => slug.length <= 200 && designationSlug.test(slug))
+    .map((slug) => slug.trim())
+    .filter((slug) => slug !== "")
     .slice(0, maxDesignations);
+}
+
+/** The API's limits on a search's words (api-v2 `Query::parse`). */
+const maxQueryBytes = 200;
+const maxQueryWords = 10;
+const utf8 = new TextEncoder();
+
+/**
+ * The typed words as far as the API takes them: up to its 10th different
+ * word, and at most 200 bytes of UTF-8. The API splits words as runs of
+ * letters or of digits, so "cs252" is two.
+ */
+export function queryWithinLimits(text: string): string {
+  const seen = new Set<string>();
+  let end = text.length;
+  for (const match of text.matchAll(/\p{L}+|\p{N}+/gu)) {
+    seen.add(match[0].toLowerCase());
+    if (seen.size > maxQueryWords) {
+      end = match.index;
+      break;
+    }
+  }
+  let bytes = 0;
+  let kept = "";
+  for (const char of text.slice(0, end)) {
+    bytes += utf8.encode(char).length;
+    if (bytes > maxQueryBytes) {
+      break;
+    }
+    kept += char;
+  }
+  return kept.trim();
 }
 
 /**
@@ -103,7 +133,7 @@ export function searchQueryFromUrl(
   ] as const);
   const order = choiceParam(params, "order", ["asc", "desc"] as const);
   return {
-    query: (params.get("query") ?? "").trim().slice(0, 200),
+    query: queryWithinLimits((params.get("query") ?? "").trim()),
     page: pageParam(params),
     subjects: subjectsParam(params, "subjects"),
     instructors: instructorsParam(params, "instructors"),

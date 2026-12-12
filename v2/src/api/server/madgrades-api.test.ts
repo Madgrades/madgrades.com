@@ -591,6 +591,14 @@ describe("MadgradesApi page methods", () => {
     await expect(api.searchPage({ ...request, query: "bad" })).rejects.toThrow(
       ConnectError,
     );
+    // Another bad argument beside a list is a bug, not a list that's gone.
+    await expect(
+      api.searchPage({
+        ...request,
+        query: "bad",
+        designations: ["level/elementary"],
+      }),
+    ).rejects.toThrow(ConnectError);
   });
 });
 

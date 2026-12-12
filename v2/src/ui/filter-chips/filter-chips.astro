@@ -87,14 +87,16 @@ const { chips } = Astro.props;
     text-overflow: ellipsis;
   }
 
-  /* A long name keeps its full width up to the cap, then wraps. */
+  /* A long name keeps its full width up to the cap, then wraps; it
+     never grows past the row, so it never scrolls off a phone. */
   li.wrap {
-    flex: 0 0 auto;
-    max-width: 100%;
+    flex: 0 1 auto;
+    min-width: min(14rem, 100%);
+    max-width: min(20rem, 100%);
   }
 
   .chip.wrap {
-    max-width: 20rem;
+    max-width: 100%;
     padding-block: var(--space-1);
     white-space: normal;
     border-radius: var(--radius-lg);
@@ -102,5 +104,9 @@ const { chips } = Astro.props;
 
   .chip.wrap .label {
     overflow: visible;
+  }
+
+  .chip.wrap :global(.icon) {
+    flex-shrink: 0;
   }
 </style>

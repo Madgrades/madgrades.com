@@ -194,6 +194,9 @@ the page, scroll position, Labs flags or NEW bar.
   app bar, most news and university sites). On /search the box is the
   search, so the logo icon follows the menu and the box fills the rest of
   the one row, with no search button.
+- A saved course adds a compact shortlist button (its count a badge on
+  the bookmark) just before the search button. The logo stays centred:
+  below 375px it drops its wordmark while that button shows.
 - Tablets (768px to 1119px): the menu button, the logo, then the box.
 - Desktop: the logo on the left, the search box, the links, the icons on
   the right.

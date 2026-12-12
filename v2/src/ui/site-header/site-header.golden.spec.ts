@@ -32,3 +32,25 @@ defineGolden({
     await page.locator("header summary.menu-button").click();
   },
 });
+
+// A saved course: the compact shortlist button beside the search button,
+// the logo still centred; below 375px the logo shows without its wordmark.
+for (const width of [320, 375]) {
+  defineGolden({
+    name: `site-header-shortlist-${String(width)}`,
+    path: "/courses/gxsj",
+    projects: ["phone"],
+    selector: "header.site-header",
+    prepare: async (page) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.evaluate(() => {
+        localStorage.setItem(
+          "madgrades.shortlist.v1",
+          JSON.stringify({ v: 1, codes: ["gxsj", "gmup", "kxsx", "nzbq"] }),
+        );
+      });
+      await page.reload({ waitUntil: "networkidle" });
+      await page.evaluate(() => document.fonts.ready);
+    },
+  });
+}

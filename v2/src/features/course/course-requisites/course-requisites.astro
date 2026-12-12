@@ -1,0 +1,222 @@
+---
+// A course page's Requisites section, below the grade chart and the other
+// Labs sections, shown only with the `prerequisites` flag on: the
+// requisites as one sentence in the Guide's style, the first few courses
+// they name, any exclusion, how many courses list this one and the first
+// few of them, and a link to the full page. Its rules are written beside
+// it, so a course page without it is unchanged (docs/FEATURE-FLAGS.md).
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
+import {
+  requisiteSummary,
+  summaryListings,
+} from "../../../domain/prerequisites/requisite-summary.ts";
+import type { Grades } from "../../../domain/grades/grades.ts";
+import {
+  coursePath,
+  prerequisitesPath,
+} from "../../../domain/url/entity-path.ts";
+import { formatOrList } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { prerequisitesPageMessages as pm } from "../../prerequisites/prerequisites-page/prerequisites-page.messages.ts";
+import {
+  requiredForSentence,
+  summaryLines,
+} from "../../prerequisites/requisite-copy/requisite-copy.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import { sparkShape } from "../../../ui/grade-spark/grade-spark-shape.ts";
+import { courseRequisitesMessages as m } from "./course-requisites.messages.ts";
+
+interface Props {
+  view: PrerequisitesView;
+}
+const { view } = Astro.props;
+/** Rows each list shows; the full page has the rest. */
+const shownRows = 3;
+const code = view.codes[0] ?? view.course.number;
+const summary =
+  view.requirement.kind === "understood"
+    ? requisiteSummary(view.requirement.tree)
+    : undefined;
+const lines = view.requirement.kind === "unclear" ? [] : summaryLines(summary);
+const named =
+  summary !== undefined
+    ? summaryListings(summary)
+    : view.requirement.kind === "unclear"
+      ? view.requirement.named
+      : [];
+interface Row {
+  readonly listing: string;
+  readonly title: string | undefined;
+  readonly href: string | undefined;
+  readonly grades: Grades;
+}
+const before: Row[] = named.slice(0, shownRows).flatMap((listing) => {
+  const card = view.cards.get(listing);
+  return card === undefined
+    ? []
+    : [
+        {
+          listing,
+          title: card.course?.title,
+          href: card.course === undefined ? undefined : coursePath(card.course),
+          grades: card.grades,
+        },
+      ];
+});
+const later = requiredFor(view.later);
+const after: Row[] = view.later.slice(0, shownRows).map((course) => ({
+  listing: course.codes[0] ?? "",
+  title: course.title,
+  href: coursePath(course),
+  grades: course.grades,
+}));
+const exclusions = view.exclusions.map((card) => card.listing);
+const excluded = view.exclusions.map((card) => ({
+  listing: card.listing,
+  href:
+    card.hasPage && card.course !== undefined
+      ? coursePath(card.course)
+      : undefined,
+}));
+const css = `
+.course-requisites{display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4) 0;border-top:1px solid var(--color-divider)}
+.course-requisites h2{margin:0;font:600 var(--font-size-lg)/1.2 var(--font-serif);color:var(--color-heading)}
+.course-requisites p{margin:0}
+.course-requisites .cr-gloss,.course-requisites .cr-count{font-size:var(--font-size-sm);color:var(--color-text-muted)}
+.course-requisites .cr-count{margin-top:var(--space-2)}
+.course-requisites .cr-exclusion{padding:var(--space-2) var(--space-3);font-size:var(--font-size-sm);border:1px solid var(--color-border);border-radius:var(--radius-lg)}
+.course-requisites .cr-exclusion strong{color:var(--color-heading)}
+.course-requisites ul.cr-summary{display:block;padding-left:1.25em;list-style:disc}
+.course-requisites ul.cr-summary li{display:list-item;min-height:0;padding:0;border:0}
+.course-requisites ul{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.course-requisites li{position:relative;display:flex;align-items:center;gap:var(--space-3);min-height:48px;padding:var(--space-2) 0;border-top:1px solid var(--color-divider)}
+.course-requisites li:first-child{border-top:0}
+.course-requisites li:active{opacity:.75}
+.course-requisites .cr-text{display:flex;flex:1;flex-direction:column;min-width:0}
+.course-requisites .cr-code{font-size:var(--font-size-sm);font-weight:700;color:var(--color-heading);text-decoration:none}
+.course-requisites a.cr-code::after{content:"";position:absolute;inset:0}
+.course-requisites li:hover a.cr-code{text-decoration:underline}
+.course-requisites .cr-title{font-size:var(--font-size-sm);line-height:1.3;color:var(--color-text-muted)}
+.course-requisites svg rect{fill:var(--color-chart-hist-bar)}
+.course-requisites svg rect.top{fill:var(--color-chart-hist-bar-peak)}
+.course-requisites svg.few rect{fill-opacity:.4}
+.course-requisites svg line{stroke:var(--color-divider)}
+.course-requisites .cr-all{display:flex;align-items:center;justify-content:space-between;min-height:48px;font-weight:700;color:var(--color-heading);text-decoration:none;border-top:1px solid var(--color-divider)}
+.course-requisites .cr-all:active{opacity:.7}
+.course-requisites .cr-all:hover span{text-decoration:underline}
+.course-requisites a:focus-visible{outline:2px solid var(--color-focus);outline-offset:2px}
+`.trim();
+---
+
+<section class="course-requisites" data-course-requisites>
+  <style is:inline set:html={css} />
+  <h2>{t(m.heading)}</h2>
+  <p class="cr-gloss">{t(m.gloss)}</p>
+  {lines.map((line) =>
+    line.kind === "text" ? (
+      <p>{line.text}</p>
+    ) : (
+      <>
+        <p>{line.lead}</p>
+        <ul class="cr-summary">
+          {line.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </>
+    ),
+  )}
+  {exclusions.length > 0 && (
+    <p class="cr-exclusion" data-course-exclusion>
+      <strong>{t(pm.exclusionsLabel)}</strong>{" "}
+      {excluded.map((card, index) => (
+        <>
+          {index > 0 && ", "}
+          {card.href === undefined ? (
+            card.listing
+          ) : (
+            <a href={card.href}>{card.listing}</a>
+          )}
+        </>
+      ))}
+      . {t(pm.exclusionGloss, { courses: formatOrList(exclusions) })}
+    </p>
+  )}
+  {[
+    { rows: before, key: "requisites" },
+    { rows: after, key: "required-for" },
+  ].map((list, index) => (
+    <>
+      {index === 1 && (
+        <p class="cr-count">
+          {requiredForSentence(
+            code,
+            later.total,
+            later.groups.length,
+            view.citation?.academicYear ?? "",
+          )}
+        </p>
+      )}
+      {list.rows.length > 0 && (
+        <ul data-course-requisites-list={list.key}>
+          {list.rows.map((row) => {
+            const shape = sparkShape(row.grades);
+            return (
+              <li>
+                <span class="cr-text">
+                  {row.href === undefined ? (
+                    <span class="cr-code">{row.listing}</span>
+                  ) : (
+                    <a class="cr-code" href={row.href}>
+                      {row.listing}
+                    </a>
+                  )}
+                  {row.title !== undefined && (
+                    <span class="cr-title">{row.title}</span>
+                  )}
+                </span>
+                {shape !== undefined && (
+                  <svg
+                    class:list={[{ few: shape.few }]}
+                    width={shape.width}
+                    height={shape.height}
+                    viewBox={`0 0 ${String(shape.width)} ${String(shape.height)}`}
+                    aria-hidden="true"
+                  >
+                    <line
+                      x1="0"
+                      x2={shape.width}
+                      y1={shape.height - 0.5}
+                      y2={shape.height - 0.5}
+                    />
+                    {shape.bars.map((bar) => (
+                      <rect
+                        x={bar.x}
+                        y={bar.y}
+                        width={shape.barWidth}
+                        height={bar.h}
+                        rx="1"
+                        class:list={{
+                          top: bar.grade === shape.top && !shape.few,
+                        }}
+                      />
+                    ))}
+                  </svg>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  ))}
+  <a
+    class="cr-all"
+    href={prerequisitesPath(view.course)}
+    data-course-requisites-all
+  >
+    <span>{t(m.seeAll)}</span>
+    <Icon name="chevron-right" size={18} />
+  </a>
+</section>

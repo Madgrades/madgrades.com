@@ -7,7 +7,11 @@ import type { Subject } from "../../../domain/course/course.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
 import { termReportSource } from "../../../domain/course/term-source.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import {
+  fewGradesBelow,
+  gpaOf,
+  gradedTotal,
+} from "../../../domain/grades/grades.ts";
 import {
   buildInstructorTimeline,
   type InstructorOffering,
@@ -178,6 +182,19 @@ const yearsLabel = (c: InstructorCourse) =>
         first: String(c.years.first),
         last: String(c.years.last),
       });
+// With the count its spark rests on, so a one-term course doesn't look as
+// solid as five years of another (#724).
+const courseDetail = (c: InstructorCourse) => {
+  if (c.grades.kind !== "graded") {
+    return yearsLabel(c);
+  }
+  const count = gradedTotal(c.grades.counts);
+  return t(m.courseYearsGrades, {
+    years: yearsLabel(c),
+    count,
+    few: count < fewGradesBelow ? "yes" : "no",
+  });
+};
 ---
 
 <div
@@ -249,7 +266,7 @@ const yearsLabel = (c: InstructorCourse) =>
             title={c.course.title}
             codes={subjectCodes(c.course, subjects)}
             href={courseHrefFor(c)}
-            detail={yearsLabel(c)}
+            detail={courseDetail(c)}
             grades={c.grades}
           />
         ))}

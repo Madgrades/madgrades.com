@@ -31,6 +31,8 @@ interface Props {
   detailHighlight?: DetailHighlight | undefined;
   /** What helps confirm it's the right course, on search results. */
   cues?: Cues | undefined;
+  /** The course's A to F grades in one term, said in its cues on that term's page. */
+  termGraded?: { readonly count: number; readonly term: string } | undefined;
   /** Grade distribution for the mini sparkline when cues are not provided. */
   grades?: Grades | undefined;
   /** Course code for the shortlist Save control, when shown on this row. */
@@ -44,6 +46,7 @@ const {
   detail,
   detailHighlight,
   cues,
+  termGraded,
   grades,
   saveCode,
 } = Astro.props;
@@ -73,7 +76,7 @@ const trailingCode =
         </span>
       )}
     </span>
-    {cues !== undefined && <CourseCues cues={cues} />}
+    {cues !== undefined && <CourseCues cues={cues} termGraded={termGraded} />}
     {detailHighlight !== undefined ? (
       <span class="detail">
         {detailHighlight.prefix}

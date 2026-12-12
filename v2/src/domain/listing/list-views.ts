@@ -77,6 +77,8 @@ export interface CourseCardView {
   readonly cues: CourseCues;
   /** Present when the course matched through a matching instructor. */
   readonly matchedInstructor?: MatchedInstructor | undefined;
+  /** Its A to F grades in the term searched, when the search named one. */
+  readonly termGraded?: number | undefined;
 }
 
 /** A page of search results, with what the page's filters and banners show. */

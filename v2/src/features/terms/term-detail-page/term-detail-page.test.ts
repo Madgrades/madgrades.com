@@ -50,6 +50,7 @@ describe("TermDetailPage", () => {
                   recentTerms: [],
                   gradedPerYear: 900,
                 },
+                termGraded: 1412,
               },
             ],
             popularSubjects: [
@@ -99,6 +100,9 @@ describe("TermDetailPage", () => {
     expect(html).toContain('href="/terms/fall-2025"');
     expect(html).toContain('href="/terms/fall-2026"');
     expect(html).toContain("grade-spark");
+    // This term's count, not the yearly average (#728).
+    expect(html).toContain("1,412 graded in Spring 2026");
+    expect(html).not.toContain("graded/yr");
     expect(html).toContain('href="#sources"');
     expect(html).toContain('id="sources"');
     expect(html).toContain("<math");

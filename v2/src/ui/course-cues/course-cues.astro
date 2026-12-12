@@ -15,8 +15,13 @@ import { courseCuesMessages as m } from "./course-cues.messages.ts";
 
 interface Props {
   cues: CourseCues;
+  /**
+   * The course's A to F grades in one term, on that term's page: said in
+   * place of the yearly average, which is not why it is listed there (#728).
+   */
+  termGraded?: { readonly count: number; readonly term: string } | undefined;
 }
-const { cues } = Astro.props;
+const { cues, termGraded } = Astro.props;
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
   fall: "fall",
@@ -27,9 +32,10 @@ const selectKey: Readonly<Record<Offering, string>> = {
 const offering = offeringOf(cues.recentTerms);
 const perYear = roughly(cues.gradedPerYear);
 // A course not given lately has no yearly figure, so the row says how many
-// grades its spark rests on instead (#724).
+// grades its spark rests on instead (#724). A term page's count says
+// enough on its own.
 const total =
-  perYear === 0 && cues.grades.kind === "graded"
+  termGraded === undefined && perYear === 0 && cues.grades.kind === "graded"
     ? gradedTotal(cues.grades.counts)
     : undefined;
 ---
@@ -64,13 +70,22 @@ const total =
       </li>
     )
   )}
-  {perYear > 0 && (
+  {termGraded !== undefined ? (
     <li>
       <span class="cue">
         <Icon name="users" size={13} />
-        <span>{t(m.perYear, { count: perYear })}</span>
+        <span>{t(m.termGraded, termGraded)}</span>
       </span>
     </li>
+  ) : (
+    perYear > 0 && (
+      <li>
+        <span class="cue">
+          <Icon name="users" size={13} />
+          <span>{t(m.perYear, { count: perYear })}</span>
+        </span>
+      </li>
+    )
   )}
   {total !== undefined && (
     <li>

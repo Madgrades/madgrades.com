@@ -49,6 +49,18 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     await expect(page.locator(".term-detail .course-list")).not.toContainText(
       /\b[0-4]\.\d\d\b/,
     );
+    // Each says how many it graded that term, most first (#728).
+    const counts = await page
+      .locator(".term-detail .course-card .course-cues")
+      .allTextContents();
+    const graded = counts.map((text) =>
+      Number(
+        /([\d,]+) graded in Spring 2026/.exec(text)?.[1]?.replace(/,/g, ""),
+      ),
+    );
+    expect(graded.length).toBeGreaterThan(1);
+    expect(graded.every((n) => n > 0)).toBe(true);
+    expect(graded).toEqual([...graded].sort((a, b) => b - a));
 
     // Popular subjects link into search filtered by subject + term.
     const subjectChip = page

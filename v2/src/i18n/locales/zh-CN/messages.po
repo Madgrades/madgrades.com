@@ -146,6 +146,12 @@ msgstr "{count, plural, other {# 个成绩}}"
 msgid "course.instructorsGrades"
 msgstr "{count} 个成绩"
 
+#. How many A to F grades the course gave in one semester, on that semester's page, such as '1,412 graded in Fall 2025'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.termGraded"
+msgstr "{count, plural, other {{term}共 # 个成绩}}"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.letterCount"

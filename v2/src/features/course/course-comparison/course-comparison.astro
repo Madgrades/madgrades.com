@@ -93,7 +93,15 @@ const courses = [first, second].map((data, index) => {
   const sourcesBlock = {
     ...selectionSourcesBlock({
       selection: {
-        label: t(m.sourcesScope, { course: title, selection }),
+        // The range beside it names the semesters, so with nothing picked
+        // the heading names whose grades, as the course page's does.
+        label: t(m.sourcesScope, {
+          course: title,
+          selection:
+            instructorId === undefined && termCode === undefined
+              ? t(coursePageMessages.allInstructors)
+              : selection,
+        }),
         // A term filter already names its term.
         range: termCode === undefined ? range : undefined,
         grades: data.view.grades,

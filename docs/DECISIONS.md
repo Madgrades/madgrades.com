@@ -40,6 +40,10 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
+- **End-to-end gets 25 minutes, not 15** (2026-12-12, #852). The suite
+  passed all 1,381 tests in 13.9 minutes and was still cancelled at 15
+  with setup, which dropped #836 from the merge queue. Sharding the suite
+  across jobs is the follow-up (#852).
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and
@@ -553,6 +557,21 @@ a new entry, not an edit.
   is in one section of each component, so an offering's students are its
   largest component's total, and a term adds its offerings. A term with no count
   between two that have one is a gap in the line, never a zero.
+- **A subject's enrollment counts each of its courses once, whole**
+  (2026-12-12, #785). The subject page's "Students enrolled each term"
+  (Labs) adds up, each term, the courses with a listing under the subject
+  that term, each counted the way its course page counts it: all of its
+  students, including those enrolled under a cross-listed subject's
+  number, once. So the chart matches the sum of its courses' charts, and
+  subjects that share a course both count it (their totals overlap).
+  Counting only students under the subject's own listing would make
+  subjects add up to campus, but would show COMP SCI/E C E 252 with a
+  different number on each subject than on its own page. The citations
+  name the subject's own pages of each report: a cross-listing's other
+  listings print under their subjects, and spanning them would cite most
+  of the report (COMP SCI, Fall 2025: pages 397 to 421, not 19 to 707).
+  There is no "share of UW" view: neither course-data nor course-db has
+  UW's total enrollment per term.
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,
   #218). v2's explore totals count every term in course-db, fall 1996 on,
   summers included; v1 counted fall and spring from fall 2006. So the same

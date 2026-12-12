@@ -157,7 +157,7 @@ reference, not a dashboard.
 | A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
 | Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
-| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones, inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
+| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
@@ -199,6 +199,25 @@ reference, not a dashboard.
   state that resets the timeframe says "Reset filters".
 - Chart term toggles are not filters and keep their own controls.
 
+### Header (owner, 2026-12-12)
+
+One header, `SiteHeader`, on every page, laid out the same way whatever
+the page, scroll position, Labs flags or NEW bar.
+
+- Phones (below 768px): the menu button is always first, on the left, at
+  the same x on every page. Elsewhere the logo is centred and the search
+  button is on the right, the most common mobile pattern (Material's top
+  app bar, most news and university sites). On /search the box is the
+  search, so the logo icon follows the menu and the box fills the rest of
+  the one row, with no search button.
+- Tablets (768px to 1119px): the menu button, the logo, then the box.
+- Desktop: the logo on the left, the search box, the links, the icons on
+  the right.
+- The Labs line and the NEW bar never move these sideways; the bar only
+  moves the header down.
+- Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
+  every page kind at 320px, 375px, a tablet and desktop.
+
 ### Footnotes (owner, 2026-12-11)
 
 A † is a footnote mark, and readers expect its footnote further down the
@@ -208,7 +227,7 @@ same page. So:
   fragment (`FootnoteRef`, whose `href` is typed `#...`). A dagger never
   navigates to another page. A footnote may link to more sources elsewhere.
 - The footnote starts with the same mark and names what it explains, such
-  as "† GPA calculation (PSYCH 202: Whole course, Fall 1996 to Spring 2026)",
+  as "† GPA calculation (PSYCH 202: All instructors, Fall 1996 to Spring 2026)",
   then shows the calculation and its sources. Its mark carries
   `data-footnote-mark`.
 - One mark, one footnote. Two footnotes on a page get † and ‡ (a compared
@@ -413,8 +432,9 @@ Before and after, from the 2026-12-11 copy audit (#695):
 
 | Before | After |
 | --- | --- |
-| Cumulative (chart title) | Whole course |
+| Cumulative (chart title) | All semesters, all instructors |
 | Whole course (grade chart title, owner 2026-12-12) | All semesters, all instructors; Fall 2025, all instructors; All semesters, Chelsea Andrews |
+| Whole course (legend, GPA by term, tables, sources; owner 2026-12-12) | The series it stands against: "All instructors" beside an instructor, "All semesters" beside a semester, "All semesters, all instructors" beside both; GPA by term, Chelsea Andrews |
 | B to AB (beside the GPA) | between B and AB |
 | vs. COMP SCI | vs. COMP SCI average |
 | ~810 students/yr | ~810 students graded/yr |
@@ -440,8 +460,8 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | all semesters (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
-| Every instructor of a course | all instructors (grade chart title, instructor picker) | whole course |
+| Every semester we have | all semesters (a course's grade chart title and legend), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every instructor of a course | all instructors (grade chart title, legend, GPA by term, sources, instructor picker) | whole course |
 
 ### Translations
 

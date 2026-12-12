@@ -45,7 +45,11 @@ export function selectSpecimens(
     if (math === undefined) {
       return graded;
     }
-    return [math, ...graded.slice(0, mathIndex), ...graded.slice(mathIndex + 1)];
+    return [
+      math,
+      ...graded.slice(0, mathIndex),
+      ...graded.slice(mathIndex + 1),
+    ];
   }
 
   const shuffled = [...graded];

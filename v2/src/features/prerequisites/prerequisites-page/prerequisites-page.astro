@@ -46,7 +46,7 @@ const noticeLinks = [
 const advisorLinks = [
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
-// The result's own line is short: the full notice is at the top of the page.
+// The result's own line links only DARS: the notice at the top links the Guide too.
 const resultNoticeLinks = [
   { href: "https://registrar.wisc.edu/dars/", external: true },
 ];
@@ -246,9 +246,11 @@ const savedHref =
     color: var(--color-text-muted);
   }
 
+  /* Beside the first line, as the box had it. */
   .pp-notice :global(svg) {
     flex-shrink: 0;
-    align-self: center;
+    align-self: flex-start;
+    margin-top: 0.2em;
   }
 
   .pp-notice,

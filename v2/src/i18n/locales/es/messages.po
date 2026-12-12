@@ -272,7 +272,7 @@ msgstr "{count, plural, one {~# estudiante calificado/año} other {~# estudiante
 msgid "prerequisites.laterCount"
 msgstr "{count, plural, one {curso al que lleva} other {cursos a los que lleva}}"
 
-#. Label beside a big number: how many different courses the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
+#. Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.beforeCountListed"

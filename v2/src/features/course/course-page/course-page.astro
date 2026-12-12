@@ -86,7 +86,7 @@ import { coursePageMessages as m } from "./course-page.messages.ts";
 import {
   courseSourcesBlocks,
   sourcesAnchors,
-  sourcesFootnotes,
+  courseFootnotes,
 } from "./course-sources.ts";
 import {
   scopeCourseToTimeframe,
@@ -100,6 +100,7 @@ import type {
 } from "../../../domain/course/course-tags.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
+import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
 // Last, so the Labs tags' imports leave the page's bundled CSS in the order
 // it has without them.
 import CatalogTags from "../course-tags/catalog-tags.astro";
@@ -190,6 +191,13 @@ const heroGpaLabel =
 const comparing =
   view.selection.instructorId !== undefined ||
   view.selection.termCode !== undefined;
+// The daggers' marks: the trend's campus figure adds one more footnote.
+const footnotes = courseFootnotes({
+  comparing:
+    comparing &&
+    (scoped.grades.kind === "graded" || scoped.nonLetter.kind === "some"),
+  campus: trend?.campus !== undefined,
+});
 const unfilteredNoGrades =
   !comparing &&
   view.range === undefined &&
@@ -310,7 +318,7 @@ const series: GradeSeries[] = comparing
         nonLetter: scoped.cumulativeNonLetter,
         // The legend only shows when both are graded, so both calculations
         // are in Sources.
-        footnote: sourcesFootnotes.cumulative,
+        footnote: footnotes.cumulative,
         modeSpans: modeSpansOf(wholeCourse),
       },
       {
@@ -318,7 +326,7 @@ const series: GradeSeries[] = comparing
         tone: "compare",
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
-        footnote: sourcesFootnotes.selection,
+        footnote: footnotes.selection,
         modeSpans: modeSpansOf(view.selection),
       },
     ]
@@ -757,6 +765,7 @@ const sourcesBlocks = courseSourcesBlocks({
   },
   bounds: scoped.effectiveBounds,
   sources: termSourcesByCode,
+  footnotes,
 });
 const hasSourcesDisclosure = sourcesBlocks.some(
   (block) => block.grades.kind === "graded" || block.citations.length > 0,
@@ -818,11 +827,7 @@ const pickerLabels: ComparePickerLabels = {
     driftHint={driftHint}
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
-    footnote={
-      headlineIsSelection
-        ? sourcesFootnotes.selection
-        : sourcesFootnotes.disclosure
-    }
+    footnote={headlineIsSelection ? footnotes.selection : footnotes.disclosure}
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">
@@ -1111,6 +1116,7 @@ const pickerLabels: ComparePickerLabels = {
                         pandemicKey={gpa.terms.some((term) =>
                           isPandemicTerm(term.code),
                         )}
+                        campusFootnote={footnotes.campus}
                       />
                     )}
                     <SourceAttribution
@@ -1192,7 +1198,17 @@ const pickerLabels: ComparePickerLabels = {
         <SourcesCalculation
           id={sourcesAnchors.disclosure}
           blocks={sourcesBlocks}
-        />
+          slotMarks={
+            footnotes.campus === undefined ? [] : [footnotes.campus.mark]
+          }
+        >
+          {trend?.campus !== undefined && footnotes.campus !== undefined && (
+            <GpaTrendFootnote
+              campus={trend.campus}
+              footnote={footnotes.campus}
+            />
+          )}
+        </SourcesCalculation>
       )}
     </>
   )}

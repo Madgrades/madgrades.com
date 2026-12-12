@@ -9,7 +9,9 @@ export interface TrendMarks {
     readonly x2: string;
     readonly y2: string;
   };
-  readonly band: { readonly x: string; readonly width: string } | undefined;
+  readonly band:
+    | { readonly x: string; readonly width: string; readonly end: string }
+    | undefined;
 }
 
 /** How the GPA chart places a term column and a GPA. */
@@ -57,6 +59,7 @@ export function trendMarks(
             width: coordinate(
               (bandEnd - bandStart + 1) * frame.slotStep * frame.width,
             ),
+            end: coordinate((bandEnd + 1) * frame.slotStep * frame.width),
           },
   };
 }

@@ -104,6 +104,12 @@ msgstr "{count, plural, one {# filtro activo} other {# filtros activos}}"
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, one {# calificación para {scope}, fuera de A a F} other {# calificaciones para {scope}, todas fuera de A a F}}"
 
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
+msgstr "{count, plural, one {# calificación en total} other {# calificaciones en total}}"
+
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -138,6 +144,12 @@ msgstr "{count, plural, one {# calificación, fuera de A a F} other {# calificac
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
+msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
 msgstr "{count, plural, one {# calificación} other {# calificaciones}}"
 
 #. js-lingui-explicit-id
@@ -288,6 +300,12 @@ msgstr "{course}: todo el curso vs. {selection}"
 msgid "termsIndex.decade"
 msgstr "Años {decade}"
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr "{first} a {last}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -325,10 +343,11 @@ msgstr "{first}–{last}"
 msgid "course.driftHint"
 msgstr "{gpa} últimos 5 años"
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
-msgstr "{grade}: {share} ({count} estudiantes)"
+msgid "gradeChart.barGrades"
+msgstr "{grade}: {share} ({count, plural, one {# calificación} other {# calificaciones}})"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -423,6 +442,12 @@ msgstr "{name}: {gpa} (solo {count, plural, one {# calificación} other {# calif
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}: las calificaciones de A a F son de {letter}. Las calificaciones fuera de A a F son de {nonLetter}."
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr "{name}: calificaciones"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -438,10 +463,11 @@ msgstr "{name}: sin calificaciones"
 msgid "gradeChart.share"
 msgstr "{name}: proporción"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
-msgstr "{name}: estudiantes"
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}: proporción de calificaciones de A a F"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -586,6 +612,12 @@ msgstr "Guide {year}, página {page}"
 msgid "home.range"
 msgstr "{years} años · {firstYear} a {lastYear}"
 
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
+msgstr "{years}, {few, select, yes {solo {count, plural, one {# calificación} other {# calificaciones}}} other {{count, plural, one {# calificación} other {# calificaciones}}}}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -659,6 +691,12 @@ msgstr "El encabezado de la página de un curso con una pequeña etiqueta bajo e
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los puntos."
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "Calificaciones de A a F (%)"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -846,6 +884,12 @@ msgstr "Todo el historial"
 msgid "course.allTime"
 msgstr "Todo el historial"
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr "Todos los cursos de UW ({startYears} y {endYears})"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -955,6 +999,12 @@ msgstr "GPA promedio por semestre, de {first} a {last}."
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "El GPA promedio toma cada calificación de A a F en la escala de 4 puntos de UW-Madison (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) y la divide entre el número de esas calificaciones. Las calificaciones fuera de A a F (S/U, CR/N, P, bajas, incompletos, NW, NR y las calificaciones SD/UD de COVID de primavera de 2020) no cuentan para el GPA. \"Todo el historial\" abarca todos los semestres que tenemos, así que elige años recientes al comparar cursos cuya forma de calificar cambió con las décadas."
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
+msgstr "El GPA promedio pasó de aproximadamente {start} ({startYears}) a aproximadamente {end} ({endYears})."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1684,6 +1734,12 @@ msgstr "Enviar correo a hello@madgrades.com"
 msgid "about.feedback"
 msgstr "Escribir a hello@madgrades.com"
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr "Todas las calificaciones de A a F de todos los cursos de UW, {years}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -1912,12 +1968,6 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google ofrece Google Analytics y Google AdSense. Puedes leer cómo Google usa la información de los sitios asociados en la <0>página de privacidad de Google</0>."
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr "El GPA {direction, select, rose {subió} other {bajó}} de aproximadamente {start} a {end} entre {firstYear} y {lastYear}."
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1986,6 +2036,12 @@ msgstr "Distribución de calificaciones: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Distribución de calificaciones: más común {grade}"
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr "Distribución de calificaciones: más común {grade} (solo {count, plural, one {# calificación} other {# calificaciones}})"
+
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -2014,6 +2070,12 @@ msgstr "Informe de calificaciones {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "Con calificaciones"
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
+msgstr "Calificaciones"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -2115,6 +2177,12 @@ msgstr "Cómo se calcula el GPA"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "¿Cómo han cambiado las calificaciones en ECON 101 a lo largo de los años?"
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
+msgstr "Cómo se calcula la cifra de todos los cursos de UW"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -2912,6 +2980,12 @@ msgstr "En la gráfica de GPA por semestre de un curso, dibuja una línea cuando
 msgid "flagsPage.subtitle"
 msgstr "Activadas solo en este navegador. Nadie más las ve."
 
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
+msgstr "solo {count, plural, one {# calificación} other {# calificaciones}}"
+
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -3584,6 +3658,12 @@ msgstr "Compartir tiene una cita APA o BibTeX lista para copiar, y las páginas 
 msgid "share.shareLink"
 msgstr "Compartir enlace"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "Proporción de calificaciones de A a F"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3830,16 +3910,6 @@ msgstr "Escribe para ver resultados."
 msgid "compare.leave"
 msgstr "Dejar de comparar"
 
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr "Estudiantes"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "Estudiantes (%)"
-
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4029,6 +4099,12 @@ msgstr "Semestre"
 msgid "demoFlagPage.title"
 msgstr "Página de prueba"
 
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
+msgstr "El texto da el GPA posterior menos el anterior, redondeado a 0,05."
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4102,6 +4178,12 @@ msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Googl
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "Tema"
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "Cubren años distintos: {first} de {firstRange}, {second} de {secondRange}."
 
 #. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
 #. js-lingui-explicit-id

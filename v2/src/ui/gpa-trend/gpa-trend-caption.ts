@@ -2,31 +2,56 @@ import {
   roundToTwentieth,
   type CourseTrend,
 } from "../../domain/course/gpa-trend.ts";
+import { gpaOf } from "../../domain/grades/grades.ts";
 import { formatRoughGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gpaTrendMessages as m } from "./gpa-trend.messages.ts";
 
+/** A span of years as the caption says it: "1996 to 1998", or "2026". */
+export function trendYears(span: {
+  readonly firstYear: number;
+  readonly lastYear: number;
+}): string {
+  return span.firstYear === span.lastYear
+    ? String(span.firstYear)
+    : t(m.years, {
+        first: String(span.firstYear),
+        last: String(span.lastYear),
+      });
+}
+
+/** The change in every UW course's average over the caption's years. */
+export function campusChange(trend: CourseTrend): number | undefined {
+  return trend.campus === undefined
+    ? undefined
+    : gpaOf(trend.campus.late.counts) - gpaOf(trend.campus.early.counts);
+}
+
 /**
- * The two sentences under a trend line: the course's change read off the
- * line's ends, then the campus-wide change over the same years. The second
- * is left out when campus grades weren't available.
+ * The sentences under a trend line: the course's average over its first and
+ * last years, read from the data rather than the line's ends (#717), then
+ * how every UW course's average moved over the same years. The second is
+ * undefined when campus grades weren't available.
  */
-export function gpaTrendCaption(trend: CourseTrend): readonly string[] {
-  const { line, campusChange } = trend;
+export function gpaTrendCaption(trend: CourseTrend): {
+  readonly course: string;
+  readonly campus: string | undefined;
+} {
+  const { early, late } = trend;
   const course = t(m.course, {
-    direction: line.end > line.start ? "rose" : "fell",
-    start: formatRoughGpa(roundToTwentieth(line.start)),
-    end: formatRoughGpa(roundToTwentieth(line.end)),
-    firstYear: String(line.first.year),
-    lastYear: String(line.last.year),
+    start: formatRoughGpa(roundToTwentieth(early.gpa)),
+    startYears: trendYears(early),
+    end: formatRoughGpa(roundToTwentieth(late.gpa)),
+    endYears: trendYears(late),
   });
-  if (campusChange === undefined) {
-    return [course];
+  const moved = campusChange(trend);
+  if (moved === undefined) {
+    return { course, campus: undefined };
   }
-  const change = roundToTwentieth(Math.abs(campusChange));
+  const change = roundToTwentieth(Math.abs(moved));
   const campus = t(m.campus, {
-    direction: change === 0 ? "same" : campusChange > 0 ? "rose" : "fell",
+    direction: change === 0 ? "same" : moved > 0 ? "rose" : "fell",
     change: formatRoughGpa(change),
   });
-  return [course, campus];
+  return { course, campus };
 }

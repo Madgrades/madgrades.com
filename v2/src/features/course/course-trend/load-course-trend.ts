@@ -2,49 +2,68 @@ import type { VisitorApi } from "../../../api/server/madgrades-api.ts";
 import type { GpaPoint } from "../../../domain/course/course-view.ts";
 import {
   courseTrendLine,
-  fitGpaLine,
   gradedTermCodesBetween,
+  trendEnds,
   trendPoints,
+  type CampusPeriod,
   type CourseTrend,
-  type TrendPoint,
+  type PeriodAverage,
 } from "../../../domain/course/gpa-trend.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
+import { sumGrades } from "../../../domain/grades/grades.ts";
 import { termFromCode } from "../../../domain/terms/term.ts";
 
 /**
- * The course's trend line and the campus-wide change over the same terms,
- * or undefined when the course doesn't qualify (`gpaTrendRule`). Campus
- * grades are only asked for once a course qualifies; each term's is cached
- * by the API client, so they're loaded once per term, not per course.
+ * The course's trend line, its first and last years' averages, and every
+ * UW course's grades over those same years, or undefined when the course
+ * doesn't qualify (`gpaTrendRule`). Campus grades are only asked for once a
+ * course qualifies, and only for the years the caption reads; each term's
+ * is cached by the API client, so they're loaded once per term, not per
+ * course.
  */
 export async function loadCourseTrend(
   api: Pick<VisitorApi, "termGrades">,
   series: readonly GpaPoint[],
 ): Promise<CourseTrend | undefined> {
-  const line = courseTrendLine(trendPoints(series));
-  if (line === undefined) {
+  const points = trendPoints(series);
+  const line = courseTrendLine(points);
+  const ends = line === undefined ? undefined : trendEnds(points);
+  if (line === undefined || ends === undefined) {
     return undefined;
   }
-  const codes = gradedTermCodesBetween(line.first, line.last);
-  const campus = await Promise.all(
-    codes.map(async (code): Promise<TrendPoint[]> => {
-      const term = termFromCode(code);
-      const grades = await api.termGrades(code);
-      return term === undefined || grades.kind !== "graded"
-        ? []
-        : [
-            {
-              term,
-              gpa: gpaOf(grades.counts),
-              students: gradedTotal(grades.counts),
-            },
-          ];
-    }),
+  const between = gradedTermCodesBetween(line.first, line.last).flatMap(
+    (code) => termFromCode(code) ?? [],
   );
-  const campusLine = fitGpaLine(campus.flat());
+  const campusPeriod = async (
+    period: PeriodAverage,
+  ): Promise<CampusPeriod | undefined> => {
+    const terms = between.filter(
+      (term) => term.year >= period.firstYear && term.year <= period.lastYear,
+    );
+    const grades = await Promise.all(
+      terms.map((term) => api.termGrades(term.code)),
+    );
+    // Every term or none: a sum missing a term isn't those years' average.
+    if (grades.some((g) => g.kind !== "graded")) {
+      return undefined;
+    }
+    const summed = sumGrades(grades);
+    return summed.kind === "graded"
+      ? {
+          firstYear: period.firstYear,
+          lastYear: period.lastYear,
+          terms,
+          counts: summed.counts,
+        }
+      : undefined;
+  };
+  const [early, late] = await Promise.all([
+    campusPeriod(ends.early),
+    campusPeriod(ends.late),
+  ]);
   return {
     line,
-    campusChange:
-      campusLine === undefined ? undefined : campusLine.end - campusLine.start,
+    ...ends,
+    campus:
+      early === undefined || late === undefined ? undefined : { early, late },
   };
 }

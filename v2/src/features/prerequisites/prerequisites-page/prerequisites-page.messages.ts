@@ -24,9 +24,9 @@ export const prerequisitesPageMessages = {
   beforeCount: /*i18n*/ {
     id: "prerequisites.beforeCountListed",
     message:
-      "{count, plural, one {course listed in its requirement} other {courses listed in its requirement}}",
+      "{count, plural, one {course listed in its requirements} other {courses listed in its requirements}}",
     comment:
-      "Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'",
+      "Label beside a big number: how many different course codes the course's prerequisite lists, counting every option, such as '18 courses listed in its requirements'",
   },
   laterCount: /*i18n*/ {
     id: "prerequisites.laterCount",

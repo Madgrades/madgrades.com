@@ -64,13 +64,19 @@
   border-radius: var(--radius-md);
 }
 
-/* These chips are smaller than the course page's filter pills, so the x's
-   segment is narrower than the chip size's 34px; its target still reaches
-   44px tall. */
+/* These chips are smaller than the course page's filter pills, so the x
+   takes only its glyph's width, as the old "×" did: the negative margin
+   cancels the empty edge of the glyph's 24px grid. The target reaches 44px
+   tall and a little to each side through the chip size's ::before, not
+   visible space. */
 .entity-select-chip .close-button {
-  min-width: 1.25em;
-  margin-inline: -0.15em -0.2em;
+  min-width: 0;
+  margin-inline: -1px -2px;
   opacity: 0.6;
+}
+
+.entity-select-chip .close-button::before {
+  inset-inline: -0.3rem;
 }
 
 .entity-select-list {

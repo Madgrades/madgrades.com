@@ -124,8 +124,7 @@ const courses = [first, second].map((data, index) => {
     termFilter:
       termCode === undefined
         ? undefined
-        : data.view.termOptions.find((term) => term.code === termCode)
-            ?.label,
+        : data.view.termOptions.find((term) => term.code === termCode)?.label,
   };
   return {
     data,

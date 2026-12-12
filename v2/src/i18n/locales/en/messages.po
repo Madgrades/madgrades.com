@@ -1709,10 +1709,22 @@ msgstr "Course cards with grade bars, grouped by what a course needs first"
 msgid "error.text"
 msgstr "Course data is unavailable right now. Try again in a minute."
 
+#. Link to a course's labels from UW's Guide (breadth, level, Gen Ed), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.guide"
+msgstr "Course Guide"
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madspace"
 msgstr "Course review platform for UW-Madison with searchable reviews, multi‑dimension ratings, and GPA/grade-distribution context."
+
+#. Link to a subject's list of courses, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.courses"
+msgstr "Courses"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2204,6 +2216,12 @@ msgstr "Google provides Google Analytics and Google AdSense. You can read how Go
 msgid "instructor.courseDetail"
 msgstr "GPA {gpa}, {years}"
 
+#. Link to the GPA by term chart, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.gpaByTerm"
+msgstr "GPA by term"
+
 #. The header of the card holding the GPA over time chart.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -2306,6 +2324,12 @@ msgstr "Grade Report {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "Graded"
+
+#. Link to the grade chart near the top of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.grades"
+msgstr "Grades"
 
 #. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
 #. js-lingui-explicit-id
@@ -2545,6 +2569,12 @@ msgstr "Instructor"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
 msgstr "Instructor"
+
+#. Link to a course's instructors, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.instructors"
+msgstr "Instructors"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -3286,6 +3316,24 @@ msgstr "On a course's GPA by term chart, draws a line when its grades have clear
 msgid "flagsPage.subtitle"
 msgstr "On in this browser only. Nobody else sees them."
 
+#. One line on the Labs page saying what the On this page links do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.summary"
+msgstr "On long course and subject pages, jump straight to instructors, requisites, enrollment and more, from a bar on phones or a list beside the page on computers."
+
+#. Heading of a short list of links to the sections further down a page, and its landmark's name for screen readers
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.title"
+msgstr "On this page"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.title"
+msgstr "On this page"
+
 #. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3734,6 +3782,12 @@ msgstr "Requirement met"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.met"
 msgstr "Requirement met, based on what you checked"
+
+#. Link to what a course requires first (UW's word), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.requisites"
+msgstr "Requisites"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -4347,6 +4401,12 @@ msgstr "Source"
 msgid "sourceAttribution.label"
 msgstr "Source:"
 
+#. Link to the sources and GPA calculation at the bottom of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.sources"
+msgstr "Sources"
+
 #. Collapsible disclosure trigger at the bottom of a course page showing GPA math and Registrar source reports.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -4412,6 +4472,12 @@ msgstr "Still needed: one from each group"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
 msgstr "Stop comparing"
+
+#. Link to the chart of students enrolled each term, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.enrollment"
+msgstr "Students enrolled"
 
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id
@@ -5239,6 +5305,12 @@ msgstr "What's new, with updates you haven't seen"
 msgid "whereToStart.methodOptions"
 msgstr "When a prerequisite is one of several courses, each of them is counted, so a course that is one option out of six counts the same as one every student must take. A bigger count means more later courses list it, not that it's required for them."
 
+#. Link to the semesters a course was taught, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.offered"
+msgstr "When it's offered"
+
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
@@ -5269,6 +5341,12 @@ msgstr "Where each number comes from"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "Where the data comes from"
+
+#. Link to a subject's courses that need no other course first, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.whereToStart"
+msgstr "Where to start"
 
 #. Heading of a subject page section listing good first courses
 #. js-lingui-explicit-id

@@ -1,6 +1,17 @@
 // The /labs copy for each experiment in the "labs" stage, written for a
 // first-year student: what it does for them, no "flag" or "beta".
 export const labsExperimentsMessages = {
+  sectionNavTitle: /*i18n*/ {
+    id: "labsExperiments.sectionNav.title",
+    message: "On this page",
+    comment: "Name of an experiment on the Labs page",
+  },
+  sectionNavSummary: /*i18n*/ {
+    id: "labsExperiments.sectionNav.summary",
+    message:
+      "On long course and subject pages, jump straight to instructors, requisites, enrollment and more, from a bar on phones or a list beside the page on computers.",
+    comment: "One line on the Labs page saying what the On this page links do",
+  },
   gpaTrendsTitle: /*i18n*/ {
     id: "labsExperiments.gpaTrends.title",
     message: "GPA trend line",

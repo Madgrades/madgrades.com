@@ -1,0 +1,31 @@
+---
+// A main column and a right column from 1024px, for pages whose secondary
+// sections would otherwise sit below a long list (Labs, `section-nav`).
+// Off, it renders its two slots one after the other with no wrapper, so a
+// page without the experiment is unchanged. Below 1024px the right column
+// dissolves into the page's flow after the main one, and the page's
+// "On this page" bar takes over.
+interface Props {
+  on: boolean;
+}
+const { on } = Astro.props;
+const css =
+  "@media (min-width:1024px){.section-columns{display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:start;gap:var(--space-7)}.section-columns>.rail{display:flex;flex-direction:column;gap:var(--space-6);align-self:stretch;min-width:0}.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6);min-width:0}}@media (max-width:1023px){.section-columns,.section-columns>.section-main{display:flex;flex-direction:column;gap:var(--space-6)}.section-columns>.rail{display:contents}.with-section-nav .section-nav-bar{display:block}.with-section-nav .section-nav-rail{display:none}html:has(.with-section-nav){scroll-padding-top:52px}}";
+---
+
+{on ? (
+  <div class="section-columns">
+    <style is:inline set:html={css} />
+    <div class="section-main">
+      <slot />
+    </div>
+    <aside class="rail">
+      <slot name="rail" />
+    </aside>
+  </div>
+) : (
+  <>
+    <slot />
+    <slot name="rail" />
+  </>
+)}

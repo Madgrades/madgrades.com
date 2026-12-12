@@ -1,0 +1,17 @@
+---
+// Wraps a section in an element with an id for the "On this page" links
+// (section-nav.astro) only when given one, so a page with the experiment
+// off renders exactly as before.
+interface Props {
+  id?: string | undefined;
+}
+const { id } = Astro.props;
+---
+
+{id === undefined ? (
+  <slot />
+) : (
+  <div id={id} class="section-target">
+    <slot />
+  </div>
+)}

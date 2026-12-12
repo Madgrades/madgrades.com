@@ -41,6 +41,10 @@ import ChartCard from "../../../ui/chart-card/chart-card.astro";
 import { buildDownloadStem } from "../../../ui/chart-card/download-filename.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import WhereToStart from "../where-to-start/where-to-start.astro";
+import SectionColumns from "../../../ui/section-nav/section-columns.astro";
+import SectionNav from "../../../ui/section-nav/section-nav.astro";
+import type { NavSection } from "../../../ui/section-nav/nav-section.ts";
+import { sectionNavMessages as navText } from "../../../ui/section-nav/section-nav.messages.ts";
 import type { WhereToStart as WhereToStartView } from "../../../domain/prerequisites/starting-course.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
@@ -83,6 +87,8 @@ interface Props {
    * undefined renders nothing.
    */
   whereToStart?: WhereToStartView | undefined;
+  /** The "On this page" links and the right column (Labs, `section-nav`). */
+  sectionNav?: boolean | undefined;
 }
 const {
   view,
@@ -92,6 +98,7 @@ const {
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   whereToStart,
+  sectionNav = false,
 } = Astro.props;
 const { subject } = view;
 const displayName =
@@ -389,10 +396,53 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   "500": "l500",
   "600+": "other",
 };
+// Each section the links reach, in page order on a phone; "rail" ones sit
+// in the right column from 1024px, where the rail's own list leaves them
+// out. The course list is the page, so the right column holds only what
+// would otherwise sit below it.
+const navSections: readonly (NavSection & { where: "main" | "rail" })[] =
+  sectionNav && hasGrades && allRows.length > 0
+    ? [
+        {
+          id: "overall-grades",
+          label: t(navText.grades),
+          where: "main" as const,
+        },
+        { id: "courses", label: t(navText.courses), where: "main" as const },
+        ...(whereToStart !== undefined
+          ? [
+              {
+                id: "where-to-start",
+                label: t(navText.whereToStart),
+                where: "rail" as const,
+              },
+            ]
+          : []),
+        ...(scoped.grades.kind === "graded" && gpa.terms.length > 0
+          ? [
+              {
+                id: "gpa-by-term",
+                label: t(navText.gpaByTerm),
+                where: "main" as const,
+              },
+            ]
+          : []),
+        ...(hasSourcesDisclosure
+          ? [
+              {
+                id: "sources",
+                label: t(navText.sources),
+                where: "main" as const,
+              },
+            ]
+          : []),
+      ]
+    : [];
+const showNav = navSections.length > 2;
 ---
 
 <div
-  class="container subject-page"
+  class:list={["container", "subject-page", { "with-section-nav": showNav }]}
   {...reportEntityAttributes(entityReportBase)}
 >
   <header class="heading">
@@ -505,206 +555,223 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     </section>
   )}
 
-  {allRows.length > 0 && (
-    <section class="catalog" id="courses">
-      <div class="catalog-bar">
-        <div class="catalog-summary">
-          <h2>{t(m.courses)}</h2>
-          <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
-        </div>
-        {(showOfferedChip || showSeasonChip || showLevelFilters) && (
-          <div class="controls" role="group" aria-label={t(m.filterCourses)}>
-            <span class="controls-label" aria-hidden="true">
-              <Icon name="sliders" size={14} />
-              {t(m.filterLabel)}
-            </span>
-            {showOfferedChip && (
-              <a
-                class:list={[
-                  "chip",
-                  "filter-chip",
-                  { active: filteringByTerm },
-                ]}
-                href={offeredToggleHref}
-                aria-current={filteringByTerm ? "true" : undefined}
-              >
-                <Icon name="calendar" size={14} />
-                <span>
-                  {t(m.offeredFilter, { term: termName(latestTerm) })}
-                </span>
-              </a>
-            )}
-            {showSeasonChip && (
-              <a
-                class:list={[
-                  "chip",
-                  "filter-chip",
-                  { active: filteringBySeason },
-                ]}
-                href={seasonToggleHref}
-                aria-current={filteringBySeason ? "true" : undefined}
-              >
-                <Icon name="calendar" size={14} />
-                <span>{t(m.usuallySeasonFilter, { season: nextSeason })}</span>
-              </a>
-            )}
-            {showLevelFilters &&
-              levelOptions.map((bucket) => {
-                const active = selectedLevelSet.has(bucket);
-                return (
-                  <a
-                    class:list={["chip", "filter-chip", { active }]}
-                    href={subjectFilterHref(baseUrl, {
-                      levels: toggleLevel(selectedLevels, bucket),
-                      termCode: activeTermCode,
-                      season: activeSeason,
-                      timeframeParams: extraTimeframeParams,
-                      baseline: activeBaselineParam,
-                      hash: "courses",
-                    })}
-                    aria-current={active ? "true" : undefined}
-                  >
-                    {t(m.levelJump, { level: levelSelectKey[bucket] })}
-                  </a>
-                );
-              })}
-            {hasActiveFilter && (
-              <a class="clear-link" href={clearFiltersHref}>
-                <Icon name="reset" size={13} />
-                <span>{t(m.clearFilters)}</span>
-              </a>
-            )}
-          </div>
-        )}
-      </div>
-
-      {groups.length === 0 ? (
-        <div class="empty-term">
-          <p>
-            {selectedLevels.length === 0 && latestTerm !== undefined
-              ? t(m.noCoursesInTerm, { term: termName(latestTerm) })
-              : t(m.noMatchingCourses)}
-          </p>
-          <a class="button" href={clearFiltersHref}>
-            {t(m.showAllCourses)}
-          </a>
-        </div>
-      ) : (
-        <>
-          {hasMoreCourses && (
-            <input
-              id={coursesExpandId}
-              type="checkbox"
-              class="visually-hidden courses-expand"
-              data-print-expand
-            />
-          )}
-          {olderLastTerm !== undefined && (
-            <p class="older-note">
-              {t(m.allOlderNote, { term: termName(olderLastTerm) })}
+  {showNav && <SectionNav sections={navSections} place="bar" withStyle />}
+  <SectionColumns on={showNav}>
+    {allRows.length > 0 && (
+      <section class="catalog" id="courses">
+        <div class="catalog-bar">
+          <div class="catalog-summary">
+            <h2>{t(m.courses)}</h2>
+            <p class="count">
+              {t(m.courseCount, { count: visibleRows.length })}
             </p>
-          )}
-          <div class="levels">
-            {partitionedGroups.map((group) => (
-              <section
-                class:list={[
-                  "level-group",
-                  { "level-group-overflow": group.isOverflow },
-                ]}
-                id={`level-${group.bucket}`}
-              >
-                <div class="level-head">
-                  <h3>
-                    {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
-                  </h3>
-                  <span class="level-count">{formatCount(group.total)}</span>
-                </div>
-                {group.visibleCourses.length > 0 && (
-                  <div class="course-list">
-                    {group.visibleCourses.map((row) => (
-                      <CourseCard
-                        title={row.course.title}
-                        codes={
-                          row.codes.length > 0
-                            ? row.codes
-                            : subjectCodes(row.course, subjects)
-                        }
-                        href={coursePath(row.course)}
-                        cues={row.cues}
-                        lastTaughtCue={split.kind === "all-older"}
-                      />
-                    ))}
-                  </div>
-                )}
-                {group.overflowCourses.length > 0 && (
-                  <div class="course-list course-overflow">
-                    {group.overflowCourses.map((row) => (
-                      <CourseCard
-                        title={row.course.title}
-                        codes={
-                          row.codes.length > 0
-                            ? row.codes
-                            : subjectCodes(row.course, subjects)
-                        }
-                        href={coursePath(row.course)}
-                        cues={row.cues}
-                        lastTaughtCue={split.kind === "all-older"}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            ))}
           </div>
-          {hasMoreCourses && (
-            <label
-              class="courses-more-toggle"
-              for={coursesExpandId}
-              data-print-hide
-            >
-              <span class="courses-more-label">
-                {t(m.showAllCount, { count: listRows.length })}
+          {(showOfferedChip || showSeasonChip || showLevelFilters) && (
+            <div class="controls" role="group" aria-label={t(m.filterCourses)}>
+              <span class="controls-label" aria-hidden="true">
+                <Icon name="sliders" size={14} />
+                {t(m.filterLabel)}
               </span>
-              <span class="courses-less-label">{t(m.showFewer)}</span>
-            </label>
+              {showOfferedChip && (
+                <a
+                  class:list={[
+                    "chip",
+                    "filter-chip",
+                    { active: filteringByTerm },
+                  ]}
+                  href={offeredToggleHref}
+                  aria-current={filteringByTerm ? "true" : undefined}
+                >
+                  <Icon name="calendar" size={14} />
+                  <span>
+                    {t(m.offeredFilter, { term: termName(latestTerm) })}
+                  </span>
+                </a>
+              )}
+              {showSeasonChip && (
+                <a
+                  class:list={[
+                    "chip",
+                    "filter-chip",
+                    { active: filteringBySeason },
+                  ]}
+                  href={seasonToggleHref}
+                  aria-current={filteringBySeason ? "true" : undefined}
+                >
+                  <Icon name="calendar" size={14} />
+                  <span>
+                    {t(m.usuallySeasonFilter, { season: nextSeason })}
+                  </span>
+                </a>
+              )}
+              {showLevelFilters &&
+                levelOptions.map((bucket) => {
+                  const active = selectedLevelSet.has(bucket);
+                  return (
+                    <a
+                      class:list={["chip", "filter-chip", { active }]}
+                      href={subjectFilterHref(baseUrl, {
+                        levels: toggleLevel(selectedLevels, bucket),
+                        termCode: activeTermCode,
+                        season: activeSeason,
+                        timeframeParams: extraTimeframeParams,
+                        baseline: activeBaselineParam,
+                        hash: "courses",
+                      })}
+                      aria-current={active ? "true" : undefined}
+                    >
+                      {t(m.levelJump, { level: levelSelectKey[bucket] })}
+                    </a>
+                  );
+                })}
+              {hasActiveFilter && (
+                <a class="clear-link" href={clearFiltersHref}>
+                  <Icon name="reset" size={13} />
+                  <span>{t(m.clearFilters)}</span>
+                </a>
+              )}
+            </div>
           )}
-          {olderRows.length > 0 && olderSince !== undefined && (
-            <details class="older" id="older-courses" data-print-expand>
-              <summary class="older-summary">
-                <span>
-                  {t(m.olderSummary, {
-                    count: olderRows.length,
-                    year: olderSince,
-                  })}
-                </span>
-                <Icon name="chevron-down" size={18} />
-              </summary>
-              <div class="course-list">
-                {olderRows.map((row) => (
-                  <CourseCard
-                    title={row.course.title}
-                    codes={
-                      row.codes.length > 0
-                        ? row.codes
-                        : subjectCodes(row.course, subjects)
-                    }
-                    href={coursePath(row.course)}
-                    cues={row.cues}
-                    lastTaughtCue
-                  />
-                ))}
-              </div>
-            </details>
-          )}
-        </>
-      )}
-    </section>
-  )}
+        </div>
 
-  {/* Below the course list, so a Labs feature never pushes it down. */}
-  {whereToStart !== undefined && (
-    <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
-  )}
+        {groups.length === 0 ? (
+          <div class="empty-term">
+            <p>
+              {selectedLevels.length === 0 && latestTerm !== undefined
+                ? t(m.noCoursesInTerm, { term: termName(latestTerm) })
+                : t(m.noMatchingCourses)}
+            </p>
+            <a class="button" href={clearFiltersHref}>
+              {t(m.showAllCourses)}
+            </a>
+          </div>
+        ) : (
+          <>
+            {hasMoreCourses && (
+              <input
+                id={coursesExpandId}
+                type="checkbox"
+                class="visually-hidden courses-expand"
+                data-print-expand
+              />
+            )}
+            {olderLastTerm !== undefined && (
+              <p class="older-note">
+                {t(m.allOlderNote, { term: termName(olderLastTerm) })}
+              </p>
+            )}
+            <div class="levels">
+              {partitionedGroups.map((group) => (
+                <section
+                  class:list={[
+                    "level-group",
+                    { "level-group-overflow": group.isOverflow },
+                  ]}
+                  id={`level-${group.bucket}`}
+                >
+                  <div class="level-head">
+                    <h3>
+                      {t(m.levelHeading, {
+                        level: levelSelectKey[group.bucket],
+                      })}
+                    </h3>
+                    <span class="level-count">{formatCount(group.total)}</span>
+                  </div>
+                  {group.visibleCourses.length > 0 && (
+                    <div class="course-list">
+                      {group.visibleCourses.map((row) => (
+                        <CourseCard
+                          title={row.course.title}
+                          codes={
+                            row.codes.length > 0
+                              ? row.codes
+                              : subjectCodes(row.course, subjects)
+                          }
+                          href={coursePath(row.course)}
+                          cues={row.cues}
+                          lastTaughtCue={split.kind === "all-older"}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  {group.overflowCourses.length > 0 && (
+                    <div class="course-list course-overflow">
+                      {group.overflowCourses.map((row) => (
+                        <CourseCard
+                          title={row.course.title}
+                          codes={
+                            row.codes.length > 0
+                              ? row.codes
+                              : subjectCodes(row.course, subjects)
+                          }
+                          href={coursePath(row.course)}
+                          cues={row.cues}
+                          lastTaughtCue={split.kind === "all-older"}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              ))}
+            </div>
+            {hasMoreCourses && (
+              <label
+                class="courses-more-toggle"
+                for={coursesExpandId}
+                data-print-hide
+              >
+                <span class="courses-more-label">
+                  {t(m.showAllCount, { count: listRows.length })}
+                </span>
+                <span class="courses-less-label">{t(m.showFewer)}</span>
+              </label>
+            )}
+            {olderRows.length > 0 && olderSince !== undefined && (
+              <details class="older" id="older-courses" data-print-expand>
+                <summary class="older-summary">
+                  <span>
+                    {t(m.olderSummary, {
+                      count: olderRows.length,
+                      year: olderSince,
+                    })}
+                  </span>
+                  <Icon name="chevron-down" size={18} />
+                </summary>
+                <div class="course-list">
+                  {olderRows.map((row) => (
+                    <CourseCard
+                      title={row.course.title}
+                      codes={
+                        row.codes.length > 0
+                          ? row.codes
+                          : subjectCodes(row.course, subjects)
+                      }
+                      href={coursePath(row.course)}
+                      cues={row.cues}
+                      lastTaughtCue
+                    />
+                  ))}
+                </div>
+              </details>
+            )}
+          </>
+        )}
+      </section>
+    )}
+
+    {/* Below the course list, so a Labs feature never pushes it down. */}
+    <Fragment slot="rail">
+      {whereToStart !== undefined && (
+        <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
+      )}
+      {showNav && (
+        <SectionNav
+          sections={navSections.filter((section) => section.where === "main")}
+          place="rail"
+        />
+      )}
+    </Fragment>
+  </SectionColumns>
 
   {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (
     <section class="gpa-trend">

@@ -28,6 +28,11 @@ sees a limit coming before the one that trips it. Popups that open only on
 a click load their styles with their script, not in the page's inline CSS:
 the share drawer and the course compare picker (2026-12-11, which took the
 course page from 20.0 KB to 19.3 KB).
+Rules only some pages render (compare mode, the non-letter breakdown, the
+GPA trend and equation, course tags, enrollment history) live in a
+`*-css.ts` string and are written into the page only where that part
+renders, through `minifyCss` (`v2/src/ui/inline-style/minify-css.ts`),
+which drops comments and spaces.
 
 Page loads uncached on the VPS, server side (set by the owner 2026-12-08,
 tightened the same day): 10 to 20 ms median, 250 ms at worst; it was 20 to

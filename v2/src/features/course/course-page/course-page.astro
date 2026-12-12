@@ -4,6 +4,7 @@
 // of small multiples right below, then the GPA over time. A compact semester
 // picker and offering pattern sit in the quiet rail beside them (or in a
 // sheet on phones).
+import CloseButton from "../../../ui/close-button/close-button.astro";
 import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type {
   Course,
@@ -842,13 +843,12 @@ const compareHeading = t(pm.headingAdd, {
               <span>{termName(chosenTerm)}</span>
               <Icon name="chevron-down" size={14} />
             </button>
-            <a
-              class="quick-pill-clear"
+            <CloseButton
+              size="chip"
               href={clearTermHref}
-              aria-label={t(m.clearTerm, { term: termName(chosenTerm) })}
-            >
-              <Icon name="close" size={14} />
-            </a>
+              label={t(m.clearTerm, { term: termName(chosenTerm) })}
+              class="quick-pill-clear"
+            />
           </div>
         ) : scopedActive ? (
           <div class="quick-pill-group active">
@@ -861,13 +861,12 @@ const compareHeading = t(pm.headingAdd, {
               <span>{baselineLabel}</span>
               <Icon name="chevron-down" size={14} />
             </button>
-            <a
-              class="quick-pill-clear"
+            <CloseButton
+              size="chip"
               href={clearTimeframeHref}
-              aria-label={t(m.clearTimeframe)}
-            >
-              <Icon name="close" size={14} />
-            </a>
+              label={t(m.clearTimeframe)}
+              class="quick-pill-clear"
+            />
           </div>
         ) : (
           <button
@@ -893,13 +892,12 @@ const compareHeading = t(pm.headingAdd, {
               <span class="pill-name">{chosenInstructor.name}</span>
               <Icon name="chevron-down" size={14} />
             </button>
-            <a
-              class="quick-pill-clear"
+            <CloseButton
+              size="chip"
               href={clearInstructorHref}
-              aria-label={t(m.clearInstructor, { name: chosenInstructor.name })}
-            >
-              <Icon name="close" size={14} />
-            </a>
+              label={t(m.clearInstructor, { name: chosenInstructor.name })}
+              class="quick-pill-clear"
+            />
           </div>
         ) : (
           view.instructorOptions.length > 0 && (
@@ -1376,7 +1374,7 @@ const compareHeading = t(pm.headingAdd, {
     .course-page .quick-pill,
     .quick-pill-group,
     .quick-pill-main,
-    .quick-pill-clear {
+    .quick-pill-group .quick-pill-clear {
       display: inline-flex;
       align-items: center;
       min-height: 40px;
@@ -1414,8 +1412,14 @@ const compareHeading = t(pm.headingAdd, {
       background: var(--color-accent);
     }
 
-    .quick-pill-group {
-      overflow: hidden;
+    /* No overflow clip: it cut the clear button's 44px target and its
+       focus ring. Each half rounds its own outer end instead. */
+    .quick-pill-group .quick-pill-main {
+      border-radius: 999px 0 0 999px;
+    }
+
+    .quick-pill-group .quick-pill-clear {
+      border-radius: 0 999px 999px 0;
     }
 
     .quick-pill-main {
@@ -1429,10 +1433,9 @@ const compareHeading = t(pm.headingAdd, {
       cursor: pointer;
     }
 
-    .quick-pill-clear {
+    .quick-pill-group .quick-pill-clear {
       flex-shrink: 0;
       justify-content: center;
-      min-width: 34px;
       padding: 0 var(--space-2) 0 var(--space-1);
       color: inherit;
       border-left: 1px solid color-mix(in srgb, currentColor 24%, transparent);

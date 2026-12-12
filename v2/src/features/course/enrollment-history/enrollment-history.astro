@@ -5,6 +5,7 @@
 // so no line joins them (docs/DESIGN.md, Charts); a term with no count has
 // no bar. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import {
   INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE,
@@ -186,11 +187,7 @@ const tickLeft = (index: number) =>
       : index === points.length - 1
         ? 1
         : xOf(index);
-const minified = enrollmentHistoryCss
-  .replace(/\s+/g, " ")
-  .replace(/ ?([{}:;,>]) ?/g, "$1")
-  .replaceAll(";}", "}")
-  .trim();
+const minified = minifyCss(enrollmentHistoryCss);
 ---
 
 <section class="enrollment-history" data-enrollment-history>

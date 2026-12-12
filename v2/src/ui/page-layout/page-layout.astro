@@ -119,7 +119,7 @@ const classicChoice = offersClassic(SITE_ORIGIN, Astro.url, import.meta.env.DEV)
   ? classicChoiceHref(pageUrl)
   : undefined;
 // The visitor's own feature flags (src/site/flags/): their pages stay out
-// of search results, and the bar says how many are on.
+// of search results, and the header's Labs pill says how many are on.
 const flags = Astro.locals.flags;
 const experiments =
   flags.optedIn.length === 0
@@ -506,23 +506,13 @@ const printDate = formatCampusDate(chrome.now);
       {t(m.skip)}
     </a>
     <SeasonalAmbiance season={season} defaultOn={seasonOn} />
-    {classicHref !== undefined && (
-      <BetaBanner classicHref={classicHref} experiments={experiments} />
-    )}
+    {classicHref !== undefined && <BetaBanner classicHref={classicHref} />}
     {classicHref === undefined && classicChoice !== undefined && (
-      <BetaBanner
-        kind="rollout"
-        classicHref={classicChoice}
-        experiments={experiments}
-      />
+      <BetaBanner kind="rollout" classicHref={classicChoice} />
     )}
-    {classicHref === undefined &&
-      classicChoice === undefined &&
-      experiments !== undefined && (
-        <BetaBanner kind="flags" experiments={experiments} />
-      )}
     <SiteHeader
       welcome={showBetaBanner}
+      experiments={experiments}
       active={active}
       search={headerSearch ? chrome.search : undefined}
       bar={searchBar}

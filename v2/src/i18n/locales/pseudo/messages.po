@@ -83,12 +83,6 @@ msgstr ""
 msgid "search.count"
 msgstr ""
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr ""
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -99,6 +93,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummaryScoped"
+msgstr ""
+
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
 msgstr ""
 
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
@@ -135,6 +135,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
+msgstr ""
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -217,6 +223,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
+msgstr ""
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
 msgstr ""
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
@@ -328,9 +340,10 @@ msgstr ""
 msgid "course.driftHint"
 msgstr ""
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
+msgid "gradeChart.barGrades"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -426,6 +439,12 @@ msgstr ""
 msgid "gradeChart.modeSpansScoped"
 msgstr ""
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -441,9 +460,10 @@ msgstr ""
 msgid "gradeChart.share"
 msgstr ""
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
+msgid "gradeChart.shareLettersNamed"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -565,6 +585,12 @@ msgstr ""
 msgid "home.range"
 msgstr ""
 
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -625,6 +651,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
+msgstr ""
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
 msgstr ""
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
@@ -1941,6 +1973,12 @@ msgstr ""
 msgid "gradeSpark.label"
 msgstr ""
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr ""
+
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1968,6 +2006,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
+msgstr ""
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
 msgstr ""
 
 #. Row label for the compact grade distribution chart
@@ -2237,6 +2281,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
+msgstr ""
+
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
 msgstr ""
 
 #. Footer link to the page of experimental features visitors can turn on
@@ -2546,12 +2596,6 @@ msgstr ""
 msgid "labsPage.experiments"
 msgstr ""
 
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr ""
-
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2847,6 +2891,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/flags-page/flags-page.messages.ts
 msgid "flagsPage.subtitle"
+msgstr ""
+
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
 msgstr ""
 
 #. Label on an unfinished feature only the site's owner can turn on
@@ -3515,6 +3565,12 @@ msgstr ""
 msgid "share.shareLink"
 msgstr ""
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3747,16 +3803,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
 msgstr ""
 
 #. The enrollment chart's vertical axis title
@@ -4020,6 +4066,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
+msgstr ""
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
 msgstr ""
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it

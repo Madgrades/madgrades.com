@@ -1,5 +1,10 @@
 import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { gpaGrades, sharesOf } from "../../../domain/grades/grades.ts";
+import {
+  fewGradesBelow,
+  gpaGrades,
+  gradedTotal,
+  sharesOf,
+} from "../../../domain/grades/grades.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
@@ -36,30 +41,51 @@ function yearsLabel(instructor: InstructorSummary): string | undefined {
       });
 }
 
+/** How many A to F grades a tile rests on, or undefined without any. */
+function gradeCount(instructor: InstructorSummary): number | undefined {
+  return instructor.grades.kind === "graded"
+    ? gradedTotal(instructor.grades.counts)
+    : undefined;
+}
+
+/** "1,240 grades", or "only 12 grades" under `fewGradesBelow` (#724). */
+function gradesLabel(count: number): string {
+  return count < fewGradesBelow
+    ? t(m.fewGrades, { count })
+    : t(m.grades, { count });
+}
+
 const gradeX = (index: number) => coordinate(index * slotWidth + slotWidth / 2);
 
-const axisId = (topIndex: number) => `ci-axis-${String(topIndex)}`;
+/** Which grade a chart singles out: its most common, or none (few grades). */
+type Emphasis = number | "none";
+
+const axisId = (emphasis: Emphasis) => `ci-axis-${String(emphasis)}`;
 
 /**
- * What tiles whose most common grade is `topIndex` draw the same: the
- * midline, the baseline and every other grade's label. A tile draws it by
- * reference and adds its bars and its top label, so over a hundred tiles
- * don't each repeat it.
+ * What charts with the same emphasis draw alike: the midline, the baseline
+ * and every grade's label but the singled-out one. A tile draws it by
+ * reference and adds its bars and its emphasized label, so over a hundred
+ * tiles don't each repeat it.
  */
-function axisMarkup(topIndex: number): Markup {
-  return markup`<g id="${axisId(topIndex)}"><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${gpaGrades.map(
+function axisMarkup(emphasis: Emphasis): Markup {
+  return markup`<g id="${axisId(emphasis)}"><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${gpaGrades.map(
     (grade, index) =>
-      index === topIndex
+      index === emphasis
         ? undefined
         : markup`<text x="${gradeX(index)}" y="${labelY}" class="ci-grade">${grade}</text>`,
   )}</g>`;
 }
 
 interface MiniChart {
-  readonly topIndex: number;
+  readonly emphasis: Emphasis;
   readonly svg: Markup;
 }
 
+/**
+ * A tile's bars. Under `fewGradesBelow` grades they are faded, as GPA by
+ * term fades a term's bar (#720), and no grade is singled out.
+ */
 function miniChart(instructor: InstructorSummary): MiniChart | undefined {
   const shares =
     instructor.grades.kind === "graded"
@@ -71,6 +97,8 @@ function miniChart(instructor: InstructorSummary): MiniChart | undefined {
   if (top === undefined || topShare === undefined) {
     return undefined;
   }
+  const few = (gradeCount(instructor) ?? 0) < fewGradesBelow;
+  const emphasis: Emphasis = few ? "none" : topIndex;
   const label = t(m.chartLabel, {
     name: instructor.name,
     grade: top,
@@ -79,12 +107,16 @@ function miniChart(instructor: InstructorSummary): MiniChart | undefined {
   const bars = shares.map((s, index) => {
     const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
     return h > 0
-      ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2"${index === topIndex ? markup` class="top"` : undefined}/>`
+      ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2"${index === emphasis ? markup` class="top"` : undefined}/>`
       : undefined;
   });
+  const topLabel =
+    emphasis === "none"
+      ? undefined
+      : markup`<text x="${gradeX(emphasis)}" y="${labelY}" class="ci-grade top">${top}</text>`;
   return {
-    topIndex,
-    svg: markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><use href="#${axisId(topIndex)}"/>${bars}<text x="${gradeX(topIndex)}" y="${labelY}" class="ci-grade top">${top}</text></svg>`,
+    emphasis,
+    svg: markup`<svg class="ci-chart${few ? " few" : ""}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><use href="#${axisId(emphasis)}"/>${bars}${topLabel}</svg>`,
   };
 }
 
@@ -105,27 +137,30 @@ export function instructorTilesMarkup(
   links: TileLinks,
 ): InstructorTiles {
   const showing = t(m.showing);
-  const topIndexes = new Set<number>();
+  const emphases = new Set<Emphasis>();
   const tiles = markup`${instructors.map((instructor) => {
     const active = selectedId === instructor.id;
     const years = yearsLabel(instructor);
+    const count = gradeCount(instructor);
     const meta =
-      years !== undefined || instructor.termCount !== undefined
-        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}</div>`
+      years !== undefined ||
+      instructor.termCount !== undefined ||
+      count !== undefined
+        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}${count === undefined ? undefined : markup`<span>${gradesLabel(count)}</span>`}</div>`
         : undefined;
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })
       : t(m.filterLabel, { name: instructor.name });
     const chart = miniChart(instructor);
     if (chart !== undefined) {
-      topIndexes.add(chart.topIndex);
+      emphases.add(chart.emphasis);
     }
     return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="ci-badge">${showing}</span>` : undefined}</div>${meta}${chart?.svg}</article>`;
   })}`;
   // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
   const axes =
-    topIndexes.size === 0
+    emphases.size === 0
       ? undefined
-      : markup`<svg style="display:none"><defs>${[...topIndexes].sort((a, b) => a - b).map((i) => axisMarkup(i))}</defs></svg>`;
+      : markup`<svg style="display:none"><defs>${[...emphases].map((emphasis) => axisMarkup(emphasis))}</defs></svg>`;
   return { axes, tiles };
 }

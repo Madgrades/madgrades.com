@@ -39,9 +39,9 @@ describe("instructorTilesMarkup", () => {
     const { axes, tiles } = withLocale("en", () =>
       instructorTilesMarkup(
         [
-          instructor("1", { A: 5, B: 1 }),
-          instructor("2", { A: 1, BC: 5 }),
-          instructor("3", { A: 6, C: 1 }),
+          instructor("1", { A: 50, B: 10 }),
+          instructor("2", { A: 10, BC: 50 }),
+          instructor("3", { A: 60, C: 10 }),
         ],
         undefined,
         links,
@@ -66,6 +66,22 @@ describe("instructorTilesMarkup", () => {
       // The most common grade's bar and label are the chart's own, marked.
       expect(chart.match(/class="(?:ci-grade )?top"/g)).toHaveLength(2);
     }
+  });
+
+  it("singles out no grade on a chart with few grades", () => {
+    const { axes, tiles } = withLocale("en", () =>
+      instructorTilesMarkup(
+        [instructor("1", { A: 5, B: 1 })],
+        undefined,
+        links,
+      ),
+    );
+    expect(axes?.html).toContain('<g id="ci-axis-none">');
+    expect(labelsIn(axes?.html ?? "").toSorted()).toEqual(
+      ["A", "AB", "B", "BC", "C", "D", "F"].toSorted(),
+    );
+    expect(tiles.html).toContain('<use href="#ci-axis-none"/>');
+    expect(tiles.html).not.toMatch(/class="(?:ci-grade )?top"/);
   });
 
   it("defines no axes when no tile has grades", () => {

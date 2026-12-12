@@ -15,8 +15,9 @@ export interface DataIssueContext {
   readonly instructorFilter?: string | undefined;
   readonly termFilter?: string | undefined;
   readonly termSource?: TermSource | undefined;
-  /** A source the report is about other than a grade report, such as a Guide page. */
-  readonly cited?: { readonly label: string; readonly url: string } | undefined;
+  /** Sources the report is about other than a grade report, such as a Guide page. */
+  readonly cited?:
+    readonly { readonly label: string; readonly url: string }[] | undefined;
 }
 
 /** Shared course identity used to pre-fill per-term data issue reports. */
@@ -119,8 +120,8 @@ export function buildDataIssueLinks(context: DataIssueContext): DataIssueLinks {
     }
   }
 
-  if (context.cited !== undefined) {
-    lines.push(`${context.cited.label}: ${context.cited.url}`);
+  for (const cited of context.cited ?? []) {
+    lines.push(`${cited.label}: ${cited.url}`);
   }
 
   lines.push("", "What looks wrong:", "");

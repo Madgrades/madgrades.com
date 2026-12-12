@@ -88,6 +88,25 @@ export function columnsMarkup(columns: readonly GpaColumn[]): Markup {
   })}`;
 }
 
+/**
+ * Whether the index-th of `count` term labels shows when only every
+ * `every`-th fits. Counted back from the newest term, so the last term is
+ * always labelled; the first is too, in place of the label just after it,
+ * so the axis names the chart's whole range.
+ */
+export function isLabelledTerm(
+  index: number,
+  count: number,
+  every: number,
+): boolean {
+  const last = count - 1;
+  const firstOnGrid = last % every;
+  if (index === 0) {
+    return true;
+  }
+  return index !== firstOnGrid && (last - index) % every === 0;
+}
+
 /** The x-axis term labels, thinned on desktop and on phones. */
 export function xTicksMarkup(
   terms: readonly string[],
@@ -96,8 +115,8 @@ export function xTicksMarkup(
 ): Markup {
   return markup`${terms.map((term, index) => {
     const classes = [
-      index % every.desktop !== 0 ? "thin" : "",
-      index % every.phone !== 0 ? "minor" : "",
+      isLabelledTerm(index, terms.length, every.desktop) ? "" : "thin",
+      isLabelledTerm(index, terms.length, every.phone) ? "" : "minor",
     ]
       .filter((c) => c !== "")
       .join(" ");

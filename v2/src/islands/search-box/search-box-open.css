@@ -90,11 +90,12 @@
   gap: 0.15rem 0.55rem;
 }
 
+/* A long title wraps rather than being cut off (labels wrap, never
+   truncate); the spark column stretches with the taller row. */
 .search-box-title {
-  overflow: hidden;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 /* Quiet cues per course; suggestions never rank by GPA. */
@@ -258,12 +259,11 @@
 }
 
 .search-box-live-title {
-  overflow: hidden;
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-heading);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 .search-box-live-chevron {

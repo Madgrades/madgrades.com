@@ -172,7 +172,8 @@ const drawn = series.map((s, seriesIndex) => {
 // What the key names: each way some term is drawn differently.
 const drawnFew = drawn.flatMap((s) => s.bars.map((bar) => bar.few));
 const keyFew = drawnFew.includes(true);
-const keyWindow = hasWindow && terms.some((_, index) => !inWindowAt(index));
+const keyWindow =
+  windowBand !== undefined && terms.some((_, index) => !inWindowAt(index));
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const comparePatternId = `${idPrefix}-compare-stripe`;
@@ -329,7 +330,7 @@ const tableRowsHtml = tableRowsMarkup({
   <div class="x-ticks" aria-hidden="true" set:html={xTicksHtml} />
   <GpaChartKey
     pandemic={band !== undefined}
-    window={keyWindow}
+    outsideTimeframe={keyWindow}
     few={keyFew}
     paired={paired}
   />
@@ -671,6 +672,14 @@ const tableRowsHtml = tableRowsMarkup({
     background: var(--color-surface);
   }
 
+  /* A second series' diamond goes hollow too, as the key says. */
+  .chart-card[data-view="dots"]
+    .paired.gpa-chart
+    .mark.compare.few:is(.gpa-chart *) {
+    border-color: var(--color-chart-bar-compare);
+    background: var(--color-surface);
+  }
+
   .bar-gpa.few:is(.gpa-chart *) {
     fill-opacity: 0.4;
   }
@@ -1004,6 +1013,12 @@ const tableRowsHtml = tableRowsMarkup({
   @media (max-width: 767px) {
     .paired.gpa-chart :is(.graded-cell, .graded-col):is(.gpa-chart *) {
       display: none;
+    }
+
+    /* One long word in Spanish ("Calificaciones"), so this head alone
+       may break with a hyphen rather than widen the table. */
+    .graded-col:is(.gpa-chart *) {
+      hyphens: auto;
     }
 
     .paired.gpa-chart .graded-inline:is(.gpa-chart *) {

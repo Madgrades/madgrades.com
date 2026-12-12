@@ -8,7 +8,8 @@ export const pageLayoutMessages = {
   printMasthead: /*i18n*/ {
     id: "site.printMasthead",
     message: "UW-Madison Grade Distributions",
-    comment: "Editorial subtitle shown beside Madgrades in the print-only page header",
+    comment:
+      "Editorial subtitle shown beside Madgrades in the print-only page header",
   },
   printRetrieved: /*i18n*/ {
     id: "site.printRetrieved",

@@ -395,12 +395,6 @@ msgstr "{count, plural, other {Ver # más en su página}}"
 msgid "course.gradesCompact"
 msgstr "{count} calificaciones"
 
-#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {count} is compact, such as '1.2K'.
-#. js-lingui-explicit-id
-#: src/ui/gpa-chart/gpa-chart.messages.ts
-msgid "gpaChart.tableGradesInline"
-msgstr "{count} notas"
-
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.gradesCompact"
@@ -552,6 +546,12 @@ msgstr "Nivel {levels}"
 msgid "majorPage.pageTitle"
 msgstr "{major}: cursos requeridos"
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr "{n, plural, one {{count} calificación} other {{count} calificaciones}}"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
@@ -561,7 +561,7 @@ msgstr "{name} · {gpa} GPA"
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tableGradesOf"
-msgstr "Notas de {name}"
+msgstr "Calificaciones de {name}"
 
 #. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
 #. js-lingui-explicit-id
@@ -2572,7 +2572,7 @@ msgstr "Calificaciones"
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tableGrades"
-msgstr "Notas"
+msgstr "Calificaciones"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -5319,7 +5319,7 @@ msgstr "Escribe una materia, número o título para elegir un curso."
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.keyFew"
-msgstr "Menos de {count} notas"
+msgstr "Menos de {count} calificaciones"
 
 #. Course level band for numbers below 100
 #. js-lingui-explicit-id

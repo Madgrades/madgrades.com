@@ -8,9 +8,9 @@ defineGolden({
   path: "/courses/ngri/introduction-to-psychology",
   selector: "#gpa-by-term",
   prepare: async (page) => {
-    await page.context().addCookies([
-      { name: "mg_labs", value: "gpa-trends", url: page.url() },
-    ]);
+    await page
+      .context()
+      .addCookies([{ name: "mg_labs", value: "gpa-trends", url: page.url() }]);
     await page.reload({ waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
   },

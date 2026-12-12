@@ -15,16 +15,16 @@ interface Props {
   /** The chart shades the COVID-19 semesters. */
   pandemic: boolean;
   /** Some terms are outside the chosen timeframe, so drawn dimmed. */
-  window: boolean;
+  outsideTimeframe: boolean;
   /** Some term rests on fewer than `fewGradesBelow` grades. */
   few: boolean;
-  /** Two series: the swatches take the first series' colour. */
+  /** Two series: the mark swatch is drawn in neutral ink. */
   paired: boolean;
 }
-const { pandemic, window, few, paired } = Astro.props;
+const { pandemic, outsideTimeframe, few, paired } = Astro.props;
 ---
 
-{(pandemic || window || few) && (
+{(pandemic || outsideTimeframe || few) && (
   <ul class:list={["gpa-key", { paired }]}>
     {pandemic && (
       <li class="pandemic-key">
@@ -32,7 +32,7 @@ const { pandemic, window, few, paired } = Astro.props;
         {t(pandemicBandMessages.key)}
       </li>
     )}
-    {window && (
+    {outsideTimeframe && (
       <li>
         <span class="sw sw-window" aria-hidden="true" />
         {t(m.keyWindow)}
@@ -99,8 +99,10 @@ const { pandemic, window, few, paired } = Astro.props;
     align-items: center;
   }
 
+  /* A pair's marks are two colours and shapes, so its key draws the
+     hollow or faded mark in neutral ink rather than one series' colour. */
   .paired .sw-mark {
-    --mark: var(--color-chart-bar);
+    --mark: var(--color-text-muted);
   }
 
   .sw-mark .dot {

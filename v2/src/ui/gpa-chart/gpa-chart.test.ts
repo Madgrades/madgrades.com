@@ -126,7 +126,7 @@ describe("GpaChart grade counts", () => {
     expect(html).not.toContain("30+ grades");
     // The table gives each term's count, which the key refers to.
     expect(html).toContain('<th scope="col" class="graded-col">Grades</th>');
-    expect(html).toMatch(/<td class="graded-cell" data-sort="412">412<\/td>/);
+    expect(html).toMatch(/<td class="graded-cell" data-sort="412" data-csv-value="412">412<\/td>/);
   });
 
   it("says whose grades a pair's Grades columns count", async () => {
@@ -149,6 +149,8 @@ describe("GpaChart grade counts", () => {
     // CSV get whose.
     expect(html).toContain('aria-label="Jane Doe grades"');
     expect(html).toContain('data-csv-label="Jane Doe grades"');
+    // The CSV takes the exact count, not the compact one shown.
+    expect(html).toContain('data-csv-value="1200">1.2K</td>');
     // On a phone the count sits under each GPA instead, kept out of the CSV.
     expect(html).toContain(
       '<span class="graded-inline" data-csv-skip>1.2K grades</span>',
@@ -288,7 +290,8 @@ describe("GpaChart tooltips", () => {
       },
     });
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
-    expect(html).toContain("Grade Report p. 110");
+    // A no-break space keeps "p. 110" on one line when the cell wraps.
+    expect(html).toContain("Grade Report p.\u00a0110");
     expect(html).toContain('href="/sources/pdf/1264.pdf#page=110"');
     expect(html).toContain(
       "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/1264.csv?plain=1#L421",
@@ -350,7 +353,7 @@ describe("GpaChart tooltips", () => {
     expect(html).toMatch(/<th scope="col"[^>]*>Course cumulative<\/th>/);
     expect(html).toMatch(/<th scope="col"[^>]*>MARC RENAULT<\/th>/);
     expect(html).toMatch(/<th scope="col"[^>]*>Source<\/th>/);
-    expect(html).toContain("Grade Report p. 313");
+    expect(html).toContain("Grade Report p.\u00a0313");
     expect(html).toContain(
       'href="/sources/pdf/1264.pdf#page=313" target="_blank" rel="noopener noreferrer"',
     );

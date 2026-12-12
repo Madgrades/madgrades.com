@@ -174,8 +174,9 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
     copyShareUrl(dialog);
   });
 
-  const nativeBtn =
-    dialog.querySelector<HTMLButtonElement>("[data-share-native]");
+  const nativeBtn = dialog.querySelector<HTMLButtonElement>(
+    "[data-share-native]",
+  );
   nativeBtn?.addEventListener("click", () => {
     const url = dialog.dataset.currentUrl ?? "";
     const title = dialog.dataset.currentTitle ?? document.title;
@@ -231,7 +232,9 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
  * history entry.
  */
 export function openShareDrawer(options: OpenShareOptions): void {
-  const dialog = document.querySelector<HTMLDialogElement>("[data-share-drawer]");
+  const dialog = document.querySelector<HTMLDialogElement>(
+    "[data-share-drawer]",
+  );
   if (dialog === null) {
     return;
   }
@@ -252,8 +255,7 @@ export function openShareDrawer(options: OpenShareOptions): void {
       ? document.activeElement
       : null);
 
-  const subtitleEl =
-    dialog.querySelector<HTMLElement>("[data-share-subtitle]");
+  const subtitleEl = dialog.querySelector<HTMLElement>("[data-share-subtitle]");
   if (subtitleEl !== null) {
     subtitleEl.textContent = title;
     subtitleEl.hidden = title.trim() === "";
@@ -270,8 +272,9 @@ export function openShareDrawer(options: OpenShareOptions): void {
 
   showUrl(dialog, shareUrl);
 
-  const nativeBtn =
-    dialog.querySelector<HTMLButtonElement>("[data-share-native]");
+  const nativeBtn = dialog.querySelector<HTMLButtonElement>(
+    "[data-share-native]",
+  );
   if (nativeBtn !== null) {
     nativeBtn.hidden = typeof navigator.share !== "function";
   }

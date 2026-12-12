@@ -14,9 +14,15 @@ describe("TimeframePopover", () => {
     });
     expect(html).toContain("<details");
     expect(html).toContain("Last 5 yrs Avg GPA");
-    expect(html).toContain('href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"');
-    expect(html).toContain('href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"');
-    expect(html).toContain('href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain(
+      'href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"',
+    );
+    expect(html).toContain(
+      'href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"',
+    );
+    expect(html).toContain(
+      'href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"',
+    );
     expect(html).toContain('data-timeframe-choice="5y" aria-current="true"');
     expect(html).toContain("Applies across the site.");
   });

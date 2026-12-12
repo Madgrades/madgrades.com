@@ -237,7 +237,15 @@ const hasToolbar =
       csvBtn?.addEventListener("click", () => {
         // Text shown only on a phone, such as a pair's grade counts under
         // each GPA, is marked data-csv-skip: the CSV has them as columns.
+        // A cell showing a rounded number, such as "1.2K" grades, gives the
+        // exact one in data-csv-value.
         const textOf = (cell: Element): string => {
+          if (
+            cell instanceof HTMLElement &&
+            cell.dataset.csvValue !== undefined
+          ) {
+            return cell.dataset.csvValue;
+          }
           const copy = cell.cloneNode(true) as Element;
           copy.querySelectorAll("[data-csv-skip]").forEach((n) => {
             n.remove();

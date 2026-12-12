@@ -32,9 +32,9 @@ export const gpaChartMessages = {
   },
   tableGradesInline: /*i18n*/ {
     id: "gpaChart.tableGradesInline",
-    message: "{count} grades",
+    message: "{n, plural, one {{count} grade} other {{count} grades}}",
     comment:
-      "Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {count} is compact, such as '1.2K'.",
+      "Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.",
   },
   tableGradesOf: /*i18n*/ {
     id: "gpaChart.tableGradesOf",

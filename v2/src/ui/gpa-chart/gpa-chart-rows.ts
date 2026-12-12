@@ -204,9 +204,9 @@ export function tableRowsMarkup(table: {
       // or the other); the CSV keeps only the column.
       const inline =
         paired && graded !== undefined
-          ? markup`<span class="graded-inline" data-csv-skip>${t(m.tableGradesInline, { count })}</span>`
+          ? markup`<span class="graded-inline" data-csv-skip>${t(m.tableGradesInline, { n: graded, count })}</span>`
           : undefined;
-      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}${inline}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}">${count}</td>`;
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}${inline}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}"${attr("data-csv-value", graded === undefined ? undefined : String(graded))}>${count}</td>`;
     });
     const sourceCell = table.hasSources
       ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(

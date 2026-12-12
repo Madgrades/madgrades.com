@@ -27,8 +27,8 @@ test.describe("GPA trend line in Labs", { tag: "@journey:flags" }, () => {
     await page.goto(psychology);
     const card = page.locator("#gpa-by-term");
     await expect(card).toBeVisible();
-    await expect(page.locator("[data-experiments-pill]")).toHaveText(
-      "1 experiment on",
+    await expect(page.locator("[data-experiments-pill]")).toHaveAccessibleName(
+      "Labs 1: 1 experiment on",
     );
     await expect(card.locator(".gpa-trend-line")).toHaveCount(0);
     await expect(card.locator("[data-gpa-trend]")).toHaveCount(0);

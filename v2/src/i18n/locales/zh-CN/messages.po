@@ -118,12 +118,6 @@ msgstr "{count, plural, other {{subject} 的 # 个学分}}"
 msgid "prerequisites.creditsAny"
 msgstr "{count, plural, other {# 个学分}}"
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr "{count, plural, other {已开启 # 项实验}}"
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -135,6 +129,18 @@ msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, other {{scope}有 # 个成绩，全部在 A 至 F 以外}}"
+
+#. How many A to F grades the course gave in one semester, on that semester's page, such as '672 grades in Spring 2026'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.termGraded"
+msgstr "{count, plural, other {{term}共 # 个成绩}}"
+
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
+msgstr "共 {count} 个成绩"
 
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
 #. js-lingui-explicit-id
@@ -171,6 +177,12 @@ msgstr "{count, plural, other {# 个成绩，全部在 A 至 F 以外}}"
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
+msgstr "{count} 个成绩"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -271,6 +283,12 @@ msgstr "{count, plural, other {门列出的课程}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -649,6 +667,12 @@ msgstr "{year} 年 Guide 第 {page} 页"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.range"
 msgstr "{years}年 · {firstYear}至{lastYear}"
+
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
+msgstr "{years}，{few, select, yes {仅 {count} 个成绩} other {{count} 个成绩}}"
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1663,10 +1687,10 @@ msgstr "之后可以修的课程"
 msgid "footer.updated"
 msgstr "课程数据更新至{term}。"
 
-#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.pandemic"
+#: src/ui/pandemic-band/pandemic-band.messages.ts
+msgid "pandemicBand.key"
 msgstr "新冠疫情学期"
 
 #. js-lingui-explicit-id
@@ -2141,6 +2165,12 @@ msgstr "成绩分布：{first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "成绩分布：最常见的成绩为 {grade}"
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr "成绩分布：最常见的成绩为 {grade}（仅 {count} 个成绩）"
+
 #. Note on a course the requirement needs a minimum grade in
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2267,6 +2297,12 @@ msgstr "隐藏近 5 年叠加"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.hide"
 msgstr "隐藏每学期选课人数"
+
+#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
+msgstr "隐藏此栏"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -2462,6 +2498,12 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
+
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
+msgstr "实验室"
 
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
@@ -2787,12 +2829,6 @@ msgstr "新"
 msgid "labsPage.experiments"
 msgstr "可试用的新功能"
 
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr "你开启的新功能"
-
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2808,6 +2844,12 @@ msgstr "下一学期"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr "下一页"
+
+#. On a semester's page, in place of courseCues.termGraded, for a course that gave no A to F grades that semester (only grades such as pass/fail or credit), such as 'No A to F grades in Spring 2020'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.noTermGrades"
+msgstr "{term}无 A 至 F 成绩"
 
 #. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
 #. js-lingui-explicit-id
@@ -3142,6 +3184,12 @@ msgstr "以下课程任选一门"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.oneOption"
 msgstr "可选之一"
+
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
+msgstr "仅 {count} 个成绩"
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
@@ -4678,6 +4726,12 @@ msgstr "未通过：及格/不及格制未获得学分，不计入 GPA。"
 #: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
 msgid "whatsNewPage.entries"
 msgstr "更新"
+
+#. Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.useClassic"
+msgstr "使用经典版 Madgrades"
 
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id

@@ -1,5 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openFilters, pick, picker } from "./option-select.ts";
+import {
+  flagRegistry,
+  type FlagDefinition,
+} from "../src/site/flags/flag-registry.ts";
 
 // COMP SCI 252 / E C E 252, cross-listed, so its heading has two chips and
 // a title that wraps on a phone. In the e2e fixture (e2e/fixture/).
@@ -7,6 +11,21 @@ const computerEngineering =
   "/courses/ixjw/introduction-to-computer-engineering";
 const algorithms = "/courses/gxsj/introduction-to-algorithms";
 const bonner = "/instructors/wupnv/gage-bonner";
+
+// Widened, so this still compiles while the registry has no Labs flag.
+const labsNames = (flagRegistry as readonly FlagDefinition[]).flatMap((flag) =>
+  flag.stage.kind === "labs" ? [flag.name] : [],
+);
+
+async function headerAndHeadingY(
+  page: Page,
+): Promise<{ header: number; heading: number }> {
+  const header = await page.locator("header.site-header").boundingBox();
+  const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+  expect(header).not.toBeNull();
+  expect(heading).not.toBeNull();
+  return { header: header?.height ?? -1, heading: heading?.y ?? -1 };
+}
 
 test.describe("course above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
@@ -47,8 +66,8 @@ test.describe(
       baseURL,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
-      // The rollout bar, as on madgrades.com's new variant, holds the
-      // "experiments on" pill, so a flag adds no bar of its own.
+      // The header row holds the Labs pill (#747), so a flag adds no bar
+      // of its own.
       const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
       const tops = async () =>
         Promise.all(
@@ -96,6 +115,64 @@ test("Where to start leaves the subject's course list where it was", async ({
   await page.goto(math);
   await expect(page.locator("[data-where-to-start]")).toHaveCount(1);
   expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
+});
+
+test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["900x768", 900, 768],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`turning Labs on moves nothing down at ${name}`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      await page.setViewportSize({ width, height });
+      await page.goto(computerEngineering);
+      await expect(page.locator("[data-experiments-pill]")).toHaveCount(0);
+      const off = await headerAndHeadingY(page);
+
+      await context.addCookies([
+        { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+      ]);
+      await page.goto(computerEngineering);
+      const pill = page.getByRole("link", {
+        name: `Labs ${labsNames.length}: ${labsNames.length} experiment${labsNames.length === 1 ? "" : "s"} on`,
+      });
+      await expect(pill).toBeVisible();
+      await expect(pill).toHaveAttribute("href", "/labs");
+      const on = await headerAndHeadingY(page);
+
+      expect(Math.abs(on.header - off.header)).toBeLessThanOrEqual(2);
+      expect(Math.abs(on.heading - off.heading)).toBeLessThanOrEqual(2);
+    });
+  }
+
+  // Between the phone layout and 1200px the desktop bar is tight; the pill
+  // must never add sideways scroll there (#745 tracks what's left).
+  for (const width of [1024, 1180]) {
+    test(`turning Labs on adds no sideways scroll at ${String(width)}px`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      expect(labsNames, "the registry has a Labs flag").not.toHaveLength(0);
+      await page.setViewportSize({ width, height: 768 });
+      const scrollWidth = (): Promise<number> =>
+        page.evaluate(() => document.documentElement.scrollWidth);
+      await page.goto(computerEngineering);
+      const off = await scrollWidth();
+
+      await context.addCookies([
+        { name: "mg_labs", value: labsNames.join("_"), url: baseURL ?? "" },
+      ]);
+      await page.goto(computerEngineering);
+      await expect(page.locator("[data-experiments-pill]")).toBeVisible();
+      expect(await scrollWidth()).toBeLessThanOrEqual(off);
+    });
+  }
 });
 
 test.describe("subject above the fold", { tag: "@journey:course" }, () => {
@@ -200,4 +277,47 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/termCode=1252/);
     await context.close();
   });
+});
+
+// PSYCH 202's all-time GPA differs from its last 5 years', so its heading
+// shows the "last 5 yrs" hint. In the e2e fixture (e2e/fixture/).
+const psychology = "/courses/ngri/introduction-to-psychology";
+
+test.describe("the 5-year GPA hint", { tag: "@journey:course" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["412x915", 412, 915],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`moves nothing down at ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(psychology);
+      const hint = page.locator(".course-heading .drift-hint");
+      await expect(hint).toBeVisible();
+      const chart = page.locator("#grade-chart");
+      const withHint = (await chart.boundingBox())?.y ?? -1;
+      // The same heading, title wrap and all, without the hint.
+      await hint.evaluate((el) => {
+        el.remove();
+      });
+      const withoutHint = (await chart.boundingBox())?.y ?? -2;
+      expect(withHint).toBe(withoutHint);
+    });
+
+    test(`stays whole and readable at ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(psychology);
+      const hint = page.locator(".course-heading .drift-hint");
+      await expect(hint).toHaveText(/^\d\.\d\d last 5 yrs$/);
+      // Not clipped: its box shows all its text, inside the page.
+      const clipped = await hint.evaluate(
+        (el) => el.scrollWidth > el.clientWidth,
+      );
+      expect(clipped).toBe(false);
+      const box = await hint.boundingBox();
+      expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
+        width,
+      );
+    });
+  }
 });

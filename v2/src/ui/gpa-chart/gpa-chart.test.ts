@@ -420,25 +420,71 @@ describe("GpaChart tooltips", () => {
     expect(html).not.toContain("term-cite");
   });
 
-  it("draws a trend line and shades the pandemic terms only when given a trend", async () => {
+  it("shades the COVID-19 semesters with a key on every chart that has them", async () => {
     const container = await AstroContainer.create();
     const codes = [1192, 1194, 1202, 1204, 1212, 1214, 1222, 1224];
-    const props = {
-      terms: codes.map((code) => termOf(code).label),
-      termCodes: codes,
-      series: [
-        {
-          name: "All semesters",
-          tone: "primary" as const,
-          values: [2.8, 2.85, 2.9, 3.2, 3.1, 3.1, 3.05, 3.1],
-          graded: [100, 100, 100, 100, 100, 100, 100, 100],
-        },
-      ],
-    };
-    const without = await container.renderToString(GpaChart, { props });
-    const withTrend = await container.renderToString(GpaChart, {
+    const html = await container.renderToString(GpaChart, {
       props: {
-        ...props,
+        terms: codes.map((code) => termOf(code).label),
+        termCodes: codes,
+        series: [
+          {
+            name: "All semesters",
+            tone: "primary" as const,
+            values: [2.8, 2.85, 2.9, 3.8, 3.1, 3.1, 3.05, 3.1],
+            graded: [100, 100, 100, 100, 100, 100, 100, 100],
+          },
+        ],
+      },
+    });
+    // No trend, and still one band behind both the bars and dots layers,
+    // over Spring 2020 to Spring 2021: columns 3 to 5 of 8.
+    expect(html).not.toContain(`class="gpa-trend`);
+    expect(html.match(/class="pandemic-band"/g)).toHaveLength(1);
+    expect(html).toMatch(/class="pandemic-band" x="375" y="0" width="375"/);
+    // Dashed edges mark where it starts and ends, since the tint alone is
+    // close to the card's color.
+    expect(html.match(/class="pandemic-band-edge" x1="375"/g)).toHaveLength(1);
+    expect(html.match(/class="pandemic-band-edge" x1="750"/g)).toHaveLength(1);
+    expect(html.match(/COVID-19 semesters/g)).toHaveLength(1);
+  });
+
+  it("has no band or key without pandemic terms", async () => {
+    const container = await AstroContainer.create();
+    const codes = [1172, 1174, 1182, 1184];
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: codes.map((code) => termOf(code).label),
+        termCodes: codes,
+        series: [
+          {
+            name: "All semesters",
+            tone: "primary" as const,
+            values: [2.8, 2.85, 2.9, 3],
+            graded: [100, 100, 100, 100],
+          },
+        ],
+      },
+    });
+    expect(html).not.toContain("pandemic-band");
+    expect(html).not.toContain("COVID-19 semesters");
+  });
+
+  it("draws a trend line only when given a trend", async () => {
+    const container = await AstroContainer.create();
+    const codes = [1192, 1194, 1202, 1204, 1212, 1214, 1222, 1224];
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: codes.map((code) => termOf(code).label),
+        termCodes: codes,
+        series: [
+          {
+            name: "All semesters",
+            tone: "primary" as const,
+            values: [2.8, 2.85, 2.9, 3.2, 3.1, 3.1, 3.05, 3.1],
+            graded: [100, 100, 100, 100, 100, 100, 100, 100],
+          },
+        ],
         trend: {
           first: termOf(1192),
           last: termOf(1224),
@@ -448,24 +494,10 @@ describe("GpaChart tooltips", () => {
         },
       },
     });
-    expect(without).not.toContain(`class="gpa-trend`);
-    // One line and one band in each of the bars and dots layers.
-    expect(withTrend.match(/class="gpa-trend-line"/g)).toHaveLength(2);
-    expect(withTrend.match(/class="gpa-trend-band"/g)).toHaveLength(2);
-    // The band covers Spring 2020 to Spring 2021: columns 3 to 5 of 8.
-    expect(withTrend).toMatch(
-      /class="gpa-trend-band" x="375" y="0" width="375"/,
-    );
-    // Dashed edges mark where it starts and ends, since the tint alone is
-    // close to the page's color.
-    expect(
-      withTrend.match(/class="gpa-trend-band-edge" x1="375"/g),
-    ).toHaveLength(2);
-    expect(
-      withTrend.match(/class="gpa-trend-band-edge" x1="750"/g),
-    ).toHaveLength(2);
-    // The line runs from the first column's centre to the last's.
-    expect(withTrend).toMatch(
+    // One line in each of the bars and dots layers, from the first
+    // column's centre to the last's.
+    expect(html.match(/class="gpa-trend-line"/g)).toHaveLength(2);
+    expect(html).toMatch(
       /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,
     );
   });
@@ -502,13 +534,11 @@ describe("GpaChart tooltips", () => {
     });
     const dots =
       /<g class="dots-layer">(.*?)<\/g>/s.exec(html)?.[1] ?? "missing";
-    // The grid is the layer's only path, and the trend its only line
-    // besides the COVID-19 band's two dashed edges.
+    // The grid is the layer's only path, and the trend its only line.
     expect(dots.match(/<path/g)).toHaveLength(1);
     expect(dots).toMatch(/<path class="grid"/);
     expect(dots).not.toMatch(/<polyline/);
-    expect(dots.match(/<line class="gpa-trend-band-edge"/g)).toHaveLength(2);
-    expect(dots.match(/<line/g)).toHaveLength(3);
+    expect(dots.match(/<line/g)).toHaveLength(1);
     expect(dots).toMatch(/<line class="gpa-trend-line"/);
   });
 });

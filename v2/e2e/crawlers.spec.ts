@@ -24,6 +24,19 @@ test.describe("crawlers", { tag: "@journey:crawlers" }, () => {
     expect(xml).toContain("/ai</loc>");
   });
 
+  test("traffic-advice lets Chrome's prefetch proxy prefetch pages", async ({
+    request,
+  }) => {
+    const response = await request.get("/.well-known/traffic-advice");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toBe(
+      "application/trafficadvice+json",
+    );
+    expect(await response.json()).toEqual([
+      { user_agent: "prefetch-proxy", fraction: 1 },
+    ]);
+  });
+
   test("llms.txt describes the site", async ({ request }) => {
     const response = await request.get("/llms.txt");
     expect(response.headers()["content-type"]).toContain("text/markdown");

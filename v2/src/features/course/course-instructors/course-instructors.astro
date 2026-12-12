@@ -3,7 +3,6 @@ import { t } from "../../../i18n/i18n.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
-import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 
 interface Props {
   instructors: readonly InstructorSummary[];
@@ -40,7 +39,7 @@ function filterHref(instructor: InstructorSummary): string {
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
 }
-const tiles = instructorTilesMarkup(instructors, selectedId, {
+const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
   filterHref,
   profileHref: (instructor) =>
     `/instructors/${encodeURIComponent(instructor.id)}`,
@@ -62,6 +61,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
         checked={expandInitially}
       />
     )}
+    {axes !== undefined && <Fragment set:html={axes.html} />}
     <div class="ci-grid" set:html={tiles.html} />
     {hasMore && (
       <label class="ci-more-toggle" for={expandId} data-print-hide>
@@ -213,9 +213,49 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     font-variant-numeric: tabular-nums;
   }
 
-  .ci-tile .gc {
+  .ci-chart {
+    display: block;
+    width: 100%;
+    height: auto;
     margin-top: auto;
     padding-top: var(--space-1);
+  }
+
+  .ci-mid {
+    stroke: var(--color-border);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+    opacity: 0.7;
+  }
+
+  .ci-base {
+    stroke: var(--color-divider);
+    stroke-width: 1;
+  }
+
+  .ci-chart rect {
+    fill: var(--color-chart-hist-bar);
+  }
+
+  .ci-chart rect.top {
+    fill: var(--color-chart-hist-bar-peak);
+  }
+
+  .ci-chart.few rect {
+    fill-opacity: 0.4;
+  }
+
+  .ci-grade {
+    text-anchor: middle;
+    font-size: 9px;
+    font-weight: 500;
+    fill: var(--color-chart-axis);
+  }
+
+  .ci-grade.top {
+    font-weight: 800;
+    fill: var(--color-chart-hist-label-peak);
+    text-decoration: underline;
   }
 
   .ci-more-toggle {

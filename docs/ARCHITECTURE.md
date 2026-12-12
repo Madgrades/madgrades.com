@@ -22,7 +22,7 @@ added here in the same PR.
 | `v2/e2e/` | Playwright journeys and the page screenshot spec |
 | `v2/scripts/` | The bundle budget check and the Lighthouse run |
 | `v2/integrations/` | Astro build integrations: `preload-pages` writes the server start file that loads every page before listening |
-| `v2/proto/descriptor.binpb` | The api-v2 descriptor, vendored from the API repo; `buf generate` makes `src/gen/` from it |
+| `v2/proto/descriptor.binpb` | The api-v2 descriptor, built from the API repo's protos (`npm run proto:sync`) and committed; `buf generate` makes `src/gen/` from it |
 | `docs/` | Architecture, decisions, design, testing, deployment, performance |
 
 ## System diagram
@@ -122,13 +122,13 @@ The one module for each concern. Code that needs the concern goes through it.
 | Loading a link on press (prerender) | `src/site/load-on-press.ts`, started by the page layout; scripts that must wait for a prerendered page to be shown check `document.prerendering` |
 | GPA calculations shown to people: native MathML, a displayed fraction in footnotes and inline in sentences and rows | `gpaEquationHtml` in `src/domain/grades/gpa-equation.ts` (the domain, so the shortlist island shares it); its CSS, written into the HTML beside the equations, and its screen-reader message in `src/ui/gpa-equation/` |
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
-| Mini grade charts (the instructor tiles', the prerequisites cards'): one geometry, one look | Geometry in `src/domain/grades/mini-grade-chart.ts`; markup and CSS in `src/ui/mini-grade-chart/`; the checklist island draws the same chart in `src/islands/prerequisite-checklist/mini-grade-chart.tsx` |
+| Mini grade charts: the instructor tiles' (drawn by reference, `src/features/course/course-instructors/instructor-tiles.ts`) and the prerequisites cards' | Cards: geometry in `src/domain/grades/mini-grade-chart.ts`, CSS in `src/ui/mini-grade-chart/`, drawn by `src/islands/prerequisite-checklist/mini-grade-chart.tsx` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
 | Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice. The What's new peel follows the same contract in `src/ui/page-corner/page-corner-controller.ts` |
 | What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
 | The v2 rollout: where pages offer "Use classic Madgrades" and its link (the front door in Madgrades/dockerfiles picks each visitor's variant; this site never does) | `src/site/rollout.ts`, rendered by `src/ui/site-footer/` |
 | Prerequisite ticks: what a student has taken, kept in this browser and shared across its tabs | `src/api/browser/prerequisite-ticks.ts` (localStorage key and parsing in `src/domain/prerequisites/ticks.ts`); the checklist island in `src/islands/prerequisite-checklist/`, the page in `src/features/prerequisites/` |
-| Feature flags: the registry, evaluation per request (`Astro.locals.flags`), the owner's signed cookie, the kill switch, private and noindex answers for flagged visitors, the "experiments on" pill and GA4's `flags` | `src/site/flags/` (applied in `src/middleware.ts`); `/labs`, `/flags` and their forms in `src/features/flags/`; how to use it in [FEATURE-FLAGS.md](FEATURE-FLAGS.md) |
+| Feature flags: the registry, evaluation per request (`Astro.locals.flags`), the owner's signed cookie, the kill switch, private and noindex answers for flagged visitors, the header's Labs pill (`src/ui/site-header/labs-pill.astro`) and GA4's `flags` | `src/site/flags/` (applied in `src/middleware.ts`); `/labs`, `/flags` and their forms in `src/features/flags/`; how to use it in [FEATURE-FLAGS.md](FEATURE-FLAGS.md) |
 | Crawlers and AI assistants: robots.txt, llms.txt, sitemap, JSON-LD, markdown pages, canonical URLs | `src/site/machine-readable/`; each page's markdown in `src/features/<page>/<page>-markdown.ts` |
 | Open Graph preview PNGs (`/og/courses/[code].png`, `/og/subjects/[code].png`, `/og/shortlist.png`) | `src/site/og/`; fonts copied to `dist/server/og-fonts/` by `integrations/copy-og-fonts.ts` |
 

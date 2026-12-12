@@ -19,8 +19,8 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%: 22.4 KB for the largest course page (PSYCH 202), 11.6 to 19.5 KB for the others | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
-| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10, and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
+| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 79.4 KB for the largest course page (PSYCH 202), 25.5 to 54.8 KB for the others (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 622 KB on 2026-12-12, #753), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
 (`⚠`, and a GitHub annotation in CI) and still passes, so a pull request
@@ -186,10 +186,76 @@ search get page methods").
   max-age=31536000, immutable` (the Node adapter sets it), and each image
   keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
-  the data version from `GetVersion`.
+  the data version from `GetVersion`, and warmed after a release or a
+  restart (see "Cache warm-up").
 - Links load on press only (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
+
+## Cache warm-up
+
+The site's API cache is keyed by the data version, so every course-db
+release (13 in 24 hours on 2026-12-11) and every restart used to leave the
+next visitors with cold pages. Now the site fills it itself
+(`src/api/server/cache-warmup.ts`, #752, docs/DECISIONS.md):
+
+- **What:** about 40 pages: home, explore, the pages visitors asked for
+  most since the server started (counted in memory by path; queries are
+  left out, since most make the same API calls as the plain page), then the
+  courses, subjects and instructors with the most students graded, taken
+  in turn.
+- **How:** each page is rendered through the server itself, a request to
+  `127.0.0.1` with a token new on each start, 2 at a time, so live renders
+  are never queued behind more than two. In the API's limits it counts as
+  one network of its own, the site's own address (about 41 pages of its
+  60-page burst, refilling 1 a second). `/healthz` asks `GetVersion` from
+  the same address, once a second while a container starts, so the two
+  share that bucket.
+- **A new release:** when `GetVersion` answers one, the site fills a
+  second cache generation for it while visitors keep reading the
+  generation they have, then moves them to it in one step, at most 60 s
+  later; at the limit the warm-up is aborted, so it can't run into the
+  next one. A warm-up takes about 1 to 2.5 s on the development machine.
+- **Releases can still mix, as on main.** api-v2 serves the new release
+  as soon as it has it, so a visitor's cache miss during the warm-up
+  loads new data and keeps it under the old version, as a miss already
+  does in the up to 60 s before the version check notices a release. The
+  warm-up adds its few seconds to that window and nothing else; a render
+  running across the switch can also take answers from both generations,
+  as on main. A warm-up render of a release already replaced is loaded
+  but not kept.
+- **A restart:** the same pages render just after the server starts
+  listening; the first visitors who arrive before it finishes get the
+  cold pages they always did.
+- Off for `npm run perf` and the e2e run (`CACHE_WARMUP=false`), which
+  need an empty and a steady cache.
+
+### Measured, 2026-12-12 (#752)
+
+Production build on the development machine against api-v2 (image of
+2026-12-12, no rate limit), TTFB with curl, 3 runs per setting, warm-up off
+(as main) and on. Restart: the visitors arrive 3 s after the server
+listens. Release swap: after a minute of traffic on release A, api-v2
+moves to release B, the site's next version check runs, and the visitors
+arrive 3 s later. "Top" is home, the 12 courses with the most students
+graded and the top 4 instructors (17 pages); "other" is 10 courses ranked
+about 26 to 35, which only the traffic count can pick.
+
+| Visitors | Off: median, p90, max | On: median, p90, max | Served from the cache (on) |
+| --- | --- | --- | --- |
+| Top pages after a release swap | 21.6, 42.0, 72.9 ms | 11.4, 23.1, 35.3 ms (median -47%) | 51 of 51 (off: 0) |
+| Other pages after a release swap, visited before it | 29.6, 51.6, 97.4 ms | 18.6, 39.5, 55.3 ms (median -37%) | 30 of 30 (off: 0) |
+| Top pages after a restart | 21.5, 52.3, 135.4 ms | 8.4, 10.9, 12.5 ms (median -61%, max -91%) | 51 of 51 (off: 0) |
+| Other pages after a restart | 28.3, 52.7, 68.9 ms | 17.3, 36.9, 48.9 ms (no change expected; noise) | 0 of 30 |
+
+The last row is noise: the warm-up doesn't render those pages, and an
+independent rerun of the same script measured them 74% slower with it on.
+The same rerun measured the top pages after a release swap 76% faster
+(34.0 to 8.2 ms median).
+
+The VPS takes about 5 times as long as this machine ("Machine factor"),
+so a first visitor's wait after a release drops by tens of milliseconds
+there, more on the heaviest pages.
 
 ## Long lists render as one string
 
@@ -216,6 +282,20 @@ built that way, its `<style is:global>` ends each compound selector in
 same specificity, so the cascade is unchanged. Icons come from `iconMarkup`
 (`src/ui/icon/icon-markup.ts`), so rows built as strings draw the same
 icons as `Icon`.
+
+What every row draws the same is defined once and drawn by reference
+with `<use>`, so a row carries a reference, not the shapes (#753):
+
+- an icon in each of hundreds of rows (the report flag) is a symbol in the
+  page layout's sprite (`iconSpriteMarkup`), drawn with `iconUseMarkup`;
+  add an icon to `spriteIconNames` only when rows repeat it;
+- each instructor tile's midline, baseline and grade labels are one `<g>`
+  per most common grade, drawn by every tile with that top grade; the tile
+  adds its bars and its emphasized label.
+
+The defining `<svg>` has `style="display:none"`: the `hidden` attribute does
+not hide SVG, and an undrawn SVG still takes 300 by 150 pixels.
+`e2e/course.spec.ts` checks every reference on PSYCH 202 resolves.
 
 A per-term "Report a data issue" link carries its term, GPA, PDF pages and
 CSV lines as data attributes; the page's entity is on its root
@@ -372,6 +452,69 @@ with 20,622 chunks per render; after, 1,199. What is left scales with the
 bytes: the inlined CSS (124 KB raw on a course page, 20 KB gzipped), three
 lists of 60 citations, the GPA table and the instructor tiles. The subject
 page's course cards are the next list to build as one string.
+
+### Shared chart parts by reference, 2026-12-11 (#753)
+
+PSYCH 202's HTML, production build, before and after instructor tiles drew
+their axes and labels and rows their report flag by reference (`gzip -9`;
+KB is 1,024 bytes). The e2e fixture and release db-2026-12-11 on
+`api-v2:latest` give the same bytes for this course: the fixture keeps
+each of its courses whole.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| HTML raw | 678.2 KB | 617.9 KB (-9%) |
+| HTML gzipped | 75.5 KB | 74.8 KB (-1%) |
+| LCP, throttled phone, median of 9 | 1,072 ms | 1,072 ms (0%) |
+| Warm render, median of 2 rounds of 200 | 9.9 ms | 9.6 ms (-3%) |
+
+Where the 60.3 KB raw went: the tiles' shared midline, baseline and six
+grade labels, 38.0 KB (124 tiles, less 1.8 KB of definitions); bars styled
+from `.ci-chart rect` instead of a class on each, 11.0 KB; the report flag
+in 240 rows, 11.3 KB (less its 137-byte symbol, which every page now
+carries). Gzip had already squeezed most of that repetition, so the wire
+saving is small and LCP, which is the heading and arrives early, did not
+move; what drops is what the phone parses. LCP is local Playwright with a
+390 by 844 viewport, 150 ms latency, 1.6 Mbps and 4x CPU, behind a gzip
+proxy standing in for the edge. Other pages: COMP SCI 577 -4% raw (534.7 to
+513.4 KB), the COMP SCI subject page -3% (449.5 to 438.1 KB), an instructor
+-1%, pages with no rows +137 bytes.
+
+Screenshots of PSYCH 202, COMP SCI 577, the subject and an instructor page,
+desktop and Pixel 7, light and dark, every tile shown and every list open,
+are pixel-identical before and after in Chromium.
+
+The gzipped HTML budgets had been set on 2026-12-08, when PSYCH 202 was
+104.5 KB raw, and only ran by hand (`BUDGET_SITE_URL`), so every page went
+over them unnoticed: the course page grew to about 680 KB raw with the
+per-term source citations and report links in three lists of up to 60
+terms, a GPA calculation typeset in MathML for each term, the GPA table
+view and the instructor small multiples. They are now each page's size on
+the e2e fixture plus about 5%, and the `budget` project checks them in CI
+(2026-12-12, after merging main):
+
+| Page | Measured | Budget |
+| --- | --- | --- |
+| Home | 28.3 KB | 29.7 KB |
+| Course PSYCH 202 | 75.6 KB | 79.4 KB |
+| Explore courses (redirects to search) | 32.6 KB | 34.3 KB |
+| Search ("psych") | 28.7 KB | 30.1 KB |
+| About | 24.3 KB | 25.5 KB |
+| Subject COMP SCI | 52.1 KB | 54.8 KB |
+| Instructor Marc Renault | 34.4 KB | 36.2 KB |
+
+The instructor is Marc Renault because the one the old check named is not
+in the fixture.
+
+Not done, and why:
+
+- Inline style attributes are 5.3 KB of this page, all per-element data
+  (column positions, mark heights); the 118 KB counted as inline styles is
+  the inlined stylesheet (19.3 KB gzipped, inside its budget).
+- Lazy tiles or lists: 118 of the tiles sit behind a show-all toggle that
+  works without JavaScript, and the citation lists are closed `<details>`
+  that crawlers, screen readers and find-in-page read; loading either
+  later needs JavaScript and would drop them for those visitors.
 
 ### Page weight, 2026-12-08 (#253)
 

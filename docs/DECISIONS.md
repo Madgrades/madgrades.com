@@ -40,6 +40,10 @@ a new entry, not an edit.
   conflict on it. A percentage threshold was rejected too: it allows a new
   fork whenever other code grows. Source: `jscpd --help`
   (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
+- **End-to-end gets 25 minutes, not 15** (2026-12-12, #852). The suite
+  passed all 1,381 tests in 13.9 minutes and was still cancelled at 15
+  with setup, which dropped #836 from the merge queue. Sharding the suite
+  across jobs is the follow-up (#852).
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and

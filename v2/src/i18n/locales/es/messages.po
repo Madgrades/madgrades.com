@@ -3206,12 +3206,6 @@ msgstr "Sin cifra en el informe"
 msgid "prerequisites.laterNoneInGuide"
 msgstr "Ningún curso de la Guía {year} incluye {code} como requisito."
 
-#. Where to start section on a subject page with no courses to show
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.emptyPlain"
-msgstr "Ningún curso de esta materia cumple a la vez con no requerir otro curso antes y tener varios cursos posteriores que se basen en él."
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"

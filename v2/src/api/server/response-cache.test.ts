@@ -45,3 +45,30 @@ describe("ResponseCache", () => {
     expect(await cache.get("v", "b", () => Promise.resolve("b2"))).toBe("b2");
   });
 });
+
+describe("ResponseCache generations", () => {
+  it("fills a prepared version beside the current one until it is promoted", async () => {
+    const cache = new ResponseCache(10);
+    await cache.get("v1", "k", () => Promise.resolve("old"));
+    cache.prepare("v2");
+    expect(await cache.get("v2", "k", () => Promise.resolve("new"))).toBe(
+      "new",
+    );
+    // Visitors still on v1 keep its answers.
+    expect(await cache.get("v1", "k", () => Promise.resolve("x"))).toBe("old");
+    expect(cache.size).toBe(2);
+
+    cache.promote("v2");
+    expect(await cache.get("v2", "k", () => Promise.resolve("y"))).toBe("new");
+    expect(cache.size).toBe(1);
+  });
+
+  it("starts empty when promoting a version that was never prepared", async () => {
+    const cache = new ResponseCache(10);
+    await cache.get("v1", "k", () => Promise.resolve(1));
+    cache.promote("v1");
+    expect(cache.size).toBe(1);
+    cache.promote("v2");
+    expect(await cache.get("v2", "k", () => Promise.resolve(2))).toBe(2);
+  });
+});

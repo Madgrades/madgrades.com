@@ -186,10 +186,58 @@ search get page methods").
   max-age=31536000, immutable` (the Node adapter sets it), and each image
   keeps the previous week's so pages cached before a deploy still load.
 - A page's API calls run in parallel. Answers are cached in memory keyed by
-  the data version from `GetVersion`.
+  the data version from `GetVersion`, and warmed after a release or a
+  restart (see "Cache warm-up").
 - Links load on press only (see "Click to first paint").
   Ad slots reserve their size. Icons and the logo are inline SVG; no raster
   images above the fold. All CSS is inlined in the page.
+
+## Cache warm-up
+
+The site's API cache is keyed by the data version, so every course-db
+release (13 in 24 hours on 2026-12-11) and every restart used to leave the
+next visitors with cold pages. Now the site fills it itself
+(`src/api/server/cache-warmup.ts`, #752, docs/DECISIONS.md):
+
+- **What:** about 40 pages: home, explore, the pages visitors asked for
+  most since the server started (counted in memory, paths only), then the
+  courses, subjects and instructors with the most students graded, taken
+  in turn.
+- **How:** each page is rendered through the server itself, a request to
+  `127.0.0.1` with a token new on each start, 2 at a time, so live renders
+  are never queued behind more than two. In the API's limits it counts as
+  one network of its own (about 40 of its 60-page burst).
+- **A new release:** when `GetVersion` answers one, the site fills a
+  second cache generation for it while visitors keep the release they
+  have, then moves them to it, at most 60 s later. A warm-up takes about
+  1 to 2.5 s on the development machine.
+- **A restart:** the same pages render just after the server starts
+  listening; the first visitors who arrive before it finishes get the
+  cold pages they always did.
+- Off for `npm run perf` and the e2e run (`CACHE_WARMUP=false`), which
+  need an empty and a steady cache.
+
+### Measured, 2026-12-12 (#752)
+
+Production build on the development machine against api-v2 (image of
+2026-12-12, no rate limit), TTFB with curl, 3 runs per setting, warm-up off
+(as main) and on. Restart: the visitors arrive 3 s after the server
+listens. Release swap: after a minute of traffic on release A, api-v2
+moves to release B, the site's next version check runs, and the visitors
+arrive 3 s later. "Top" is home, the 12 courses with the most students
+graded and the top 4 instructors (17 pages); "other" is 10 courses ranked
+about 26 to 35, which only the traffic count can pick.
+
+| Visitors | Off: median, p90, max | On: median, p90, max | Served from the cache (on) |
+| --- | --- | --- | --- |
+| Top pages after a release swap | 21.6, 42.0, 72.9 ms | 11.4, 23.1, 35.3 ms (median -47%) | 51 of 51 (off: 0) |
+| Other pages after a release swap, visited before it | 29.6, 51.6, 97.4 ms | 18.6, 39.5, 55.3 ms (median -37%) | 30 of 30 (off: 0) |
+| Top pages after a restart | 21.5, 52.3, 135.4 ms | 8.4, 10.9, 12.5 ms (median -61%, max -91%) | 51 of 51 (off: 0) |
+| Other pages after a restart | 28.3, 52.7, 68.9 ms | 17.3, 36.9, 48.9 ms (median -39%) | 0 of 30 |
+
+The VPS takes about 5 times as long as this machine ("Machine factor"),
+so a first visitor's wait after a release drops by tens of milliseconds
+there, more on the heaviest pages.
 
 ## Long lists render as one string
 

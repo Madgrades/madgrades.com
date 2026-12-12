@@ -731,3 +731,62 @@ describe("MadgradesApi health", () => {
     expect(await new MadgradesApi(fake.transport).answers(1_000)).toBe(false);
   });
 });
+
+describe("MadgradesApi warm-up", () => {
+  it("warms the first version once it is known", async () => {
+    const fake = fakeApi(() => Promise.resolve("v1"));
+    const server = new MadgradesApi(fake.transport);
+    const warmed: string[] = [];
+    server.onNewVersion((version) => {
+      warmed.push(version);
+      return Promise.resolve();
+    });
+    server.dataVersion({});
+    await vi.waitFor(() => {
+      expect(warmed).toEqual(["v1"]);
+    });
+    expect(server.warmupVersion).toBe("v1");
+  });
+
+  it("fills a new release before visitors move to it", async () => {
+    let now = 1_000_000;
+    let answer = "v1";
+    const fake = fakeApi(() => Promise.resolve(answer));
+    const server = new MadgradesApi(fake.transport, () => now);
+    const finish = gate();
+    server.onNewVersion(async (version) => {
+      if (version === "v2") {
+        await server.forWarmup(version, new ApiTiming()).courseGrades("c1");
+        await finish.promise;
+      }
+    });
+    const visitor = server.forVisitor(undefined, new ApiTiming());
+    await visitor.courseGrades("c1");
+    await vi.waitFor(() => {
+      expect(server.warmupVersion).toBe("v1");
+    });
+    await visitor.courseGrades("c1");
+    expect(fake.counts.getCourseGrades).toBe(1);
+
+    answer = "v2";
+    now += 61_000;
+    await visitor.courseGrades("c1");
+    await vi.waitFor(() => {
+      expect(fake.counts.getCourseGrades).toBe(2);
+    });
+    // Warming: visitors keep v1's answers, the warm-up renders v2.
+    expect(server.warmupVersion).toBe("v2");
+    expect(server.dataVersion({})).toBe("v1");
+    await visitor.courseGrades("c1");
+    expect(fake.counts.getCourseGrades).toBe(2);
+
+    finish.open();
+    await vi.waitFor(() => {
+      expect(server.dataVersion({})).toBe("v2");
+    });
+    // Visitors find v2 already loaded.
+    await visitor.courseGrades("c1");
+    expect(fake.counts.getCourseGrades).toBe(2);
+    expect(fake.counts.getVersion).toBe(2);
+  });
+});

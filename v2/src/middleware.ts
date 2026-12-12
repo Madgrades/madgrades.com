@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 import { SITE_ORIGIN } from "astro:env/server";
 import { ApiTiming, serverTiming } from "./api/server/api-timing.ts";
+import { recordPageView } from "./api/server/site-api.ts";
 import {
   parseTimeframePreset,
   timeframeCookie,
@@ -111,6 +112,13 @@ export const onRequest = defineMiddleware((context, next) => {
       (cacheControl.force || !response.headers.has("cache-control"))
     ) {
       response.headers.set("cache-control", cacheControl.value);
+    }
+    if (
+      context.request.method === "GET" &&
+      response.status === 200 &&
+      contentType?.startsWith("text/html") === true
+    ) {
+      recordPageView(context.request, context.url);
     }
     if (contentType?.startsWith("text/html") === true) {
       // The language comes from the cookie or the browser, not the URL, and

@@ -1,24 +1,6 @@
 /* The results, live preview and open states, added by the island's
    script (injectStyle) so they stay out of every page's inline CSS.
    What the server renders is in search-box.css. */
-/* The ✕ sits left of the submit button while there are words. */
-.search-box-clear {
-  right: 2.6em;
-  width: 2.4em;
-}
-
-.search-box:has(.search-box-clear) .search-box-input {
-  padding-right: 5em;
-}
-
-.search-box-hero .search-box-clear {
-  right: 3.5rem;
-}
-
-.search-box-hero:has(.search-box-clear) .search-box-input {
-  padding-right: 6.5rem;
-}
-
 .search-box-results {
   position: absolute;
   top: calc(100% + 0.45rem);

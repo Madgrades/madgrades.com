@@ -1,4 +1,5 @@
-/* What the server renders: the field, its buttons and the hero's chips.
+/* What the server renders: the field, its buttons (the ✕ too, when a
+   page opens with words in the box) and the hero's chips.
    It loads with the page, so a tap before the island hydrates finds a
    styled box; search-box-open.css (results, live preview, open states) comes
    with the island's script. */
@@ -138,6 +139,24 @@
 .search-box-submit svg,
 .search-box-clear svg {
   display: block;
+}
+
+/* The ✕ sits left of the submit button while there are words. */
+.search-box-clear {
+  right: 2.6em;
+  width: 2.4em;
+}
+
+.search-box:has(.search-box-clear) .search-box-input {
+  padding-right: 5em;
+}
+
+.search-box-hero .search-box-clear {
+  right: 3.5rem;
+}
+
+.search-box-hero:has(.search-box-clear) .search-box-input {
+  padding-right: 6.5rem;
 }
 
 .search-box-hero .search-box-input {

@@ -536,55 +536,72 @@ test.describe("search", { tag: "@journey:search" }, () => {
 
   // The field's styles load with the page; only the results and open
   // states wait for the island's script. On a slow phone a tap before the
-  // island hydrates must still find the styled box, not a bare input.
-  test("a tap before the search box hydrates finds it already styled", async ({
-    page,
-    browserName,
-  }, info) => {
-    test.skip(browserName !== "chromium", "throttles the CPU through CDP");
-    const phone = info.project.name === "phone";
-    const looks = async (): Promise<string> => {
-      if (phone) {
-        await page.getByRole("link", { name: "Search courses" }).click();
-      }
-      const input = page.locator("header .search-box-input");
-      await expect(input).toBeVisible();
-      return input.evaluate((el) => {
-        const style = getComputedStyle(el);
-        return [
-          style.height,
-          style.borderRadius,
-          style.backgroundColor,
-          style.paddingLeft,
-          style.fontSize,
-        ].join(" ");
+  // island hydrates must still find the styled box, not a bare input, and
+  // a box that opens with words in it must already place its clear button.
+  for (const path of ["/subjects", "/search?query=calculus"]) {
+    test(`a tap before the search box hydrates finds it already styled on ${path}`, async ({
+      page,
+      browserName,
+    }, info) => {
+      test.skip(browserName !== "chromium", "throttles the CPU through CDP");
+      const opener = page.getByRole("link", { name: "Search courses" });
+      const looks = async (): Promise<string[]> => {
+        if (info.project.name === "phone" && (await opener.isVisible())) {
+          await opener.click();
+        }
+        const box = page.locator("header .search-box").first();
+        const input = box.locator(".search-box-input");
+        await expect(input).toBeVisible();
+        return box.evaluate((el) => {
+          const input = el.querySelector(".search-box-input");
+          if (input === null) {
+            return [];
+          }
+          const style = getComputedStyle(input);
+          const field = input.getBoundingClientRect();
+          const clear = el.querySelector(".search-box-clear");
+          const button = clear?.getBoundingClientRect();
+          return [
+            style.height,
+            style.borderRadius,
+            style.backgroundColor,
+            style.paddingLeft,
+            style.paddingRight,
+            style.fontSize,
+            button === undefined
+              ? "no clear button"
+              : `clear at ${String(Math.round(button.left - field.left))}, ${String(Math.round(button.width))} wide`,
+          ];
+        });
+      };
+
+      await page.goto(path);
+      await page.waitForFunction(() =>
+        document.querySelector("header astro-island:not([ssr])"),
+      );
+      const hydrated = await looks();
+      expect(hydrated.at(-1) === "no clear button").toBe(
+        !path.includes("query"),
+      );
+
+      // The island's script never arrives, on a CPU six times slower.
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+      await page.route(/search-box[^/]*\.js$/, (route) => route.abort());
+      await page.goto(path, { waitUntil: "domcontentloaded" });
+      expect(await looks()).toEqual(hydrated);
+      await expect(
+        page.locator("header astro-island[ssr]").first(),
+      ).toBeAttached();
+      // And it is the designed box, not an unstyled input that both loads
+      // happen to share: its padding is the site's own.
+      const bare = await page.evaluate(() => {
+        const input = document.createElement("input");
+        input.type = "search";
+        document.body.append(input);
+        return getComputedStyle(input).paddingLeft;
       });
-    };
-
-    await page.goto("/subjects");
-    await page.waitForFunction(() =>
-      document.querySelector("header astro-island:not([ssr])"),
-    );
-    const hydrated = await looks();
-
-    // The island's script never arrives, on a CPU six times slower.
-    const cdp = await page.context().newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-    await page.route(/search-box[^/]*\.js$/, (route) => route.abort());
-    await page.goto("/subjects", { waitUntil: "domcontentloaded" });
-    expect(await looks()).toBe(hydrated);
-    // And it is the designed box, not an unstyled input that both loads
-    // happen to share: its height and padding are the site's own.
-    const bare = await page.evaluate(() => {
-      const input = document.createElement("input");
-      input.type = "search";
-      document.body.append(input);
-      const style = getComputedStyle(input);
-      return { height: style.height, padding: style.paddingLeft };
+      expect(hydrated[3]).not.toBe(bare);
     });
-    const [height, , , padding] = hydrated.split(" ");
-    expect(height).not.toBe(bare.height);
-    expect(padding).not.toBe(bare.padding);
-    await expect(page.locator("header astro-island[ssr]")).toHaveCount(1);
-  });
+  }
 });

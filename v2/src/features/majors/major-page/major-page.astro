@@ -6,6 +6,7 @@
 import type { MajorView } from "../../../domain/program/major.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
@@ -85,8 +86,12 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       </p>
     )}
     {groups.map((group) => {
-      const shown = group.lines.slice(0, shownLines);
-      const hidden = group.lines.slice(shownLines);
+      // A group we couldn't read the rule of shows no cards: its courses
+      // wait folded, as plain rows, so the page stays light and nothing in
+      // it reads as required.
+      const unstated = group.rule.kind === "unstated";
+      const shown = unstated ? [] : group.lines.slice(0, shownLines);
+      const hidden = unstated ? group.lines : group.lines.slice(shownLines);
       const renderLine = (options: (typeof group.lines)[number]) => (
         <li class="line">
           {options.map((option, index) => (
@@ -98,10 +103,10 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
                     <span class="unlisted-title">
                       {course.title === "" ? course.listing : course.title}
                     </span>
-                    <span class="unlisted-note">
-                      {course.title !== "" && `${course.listing} · `}
-                      {t(m.notOnMadgrades)}
-                    </span>
+                    {course.title !== "" && (
+                      <span class="unlisted-code">{course.listing}</span>
+                    )}
+                    <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
                   </div>
                 ) : (
                   <CourseCard
@@ -116,19 +121,44 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
           ))}
         </li>
       );
+      // A folded line: the code and title only, no card or grade bars.
+      const renderLightLine = (options: (typeof group.lines)[number]) => (
+        <li>
+          {options.map((option, index) => (
+            <>
+              {index > 0 && <span class="or">{t(m.or)}</span>}
+              {option.courses.map((course) =>
+                course.href === undefined ? (
+                  <span class="light">
+                    <b>{course.listing}</b>
+                    {course.title !== "" && ` ${course.title}`}
+                  </span>
+                ) : (
+                  <a class="light" href={course.href}>
+                    <b>{course.codes[0] ?? course.listing}</b> {course.title}
+                  </a>
+                ),
+              )}
+            </>
+          ))}
+        </li>
+      );
       return (
         <section class="group" id={group.id} data-major-group>
           <h3 class="group-heading">{group.heading}</h3>
-          <p
-            class:list={["rule", { unstated: group.rule.kind === "unstated" }]}
-          >
+          <p class:list={["rule", { unstated }]}>
             {ruleText(group.rule)}
+            {unstated && <HelpTip text={t(m.unstatedHelp)} align="end" />}
           </p>
           {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
           {hidden.length > 0 && (
             <details class="more">
-              <summary>{t(m.showMore, { count: hidden.length })}</summary>
-              <ul class="lines">{hidden.map(renderLine)}</ul>
+              <summary>
+                {unstated
+                  ? t(m.showCourses, { count: hidden.length })
+                  : t(m.showMore, { count: hidden.length })}
+              </summary>
+              <ul class="light-lines">{hidden.map(renderLightLine)}</ul>
             </details>
           )}
           {group.ranges.length > 0 && (
@@ -363,9 +393,43 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     line-height: 1.3;
   }
 
+  .unlisted-code,
   .unlisted-note {
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
+  }
+
+  .light-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .light-lines li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .light {
+    padding: var(--space-3) 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The code as the course cards' subject chip prints it. */
+  .light b {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-link-accent);
+    white-space: nowrap;
+  }
+
+  a.light:active {
+    opacity: 0.7;
   }
 
   .ranges li {

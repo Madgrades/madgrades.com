@@ -73,6 +73,13 @@ export const majorPageMessages = {
     comment:
       "Shown on a requirement group when the Guide's wording didn't say how many are needed",
   },
+  unstatedHelp: /*i18n*/ {
+    id: "majorPage.unstatedHelp",
+    message:
+      "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
+    comment:
+      "Help tip beside 'We couldn't tell how many of these you need' on a requirement group",
+  },
   or: /*i18n*/ {
     id: "majorPage.or",
     message: "or",
@@ -98,6 +105,12 @@ export const majorPageMessages = {
     id: "majorPage.showMore",
     message: "Show {count} more",
     comment: "Opens the rest of a long requirement group",
+  },
+  showCourses: /*i18n*/ {
+    id: "majorPage.showCourses",
+    message: "{count, plural, one {Show # course} other {Show # courses}}",
+    comment:
+      "Opens the courses of a requirement group whose rule we couldn't read; they start folded",
   },
   allMajors: /*i18n*/ {
     id: "majorPage.allMajors",

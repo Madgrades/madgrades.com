@@ -302,6 +302,12 @@ msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 msgid "majorPage.ruleCourses"
 msgstr "{count, plural, other {选 # 门}}"
 
+#. Opens the courses of a requirement group whose rule we couldn't read; they start folded
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showCourses"
+msgstr "{count, plural, other {显示 # 门课程}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -4770,6 +4776,12 @@ msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处�
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.none"
 msgstr "Guide 没有列出这门课程的先修要求。"
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
+msgstr "指南对这份列表的说明没有写明需要修其中几门课程，所以我们不把它列为必修，也不放进修课顺序。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

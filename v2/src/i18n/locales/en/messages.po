@@ -299,6 +299,12 @@ msgstr "{count, plural, one {Labs #: # experiment on} other {Labs #: # experimen
 msgid "majorPage.ruleCourses"
 msgstr "{count, plural, one {Pick one} other {Pick #}}"
 
+#. Opens the courses of a requirement group whose rule we couldn't read; they start folded
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showCourses"
+msgstr "{count, plural, one {Show # course} other {Show # courses}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -4767,6 +4773,12 @@ msgstr "The grade data on Madgrades is public. It comes from the university regi
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.none"
 msgstr "The Guide lists nothing this course needs first."
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
+msgstr "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order."
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

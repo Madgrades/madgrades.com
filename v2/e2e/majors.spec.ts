@@ -80,6 +80,40 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 
+  test("advice and unclear groups are never shown as required or ordered", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    await expect(page.locator("[data-major-requirements]")).not.toContainText(
+      /preparation for ph\.?d/i,
+    );
+    await expect(
+      page.locator("[data-major-order]").filter({ hasText: "MATH 521" }),
+    ).toHaveCount(0);
+
+    await page.goto("/majors/data-science-bs");
+    const groups = page.locator("[data-major-group]");
+    await expect(groups.filter({ hasText: /^or / })).toHaveCount(0);
+    await expect(
+      groups.filter({ hasText: "Data Modeling" }).locator(".rule"),
+    ).toHaveText("Take all of these");
+    // Data Ethics is pieced together from two groups, so it isn't ordered.
+    await expect(
+      page.locator("[data-major-order]").filter({ hasText: "L I S 461" }),
+    ).toHaveCount(0);
+    // A group we couldn't read shows no cards, only its folded courses.
+    const unread = groups.filter({
+      hasText: "We couldn't tell how many of these you need.",
+    });
+    await expect(unread.first()).toBeVisible();
+    await expect(unread.locator(".course-card")).toHaveCount(0);
+  });
+
   test("a phone never scrolls sideways, even for long cross-listings", async ({
     page,
     context,
@@ -108,9 +142,15 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ]);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/majors");
-    await expect(
-      page.getByRole("link", { name: /^Biology, BS \(L&S\)/ }),
-    ).toContainText("College of Letters & Science");
+    await expect(page.locator('a[href="/majors/biology-bs-l-s"]')).toHaveText(
+      /Biology, BS\s*College of Letters & Science/,
+    );
+    await expect(page.locator(".majors-directory")).not.toContainText("(L&S)");
+    const individual = await page
+      .locator('a[href^="/majors/individual-major-bs"]')
+      .allInnerTexts();
+    expect(new Set(individual).size).toBe(individual.length);
+    expect(individual.join(" ")).toContain("School of Human Ecology");
     const cut = await page
       .locator(".index .name")
       .evaluateAll(

@@ -4,12 +4,14 @@
  * 5% (#753). CI checks them on the hermetic stack (`e2e/page-budget.spec.ts`,
  * the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` checks
  * any running build, where a release's fuller data can make a page larger.
- * Course and subject pages grow a little with each term of data.
+ * Course and subject pages grow a little with each term of data. A page
+ * behind a Labs flag names it in `labs`, sent as the `mg_labs` cookie.
  */
 export const htmlBudgets: readonly {
   readonly name: string;
   readonly path: string;
   readonly budgetKb: number;
+  readonly labs?: string;
 }[] = [
   { name: "home", path: "/", budgetKb: 29.7 },
   {
@@ -26,5 +28,12 @@ export const htmlBudgets: readonly {
     name: "instructor Marc Renault",
     path: "/instructors/vzghw",
     budgetKb: 36.2,
+  },
+  { name: "majors", path: "/majors", budgetKb: 27.4, labs: "majors" },
+  {
+    name: "major Computer Sciences, BS",
+    path: "/majors/computer-sciences-bs",
+    budgetKb: 29.0,
+    labs: "majors",
   },
 ];

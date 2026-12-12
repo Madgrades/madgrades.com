@@ -92,9 +92,9 @@ describe("TermsIndexPage", () => {
     expect(html).toContain('href="#decade-2020"');
     expect(html).toContain('href="#decade-1990"');
     expect(html).toContain('href="/terms/fall-2026"');
-    expect(html).toContain("Grades pending");
+    expect(html).toContain("Grades not released yet");
     expect(html).toContain('href="/terms/summer-2026"');
-    expect(html).toContain("No grades published");
+    expect(html).toContain("No grades available");
     expect(html).toContain("2025-2026");
     expect(html).toContain('href="/terms/spring-2026"');
     expect(html).not.toContain("GPA");

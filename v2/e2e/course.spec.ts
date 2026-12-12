@@ -347,6 +347,22 @@ test.describe("course", { tag: "@journey:course" }, () => {
     expect(response?.status()).toBe(404);
   });
 
+  test("/courses/null and /courses/ are a plain 404, never cached", async ({
+    request,
+  }) => {
+    // Links built from a missing value end up as /courses/null (#758).
+    for (const path of ["/courses/null", "/courses/"]) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      expect(response.headers()["cache-control"], path).toBe(
+        "private, no-store",
+      );
+      expect(await response.text(), path).toContain(
+        "<title>Page not found - Madgrades</title>",
+      );
+    }
+  });
+
   test("never attributes GPA by term to a single semester when termCode is active", async ({
     page,
   }) => {

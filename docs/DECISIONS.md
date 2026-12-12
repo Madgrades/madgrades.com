@@ -438,6 +438,8 @@ a new entry, not an edit.
     a flag may rightly spend months in `internal`).
   - GA4 gets `flags` (the visitor's own flags) beside `experiment` and
     `variant`; the bar above the header says "2 experiments on".
+    (2026-12-11: now a "Labs 2" pill in the header row, so a flag adds no
+    height above the course title, GPA and grade chart; #742.)
   Alternatives: a hosted service (LaunchDarkly, Unleash, PostHog; money,
   a network call or a client SDK per page, and the site stores nothing),
   Cloudflare Workers splitting by cookie (outside the repo, and the edge

@@ -83,12 +83,6 @@ msgstr ""
 msgid "search.count"
 msgstr ""
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr ""
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -229,6 +223,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
+msgstr ""
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
 msgstr ""
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
@@ -2355,6 +2355,12 @@ msgstr ""
 msgid "courseTags.lsCredit"
 msgstr ""
 
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
+msgstr ""
+
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2666,12 +2672,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/labs-page/labs-page.messages.ts
 msgid "labsPage.experiments"
-msgstr ""
-
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
 msgstr ""
 
 #. Footer toggle label to turn New Year confetti animation on or off.

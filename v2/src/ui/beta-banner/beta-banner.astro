@@ -4,23 +4,15 @@
 // - beta: on beta.madgrades.com (and locally with ?beta=1), a preview bar
 //   with a link to the same page on classic madgrades.com and feedback;
 // - rollout: the same bar on madgrades.com for the new variant (and locally
-//   with ?rollout=1), whose classic link switches the visitor in place;
-// - flags: only the experiments pill, where neither bar shows (locally).
-// Either bar shows the experiments pill, "2 experiments on", while the
-// visitor has feature flags of their own on (src/site/flags/).
+//   with ?rollout=1), whose classic link switches the visitor in place.
+// The visitor's own experiments show in the header instead (labs-pill.astro),
+// so turning one on adds no bar.
 import { t } from "../../i18n/i18n.ts";
 import { betaFeedbackHref } from "../../site/beta-preview.ts";
 import Icon from "../icon/icon.astro";
 import { betaBannerMessages as m } from "./beta-banner.messages.ts";
 
-/** The visitor's own flags that are on, and the page that lists them. */
-export interface ExperimentsOn {
-  readonly count: number;
-  /** /flags for the owner, /labs for everyone else. */
-  readonly href: string;
-}
-
-type Props = (
+type Props =
   | {
       readonly kind?: "beta";
       /** Equivalent URL on classic madgrades.com for the current page. */
@@ -30,82 +22,52 @@ type Props = (
       readonly kind: "rollout";
       /** The same page with `variant=classic`, which switches the visitor. */
       readonly classicHref: string;
-    }
-  | { readonly kind: "flags" }
-) & { readonly experiments?: ExperimentsOn | undefined };
+    };
 const props = Astro.props;
 const rollout = props.kind === "rollout";
-const experiments = props.experiments;
 ---
 
 <aside
   class="beta-banner"
-  aria-label={t(
-    props.kind === "flags"
-      ? m.flagsRegion
-      : rollout
-        ? m.rolloutRegion
-        : m.region,
-  )}
-  data-beta-banner={
-    props.kind === undefined || props.kind === "beta" ? "" : undefined
-  }
+  aria-label={t(rollout ? m.rolloutRegion : m.region)}
+  data-beta-banner={rollout ? undefined : ""}
   data-rollout-banner={rollout ? "" : undefined}
-  data-flags-banner={props.kind === "flags" ? "" : undefined}
 >
   <div class="container beta-inner">
     <div class="beta-label">
-      {props.kind !== "flags" && (
-        <>
-          <span class="beta-pill">{t(rollout ? m.rolloutBadge : m.badge)}</span>
-          <span class="beta-text">
-            {t(rollout ? m.rolloutSummary : m.summary)}
-          </span>
-        </>
-      )}
-      {experiments !== undefined && (
-        <a
-          class="beta-pill experiments-pill"
-          href={experiments.href}
-          rel="nofollow"
-          data-experiments-pill
-        >
-          {t(m.experimentsOn, { count: experiments.count })}
-        </a>
-      )}
+      <span class="beta-pill">{t(rollout ? m.rolloutBadge : m.badge)}</span>
+      <span class="beta-text">{t(rollout ? m.rolloutSummary : m.summary)}</span>
     </div>
-    {props.kind !== "flags" && (
-      <div class="beta-actions">
-        {props.kind === "rollout" ? (
-          <a
-            class="beta-link"
-            href={props.classicHref}
-            rel="nofollow"
-            data-rollout-classic
-          >
-            <span class="beta-long">{t(m.classicSite)}</span>
-            <span class="beta-short">{t(m.classicSiteShort)}</span>
-          </a>
-        ) : (
-          <a
-            class="beta-link"
-            href={props.classicHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-beta-classic
-          >
-            <span class="beta-long">{t(m.classicSite)}</span>
-            <span class="beta-short">{t(m.classicSiteShort)}</span>
-            <Icon name="external" size={13} />
-          </a>
-        )}
-        <a class="beta-link" href={betaFeedbackHref} data-beta-feedback>
-          <Icon name="message" size={13} />
-          <span class="beta-long">{t(m.sendFeedback)}</span>
-          <span class="beta-short">{t(m.sendFeedbackShort)}</span>
+    <div class="beta-actions">
+      {rollout ? (
+        <a
+          class="beta-link"
+          href={props.classicHref}
+          rel="nofollow"
+          data-rollout-classic
+        >
+          <span class="beta-long">{t(m.classicSite)}</span>
+          <span class="beta-short">{t(m.classicSiteShort)}</span>
         </a>
-      </div>
-    )}
+      ) : (
+        <a
+          class="beta-link"
+          href={props.classicHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-beta-classic
+        >
+          <span class="beta-long">{t(m.classicSite)}</span>
+          <span class="beta-short">{t(m.classicSiteShort)}</span>
+          <Icon name="external" size={13} />
+        </a>
+      )}
+      <a class="beta-link" href={betaFeedbackHref} data-beta-feedback>
+        <Icon name="message" size={13} />
+        <span class="beta-long">{t(m.sendFeedback)}</span>
+        <span class="beta-short">{t(m.sendFeedbackShort)}</span>
+      </a>
+    </div>
   </div>
 </aside>
 
@@ -146,16 +108,6 @@ const experiments = props.experiments;
     background: var(--color-accent-soft);
     border-radius: 999px;
     flex-shrink: 0;
-  }
-
-  .experiments-pill {
-    min-height: 24px;
-    text-decoration: none;
-    transition: opacity var(--duration-fast);
-  }
-
-  .experiments-pill:active {
-    opacity: 0.7;
   }
 
   .beta-text {

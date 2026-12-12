@@ -17,7 +17,7 @@ export const gradeChartMessages = {
     id: "gradeChart.shareLettersNamed",
     message: "{name}: share of A to F grades",
     comment:
-      "Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.",
+      "Screen-reader table column header when two series are compared, such as 'All instructors: share of A to F grades'.",
   },
   countSingle: /*i18n*/ {
     id: "gradeChart.countGrades",
@@ -30,7 +30,7 @@ export const gradeChartMessages = {
     id: "gradeChart.countGradesNamed",
     message: "{name}: grades",
     comment:
-      "Table and CSV column header when two series are compared, such as 'Whole course: grades'.",
+      "Table and CSV column header when two series are compared, such as 'All instructors: grades'.",
   },
   bar: /*i18n*/ {
     id: "gradeChart.barGrades",

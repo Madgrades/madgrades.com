@@ -331,10 +331,11 @@ msgstr "{first}–{last}"
 msgid "course.driftHint"
 msgstr "近 5 年 {gpa}"
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
-msgstr "{grade}：{share}（{count} 名学生）"
+msgid "gradeChart.barGrades"
+msgstr "{grade}：{share}（{count, plural, other {# 个成绩}}）"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -429,6 +430,12 @@ msgstr "{name}：{gpa}（仅 {count, plural, other {# 个成绩}}）"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}：A 至 F 成绩来自{letter}。A 至 F 以外的成绩来自{nonLetter}。"
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr "{name}：成绩数"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -444,10 +451,11 @@ msgstr "{name}：无成绩"
 msgid "gradeChart.share"
 msgstr "{name}：占比"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
-msgstr "{name}：学生人数"
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}：占 A 至 F 成绩的比例"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -629,6 +637,12 @@ msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "A 至 F 成绩（%）"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -1972,6 +1986,12 @@ msgstr "成绩报告 {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "已有成绩"
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
+msgstr "成绩数"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -3518,6 +3538,12 @@ msgstr "分享里有可直接复制的 APA 或 BibTeX 引用，页面也能清�
 msgid "share.shareLink"
 msgstr "分享链接"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "占 A 至 F 成绩的比例"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3751,16 +3777,6 @@ msgstr "输入文字即可查看结果。"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
 msgstr "停止对比"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr "学生数"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "学生（%）"
 
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id

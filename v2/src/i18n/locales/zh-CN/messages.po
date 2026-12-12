@@ -86,12 +86,6 @@ msgstr "{count, plural, other {# 门课程}}"
 msgid "search.count"
 msgstr "{count, plural, other {# 门课程}}"
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr "{count, plural, other {已开启 # 项实验}}"
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -103,6 +97,12 @@ msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, other {{scope}有 # 个成绩，全部在 A 至 F 以外}}"
+
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
+msgstr "共 {count} 个成绩"
 
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
 #. js-lingui-explicit-id
@@ -139,6 +139,12 @@ msgstr "{count, plural, other {# 个成绩，全部在 A 至 F 以外}}"
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
 msgstr "{count, plural, other {# 个成绩}}"
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
+msgstr "{count} 个成绩"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -222,6 +228,12 @@ msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
 
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -288,6 +300,12 @@ msgstr "{course}：整门课程 vs. {selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}年代"
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr "{first} 至 {last}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -325,10 +343,11 @@ msgstr "{first}–{last}"
 msgid "course.driftHint"
 msgstr "近 5 年 {gpa}"
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
-msgstr "{grade}：{share}（{count} 名学生）"
+msgid "gradeChart.barGrades"
+msgstr "{grade}：{share}（{count, plural, other {# 个成绩}}）"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -423,6 +442,12 @@ msgstr "{name}：{gpa}（仅 {count, plural, other {# 个成绩}}）"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}：A 至 F 成绩来自{letter}。A 至 F 以外的成绩来自{nonLetter}。"
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr "{name}：成绩数"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -438,10 +463,11 @@ msgstr "{name}：无成绩"
 msgid "gradeChart.share"
 msgstr "{name}：占比"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
-msgstr "{name}：学生人数"
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}：占 A 至 F 成绩的比例"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -562,6 +588,12 @@ msgstr "{title} - Madgrades"
 msgid "home.range"
 msgstr "{years}年 · {firstYear}至{lastYear}"
 
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
+msgstr "{years}，{few, select, yes {仅 {count} 个成绩} other {{count} 个成绩}}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -623,6 +655,12 @@ msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "A 至 F 成绩（%）"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -810,6 +848,12 @@ msgstr "全部时期"
 msgid "course.allTime"
 msgstr "全部时期"
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr "UW 全部课程（{startYears} 和 {endYears}）"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -919,6 +963,12 @@ msgstr "各学期平均 GPA，从 {first} 到 {last}。"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "平均 GPA 按 UW-Madison 四分制（A 4.0、AB 3.5、B 3.0、BC 2.5、C 2.0、D 1.0、F 0）计算每个 A 至 F 成绩，再除以这些成绩的数量。A 至 F 以外的成绩（S/U、CR/N、P、退课、未完成、NW、NR 以及 2020 年春季疫情期间的 SD/UD 成绩）不计入 GPA。“全部时间”涵盖我们拥有的所有学期，因此比较评分方式随年代变化的课程时，请选择近几年。"
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
+msgstr "平均 GPA 从约 {start}（{startYears}）变为约 {end}（{endYears}）。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1630,6 +1680,12 @@ msgstr "发邮件至 hello@madgrades.com"
 msgid "about.feedback"
 msgstr "发邮件至 hello@madgrades.com"
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr "UW 全部课程的所有 A 至 F 成绩，{years}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -1852,12 +1908,6 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google 提供 Google Analytics 和 Google AdSense 服务。你可以在 <0>Google 隐私页面</0> 了解 Google 如何使用合作伙伴网站的信息。"
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr "{firstYear} 年至 {lastYear} 年间，GPA 从约 {start} {direction, select, rose {上升} other {下降}}到约 {end}。"
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1926,6 +1976,12 @@ msgstr "成绩分布：{first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "成绩分布：最常见的成绩为 {grade}"
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr "成绩分布：最常见的成绩为 {grade}（仅 {count} 个成绩）"
+
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1954,6 +2010,12 @@ msgstr "成绩报告 {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "已有成绩"
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
+msgstr "成绩数"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -2055,6 +2117,12 @@ msgstr "GPA 的计算方式"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
+msgstr "UW 全部课程数字的计算方法"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -2217,6 +2285,12 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
+
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
+msgstr "实验室"
 
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
@@ -2525,12 +2599,6 @@ msgstr "新"
 msgid "labsPage.experiments"
 msgstr "可试用的新功能"
 
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr "你开启的新功能"
-
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2827,6 +2895,12 @@ msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学
 #: src/features/flags/flags-page/flags-page.messages.ts
 msgid "flagsPage.subtitle"
 msgstr "仅在此浏览器中开启，其他人看不到。"
+
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
+msgstr "仅 {count} 个成绩"
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
@@ -3494,6 +3568,12 @@ msgstr "分享里有可直接复制的 APA 或 BibTeX 引用，页面也能清�
 msgid "share.shareLink"
 msgstr "分享链接"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "占 A 至 F 成绩的比例"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3728,16 +3808,6 @@ msgstr "输入文字即可查看结果。"
 msgid "compare.leave"
 msgstr "停止对比"
 
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr "学生数"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "学生（%）"
-
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -3921,6 +3991,12 @@ msgstr "学期"
 msgid "demoFlagPage.title"
 msgstr "测试页面"
 
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
+msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -3994,6 +4070,12 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "主题"
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id

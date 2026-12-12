@@ -16,6 +16,8 @@ import Icon from "../icon/icon.astro";
 import LanguageSwitcher from "../language-switcher/language-switcher.astro";
 import PageCorner from "../page-corner/page-corner.astro";
 import ThemeToggle from "../theme-toggle/theme-toggle.astro";
+import type { ExperimentsOn } from "./experiments-on.ts";
+import LabsPill from "./labs-pill.astro";
 import type { NavItem } from "./nav-item.ts";
 import type { SearchBar } from "./search-bar.ts";
 import { siteHeaderMessages as m } from "./site-header.messages.ts";
@@ -28,8 +30,10 @@ interface Props {
   bar?: SearchBar | undefined;
   /** The beta site: the page corner opens once with a welcome. */
   welcome?: boolean;
+  /** The visitor's own feature flags that are on, shown as a Labs pill. */
+  experiments?: ExperimentsOn | undefined;
 }
-const { active, search, bar, welcome = false } = Astro.props;
+const { active, search, bar, welcome = false, experiments } = Astro.props;
 
 const links: readonly {
   item: NavItem;
@@ -56,6 +60,7 @@ const links: readonly {
       <Logo size={30} />
       <Wordmark class="wordmark" />
     </a>
+    {experiments !== undefined && <LabsPill experiments={experiments} />}
     {bar === undefined && (
       <div class="phone-actions">
         <a
@@ -565,6 +570,30 @@ const links: readonly {
     .search-bar .search-view {
       justify-self: stretch;
     }
+
+    /* The Labs pill takes its own column between the logo and the box, so
+       the bar keeps its one row. */
+    .bar:has(> :global(.labs-pill)) {
+      grid-template-columns: auto auto auto minmax(0, 1fr);
+    }
+
+    .bar > :global(.labs-pill) {
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .bar:has(> :global(.labs-pill)) .search-view {
+      grid-column: 4;
+    }
+  }
+
+  /* From 1120px to 1199px the full bar doesn't fit beside the Labs pill,
+     so the logo drops its wordmark there; the link keeps its accessible
+     name. Below 1120px the links are in the menu and it fits. */
+  @media (min-width: 1120px) and (max-width: 1199px) {
+    .bar:has(> :global(.labs-pill)) .wordmark {
+      display: none;
+    }
   }
 
   /* Phones: the menu button, the logo in the middle and the search button,
@@ -590,6 +619,15 @@ const links: readonly {
     .home {
       grid-column: 2;
       grid-row: 1;
+    }
+
+    /* The Labs pill shares the menu button's column, just after it, so the
+       logo stays centred and the bar keeps its one row. */
+    .bar > :global(.labs-pill) {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      margin-left: 44px;
     }
 
     .search-open {
@@ -765,6 +803,20 @@ const links: readonly {
     .search-bar .menu {
       grid-column: 3;
       justify-self: end;
+    }
+
+    /* On the search page the pill takes its own column before the menu. */
+    .search-bar .bar:has(> :global(.labs-pill)) {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+
+    .search-bar .bar > :global(.labs-pill) {
+      grid-column: 3;
+      margin-left: var(--space-1);
+    }
+
+    .search-bar .bar:has(> :global(.labs-pill)) .menu {
+      grid-column: 4;
     }
   }
 </style>

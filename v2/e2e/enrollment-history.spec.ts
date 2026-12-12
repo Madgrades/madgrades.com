@@ -55,21 +55,29 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       history.getByRole("button", { name: "Bars", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
 
-    // Its sources come through the grade charts' component. The pinned
-    // api-v2 sends no per-term Instructional Report sources yet, so the
-    // card credits the reports in one line, with a data issue report.
+    // Its sources come through the grade charts' component: one row per
+    // counted term, each citing its Instructional Report page, opened
+    // through the site's PDF proxy, with a data issue report.
     const sources = history.locator(".source-attribution");
-    await expect(sources).toContainText(
-      "UW-Madison Registrar Departmental Instructional Reports",
+    await expect(sources.locator(".citations-trigger")).toContainText(
+      /\d+ semester reports/,
     );
     await expect(history.locator(".report-trigger")).toBeVisible();
-    // Its links open the reports' own folders, not the archives' roots.
+    await sources.locator(".citations-trigger").click();
+    const spring = sources.locator("#enrollment-term-1264");
+    await expect(spring).toContainText("Spring 2026");
     await expect(
-      sources.getByRole("link", { name: "PDF archive" }),
-    ).toHaveAttribute(
-      "href",
-      "https://github.com/Madgrades/madgrades-pdf-archive/tree/main/dir",
+      spring.getByRole("link", { name: "Instructional Report pp. 391–392" }),
+    ).toHaveAttribute("href", "/sources/dir/1264.pdf#page=391");
+    await expect(spring.locator("[data-term-report]")).toHaveAttribute(
+      "data-pages",
+      "pp. 391–392",
     );
+    for (const href of await sources
+      .locator(".citation-links > a[href^='/sources/']")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
+      expect(href).toMatch(/^\/sources\/dir\/\d{4}\.pdf#page=\d+$/);
+    }
 
     // A term's tip says its name and how many students enrolled.
     const column = history.locator(".eh-column").last();
@@ -97,9 +105,19 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     ]);
     expect(png.suggestedFilename()).toBe("comp-sci-577-students-enrolled.png");
 
-    // The table view lists the same terms.
+    // The table view lists the same terms; a count's § jumps to its row
+    // in the citation list, and its source cell opens the same page.
     await history.getByRole("button", { name: "Table" }).click();
     await expect(history.locator("table tbody tr").first()).toBeVisible();
+    const row = history.locator("tbody tr", {
+      has: page.locator("th", { hasText: /^Spring 2026$/ }),
+    });
+    await expect(
+      row.getByRole("link", { name: "Instructional Report pp. 391–392" }),
+    ).toHaveAttribute("href", "/sources/dir/1264.pdf#page=391");
+    await row.getByRole("link", { name: "View Spring 2026's sources" }).click();
+    await expect(page).toHaveURL(/#enrollment-term-1264$/);
+    await expect(spring).toBeInViewport();
   });
 
   // On a short range (introduction to computer vision: Fall 2025, Spring

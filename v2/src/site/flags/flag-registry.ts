@@ -88,7 +88,7 @@ export const flagRegistry = [
       picture: {
         src: "/labs/enrollment-history.webp",
         width: 640,
-        height: 253,
+        height: 229,
         alt: m.enrollmentHistoryAlt,
       },
     },

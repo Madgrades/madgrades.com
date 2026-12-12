@@ -76,6 +76,8 @@ export interface CourseLink {
 export interface GuideCitation {
   readonly academicYear: string;
   readonly pdfUrl: string;
+  /** Madgrades' saved copy of the PDF, or empty when there is none. */
+  readonly archiveUrl: string;
   readonly page: number | undefined;
 }
 

@@ -12,10 +12,13 @@ import {
 import type { TermCitation } from "../../domain/course/term-citations.ts";
 import {
   COURSE_DATA_URL,
+  DIR_COURSE_DATA_URL,
+  DIR_PDF_ARCHIVE_URL,
   PDF_ARCHIVE_URL,
   formatPdfPages,
   inlinePdfHref,
   plainCsvHref,
+  type CitedReport,
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -57,6 +60,13 @@ interface Props {
         readonly page: number | undefined;
       }
     | undefined;
+  /**
+   * Whose sources these are, when a card cites two (a compared pair), such
+   * as "COMP SCI 300"; shown before the per-term list's credit.
+   */
+  scope?: string | undefined;
+  /** Which Registrar report the citations link; the grade report by default. */
+  citedReport?: CitedReport | undefined;
 }
 
 const {
@@ -71,6 +81,8 @@ const {
   methodologyHref,
   report,
   guide,
+  scope,
+  citedReport = "grades",
 } = Astro.props;
 
 interface SourceLink {
@@ -134,8 +146,19 @@ const cumulativeLinks: SourceLink[] = [
   ...(methodologyHref !== undefined
     ? [{ label: t(m.methodology), href: methodologyHref, external: false }]
     : []),
-  { label: t(m.pdfArchive), href: PDF_ARCHIVE_URL, external: true },
-  { label: t(m.csvData), href: COURSE_DATA_URL, external: true },
+  // Enrollment counts link their own report's folders, not the archives' roots.
+  {
+    label: t(m.pdfArchive),
+    href:
+      citedReport === "instructional" ? DIR_PDF_ARCHIVE_URL : PDF_ARCHIVE_URL,
+    external: true,
+  },
+  {
+    label: t(m.csvData),
+    href:
+      citedReport === "instructional" ? DIR_COURSE_DATA_URL : COURSE_DATA_URL,
+    external: true,
+  },
   ...(hasTermSources && termTableHref !== undefined
     ? [{ label: t(m.byTerm), href: termTableHref, external: false }]
     : []),
@@ -156,7 +179,7 @@ const hasEquations =
   citationIdPrefix !== undefined &&
   citations.some((c) => c.counts !== undefined);
 const citationRows = isMultiTerm
-  ? citationRowsMarkup(citations, "card", citationIdPrefix)
+  ? citationRowsMarkup(citations, "card", citationIdPrefix, citedReport)
   : undefined;
 ---
 
@@ -187,6 +210,14 @@ const citationRows = isMultiTerm
       data-sources-disclosure={citationIdPrefix === undefined ? undefined : ""}
     >
       <summary class="citations-trigger">
+        {scope !== undefined && (
+          <>
+            <span class="scope">{scope}</span>
+            <span class="sep" aria-hidden="true">
+              ·
+            </span>
+          </>
+        )}
         <span class="credit">
           {t(m.label)} {t(m.registrar)}
         </span>
@@ -208,7 +239,11 @@ const citationRows = isMultiTerm
     <p class="source-line">
       <span class="credit">
         {t(m.label)}{" "}
-        {hasSemesterScope ? t(m.officeOfRegistrar) : t(m.registrarReports)}
+        {hasSemesterScope
+          ? t(m.officeOfRegistrar)
+          : citedReport === "instructional"
+            ? t(m.registrarInstructionalReports)
+            : t(m.registrarReports)}
         {semesterScopeLabel !== undefined && (
           <>
             {" "}
@@ -344,6 +379,10 @@ const citationRows = isMultiTerm
   .citations-trigger::-webkit-details-marker,
   .report-trigger::-webkit-details-marker {
     display: none;
+  }
+  .source-attribution .scope {
+    font-weight: 600;
+    color: var(--color-text);
   }
   .citations-count {
     display: inline-flex;

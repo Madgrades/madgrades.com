@@ -92,6 +92,24 @@ export const sourceAttributionMessages = {
     comment:
       "Compact Grade Report source link in an expanded term citation row without a page number.",
   },
+  registrarInstructionalReports: /*i18n*/ {
+    id: "sourceAttribution.registrarInstructionalReports",
+    message: "UW-Madison Registrar Departmental Instructional Reports",
+    comment:
+      "Credit after 'Source:' under the students enrolled chart when no per-term sources are listed: the Registrar's reports of each section's enrollment. Keep 'UW-Madison' untranslated.",
+  },
+  rowInstructionalPdf: /*i18n*/ {
+    id: "sourceAttribution.rowInstructionalPdf",
+    message: "Instructional Report",
+    comment:
+      "Compact source link in an expanded term citation row under the students enrolled chart: the Registrar's Departmental Instructional Report PDF for that semester, which lists each section's enrollment.",
+  },
+  rowInstructionalPdfWithPages: /*i18n*/ {
+    id: "sourceAttribution.rowInstructionalPdfWithPages",
+    message: "Instructional Report {pages}",
+    comment:
+      "The same link with the course's page in the report, such as 'Instructional Report p. 412'.",
+  },
   rowReportAria: /*i18n*/ {
     id: "sourceAttribution.rowReportAria",
     message: "Report a data issue for {term}",

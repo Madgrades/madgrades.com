@@ -43,6 +43,7 @@ const program = create(ProgramSchema, {
   source: create(CatalogSourceSchema, {
     academicYear: "2026-27",
     url: "https://example.com/undergrad.pdf",
+    archiveUrl: "https://example.com/archive/undergrad.pdf",
     page: 757,
   }),
   requirementGroups: [
@@ -130,6 +131,7 @@ describe("program wire conversion", () => {
     expect(view?.citation).toEqual({
       academicYear: "2026-27",
       pdfUrl: "https://example.com/undergrad.pdf",
+      archiveUrl: "https://example.com/archive/undergrad.pdf",
       page: 757,
     });
     expect(view?.courses.get("COMP SCI 300")?.course?.id).toBe("abc");

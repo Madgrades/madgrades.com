@@ -56,7 +56,11 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
-import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
+import {
+  enrollmentFrom,
+  type EnrollmentPoint,
+} from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -82,7 +86,7 @@ import { coursePageMessages as m } from "./course-page.messages.ts";
 import {
   courseSourcesBlocks,
   sourcesAnchors,
-  sourcesFootnotes,
+  courseFootnotes,
 } from "./course-sources.ts";
 import {
   scopeCourseToTimeframe,
@@ -92,6 +96,7 @@ import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
+import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
 
 interface Props {
   course: Course;
@@ -171,6 +176,13 @@ const heroGpaLabel =
 const comparing =
   view.selection.instructorId !== undefined ||
   view.selection.termCode !== undefined;
+// The daggers' marks: the trend's campus figure adds one more footnote.
+const footnotes = courseFootnotes({
+  comparing:
+    comparing &&
+    (scoped.grades.kind === "graded" || scoped.nonLetter.kind === "some"),
+  campus: trend?.campus !== undefined,
+});
 const unfilteredNoGrades =
   !comparing &&
   view.range === undefined &&
@@ -291,7 +303,7 @@ const series: GradeSeries[] = comparing
         nonLetter: scoped.cumulativeNonLetter,
         // The legend only shows when both are graded, so both calculations
         // are in Sources.
-        footnote: sourcesFootnotes.cumulative,
+        footnote: footnotes.cumulative,
         modeSpans: modeSpansOf(wholeCourse),
       },
       {
@@ -299,7 +311,7 @@ const series: GradeSeries[] = comparing
         tone: "compare",
         grades: scoped.grades,
         nonLetter: scoped.nonLetter,
-        footnote: sourcesFootnotes.selection,
+        footnote: footnotes.selection,
         modeSpans: modeSpansOf(view.selection),
       },
     ]
@@ -585,6 +597,9 @@ const gpa =
   instructorName === undefined
     ? alignGpa([view.gpaSeries])
     : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
+// Students enrolled starts where GPA by term does, when its reports reach
+// back that far, so the two charts read together (docs/DESIGN.md, rule 7).
+const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
 const gpaSeries: GpaSeries[] = [
   makeGpaSeries(
     instructorName === undefined ? cumulative : t(m.courseCumulative),
@@ -735,6 +750,7 @@ const sourcesBlocks = courseSourcesBlocks({
   },
   bounds: scoped.effectiveBounds,
   sources: termSourcesByCode,
+  footnotes,
 });
 const hasSourcesDisclosure = sourcesBlocks.some(
   (block) => block.grades.kind === "graded" || block.citations.length > 0,
@@ -793,11 +809,7 @@ const pickerLabels: ComparePickerLabels = {
     driftHint={driftHint}
     fallbackNotice={headingFallbackNotice}
     saveCode={course.code}
-    footnote={
-      headlineIsSelection
-        ? sourcesFootnotes.selection
-        : sourcesFootnotes.disclosure
-    }
+    footnote={headlineIsSelection ? footnotes.selection : footnotes.disclosure}
   />
   {unfilteredNoGrades ? (
     <div class="no-grades">
@@ -1070,6 +1082,7 @@ const pickerLabels: ComparePickerLabels = {
                         pandemicKey={gpa.terms.some((term) =>
                           isPandemicTerm(term.code),
                         )}
+                        campusFootnote={footnotes.campus}
                       />
                     )}
                     <SourceAttribution
@@ -1083,13 +1096,20 @@ const pickerLabels: ComparePickerLabels = {
               )}
             </div>
           )}
-          {enrollment !== undefined && enrollment.length > 0 && (
+          {enrollmentShown.length > 0 && (
             <EnrollmentHistory
-              points={enrollment}
+              points={enrollmentShown}
+              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",
               ])}
+              report={{ entityKind: "course", ...entityReportBase }}
+              sources={termSourceMap(view.enrollmentSources)}
+              imageTitle={t(m.chartTitle, {
+                course: title,
+                selection: t(enrollmentHistoryMessages.title),
+              })}
             />
           )}
         </div>
@@ -1144,7 +1164,17 @@ const pickerLabels: ComparePickerLabels = {
         <SourcesCalculation
           id={sourcesAnchors.disclosure}
           blocks={sourcesBlocks}
-        />
+          slotMarks={
+            footnotes.campus === undefined ? [] : [footnotes.campus.mark]
+          }
+        >
+          {trend?.campus !== undefined && footnotes.campus !== undefined && (
+            <GpaTrendFootnote
+              campus={trend.campus}
+              footnote={footnotes.campus}
+            />
+          )}
+        </SourcesCalculation>
       )}
     </>
   )}

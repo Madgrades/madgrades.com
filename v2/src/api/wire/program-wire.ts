@@ -109,6 +109,7 @@ export function majorViewFromWire(
         : {
             academicYear: source.academicYear,
             pdfUrl: source.url,
+            archiveUrl: source.archiveUrl,
             page: source.page > 0 ? source.page : undefined,
           },
     groups: program.requirementGroups.map(groupFromWire),

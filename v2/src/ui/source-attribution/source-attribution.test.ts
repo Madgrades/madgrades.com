@@ -220,7 +220,9 @@ describe("SourceAttribution", () => {
     // The equations' rules ride with the list.
     expect(html).toContain(".math-inline{display:inline}");
     // A link to a row opens the collapsed list, as Sources does.
-    expect(html).toMatch(/<details class="citations[^"]*"[^>]*data-sources-disclosure/);
+    expect(html).toMatch(
+      /<details class="citations[^"]*"[^>]*data-sources-disclosure/,
+    );
   });
 
   it("leaves rows without counts or an id prefix as they were", async () => {
@@ -239,5 +241,28 @@ describe("SourceAttribution", () => {
     });
     expect(html).not.toContain('id="gpa-term-1264"');
     expect(html).not.toContain("<math");
+  });
+});
+
+describe("SourceAttribution scope", () => {
+  it("names whose reports a list is when a card cites two", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        scope: "COMP SCI 300",
+        termCitations: [
+          {
+            termCode: 1264,
+            termLabel: "Spring 2026",
+            highlighted: false,
+            pdfHref: "/sources/pdf/1264.pdf#page=110",
+            pdfPages: "p. 110",
+          },
+        ],
+      },
+    });
+    expect(html).toMatch(
+      /<span class="scope">COMP SCI 300<\/span>[\s\S]*Source:[\s\S]*1 semester report/,
+    );
   });
 });

@@ -13,6 +13,7 @@ import Icon from "../icon/icon.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "../source-attribution/citation-rows.ts";
 import { reportEntityAttributes } from "../term-report-link/report-entity-attributes.ts";
+import type { FootnoteMark } from "../../domain/share/footnote-mark.ts";
 import type { SourcesBlock } from "./sources-block.ts";
 import { sourcesCalculationMessages as m } from "./sources-calculation.messages.ts";
 
@@ -20,9 +21,14 @@ interface Props {
   id?: string | undefined;
   /** One block per GPA shown; each with an anchorId when there are several. */
   blocks: readonly SourcesBlock[];
+  /**
+   * The marks of footnotes passed in the default slot after the blocks,
+   * such as the GPA trend's campus figure, for the summary to repeat.
+   */
+  slotMarks?: readonly FootnoteMark[];
 }
 
-const { id = "sources", blocks } = Astro.props;
+const { id = "sources", blocks, slotMarks = [] } = Astro.props;
 
 const rendered = blocks.map((block) => {
   const breakdown =
@@ -94,10 +100,12 @@ const bodyCss = `
 `;
 // The summary repeats every mark its footnotes carry, so a reader scanning
 // the folded page bottom still finds the dagger's match.
-const marks = rendered
-  .filter((block) => block.breakdown !== undefined)
-  .map((block) => block.mark)
-  .join(" ");
+const marks = [
+  ...rendered
+    .filter((block) => block.breakdown !== undefined)
+    .map((block) => block.mark),
+  ...slotMarks,
+].join(" ");
 // With one GPA, its daggers link to the whole disclosure (`#sources`).
 const singleFootnote = rendered.every((block) => block.anchorId === undefined);
 // A term both blocks cite is one Registrar report.
@@ -193,6 +201,7 @@ const hasReportLinks = blocks.some((block) =>
           )}
         </section>
       ))}
+      <slot />
       {hasReportLinks && <TermReportScript />}
       <p class="sc-foot">
         <a href="/about#methodology">{t(m.methodologyLink)} &rarr;</a>

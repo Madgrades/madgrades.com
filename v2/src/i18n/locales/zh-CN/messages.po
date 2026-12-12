@@ -74,6 +74,12 @@ msgstr "{code}：{selection}"
 msgid "course.description"
 msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
 
+#. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAllLines"
+msgstr "{count, plural, =2 {两项都要修} other {全部 # 项都要修}}"
+
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -200,6 +206,12 @@ msgstr "{count, plural, other {共 # 位教师}}"
 msgid "whereToStart.laterCourses"
 msgstr "{count, plural, other {# 门后续课程以它为基础}}，{subjects, plural, other {分布在 # 个学科}}"
 
+#. Line under the heading of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.subtitle"
+msgstr "最新 Undergraduate Guide 中共有 {count, plural, other {# 个专业}}。打开一个专业，查看它要求的课程。"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -295,6 +307,18 @@ msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
 msgstr "{count, plural, other {近 3 年未开设（# 门课程）}}"
+
+#. Says how many of a requirement group's courses are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleCourses"
+msgstr "{count, plural, other {选 # 门}}"
+
+#. Opens the courses of a requirement group whose rule we couldn't read; they start folded
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showCourses"
+msgstr "{count, plural, other {显示 # 门课程}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -446,6 +470,12 @@ msgstr "{level} 级别"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.standing"
 msgstr "{levels}年级身份"
+
+#. Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.pageTitle"
+msgstr "{major}：必修课程"
 
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -700,6 +730,18 @@ msgstr "{year} 年 Guide 第 {page} 页"
 msgid "courseTags.catalogSource"
 msgstr "{year} 年 Guide，第 {page} 页"
 
+#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guide"
+msgstr "{year} Undergraduate Guide"
+
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guideWithPage"
+msgstr "{year} Undergraduate Guide（第 {page} 页）"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -790,6 +832,12 @@ msgstr "如果一门后续课程在 Guide 中的先修要求列出了这门课�
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
 msgstr "课程成绩图下方有一行文字，写着“2025–26 UW 选课人数第 4 名”，下面是该课程的 Guide 标签。"
+
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "满足修课要求的一种可能顺序"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -944,6 +992,18 @@ msgstr "所有教师"
 msgid "courseFilters.allInstructorsIn"
 msgstr "所有教师（{term}）"
 
+#. Link from a major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allMajors"
+msgstr "所有专业"
+
+#. Small label over a box of courses taken together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allOfThese"
+msgstr "以下全部"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
@@ -1034,6 +1094,18 @@ msgstr "和"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.otherCourses"
 msgstr "另一组课程"
+
+#. A range of courses with no upper end a requirement allows
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.rangeAbove"
+msgstr "任何编号 {first} 及以上的 {subject} 课程"
+
+#. A range of courses a requirement allows, like 'Any COMP SCI course numbered 400 to 679'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.range"
+msgstr "任何编号 {first} 到 {last} 的 {subject} 课程"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1995,6 +2067,12 @@ msgstr "每张图表和表格都链接到其所依据的教务处 PDF 具体页�
 msgid "whatsNew.launch.sources.title"
 msgstr "每一项数据都附有来源"
 
+#. Search engine description of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.description"
+msgstr "UW-Madison 的所有专业，以及每个专业要求的课程和成绩。"
+
 #. Label on a feature that is still being built and may change or go away
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -2147,6 +2225,12 @@ msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发邮件至 he
 msgid "courseFilters.fromTerm"
 msgstr "起始学期"
 
+#. Line under a major's name; {year} is like '2026-27'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitle"
+msgstr "来自 {year} Undergraduate Guide"
+
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2183,6 +2267,12 @@ msgstr "GitHub 负责处理 API 登录。"
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
 msgstr "返回首页"
+
+#. Link on /labs to the page an experiment adds, once it is on; {title} is its name, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.open"
+msgstr "前往{title}"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2384,6 +2474,12 @@ msgstr "成绩：{first} 至 {last}"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok"
 msgstr "Grok"
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "Guide 第 {page} 页"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2606,6 +2702,12 @@ msgstr "讲师"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
 msgstr "免费，无需账号。设置只需一分钟。"
+
+#. Label of the A to Z links on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.jumpNav"
+msgstr "跳到字母"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -2867,6 +2969,12 @@ msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科�
 msgid "whereToStart.notice"
 msgstr "Madgrades 自动读取 Guide，可能会出错。选课前请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
 
+#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Madgrades 自动读取 Guide，可能出错。请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
@@ -2882,6 +2990,24 @@ msgstr "Madgrades 存档的本文档副本，以防 UW 的链接变更"
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
 msgstr "主导航"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.majors.title"
+msgstr "专业"
+
+#. Browser tab title of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.pageTitle"
+msgstr "专业"
+
+#. Heading of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.heading"
+msgstr "专业（A 到 Z）"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3106,6 +3232,12 @@ msgstr "这位教师尚未公布任何成绩。"
 msgid "subject.noGrades"
 msgstr "这个学科尚未公布任何成绩。"
 
+#. On a course a requirement names that has no grade reports
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notOnMadgrades"
+msgstr "Madgrades 上没有成绩"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
@@ -3209,6 +3341,12 @@ msgstr "自 {term} 起未开设"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
 msgstr "自 {term} 起未开设"
+
+#. Bold first sentence of the warning on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeLead"
+msgstr "非官方信息，可能有误或已过时。"
 
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
@@ -3319,6 +3457,12 @@ msgstr "仅在此浏览器中开启，其他人看不到。"
 msgid "prerequisites.neededMixed"
 msgstr "以下任选其一"
 
+#. Small label over a box of courses where any one meets the line, as on the requisites page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.oneOfThese"
+msgstr "以下任选其一"
+
 #. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3336,6 +3480,12 @@ msgstr "以下课程任选一门"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.oneOption"
 msgstr "可选之一"
+
+#. Line under the order heading on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderSubtitle"
+msgstr "只是一种可能的顺序，不是修课计划：每门课程都排在本页上它需要先修的课程之后。"
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
 #. js-lingui-explicit-id
@@ -3751,6 +3901,12 @@ msgstr "反馈翻译问题"
 msgid "prerequisites.required"
 msgstr "必修"
 
+#. Heading of the list of a major's requirements
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.requirementsHeading"
+msgstr "必修课程"
+
 #. Foot of a course card whose requirement the student's marked courses meet
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3995,6 +4151,12 @@ msgstr "查看{term}每门课程的成绩。"
 msgid "flagRegistry.enrollmentHistorySummary"
 msgstr "在课程成绩下方查看每个秋季和春季有多少学生修读该课程。"
 
+#. One line on the Labs page saying what the Majors pages do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.majors.summary"
+msgstr "查看一个专业要求的课程、每门课的成绩，以及一种修课顺序。"
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -4172,6 +4334,12 @@ msgstr "再显示 {count} 门"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
 msgstr "再显示 {count} 门"
+
+#. Opens the rest of a long requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showMore"
+msgstr "再显示 {count} 项"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4405,6 +4573,12 @@ msgstr "年级身份"
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
 
+#. Heading of one column of the order on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.step"
+msgstr "第 {number} 步"
+
 #. Above the one boxed group still needed; the box's own label says how many of it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4560,6 +4734,18 @@ msgstr "表格"
 msgid "labsExperiments.enrollmentRank.summary"
 msgstr "在 UW 选课人数最多的 100 门课程页面上加一个标签，例如“UW 选课人数第 2 名”。"
 
+#. Says a requirement group needs every course in it
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAll"
+msgstr "以下全部都要修"
+
+#. Says a requirement group needs this many credits from its courses
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleCredits"
+msgstr "从以下课程中至少修 {count} 学分"
+
 #. Chip on a course card the student marked as taken
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4633,6 +4819,12 @@ msgstr "测试页面"
 msgid "gpaTrend.campusChange"
 msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05。"
 
+#. Search engine description of a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.description"
+msgstr "UW-Madison {major} 要求的课程，以及每门课的成绩和一种修课顺序。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4652,6 +4844,12 @@ msgstr "Madgrades 上的成绩数据均为公开数据，来自学校教务处�
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.none"
 msgstr "Guide 没有列出这门课程的先修要求。"
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
+msgstr "指南对这份列表的说明没有写明需要修其中几门课程，所以我们不把它列为必修，也不放进修课顺序。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5117,6 +5315,18 @@ msgstr "vs. 近 5 年"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.unclear"
 msgstr "我们无法完全理解这项要求，所以无法替你核对。以下是 Guide 的原文。"
+
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr "我们无法从 Guide 中读取该专业的要求。<0>请查看 Guide 页面。</0>"
+
+#. Shown on a requirement group when the Guide's wording didn't say how many are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr "我们无法判断这些课程你需要修几门。请查看 Guide。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

@@ -20,3 +20,15 @@ defineGolden({
     await page.locator("header summary.menu-button").click();
   },
 });
+
+// Tablet width: the links fold behind the menu, the search box stays (#745).
+defineGolden({
+  name: "site-header-tablet-menu-open",
+  path: "/search?query=calculus",
+  projects: ["desktop"],
+  selector: "header.site-header",
+  prepare: async (page) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.locator("header summary.menu-button").click();
+  },
+});

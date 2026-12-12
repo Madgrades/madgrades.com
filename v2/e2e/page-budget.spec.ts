@@ -14,10 +14,12 @@ const pages = [
   {
     name: "course PSYCH 202",
     path: "/courses/ngri/introduction-to-psychology",
-    // 622 KB on 2026-12-12, once instructor tiles drew their shared axes
-    // and rows their report icon by reference (#753); 682 KB before. The
-    // fixture carries each term's PDF page and CSV lines, as a release
-    // does, so every term has a citation row.
+    // 624 KB on 2026-12-12, once instructor tiles drew their shared axes
+    // and rows their report icon by reference (#753); 682 KB before. That
+    // includes each tile's and spark's grade count (#724) and the GPA by
+    // term chart's COVID-19 band (#722). The fixture carries each term's PDF
+    // page and CSV lines, as a release does, so every term has a citation
+    // row.
     maxRawKb: 655,
     maxRenderMs: 25,
   },

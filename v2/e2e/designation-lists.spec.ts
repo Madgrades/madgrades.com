@@ -8,7 +8,7 @@ const psychology = "/courses/ngri/introduction-to-psychology";
 const socialScience = "core-gened/social-and-behavioral-science";
 const socialList = `/search?designation=${encodeURIComponent(socialScience)}`;
 const heading =
-  "Courses that count for Core GenEd: Social & Behavioral Science";
+  "Courses that count for Gen Ed: Social & Behavioral Science";
 
 async function turnOnCatalogTags(
   context: BrowserContext,
@@ -58,7 +58,7 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     // The designation is a removable chip, like a subject.
     await expect(
       page.getByRole("link", {
-        name: "Remove filter Core GenEd: Social & Behavioral Science",
+        name: "Remove filter Gen Ed: Social & Behavioral Science",
       }),
     ).toHaveAttribute("href", "/search");
 

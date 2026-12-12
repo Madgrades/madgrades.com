@@ -31,6 +31,63 @@ export interface CatalogDesignation {
   readonly slug: string | undefined;
 }
 
+/** The plain word for each Course Designation category a page shows. */
+export type DesignationLabelKey =
+  | "genEd"
+  | "breadth"
+  | "level"
+  | "lsCredit"
+  | "communication"
+  | "quantitativeReasoning"
+  | "ethnicStudies"
+  | "language"
+  | "honors"
+  | "graduate"
+  | "workplace";
+
+/**
+ * Those words in the page's language, plus the L&S credit designation's
+ * value, which the catalog prints as a name rather than a sentence.
+ */
+export type DesignationTexts = Readonly<
+  Record<DesignationLabelKey | "lsCreditValue", string>
+>;
+
+const labelKeys: Readonly<Record<string, DesignationLabelKey | undefined>> = {
+  "Core GenEd": "genEd",
+  Breadth: "breadth",
+  Level: "level",
+  "L&S Credit": "lsCredit",
+  "Ethnic St": "ethnicStudies",
+  "Frgn Lang": "language",
+  Honors: "honors",
+  "Grad 50%": "graduate",
+  Workplace: "workplace",
+};
+
+/**
+ * A designation's plain label and value, as a course page's row shows them:
+ * "Gen Ed" and "Social & Behavioral Science" for Core GenEd: Social &
+ * Behavioral Science. A category with no plain word keeps its printed name.
+ */
+export function designationLabel(
+  { category, value }: Pick<CatalogDesignation, "category" | "value">,
+  texts: DesignationTexts,
+): { readonly label: string; readonly value: string } {
+  // The catalog prints Communication and Quantitative Reasoning under one
+  // category ("Comm QR"); each reads as its own requirement.
+  const key =
+    category === "Comm QR"
+      ? value.startsWith("Quantitative")
+        ? "quantitativeReasoning"
+        : "communication"
+      : labelKeys[category];
+  return {
+    label: key === undefined ? category : texts[key],
+    value: category === "L&S Credit" ? texts.lsCreditValue : value,
+  };
+}
+
 /**
  * A catalog designation as a list of courses: every course whose Course
  * Designation line in the newest Guide has it, such as Core GenEd: Social &

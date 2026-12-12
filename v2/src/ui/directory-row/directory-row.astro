@@ -4,6 +4,10 @@
 // compact grade count, and how many courses and when last taught when known.
 // Never prints a GPA number.
 import type { Grades } from "../../domain/grades/grades.ts";
+import {
+  markSegments,
+  type MatchRange,
+} from "../../domain/text-match/text-match.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { formatCompactCount } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -20,8 +24,14 @@ interface Props {
   graded?: number | undefined;
   /** How many courses, and the newest term one was taught, under the name. */
   activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
+  /** The parts of the name and code a filter matched, to mark. */
+  marks?:
+    { name: readonly MatchRange[]; code: readonly MatchRange[] } | undefined;
 }
-const { name, href, code, grades, graded, activity } = Astro.props;
+const { name, href, code, grades, graded, activity, marks } = Astro.props;
+const nameSegments = markSegments(name, marks?.name ?? []);
+const codeSegments =
+  code === undefined ? [] : markSegments(code, marks?.code ?? []);
 
 let note: string | undefined;
 if (activity !== undefined && activity.courseCount > 0) {
@@ -39,9 +49,19 @@ if (activity !== undefined && activity.courseCount > 0) {
   class:list={["directory-row", { "has-code": code !== undefined }]}
   href={href}
 >
-  {code !== undefined && <span class="code course-code">{code}</span>}
+  {code !== undefined && (
+    <span class="code course-code" data-row-code>
+      {codeSegments.map((segment) =>
+        segment.marked ? <mark>{segment.text}</mark> : segment.text,
+      )}
+    </span>
+  )}
   <span class="label">
-    <span class="name">{name}</span>
+    <span class="name" data-row-name>
+      {nameSegments.map((segment) =>
+        segment.marked ? <mark>{segment.text}</mark> : segment.text,
+      )}
+    </span>
     {note !== undefined && <span class="note">{note}</span>}
   </span>
   <span class="meta">
@@ -107,6 +127,20 @@ if (activity !== undefined && activity.courseCount > 0) {
     font-size: var(--font-size-xs);
     overflow-wrap: anywhere;
     color: var(--color-text-muted);
+  }
+
+  /* What a directory filter matched (docs/DECISIONS.md, #798). */
+  mark {
+    border-radius: 2px;
+    background: var(--color-accent-soft);
+    color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    mark {
+      background: Mark;
+      color: MarkText;
+    }
   }
 
   .directory-row:hover .name {

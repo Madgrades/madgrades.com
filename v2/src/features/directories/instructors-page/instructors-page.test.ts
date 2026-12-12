@@ -55,6 +55,45 @@ describe("InstructorsPage", () => {
     expect(html).not.toContain("GPA");
   });
 
+  it("marks what each name matched in a search, typos included", async () => {
+    const container = await AstroContainer.create();
+    const render = (query: string) =>
+      withLocale("en", () =>
+        container.renderToString(InstructorsPage, {
+          props: {
+            query: {
+              query,
+              letter: undefined,
+              subjects: [],
+              instructors: [],
+              sort: "students",
+              page: 1,
+            },
+            directory: {
+              pages: 1,
+              subjects: [],
+              instructors: [],
+              entries: [
+                {
+                  id: "0006043085",
+                  code: "vzghw",
+                  name: "MARC RENAULT",
+                  href: "/instructors/vzghw/marc-renault",
+                  graded: 6001,
+                  grades: sampleGrades,
+                  activity: undefined,
+                },
+              ],
+            },
+          },
+        }),
+      );
+    expect(await render("marc ren")).toMatch(
+      /<mark[^>]*>MARC<\/mark> <mark[^>]*>REN<\/mark>AULT/,
+    );
+    expect(await render("renualt")).toMatch(/MARC <mark[^>]*>RENAULT<\/mark>/);
+  });
+
   it("keeps an instructor filter in page links and shows it as a removable chip", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>

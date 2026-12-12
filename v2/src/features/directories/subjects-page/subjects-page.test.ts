@@ -117,7 +117,7 @@ describe("SubjectsPage", () => {
     );
     expect(html).toContain("1 matching subject");
     expect(html).toContain('value="comp"');
-    expect(html).toContain("Computer Sciences");
+    expect(html).toMatch(/<mark[^>]*>Comp<\/mark>uter Sciences/);
     expect(html).toContain("Mathematics");
   });
 

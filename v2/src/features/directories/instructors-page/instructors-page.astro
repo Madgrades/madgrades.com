@@ -3,6 +3,7 @@
 // A to Z letter links; rows reuse DirectoryRow with no GPA numbers.
 import { queryString } from "../../../domain/url/url-params.ts";
 import { t } from "../../../i18n/i18n.ts";
+import { matchRows } from "../../../domain/text-match/text-match.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import FilterChips from "../../../ui/filter-chips/filter-chips.astro";
 import Pagination from "../../../ui/pagination/pagination.astro";
@@ -89,6 +90,12 @@ const letterItems: DirectoryLetterItem[] = [
     current: query.letter === letter,
   })),
 ];
+// api-v2 finds the instructors, typos and all; this marks what in each
+// name matched the search.
+const nameMatches = matchRows(
+  directory.entries.map((entry) => [entry.name]),
+  query.query,
+);
 ---
 
 <div class="container instructors-directory">
@@ -161,7 +168,7 @@ const letterItems: DirectoryLetterItem[] = [
       <p class="empty">{t(m.empty)}</p>
     ) : (
       <ol class="index">
-        {directory.entries.map((entry) => (
+        {directory.entries.map((entry, index) => (
           <li>
             <DirectoryRow
               name={entry.name}
@@ -169,6 +176,12 @@ const letterItems: DirectoryLetterItem[] = [
               grades={entry.grades}
               graded={entry.graded}
               activity={entry.activity}
+              marks={
+                nameMatches[index] && {
+                  name: nameMatches[index].ranges[0] ?? [],
+                  code: [],
+                }
+              }
             />
           </li>
         ))}

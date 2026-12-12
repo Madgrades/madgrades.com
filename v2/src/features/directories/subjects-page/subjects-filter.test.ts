@@ -2,27 +2,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatFilteredCount,
-  matchesSubjectText,
-  subjectSearchText,
   subjectsFilterUrl,
   watchSubjectsFilter,
 } from "./subjects-filter.ts";
-
-describe("matchesSubjectText", () => {
-  const cs = subjectSearchText({
-    abbreviation: "COMP SCI",
-    name: "Computer Sciences",
-    code: "266",
-  });
-
-  it("matches empty queries, abbreviations, names, codes and multi-word queries", () => {
-    expect(matchesSubjectText(cs, "")).toBe(true);
-    expect(matchesSubjectText(cs, "   ")).toBe(true);
-    expect(matchesSubjectText(cs, "comp")).toBe(true);
-    expect(matchesSubjectText(cs, "sciences 266")).toBe(true);
-    expect(matchesSubjectText(cs, "math")).toBe(false);
-  });
-});
 
 describe("subjectsFilterUrl", () => {
   it("sets and clears q while preserving other query parameters", () => {
@@ -77,7 +59,7 @@ describe("watchSubjectsFilter", () => {
     window.history.replaceState(null, "", "/subjects");
     document.body.innerHTML = `
       <div class="subjects-directory">
-        <p data-subjects-count data-count-all="2 subjects A to Z" data-count-one="1 matching subject" data-count-other="0 matching subjects">2 subjects A to Z</p>
+        <p data-subjects-count data-count-all="3 subjects A to Z" data-count-one="1 matching subject" data-count-other="0 matching subjects">3 subjects A to Z</p>
         <form data-subjects-filter action="/subjects" method="get">
           <input name="q" value="" />
           <button type="submit">Search</button>
@@ -89,10 +71,13 @@ describe("watchSubjectsFilter", () => {
         </nav>
         <p data-subjects-empty hidden>No subjects found.</p>
         <section data-subject-group data-letter="C">
-          <li data-subject-item data-filter-text="comp sci computer sciences 266">Computer Sciences</li>
+          <ol>
+            <li data-subject-item data-subject-code="266"><a><span data-row-code>COMP SCI</span><span data-row-name>Computer Sciences</span></a></li>
+            <li data-subject-item data-subject-code="201"><a><span data-row-code>CNSR SCI</span><span data-row-name>Consumer Science</span></a></li>
+          </ol>
         </section>
         <section data-subject-group data-letter="M">
-          <li data-subject-item data-filter-text="math mathematics 600">Mathematics</li>
+          <ol><li data-subject-item data-subject-code="600"><a><span data-row-code>MATH</span><span data-row-name>Mathematics</span></a></li></ol>
         </section>
       </div>
     `;
@@ -123,6 +108,9 @@ describe("watchSubjectsFilter", () => {
     input.value = "comp";
     input.dispatchEvent(new Event("input", { bubbles: true }));
 
+    expect(groupC.querySelector("[data-row-name]")?.innerHTML).toBe(
+      "<mark>Comp</mark>uter Sciences",
+    );
     expect(groupC.hidden).toBe(false);
     expect(groupM.hidden).toBe(true);
     expect(linkM.hidden).toBe(true);
@@ -146,7 +134,37 @@ describe("watchSubjectsFilter", () => {
     expect(groupM.hidden).toBe(false);
     expect(empty.hidden).toBe(true);
     expect(clear.hidden).toBe(true);
-    expect(count.textContent).toBe("2 subjects A to Z");
+    expect(count.textContent).toBe("3 subjects A to Z");
     expect(window.location.search).toBe("");
+    expect(document.querySelectorAll("mark")).toHaveLength(0);
+  });
+
+  it("finds typos and initials and marks what matched", () => {
+    mountDom();
+    const input = requireEl('input[name="q"]', HTMLInputElement);
+    const groupC = requireEl('[data-letter="C"]', HTMLElement);
+    const names = () =>
+      [...groupC.querySelectorAll<HTMLElement>("li:not([hidden])")].map(
+        (li) => li.querySelector("[data-row-name]")?.innerHTML,
+      );
+
+    input.value = "computer scei";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(names()).toEqual(["<mark>Computer</mark> <mark>Sciences</mark>"]);
+
+    // "cs" is the initials of both codes and both names.
+    input.value = "cs";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(names()).toEqual([
+      "<mark>C</mark>omputer <mark>S</mark>ciences",
+      "<mark>C</mark>onsumer <mark>S</mark>cience",
+    ]);
+    expect(groupC.querySelector("[data-row-code]")?.innerHTML).toBe(
+      "<mark>C</mark>OMP <mark>S</mark>CI",
+    );
+
+    input.value = "";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(names()).toEqual(["Computer Sciences", "Consumer Science"]);
   });
 });

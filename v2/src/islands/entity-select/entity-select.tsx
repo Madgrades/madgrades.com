@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
 import {
   createBrowserApi,
   type BrowserApi,
@@ -184,7 +185,13 @@ export function EntitySelect(props: EntitySelectProps) {
         choose(option);
       }
     } else if (event.key === "Escape") {
-      setOptions({ kind: "closed" });
+      // The first Escape closes the list; with it closed, the popup.
+      event.preventDefault();
+      if (options.kind === "closed") {
+        closeOverlayAround(event.currentTarget);
+      } else {
+        setOptions({ kind: "closed" });
+      }
     } else if (
       event.key === "Backspace" &&
       text === "" &&

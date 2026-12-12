@@ -1,5 +1,6 @@
 import type { ComponentChildren, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
 import "../entity-select/entity-select.css";
 import "./option-select.css";
 
@@ -194,9 +195,15 @@ export function OptionSelect(props: OptionSelectProps) {
         choose(option);
       }
     } else if (event.key === "Escape") {
-      setOpen(false);
-      setText("");
-      setSuppressKeyboard(isPhoneViewport());
+      // The first Escape closes the list; with it closed, the popup.
+      event.preventDefault();
+      if (open) {
+        setOpen(false);
+        setText("");
+        setSuppressKeyboard(isPhoneViewport());
+      } else {
+        closeOverlayAround(event.currentTarget);
+      }
     }
   }
 

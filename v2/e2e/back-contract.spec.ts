@@ -19,6 +19,8 @@ interface Row {
   readonly pending?: string;
   /** Back works but a double tap on close leaves the page. */
   readonly closePending?: string;
+  /** Opens with a combobox's list open, which the first Escape closes. */
+  readonly listOpen?: boolean;
 }
 
 const rows: readonly Row[] = [
@@ -32,6 +34,7 @@ const rows: readonly Row[] = [
         .first()
         .click(),
     surface: (page) => page.locator("dialog#course-filters"),
+    listOpen: true,
   },
   {
     popup: "search filters sheet",
@@ -190,6 +193,38 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
         .surface(page)
         .locator(row.closeButton ?? "[data-closes-sheet]")
         .dblclick();
+      await expect(row.surface(page)).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
+
+    // Escape closes the popup and gives back its entry, wherever focus is
+    // inside it (a combobox keeps Escape only while its list is open).
+    test(`Escape closes the ${row.popup} and gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        row.phoneOnly === true && testInfo.project.name !== "phone",
+        "inline on wide screens",
+      );
+      test.fixme(row.pending !== undefined, row.pending);
+      await page.goto("/about");
+      await page.goto(row.url);
+      const url = page.url();
+
+      await row.open(page);
+      await expect(row.surface(page)).toBeVisible();
+
+      if (row.listOpen === true) {
+        const list = row.surface(page).locator("[role=combobox]:focus");
+        await expect(list).toHaveAttribute("aria-expanded", "true");
+        await page.keyboard.press("Escape");
+        await expect(list).toHaveAttribute("aria-expanded", "false");
+        await expect(row.surface(page)).toBeVisible();
+      }
+      await page.keyboard.press("Escape");
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 

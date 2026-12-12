@@ -165,6 +165,18 @@ export function requestOverlayClose(sheet: HTMLDialogElement): void {
   }
 }
 
+/**
+ * Escape in a combobox whose list is already closed: a search field would
+ * clear itself and keep the key, so the popup around it closes here, as
+ * Escape anywhere else in it would.
+ */
+export function closeOverlayAround(field: Element): void {
+  const sheet = field.closest<HTMLDialogElement>("dialog[data-overlay-sheet]");
+  if (sheet?.open === true) {
+    requestOverlayClose(sheet);
+  }
+}
+
 /** Closes every popup the current history entry doesn't hold open. */
 function syncWithHistory(): void {
   const id = overlayInState(history.state);

@@ -63,7 +63,7 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   </header>
 
   <aside class="major-notice" data-major-notice>
-    <Icon name="info" size={16} />
+    <Icon name="info" size={14} />
     <p>
       <strong>{t(m.noticeLead)}</strong>{" "}
       <RichText message={t(m.noticeBody)} links={noticeLinks} />
@@ -321,22 +321,20 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     color: var(--color-link-accent);
   }
 
+  /* The site's small notice, as on the prerequisites page: no box. */
   .major-notice {
     display: flex;
     gap: var(--space-2);
-    align-items: flex-start;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-md);
-    background: var(--color-tint);
-    font-size: var(--font-size-sm);
+    align-items: baseline;
+    font-size: var(--font-size-xs);
     line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
   .major-notice :global(svg) {
-    flex: none;
+    flex-shrink: 0;
+    align-self: flex-start;
     margin-top: 0.2em;
-    color: var(--color-text-muted);
   }
 
   .major-notice p {
@@ -344,7 +342,8 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   }
 
   .major-notice :global(a) {
-    color: var(--color-link-accent);
+    font-weight: 700;
+    color: inherit;
   }
 
   .steps {
@@ -500,9 +499,11 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     padding: var(--space-2) 0;
   }
 
+  /* A 44px target that keeps the disclosure triangle. */
   .more summary {
+    padding-block: calc((44px - 1.5em) / 2);
+    line-height: 1.5;
     cursor: pointer;
-    padding: var(--space-2) 0;
     color: var(--color-link-accent);
     font-size: var(--font-size-sm);
   }

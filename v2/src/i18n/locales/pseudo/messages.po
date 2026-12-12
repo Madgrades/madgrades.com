@@ -874,6 +874,12 @@ msgstr ""
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr ""
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentAlt"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -3281,6 +3287,12 @@ msgstr ""
 msgid "search.empty"
 msgstr ""
 
+#. In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectNotOffered"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.emptyTitle"
@@ -4335,6 +4347,12 @@ msgstr ""
 msgid "flagRegistry.enrollmentHistorySummary"
 msgstr ""
 
+#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentSummary"
+msgstr ""
+
 #. One line on the Labs page saying what the Majors pages do
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
@@ -4793,6 +4811,12 @@ msgstr ""
 msgid "enrollmentHistory.title"
 msgstr ""
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentTitle"
+msgstr ""
+
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4803,6 +4827,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
+msgstr ""
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5101,6 +5131,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
+msgstr ""
+
+#. Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinitionHelp"
 msgstr ""
 
 #. Label of a boxed group holding the one course still needed

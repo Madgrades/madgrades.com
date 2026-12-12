@@ -98,6 +98,12 @@ msgstr "{count, plural, one {# filtro activo} other {# filtros activos}}"
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, one {# calificación para {scope}, fuera de A a F} other {# calificaciones para {scope}, todas fuera de A a F}}"
 
+#. How many A to F grades the course gave in one semester, on that semester's page, such as '672 grades in Spring 2026'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.termGraded"
+msgstr "{count, plural, one {# calificación en {term}} other {# calificaciones en {term}}}"
+
 #. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -2620,6 +2626,12 @@ msgstr "Siguiente"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr "Página siguiente"
+
+#. On a semester's page, in place of courseCues.termGraded, for a course that gave no A to F grades that semester (only grades such as pass/fail or credit), such as 'No A to F grades in Spring 2020'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.noTermGrades"
+msgstr "Sin calificaciones de A a F en {term}"
 
 #. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
 #. js-lingui-explicit-id

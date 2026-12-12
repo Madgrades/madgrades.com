@@ -23,6 +23,8 @@ export interface TermCourseRow {
   readonly codes: readonly string[];
   readonly href: string;
   readonly cues: CourseCardView["cues"];
+  /** Its A to F grades in this term; undefined on a term without grades. */
+  readonly termGraded: number | undefined;
 }
 
 /** A popular subject offered in this term, linking to search filtered by subject + term. */
@@ -147,18 +149,23 @@ export async function loadTermPage(
     status === "graded" ? api.termGrades(term.code) : Promise.resolve(noGrades),
   ]);
 
+  // The search lists a graded term's courses most graded in that term first
+  // (#728). A term with no grades yet has no such count, so its courses go
+  // by how many students they grade a year.
   const totalGraded = (course: CourseCardView): number =>
     course.cues.grades.kind === "graded"
       ? gradedTotal(course.cues.grades.counts)
       : 0;
+  const orderedCourses =
+    status === "graded"
+      ? search.courses
+      : [...search.courses].sort(
+          (a, b) =>
+            b.cues.gradedPerYear - a.cues.gradedPerYear ||
+            totalGraded(b) - totalGraded(a),
+        );
 
-  const sortedCourses = [...search.courses].sort(
-    (a, b) =>
-      b.cues.gradedPerYear - a.cues.gradedPerYear ||
-      totalGraded(b) - totalGraded(a),
-  );
-
-  const courses: TermCourseRow[] = sortedCourses
+  const courses: TermCourseRow[] = orderedCourses
     .slice(0, topCourseLimit)
     .map((course) => ({
       code: course.code,
@@ -166,6 +173,7 @@ export async function loadTermPage(
       codes: course.codes,
       href: `${courseCanonicalPath(course)}?termCode=${String(term.code)}`,
       cues: course.cues,
+      termGraded: status === "graded" ? course.termGraded : undefined,
     }));
 
   return {

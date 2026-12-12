@@ -98,6 +98,12 @@ msgstr "{count, plural, other {已启用 # 个筛选条件}}"
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, other {{scope}有 # 个成绩，全部在 A 至 F 以外}}"
 
+#. How many A to F grades the course gave in one semester, on that semester's page, such as '672 grades in Spring 2026'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.termGraded"
+msgstr "{count, plural, other {{term}共 # 个成绩}}"
+
 #. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -2620,6 +2626,12 @@ msgstr "下一学期"
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
 msgstr "下一页"
+
+#. On a semester's page, in place of courseCues.termGraded, for a course that gave no A to F grades that semester (only grades such as pass/fail or credit), such as 'No A to F grades in Spring 2020'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.noTermGrades"
+msgstr "{term}无 A 至 F 成绩"
 
 #. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
 #. js-lingui-explicit-id

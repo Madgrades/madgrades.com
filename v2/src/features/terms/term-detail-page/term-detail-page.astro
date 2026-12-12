@@ -192,6 +192,11 @@ const hasSourcesDisclosure =
               codes={course.codes}
               href={course.href}
               cues={course.cues}
+              termGraded={
+                course.termGraded === undefined
+                  ? undefined
+                  : { count: course.termGraded, term: label }
+              }
               saveCode={course.code}
             />
           </li>

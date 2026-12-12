@@ -88,8 +88,8 @@ export const requisiteCopyMessages = {
       "How many courses name this one in their requisites, and in how many subjects, such as '23 courses in 6 subjects list COMP SCI 540 as a requisite.'",
   },
   requiredForNoneNoYear: /*i18n*/ {
-    id: "requisites.requiredForNoneNoYear",
-    message: "No course in the Guide lists {code} as a requisite.",
+    id: "requisites.requiredForNoneCatalog",
+    message: "No course in UW's course catalog lists {code} as a requisite.",
     comment:
       "Said when no course lists this one as a requisite and the Guide edition isn't known",
   },

@@ -6,9 +6,9 @@ export const courseRequisitesMessages = {
       "Heading of the section below the grade chart on a course page: the Guide's own label for what a course needs first",
   },
   unclear: /*i18n*/ {
-    id: "courseRequisites.unclear",
+    id: "courseRequisites.unclearCatalog",
     message:
-      "We couldn't fully read this course's requisites. See the Guide's exact words on the requisites page.",
+      "We couldn't fully read this course's requisites. See the exact words from UW-Madison's course catalog (the Guide) on the requisites page.",
     comment:
       "On a course page's Requisites section when Madgrades couldn't parse the Guide's requisites text",
   },

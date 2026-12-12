@@ -1,4 +1,9 @@
-import { gpaOf, gradedTotal } from "../grades/grades.ts";
+import {
+  fewGradesBelow,
+  gpaOf,
+  gradedTotal,
+  type GradeCounts,
+} from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { GpaPoint } from "./course-view.ts";
 
@@ -13,14 +18,28 @@ import type { GpaPoint } from "./course-view.ts";
  *   term, so a flat course gets no line;
  * - the line stays on the 0 to 4 scale at both ends. A line that runs past
  *   4.0 is fitting grades piled up at A, which a straight line can't
- *   describe (63 courses at 0.65).
+ *   describe (63 courses at 0.65);
+ * - a single step doesn't fit clearly better (#717): BIC(line) minus
+ *   BIC(step) is at most `maxStepEvidence`, 6 being "strong" evidence on
+ *   Kass and Raftery's scale (JASA 1995). A step makes a high R² too, so
+ *   without this PSYCH 202 got one line through two flat eras. 208 courses
+ *   become 186;
+ * - both of the caption's ends (`trendEnds`) hold at least `fewGradesBelow`
+ *   A to F grades, even widened: a line through terms that each graded a
+ *   handful overstates what is known (#717 review). 186 become 176.
  */
 export const gpaTrendRule = {
   minTerms: 8,
   minYears: 6,
   minFit: 0.65,
   minChange: 0.15,
+  /** Terms each side of a step's break. */
+  minStepSide: 2,
+  maxStepEvidence: 6,
 } as const;
+
+/** How many years at each end the caption averages, at least. */
+export const captionYears = 3;
 
 /** One term's GPA and how many students it averages. */
 export interface TrendPoint {
@@ -118,6 +137,64 @@ export function fitGpaLine(points: readonly TrendPoint[]): GpaLine | undefined {
   };
 }
 
+/** The students-weighted sum of squares around the weighted mean. */
+function weightedSpread(points: readonly TrendPoint[]): number {
+  let weight = 0;
+  let sum = 0;
+  for (const point of points) {
+    weight += point.students;
+    sum += point.students * point.gpa;
+  }
+  if (weight <= 0) {
+    return 0;
+  }
+  const mean = sum / weight;
+  return points.reduce(
+    (spread, point) => spread + point.students * (point.gpa - mean) ** 2,
+    0,
+  );
+}
+
+/**
+ * How much better one step (two flat eras, the break anywhere with at least
+ * `minStepSide` terms each side) fits than a straight line: BIC(line) minus
+ * BIC(step), where each BIC is n ln(RSS / W) + k ln n on the n graded terms,
+ * RSS weighted by students and W the total weight, so each term counts as
+ * one observation. The line has 2 parameters and the step 3 (two means and
+ * where it breaks), but the step is charged 2 ln n more, not ln n: a break's
+ * location is not a regular parameter, and searching over it overfits more
+ * than one ordinary parameter does, so change-point BICs charge it extra
+ * (Zhang and Siegmund's modified BIC, Biometrics 2007). Positive favours
+ * the step. A screening rule, not a test (#683). Undefined when there are
+ * too few terms for a step.
+ */
+export function stepEvidence(
+  points: readonly TrendPoint[],
+): number | undefined {
+  const side = gpaTrendRule.minStepSide;
+  const n = points.length;
+  if (n < side * 2) {
+    return undefined;
+  }
+  const spread = weightedSpread(points);
+  const lineResidual = spread * (1 - (fitGpaLine(points)?.fit ?? 0));
+  let stepResidual = Number.POSITIVE_INFINITY;
+  for (let split = side; split <= n - side; split += 1) {
+    stepResidual = Math.min(
+      stepResidual,
+      weightedSpread(points.slice(0, split)) +
+        weightedSpread(points.slice(split)),
+    );
+  }
+  if (lineResidual <= 0) {
+    return Number.NEGATIVE_INFINITY;
+  }
+  if (stepResidual <= 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return n * Math.log(lineResidual / stepResidual) - 2 * Math.log(n);
+}
+
 /** The course's trend line when it qualifies under `gpaTrendRule`. */
 export function courseTrendLine(
   points: readonly TrendPoint[],
@@ -135,9 +212,106 @@ export function courseTrendLine(
     line.fit >= gpaTrendRule.minFit &&
     Math.abs(line.end - line.start) >= gpaTrendRule.minChange &&
     onScale(line.start) &&
-    onScale(line.end)
+    onScale(line.end) &&
+    (stepEvidence(points) ?? 0) <= gpaTrendRule.maxStepEvidence &&
+    endsHoldEnoughGrades(points)
     ? line
     : undefined;
+}
+
+/** Whether both caption ends rest on at least `fewGradesBelow` grades. */
+function endsHoldEnoughGrades(points: readonly TrendPoint[]): boolean {
+  const ends = trendEnds(points);
+  return (
+    ends !== undefined &&
+    ends.early.grades >= fewGradesBelow &&
+    ends.late.grades >= fewGradesBelow
+  );
+}
+
+/** The weighted average GPA of some graded terms, as the caption reads it. */
+export interface PeriodAverage {
+  /** The first and last years that have graded terms. */
+  readonly firstYear: number;
+  readonly lastYear: number;
+  readonly gpa: number;
+  /** A to F grades the average rests on. */
+  readonly grades: number;
+}
+
+/**
+ * The students-weighted GPA of some terms, with the years they fall in.
+ * Undefined when there are none or they graded no one.
+ */
+export function periodAverage(
+  points: readonly TrendPoint[],
+): PeriodAverage | undefined {
+  const grades = points.reduce((sum, point) => sum + point.students, 0);
+  const years = points.map((point) => point.term.year);
+  if (years.length === 0 || grades <= 0) {
+    return undefined;
+  }
+  return {
+    firstYear: Math.min(...years),
+    lastYear: Math.max(...years),
+    gpa:
+      points.reduce((sum, point) => sum + point.students * point.gpa, 0) /
+      grades,
+    grades,
+  };
+}
+
+/**
+ * One end's terms: those within `captionYears` calendar years of the end,
+ * widened a year at a time until they hold `fewGradesBelow` grades, but
+ * never past a third of the course's terms, so a thin end reads more of
+ * the data without turning into the course's middle (#717 review); one
+ * still short means no line (`courseTrendLine`).
+ * `ordered` starts at the end being read.
+ */
+function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
+  const edge = ordered[0];
+  if (edge === undefined) {
+    return [];
+  }
+  const maxTerms = Math.floor(ordered.length / 3);
+  const within = (years: number) =>
+    ordered.filter(
+      (point) => Math.abs(point.term.year - edge.term.year) < years,
+    );
+  const grades = (terms: readonly TrendPoint[]) =>
+    terms.reduce((sum, point) => sum + point.students, 0);
+  let terms = within(captionYears);
+  for (
+    let years = captionYears + 1;
+    grades(terms) < fewGradesBelow;
+    years += 1
+  ) {
+    const wider = within(years);
+    if (wider.length > maxTerms) {
+      break;
+    }
+    terms = wider;
+  }
+  return terms;
+}
+
+/**
+ * What the caption reads: the average of the course's first and last
+ * `captionYears` calendar years, widened at a thin end (`endTerms`), so it
+ * says what the data did rather than where the line's ends fall (#717). A
+ * course whose end is still under `fewGradesBelow` grades gets no line. A
+ * qualifying course spans at least `minYears` and each end holds at most a
+ * third of its terms, so the two never overlap.
+ */
+export function trendEnds(
+  points: readonly TrendPoint[],
+): { readonly early: PeriodAverage; readonly late: PeriodAverage } | undefined {
+  const early = periodAverage(endTerms(points));
+  const late = periodAverage([...endTerms(points.toReversed())].reverse());
+  return early === undefined || late === undefined
+    ? undefined
+    : { early, late };
 }
 
 /**
@@ -168,12 +342,25 @@ export function roundToTwentieth(value: number): number {
   return Math.round(value * 20) / 20;
 }
 
+/** Every UW course's grades over one end of the caption, summed. */
+export interface CampusPeriod {
+  readonly firstYear: number;
+  readonly lastYear: number;
+  /** The fall and spring terms summed, oldest first. */
+  readonly terms: readonly Term[];
+  readonly counts: GradeCounts;
+}
+
 /** What the course page draws and says about a qualifying course's trend. */
 export interface CourseTrend {
   readonly line: GpaLine;
+  /** The course's average over its first and last years. */
+  readonly early: PeriodAverage;
+  readonly late: PeriodAverage;
   /**
-   * How much the campus-wide line moved over the same terms, or undefined
-   * when campus grades for them couldn't be loaded.
+   * Every UW course's grades over the same years, or undefined when campus
+   * grades for them couldn't be loaded.
    */
-  readonly campusChange: number | undefined;
+  readonly campus:
+    { readonly early: CampusPeriod; readonly late: CampusPeriod } | undefined;
 }

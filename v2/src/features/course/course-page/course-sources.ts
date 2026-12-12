@@ -10,9 +10,10 @@ import {
   type TermBounds,
 } from "../../../domain/terms/timeframe.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import type {
-  FootnoteMark,
-  FootnoteRef,
+import {
+  footnoteMarks,
+  type FootnoteMark,
+  type FootnoteRef,
 } from "../../../domain/share/footnote-mark.ts";
 import type { SourcesBlock } from "../../../ui/sources-calculation/sources-block.ts";
 
@@ -22,6 +23,7 @@ export const sourcesAnchors = {
   selection: "sources-selection",
   cumulative: "sources-cumulative",
   compared: ["sources-course-1", "sources-course-2"],
+  campus: "sources-campus",
 } as const;
 
 /**
@@ -37,6 +39,39 @@ export const sourcesFootnotes = {
     { href: `#${sourcesAnchors.compared[1]}`, mark: "‡" },
   ],
 } as const satisfies Record<string, FootnoteRef | readonly FootnoteRef[]>;
+
+/** The course page's daggers, each with its own mark. */
+export interface CourseFootnotes {
+  readonly disclosure: FootnoteRef;
+  readonly selection: FootnoteRef;
+  readonly cumulative: FootnoteRef;
+  /** The GPA trend caption's campus figure, when the page shows one. */
+  readonly campus: FootnoteRef | undefined;
+}
+
+/**
+ * The course page's marks. Without the trend's campus footnote they are
+ * `sourcesFootnotes`'; with it the page has one more footnote, so the marks
+ * are handed out again in page order (`footnoteMarks`): † and ‡ unfiltered,
+ * †1 to †3 with a filter.
+ */
+export function courseFootnotes(options: {
+  readonly comparing: boolean;
+  readonly campus: boolean;
+}): CourseFootnotes {
+  const { comparing, campus } = options;
+  if (!campus) {
+    return { ...sourcesFootnotes, campus: undefined };
+  }
+  const marks = footnoteMarks(comparing ? 3 : 2);
+  const at = (index: number): FootnoteMark => marks[index] ?? "†";
+  return {
+    disclosure: { ...sourcesFootnotes.disclosure, mark: at(0) },
+    selection: { ...sourcesFootnotes.selection, mark: at(0) },
+    cumulative: { ...sourcesFootnotes.cumulative, mark: at(1) },
+    campus: { href: `#${sourcesAnchors.campus}`, mark: at(marks.length - 1) },
+  };
+}
 
 /** One GPA the page shows: its label, grades and per-term series. */
 export interface ShownGpa {
@@ -65,10 +100,13 @@ export function courseSourcesBlocks(input: {
   readonly cumulative: ShownGpa;
   readonly bounds: TermBounds | undefined;
   readonly sources: ReadonlyMap<number, TermSource>;
+  /** The page's marks; `sourcesFootnotes` when absent. */
+  readonly footnotes?: CourseFootnotes | undefined;
 }): readonly SourcesBlock[] {
   const { selection, cumulative, bounds, sources } = input;
+  const footnotes = input.footnotes ?? sourcesFootnotes;
   const cumulativeBlock: SourcesBlock = {
-    mark: sourcesFootnotes.disclosure.mark,
+    mark: footnotes.disclosure.mark,
     grades: cumulative.grades,
     nonLetter: cumulative.nonLetter,
     scopeLabel: cumulative.label,
@@ -87,14 +125,14 @@ export function courseSourcesBlocks(input: {
     selectionSourcesBlock({
       selection,
       anchorId: sourcesAnchors.selection,
-      mark: sourcesFootnotes.selection.mark,
+      mark: footnotes.selection.mark,
       bounds,
       sources,
     }),
     {
       ...cumulativeBlock,
       anchorId: sourcesAnchors.cumulative,
-      mark: sourcesFootnotes.cumulative.mark,
+      mark: footnotes.cumulative.mark,
     },
   ];
 }

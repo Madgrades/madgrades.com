@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-// PSYCH 202 is the fixture's course whose GPA by term qualifies for a trend
-// line (src/domain/course/gpa-trend.ts); COMP SCI 577 doesn't.
+// PSYCH 202 passes every trend rule but the step check (#717): its grades
+// moved in one step in 2015, so it gets no straight line. The fixture has
+// no course that qualifies; Container API tests draw the line and caption
+// (src/ui/gpa-trend/, src/ui/gpa-chart/).
 const psychology = "/courses/ngri/introduction-to-psychology";
 const algorithms = "/courses/gxsj/introduction-to-algorithms";
 
@@ -21,20 +23,17 @@ test.describe("GPA trend line in Labs", { tag: "@journey:flags" }, () => {
     await row.getByRole("button", { name: "Turn on" }).click();
     await expect(row).toHaveAttribute("data-flag-on", "");
 
+    // A step is not a straight line: PSYCH 202 gets none, and no caption.
     await page.goto(psychology);
     const card = page.locator("#gpa-by-term");
-    await expect(card.locator("[data-gpa-trend]")).toHaveText(
-      /^GPA rose from about \d\.\d{1,2} to \d\.\d{1,2} between 1996 and 2026\. Across all UW courses it (rose|fell) about \d\.\d{1,2} in that time\.\s*COVID-19 semesters$/,
-    );
-    // One line in each of the bars and dots layers; the dots one shows.
-    await expect(card.locator(".gpa-trend-line")).toHaveCount(2);
-    await expect(card.locator(".dots-layer .gpa-trend-line")).toBeVisible();
-    await expect(card.locator(".dots-layer .gpa-trend-band")).toBeVisible();
+    await expect(card).toBeVisible();
     await expect(page.locator("[data-experiments-pill]")).toHaveAccessibleName(
       "Labs 1: 1 experiment on",
     );
+    await expect(card.locator(".gpa-trend-line")).toHaveCount(0);
+    await expect(card.locator("[data-gpa-trend]")).toHaveCount(0);
 
-    // A course whose grades don't follow a line gets nothing.
+    // A course whose grades don't follow a line gets nothing either.
     await page.goto(algorithms);
     await expect(page.locator("#gpa-by-term")).toBeVisible();
     await expect(page.locator("[data-gpa-trend]")).toHaveCount(0);

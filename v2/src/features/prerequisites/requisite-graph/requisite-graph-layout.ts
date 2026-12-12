@@ -28,8 +28,8 @@ export interface GraphEdge {
 const lineLength = 27;
 
 /**
- * A title on up to two lines, broken at words, so a box never cuts it; a
- * word too long for a line, or a third line, carries on the second.
+ * A title on up to two lines, broken at words; what doesn't fit on the
+ * second ends in an ellipsis, so text never leaves its box.
  */
 export function titleLines(title: string): readonly string[] {
   const words = title.split(" ");
@@ -44,7 +44,17 @@ export function titleLines(title: string): readonly string[] {
     first = next;
   }
   const rest = words.slice(index).join(" ");
-  return rest === "" ? [first] : [first, rest];
+  if (rest === "") {
+    return [first];
+  }
+  // The second line ends in an ellipsis rather than leaving the box; the
+  // node's <title> has the whole name.
+  return [
+    first,
+    rest.length > lineLength
+      ? `${rest.slice(0, lineLength - 1).trimEnd()}…`
+      : rest,
+  ];
 }
 
 export interface GraphLayout {

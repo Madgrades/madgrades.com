@@ -494,6 +494,19 @@ a new entry, not an edit.
 
 ## Product
 
+- **Subjects and instructors sort by name, students, courses and last
+  term, never by GPA** (2026-12-12, #782). v1's /explore let visitors sort
+  subjects and instructors; v2 had dropped that. `/subjects` and
+  `/instructors` take `?sort=name|students|courses|recent` (subjects
+  default to A to Z, instructors to most students, as before), set by a
+  native select above the list that submits a GET form, so it works
+  without JavaScript and every sort has a shareable URL. There is no GPA
+  sort and no GPA in the rows (no grade hunting); each row says how many
+  courses and when last taught. Subjects (about 200) are all loaded and
+  sorted on the server; instructors (about 32,000) are sorted and paged by
+  api-v2 (Madgrades/api.madgrades.com#300). A bare `/explore` now lands on
+  `/subjects` instead of `/search`, and v1's `sort=gpa_total` becomes
+  `sort=students`.
 - **Enrollment history leaves out summer and counts each student once**
   (2026-12-11, #705). The course page's "Students enrolled each term"
   (Labs) charts fall and spring only. Summer runs in sessions of three to

@@ -497,7 +497,8 @@ the e2e fixture plus about 5%, and the `budget` project checks them in CI
 | --- | --- | --- |
 | Home | 28.3 KB | 29.7 KB |
 | Course PSYCH 202 | 75.6 KB | 79.4 KB |
-| Explore courses (redirects to search) | 32.6 KB | 34.3 KB |
+| Subjects (`/explore/courses` redirects here since #782; was search, 32.6 KB, budget 34.3 KB) | 36.4 KB | 38.2 KB |
+| Instructors (#782) | 26.7 KB | 28.0 KB |
 | Search ("psych") | 28.7 KB | 30.1 KB |
 | About | 24.3 KB | 25.5 KB |
 | Subject COMP SCI | 52.1 KB | 54.8 KB |

@@ -72,6 +72,21 @@ const explorePages: TimedPage[] = (
   }),
 );
 
+/** The directories in each sort; instructors page, so deep pages too (#782). */
+const directoryPages: TimedPage[] = [
+  ...(["students", "courses", "recent"] as const).map((sort) => ({
+    name: `subjects by ${sort}`,
+    path: `/subjects?sort=${sort}`,
+  })),
+  ...(["name", "courses", "recent"] as const).flatMap((sort) => {
+    const path = `/instructors?sort=${sort}`;
+    return [
+      { name: `instructors by ${sort} first`, path },
+      { name: `instructors by ${sort} last`, path, pick: "last" as const },
+    ];
+  }),
+];
+
 export const pages: readonly TimedPage[] = [
   { name: "home, cold process", path: "/", coldProcess: true },
   { name: "home", path: "/" },
@@ -116,6 +131,7 @@ export const pages: readonly TimedPage[] = [
     path: `/courses/${research990}?compareWith=${chem103}`,
   },
   ...explorePages,
+  ...directoryPages,
   {
     name: "explore courses, no minimums, last",
     path: "/explore/courses?min_gpa_total=0&min_count_avg=0",

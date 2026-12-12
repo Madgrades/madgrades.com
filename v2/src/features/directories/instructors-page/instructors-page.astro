@@ -9,6 +9,7 @@ import Pagination from "../../../ui/pagination/pagination.astro";
 import DirectoryChrome, {
   type DirectoryLetterItem,
 } from "../directory-chrome/directory-chrome.astro";
+import { defaultInstructorSort, sortUrlValue } from "../directory-sort.ts";
 import { alphabet, type Letter } from "../letter-index.ts";
 import type {
   InstructorsDirectory,
@@ -29,9 +30,15 @@ const urlFor = (changes: Partial<InstructorsDirectoryQuery>) => {
     letter: next.letter,
     subjects: next.subjects,
     instructors: next.instructors,
+    // A search or letter has its own order.
+    sort:
+      next.query === "" && next.letter === undefined
+        ? sortUrlValue(next.sort, defaultInstructorSort)
+        : undefined,
     page: next.page === 1 ? undefined : next.page,
   })}`;
 };
+const sorted = query.query === "" && query.letter === undefined;
 const chips = [
   ...directory.subjects.map((subject) => ({
     label: subject.label,
@@ -106,6 +113,25 @@ const letterItems: DirectoryLetterItem[] = [
     }}
     letters={letterItems}
     lettersLabel={t(m.letterNav)}
+    sort={
+      sorted
+        ? {
+            action: "/instructors",
+            current: query.sort,
+            fallback: defaultInstructorSort,
+            keep: [
+              ...query.subjects.map((code) => ({
+                name: "subjects",
+                value: code,
+              })),
+              ...query.instructors.map((id) => ({
+                name: "instructors",
+                value: id,
+              })),
+            ],
+          }
+        : undefined
+    }
   />
 
   <div class="results" data-instructors-results>
@@ -142,6 +168,7 @@ const letterItems: DirectoryLetterItem[] = [
               href={entry.href}
               grades={entry.grades}
               graded={entry.graded}
+              activity={entry.activity}
             />
           </li>
         ))}

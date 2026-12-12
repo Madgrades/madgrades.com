@@ -3,7 +3,14 @@
 // (/subjects and /instructors). Keeps heading rhythm, tonal search controls,
 // and 44px touch targets cohesive while preserving each directory's underlying
 // anchor-jump or server-paginated behavior.
+import { t } from "../../../i18n/i18n.ts";
 import Icon from "../../../ui/icon/icon.astro";
+import {
+  directorySorts,
+  sortUrlValue,
+  type DirectorySort,
+} from "../directory-sort.ts";
+import { directorySortMessages as sortMessages } from "../directory-sort.messages.ts";
 
 export interface DirectoryLetterItem {
   readonly label: string;
@@ -38,6 +45,21 @@ export interface DirectorySearch {
   readonly showClear: boolean;
   readonly filterKey: "subjects" | "instructors";
   readonly showSpinner?: boolean | undefined;
+  /** Parameters a submitted search keeps, such as the sort. */
+  readonly keep?:
+    readonly { readonly name: string; readonly value: string }[] | undefined;
+}
+
+/**
+ * The sort dropdown above the list: a GET form, so it works without
+ * JavaScript, with the page's other parameters as hidden fields.
+ */
+export interface DirectorySortControl {
+  readonly action: string;
+  readonly current: DirectorySort;
+  /** The page's default, which its URLs leave out. */
+  readonly fallback: DirectorySort;
+  readonly keep: readonly { readonly name: string; readonly value: string }[];
 }
 
 interface Props {
@@ -48,6 +70,7 @@ interface Props {
   lettersLabel: string;
   lettersHidden?: boolean | undefined;
   lettersDataAttr?: "subjects" | undefined;
+  sort?: DirectorySortControl | undefined;
 }
 
 const {
@@ -58,8 +81,15 @@ const {
   lettersLabel,
   lettersHidden = false,
   lettersDataAttr,
+  sort,
 } = Astro.props;
 
+const sortLabels: Readonly<Record<DirectorySort, string>> = {
+  name: t(sortMessages.name),
+  students: t(sortMessages.students),
+  courses: t(sortMessages.courses),
+  recent: t(sortMessages.recent),
+};
 const hasCurrentLetter = letters.some((item) => item.current === true);
 ---
 
@@ -94,6 +124,9 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
         search.filterKey === "instructors" ? "" : undefined
       }
     >
+      {search.keep?.map((field) => (
+        <input type="hidden" name={field.name} value={field.value} />
+      ))}
       <label class="visually-hidden" for={search.inputId}>
         {search.label}
       </label>
@@ -114,9 +147,7 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
           type="button"
           class="search-clear"
           aria-label={search.clearLabel}
-          data-subjects-clear={
-            search.filterKey === "subjects" ? "" : undefined
-          }
+          data-subjects-clear={search.filterKey === "subjects" ? "" : undefined}
           data-instructors-clear={
             search.filterKey === "instructors" ? "" : undefined
           }
@@ -154,31 +185,65 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
   )}
 </div>
 
-{hasCurrentLetter && (
-  <script is:inline>
-    (() => {
-      const bar = document.querySelector(".directory-chrome .letters");
-      const active = bar?.querySelector('[aria-current="page"]');
-      if (!(bar instanceof HTMLElement) || !(active instanceof HTMLElement)) {
-        return;
-      }
-      if (bar.scrollWidth <= bar.clientWidth) {
-        return;
-      }
-      const barRect = bar.getBoundingClientRect();
-      const activeRect = active.getBoundingClientRect();
-      const target =
-        activeRect.left -
-        barRect.left +
-        bar.scrollLeft -
-        (bar.clientWidth - activeRect.width) / 2;
-      bar.scrollLeft = Math.max(
-        0,
-        Math.min(target, bar.scrollWidth - bar.clientWidth),
-      );
-    })();
-  </script>
+{sort !== undefined && (
+  <form class="sort-form" action={sort.action} method="get">
+    {sort.keep.map((field) => (
+      <input type="hidden" name={field.name} value={field.value} />
+    ))}
+    <label class="sort-label" for="directory-sort">
+      {t(sortMessages.sortBy)}
+    </label>
+    <select
+      id="directory-sort"
+      class="field-input sort-select"
+      name="sort"
+      data-directory-sort
+    >
+      {directorySorts.map((value) => (
+        <option
+          value={sortUrlValue(value, sort.fallback) ?? ""}
+          selected={value === sort.current}
+        >
+          {sortLabels[value]}
+        </option>
+      ))}
+    </select>
+    <noscript>
+      <button class="sort-apply" type="submit">
+        {t(sortMessages.apply)}
+      </button>
+    </noscript>
+  </form>
 )}
+
+{sort !== undefined && <script>
+  import { watchSortSelect } from "./sort-navigation.ts";
+  watchSortSelect();
+</script>}
+
+{hasCurrentLetter && <script is:inline>
+  (() => {
+    const bar = document.querySelector(".directory-chrome .letters");
+    const active = bar?.querySelector('[aria-current="page"]');
+    if (!(bar instanceof HTMLElement) || !(active instanceof HTMLElement)) {
+      return;
+    }
+    if (bar.scrollWidth <= bar.clientWidth) {
+      return;
+    }
+    const barRect = bar.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    const target =
+      activeRect.left -
+      barRect.left +
+      bar.scrollLeft -
+      (bar.clientWidth - activeRect.width) / 2;
+    bar.scrollLeft = Math.max(
+      0,
+      Math.min(target, bar.scrollWidth - bar.clientWidth),
+    );
+  })();
+</script>}
 
 <style>
   .head {
@@ -331,6 +396,38 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
     background: var(--color-accent-soft);
   }
 
+  .sort-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+  }
+
+  .sort-label {
+    flex-shrink: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .sort-select {
+    width: auto;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .sort-apply {
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-tint);
+    border: 0;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
   .letters[hidden],
   .letter-link[hidden] {
     display: none;
@@ -377,6 +474,14 @@ const hasCurrentLetter = letters.some((item) => item.current === true);
 
     .letters::-webkit-scrollbar {
       display: none;
+    }
+
+    .sort-form {
+      margin-top: 0;
+    }
+
+    .sort-select {
+      flex: 1;
     }
 
     .letter-link {

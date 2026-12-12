@@ -100,6 +100,12 @@ msgstr "{count, plural, one {# course lists it} other {# courses list it}}"
 msgid "termDetail.courseCount"
 msgstr "{count, plural, one {# course offered} other {# courses offered}}"
 
+#. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
+#. js-lingui-explicit-id
+#: src/ui/directory-row/directory-row.messages.ts
+msgid "directoryRow.courses"
+msgstr "{count, plural, one {# course} other {# courses}}"
+
 #. How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -110,6 +116,12 @@ msgstr "{count, plural, one {# course} other {# courses}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
 msgstr "{count, plural, one {# course} other {# courses}}"
+
+#. Under a subject's or instructor's name in the /subjects and /instructors lists: how many courses the subject lists or the instructor taught, in every semester, and the newest semester one was taught, such as '48 courses · last taught Fall 2025'.
+#. js-lingui-explicit-id
+#: src/ui/directory-row/directory-row.messages.ts
+msgid "directoryRow.coursesLastTaught"
+msgstr "{count, plural, one {# course} other {# courses}} · last taught {term}"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3044,10 +3056,22 @@ msgstr "More below"
 msgid "comparePicker.mostCommonGrade"
 msgstr "Most common: {grade}"
 
+#. Sort choice: the subjects that list the most courses, or the instructors who taught the most courses, first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.courses"
+msgstr "Most courses"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
 msgstr "Most graded"
+
+#. Sort choice: the subjects or instructors that gave the most A to F grades, in every semester, first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.students"
+msgstr "Most students graded"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -3068,6 +3092,12 @@ msgstr "Name it Madgrades, paste the link and choose Add."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok3"
 msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
+
+#. Sort choice: subjects or instructors alphabetically.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.name"
+msgstr "Name, A to Z"
 
 #. Short pill badge in the bar on madgrades.com for visitors who get the new design
 #. js-lingui-explicit-id
@@ -4486,9 +4516,21 @@ msgstr "Some plans and school accounts don't allow custom connectors. If you can
 msgid "error.title"
 msgstr "Something went wrong"
 
+#. Button beside the sort dropdown, shown only when JavaScript is off; it reloads the list in the picked order.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.apply"
+msgstr "Sort"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.sortBy"
+msgstr "Sort by"
+
+#. Label of the dropdown above the /subjects and /instructors lists that picks their order.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.sortBy"
 msgstr "Sort by"
 
 #. Table column header for per-term PDF and CSV source links.
@@ -4776,6 +4818,12 @@ msgstr "Taught by {name} ({firstYear} to {lastYear})"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.matchedInstructor.year"
 msgstr "Taught by {name} ({year})"
+
+#. Sort choice: the subjects or instructors with a course in the newest semester first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.recent"
+msgstr "Taught most recently"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts

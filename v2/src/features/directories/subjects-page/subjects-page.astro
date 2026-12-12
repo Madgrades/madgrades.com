@@ -1,11 +1,17 @@
 ---
-// All UW-Madison subjects A to Z in the almanac index style, each with a mini
-// grade histogram and no GPA number.
+// All UW-Madison subjects in the almanac index style, each with a mini grade
+// histogram and no GPA number: A to Z under letters, or one list in another
+// sort.
 import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import DirectoryChrome, {
   type DirectoryLetterItem,
 } from "../directory-chrome/directory-chrome.astro";
+import {
+  defaultSubjectSort,
+  sortUrlValue,
+  type DirectorySort,
+} from "../directory-sort.ts";
 import type { SubjectsDirectory } from "../load-subjects-directory.ts";
 import {
   formatFilteredCount,
@@ -16,11 +22,19 @@ import { subjectsPageMessages as m } from "./subjects-page.messages.ts";
 
 interface Props {
   directory: SubjectsDirectory;
+  sort: DirectorySort;
   query?: string | undefined;
 }
-const { directory, query = "" } = Astro.props;
+const { directory, sort, query = "" } = Astro.props;
 
-const groups = directory.groups.map((group) => {
+const byLetter = sort === "name";
+const sortValue = sortUrlValue(sort, defaultSubjectSort);
+// Another sort is one list: a group without a letter, which the filter
+// script shows and hides like any other.
+const sourceGroups = byLetter
+  ? directory.groups
+  : [{ letter: "", items: directory.sorted }];
+const groups = sourceGroups.map((group) => {
   const items = group.items.map((subject) => {
     const filterText = subjectSearchText(subject);
     return {
@@ -49,12 +63,14 @@ const initialSubtitle = formatFilteredCount(
   query,
   countTemplates,
 );
-const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
-  label: group.letter,
-  href: `#letter-${group.letter}`,
-  letterKey: group.letter,
-  hidden: !group.visible,
-}));
+const letterItems: DirectoryLetterItem[] = !byLetter
+  ? []
+  : groups.map((group) => ({
+      label: group.letter,
+      href: `#letter-${group.letter}`,
+      letterKey: group.letter,
+      hidden: !group.visible,
+    }));
 ---
 
 <div class="container subjects-directory">
@@ -76,11 +92,18 @@ const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
       clearLabel: t(m.clear),
       showClear: query !== "",
       filterKey: "subjects",
+      keep: sortValue === undefined ? [] : [{ name: "sort", value: sortValue }],
     }}
     letters={letterItems}
     lettersLabel={t(m.jumpNav)}
     lettersHidden={visibleCount === 0}
     lettersDataAttr="subjects"
+    sort={{
+      action: "/subjects",
+      current: sort,
+      fallback: defaultSubjectSort,
+      keep: query === "" ? [] : [{ name: "q", value: query }],
+    }}
   />
 
   <p class="empty" data-subjects-empty hidden={visibleCount > 0}>
@@ -92,13 +115,13 @@ const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
       {groups.map((group) => (
         <section
           class="group"
-          id={`letter-${group.letter}`}
+          id={byLetter ? `letter-${group.letter}` : undefined}
           data-subject-group
-          data-letter={group.letter}
+          data-letter={byLetter ? group.letter : undefined}
           hidden={!group.visible}
         >
-          <h2 class="group-letter">{group.letter}</h2>
-          <ol class="index">
+          {byLetter && <h2 class="group-letter">{group.letter}</h2>}
+          <ol class:list={["index", { ranked: !byLetter }]}>
             {group.items.map(({ subject, filterText, visible }) => (
               <li
                 data-subject-item
@@ -111,6 +134,7 @@ const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
                   href={subject.href}
                   grades={subject.grades}
                   graded={subject.graded}
+                  activity={subject}
                 />
               </li>
             ))}
@@ -158,6 +182,12 @@ const letterItems: DirectoryLetterItem[] = groups.map((group) => ({
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* A ranked list reads top to bottom, not across two columns. */
+  .index.ranked {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 44rem;
   }
 
   .empty {

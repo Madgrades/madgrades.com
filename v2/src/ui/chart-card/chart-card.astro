@@ -20,9 +20,14 @@ interface Props {
   class?: string;
   /** Marks the card as a chart a filter change replaces (filter-loading.ts). */
   filterResults?: boolean;
-  /** Shows a Chart | Table toggle when the card contains a semantic table. */
+  /** Shows a Bars | Table toggle when the card contains a semantic table. */
   tableToggle?: boolean;
-  /** Shows Dots | Bars | Table (defaulting to Dots) instead of Chart | Table (for GPA by term). */
+  /**
+   * Where a downloaded CSV says the data comes from; the Registrar's grade
+   * reports by default.
+   */
+  csvSource?: string | undefined;
+  /** Shows Dots | Bars | Table (defaulting to Dots) instead of Bars | Table (for GPA by term). */
   dotsToggle?: boolean;
 }
 const {
@@ -34,6 +39,7 @@ const {
   filterResults = false,
   tableToggle = true,
   dotsToggle = false,
+  csvSource = t(m.csvSourceValue),
 } = Astro.props;
 
 const csvFilename = buildDownloadStem(
@@ -106,7 +112,7 @@ const hasToolbar =
                 aria-pressed="true"
               >
                 <Icon name="chart" size={14} />
-                <span>{t(m.chart)}</span>
+                <span>{t(m.bars)}</span>
               </button>
             )}
             <button
@@ -132,7 +138,7 @@ const hasToolbar =
               t(m.csvChart),
               t(m.csvPage),
               t(m.csvSource),
-              t(m.csvSourceValue),
+              csvSource,
             ])}
             aria-label={t(m.downloadCsv)}
             title={t(m.downloadCsv)}
@@ -414,6 +420,69 @@ const hasToolbar =
     color: var(--color-text);
     background: var(--color-surface);
     box-shadow: var(--shadow-subtle);
+  }
+
+  /* A table row's sources: its report PDF, CSV rows and a report link, and
+     a value's dagger to its row in the card's citation list. */
+  .chart-card :global(.term-cite) {
+    position: relative;
+    top: -0.4em;
+    display: inline-block;
+    padding: 0.2em 0.3em;
+    font-size: 0.75em;
+    line-height: 1;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .chart-card :global(.term-cite:hover) {
+    color: var(--color-link-accent);
+  }
+
+  .chart-card :global(.source-cell-inner) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    color: var(--color-text-muted);
+  }
+
+  .chart-card :global(.source-cell a) {
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 2px;
+  }
+
+  .chart-card :global(.source-cell a:hover) {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .chart-card :global(.source-cell .source-report-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    color: var(--color-text-faint);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  .chart-card :global(.source-cell .source-report-btn:hover) {
+    background: var(--color-tint);
+  }
+
+  @media (max-width: 767px) {
+    .chart-card :global(.source-cell) {
+      white-space: normal;
+    }
+
+    .chart-card :global(.source-cell-inner) {
+      flex-wrap: wrap;
+      gap: 0.15rem 0.25rem;
+    }
   }
 
   .chart-card[data-view="table"] :global(figure) {

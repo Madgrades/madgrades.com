@@ -58,4 +58,9 @@ export interface CourseView {
   readonly cumulativeGpaSeries: readonly GpaPoint[];
   /** Per-term provenance links back to Registrar PDFs and CSV rows. */
   readonly termSources?: readonly TermSource[] | undefined;
+  /**
+   * Where each term's enrollment comes from in the Departmental
+   * Instructional Reports, summers included; empty until the API has them.
+   */
+  readonly enrollmentSources?: readonly TermSource[] | undefined;
 }

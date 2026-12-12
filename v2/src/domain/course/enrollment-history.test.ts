@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { enrollmentByTerm, offeringStudents } from "./enrollment-history.ts";
+import {
+  enrollmentByTerm,
+  enrollmentFrom,
+  offeringStudents,
+} from "./enrollment-history.ts";
 
 const lec = (enrollment: number | undefined) => ({
   component: "LEC",
@@ -52,6 +56,32 @@ describe("enrollmentByTerm", () => {
     ]);
   });
 
+  it("tells a term the course wasn't offered from one with no count", () => {
+    const points = enrollmentByTerm([
+      { termCode: 1244, sections: [lec(25)] },
+      { termCode: 1252, sections: [lec(undefined)] },
+      { termCode: 1262, sections: [lec(40)] },
+    ]);
+    expect(
+      points.map((p) =>
+        p.students === undefined ? p.missing : String(p.students),
+      ),
+    ).toEqual(["25", "no-count", "not-offered", "40"]);
+  });
+
+  it("marks counts after the newest graded term as so far", () => {
+    const points = enrollmentByTerm(
+      [
+        { termCode: 1264, sections: [lec(25)] },
+        { termCode: 1272, sections: [lec(18)] },
+      ],
+      1264,
+    );
+    expect(
+      points.map((p) => (p.students === undefined ? undefined : p.soFar)),
+    ).toEqual([false, true]);
+  });
+
   it("adds a term's offerings together", () => {
     const points = enrollmentByTerm([
       { termCode: 1252, sections: [lec(30)] },
@@ -71,5 +101,22 @@ describe("enrollmentByTerm", () => {
 
   it("is empty with no offerings", () => {
     expect(enrollmentByTerm([])).toEqual([]);
+  });
+});
+
+describe("enrollmentFrom", () => {
+  const points = enrollmentByTerm([
+    { termCode: 1244, sections: [lec(25)] },
+    { termCode: 1252, sections: [lec(undefined)] },
+    { termCode: 1254, sections: [lec(30)] },
+  ]);
+
+  it("starts at the first count on or after the term", () => {
+    expect(enrollmentFrom(points, 1246).map((p) => p.term.code)).toEqual([
+      1254,
+    ]);
+    expect(enrollmentFrom(points, 1232)).toHaveLength(3);
+    expect(enrollmentFrom(points, undefined)).toHaveLength(3);
+    expect(enrollmentFrom(points, 1262)).toEqual([]);
   });
 });

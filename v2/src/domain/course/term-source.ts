@@ -15,10 +15,20 @@ export interface TermSource {
   readonly rawCsvUrl: string;
 }
 
+/**
+ * Which of a term's Registrar reports a source points into: the grade
+ * report, or the Departmental Instructional Report enrollment counts come
+ * from (opened inline at `/sources/pdf` and `/sources/dir`).
+ */
+export type CitedReport = "grades" | "instructional";
+
 export const PDF_ARCHIVE_URL =
   "https://github.com/Madgrades/madgrades-pdf-archive";
 export const COURSE_DATA_URL =
   "https://github.com/Madgrades/madgrades-course-data";
+/** The Departmental Instructional Reports' folders in the two archives. */
+export const DIR_PDF_ARCHIVE_URL = `${PDF_ARCHIVE_URL}/tree/main/dir`;
+export const DIR_COURSE_DATA_URL = `${COURSE_DATA_URL}/tree/main/clean/dir`;
 
 /**
  * Formats a PDF page range as "p. 110" for a single page or "pp. 110–111"
@@ -69,21 +79,24 @@ export function findTermSource(
 
 /**
  * Returns the same-origin inline PDF viewer path (`/sources/pdf/<term>.pdf` or
- * `/sources/pdf/<term>.pdf#page=<N>`) so browsers open the registrar PDF inline
+ * `/sources/pdf/<term>.pdf#page=<N>`; `/sources/dir/` for an Instructional
+ * Report) so browsers open the registrar PDF inline
  * rather than downloading an `application/octet-stream` blob from
  * raw.githubusercontent.com.
  */
 export function inlinePdfHref(
   source: Pick<TermSource, "termCode" | "pdfPageStart" | "pdfUrl">,
+  report: CitedReport = "grades",
 ): string | undefined {
   if (source.pdfUrl === "") {
     return undefined;
   }
   if (Number.isInteger(source.termCode) && source.termCode > 0) {
+    const path = `/sources/${report === "grades" ? "pdf" : "dir"}/${String(source.termCode)}.pdf`;
     if (Number.isInteger(source.pdfPageStart) && source.pdfPageStart > 0) {
-      return `/sources/pdf/${String(source.termCode)}.pdf#page=${String(source.pdfPageStart)}`;
+      return `${path}#page=${String(source.pdfPageStart)}`;
     }
-    return `/sources/pdf/${String(source.termCode)}.pdf`;
+    return path;
   }
   return source.pdfUrl;
 }

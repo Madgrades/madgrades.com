@@ -32,6 +32,13 @@ export function gradesFromCounts(counts: GradeCounts): Grades {
   return gradedTotal(counts) > 0 ? { kind: "graded", counts } : noGrades;
 }
 
+/**
+ * Below this many A to F grades a GPA's standard error is about 0.15 or
+ * more, so charts mark it as resting on few grades (docs/DESIGN.md,
+ * "Charts and statistics", rule 4).
+ */
+export const fewGradesBelow = 30;
+
 /** How many A to F grades the counts hold. */
 export function gradedTotal(counts: GradeCounts): number {
   return gpaGrades.reduce((sum, grade) => sum + counts[grade], 0);

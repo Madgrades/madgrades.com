@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { termFromCode, type Term } from "../../domain/terms/term.ts";
 import GpaChart from "./gpa-chart.astro";
+import { isLabelledTerm } from "./gpa-chart-rows.ts";
 
 const termOf = (code: number): Term => {
   const found = termFromCode(code);
@@ -21,6 +22,7 @@ describe("GpaChart", () => {
             name: "Cumulative",
             tone: "primary",
             values: [3.1, undefined, 3.2],
+            graded: [100, undefined, 100],
           },
         ],
       },
@@ -36,15 +38,27 @@ describe("GpaChart", () => {
     const one = await container.renderToString(GpaChart, {
       props: {
         terms: ["Fall 2020", "Spring 2021"],
-        series: [{ name: "A", tone: "primary", values: [3, 3.1] }],
+        series: [
+          { name: "A", tone: "primary", values: [3, 3.1], graded: [100, 100] },
+        ],
       },
     });
     const two = await container.renderToString(GpaChart, {
       props: {
         terms: ["Fall 2020", "Spring 2021"],
         series: [
-          { name: "First course", tone: "primary", values: [3, 3.1] },
-          { name: "Second course", tone: "compare", values: [2.5, 2.6] },
+          {
+            name: "First course",
+            tone: "primary",
+            values: [3, 3.1],
+            graded: [100, 100],
+          },
+          {
+            name: "Second course",
+            tone: "compare",
+            values: [2.5, 2.6],
+            graded: [100, 100],
+          },
         ],
       },
     });
@@ -63,8 +77,18 @@ describe("GpaChart", () => {
     const props = {
       terms: ["Fall 2020", "Spring 2021"],
       series: [
-        { name: "First course", tone: "primary" as const, values: [3, 3.1] },
-        { name: "Second course", tone: "compare" as const, values: [2.5, 2.6] },
+        {
+          name: "First course",
+          tone: "primary" as const,
+          values: [3, 3.1],
+          graded: [100, 100],
+        },
+        {
+          name: "Second course",
+          tone: "compare" as const,
+          values: [2.5, 2.6],
+          graded: [100, 100],
+        },
       ],
     };
     const first = await container.renderToString(GpaChart, { props });
@@ -77,6 +101,29 @@ describe("GpaChart", () => {
   });
 });
 
+describe("GpaChart grade counts", () => {
+  it("gives each term's grade count and marks a GPA on fewer than 30", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: ["Fall 2020", "Spring 2021"],
+        series: [
+          {
+            name: "Whole course",
+            tone: "primary",
+            values: [3.1, 3.4],
+            graded: [412, 12],
+          },
+        ],
+      },
+    });
+    expect(html).toContain("Average GPA: 3.10 (412 grades)");
+    expect(html).toContain("Average GPA: 3.40 (only 12 grades)");
+    expect(html.match(/class="mark primary few"/g)).toHaveLength(1);
+    expect(html.match(/class="bar-gpa few"/g)).toHaveLength(1);
+  });
+});
+
 describe("GpaChart tooltips", () => {
   it("gives each term a focusable column with every series GPA", async () => {
     const container = await AstroContainer.create();
@@ -84,8 +131,18 @@ describe("GpaChart tooltips", () => {
       props: {
         terms: ["Fall 2020", "Spring 2021"],
         series: [
-          { name: "Cumulative", tone: "primary", values: [3.04, 3.1] },
-          { name: "OLSON", tone: "compare", values: [undefined, 3.5] },
+          {
+            name: "Cumulative",
+            tone: "primary",
+            values: [3.04, 3.1],
+            graded: [100, 100],
+          },
+          {
+            name: "OLSON",
+            tone: "compare",
+            values: [undefined, 3.5],
+            graded: [undefined, 100],
+          },
         ],
       },
     });
@@ -102,7 +159,9 @@ describe("GpaChart tooltips", () => {
     const html = await container.renderToString(GpaChart, {
       props: {
         terms: ["Fall 2020"],
-        series: [{ name: "Cumulative", tone: "primary", values: [3.2] }],
+        series: [
+          { name: "Cumulative", tone: "primary", values: [3.2], graded: [100] },
+        ],
       },
     });
     expect(html.match(/class="bar-gpa[ "]/g)).toHaveLength(1);
@@ -135,7 +194,14 @@ describe("GpaChart tooltips", () => {
       props: {
         terms: ["Fall 2025", "Spring 2026"],
         termCodes: [1262, 1264],
-        series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            values: [3.1, 3.3],
+            graded: [100, 100],
+          },
+        ],
         sources,
         reportable: true,
       },
@@ -183,8 +249,18 @@ describe("GpaChart tooltips", () => {
         terms: ["Fall 2025", "Spring 2026"],
         termCodes: [1262, 1264],
         series: [
-          { name: "Course cumulative", tone: "primary", values: [3.1, 3.3] },
-          { name: "MARC RENAULT", tone: "compare", values: [undefined, 3.45] },
+          {
+            name: "Course cumulative",
+            tone: "primary",
+            values: [3.1, 3.3],
+            graded: [100, 100],
+          },
+          {
+            name: "MARC RENAULT",
+            tone: "compare",
+            values: [undefined, 3.45],
+            graded: [undefined, 100],
+          },
         ],
         sources,
         reportable: true,
@@ -208,7 +284,9 @@ describe("GpaChart tooltips", () => {
       props: {
         terms: ["Fall 2025"],
         termCodes: [1262],
-        series: [{ name: "Cumulative", tone: "primary", values: [3.1] }],
+        series: [
+          { name: "Cumulative", tone: "primary", values: [3.1], graded: [100] },
+        ],
         sources: new Map(),
       },
     });
@@ -225,6 +303,7 @@ describe("GpaChart tooltips", () => {
             name: "Cumulative",
             tone: "primary",
             values: [2.85, 3.05, undefined, 3.25],
+            graded: [100, 100, undefined, 100],
           },
         ],
       },
@@ -248,7 +327,14 @@ describe("GpaChart tooltips", () => {
           "/courses/gxsj/introduction-to-algorithms",
         ],
         selectedTermCode: 1254,
-        series: [{ name: "Cumulative", tone: "primary", values: [3.1, 3.3] }],
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            values: [3.1, 3.3],
+            graded: [100, 100],
+          },
+        ],
       },
     });
     expect(html).toContain("has-selection");
@@ -285,11 +371,17 @@ describe("GpaChart tooltips", () => {
         termCodes: [1254, 1262, 1264],
         // The instructor taught Spring 2025 and Spring 2026 only.
         series: [
-          { name: "Cumulative", tone: "primary", values: [3.0, 3.1, 3.3] },
+          {
+            name: "Cumulative",
+            tone: "primary",
+            values: [3.0, 3.1, 3.3],
+            graded: [100, 100, 100],
+          },
           {
             name: "Marc Renault",
             tone: "compare",
             values: [3.2, undefined, 3.6],
+            graded: [100, undefined, 100],
           },
         ],
         sources: new Map([
@@ -320,7 +412,9 @@ describe("GpaChart tooltips", () => {
       props: {
         terms: ["Spring 2026"],
         termCodes: [1264],
-        series: [{ name: "Cumulative", tone: "primary", values: [3.3] }],
+        series: [
+          { name: "Cumulative", tone: "primary", values: [3.3], graded: [100] },
+        ],
       },
     });
     expect(html).not.toContain("term-cite");
@@ -337,6 +431,7 @@ describe("GpaChart tooltips", () => {
           name: "All semesters",
           tone: "primary" as const,
           values: [2.8, 2.85, 2.9, 3.2, 3.1, 3.1, 3.05, 3.1],
+          graded: [100, 100, 100, 100, 100, 100, 100, 100],
         },
       ],
     };
@@ -364,6 +459,23 @@ describe("GpaChart tooltips", () => {
     // The line runs from the first column's centre to the last's.
     expect(withTrend).toMatch(
       /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,
+    );
+  });
+});
+
+describe("isLabelledTerm", () => {
+  it("always labels the first and last terms, every nth between", () => {
+    // 60 terms, every 2nd: 0, then 3, 5, ..., 59 (1 gives way to 0).
+    const shown = [...Array(60).keys()].filter((i) => isLabelledTerm(i, 60, 2));
+    expect(shown[0]).toBe(0);
+    expect(shown[1]).toBe(3);
+    expect(shown.at(-1)).toBe(59);
+    // 9 terms, every 4th: the grid from the end (8, 4, 0) already has 0.
+    expect([...Array(9).keys()].filter((i) => isLabelledTerm(i, 9, 4))).toEqual(
+      [0, 4, 8],
+    );
+    expect([...Array(5).keys()].filter((i) => isLabelledTerm(i, 5, 1))).toEqual(
+      [0, 1, 2, 3, 4],
     );
   });
 });

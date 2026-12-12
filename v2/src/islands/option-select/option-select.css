@@ -1,5 +1,7 @@
+/* A long chosen value ends in an ellipsis instead of being cut mid-word. */
 .option-select-input {
   cursor: pointer;
+  text-overflow: ellipsis;
 }
 
 /* The chosen value reads as the field's text, not a faint placeholder. */

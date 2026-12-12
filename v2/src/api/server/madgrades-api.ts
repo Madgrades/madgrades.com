@@ -23,6 +23,13 @@ import {
   SearchPageSort,
 } from "../../gen/madgrades/v2/search_page_pb.ts";
 import { InstructorPageService } from "../../gen/madgrades/v2/instructor_page_pb.ts";
+import { ProgramService } from "../../gen/madgrades/v2/program_pb.ts";
+import { ProgramPageService } from "../../gen/madgrades/v2/program_page_pb.ts";
+import type { MajorSummary, MajorView } from "../../domain/program/major.ts";
+import {
+  majorSummaryFromWire,
+  majorViewFromWire,
+} from "../wire/program-wire.ts";
 import { SubjectService } from "../../gen/madgrades/v2/subject_pb.ts";
 import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { TermService } from "../../gen/madgrades/v2/term_pb.ts";
@@ -133,6 +140,8 @@ export class MadgradesApi {
   readonly #instructors;
   readonly #searchPages;
   readonly #instructorPages;
+  readonly #programs;
+  readonly #programPages;
   readonly #subjects;
   readonly #subjectPages;
   readonly #terms;
@@ -157,6 +166,8 @@ export class MadgradesApi {
     this.#instructors = createClient(InstructorService, transport);
     this.#searchPages = createClient(SearchPageService, transport);
     this.#instructorPages = createClient(InstructorPageService, transport);
+    this.#programs = createClient(ProgramService, transport);
+    this.#programPages = createClient(ProgramPageService, transport);
     this.#subjects = createClient(SubjectService, transport);
     this.#subjectPages = createClient(SubjectPageService, transport);
     this.#terms = createClient(TermService, transport);
@@ -242,6 +253,8 @@ export class MadgradesApi {
       instructors: this.#instructors,
       searchPages: this.#searchPages,
       instructorPages: this.#instructorPages,
+      programs: this.#programs,
+      programPages: this.#programPages,
       subjects: this.#subjects,
       subjectPages: this.#subjectPages,
       terms: this.#terms,
@@ -465,6 +478,50 @@ export class VisitorApi {
           .getInstructorGrades({ name: `instructors/${id}/grades` }, o)
           .then(instructorOfferingsFromWire),
       ).then((offerings) => offerings ?? []),
+    );
+  }
+
+  /**
+   * Every major the newest Guide prints whose requirements Madgrades found,
+   * in its order. ListPrograms pages by
+   * token, so the pages are read one after another; the answer is cached by
+   * data version.
+   */
+  majors(): Promise<readonly MajorSummary[]> {
+    return this.#cached(
+      "majors",
+      async (o) => {
+        const majors: MajorSummary[] = [];
+        let pageToken = "";
+        do {
+          const page = await this.#api.clients.programs.listPrograms(
+            { pageSize: maxPageSize, pageToken, filter: "kind = KIND_MAJOR" },
+            o,
+          );
+          majors.push(
+            ...page.programs
+              .filter((program) => program.found)
+              .map(majorSummaryFromWire),
+          );
+          pageToken = page.nextPageToken;
+        } while (pageToken !== "");
+        return majors;
+      },
+      "metadata",
+    );
+  }
+
+  /**
+   * Everything a program's page shows, in one call. Undefined when the
+   * program doesn't exist.
+   */
+  majorPage(slug: string): Promise<MajorView | undefined> {
+    return this.#cached(`major-page:${slug}`, (o) =>
+      notFoundAsUndefined(
+        this.#api.clients.programPages
+          .showProgramPage({ name: `programs/${slug}` }, o)
+          .then(majorViewFromWire),
+      ),
     );
   }
 

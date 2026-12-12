@@ -1,0 +1,353 @@
+---
+// A major's page: its name, a notice that it isn't official, one order
+// through its core courses, then its requirement groups as the Guide groups
+// them, each course a card with its grades, and the Guide cited below.
+import type { MajorView } from "../../../domain/program/major.ts";
+import { t } from "../../../i18n/i18n.ts";
+import CourseCard from "../../../ui/course-card/course-card.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import { majorPageMessages as m } from "./major-page.messages.ts";
+import { majorSections, shownLines } from "./major-sections.ts";
+
+interface Props {
+  major: MajorView;
+}
+const { major } = Astro.props;
+const { groups, order } = majorSections(major);
+const citation = major.citation;
+const guideHref =
+  citation === undefined
+    ? undefined
+    : citation.page === undefined
+      ? citation.pdfUrl
+      : `${citation.pdfUrl}#page=${citation.page}`;
+const noticeLinks = [
+  {
+    href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+    external: true,
+  },
+  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
+];
+const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
+  switch (rule.kind) {
+    case "all":
+      return t(m.ruleAll);
+    case "courses":
+      return t(m.ruleCourses, { count: rule.count });
+    case "credits":
+      return t(m.ruleCredits, { count: rule.count });
+    case "unstated":
+      return t(m.ruleUnstated);
+  }
+};
+---
+
+<div class="container major-page">
+  <header class="major-head">
+    <a class="back" href="/majors">
+      <Icon name="chevron-left" size={14} />
+      <span>{t(m.allMajors)}</span>
+    </a>
+    <h1>{major.name}</h1>
+    {citation !== undefined && (
+      <p class="subtitle">{t(m.subtitle, { year: citation.academicYear })}</p>
+    )}
+  </header>
+
+  <aside class="major-notice" data-major-notice>
+    <Icon name="info" size={16} />
+    <p>
+      <strong>{t(m.noticeLead)}</strong>{" "}
+      <RichText message={t(m.noticeBody)} links={noticeLinks} />
+    </p>
+  </aside>
+
+  {order.length > 1 && (
+    <section class="order" data-major-order>
+      <SectionHeader title={t(m.orderHeading)} subtitle={t(m.orderSubtitle)} />
+      <ol class="steps">
+        {order.map((step, index) => (
+          <li class="step">
+            <h3>{t(m.step, { number: index + 1 })}</h3>
+            <ul class="chips">
+              {step.courses.map((course) => (
+                <li>
+                  <SubjectChip label={course.listing} href={course.href} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <section class="requirements" data-major-requirements>
+    <SectionHeader title={t(m.requirementsHeading)} />
+    {groups.map((group) => {
+      const shown = group.lines.slice(0, shownLines);
+      const hidden = group.lines.slice(shownLines);
+      const renderLine = (options: (typeof group.lines)[number]) => (
+        <li class="line">
+          {options.map((option, index) => (
+            <>
+              {index > 0 && <p class="or">{t(m.or)}</p>}
+              {option.courses.map((course) =>
+                course.href === undefined ? (
+                  <div class="unlisted">
+                    <span class="unlisted-code">{course.listing}</span>
+                    {course.title !== "" && (
+                      <span class="unlisted-title">{course.title}</span>
+                    )}
+                    <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
+                  </div>
+                ) : (
+                  <CourseCard
+                    title={course.title}
+                    codes={[course.listing]}
+                    href={course.href}
+                    grades={course.grades}
+                  />
+                ),
+              )}
+            </>
+          ))}
+        </li>
+      );
+      return (
+        <section class="group" id={group.id} data-major-group>
+          <h3 class="group-heading">{group.heading}</h3>
+          <p
+            class:list={["rule", { unstated: group.rule.kind === "unstated" }]}
+          >
+            {ruleText(group.rule)}
+          </p>
+          {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
+          {hidden.length > 0 && (
+            <details class="more">
+              <summary>{t(m.showMore, { count: hidden.length })}</summary>
+              <ul class="lines">{hidden.map(renderLine)}</ul>
+            </details>
+          )}
+          {group.ranges.length > 0 && (
+            <ul class="ranges">
+              {group.ranges.map((range) => (
+                <li>
+                  {range.last === undefined
+                    ? t(m.rangeAbove, {
+                        subject: range.subject,
+                        first: String(range.first),
+                      })
+                    : t(m.range, {
+                        subject: range.subject,
+                        first: String(range.first),
+                        last: String(range.last),
+                      })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      );
+    })}
+  </section>
+
+  <footer class="major-source">
+    <SourceAttribution
+      guide={
+        citation === undefined || guideHref === undefined
+          ? undefined
+          : {
+              academicYear: citation.academicYear,
+              href: guideHref,
+              page: citation.page,
+            }
+      }
+      report={{
+        entityKind: "major",
+        entityName: major.name,
+        entityCode: major.slug,
+        pagePath: `/majors/${major.slug}`,
+        guideHref,
+      }}
+    />
+  </footer>
+</div>
+
+<style>
+  .major-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-8);
+    max-width: 48rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  h1 {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-2xl);
+    line-height: 1.2;
+  }
+
+  .subtitle {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .major-notice {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    background: var(--color-tint);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  .major-notice :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-text-muted);
+  }
+
+  .major-notice p {
+    margin: 0;
+  }
+
+  .major-notice :global(a) {
+    color: var(--color-link-accent);
+  }
+
+  .steps {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(8rem, 1fr);
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+  }
+
+  .step h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .requirements {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .group-heading {
+    margin: 0;
+    padding-bottom: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .rule {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .rule.unstated {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .lines,
+  .ranges {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line + .line {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .or {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .unlisted {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+    align-items: baseline;
+    padding: var(--space-4) 0;
+  }
+
+  .unlisted-code {
+    font-weight: 600;
+  }
+
+  .unlisted-note {
+    width: 100%;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .ranges li {
+    padding: var(--space-2) 0;
+  }
+
+  .more summary {
+    cursor: pointer;
+    padding: var(--space-2) 0;
+    color: var(--color-link-accent);
+    font-size: var(--font-size-sm);
+  }
+
+  @media (max-width: 767px) {
+    .major-page {
+      padding-top: var(--space-4);
+    }
+
+    .steps {
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+    }
+
+    .chips {
+      flex-flow: row wrap;
+    }
+  }
+</style>

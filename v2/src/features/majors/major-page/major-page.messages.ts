@@ -1,0 +1,107 @@
+// Copy on a major's page, for a first-year student reading it on a phone.
+export const majorPageMessages = {
+  pageTitle: /*i18n*/ {
+    id: "majorPage.pageTitle",
+    message: "{major}: required courses",
+    comment:
+      "Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'",
+  },
+  description: /*i18n*/ {
+    id: "majorPage.description",
+    message:
+      "The courses {major} asks for at UW-Madison, with each course's grades and one order to take them in.",
+    comment: "Search engine description of a major's page",
+  },
+  subtitle: /*i18n*/ {
+    id: "majorPage.subtitle",
+    message: "The courses the {year} Undergraduate Guide lists for this major",
+    comment: "Line under a major's name; {year} is like '2026-27'",
+  },
+  noticeLead: /*i18n*/ {
+    id: "majorPage.noticeLead",
+    message: "Not official, and may be wrong or out of date.",
+    comment: "Bold first sentence of the warning on a major's page",
+  },
+  noticeBody: /*i18n*/ {
+    id: "majorPage.noticeBody",
+    message:
+      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
+    comment:
+      "Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
+  },
+  orderHeading: /*i18n*/ {
+    id: "majorPage.orderHeading",
+    message: "One order to take them in",
+    comment:
+      "Heading of the section that lays a major's core courses out in steps",
+  },
+  orderSubtitle: /*i18n*/ {
+    id: "majorPage.orderSubtitle",
+    message:
+      "Each course comes after the ones here it needs first. Your own order depends on what you've taken.",
+    comment: "Line under the order heading on a major's page",
+  },
+  step: /*i18n*/ {
+    id: "majorPage.step",
+    message: "Step {number}",
+    comment: "Heading of one column of the order on a major's page",
+  },
+  requirementsHeading: /*i18n*/ {
+    id: "majorPage.requirementsHeading",
+    message: "Required courses",
+    comment: "Heading of the list of a major's requirements",
+  },
+  ruleAll: /*i18n*/ {
+    id: "majorPage.ruleAll",
+    message: "Take all of these",
+    comment: "Says a requirement group needs every course in it",
+  },
+  ruleCourses: /*i18n*/ {
+    id: "majorPage.ruleCourses",
+    message: "{count, plural, one {Pick one} other {Pick #}}",
+    comment: "Says how many of a requirement group's courses are needed",
+  },
+  ruleCredits: /*i18n*/ {
+    id: "majorPage.ruleCredits",
+    message: "Take at least {count} credits from these",
+    comment:
+      "Says a requirement group needs this many credits from its courses",
+  },
+  ruleUnstated: /*i18n*/ {
+    id: "majorPage.ruleUnstated",
+    message: "We couldn't tell how many of these you need. Check the Guide.",
+    comment:
+      "Shown on a requirement group when the Guide's wording didn't say how many are needed",
+  },
+  or: /*i18n*/ {
+    id: "majorPage.or",
+    message: "or",
+    comment: "Between two ways to meet one line of a requirement",
+  },
+  range: /*i18n*/ {
+    id: "majorPage.range",
+    message: "Any {subject} course numbered {first} to {last}",
+    comment:
+      "A range of courses a requirement allows, like 'Any COMP SCI course numbered 400 to 679'",
+  },
+  rangeAbove: /*i18n*/ {
+    id: "majorPage.rangeAbove",
+    message: "Any {subject} course numbered {first} or above",
+    comment: "A range of courses with no upper end a requirement allows",
+  },
+  notOnMadgrades: /*i18n*/ {
+    id: "majorPage.notOnMadgrades",
+    message: "No grades on Madgrades",
+    comment: "On a course a requirement names that has no grade reports",
+  },
+  showMore: /*i18n*/ {
+    id: "majorPage.showMore",
+    message: "Show {count} more",
+    comment: "Opens the rest of a long requirement group",
+  },
+  allMajors: /*i18n*/ {
+    id: "majorPage.allMajors",
+    message: "All majors",
+    comment: "Link from a major's page to the list of majors",
+  },
+};

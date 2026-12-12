@@ -1,0 +1,87 @@
+import { groupHeading } from "../../../domain/program/group-heading.ts";
+import type {
+  CourseRange,
+  GroupRule,
+  MajorView,
+} from "../../../domain/program/major.ts";
+import { typicalOrder } from "../../../domain/program/typical-order.ts";
+import type { Grades } from "../../../domain/grades/grades.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+
+/** A course a requirement names, ready for a course card. */
+export interface CourseEntry {
+  readonly listing: string;
+  readonly title: string;
+  /** Its course page; unset when Madgrades has no course for the listing. */
+  readonly href: string | undefined;
+  readonly grades: Grades | undefined;
+}
+
+/** One way to meet a line: its courses, taken together. */
+export interface OptionEntry {
+  readonly courses: readonly CourseEntry[];
+}
+
+export interface GroupSection {
+  readonly id: string;
+  readonly heading: string;
+  readonly rule: GroupRule;
+  /** Each line's options; any one option meets the line. */
+  readonly lines: readonly (readonly OptionEntry[])[];
+  readonly ranges: readonly CourseRange[];
+}
+
+/** One step of the order: its courses, as chips. */
+export interface OrderStep {
+  readonly courses: readonly {
+    readonly listing: string;
+    readonly href: string;
+  }[];
+}
+
+export interface MajorSections {
+  readonly groups: readonly GroupSection[];
+  readonly order: readonly OrderStep[];
+}
+
+/** Lines a group shows before "Show N more". */
+export const shownLines = 6;
+
+/** The page's requirement groups as cards, and the order as chips. */
+export function majorSections(view: MajorView): MajorSections {
+  const entry = (listing: string, title: string): CourseEntry => {
+    const card = view.courses.get(listing);
+    const course = card?.course;
+    return {
+      listing,
+      title: course?.title ?? title,
+      href: course === undefined ? undefined : coursePath(course),
+      grades: course === undefined ? undefined : card?.grades,
+    };
+  };
+  // A group naming no course or range is a heading or a note the extractor
+  // kept as a group; the notice already sends students to the Guide.
+  const listed = view.groups.filter(
+    (group) => group.lines.length > 0 || group.ranges.length > 0,
+  );
+  const groups = listed.map((group) => ({
+    id: `group-${group.number}`,
+    heading: groupHeading(group),
+    rule: group.rule,
+    lines: group.lines.map((line) =>
+      line.options.map((option) => ({
+        courses: option.listings.map((listing) => entry(listing, option.title)),
+      })),
+    ),
+    ranges: group.ranges,
+  }));
+  const order = typicalOrder(view).map((step) => ({
+    courses: step.flatMap((listing) => {
+      const course = view.courses.get(listing)?.course;
+      return course === undefined
+        ? []
+        : [{ listing, href: coursePath(course) }];
+    }),
+  }));
+  return { groups, order };
+}

@@ -42,6 +42,31 @@ describe("SourceAttribution", () => {
     expect(html).toContain('rel="noopener noreferrer"');
   });
 
+  it("links the Guide page a page quotes, and reports with it", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        guide: {
+          academicYear: "2026-27",
+          href: "https://example.com/undergrad.pdf#page=757",
+          page: 757,
+        },
+        report: {
+          entityKind: "major",
+          entityName: "Computer Sciences, BS",
+          entityCode: "computer-sciences-bs",
+          pagePath: "/majors/computer-sciences-bs",
+          guideHref: "https://example.com/undergrad.pdf#page=757",
+        },
+      },
+    });
+    expect(html).toContain("2026-27 Undergraduate Guide (p. 757)");
+    expect(html).toContain('href="https://example.com/undergrad.pdf#page=757"');
+    expect(html).toContain(
+      encodeURIComponent("Guide: https://example.com/undergrad.pdf#page=757"),
+    );
+  });
+
   it("formats a multi-page PDF range as pp. start–end", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourceAttribution, {

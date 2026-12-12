@@ -1,0 +1,95 @@
+import type { Course } from "../course/course.ts";
+import type { Grades } from "../grades/grades.ts";
+
+/** A major on the Majors list: its page's slug, name and degree. */
+export interface MajorSummary {
+  /** The program's ID, such as `computer-sciences-bs`, which its URL uses. */
+  readonly slug: string;
+  /** The name as the Guide prints it, such as `Computer Sciences, BS`. */
+  readonly name: string;
+  /** The degree, such as `BS`, or empty when the Guide prints none. */
+  readonly degree: string;
+}
+
+/**
+ * How much of a requirement group the Guide asks for: every course, a number
+ * of its items, at least a number of credits, or nothing it states.
+ */
+export type GroupRule =
+  | { readonly kind: "all" }
+  | { readonly kind: "courses"; readonly count: number }
+  | { readonly kind: "credits"; readonly count: number }
+  | { readonly kind: "unstated" };
+
+/** One way to meet a requirement line: every listing in it, together. */
+export interface RequirementOption {
+  /** Listings such as `MATH 211`, taken together. */
+  readonly listings: readonly string[];
+  /** The title the Guide prints, such as `Calculus Sequence`. */
+  readonly title: string;
+}
+
+/** A line of a requirement group, which any one of its options meets. */
+export interface RequirementLine {
+  readonly options: readonly RequirementOption[];
+}
+
+/** A range of course numbers a group allows, such as `BIOLOGY 300 to 699`. */
+export interface CourseRange {
+  readonly subject: string;
+  readonly first: number;
+  /** Unset for "or above". */
+  readonly last: number | undefined;
+}
+
+/** A group of a major's requirements, as the Guide groups them. */
+export interface RequirementGroup {
+  readonly number: number;
+  /** The heading the Guide prints it under. */
+  readonly section: string;
+  /** Its own label, such as `Complete one:`, or empty. */
+  readonly label: string;
+  readonly rule: GroupRule;
+  readonly lines: readonly RequirementLine[];
+  readonly ranges: readonly CourseRange[];
+}
+
+/** A course a requirement names, as a card. */
+export interface MajorCourse {
+  readonly listing: string;
+  /** The course taught under the listing, unset when none was. */
+  readonly course: Course | undefined;
+  readonly grades: Grades;
+}
+
+/** How a course's requisites name an earlier course. */
+export type LinkKind = "required" | "one-of" | "concurrent";
+
+/** A requisite link between two of a major's courses, by course ID. */
+export interface CourseLink {
+  readonly courseId: string;
+  readonly earlierId: string;
+  readonly kind: LinkKind;
+}
+
+/** Where the Guide prints the major. */
+export interface GuideCitation {
+  readonly academicYear: string;
+  readonly pdfUrl: string;
+  readonly page: number | undefined;
+}
+
+/** Everything a major's page shows. */
+export interface MajorView {
+  readonly slug: string;
+  readonly name: string;
+  readonly degree: string;
+  readonly isMajor: boolean;
+  /** Whether Madgrades found the major's page in the Guide's text. */
+  readonly found: boolean;
+  readonly citation: GuideCitation | undefined;
+  readonly groups: readonly RequirementGroup[];
+  /** Each listing the groups name, by listing. */
+  readonly courses: ReadonlyMap<string, MajorCourse>;
+  readonly links: readonly CourseLink[];
+}

@@ -1,0 +1,118 @@
+import { LeadKind } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
+import {
+  Program_Kind,
+  type Program,
+  type RequirementGroup as WireGroup,
+} from "../../gen/madgrades/v2/program_pb.ts";
+import type { ShowProgramPageResponse } from "../../gen/madgrades/v2/program_page_pb.ts";
+import type {
+  CourseLink,
+  GroupRule,
+  LinkKind,
+  MajorCourse,
+  MajorSummary,
+  MajorView,
+  RequirementGroup,
+} from "../../domain/program/major.ts";
+import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
+
+/** A major on the list, from `ListPrograms`. */
+export function majorSummaryFromWire(program: Program): MajorSummary {
+  return {
+    slug: idOf(program.name),
+    name: program.displayName,
+    degree: program.degree,
+  };
+}
+
+function ruleFromWire(group: WireGroup): GroupRule {
+  switch (group.rule.case) {
+    case "allCourses":
+      return { kind: "all" };
+    case "courseCount":
+      return { kind: "courses", count: group.rule.value };
+    case "creditCount":
+      return { kind: "credits", count: group.rule.value };
+    case undefined:
+      return { kind: "unstated" };
+  }
+}
+
+function groupFromWire(group: WireGroup): RequirementGroup {
+  return {
+    number: group.number,
+    section: group.section,
+    label: group.label,
+    rule: ruleFromWire(group),
+    lines: group.items.map((item) => ({
+      options: item.alternatives.map((alternative) => ({
+        listings: alternative.courses.map((course) => course.listing),
+        title: alternative.title,
+      })),
+    })),
+    ranges: group.ranges.map((range) => ({
+      subject: range.subject,
+      first: range.firstNumber,
+      last: range.lastNumber,
+    })),
+  };
+}
+
+const linkKinds: Readonly<Record<LeadKind, LinkKind | undefined>> = {
+  [LeadKind.UNSPECIFIED]: undefined,
+  [LeadKind.REQUIRED]: "required",
+  [LeadKind.ONE_OF]: "one-of",
+  [LeadKind.CONCURRENT]: "concurrent",
+};
+
+/** A program's page, from `ShowProgramPage`; undefined without a program. */
+export function majorViewFromWire(
+  response: ShowProgramPageResponse,
+): MajorView | undefined {
+  const program = response.program;
+  if (program === undefined) {
+    return undefined;
+  }
+  const courses = new Map<string, MajorCourse>(
+    response.courses.map((card) => [
+      card.listing,
+      {
+        listing: card.listing,
+        course:
+          card.course === undefined ? undefined : courseFromWire(card.course),
+        grades: gpaGradesFromWire(card.grades),
+      },
+    ]),
+  );
+  const links: CourseLink[] = response.links.flatMap((link) => {
+    const kind = linkKinds[link.kind];
+    return kind === undefined
+      ? []
+      : [
+          {
+            courseId: idOf(link.course),
+            earlierId: idOf(link.earlierCourse),
+            kind,
+          },
+        ];
+  });
+  const source = program.source;
+  return {
+    slug: idOf(program.name),
+    name: program.displayName,
+    degree: program.degree,
+    isMajor: program.kind === Program_Kind.MAJOR,
+    found: program.found,
+    citation:
+      source === undefined || source.url === ""
+        ? undefined
+        : {
+            academicYear: source.academicYear,
+            pdfUrl: source.url,
+            page: source.page > 0 ? source.page : undefined,
+          },
+    groups: program.requirementGroups.map(groupFromWire),
+    courses,
+    links,
+  };
+}

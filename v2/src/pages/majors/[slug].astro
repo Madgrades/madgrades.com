@@ -1,0 +1,40 @@
+---
+import { apiForRequest } from "../../api/server/site-api.ts";
+import MajorPage from "../../features/majors/major-page/major-page.astro";
+import { majorPageMessages as m } from "../../features/majors/major-page/major-page.messages.ts";
+import { t } from "../../i18n/i18n.ts";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
+import { loadChrome } from "../../site/load-chrome.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+
+if (!isFlagOn(Astro.locals.flags, "majors")) {
+  return Astro.rewrite("/404");
+}
+const slug = Astro.params.slug ?? "";
+if (!/^[a-z0-9-]+$/.test(slug)) {
+  return Astro.rewrite("/404");
+}
+const api = apiForRequest(
+  Astro.request,
+  Astro.clientAddress,
+  Astro.locals.apiTiming,
+);
+const [chrome, major] = await Promise.all([
+  loadChrome(api),
+  api.majorPage(slug),
+]);
+// Minors and certificates are programs too; this page is for majors.
+if (major?.isMajor !== true) {
+  return Astro.rewrite("/404");
+}
+---
+
+<PageLayout
+  title={t(m.pageTitle, { major: major.name })}
+  description={t(m.description, { major: major.name })}
+  active={undefined}
+  chrome={chrome}
+  noindex
+>
+  <MajorPage major={major} />
+</PageLayout>

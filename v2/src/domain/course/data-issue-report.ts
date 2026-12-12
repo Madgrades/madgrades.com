@@ -7,7 +7,7 @@ export const SITE_ORIGIN = "https://madgrades.com";
 
 /** Page and provenance context pre-filled into a data issue report. */
 export interface DataIssueContext {
-  readonly entityKind: "course" | "subject" | "instructor" | "term";
+  readonly entityKind: "course" | "subject" | "instructor" | "term" | "major";
   readonly entityName: string;
   readonly entityCode: string;
   /** Path and optional query string on madgrades.com, starting with "/". */
@@ -15,6 +15,8 @@ export interface DataIssueContext {
   readonly instructorFilter?: string | undefined;
   readonly termFilter?: string | undefined;
   readonly termSource?: TermSource | undefined;
+  /** The Guide PDF page a page quotes, such as a major's requirements. */
+  readonly guideHref?: string | undefined;
 }
 
 /** Shared course identity used to pre-fill per-term data issue reports. */
@@ -115,6 +117,10 @@ export function buildDataIssueLinks(context: DataIssueContext): DataIssueLinks {
           : `Raw CSV (${rawLines}): ${source.rawCsvUrl}`,
       );
     }
+  }
+
+  if (context.guideHref !== undefined) {
+    lines.push(`Guide: ${context.guideHref}`);
   }
 
   lines.push("", "What looks wrong:", "");

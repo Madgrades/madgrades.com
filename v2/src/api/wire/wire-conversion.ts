@@ -220,7 +220,7 @@ export function courseGradesFromWire(grades: WireCourseGrades): CourseGrades {
   };
 }
 
-function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
+export function gpaGradesFromWire(counts: GpaGradeCounts | undefined): Grades {
   if (counts === undefined) {
     return noGrades;
   }

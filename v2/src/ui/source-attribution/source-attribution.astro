@@ -3,7 +3,8 @@
 // zero-JS "Report a data issue" disclosure. Single-term mode links directly
 // to the Registrar PDF page and CSV rows; multi-term mode credits the
 // Registrar with an expandable per-term citation list; cumulative fallback
-// links to the Registrar archive repositories.
+// links to the Registrar archive repositories. A page quoting the Guide
+// links to its edition's page instead.
 import {
   buildDataIssueLinks,
   type DataIssueContext,
@@ -48,6 +49,14 @@ interface Props {
   methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
+  /** The Guide edition a page quotes, such as a major's requirements. */
+  guide?:
+    | {
+        readonly academicYear: string;
+        readonly href: string;
+        readonly page: number | undefined;
+      }
+    | undefined;
 }
 
 const {
@@ -61,6 +70,7 @@ const {
   spanRange,
   methodologyHref,
   report,
+  guide,
 } = Astro.props;
 
 interface SourceLink {
@@ -99,6 +109,20 @@ if (termSource !== undefined && termLabel !== undefined) {
       external: true,
     });
   }
+}
+
+if (guide !== undefined) {
+  singleTermLinks.push({
+    label:
+      guide.page === undefined
+        ? t(m.guide, { year: guide.academicYear })
+        : t(m.guideWithPage, {
+            year: guide.academicYear,
+            page: String(guide.page),
+          }),
+    href: guide.href,
+    external: true,
+  });
 }
 
 const isSingleTerm = singleTermLinks.length > 0;

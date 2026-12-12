@@ -10,6 +10,7 @@
  */
 import {
   ensureSheetStyles,
+  isPageLoad,
   overlayEntryOnTop,
   pushOverlayEntry,
   releaseOverlayEntry,
@@ -36,27 +37,16 @@ function close(menu: HTMLDetailsElement): void {
   }
 }
 
-/** A plain click on a link that loads a page in this tab. */
-function isPageLoad(link: HTMLAnchorElement, event: MouseEvent): boolean {
-  return (
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey &&
-    (link.target === "" || link.target === "_self") &&
-    (link.protocol === "http:" || link.protocol === "https:") &&
-    !link.hasAttribute("download")
-  );
-}
-
 /**
  * Wires one menu. `styles` is the shell's open-state CSS, which also draws
- * the phone sheet.
+ * the phone sheet. `panel` is a menu's panel drawn outside its `<details>`
+ * (the header's links, which show inline on wide screens), which counts as
+ * part of the menu.
  */
 export function watchOverlayMenu(
   menu: HTMLDetailsElement,
   styles: string,
+  panel?: HTMLElement,
 ): void {
   setOverlayStyles(styles);
   if (menu.id === "") {
@@ -101,9 +91,9 @@ export function watchOverlayMenu(
       releaseOverlayEntry(menu.id);
     }
   });
-  menu.addEventListener("click", (event) => {
+  const onClick = (event: MouseEvent) => {
     const target = event.target;
-    if (!(target instanceof Element)) {
+    if (!menu.open || !(target instanceof Element)) {
       return;
     }
     if (target.closest("[data-closes-sheet]") !== null) {
@@ -126,13 +116,16 @@ export function watchOverlayMenu(
       event.preventDefault();
       location.replace(link.href);
     }
-  });
+  };
+  menu.addEventListener("click", onClick);
+  panel?.addEventListener("click", onClick);
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (
       !menu.open ||
       !(target instanceof Element) ||
       menu.contains(target) ||
+      panel?.contains(target) === true ||
       // Another menu's trigger: that menu takes this one's entry as it
       // opens (pushOverlayEntry), so closing here would go back twice.
       target.closest("[data-overlay-menu] > summary") !== null

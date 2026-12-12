@@ -290,6 +290,38 @@ function syncWithHistory(): void {
   }
 }
 
+/** A plain click on a link that loads a page in this tab. */
+export function isPageLoad(
+  link: HTMLAnchorElement,
+  event: MouseEvent,
+): boolean {
+  return (
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey &&
+    (link.target === "" || link.target === "_self") &&
+    (link.protocol === "http:" || link.protocol === "https:") &&
+    !link.hasAttribute("download")
+  );
+}
+
+/**
+ * Loads a page chosen in a popup (`from` is inside it) in place of the
+ * popup's entry, so Back goes to the page before, not to the popup.
+ */
+export function loadPage(href: string, from: Element): void {
+  if (
+    from.closest("dialog[data-overlay-sheet][open]") !== null &&
+    overlayEntryOnTop()
+  ) {
+    location.replace(href);
+  } else {
+    location.assign(href);
+  }
+}
+
 /** The URL a GET submission of `form` loads. */
 export function formSubmissionUrl(form: HTMLFormElement): string {
   const url = new URL(form.action);
@@ -330,6 +362,23 @@ function watchPage(): void {
     ) {
       event.preventDefault();
       location.replace(formSubmissionUrl(form));
+    }
+  });
+  // So does a page link chosen in one.
+  document.addEventListener("click", (event) => {
+    const link =
+      event.target instanceof Element
+        ? event.target.closest<HTMLAnchorElement>("a[href]")
+        : null;
+    if (
+      !event.defaultPrevented &&
+      link !== null &&
+      isPageLoad(link, event) &&
+      link.closest("dialog[data-overlay-sheet][open]") !== null &&
+      overlayEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(link.href);
     }
   });
   addEventListener("popstate", onPopState);

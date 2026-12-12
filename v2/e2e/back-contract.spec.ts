@@ -103,8 +103,7 @@ const rows: readonly Row[] = [
     url: "/courses/gxsj",
     phoneOnly: true,
     open: (page) => page.locator("[data-open-search]").first().click(),
-    surface: (page) => page.locator("dialog[data-search-view]"),
-    pending: "#809, header search",
+    surface: (page) => page.locator("dialog#header-search"),
   },
   {
     popup: "header menu",
@@ -112,7 +111,7 @@ const rows: readonly Row[] = [
     phoneOnly: true,
     open: (page) => page.locator("header summary.menu-button").click(),
     surface: (page) => page.locator("header .collapsible"),
-    pending: "#809, header menu",
+    menu: true,
   },
   {
     popup: "timeframe menu",
@@ -332,6 +331,47 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
     await page.goBack();
     await expect(sheet).toBeHidden();
     expect(page.url()).toBe(url);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  // A page chosen in the header search or menu takes its entry, so Back
+  // from that page goes to the page before, not to the popup.
+  test("a result chosen in the header search takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("[data-open-search]").first().click();
+    const view = page.locator("dialog#header-search");
+    await expect(view).toBeVisible();
+    await view.locator('input[name="query"]').fill("calculus");
+    const option = view.getByRole("option").first();
+    await expect(option).toBeVisible();
+    await option.click();
+    await expect(page).not.toHaveURL(/\/courses\/gxsj$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await expect(view).toBeHidden();
+    await page.goBack();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("a link chosen in the header menu takes its entry", async ({
+    page,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "phone", "inline on wide screens");
+    await page.goto("/about");
+    await page.goto("/courses/gxsj");
+    await page.locator("header summary.menu-button").click();
+    await page.locator("header .collapsible a[href='/subjects']").click();
+    await expect(page).toHaveURL(/\/subjects$/);
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/courses\/gxsj$/);
+    await expect(page.locator("header .collapsible")).toBeHidden();
     await page.goBack();
     await expect(page).toHaveURL(/\/about$/);
   });

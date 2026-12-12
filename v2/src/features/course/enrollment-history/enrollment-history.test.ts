@@ -64,6 +64,11 @@ describe("EnrollmentHistory", () => {
 
   it("tips each term with its count, or says it has none", async () => {
     const html = await render();
+    // Each column is an image named by its tip; one is in the tab order.
+    expect(html.match(/class="eh-column[^"]*"[^>]*role="img"/g)).toHaveLength(
+      4,
+    );
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
     expect(html).toContain("<strong>Fall 2024</strong>1,234 students");
     expect(html).toContain(
       "<strong>Spring 2025</strong>Not offered or no count",

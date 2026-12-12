@@ -73,6 +73,17 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       /^(Fall|Spring) \d{4}(\d[\d,]* students?|Not offered or no count)$/,
     );
 
+    // Arrow keys move between terms, each tip naming its term. The pointer
+    // wins over focus, so it leaves the chart first.
+    await page.mouse.move(0, 0);
+    const first = history.locator(".eh-column").first();
+    await first.focus();
+    await expect(first.locator(".eh-tip")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    const second = history.locator(".eh-column").nth(1);
+    await expect(second).toBeFocused();
+    await expect(second.locator(".eh-tip")).toBeVisible();
+
     // It saves as a PNG, as the grade charts do.
     const [png] = await Promise.all([
       page.waitForEvent("download"),

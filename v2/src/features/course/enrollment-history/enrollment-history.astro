@@ -69,6 +69,8 @@ const bars = points.flatMap((point, index) => {
   ];
 });
 const names = points.map((point) => termName(point.term));
+// Each term's column is a keyboard stop named by its tip, as GPA by term's.
+const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
 // cite their grade reports; a table count's § links to its term's row.
 const citationIdPrefix = "enrollment-term";
@@ -157,7 +159,7 @@ const minified = enrollmentHistoryCss
             />
           ))}
         </svg>
-        <div class="eh-columns" aria-hidden="true">
+        <div class="eh-columns">
           {points.map((point, index) => (
             <div
               class:list={[
@@ -165,9 +167,11 @@ const minified = enrollmentHistoryCss
                 xOf(index) > 0.5 ? "eh-end" : "eh-start",
               ]}
               style={`left:${percent(index * step)};width:${percent(step)};--at:50%`}
-              tabindex="-1"
+              role="img"
+              tabindex={index === 0 ? "0" : "-1"}
+              aria-labelledby={`${tipIdPrefix}-${String(index)}`}
             >
-              <span class="eh-tip">
+              <span class="eh-tip" id={`${tipIdPrefix}-${String(index)}`}>
                 <strong>{names[index]}</strong>
                 {point.students === undefined
                   ? t(m.noCount)
@@ -276,3 +280,13 @@ const minified = enrollmentHistoryCss
     />
   </ChartCard>
 </details>
+
+<script>
+  import { moveBetweenTermColumns } from "../../../ui/term-columns/term-column-keys.ts";
+
+  for (const group of document.querySelectorAll(
+    ".enrollment-history .eh-columns",
+  )) {
+    moveBetweenTermColumns(group, ".eh-column");
+  }
+</script>

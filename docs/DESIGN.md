@@ -226,7 +226,7 @@ same page. So:
   fragment (`FootnoteRef`, whose `href` is typed `#...`). A dagger never
   navigates to another page. A footnote may link to more sources elsewhere.
 - The footnote starts with the same mark and names what it explains, such
-  as "† GPA calculation (PSYCH 202: Whole course, Fall 1996 to Spring 2026)",
+  as "† GPA calculation (PSYCH 202: All instructors, Fall 1996 to Spring 2026)",
   then shows the calculation and its sources. Its mark carries
   `data-footnote-mark`.
 - One mark, one footnote. Two footnotes on a page get † and ‡ (a compared
@@ -431,8 +431,9 @@ Before and after, from the 2026-12-11 copy audit (#695):
 
 | Before | After |
 | --- | --- |
-| Cumulative (chart title) | Whole course |
+| Cumulative (chart title) | All semesters, all instructors |
 | Whole course (grade chart title, owner 2026-12-12) | All semesters, all instructors; Fall 2025, all instructors; All semesters, Chelsea Andrews |
+| Whole course (legend, GPA by term, tables, sources; owner 2026-12-12) | The series it stands against: "All instructors" beside an instructor, "All semesters" beside a semester, "All semesters, all instructors" beside both; GPA by term, Chelsea Andrews |
 | B to AB (beside the GPA) | between B and AB |
 | vs. COMP SCI | vs. COMP SCI average |
 | ~810 students/yr | ~810 students graded/yr |
@@ -458,8 +459,8 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | all semesters (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
-| Every instructor of a course | all instructors (grade chart title, instructor picker) | whole course |
+| Every semester we have | all semesters (a course's grade chart title and legend), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every instructor of a course | all instructors (grade chart title, legend, GPA by term, sources, instructor picker) | whole course |
 
 ### Translations
 

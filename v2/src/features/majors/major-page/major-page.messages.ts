@@ -85,6 +85,17 @@ export const majorPageMessages = {
     message: "or",
     comment: "Between two ways to meet one line of a requirement",
   },
+  takeTogether: /*i18n*/ {
+    id: "majorPage.takeTogether",
+    message: "Take together",
+    comment:
+      "Small label over courses one choice takes together, such as MATH 211 and MATH 213",
+  },
+  and: /*i18n*/ {
+    id: "majorPage.and",
+    message: "and",
+    comment: "Between two courses one choice takes together, in a folded list",
+  },
   range: /*i18n*/ {
     id: "majorPage.range",
     message: "Any {subject} course numbered {first} to {last}",

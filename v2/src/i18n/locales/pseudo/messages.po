@@ -1048,6 +1048,12 @@ msgstr ""
 msgid "prerequisites.and"
 msgstr ""
 
+#. Between two courses one choice takes together, in a folded list
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.and"
+msgstr ""
+
 #. One of the other ways to meet a requirement, when it's a set of courses
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4673,6 +4679,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCredits"
+msgstr ""
+
+#. Small label over courses one choice takes together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.takeTogether"
 msgstr ""
 
 #. Chip on a course card the student marked as taken

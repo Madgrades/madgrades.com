@@ -1051,6 +1051,12 @@ msgstr "网站分析与广告"
 msgid "prerequisites.and"
 msgstr "和"
 
+#. Between two courses one choice takes together, in a folded list
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.and"
+msgstr "和"
+
 #. One of the other ways to meet a requirement, when it's a set of courses
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4677,6 +4683,12 @@ msgstr "以下全部都要修"
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCredits"
 msgstr "从以下课程中至少修 {count} 学分"
+
+#. Small label over courses one choice takes together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.takeTogether"
+msgstr "一起修读"
 
 #. Chip on a course card the student marked as taken
 #. js-lingui-explicit-id

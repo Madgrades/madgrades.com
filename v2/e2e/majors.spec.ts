@@ -114,6 +114,24 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(unread.locator(".course-card")).toHaveCount(0);
   });
 
+  test("courses taken together are marked, and Show more is a 44px target", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    const together = page.locator("[data-major-together]").first();
+    await expect(together).toContainText("Take together");
+    await expect(together).toContainText("MATH 211");
+    await expect(together).toContainText("MATH 213");
+    const summary = page.locator("details.more summary").first();
+    const box = await summary.boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  });
+
   test("a phone never scrolls sideways, even for long cross-listings", async ({
     page,
     context,

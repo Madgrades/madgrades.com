@@ -63,7 +63,7 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   </header>
 
   <aside class="major-notice" data-major-notice>
-    <Icon name="info" size={16} />
+    <Icon name="info" size={14} />
     <p>
       <strong>{t(m.noticeLead)}</strong>{" "}
       <RichText message={t(m.noticeBody)} links={noticeLinks} />
@@ -92,30 +92,40 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       const unstated = group.rule.kind === "unstated";
       const shown = unstated ? [] : group.lines.slice(0, shownLines);
       const hidden = unstated ? group.lines : group.lines.slice(shownLines);
+      type Option = (typeof group.lines)[number][number];
+      const renderCourse = (course: Option["courses"][number]) =>
+        course.href === undefined ? (
+          <div class="unlisted">
+            <span class="unlisted-title">
+              {course.title === "" ? course.listing : course.title}
+            </span>
+            {course.title !== "" && (
+              <span class="unlisted-code">{course.listing}</span>
+            )}
+            <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
+          </div>
+        ) : (
+          <CourseCard
+            title={course.title}
+            codes={course.codes}
+            href={course.href}
+            grades={course.grades}
+          />
+        );
+      // Courses one option takes together, such as MATH 211 and MATH 213,
+      // sit in one marked block, so they don't read as separate choices.
       const renderLine = (options: (typeof group.lines)[number]) => (
         <li class="line">
           {options.map((option, index) => (
             <>
               {index > 0 && <p class="or">{t(m.or)}</p>}
-              {option.courses.map((course) =>
-                course.href === undefined ? (
-                  <div class="unlisted">
-                    <span class="unlisted-title">
-                      {course.title === "" ? course.listing : course.title}
-                    </span>
-                    {course.title !== "" && (
-                      <span class="unlisted-code">{course.listing}</span>
-                    )}
-                    <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
-                  </div>
-                ) : (
-                  <CourseCard
-                    title={course.title}
-                    codes={course.codes}
-                    href={course.href}
-                    grades={course.grades}
-                  />
-                ),
+              {option.courses.length > 1 ? (
+                <div class="together" data-major-together>
+                  <p class="together-label">{t(m.takeTogether)}</p>
+                  {option.courses.map(renderCourse)}
+                </div>
+              ) : (
+                option.courses.map(renderCourse)
               )}
             </>
           ))}
@@ -127,18 +137,21 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
           {options.map((option, index) => (
             <>
               {index > 0 && <span class="or">{t(m.or)}</span>}
-              {option.courses.map((course) =>
-                course.href === undefined ? (
-                  <span class="light">
-                    <b>{course.listing}</b>
-                    {course.title !== "" && ` ${course.title}`}
-                  </span>
-                ) : (
-                  <a class="light" href={course.href}>
-                    <b>{course.codes[0] ?? course.listing}</b> {course.title}
-                  </a>
-                ),
-              )}
+              {option.courses.map((course, at) => (
+                <>
+                  {at > 0 && <span class="or">{t(m.and)}</span>}
+                  {course.href === undefined ? (
+                    <span class="light">
+                      <b>{course.listing}</b>
+                      {course.title !== "" && ` ${course.title}`}
+                    </span>
+                  ) : (
+                    <a class="light" href={course.href}>
+                      <b>{course.codes[0] ?? course.listing}</b> {course.title}
+                    </a>
+                  )}
+                </>
+              ))}
             </>
           ))}
         </li>
@@ -283,22 +296,20 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     color: var(--color-link-accent);
   }
 
+  /* The site's small notice, as on the prerequisites page: no box. */
   .major-notice {
     display: flex;
     gap: var(--space-2);
-    align-items: flex-start;
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-md);
-    background: var(--color-tint);
-    font-size: var(--font-size-sm);
+    align-items: baseline;
+    font-size: var(--font-size-xs);
     line-height: 1.5;
+    color: var(--color-text-muted);
   }
 
   .major-notice :global(svg) {
-    flex: none;
+    flex-shrink: 0;
+    align-self: flex-start;
     margin-top: 0.2em;
-    color: var(--color-text-muted);
   }
 
   .major-notice p {
@@ -306,7 +317,8 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   }
 
   .major-notice :global(a) {
-    color: var(--color-link-accent);
+    font-weight: 700;
+    color: inherit;
   }
 
   .steps {
@@ -385,6 +397,19 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     letter-spacing: 0.04em;
   }
 
+  .together {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+  }
+
+  .together-label {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
   .unlisted {
     display: flex;
     flex-direction: column;
@@ -441,9 +466,11 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     padding: var(--space-2) 0;
   }
 
+  /* A 44px target that keeps the disclosure triangle. */
   .more summary {
+    padding-block: calc((44px - 1.5em) / 2);
+    line-height: 1.5;
     cursor: pointer;
-    padding: var(--space-2) 0;
     color: var(--color-link-accent);
     font-size: var(--font-size-sm);
   }

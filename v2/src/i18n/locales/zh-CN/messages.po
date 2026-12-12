@@ -1086,6 +1086,12 @@ msgstr "图表"
 msgid "enrollmentHistory.summary"
 msgstr "{first}至{last}每个秋季和春季的选课人数图表"
 
+#. Screen reader label of the enrollment chart when it has one semester, such as 'Chart of students enrolled in Spring 2024'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.summaryOne"
+msgstr "{term}的选课人数图表"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
@@ -1864,12 +1870,6 @@ msgstr "GPA {gpa}，{years}"
 msgid "gpaChart.cardTitle"
 msgstr "各学期 GPA"
 
-#. Under the enrollment chart when its terms differ from the GPA by term chart above it, such as 'GPA by term above covers Fall 2017 to Spring 2026.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.gpaRange"
-msgstr "上方的每学期 GPA 涵盖 {first} 至 {last}。"
-
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2135,6 +2135,18 @@ msgstr "教学报告"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
 msgstr "教学报告 {pages}"
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.countsStart"
+msgstr "教学报告从 {first} 起才统计本课程的学生；上方的每学期 GPA 从 {gpaFirst} 开始。"
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.reportsStart"
+msgstr "教学报告从 {reportsFirst} 开始；上方的每学期 GPA 从 {gpaFirst} 开始。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -3983,11 +3995,11 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 msgid "footer.theme"
 msgstr "主题"
 
-#. Help bubble beside the enrollment chart's definition: why its numbers differ from the grade chart's student counts and the course's enrollment rank tag
+#. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
-msgstr "此处统计各班级的学生，因此与成绩图中的学生数（统计 A 到 F 成绩）不同，也与选课排名（使用每年第 10 天的人数）不同。"
+msgstr "此处统计课程各班级的全部学生。上方的成绩图只统计 A 到 F 的成绩，因此其学生数通常较少。"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

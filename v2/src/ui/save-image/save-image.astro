@@ -45,6 +45,8 @@ type Props =
       axisLabel: string;
       terms: readonly string[];
       values: readonly (number | undefined)[];
+      /** Per term, whether its count is so far: the term is in progress. */
+      soFar?: readonly boolean[] | undefined;
       /** The axis top and its ticks from 0, labels already formatted. */
       max: number;
       ticks: readonly { value: number; label: string }[];
@@ -70,6 +72,7 @@ const chart: ChartImage =
         axisLabel: props.axisLabel,
         terms: props.terms,
         values: props.values.map((v) => v ?? null),
+        soFar: props.soFar,
         max: props.max,
         ticks: props.ticks,
       }

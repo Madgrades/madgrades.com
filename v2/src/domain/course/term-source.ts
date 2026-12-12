@@ -26,6 +26,9 @@ export const PDF_ARCHIVE_URL =
   "https://github.com/Madgrades/madgrades-pdf-archive";
 export const COURSE_DATA_URL =
   "https://github.com/Madgrades/madgrades-course-data";
+/** The Departmental Instructional Reports' folders in the two archives. */
+export const DIR_PDF_ARCHIVE_URL = `${PDF_ARCHIVE_URL}/tree/main/dir`;
+export const DIR_COURSE_DATA_URL = `${COURSE_DATA_URL}/tree/main/clean/dir`;
 
 /**
  * Formats a PDF page range as "p. 110" for a single page or "pp. 110–111"

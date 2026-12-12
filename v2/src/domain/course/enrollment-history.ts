@@ -1,5 +1,11 @@
 import { termFromCode, type Term } from "../terms/term.ts";
 
+/**
+ * Fall 2006, the first term with a Departmental Instructional Report, the
+ * source of every enrollment count (docs/DATA-HISTORY.md).
+ */
+export const INSTRUCTIONAL_REPORTS_FIRST_TERM_CODE = 1072;
+
 /** A section's component and how many students enrolled in it. */
 export interface SectionEnrollment {
   /** Such as `LEC`, `DIS` or `LAB`. */

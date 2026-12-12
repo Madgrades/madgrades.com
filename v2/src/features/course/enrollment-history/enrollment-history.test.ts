@@ -48,7 +48,7 @@ async function render(
   shown: readonly EnrollmentPoint[] = points,
   locale: RenderLocale = "en",
   sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
-  gpaRange?: { first: string; last: string },
+  gpaFirstTerm?: Term,
 ): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
@@ -58,7 +58,7 @@ async function render(
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
         sources: sourcesByTerm,
-        gpaRange,
+        gpaFirstTerm,
         report: {
           entityKind: "course",
           entityName: "COMP SCI 577: Introduction to Algorithms",
@@ -131,6 +131,16 @@ describe("EnrollmentHistory", () => {
     // The table has no Source column to leave empty.
     expect(html).not.toContain('class="source-cell"');
     expect(html).toContain("Report a data issue");
+    // Its links open the reports' own folders, not the archives' roots.
+    expect(html).toContain(
+      'href="https://github.com/Madgrades/madgrades-pdf-archive/tree/main/dir"',
+    );
+    expect(html).toContain(
+      'href="https://github.com/Madgrades/madgrades-course-data/tree/main/clean/dir"',
+    );
+    expect(html).not.toContain(
+      'href="https://github.com/Madgrades/madgrades-pdf-archive"',
+    );
   });
 
   it("offers a data issue report for the chart and each term", async () => {
@@ -179,23 +189,70 @@ describe("EnrollmentHistory", () => {
       "from the Registrar&#39;s Departmental Instructional Report.",
     );
     expect(html).toMatch(
-      /class="help-tip"[^>]*aria-label="This counts students in sections/,
+      /class="help-tip"[^>]*aria-label="This counts every student in the course.{1,6}s sections\. The grade charts above count only A to F grades/,
+    );
+    // Nothing on the page shows a rank, and "10th day" is insider wording.
+    expect(html).not.toContain("rank");
+    expect(html).not.toContain("10th");
+  });
+
+  it("says why it starts later than GPA by term, and only then", async () => {
+    const same = await render(points, "en", sources, term(1244));
+    expect(same).not.toContain("GPA by term above");
+    // A term in progress at the end is the "so far" key's to explain.
+    const inProgress = await render(
+      [
+        { term: term(1262), students: 1302, soFar: false },
+        { term: term(1264), students: 449, soFar: true },
+      ],
+      "en",
+      sources,
+      term(1262),
+    );
+    expect(inProgress).not.toContain("GPA by term above");
+    // Before Fall 2006 there are no Instructional Reports.
+    const fromReports = await render(
+      [{ term: term(1072), students: 300, soFar: false }, ...points],
+      "en",
+      sources,
+      term(972),
+    );
+    expect(fromReports).toContain(
+      "Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.",
+    );
+    // Later, the reports just have no count for the course yet.
+    const noCount = await render(points, "en", sources, term(1222));
+    expect(noCount).toContain(
+      "Instructional Reports first count this course&#39;s students in Spring 2024; GPA by term above starts in Fall 2021.",
+    );
+    expect(noCount).not.toMatch(/(\w+ \d{4}) to \1/);
+  });
+
+  it("names a single term once in its subtitle", async () => {
+    const html = await render([
+      { term: term(1244), students: 120, soFar: false },
+    ]);
+    expect(html).toContain(">Spring 2024</p>");
+    expect(html).not.toContain("Spring 2024 to Spring 2024");
+    expect(html).toContain(
+      'aria-label="Chart of students enrolled in Spring 2024"',
     );
   });
 
-  it("says GPA by term's range when it differs", async () => {
-    const same = await render(points, "en", sources, {
-      first: "Spring 2024",
-      last: "Fall 2025",
-    });
-    expect(same).not.toContain("GPA by term above covers");
-    const differs = await render(points, "en", sources, {
-      first: "Fall 1996",
-      last: "Spring 2026",
-    });
-    expect(differs).toContain(
-      "GPA by term above covers Fall 1996 to Spring 2026.",
-    );
+  it("labels few enough terms on a phone that their names never meet", async () => {
+    const short = await render([
+      { term: term(1262), students: 90, soFar: false },
+      { term: term(1264), students: undefined, missing: "not-offered" },
+      { term: term(1272), students: 40, soFar: true },
+    ]);
+    // Three terms: every name on a desktop, the first and last on a phone.
+    const ticks = short.slice(short.indexOf('class="eh-x-ticks'));
+    expect(ticks).toMatch(/class="eh-desktop-only[^"]*"[^>]*>Spring 2026</);
+    expect(ticks).not.toMatch(/class="eh-desktop-only[^"]*"[^>]*>Fall 2025</);
+    expect(ticks).not.toMatch(/class="eh-desktop-only[^"]*"[^>]*>Fall 2026</);
+    // Centred under their bars on a short range, not pulled inward.
+    expect(ticks).not.toContain("eh-first");
+    expect(ticks).not.toContain("eh-last");
   });
 
   it("translates its copy", async () => {

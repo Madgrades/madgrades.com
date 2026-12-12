@@ -21,6 +21,12 @@ export const enrollmentHistoryMessages = {
     comment:
       "Under the enrollment chart's heading: it shows fall and spring semesters only, between two terms such as Fall 2006 and Fall 2026",
   },
+  summaryOne: /*i18n*/ {
+    id: "enrollmentHistory.summaryOne",
+    message: "Chart of students enrolled in {term}",
+    comment:
+      "Screen reader label of the enrollment chart when it has one semester, such as 'Chart of students enrolled in Spring 2024'",
+  },
   axis: /*i18n*/ {
     id: "enrollmentHistory.axis",
     message: "Students enrolled",
@@ -66,15 +72,23 @@ export const enrollmentHistoryMessages = {
   definitionHelp: /*i18n*/ {
     id: "enrollmentHistory.definitionHelp",
     message:
-      "This counts students in sections, so it differs from the grade chart's students, which count A to F grades given, and from the enrollment rank, which uses each year's 10th-day count.",
+      "This counts every student in the course's sections. The grade charts above count only A to F grades, so their student numbers are often lower.",
     comment:
-      "Help bubble beside the enrollment chart's definition: why its numbers differ from the grade chart's student counts and the course's enrollment rank tag",
+      "Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it",
   },
-  gpaRange: /*i18n*/ {
-    id: "enrollmentHistory.gpaRange",
-    message: "GPA by term above covers {first} to {last}.",
+  reportsStart: /*i18n*/ {
+    id: "enrollmentHistory.reportsStart",
+    message:
+      "Instructional Reports start in {reportsFirst}; GPA by term above starts in {gpaFirst}.",
     comment:
-      "Under the enrollment chart when its terms differ from the GPA by term chart above it, such as 'GPA by term above covers Fall 2017 to Spring 2026.'",
+      "Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'",
+  },
+  countsStart: /*i18n*/ {
+    id: "enrollmentHistory.countsStart",
+    message:
+      "Instructional Reports first count this course's students in {first}; GPA by term above starts in {gpaFirst}.",
+    comment:
+      "Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'",
   },
   term: /*i18n*/ {
     id: "enrollmentHistory.term",

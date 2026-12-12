@@ -1083,6 +1083,12 @@ msgstr ""
 msgid "enrollmentHistory.summary"
 msgstr ""
 
+#. Screen reader label of the enrollment chart when it has one semester, such as 'Chart of students enrolled in Spring 2024'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.summaryOne"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
@@ -1861,12 +1867,6 @@ msgstr ""
 msgid "gpaChart.cardTitle"
 msgstr ""
 
-#. Under the enrollment chart when its terms differ from the GPA by term chart above it, such as 'GPA by term above covers Fall 2017 to Spring 2026.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.gpaRange"
-msgstr ""
-
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2131,6 +2131,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
+msgstr ""
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.countsStart"
+msgstr ""
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.reportsStart"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3980,7 +3992,7 @@ msgstr ""
 msgid "footer.theme"
 msgstr ""
 
-#. Help bubble beside the enrollment chart's definition: why its numbers differ from the grade chart's student counts and the course's enrollment rank tag
+#. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"

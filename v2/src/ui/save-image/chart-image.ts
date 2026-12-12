@@ -47,6 +47,11 @@ export interface CountChartImage {
   readonly terms: readonly string[];
   /** One count per term, null for a term with none (no bar). */
   readonly values: readonly (number | null)[];
+  /**
+   * Per term, whether its count is so far: the term is in progress, so its
+   * bar is lighter with a dashed outline, as on the page.
+   */
+  readonly soFar?: readonly boolean[] | undefined;
   /** The axis top and its ticks from 0, labels in the page's language. */
   readonly max: number;
   readonly ticks: readonly { readonly value: number; readonly label: string }[];
@@ -521,26 +526,100 @@ function drawCountChart(
 
   const slotWidth = (right - left) / Math.max(chart.terms.length, 1);
   const barW = Math.min(26, Math.max(3, slotWidth * 0.66));
-  context.fillStyle = colors.compare;
   chart.values.forEach((value, index) => {
     if (value === null) {
       return;
     }
     const y = yOf(value);
     const x = left + (index + 0.5) * slotWidth - barW / 2;
-    context.fillRect(x, y, barW, Math.max(1, bottom - y));
-  });
-
-  const every = Math.max(1, Math.ceil(chart.terms.length / 10));
-  context.fillStyle = colors.muted;
-  context.font = `11px ${colors.font}`;
-  context.textAlign = "center";
-  chart.terms.forEach((term, index) => {
-    if (index % every !== 0 && index !== chart.terms.length - 1) {
+    const h = Math.max(1, bottom - y);
+    context.fillStyle = colors.compare;
+    if (chart.soFar?.[index] !== true) {
+      context.fillRect(x, y, barW, h);
       return;
     }
-    context.fillText(term, left + (index + 0.5) * slotWidth, bottom + 20);
+    context.save();
+    context.globalAlpha = 0.3;
+    context.fillRect(x, y, barW, h);
+    context.globalAlpha = 1;
+    context.strokeStyle = colors.compare;
+    context.lineWidth = 1.5;
+    context.setLineDash([4, 3]);
+    context.beginPath();
+    context.rect(x + 0.75, y + 0.75, barW - 1.5, h - 1.5);
+    context.stroke();
+    context.setLineDash([]);
+    context.restore();
   });
+
+  context.fillStyle = colors.muted;
+  context.font = `11px ${colors.font}`;
+  context.textAlign = "left";
+  const placed = placeTermLabels(
+    chart.terms.map((term, index) => ({
+      center: left + (index + 0.5) * slotWidth,
+      width: context.measureText(term).width,
+    })),
+    left,
+    right,
+  );
+  for (const label of placed) {
+    context.fillText(chart.terms[label.index] ?? "", label.x, bottom + 20);
+  }
+}
+
+/** Where a term label goes on the x axis: its term and its left edge. */
+export interface PlacedTermLabel {
+  readonly index: number;
+  readonly x: number;
+}
+
+/**
+ * Which term labels to draw and where, so none overlaps another or runs
+ * past the plot. Each label is centred under its term, nudged inside the
+ * plot at the ends. The first and last are always drawn, with labels every
+ * so many terms between: the fewest skipped that fit, and a label too near
+ * the last is left out.
+ */
+export function placeTermLabels(
+  labels: readonly { readonly center: number; readonly width: number }[],
+  left: number,
+  right: number,
+  gap = 12,
+): PlacedTermLabel[] {
+  const at = (index: number): PlacedTermLabel & { end: number } => {
+    const label = labels[index] ?? { center: left, width: 0 };
+    const x = Math.max(
+      left,
+      Math.min(right - label.width, label.center - label.width / 2),
+    );
+    return { index, x, end: x + label.width };
+  };
+  const lastIndex = labels.length - 1;
+  if (lastIndex < 1) {
+    return lastIndex === 0 ? [{ index: 0, x: at(0).x }] : [];
+  }
+  const last = at(lastIndex);
+  for (let every = 1; every <= lastIndex; every++) {
+    const chosen = [at(0)];
+    let fits = true;
+    for (let index = every; index < lastIndex; index += every) {
+      const next = at(index);
+      if (next.x < (chosen.at(-1)?.end ?? left) + gap) {
+        fits = false;
+        break;
+      }
+      if (next.end + gap <= last.x) {
+        chosen.push(next);
+      }
+    }
+    if (fits && last.x >= (chosen.at(-1)?.end ?? left) + gap) {
+      return [...chosen, last].map(({ index, x }) => ({ index, x }));
+    }
+  }
+  // Even the first and last alone overlap: the last says more (it may be
+  // the term in progress).
+  return [{ index: lastIndex, x: last.x }];
 }
 
 /**

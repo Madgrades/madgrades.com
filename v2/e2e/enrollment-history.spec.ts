@@ -63,9 +63,13 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       "UW-Madison Registrar Departmental Instructional Reports",
     );
     await expect(history.locator(".report-trigger")).toBeVisible();
+    // Its links open the reports' own folders, not the archives' roots.
     await expect(
-      history.locator('a[href$="madgrades-pdf-archive/tree/main/dir"]'),
-    ).toHaveCount(0);
+      sources.getByRole("link", { name: "PDF archive" }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/Madgrades/madgrades-pdf-archive/tree/main/dir",
+    );
 
     // A term's tip says its name and how many students enrolled.
     const column = history.locator(".eh-column").last();
@@ -97,4 +101,36 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await history.getByRole("button", { name: "Table" }).click();
     await expect(history.locator("table tbody tr").first()).toBeVisible();
   });
+
+  // On a short range (introduction to computer vision: Fall 2025, Spring
+  // 2026 not offered, Fall 2026 in progress) and a long one.
+  for (const width of [360, 390]) {
+    test(`keeps x-axis names apart on a ${String(width)}px phone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await turnOn(page);
+      for (const path of [
+        "/courses/pmlx/introduction-to-computer-vision",
+        course,
+      ]) {
+        await page.goto(path);
+        await page.locator("[data-enrollment-history] .eh-toggle").click();
+        const boxes = await page
+          .locator("[data-enrollment-history] .eh-x-ticks span:visible")
+          .evaluateAll((spans) =>
+            spans.map((span) => {
+              const box = span.getBoundingClientRect();
+              return { left: box.left, right: box.right };
+            }),
+          );
+        expect(boxes.length).toBeGreaterThanOrEqual(2);
+        for (let i = 1; i < boxes.length; i++) {
+          expect(boxes[i]?.left ?? 0).toBeGreaterThan(
+            (boxes[i - 1]?.right ?? Infinity) + 4,
+          );
+        }
+      }
+    });
+  }
 });

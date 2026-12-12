@@ -11,6 +11,8 @@ import {
 import type { TermCitation } from "../../domain/course/term-citations.ts";
 import {
   COURSE_DATA_URL,
+  DIR_COURSE_DATA_URL,
+  DIR_PDF_ARCHIVE_URL,
   PDF_ARCHIVE_URL,
   formatPdfPages,
   inlinePdfHref,
@@ -114,8 +116,19 @@ const cumulativeLinks: SourceLink[] = [
   ...(methodologyHref !== undefined
     ? [{ label: t(m.methodology), href: methodologyHref, external: false }]
     : []),
-  { label: t(m.pdfArchive), href: PDF_ARCHIVE_URL, external: true },
-  { label: t(m.csvData), href: COURSE_DATA_URL, external: true },
+  // Enrollment counts link their own report's folders, not the archives' roots.
+  {
+    label: t(m.pdfArchive),
+    href:
+      citedReport === "instructional" ? DIR_PDF_ARCHIVE_URL : PDF_ARCHIVE_URL,
+    external: true,
+  },
+  {
+    label: t(m.csvData),
+    href:
+      citedReport === "instructional" ? DIR_COURSE_DATA_URL : COURSE_DATA_URL,
+    external: true,
+  },
   ...(hasTermSources && termTableHref !== undefined
     ? [{ label: t(m.byTerm), href: termTableHref, external: false }]
     : []),

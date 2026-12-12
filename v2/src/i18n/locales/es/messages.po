@@ -1086,6 +1086,12 @@ msgstr "Gráfico"
 msgid "enrollmentHistory.summary"
 msgstr "Gráfico de estudiantes inscritos cada otoño y primavera, de {first} a {last}"
 
+#. Screen reader label of the enrollment chart when it has one semester, such as 'Chart of students enrolled in Spring 2024'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.summaryOne"
+msgstr "Gráfico de estudiantes inscritos en {term}"
+
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.viewLabel"
@@ -1864,12 +1870,6 @@ msgstr "GPA {gpa}, {years}"
 msgid "gpaChart.cardTitle"
 msgstr "GPA por semestre"
 
-#. Under the enrollment chart when its terms differ from the GPA by term chart above it, such as 'GPA by term above covers Fall 2017 to Spring 2026.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.gpaRange"
-msgstr "El GPA por semestre de arriba abarca de {first} a {last}."
-
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2135,6 +2135,18 @@ msgstr "Informe de instrucción"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.rowInstructionalPdfWithPages"
 msgstr "Informe de instrucción {pages}"
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this course's students in Fall 2012; GPA by term above starts in Fall 2010.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.countsStart"
+msgstr "Los Informes de instrucción cuentan por primera vez a los estudiantes de este curso en {first}; el GPA por semestre de arriba empieza en {gpaFirst}."
+
+#. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.reportsStart"
+msgstr "Los Informes de instrucción empiezan en {reportsFirst}; el GPA por semestre de arriba empieza en {gpaFirst}."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -3983,11 +3995,11 @@ msgstr "El sitio web usa Google Analytics para entender cómo se utiliza y Googl
 msgid "footer.theme"
 msgstr "Tema"
 
-#. Help bubble beside the enrollment chart's definition: why its numbers differ from the grade chart's student counts and the course's enrollment rank tag
+#. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
-msgstr "Cuenta estudiantes en secciones, así que difiere de los estudiantes de la gráfica de calificaciones, que cuenta las calificaciones de la A a la F, y del puesto por inscripción, que usa la cifra del décimo día de cada año."
+msgstr "Cuenta a todos los estudiantes de las secciones del curso. Las gráficas de calificaciones de arriba cuentan solo las calificaciones de la A a la F, así que sus cifras de estudiantes suelen ser menores."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts

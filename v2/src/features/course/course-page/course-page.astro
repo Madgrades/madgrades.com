@@ -592,12 +592,6 @@ const gpa =
 // Students enrolled starts where GPA by term does, when its reports reach
 // back that far, so the two charts read together (docs/DESIGN.md, rule 7).
 const enrollmentShown = enrollmentFrom(enrollment ?? [], gpa.terms[0]?.code);
-const gpaFirstTerm = gpa.terms[0];
-const gpaLastTerm = gpa.terms.at(-1);
-const gpaRange =
-  gpaFirstTerm === undefined || gpaLastTerm === undefined
-    ? undefined
-    : { first: termName(gpaFirstTerm), last: termName(gpaLastTerm) };
 const gpaSeries: GpaSeries[] = [
   makeGpaSeries(
     instructorName === undefined ? cumulative : t(m.courseCumulative),
@@ -1099,7 +1093,7 @@ const pickerLabels: ComparePickerLabels = {
           {enrollmentShown.length > 0 && (
             <EnrollmentHistory
               points={enrollmentShown}
-              gpaRange={gpaRange}
+              gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([
                 courseListings.main.label,
                 "students-enrolled",

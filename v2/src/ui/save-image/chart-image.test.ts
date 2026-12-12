@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   drawChart,
+  placeTermLabels,
   type ChartColors,
   type CountChartImage,
   type GpaChartImage,
@@ -36,6 +37,8 @@ function mockContext() {
   const texts: string[] = [];
   const rects: number[][] = [];
   const rectFills: string[] = [];
+  const rectAlphas: number[] = [];
+  const textsAt: { text: string; x: number }[] = [];
   const arcs: number[][] = [];
   const strokes: StrokeCall[] = [];
   const lineDashes: number[][] = [];
@@ -56,7 +59,7 @@ function mockContext() {
     font: "",
     textAlign: "left" as CanvasTextAlign,
     fillRect: vi.fn(function (
-      this: { fillStyle: string },
+      this: { fillStyle: string; globalAlpha: number },
       x: number,
       y: number,
       w: number,
@@ -64,9 +67,11 @@ function mockContext() {
     ) {
       rects.push([x, y, w, h]);
       rectFills.push(this.fillStyle);
+      rectAlphas.push(this.globalAlpha);
     }),
-    fillText: vi.fn((text: string) => {
+    fillText: vi.fn((text: string, x: number) => {
       texts.push(text);
+      textsAt.push({ text, x });
     }),
     measureText: vi.fn((text: string) => ({ width: text.length * 7 })),
     beginPath: vi.fn(),
@@ -132,6 +137,8 @@ function mockContext() {
     texts,
     rects,
     rectFills,
+    rectAlphas,
+    textsAt,
     arcs,
     strokes,
     lineDashes,
@@ -310,5 +317,91 @@ describe("drawChart", () => {
     expect(mock.arcs).toHaveLength(0);
     // Only the 3 gridlines are stroked: no line joins the bars.
     expect(mock.strokes).toHaveLength(3);
+  });
+
+  it("draws a term in progress as a lighter, dashed bar", () => {
+    const chart: CountChartImage = {
+      kind: "counts",
+      credit: CREDIT,
+      title: "Students enrolled each term",
+      axisLabel: "Students",
+      terms: ["Fall 2025", "Spring 2026", "Fall 2026, so far"],
+      values: [400, 380, 120],
+      soFar: [false, false, true],
+      max: 600,
+      ticks: [
+        { value: 0, label: "0" },
+        { value: 600, label: "600" },
+      ],
+    };
+    const mock = mockContext();
+    drawChart(mock.ctx, chart, colors, 900, 520);
+    // Background, two finished bars at full strength, then the lighter one.
+    expect(mock.rectAlphas.slice(1)).toEqual([1, 1, 0.3]);
+    // Two gridlines, then the term in progress's dashed outline.
+    expect(mock.strokes).toHaveLength(3);
+    expect(mock.lineDashes).toContainEqual([4, 3]);
+    expect(mock.lineDashes.at(-1)).toEqual([]);
+  });
+
+  it("fits the last x label, so far included, inside the image", () => {
+    const terms = Array.from({ length: 42 }, (_, i) =>
+      i === 41 ? "Fall 2026, so far" : `Fall ${String(2000 + i)}`,
+    );
+    const chart: CountChartImage = {
+      kind: "counts",
+      credit: CREDIT,
+      title: "Students enrolled each term",
+      axisLabel: "Students",
+      terms,
+      values: terms.map(() => 100),
+      max: 100,
+      ticks: [{ value: 0, label: "0" }],
+    };
+    const mock = mockContext();
+    drawChart(mock.ctx, chart, colors, 900, 520);
+    const labels = mock.textsAt.filter(({ text }) => terms.includes(text));
+    expect(labels[0]?.text).toBe("Fall 2000");
+    expect(labels.at(-1)?.text).toBe("Fall 2026, so far");
+    // The mock measures 7px a character; the plot ends 32px from the edge.
+    const ends = labels.map(({ text, x }) => ({ x, end: x + text.length * 7 }));
+    expect(ends.at(-1)?.end).toBeLessThanOrEqual(900 - 32);
+    for (let i = 1; i < ends.length; i++) {
+      expect(ends[i]?.x).toBeGreaterThan(ends[i - 1]?.end ?? Infinity);
+    }
+  });
+});
+
+describe("placeTermLabels", () => {
+  const at = (centers: number[], width = 60) =>
+    centers.map((center) => ({ center, width }));
+
+  it("labels every term when there is room, centred under each", () => {
+    expect(placeTermLabels(at([100, 300, 500]), 0, 600)).toEqual([
+      { index: 0, x: 70 },
+      { index: 1, x: 270 },
+      { index: 2, x: 470 },
+    ]);
+  });
+
+  it("keeps the ends inside the plot", () => {
+    const placed = placeTermLabels(at([10, 590]), 0, 600);
+    expect(placed).toEqual([
+      { index: 0, x: 0 },
+      { index: 1, x: 540 },
+    ]);
+  });
+
+  it("skips evenly between and drops a label too near the last", () => {
+    const centers = Array.from({ length: 11 }, (_, i) => 25 + i * 50);
+    const placed = placeTermLabels(at(centers), 0, 550);
+    expect(placed.map(({ index }) => index)).toEqual([0, 2, 4, 6, 8, 10]);
+    const crowded = placeTermLabels(
+      at(Array.from({ length: 10 }, (_, i) => 25 + i * 50)),
+      0,
+      500,
+    );
+    // Every second term would put 8 beside 9, so 8 is left out.
+    expect(crowded.map(({ index }) => index)).toEqual([0, 2, 4, 6, 9]);
   });
 });

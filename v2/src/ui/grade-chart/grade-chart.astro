@@ -28,8 +28,10 @@ interface Props {
    * because a card header already names it.
    */
   caption?: "shown" | "hidden";
+  /** One line under the chart saying how a compared series is worked out. */
+  note?: string | undefined;
 }
-const { title, series, id, caption = "shown" } = Astro.props;
+const { title, series, id, caption = "shown", note } = Astro.props;
 
 const layout = gradeChartLayout(series);
 const graded = layout.letters;
@@ -38,7 +40,9 @@ const paired = bars !== undefined && bars.series.length > 1;
 // The table carries the numbers for screen readers, so the legend is hidden
 // from them unless it holds † links to the GPA calculations.
 const legendLinked =
-  bars?.series.some((s) => s.footnote !== undefined) ?? false;
+  bars?.series.some(
+    (s) => s.footnote !== undefined || s.linked !== undefined,
+  ) ?? false;
 const lettersPaired = graded.length > 1;
 
 // Active series for the quiet disclosure below an A-F chart: when comparing
@@ -241,10 +245,28 @@ const notes = [...layout.notes, ...modeSpans];
       {paired && (
         <ul class="legend" aria-hidden={legendLinked ? undefined : "true"}>
           {bars.series.map((s) => (
-            <li>
+            <li
+              aria-hidden={
+                legendLinked &&
+                s.linked === undefined &&
+                s.footnote === undefined
+                  ? "true"
+                  : undefined
+              }
+            >
               <span class:list={["swatch", s.tone]} aria-hidden="true" />
               <span class="legend-label">
-                <span aria-hidden="true">{s.legend}</span>
+                {s.linked === undefined ? (
+                  <span aria-hidden="true">{s.legend}</span>
+                ) : (
+                  <span>
+                    {s.linked.before}
+                    <a class="legend-link" href={s.linked.href}>
+                      {s.name}
+                    </a>
+                    {s.linked.after}
+                  </span>
+                )}
                 {s.footnote !== undefined && (
                   <sup class="gpa-sup">
                     <a
@@ -261,6 +283,8 @@ const notes = [...layout.notes, ...modeSpans];
           ))}
         </ul>
       )}
+      {/* Right under the legend, which names the series it explains. */}
+      {note !== undefined && <p class="note legend-note">{note}</p>}
       {disclosureNonLetter?.kind === "some" && (
         <NonLetterGrades
           nonLetter={disclosureNonLetter}
@@ -337,8 +361,8 @@ const notes = [...layout.notes, ...modeSpans];
       </div>
     </>
   )}
-  {notes.map((note) => (
-    <p class="note">{note}</p>
+  {notes.map((line) => (
+    <p class="note">{line}</p>
   ))}
 </figure>
 
@@ -354,6 +378,22 @@ const notes = [...layout.notes, ...modeSpans];
     text-align: center;
     font-size: var(--font-size-md);
     color: var(--color-text);
+  }
+
+  .legend-note {
+    margin-top: var(--space-2);
+  }
+
+  .legend-link {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-text-muted);
+    text-underline-offset: 2px;
+  }
+
+  .legend-link:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
   }
 
   .note {

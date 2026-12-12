@@ -102,9 +102,8 @@ import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
 import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
 // Last, so the Labs tags' imports leave the page's bundled CSS in the order
 // it has without them.
-import CatalogTags from "../course-tags/catalog-tags.astro";
 import CourseTagsStyle from "../course-tags/course-tags-style.astro";
-import EnrollmentRankTag from "../course-tags/enrollment-rank-tag.astro";
+import CourseTags from "../course-tags/course-tags.astro";
 
 interface Props {
   course: Course;
@@ -1062,20 +1061,11 @@ const pickerLabels: ComparePickerLabels = {
             />
           </ChartCard>
           {(enrollmentRank !== undefined || designations !== undefined) && (
-            <div class="course-tags">
-              {enrollmentRank !== undefined && (
-                <EnrollmentRankTag
-                  rank={enrollmentRank}
-                  report={{ entityKind: "course", ...entityReportBase }}
-                />
-              )}
-              {designations !== undefined && (
-                <CatalogTags
-                  line={designations}
-                  report={{ entityKind: "course", ...entityReportBase }}
-                />
-              )}
-            </div>
+            <CourseTags
+              rank={enrollmentRank}
+              line={designations}
+              report={{ entityKind: "course", ...entityReportBase }}
+            />
           )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (
             <div class="course-details">

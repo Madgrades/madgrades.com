@@ -20,8 +20,13 @@ interface Props {
    * place of the yearly average, which is not why it is listed there (#728).
    */
   termGraded?: { readonly count: number; readonly term: string } | undefined;
+  /**
+   * Under a heading that already says the course hasn't run lately, such as
+   * a subject's folded older courses: say "Last taught Fall 2001" instead.
+   */
+  lastTaughtCue?: boolean | undefined;
 }
-const { cues, termGraded } = Astro.props;
+const { cues, termGraded, lastTaughtCue = false } = Astro.props;
 const selectKey: Readonly<Record<Offering, string>> = {
   "every-term": "every",
   fall: "fall",
@@ -64,7 +69,9 @@ const total =
         <span class="cue">
           <Icon name="calendar" size={13} />
           <span>
-            {t(m.notOfferedRecently, { term: cues.lastTerm.label })}
+            {lastTaughtCue
+              ? t(m.lastTaught, { term: cues.lastTerm.label })
+              : t(m.notOfferedRecently, { term: cues.lastTerm.label })}
           </span>
         </span>
       </li>

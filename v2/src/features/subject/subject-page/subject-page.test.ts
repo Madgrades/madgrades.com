@@ -154,7 +154,9 @@ describe("SubjectPage", () => {
       query: { ...query, termCode: spring.code },
     });
     expect(filtered).toContain('aria-current="true"');
-    expect(filtered).toContain('href="/subjects/266/computer-sciences#courses"');
+    expect(filtered).toContain(
+      'href="/subjects/266/computer-sciences#courses"',
+    );
     expect(filtered).toContain("1 course");
     expect(filtered).toContain("Clear");
     expect(filtered).toContain("Introduction to Algorithms");
@@ -238,6 +240,70 @@ describe("SubjectPage", () => {
     expect(html).toContain("Show fewer");
     expect(html).toMatch(/class="course-list course-overflow\b/);
     expect(html).toMatch(/class="level-group level-group-overflow\b/);
+  });
+
+  describe("courses not offered lately (#780)", () => {
+    const fall01 = {
+      code: 1022,
+      season: "fall",
+      year: 2001,
+      label: "Fall 2001",
+    } as const;
+    const oldCourse: Course = {
+      ...introCourse,
+      id: "c2",
+      code: "cccc",
+      number: "110",
+      title: "Old Intro",
+    };
+    const oldRow = {
+      course: oldCourse,
+      codes: ["COMP SCI 110"],
+      cues: {
+        grades: { kind: "graded" as const, counts },
+        lastTerm: fall01,
+        recentTerms: [],
+        gradedPerYear: 0,
+      },
+    };
+
+    it("folds them below the list, saying when each last ran", async () => {
+      const html = await render({
+        view: { ...view, courseRows: [oldRow, ...view.courseRows] },
+        latestTermCode: 1272,
+      });
+      expect(html).toMatch(/<details class="older\b[^"]*" id="older-courses"/);
+      expect(html).toContain("Not offered since 2023 (1 course)");
+      expect(html).toContain("Last taught Fall 2001");
+      expect(html).not.toContain("Not offered since Fall 2001");
+      // The current courses come first, the folded group after them.
+      const details = html.indexOf('id="older-courses"');
+      expect(html.indexOf("COMP SCI 100")).toBeLessThan(details);
+      expect(html.indexOf("COMP SCI 577")).toBeLessThan(details);
+      expect(html.indexOf("COMP SCI 110")).toBeGreaterThan(details);
+      // The heading still counts every course.
+      expect(html).toContain("3 courses");
+    });
+
+    it("shows a list of only older courses as usual, with a note", async () => {
+      const html = await render({
+        view: { ...view, courseRows: [oldRow] },
+        latestTermCode: 1272,
+      });
+      expect(html).not.toContain('id="older-courses"');
+      expect(html).toContain(
+        "None of these courses have been offered since Fall 2001.",
+      );
+      expect(html).toContain("COMP SCI 110");
+      expect(html).toContain("Last taught Fall 2001");
+      expect(html).not.toContain("Not offered since");
+    });
+
+    it("adds nothing when every course ran lately", async () => {
+      const html = await render({ view, latestTermCode: 1272 });
+      expect(html).not.toContain('id="older-courses"');
+      expect(html).not.toContain("None of these courses");
+    });
   });
 
   it("shows an empty state when active level and term filters match no courses", async () => {

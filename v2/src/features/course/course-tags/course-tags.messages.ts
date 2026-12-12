@@ -1,35 +1,27 @@
 export const courseTagsMessages = {
   rank: /*i18n*/ {
-    id: "courseTags.rank",
-    message: "<0>#{rank}</0> at UW by enrollment ({year})",
+    id: "courseTags.rankIn",
+    message: "<0>#{rank}</0> at UW by enrollment in {year}",
     comment:
-      "A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
-  },
-  rankSource: /*i18n*/ {
-    id: "courseTags.rankSource",
-    message:
-      "{students, plural, one {# student was} other {# students were}} enrolled on the 10th day of class, fall and spring {year} together.",
-    comment:
-      "The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.",
-  },
-  rankCount: /*i18n*/ {
-    id: "courseTags.rankCount",
-    message:
-      "This count comes from UW's enrollment report, so it differs from the counts of grades and of students enrolled each term elsewhere on this page.",
-    comment:
-      "The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.",
+      "A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.",
   },
   savedCopy: /*i18n*/ {
     id: "courseTags.savedCopy",
     message: "Saved copy",
     comment:
-      "Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.",
+      "Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.",
   },
   rankDocument: /*i18n*/ {
     id: "courseTags.rankDocument",
     message: "UW enrollment report, {year}",
     comment:
-      "Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.",
+      "Source link under a course's enrollment rank, to Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.",
+  },
+  rankSourceLink: /*i18n*/ {
+    id: "courseTags.rankSourceLink",
+    message: "Rank: UW enrollment report, {year}",
+    comment:
+      "The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.",
   },
   catalogTitle: /*i18n*/ {
     id: "courseTags.catalogTitle",

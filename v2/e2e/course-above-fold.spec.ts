@@ -169,15 +169,7 @@ test.describe(
           const chart = await top("#grade-chart");
           let tag = -1;
           if (flags !== "") {
-            // Opening the rank's note moves nothing above it either.
-            const summary = page.locator("[data-enrollment-rank] > summary");
-            tag = await top("[data-enrollment-rank] > summary");
-            await summary.click();
-            await expect(
-              page.locator("[data-enrollment-rank] .course-tag-source"),
-            ).toBeVisible();
-            expect(await top(".course-heading .gpa")).toBe(gpa);
-            expect(await top("#grade-chart")).toBe(chart);
+            tag = await top("[data-enrollment-rank]");
           }
           await context.close();
           return { gpa, chart, tag };

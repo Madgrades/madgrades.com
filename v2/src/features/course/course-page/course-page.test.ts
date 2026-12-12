@@ -1147,7 +1147,7 @@ describe("CoursePage Labs course tags", () => {
   it("adds nothing, not even CSS, when neither tag is shown", async () => {
     const html = await render(unfiltered);
     expect(html).not.toContain('class="course-tag');
-    expect(html).not.toContain(".course-tag-note{");
+    expect(html).not.toContain(".course-tag-rank{");
     expect(html).not.toContain("data-enrollment-rank");
     expect(html).not.toContain("data-catalog-tags");
   });
@@ -1163,6 +1163,6 @@ describe("CoursePage Labs course tags", () => {
     expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
       html.indexOf("data-catalog-tags"),
     );
-    expect(html.match(/\.course-tag-note\{/g)).toHaveLength(1);
+    expect(html.match(/\.course-tag-rank\{/g)).toHaveLength(1);
   });
 });

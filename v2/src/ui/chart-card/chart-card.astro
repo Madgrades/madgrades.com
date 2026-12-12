@@ -1,10 +1,11 @@
 ---
-// A publication-style figure card: a centered serif title (with optional
-// non-redundant subtitle), the chart or its semantic table, a quiet toolbar
-// beneath the figure for switching views and downloading PNG or CSV, and an
-// optional footer slot (such as SourceAttribution).
+// A publication-style figure card: the shared section heading (with an
+// optional non-redundant subtitle), the chart or its semantic table, a
+// quiet toolbar beneath the figure for switching views and downloading
+// PNG or CSV, and an optional footer slot (such as SourceAttribution).
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import SectionHeader from "../section-header/section-header.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
 import { buildDownloadStem } from "./download-filename.ts";
 
@@ -68,10 +69,7 @@ const hasToolbar =
   data-view={dotsToggle ? "dots" : undefined}
   data-filter-results={filterResults ? "" : undefined}
 >
-  <div class="head">
-    <h2>{title}</h2>
-    {displaySubtitle !== undefined && <p class="subtitle">{displaySubtitle}</p>}
-  </div>
+  <SectionHeader title={title} subtitle={displaySubtitle} class="head" />
   <slot />
   {hasToolbar && (
     <div class="toolbar">
@@ -297,27 +295,9 @@ const hasToolbar =
     min-width: 0;
   }
 
-  .head {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.2rem;
-    text-align: center;
-  }
-
-  h2 {
-    margin: 0;
-    max-width: 100%;
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    line-height: 1.25;
-  }
-
-  .subtitle {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    line-height: 1.35;
-    color: var(--color-text-muted);
+  /* The card's flex gap spaces the heading from the chart. */
+  .chart-card > :global(.head) {
+    margin-bottom: 0;
   }
 
   .toolbar {
@@ -598,10 +578,6 @@ const hasToolbar =
   @media (max-width: 767px) {
     .chart-card {
       gap: var(--space-3);
-    }
-
-    h2 {
-      font-size: 1.2rem;
     }
 
     .chart-card[data-view="table"] :global(table) {

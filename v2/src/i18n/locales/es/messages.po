@@ -3753,12 +3753,12 @@ msgstr "Privacidad"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.title"
+msgid "privacy.heading"
 msgstr "Política de privacidad"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.heading"
+msgid "privacy.title"
 msgstr "Política de privacidad"
 
 #. Small caps label on a declared program card

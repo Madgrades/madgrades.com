@@ -3750,12 +3750,12 @@ msgstr "Privacy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.title"
-msgstr "Privacy Policy"
+msgid "privacy.heading"
+msgstr "Privacy policy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.heading"
+msgid "privacy.title"
 msgstr "Privacy Policy"
 
 #. Small caps label on a declared program card

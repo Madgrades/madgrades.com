@@ -1,5 +1,6 @@
 ---
 import { t } from "../../../i18n/i18n.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
@@ -48,10 +49,7 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
 
 {instructors.length > 0 && (
   <section class="course-instructors">
-    <div class="ci-head">
-      <h2>{t(m.title)}</h2>
-      <span class="ci-hint">{t(m.hint)}</span>
-    </div>
+    <SectionHeader title={t(m.title)} subtitle={t(m.hint)} class="ci-head" />
     {hasMore && (
       <input
         id={expandId}
@@ -80,25 +78,8 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     gap: var(--space-3);
   }
 
-  .ci-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .ci-head h2 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    font-weight: 600;
-    color: var(--color-heading);
-  }
-
-  .ci-hint {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
+  .course-instructors > .section-header.ci-head {
+    margin-bottom: 0;
   }
 
   .ci-grid {

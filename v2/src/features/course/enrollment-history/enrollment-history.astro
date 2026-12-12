@@ -5,11 +5,12 @@
 // no bar. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import {
-  enrollmentCitations,
-  type EnrollmentPoint,
-} from "../../../domain/course/enrollment-history.ts";
-import { termCitationId } from "../../../domain/course/term-citations.ts";
+  buildTermCitations,
+  termCitationId,
+} from "../../../domain/course/term-citations.ts";
+import type { TermSource } from "../../../domain/course/term-source.ts";
 import { termFootnoteMark } from "../../../domain/share/footnote-mark.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -37,10 +38,15 @@ interface Props {
   downloadName: string;
   /** Page context for the "Report a data issue" disclosure under the chart. */
   report: DataIssueContext;
+  /**
+   * Each term's place in its Departmental Instructional Report, by term
+   * code; without any, the card credits the reports in one line.
+   */
+  sources: ReadonlyMap<number, TermSource>;
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
 }
-const { points, downloadName, report, imageTitle } = Astro.props;
+const { points, downloadName, report, imageTitle, sources } = Astro.props;
 
 const width = 1000;
 const height = 160;
@@ -74,13 +80,24 @@ const tipIdPrefix = `eh-${crypto.randomUUID().slice(0, 8)}`;
 // Each term's Departmental Instructional Report, cited as the grade charts
 // cite their grade reports; a table count's § links to its term's row.
 const citationIdPrefix = "enrollment-term";
-const citations = enrollmentCitations(
-  points.map((point, index) => ({ point, label: names[index] ?? "" })),
-);
+const citations = buildTermCitations({
+  terms: points.flatMap((point, index) =>
+    point.students === undefined
+      ? []
+      : [{ termCode: point.term.code, termLabel: names[index] ?? "" }],
+  ),
+  sources,
+  reportable: true,
+  report: "instructional",
+});
+const hasSources = citations.length > 0;
 const citationOf = new Map(
   citations.map((citation) => [citation.termCode, citation]),
 );
-const pdfLabel = t(sm.rowInstructionalPdf);
+const pdfLabel = (pages: string | undefined) =>
+  pages === undefined
+    ? t(sm.rowInstructionalPdf)
+    : t(sm.rowInstructionalPdfWithPages, { pages });
 const csvLabel = t(sm.csv);
 const reportTitle = t(sm.reportIssue);
 const first = names[0] ?? "";
@@ -207,7 +224,7 @@ const minified = enrollmentHistoryCss
             <tr>
               <th scope="col">{t(m.term)}</th>
               <th scope="col">{t(m.axis)}</th>
-              <th scope="col">{t(m.source)}</th>
+              {hasSources && <th scope="col">{t(m.source)}</th>}
             </tr>
           </thead>
           <tbody>
@@ -238,31 +255,33 @@ const minified = enrollmentHistoryCss
                       </a>
                     )}
                   </td>
-                  <td class="source-cell">
-                    {citation !== undefined && (
-                      <span
-                        class="source-cell-inner"
-                        set:html={
-                          termSourceLinksMarkup({
-                            pdfHref: citation.pdfHref,
-                            pdfLabel,
-                            csvHref: citation.csvHref,
-                            csvLabel,
-                            csvWrapClass: "source-csv-wrap",
-                            report:
-                              citation.report === undefined
-                                ? undefined
-                                : {
-                                    className: "source-report-btn",
-                                    row: citation.report,
-                                    label: t(sm.rowReportAria, { term }),
-                                    title: reportTitle,
-                                  },
-                          }).html
-                        }
-                      />
-                    )}
-                  </td>
+                  {hasSources && (
+                    <td class="source-cell">
+                      {citation !== undefined && (
+                        <span
+                          class="source-cell-inner"
+                          set:html={
+                            termSourceLinksMarkup({
+                              pdfHref: citation.pdfHref,
+                              pdfLabel: pdfLabel(citation.pdfPages),
+                              csvHref: citation.csvHref,
+                              csvLabel,
+                              csvWrapClass: "source-csv-wrap",
+                              report:
+                                citation.report === undefined
+                                  ? undefined
+                                  : {
+                                      className: "source-report-btn",
+                                      row: citation.report,
+                                      label: t(sm.rowReportAria, { term }),
+                                      title: reportTitle,
+                                    },
+                            }).html
+                          }
+                        />
+                      )}
+                    </td>
+                  )}
                 </tr>
               );
             })}

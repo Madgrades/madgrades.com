@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { termFromCode, type Term } from "../terms/term.ts";
-import {
-  enrollmentByTerm,
-  enrollmentCitations,
-  offeringStudents,
-} from "./enrollment-history.ts";
+import { enrollmentByTerm, offeringStudents } from "./enrollment-history.ts";
 
 const lec = (enrollment: number | undefined) => ({
   component: "LEC",
@@ -76,39 +71,5 @@ describe("enrollmentByTerm", () => {
 
   it("is empty with no offerings", () => {
     expect(enrollmentByTerm([])).toEqual([]);
-  });
-});
-
-describe("enrollmentCitations", () => {
-  const term = (code: number): Term => {
-    const found = termFromCode(code);
-    if (found === undefined) {
-      throw new Error(`no term ${String(code)}`);
-    }
-    return found;
-  };
-
-  it("cites each counted term's Instructional Report, newest first", () => {
-    const citations = enrollmentCitations([
-      { point: { term: term(1252), students: 400 }, label: "Fall 2024" },
-      {
-        point: { term: term(1254), students: undefined },
-        label: "Spring 2025",
-      },
-      { point: { term: term(1262), students: 419 }, label: "Fall 2025" },
-    ]);
-    expect(citations.map((c) => c.termLabel)).toEqual([
-      "Fall 2025",
-      "Fall 2024",
-    ]);
-    expect(citations[0]).toMatchObject({
-      termCode: 1262,
-      pdfHref: "/sources/dir/1262.pdf",
-      csvHref:
-        "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/dir/1262.csv",
-      report: { termLabel: "Fall 2025", pdfHref: "/sources/dir/1262.pdf" },
-    });
-    // No page yet: the API doesn't say where a course is in the report.
-    expect(citations[0]?.pdfPages).toBeUndefined();
   });
 });

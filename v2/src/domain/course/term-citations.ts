@@ -4,6 +4,7 @@ import {
   formatPdfPages,
   inlinePdfHref,
   plainCsvHref,
+  type CitedReport,
   type TermSource,
 } from "./term-source.ts";
 
@@ -46,6 +47,8 @@ export function buildTermCitations(options: {
   readonly selectedTermCode?: number | undefined;
   /** Whether rows get a "Report a data issue" link. */
   readonly reportable?: boolean | undefined;
+  /** Which report the sources point into; the grade report by default. */
+  readonly report?: CitedReport | undefined;
 }): readonly TermCitation[] {
   const seen = new Set<number>();
   const citations: TermCitation[] = [];
@@ -58,7 +61,7 @@ export function buildTermCitations(options: {
     if (source === undefined) {
       continue;
     }
-    const pdfHref = inlinePdfHref(source);
+    const pdfHref = inlinePdfHref(source, options.report);
     const csvHref = plainCsvHref(source.cleanCsvUrl);
     if (pdfHref === undefined && csvHref === undefined) {
       continue;

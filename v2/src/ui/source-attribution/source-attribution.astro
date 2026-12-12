@@ -15,13 +15,14 @@ import {
   formatPdfPages,
   inlinePdfHref,
   plainCsvHref,
+  type CitedReport,
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
-import { citationRowsMarkup, type CitedReport } from "./citation-rows.ts";
+import { citationRowsMarkup } from "./citation-rows.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
 
 interface Props {
@@ -187,7 +188,11 @@ const citationRows = isMultiTerm
     <p class="source-line">
       <span class="credit">
         {t(m.label)}{" "}
-        {hasSemesterScope ? t(m.officeOfRegistrar) : t(m.registrarReports)}
+        {hasSemesterScope
+          ? t(m.officeOfRegistrar)
+          : citedReport === "instructional"
+            ? t(m.registrarInstructionalReports)
+            : t(m.registrarReports)}
         {semesterScopeLabel !== undefined && (
           <>
             {" "}

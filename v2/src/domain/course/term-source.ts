@@ -15,6 +15,13 @@ export interface TermSource {
   readonly rawCsvUrl: string;
 }
 
+/**
+ * Which of a term's Registrar reports a source points into: the grade
+ * report, or the Departmental Instructional Report enrollment counts come
+ * from (opened inline at `/sources/pdf` and `/sources/dir`).
+ */
+export type CitedReport = "grades" | "instructional";
+
 export const PDF_ARCHIVE_URL =
   "https://github.com/Madgrades/madgrades-pdf-archive";
 export const COURSE_DATA_URL =
@@ -69,21 +76,24 @@ export function findTermSource(
 
 /**
  * Returns the same-origin inline PDF viewer path (`/sources/pdf/<term>.pdf` or
- * `/sources/pdf/<term>.pdf#page=<N>`) so browsers open the registrar PDF inline
+ * `/sources/pdf/<term>.pdf#page=<N>`; `/sources/dir/` for an Instructional
+ * Report) so browsers open the registrar PDF inline
  * rather than downloading an `application/octet-stream` blob from
  * raw.githubusercontent.com.
  */
 export function inlinePdfHref(
   source: Pick<TermSource, "termCode" | "pdfPageStart" | "pdfUrl">,
+  report: CitedReport = "grades",
 ): string | undefined {
   if (source.pdfUrl === "") {
     return undefined;
   }
   if (Number.isInteger(source.termCode) && source.termCode > 0) {
+    const path = `/sources/${report === "grades" ? "pdf" : "dir"}/${String(source.termCode)}.pdf`;
     if (Number.isInteger(source.pdfPageStart) && source.pdfPageStart > 0) {
-      return `/sources/pdf/${String(source.termCode)}.pdf#page=${String(source.pdfPageStart)}`;
+      return `${path}#page=${String(source.pdfPageStart)}`;
     }
-    return `/sources/pdf/${String(source.termCode)}.pdf`;
+    return path;
   }
   return source.pdfUrl;
 }
@@ -105,21 +115,6 @@ export function termReportSource(termCode: number): TermSource {
     cleanCsvUrl: `https://github.com/Madgrades/madgrades-course-data/blob/main/clean/grades/${String(termCode)}.csv`,
     rawCsvUrl: "",
   };
-}
-
-/**
- * A term's Departmental Instructional Report, where enrollment counts come
- * from: the same-origin inline viewer path of its archived PDF. The API
- * doesn't carry a course's page in it yet, so the link opens the whole
- * report.
- */
-export function instructionalReportHref(termCode: number): string {
-  return `/sources/dir/${String(termCode)}.pdf`;
-}
-
-/** A term's Departmental Instructional Report as cleaned CSV rows. */
-export function instructionalReportCsvHref(termCode: number): string {
-  return `${COURSE_DATA_URL}/blob/main/clean/dir/${String(termCode)}.csv`;
 }
 
 /**

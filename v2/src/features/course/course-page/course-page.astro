@@ -1094,6 +1094,7 @@ const pickerLabels: ComparePickerLabels = {
                 "students-enrolled",
               ])}
               report={{ entityKind: "course", ...entityReportBase }}
+              sources={termSourceMap(view.enrollmentSources)}
               imageTitle={t(m.chartTitle, {
                 course: title,
                 selection: t(enrollmentHistoryMessages.title),

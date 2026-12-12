@@ -1,9 +1,4 @@
 import { termFromCode, type Term } from "../terms/term.ts";
-import type { TermCitation } from "./term-citations.ts";
-import {
-  instructionalReportCsvHref,
-  instructionalReportHref,
-} from "./term-source.ts";
 
 /** A section's component and how many students enrolled in it. */
 export interface SectionEnrollment {
@@ -88,34 +83,4 @@ export function enrollmentByTerm(
     points.push({ term, students: byTerm.get(term.code) });
   }
   return points;
-}
-
-/**
- * Newest-first citations of the Departmental Instructional Report behind
- * each term with a count, in the same rows the grade charts cite their
- * grade reports with. Each row can report a data issue. No page or CSV
- * lines yet: the API doesn't carry where a course sits in the report.
- */
-export function enrollmentCitations(
-  terms: readonly { readonly point: EnrollmentPoint; readonly label: string }[],
-): TermCitation[] {
-  return terms
-    .flatMap(({ point, label }) => {
-      if (point.students === undefined) {
-        return [];
-      }
-      const pdfHref = instructionalReportHref(point.term.code);
-      const csvHref = instructionalReportCsvHref(point.term.code);
-      return [
-        {
-          termCode: point.term.code,
-          termLabel: label,
-          highlighted: false,
-          pdfHref,
-          csvHref,
-          report: { termLabel: label, pdfHref, csvHref },
-        },
-      ];
-    })
-    .sort((a, b) => b.termCode - a.termCode);
 }

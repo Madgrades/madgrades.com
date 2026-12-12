@@ -2,6 +2,7 @@ import {
   termCitationId,
   type TermCitation,
 } from "../../domain/course/term-citations.ts";
+import type { CitedReport } from "../../domain/course/term-source.ts";
 import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
 import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -10,9 +11,6 @@ import { serverEquationText } from "../gpa-equation/server-equation-text.ts";
 import { attr, Markup, markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
 import { sourceAttributionMessages as m } from "./source-attribution.messages.ts";
-
-/** Which of a term's Registrar reports a citation list links. */
-export type CitedReport = "grades" | "instructional";
 
 /**
  * A list of per-term citations as one string (ui/markup), since a course
@@ -49,7 +47,9 @@ export function citationRowsMarkup(
       pdfHref: citation.pdfHref,
       pdfLabel:
         report === "instructional"
-          ? t(m.rowInstructionalPdf)
+          ? citation.pdfPages === undefined
+            ? t(m.rowInstructionalPdf)
+            : t(m.rowInstructionalPdfWithPages, { pages: citation.pdfPages })
           : citation.pdfPages === undefined
             ? t(m.rowPdf)
             : t(m.rowPdfWithPages, { pages: citation.pdfPages }),

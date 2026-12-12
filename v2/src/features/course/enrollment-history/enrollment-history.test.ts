@@ -1,5 +1,9 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
+import {
+  termSourceMap,
+  type TermSource,
+} from "../../../domain/course/term-source.ts";
 import { termFromCode, type Term } from "../../../domain/terms/term.ts";
 import { withLocale, type RenderLocale } from "../../../i18n/i18n.ts";
 import EnrollmentHistory from "./enrollment-history.astro";
@@ -19,9 +23,31 @@ const points: EnrollmentPoint[] = [
   { term: term(1262), students: 1302 },
 ];
 
+// Where three counted terms sit in their Instructional Reports, as api-v2
+// sends them; a summer the chart leaves out has one too.
+const dirSource = (termCode: number, page: number): TermSource => ({
+  termCode,
+  pdfPageStart: page,
+  pdfPageEnd: page,
+  cleanCsvLineStart: page * 10,
+  cleanCsvLineEnd: page * 10 + 3,
+  rawCsvLineStart: 0,
+  rawCsvLineEnd: 0,
+  pdfUrl: `https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/dir/${String(termCode)}-dir.pdf`,
+  cleanCsvUrl: `https://github.com/Madgrades/madgrades-course-data/blob/main/clean/dir/${String(termCode)}.csv#L${String(page * 10)}-L${String(page * 10 + 3)}`,
+  rawCsvUrl: "",
+});
+const sources = termSourceMap([
+  dirSource(1244, 101),
+  dirSource(1252, 202),
+  dirSource(1256, 50),
+  dirSource(1262, 303),
+]);
+
 async function render(
   shown: readonly EnrollmentPoint[] = points,
   locale: RenderLocale = "en",
+  sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
 ): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
@@ -30,6 +56,7 @@ async function render(
         points: shown,
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
+        sources: sourcesByTerm,
         report: {
           entityKind: "course",
           entityName: "COMP SCI 577: Introduction to Algorithms",
@@ -75,30 +102,41 @@ describe("EnrollmentHistory", () => {
     );
   });
 
-  it("cites each term's Instructional Report like the grade charts", async () => {
+  it("cites each term's Instructional Report page like the grade charts", async () => {
     const html = await render();
-    // The grade charts' per-term citation list, one row per counted term.
+    // The grade charts' per-term citation list, one row per counted term;
+    // the summer's source is left out with the summer.
     expect(html).toMatch(/<details class="citations"/);
     expect(
       html.match(/<li id="enrollment-term-\d+" class="citation-row/g),
     ).toHaveLength(3);
-    expect(html).toMatch(
-      /<a href="\/sources\/dir\/1262.pdf" target="_blank" rel="noopener noreferrer">Instructional Report<\/a>/,
+    expect(html).toContain(
+      '<a href="/sources/dir/1262.pdf#page=303" target="_blank" rel="noopener noreferrer">Instructional Report p. 303</a>',
     );
     expect(html).toContain(
-      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/dir/1262.csv",
+      "https://github.com/Madgrades/madgrades-course-data/blob/main/clean/dir/1262.csv?plain=1#L3030-L3033",
     );
-    // No page: the API doesn't say where a course is in the report yet.
-    expect(html).not.toMatch(/Instructional Report p\./);
-    // No bare link to the archive's folder.
+    expect(html).not.toContain("enrollment-term-1256");
     expect(html).not.toContain("madgrades-pdf-archive/tree/main/dir");
+  });
+
+  it("credits the reports in one line when the API has no sources yet", async () => {
+    const html = await render(points, "en", new Map());
+    expect(html).not.toMatch(/<details class="citations"/);
+    expect(html).toContain(
+      "UW-Madison Registrar Departmental Instructional Reports",
+    );
+    // The table has no Source column to leave empty.
+    expect(html).not.toContain('class="source-cell"');
+    expect(html).toContain("Report a data issue");
   });
 
   it("offers a data issue report for the chart and each term", async () => {
     const html = await render();
-    expect(html).toContain("Report a data issue");
     expect(html).toMatch(/data-issue-report="email"/);
-    expect(html).toMatch(/data-term-report="Fall 2025"/);
+    expect(html).toMatch(
+      /data-term-report="Fall 2025"[^>]*data-pages="p. 303"[^>]*data-lines="L3030-L3033"/,
+    );
   });
 
   it("has a table of every term with its sources for the table view", async () => {

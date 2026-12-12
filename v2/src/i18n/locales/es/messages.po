@@ -2110,6 +2110,12 @@ msgstr "Información que recopilamos"
 msgid "sourceAttribution.rowInstructionalPdf"
 msgstr "Informe de instrucción"
 
+#. The same link with the course's page in the report, such as 'Instructional Report p. 412'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.rowInstructionalPdfWithPages"
+msgstr "Informe de instrucción {pages}"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.instructorLabel"
@@ -4212,6 +4218,12 @@ msgstr "Informes de calificaciones de la Oficina de Registro de UW-Madison ({cou
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.registrar"
 msgstr "Registro de UW-Madison"
+
+#. Credit after 'Source:' under the students enrolled chart when no per-term sources are listed: the Registrar's reports of each section's enrollment. Keep 'UW-Madison' untranslated.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.registrarInstructionalReports"
+msgstr "Informes de instrucción por departamento de la Oficina de Registro de UW-Madison"
 
 #. Source credit in cumulative mode. Keep 'UW-Madison' untranslated.
 #. js-lingui-explicit-id

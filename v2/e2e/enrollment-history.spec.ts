@@ -55,15 +55,17 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       history.getByRole("button", { name: "Bars", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
 
-    // Each term cites its Instructional Report as the grade charts cite
-    // theirs, with a data issue report beside it.
-    await history.locator(".citations-trigger").click();
-    const row = history.locator(".citation-row").first();
-    await expect(
-      row.getByRole("link", { name: "Instructional Report" }),
-    ).toHaveAttribute("href", /^\/sources\/dir\/\d+\.pdf$/);
-    await expect(row.locator("[data-term-report]")).toHaveCount(1);
+    // Its sources come through the grade charts' component. The pinned
+    // api-v2 sends no per-term Instructional Report sources yet, so the
+    // card credits the reports in one line, with a data issue report.
+    const sources = history.locator(".source-attribution");
+    await expect(sources).toContainText(
+      "UW-Madison Registrar Departmental Instructional Reports",
+    );
     await expect(history.locator(".report-trigger")).toBeVisible();
+    await expect(
+      history.locator('a[href$="madgrades-pdf-archive/tree/main/dir"]'),
+    ).toHaveCount(0);
 
     // A term's tip says its name and how many students enrolled.
     const column = history.locator(".eh-column").last();

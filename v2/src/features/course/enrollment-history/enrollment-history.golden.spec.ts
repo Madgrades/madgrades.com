@@ -20,16 +20,13 @@ defineGolden({
   prepare: open,
 });
 
-// Its per-term sources open, as the grade charts' are.
+// Its sources. The pinned api-v2 sends no per-term Instructional Report
+// sources yet, so this is the one-line credit until the fixture has them.
 defineGolden({
   name: "enrollment-history-sources",
   path: "/labs",
   selector: "[data-enrollment-history] .source-attribution",
-  prepare: async (page) => {
-    await open(page);
-    await page.locator("[data-enrollment-history] .citations-trigger").click();
-    await page.mouse.move(0, 0);
-  },
+  prepare: open,
 });
 
 // The table view, with each term's sources.

@@ -1136,3 +1136,11 @@ a new entry, not an edit.
   - **Labs sections below the chart share one pattern**: an h2, the content
     shown directly (enrollment is no longer behind a toggle) and any deeper
     page linked at the end.
+- **Where to start is a filter chip** (2026-12-12, #779). The section sat
+  below 100+ course rows, where nobody saw it. It is now a chip in the
+  course list's filter row (`?start=1`, shareable) that narrows the list
+  to the ranked courses with the one-line explanation above them. The
+  default list is unchanged: no row markers and nothing above it, so
+  people who want the full list aren't distracted. The bottom section is
+  removed rather than kept as a link, and a subject with no qualifying
+  course shows no chip.

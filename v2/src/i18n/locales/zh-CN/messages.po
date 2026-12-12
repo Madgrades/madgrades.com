@@ -4568,12 +4568,6 @@ msgstr "备选清单需要启用 JavaScript 才能读取本浏览器中保存的
 msgid "courseFilters.show"
 msgstr "显示"
 
-#. Button under a Where to start list that shows its other courses
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.showMore"
-msgstr "再显示 {count} 门"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
@@ -5731,7 +5725,7 @@ msgstr "每个数字的来源"
 msgid "ai.data"
 msgstr "数据来源"
 
-#. Heading of a subject page section listing good first courses
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.heading"

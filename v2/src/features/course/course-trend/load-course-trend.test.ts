@@ -60,7 +60,12 @@ describe("loadCourseTrend", () => {
     expect(trend?.line.last.label).toBe("Spring 2008");
     // Fall 2000 to Fall 2002 (A's 0, 0, 1, 1, 2 of 10), and Spring 2006 to
     // Spring 2008.
-    expect(trend?.early).toEqual({ firstYear: 2000, lastYear: 2002, gpa: 3.08 });
+    expect(trend?.early).toEqual({
+      firstYear: 2000,
+      lastYear: 2002,
+      gpa: 3.08,
+      grades: 50,
+    });
     expect(trend?.late.firstYear).toBe(2006);
     expect(trend?.late.lastYear).toBe(2008);
     expect(trend?.campus?.early.terms.map((t) => t.code)).toEqual([

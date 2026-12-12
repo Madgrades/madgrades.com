@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fewGradesBelow, gpaOf, gradedTotal } from "../grades/grades.ts";
 import { termFromCode, type Term } from "../terms/term.ts";
 import {
   courseTrendLine,
@@ -123,6 +124,60 @@ describe("courseTrendLine", () => {
   });
 });
 
+/** Terms from [term code, A, AB, B, BC, C, D, F] grade counts. */
+const fromCounts = (
+  rows: readonly (readonly [number, ...number[]])[],
+): TrendPoint[] =>
+  rows.map(([code, A = 0, AB = 0, B = 0, BC = 0, C = 0, D = 0, F = 0]) => {
+    const counts = { A, AB, B, BC, C, D, F };
+    return {
+      term: term(code),
+      gpa: gpaOf(counts),
+      students: gradedTotal(counts),
+    };
+  });
+
+// Marketing Analytics (/courses/igfa) on course-db 2026-12-11: two 1999
+// terms with 18 grades, then nothing until Fall 2004.
+const marketingAnalytics = fromCounts([
+  [994, 6, 2, 2, 0, 0, 0, 0],
+  [1002, 7, 1, 0, 0, 0, 0, 0],
+  [1052, 10, 5, 1, 0, 0, 0, 0],
+  [1064, 13, 8, 0, 0, 0, 0, 0],
+  [1074, 7, 3, 0, 0, 0, 0, 0],
+  [1084, 8, 5, 2, 0, 0, 0, 0],
+  [1094, 9, 8, 0, 0, 0, 0, 0],
+  [1104, 10, 9, 8, 0, 0, 0, 0],
+  [1114, 9, 12, 9, 0, 0, 0, 0],
+  [1124, 6, 6, 5, 0, 0, 0, 0],
+  [1144, 11, 15, 9, 0, 0, 0, 0],
+  [1154, 5, 6, 1, 0, 0, 0, 0],
+  [1164, 10, 16, 11, 0, 0, 0, 0],
+  [1174, 20, 6, 12, 2, 0, 0, 0],
+  [1184, 10, 20, 8, 0, 0, 0, 0],
+  [1194, 10, 13, 5, 0, 0, 0, 0],
+  [1204, 12, 17, 10, 0, 0, 0, 0],
+  [1214, 20, 11, 9, 2, 0, 0, 0],
+  [1224, 13, 23, 14, 0, 0, 0, 0],
+  [1234, 27, 29, 26, 0, 0, 0, 0],
+  [1244, 26, 31, 32, 2, 0, 0, 0],
+  [1254, 12, 13, 15, 2, 1, 0, 0],
+  [1264, 17, 18, 8, 6, 0, 0, 1],
+]);
+
+// Groundwater Hydraulics on course-db 2026-12-11: 8 terms, 6 grades in 2004
+// and 7 in 2025.
+const groundwaterHydraulics = fromCounts([
+  [1044, 2, 0, 1, 1, 1, 0, 1],
+  [1094, 3, 4, 1, 1, 0, 1, 0],
+  [1114, 4, 4, 6, 3, 0, 0, 0],
+  [1134, 7, 1, 5, 0, 1, 0, 0],
+  [1174, 6, 4, 5, 0, 0, 0, 0],
+  [1194, 6, 4, 4, 1, 0, 0, 0],
+  [1214, 7, 5, 3, 0, 0, 1, 0],
+  [1254, 4, 1, 2, 0, 0, 0, 0],
+]);
+
 // PSYCH 202 on course-db 2026-12-11: [term code, GPA, students graded].
 // About 2.7 until Fall 2014, about 3.2 from Spring 2015: one step.
 const psych202: TrendPoint[] = (
@@ -226,12 +281,13 @@ describe("the caption's averages", () => {
       { term: term(1014), gpa: 3, students: 300 },
       { term: term(1052), gpa: 4, students: 50 },
     ];
-    expect(periodAverage(points, 2000, 2002)).toEqual({
+    expect(periodAverage(points.slice(0, 2))).toEqual({
       firstYear: 2000,
       lastYear: 2001,
       gpa: 2.75,
+      grades: 400,
     });
-    expect(periodAverage(points, 2002, 2003)).toBeUndefined();
+    expect(periodAverage([])).toBeUndefined();
   });
 
   it("reads PSYCH 202's first and last 3 years, not the line's ends", () => {
@@ -239,7 +295,7 @@ describe("the caption's averages", () => {
     if (line === undefined) {
       throw new Error("no line");
     }
-    const ends = trendEnds(psych202, line);
+    const ends = trendEnds(psych202);
     expect(ends?.early.firstYear).toBe(1996);
     expect(ends?.early.lastYear).toBe(1998);
     expect(ends?.late.firstYear).toBe(2024);
@@ -248,6 +304,39 @@ describe("the caption's averages", () => {
     expect(roundToTwentieth(ends?.late.gpa ?? 0)).toBe(3.3);
     // The line starts below every one of the early terms.
     expect(line.start).toBeLessThan(2.6);
+  });
+
+  it("widens Marketing Analytics' thin first years until they hold 30 grades", () => {
+    // Its 1999 terms graded 18 students; the next term is Fall 2004.
+    const ends = trendEnds(marketingAnalytics);
+    expect(courseTrendLine(marketingAnalytics)).toBeDefined();
+    expect(ends?.early).toMatchObject({
+      firstYear: 1999,
+      lastYear: 2004,
+      grades: 34,
+    });
+    expect(ends?.late).toMatchObject({ firstYear: 2024, lastYear: 2026 });
+    expect(ends?.late.grades).toBeGreaterThanOrEqual(fewGradesBelow);
+  });
+
+  it("stops widening Groundwater Hydraulics' ends at a third of its terms", () => {
+    // 8 terms, so at most 2 an end: 16 and 23 grades, still under 30.
+    const ends = trendEnds(groundwaterHydraulics);
+    expect(ends?.early).toMatchObject({
+      firstYear: 2004,
+      lastYear: 2009,
+      grades: 16,
+    });
+    expect(ends?.late).toMatchObject({
+      firstYear: 2021,
+      lastYear: 2025,
+      grades: 23,
+    });
+  });
+
+  it("keeps 3 years when they already hold 30 grades", () => {
+    const ends = trendEnds(course(20, 0.04));
+    expect(ends?.early).toMatchObject({ firstYear: 2000, lastYear: 2002 });
   });
 });
 

@@ -1,4 +1,9 @@
-import { gpaOf, gradedTotal, type GradeCounts } from "../grades/grades.ts";
+import {
+  fewGradesBelow,
+  gpaOf,
+  gradedTotal,
+  type GradeCounts,
+} from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { GpaPoint } from "./course-view.ts";
 
@@ -30,7 +35,7 @@ export const gpaTrendRule = {
   maxStepEvidence: 6,
 } as const;
 
-/** How many years at each end the caption averages. */
+/** How many years at each end the caption averages, at least. */
 export const captionYears = 3;
 
 /** One term's GPA and how many students it averages. */
@@ -152,9 +157,13 @@ function weightedSpread(points: readonly TrendPoint[]): number {
  * `minStepSide` terms each side) fits than a straight line: BIC(line) minus
  * BIC(step), where each BIC is n ln(RSS / W) + k ln n on the n graded terms,
  * RSS weighted by students and W the total weight, so each term counts as
- * one observation. The line has 2 parameters, the step 4 (two means, the
- * break, and its location). Positive favours the step. A screening rule,
- * not a test (#683). Undefined when there are too few terms for a step.
+ * one observation. The line has 2 parameters and the step 3 (two means and
+ * where it breaks), but the step is charged 2 ln n more, not ln n: a break's
+ * location is not a regular parameter, and searching over it overfits more
+ * than one ordinary parameter does, so change-point BICs charge it extra
+ * (Zhang and Siegmund's modified BIC, Biometrics 2007). Positive favours
+ * the step. A screening rule, not a test (#683). Undefined when there are
+ * too few terms for a step.
  */
 export function stepEvidence(
   points: readonly TrendPoint[],
@@ -180,7 +189,7 @@ export function stepEvidence(
   if (stepResidual <= 0) {
     return Number.POSITIVE_INFINITY;
   }
-  return n * Math.log(lineResidual / stepResidual) - (4 - 2) * Math.log(n);
+  return n * Math.log(lineResidual / stepResidual) - 2 * Math.log(n);
 }
 
 /** The course's trend line when it qualifies under `gpaTrendRule`. */
@@ -206,62 +215,85 @@ export function courseTrendLine(
     : undefined;
 }
 
-/** The weighted average GPA of the graded terms in some calendar years. */
+/** The weighted average GPA of some graded terms, as the caption reads it. */
 export interface PeriodAverage {
   /** The first and last years that have graded terms. */
   readonly firstYear: number;
   readonly lastYear: number;
   readonly gpa: number;
+  /** A to F grades the average rests on. */
+  readonly grades: number;
 }
 
 /**
- * The students-weighted GPA of the terms from `fromYear` to `toYear`,
- * inclusive, with the years those terms actually fall in. Undefined when
- * none do.
+ * The students-weighted GPA of some terms, with the years they fall in.
+ * Undefined when there are none or they graded no one.
  */
 export function periodAverage(
   points: readonly TrendPoint[],
-  fromYear: number,
-  toYear: number,
 ): PeriodAverage | undefined {
-  const inside = points.filter(
-    (point) => point.term.year >= fromYear && point.term.year <= toYear,
-  );
-  const weight = inside.reduce((sum, point) => sum + point.students, 0);
-  const first = inside[0];
-  const last = inside.at(-1);
-  if (first === undefined || last === undefined || weight <= 0) {
+  const grades = points.reduce((sum, point) => sum + point.students, 0);
+  const years = points.map((point) => point.term.year);
+  if (years.length === 0 || grades <= 0) {
     return undefined;
   }
   return {
-    firstYear: first.term.year,
-    lastYear: last.term.year,
+    firstYear: Math.min(...years),
+    lastYear: Math.max(...years),
     gpa:
-      inside.reduce((sum, point) => sum + point.students * point.gpa, 0) /
-      weight,
+      points.reduce((sum, point) => sum + point.students * point.gpa, 0) /
+      grades,
+    grades,
   };
 }
 
 /**
- * What the caption reads: the average of the first and last `captionYears`
- * calendar years of the line's terms, so it says what the data did rather
- * than where the line's ends fall (#717). The course spans at least
- * `minYears`, so the two never overlap.
+ * One end's terms: those within `captionYears` calendar years of the end,
+ * widened a year at a time until they hold `fewGradesBelow` grades, but
+ * never past a third of the course's terms, so a thin end reads more of
+ * the data without turning into the course's middle (#717 review).
+ * `ordered` starts at the end being read.
+ */
+function endTerms(ordered: readonly TrendPoint[]): readonly TrendPoint[] {
+  const edge = ordered[0];
+  if (edge === undefined) {
+    return [];
+  }
+  const maxTerms = Math.floor(ordered.length / 3);
+  const within = (years: number) =>
+    ordered.filter(
+      (point) => Math.abs(point.term.year - edge.term.year) < years,
+    );
+  const grades = (terms: readonly TrendPoint[]) =>
+    terms.reduce((sum, point) => sum + point.students, 0);
+  let terms = within(captionYears);
+  for (
+    let years = captionYears + 1;
+    grades(terms) < fewGradesBelow;
+    years += 1
+  ) {
+    const wider = within(years);
+    if (wider.length > maxTerms) {
+      break;
+    }
+    terms = wider;
+  }
+  return terms;
+}
+
+/**
+ * What the caption reads: the average of the course's first and last
+ * `captionYears` calendar years, widened at a thin end (`endTerms`), so it
+ * says what the data did rather than where the line's ends fall (#717). An
+ * end still under `fewGradesBelow` grades is said to be. A qualifying
+ * course spans at least `minYears` and each end holds at most a third of
+ * its terms, so the two never overlap.
  */
 export function trendEnds(
   points: readonly TrendPoint[],
-  line: GpaLine,
 ): { readonly early: PeriodAverage; readonly late: PeriodAverage } | undefined {
-  const early = periodAverage(
-    points,
-    line.first.year,
-    line.first.year + captionYears - 1,
-  );
-  const late = periodAverage(
-    points,
-    line.last.year - captionYears + 1,
-    line.last.year,
-  );
+  const early = periodAverage(endTerms(points));
+  const late = periodAverage([...endTerms(points.toReversed())].reverse());
   return early === undefined || late === undefined
     ? undefined
     : { early, late };

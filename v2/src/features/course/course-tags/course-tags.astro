@@ -1,11 +1,14 @@
 ---
-// The Labs course tags under the grade chart: the enrollment rank
-// (`enrollment-rank`) and the Guide's catalog tags (`catalog-tags`), then
-// one source line naming where each comes from. Nothing is hidden behind a
-// click or hover.
+// The Labs "Course details" section under the grade chart: labelled rows
+// for the enrollment rank (`enrollment-rank`) and the Guide's catalog tags
+// (`catalog-tags`), each shown only when its flag is on, then the tags'
+// disclaimer and one source line naming where each comes from. Nothing is
+// hidden behind a click or hover.
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import {
   academicYearLabel,
+  darsUrl,
+  guideCourseUrl,
   guidePdfHref,
   type CatalogDesignations,
   type EnrollmentRank,
@@ -13,6 +16,7 @@ import {
 import { enrollmentReportHref } from "../../../domain/course/enrollment-report-archive.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import CatalogTags from "./catalog-tags.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
@@ -73,8 +77,38 @@ if (rank !== undefined) {
 }
 ---
 
-<div class="course-tags">
-  {rank !== undefined && <EnrollmentRankTag rank={rank} />}
-  {line !== undefined && <CatalogTags line={line} />}
+<section class="course-details course-tags">
+  <h2>{t(m.sectionTitle)}</h2>
+  <dl class="course-tag-rows">
+    {rank !== undefined && (
+      <div class="course-tag-row">
+        <dt>{t(m.sizeLabel)}</dt>
+        <dd>
+          <EnrollmentRankTag rank={rank} />
+        </dd>
+      </div>
+    )}
+    {line !== undefined && (
+      <div class="course-tag-row" data-catalog-tags>
+        <dt>
+          {t(m.guideLabel, { year: academicYearLabel(line.academicYear) })}
+        </dt>
+        <dd>
+          <CatalogTags line={line} />
+        </dd>
+      </div>
+    )}
+  </dl>
+  {line !== undefined && (
+    <p class="catalog-tags-note">
+      <RichText
+        message={t(m.disclaimer)}
+        links={[
+          { href: guideCourseUrl(line.catalogCode), external: true },
+          { href: darsUrl, external: true },
+        ]}
+      />
+    </p>
+  )}
   <SourceAttribution links={links} report={{ ...report, cited }} />
-</div>
+</section>

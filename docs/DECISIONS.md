@@ -27,6 +27,17 @@ a new entry, not an edit.
 
 ## Engineering
 
+- **jscpd guards against copy-pasted code** (2026-12-12, #811). Agents
+  copied shared components that almost fit, and review only checks
+  screenshots. jscpd 5.4.3 (MIT, a native binary) scans `v2/src` and, with
+  `--baseline-from-ref origin/main`, scans main's tree with the same
+  settings, so only clones main doesn't have fail `npm run check` (about
+  0.8 s). A checked-in baseline was rejected in review: rewriting it
+  accepts any new clone along with a legitimate edit, and parallel PRs
+  conflict on it. A percentage threshold was rejected too: it allows a new
+  fork whenever other code grows. Editing inside an existing clone counts
+  as new, which points the editor at the copy. Source: `jscpd --help`
+  (5.4.3), options `--baseline-from-ref` and `--fail-on-new-clones`.
 - **Islands only where the page is dynamic in the browser; everything else
   is server-rendered Astro** (2026-12-08, coordinator rule). The islands are
   the search box (`client:idle` in the header, suggestions as you type) and
@@ -494,6 +505,19 @@ a new entry, not an edit.
 
 ## Product
 
+- **Subjects and instructors sort by name, students, courses and last
+  term, never by GPA** (2026-12-12, #782). v1's /explore let visitors sort
+  subjects and instructors; v2 had dropped that. `/subjects` and
+  `/instructors` take `?sort=name|students|courses|recent` (subjects
+  default to A to Z, instructors to most students, as before), set by a
+  native select above the list that submits a GET form, so it works
+  without JavaScript and every sort has a shareable URL. There is no GPA
+  sort and no GPA in the rows (no grade hunting); each row says how many
+  courses and when last taught. Subjects (about 200) are all loaded and
+  sorted on the server; instructors (about 32,000) are sorted and paged by
+  api-v2 (Madgrades/api.madgrades.com#300). A bare `/explore` now lands on
+  `/subjects` instead of `/search`, and v1's `sort=gpa_total` becomes
+  `sort=students`.
 - **Enrollment history leaves out summer and counts each student once**
   (2026-12-11, #705). The course page's "Students enrolled each term"
   (Labs) charts fall and spring only. Summer runs in sessions of three to

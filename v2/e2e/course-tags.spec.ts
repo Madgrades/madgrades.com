@@ -43,6 +43,11 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       page.locator(".course-heading [data-enrollment-rank]"),
     ).toHaveCount(0);
     const block = page.locator(".course-tags");
+    await expect(
+      block.getByRole("heading", { level: 2, name: "Course details" }),
+    ).toBeVisible();
+    // Only the rank's row, labelled "Size".
+    await expect(block.locator("dt")).toHaveText(["Size"]);
     const rank = block.locator("[data-enrollment-rank]");
     await expect(rank).toHaveText("#4 at UW by enrollment in 2025–26");
     // Plain text: nothing to click, focus or hover, and nothing hidden.
@@ -66,30 +71,66 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
   });
 
-  test("the rank sits one section gap below the grade chart's source line", async ({
+  test("Course details is a page section like the ones below it, with labelled rows", async ({
     page,
     context,
     baseURL,
-  }) => {
-    // The same gap as between the page's other sections (.main's gap), with
-    // no margin or tap-target padding stacked on top.
+  }, info) => {
     await turnOn(context, baseURL, ["enrollment-rank", "catalog-tags"]);
     await page.goto(psychology);
-    const gaps = await page.evaluate(() => {
+    const block = page.locator(".course-tags");
+    await expect(block.locator("dt")).toHaveText([
+      "Size",
+      "In the 2026–27 Guide",
+    ]);
+    const layout = await page.evaluate(() => {
       const card = document
         .querySelector("#grade-chart")
         ?.closest(".chart-card");
       const tags = document.querySelector(".course-tags");
+      const below = document.querySelector(".course-tags ~ .course-details");
+      const heading = tags?.querySelector("h2");
+      const nextHeading = below?.querySelector("h2");
       const main = card?.parentElement;
-      if (!card || !tags || !main) return undefined;
+      if (!card || !tags || !below || !heading || !nextHeading || !main) {
+        return undefined;
+      }
+      const style = (el: Element) => getComputedStyle(el);
       return {
+        // One column gap below the chart card, no margin stacked on it.
         gap:
           tags.getBoundingClientRect().top -
           card.getBoundingClientRect().bottom,
-        section: parseFloat(getComputedStyle(main).rowGap),
+        section: parseFloat(style(main).rowGap),
+        // The same divider, padding and heading type as Instructors below.
+        border: [style(tags).borderTopWidth, style(tags).borderTopColor],
+        nextBorder: [style(below).borderTopWidth, style(below).borderTopColor],
+        padding: style(tags).paddingTop,
+        nextPadding: style(below).paddingTop,
+        heading: [style(heading).fontFamily, style(heading).fontSize],
+        nextHeading: [
+          style(nextHeading).fontFamily,
+          style(nextHeading).fontSize,
+        ],
       };
     });
-    expect(gaps?.gap).toBeCloseTo(gaps?.section ?? -1, 0);
+    expect(layout?.gap).toBeCloseTo(layout?.section ?? -1, 0);
+    expect(layout?.border).toEqual(layout?.nextBorder);
+    expect(layout?.padding).toBe(layout?.nextPadding);
+    expect(layout?.heading).toEqual(layout?.nextHeading);
+    // Labels sit left of their values on desktop and above them on a phone.
+    const label = await block.locator("dt").first().boundingBox();
+    const value = await block.locator("dd").first().boundingBox();
+    if (info.project.name === "phone") {
+      expect(value?.y ?? 0).toBeGreaterThanOrEqual(
+        (label?.y ?? 0) + (label?.height ?? 0) - 1,
+      );
+    } else {
+      expect(value?.x ?? 0).toBeGreaterThan(
+        (label?.x ?? 0) + (label?.width ?? 0),
+      );
+      expect(Math.abs((value?.y ?? 0) - (label?.y ?? 100))).toBeLessThan(8);
+    }
   });
 
   test("catalog tags sit under the grade chart with one disclaimer", async ({
@@ -100,6 +141,9 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
     await expect(page.locator("[data-enrollment-rank]")).toHaveCount(0);
+    // Only the Guide's row.
+    const block = page.locator(".course-tags");
+    await expect(block.locator("dt")).toHaveText(["In the 2026–27 Guide"]);
     const tags = page.locator("[data-catalog-tags]");
     await expect(tags.locator("li")).toHaveText([
       "Gen Ed: Social & Behavioral Science",
@@ -110,14 +154,13 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(page.getByText("Not official, and may be wrong")).toHaveCount(
       1,
     );
+    // The disclaimer and source line are the section's, after the rows.
     await expect(
-      tags.getByRole("link", { name: "Degree Audit (DARS)" }),
+      block.getByRole("link", { name: "Degree Audit (DARS)" }),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     await expect(
-      tags.getByRole("link", { name: "Guide", exact: true }),
+      block.getByRole("link", { name: "Guide", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
-    // The source line is the block's, after the tags and their disclaimer.
-    const block = page.locator(".course-tags");
     await expect(
       block.getByRole("link", { name: "2026–27 Guide, page 3100" }),
     ).toHaveAttribute(

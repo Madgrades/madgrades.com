@@ -966,7 +966,7 @@ describe("CoursePage subject baseline comparison", () => {
       /<a class="legend-link[^"]*" href="\/subjects\/266\/computer-sciences">COMP SCI average<\/a>/,
     );
     expect(html).toContain(
-      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, this course&#39;s included.",
+      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, including this course&#39;s.",
     );
   });
 

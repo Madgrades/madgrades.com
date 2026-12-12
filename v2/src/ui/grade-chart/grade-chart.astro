@@ -268,7 +268,15 @@ const notes = [...layout.notes, ...modeSpans];
       {paired && (
         <ul class="legend" aria-hidden={legendLinked ? undefined : "true"}>
           {bars.series.map((s) => (
-            <li>
+            <li
+              aria-hidden={
+                legendLinked &&
+                s.linked === undefined &&
+                s.footnote === undefined
+                  ? "true"
+                  : undefined
+              }
+            >
               <span class:list={["swatch", s.tone]} aria-hidden="true" />
               <span class="legend-label">
                 {s.linked === undefined ? (
@@ -376,8 +384,8 @@ const notes = [...layout.notes, ...modeSpans];
       </div>
     </>
   )}
-  {notes.map((note) => (
-    <p class="note">{note}</p>
+  {notes.map((line) => (
+    <p class="note">{line}</p>
   ))}
 </figure>
 
@@ -395,10 +403,14 @@ const notes = [...layout.notes, ...modeSpans];
     color: var(--color-text);
   }
 
+  .legend-note {
+    margin-top: var(--space-2);
+  }
+
   .legend-link {
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: var(--color-border);
+    text-decoration-color: var(--color-text-muted);
     text-underline-offset: 2px;
   }
 

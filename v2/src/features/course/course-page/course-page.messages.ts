@@ -258,7 +258,7 @@ export const coursePageMessages = {
   subjectBaselineNote: /*i18n*/ {
     id: "course.subjectBaselineNote",
     message:
-      "{subject} average: every A to F grade in {subject} courses, {range}, this course's included.",
+      "{subject} average: every A to F grade in {subject} courses, {range}, including this course's.",
     comment:
       "Muted line under a course's grade chart compared with its subject's average, saying what the average counts; {range} is a term span such as 'Fall 2006 to Spring 2026'.",
   },

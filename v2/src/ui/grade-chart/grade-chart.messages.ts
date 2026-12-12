@@ -36,7 +36,8 @@ export const gradeChartMessages = {
     id: "gradeChart.barGrades",
     message:
       "{grade}: {share} ({count, plural, one {# grade} other {# grades}})",
-    comment: "Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.",
+    comment:
+      "Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.",
   },
   legend: /*i18n*/ { id: "gradeChart.legend", message: "{name} · {gpa} GPA" },
   legendNonLetter: /*i18n*/ {

@@ -708,7 +708,7 @@ msgstr "{subject} average"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.subjectBaselineNote"
-msgstr "{subject} average: every A to F grade in {subject} courses, {range}, this course's included."
+msgstr "{subject} average: every A to F grade in {subject} courses, {range}, including this course's."
 
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts

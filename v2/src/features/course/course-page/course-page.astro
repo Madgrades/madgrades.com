@@ -80,6 +80,7 @@ import {
   headingListings,
   scopeTitle,
   selectionLabel,
+  cumulativeTermRange,
   termRangeLabel,
 } from "./course-labels.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
@@ -243,6 +244,14 @@ const extraTimeframeParams = timeframeQueryParams(
   { timeframe: effectiveTimeframe, source: timeframeSource },
   Astro.url.searchParams,
 );
+const subjectGradedRange =
+  subjectBaseline === undefined
+    ? undefined
+    : cumulativeTermRange({
+        cumulativeGpaSeries: [],
+        gpaSeries: subjectBaseline.gpaSeries,
+        range: subjectBaseline.range,
+      });
 const scopedSubjectBaseline =
   !comparing && subjectBaseline !== undefined
     ? scopeSubjectToTimeframe(
@@ -265,13 +274,28 @@ const activeSubjectBaseline =
         grades: scopedSubjectBaseline.grades,
         label: subjectAverageLabel,
         abbr: primarySubjectAbbr,
-        // The subject's page, over the same timeframe, shows what the
+        // The subject's page, over the timeframe the average was summed
+        // for (all time when the course fell back to it), shows what the
         // average counts and its sources.
         href:
           primarySubject === undefined
             ? undefined
-            : `${subjectPath(primarySubject)}${queryString(extraTimeframeParams)}`,
-        range: termRangeLabel(scopedSubjectBaseline.range),
+            : `${subjectPath(primarySubject)}${queryString(
+                timeframeQueryParams(
+                  {
+                    timeframe: scopedSubjectBaseline.effectiveTimeframe,
+                    source: "url",
+                  },
+                  new URLSearchParams(),
+                ),
+              )}`,
+        // Graded terms only, as summed: all time's API range also spans
+        // terms with only grades outside A to F.
+        range: termRangeLabel(
+          scopedSubjectBaseline.effectiveBounds === undefined
+            ? subjectGradedRange
+            : scopedSubjectBaseline.range,
+        ),
       }
     : undefined;
 const subjectBaselineActive = activeSubjectBaseline !== undefined;

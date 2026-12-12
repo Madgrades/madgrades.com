@@ -91,7 +91,8 @@
 }
 
 /* A long title wraps rather than being cut off (labels wrap, never
-   truncate); the spark column stretches with the taller row. */
+   truncate); the spark column stretches with the taller row
+   (.search-box-spark-btn's align-self). */
 .search-box-title {
   font-weight: 700;
   overflow-wrap: anywhere;

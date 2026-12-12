@@ -1,0 +1,78 @@
+---
+// The footnote behind the trend caption's "Across all UW courses" figure
+// (docs/DESIGN.md, Footnotes): each end's GPA of every A to F grade on
+// campus, typeset as MathML, and the whole-term Registrar reports summed.
+// Rendered inside "Sources & calculation", whose styles it shares.
+import type { CourseTrend } from "../../domain/course/gpa-trend.ts";
+import { buildTermCitations } from "../../domain/course/term-citations.ts";
+import { termReportSource } from "../../domain/course/term-source.ts";
+import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
+import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
+import { t } from "../../i18n/i18n.ts";
+import { termName } from "../../i18n/term-name.ts";
+import { serverEquationText } from "../gpa-equation/server-equation-text.ts";
+import { citationRowsMarkup } from "../source-attribution/citation-rows.ts";
+import { sourcesCalculationMessages as sm } from "../sources-calculation/sources-calculation.messages.ts";
+import { trendYears } from "./gpa-trend-caption.ts";
+import { gpaTrendMessages as m } from "./gpa-trend.messages.ts";
+
+interface Props {
+  campus: NonNullable<CourseTrend["campus"]>;
+  footnote: FootnoteRef;
+}
+const { campus, footnote } = Astro.props;
+const periods = [campus.early, campus.late].map((period) => ({
+  heading: t(m.campusPeriod, { years: trendYears(period) }),
+  equation: gpaEquationHtml(
+    buildGpaMath(period.counts),
+    "block",
+    serverEquationText,
+  ),
+}));
+const terms = [...campus.late.terms]
+  .reverse()
+  .concat([...campus.early.terms].reverse());
+const citations = buildTermCitations({
+  terms: terms.map((term) => ({
+    termCode: term.code,
+    termLabel: termName(term),
+  })),
+  sources: new Map(
+    terms.map((term) => [term.code, termReportSource(term.code)]),
+  ),
+});
+const rows = citationRowsMarkup(citations, "sources");
+---
+
+<section
+  id={footnote.href.slice(1)}
+  class="sc-group"
+  data-footnote
+  tabindex="-1"
+>
+  <h3 class="sc-subhead">
+    <span class="sc-mark" data-footnote-mark>
+      {footnote.mark}
+    </span>{" "}
+    {t(m.campusHeading, {
+      startYears: trendYears(campus.early),
+      endYears: trendYears(campus.late),
+    })}
+  </h3>
+  {periods.map((period) => (
+    <>
+      <h4 class="sc-minorhead">{period.heading}</h4>
+      <Fragment set:html={period.equation} />
+    </>
+  ))}
+  <p class="sc-notes">
+    {t(m.campusChange)} {t(sm.redactedNote)}
+  </p>
+  <div class="sc-reports">
+    <h4 class="sc-minorhead">
+      {t(sm.sourcesHeading, { count: citations.length })}
+    </h4>
+    <ul class="citations-list" set:html={rows.html} />
+  </div>
+</section>

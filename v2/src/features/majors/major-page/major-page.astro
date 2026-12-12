@@ -151,9 +151,8 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   </header>
 
   <aside class="major-notice" data-major-notice>
-    <Icon name="info" size={14} />
     <p>
-      <strong>{t(m.noticeLead)}</strong>{" "}
+      <Icon name="info" size={14} /> <strong>{t(m.noticeLead)}</strong>{" "}
       <RichText message={t(m.noticeBody)} links={noticeLinks} />
     </p>
   </aside>
@@ -409,20 +408,18 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     color: var(--color-link-accent);
   }
 
-  /* The site's small notice, as on the prerequisites page: no box. */
+  /*
+   * The site's small notice, as on the prerequisites page: no box. The icon
+   * runs in the text so the lines use the full width: three on a phone.
+   */
   .major-notice {
-    display: flex;
-    gap: var(--space-2);
-    align-items: baseline;
     font-size: var(--font-size-xs);
     line-height: 1.5;
     color: var(--color-text-muted);
   }
 
   .major-notice :global(svg) {
-    flex-shrink: 0;
-    align-self: flex-start;
-    margin-top: 0.2em;
+    vertical-align: -0.15em;
   }
 
   .major-notice p {
@@ -430,7 +427,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   }
 
   .major-notice :global(a) {
-    font-weight: 700;
     color: inherit;
   }
 
@@ -560,7 +556,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
 
   .order-scope :global(a) {
     color: inherit;
-    font-weight: 700;
   }
 
   /* One label column as wide as the longest label, so each fits one line. */

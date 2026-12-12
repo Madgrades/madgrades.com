@@ -39,10 +39,12 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
 
     const notice = page.locator("[data-major-notice]");
     await expect(notice).toHaveCount(1);
-    await expect(notice).toContainText(
-      "Not official, and may be wrong or out of date.",
-    );
-    for (const name of ["Guide", "Degree Audit (DARS)", "academic advisor"]) {
+    await expect(notice).toContainText("Not official and may be wrong.");
+    for (const name of [
+      "course catalog",
+      "Degree Audit (DARS)",
+      "academic advisor",
+    ]) {
       await expect(notice.getByRole("link", { name })).toHaveCount(1);
     }
 

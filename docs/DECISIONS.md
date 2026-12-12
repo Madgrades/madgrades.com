@@ -474,7 +474,11 @@ a new entry, not an edit.
   by rendering about 40 pages through itself (home, explore, the pages
   asked for most since it started, then the courses, subjects and
   instructors with the most students graded), 2 at a time, while visitors
-  keep the release they had; then it switches, at most 60 s later. After
+  keep reading the generation they had; then it switches in one step, at
+  most 60 s later, aborting a warm-up still running. Releases can still
+  mix within a page as on main: a visitor's miss during the warm-up loads
+  the new release from api-v2 and keeps it under the old version, the
+  same as in the up to 60 s before the version check notices. After
   a restart it renders the same pages just after it starts listening.
   Rendering the real pages (a request to itself with a per-process token)
   rather than calling the API methods keeps every cache key exactly what a

@@ -38,13 +38,16 @@ export function isWarmable(path: string): boolean {
 export class PageTraffic {
   readonly #counts = new Map<string, number>();
 
-  /** Counts a page view of `path` (with its query), if it is warmable. */
-  record(path: string, query: string): void {
+  /**
+   * Counts a page view of `path`, if it is warmable. Queries are left out:
+   * most (campaign tags, a chosen term) make the same API calls as the
+   * plain page, and would only take its warm-up slots.
+   */
+  record(path: string): void {
     if (!isWarmable(path)) {
       return;
     }
-    const key = path + query;
-    this.#counts.set(key, (this.#counts.get(key) ?? 0) + 1);
+    this.#counts.set(path, (this.#counts.get(path) ?? 0) + 1);
     if (this.#counts.size > trafficPathLimit) {
       const kept = this.top(trafficPathLimit / 2);
       this.#counts.clear();
@@ -142,21 +145,32 @@ export interface WarmupResult {
 
 /**
  * Renders each path with `render`, `warmupConcurrency` at a time. A failed
- * page is counted and the rest still render.
+ * page is counted and the rest still render. Once `signal` aborts, no more
+ * pages start and the open ones are told to stop.
  */
 export async function warmPages(
   paths: readonly string[],
-  render: (path: string) => Promise<void>,
+  render: (path: string, signal: AbortSignal) => Promise<void>,
+  signal: AbortSignal,
 ): Promise<WarmupResult> {
   const queue = [...paths];
   let rendered = 0;
   let failed = 0;
+  // A function, since the signal changes while a render is awaited.
+  const aborted = () => signal.aborted;
   const worker = async () => {
-    for (let path = queue.shift(); path !== undefined; path = queue.shift()) {
+    for (
+      let path = queue.shift();
+      path !== undefined && !aborted();
+      path = queue.shift()
+    ) {
       try {
-        await render(path);
+        await render(path, signal);
         rendered++;
       } catch (error) {
+        if (aborted()) {
+          break;
+        }
         failed++;
         console.error(`Cache warm-up: ${path} failed`, error);
       }

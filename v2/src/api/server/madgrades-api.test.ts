@@ -19,7 +19,7 @@ import { SubjectPageService } from "../../gen/madgrades/v2/subject_page_pb.ts";
 import { Term_Season, TermService } from "../../gen/madgrades/v2/term_pb.ts";
 import { VersionService } from "../../gen/madgrades/v2/version_pb.ts";
 import { ApiTiming } from "./api-timing.ts";
-import { MadgradesApi } from "./madgrades-api.ts";
+import { MadgradesApi, type Warmup } from "./madgrades-api.ts";
 
 interface Page {
   readonly skip: number;
@@ -788,5 +788,63 @@ describe("MadgradesApi warm-up", () => {
     await visitor.courseGrades("c1");
     expect(fake.counts.getCourseGrades).toBe(2);
     expect(fake.counts.getVersion).toBe(2);
+  });
+
+  describe("its time limit", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function newRelease(warmup: Warmup) {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      let now = 1_000_000;
+      let answer = "v1";
+      const fake = fakeApi(() => Promise.resolve(answer));
+      const server = new MadgradesApi(fake.transport, () => now);
+      server.onNewVersion((version, signal) =>
+        version === "v2" ? warmup(version, signal) : Promise.resolve(),
+      );
+      server.dataVersion({});
+      await vi.waitFor(() => {
+        expect(server.dataVersion({})).toBe("v1");
+      });
+      answer = "v2";
+      now += 61_000;
+      server.dataVersion({});
+      await vi.waitFor(() => {
+        expect(server.warmupVersion).toBe("v2");
+      });
+      return server;
+    }
+
+    it("moves visitors on after 60 s and aborts a warm-up that hasn't settled", async () => {
+      let aborted = false;
+      const server = await newRelease((_, signal) => {
+        signal.addEventListener("abort", () => {
+          aborted = true;
+        });
+        return new Promise(() => undefined);
+      });
+      await vi.advanceTimersByTimeAsync(59_000);
+      expect(server.dataVersion({})).toBe("v1");
+      expect(aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_001);
+      expect(server.dataVersion({})).toBe("v2");
+      expect(aborted).toBe(true);
+    });
+
+    it("moves visitors on at once when the warm-up fails", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => undefined);
+      const server = await newRelease(() =>
+        Promise.reject(new Error("render failed")),
+      );
+      await vi.waitFor(() => {
+        expect(server.dataVersion({})).toBe("v2");
+      });
+      expect(console.error).toHaveBeenCalledWith(
+        "Cache warm-up failed",
+        expect.any(Error),
+      );
+    });
   });
 });

@@ -200,17 +200,30 @@ next visitors with cold pages. Now the site fills it itself
 (`src/api/server/cache-warmup.ts`, #752, docs/DECISIONS.md):
 
 - **What:** about 40 pages: home, explore, the pages visitors asked for
-  most since the server started (counted in memory, paths only), then the
+  most since the server started (counted in memory by path; queries are
+  left out, since most make the same API calls as the plain page), then the
   courses, subjects and instructors with the most students graded, taken
   in turn.
 - **How:** each page is rendered through the server itself, a request to
   `127.0.0.1` with a token new on each start, 2 at a time, so live renders
   are never queued behind more than two. In the API's limits it counts as
-  one network of its own (about 40 of its 60-page burst).
+  one network of its own, the site's own address (about 41 pages of its
+  60-page burst, refilling 1 a second). `/healthz` asks `GetVersion` from
+  the same address, once a second while a container starts, so the two
+  share that bucket.
 - **A new release:** when `GetVersion` answers one, the site fills a
-  second cache generation for it while visitors keep the release they
-  have, then moves them to it, at most 60 s later. A warm-up takes about
-  1 to 2.5 s on the development machine.
+  second cache generation for it while visitors keep reading the
+  generation they have, then moves them to it in one step, at most 60 s
+  later; at the limit the warm-up is aborted, so it can't run into the
+  next one. A warm-up takes about 1 to 2.5 s on the development machine.
+- **Releases can still mix, as on main.** api-v2 serves the new release
+  as soon as it has it, so a visitor's cache miss during the warm-up
+  loads new data and keeps it under the old version, as a miss already
+  does in the up to 60 s before the version check notices a release. The
+  warm-up adds its few seconds to that window and nothing else; a render
+  running across the switch can also take answers from both generations,
+  as on main. A warm-up render of a release already replaced is loaded
+  but not kept.
 - **A restart:** the same pages render just after the server starts
   listening; the first visitors who arrive before it finishes get the
   cold pages they always did.
@@ -233,7 +246,12 @@ about 26 to 35, which only the traffic count can pick.
 | Top pages after a release swap | 21.6, 42.0, 72.9 ms | 11.4, 23.1, 35.3 ms (median -47%) | 51 of 51 (off: 0) |
 | Other pages after a release swap, visited before it | 29.6, 51.6, 97.4 ms | 18.6, 39.5, 55.3 ms (median -37%) | 30 of 30 (off: 0) |
 | Top pages after a restart | 21.5, 52.3, 135.4 ms | 8.4, 10.9, 12.5 ms (median -61%, max -91%) | 51 of 51 (off: 0) |
-| Other pages after a restart | 28.3, 52.7, 68.9 ms | 17.3, 36.9, 48.9 ms (median -39%) | 0 of 30 |
+| Other pages after a restart | 28.3, 52.7, 68.9 ms | 17.3, 36.9, 48.9 ms (no change expected; noise) | 0 of 30 |
+
+The last row is noise: the warm-up doesn't render those pages, and an
+independent rerun of the same script measured them 74% slower with it on.
+The same rerun measured the top pages after a release swap 76% faster
+(34.0 to 8.2 ms median).
 
 The VPS takes about 5 times as long as this machine ("Machine factor"),
 so a first visitor's wait after a release drops by tens of milliseconds

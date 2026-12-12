@@ -91,10 +91,12 @@ const versionTtlMs = 60_000;
 
 /**
  * Fills the cache for a data version before visitors move to it, or just
- * after the server starts (src/api/server/cache-warmup.ts). Visitors keep
- * the release they have until it settles, at most `warmLimitMs`.
+ * after the server starts (src/api/server/cache-warmup.ts). Visitors stay
+ * on the cache generation they have until it settles, at most
+ * `warmLimitMs`; `signal` aborts when that time is up, so it starts no
+ * more renders.
  */
-export type Warmup = (version: string) => Promise<void>;
+export type Warmup = (version: string, signal: AbortSignal) => Promise<void>;
 
 /** The longest visitors stay on a release the API has moved past. */
 const warmLimitMs = 60_000;
@@ -275,18 +277,23 @@ export class MadgradesApi {
     this.#switchTo(version, this.#now());
   }
 
-  /** Runs a warm-up for at most `warmLimitMs`; its failure is logged. */
+  /**
+   * Runs a warm-up for at most `warmLimitMs`, then aborts it, so it can't
+   * run on into the next release's; its failure is logged.
+   */
   async #warm(warmup: Warmup, version: string): Promise<void> {
+    const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const limit = new Promise<void>((resolve) => {
       timer = setTimeout(resolve, warmLimitMs);
     });
     try {
-      await Promise.race([warmup(version), limit]);
+      await Promise.race([warmup(version, abort.signal), limit]);
     } catch (error) {
       console.error("Cache warm-up failed", error);
     } finally {
       clearTimeout(timer);
+      abort.abort();
     }
   }
 

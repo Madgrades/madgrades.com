@@ -6,7 +6,7 @@ interface Generation {
 
 /**
  * An in-memory cache of API responses, keyed by the API's data version, so a
- * new course-db release empties it. It holds promises, so concurrent requests
+ * new course-db release empties it (on `promote`). It holds promises, so concurrent requests
  * for the same thing share one call, and drops a failed call so the next
  * request retries. Least recently used entries go first past `maxEntries`.
  *
@@ -28,14 +28,20 @@ export class ResponseCache {
    * undefined version means the first GetVersion has not answered yet:
    * what loads meanwhile is kept under the version it answers, since that
    * is the release it was loaded from. A version that is neither the
-   * current nor the prepared one replaces both.
+   * current nor the prepared one, such as a warm-up render still running
+   * after its release was replaced, is loaded but not kept, so it can't
+   * empty the generations in use (`promote` alone moves to a new one).
    */
   get<T>(
     version: string | undefined,
     key: string,
     load: () => Promise<T>,
   ): Promise<T> {
-    const entries = this.#generation(version).entries;
+    const generation = this.#generation(version);
+    if (generation === undefined) {
+      return load();
+    }
+    const entries = generation.entries;
     const hit = entries.get(key);
     if (hit !== undefined) {
       entries.delete(key);
@@ -85,7 +91,7 @@ export class ResponseCache {
     this.#next = undefined;
   }
 
-  #generation(version: string | undefined): Generation {
+  #generation(version: string | undefined): Generation | undefined {
     if (version === undefined || version === this.#current.version) {
       return this.#current;
     }
@@ -93,12 +99,7 @@ export class ResponseCache {
       this.#current.version = version;
       return this.#current;
     }
-    if (version === this.#next?.version) {
-      return this.#next;
-    }
-    this.#current = { version, entries: new Map() };
-    this.#next = undefined;
-    return this.#current;
+    return version === this.#next?.version ? this.#next : undefined;
   }
 
   get size(): number {

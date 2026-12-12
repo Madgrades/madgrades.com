@@ -36,9 +36,10 @@ const warmupToken = crypto.randomUUID();
 const warmupHeader = "madgrades-warmup";
 
 /** Renders a page through this server, as a visitor's request would. */
-async function renderHere(path: string): Promise<void> {
+async function renderHere(path: string, signal: AbortSignal): Promise<void> {
   const port = process.env.PORT ?? "8080";
   const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+    signal,
     headers: {
       accept: "text/html",
       "accept-language": "en",
@@ -54,11 +55,11 @@ async function renderHere(path: string): Promise<void> {
 // Production servers only: a dev server compiles each page on its first
 // request, and the timing and e2e runs turn it off.
 if (import.meta.env.PROD && CACHE_WARMUP) {
-  api.onNewVersion(async (version) => {
+  api.onNewVersion(async (version, signal) => {
     const started = performance.now();
     const ranked = await rankedPages(api.forWarmup(version, new ApiTiming()));
     const paths = warmupPaths(traffic.top(warmupPages), ranked, warmupPages);
-    const result = await warmPages(paths, renderHere);
+    const result = await warmPages(paths, renderHere, signal);
     console.log(
       `Cache warm-up for ${version}: ${String(result.rendered)} pages, ` +
         `${String(result.failed)} failed, in ${String(Math.round(performance.now() - started))} ms`,
@@ -108,6 +109,6 @@ export function apiAnswers(): Promise<boolean> {
  */
 export function recordPageView(request: Request, url: URL): void {
   if (request.headers.get(warmupHeader) !== warmupToken) {
-    traffic.record(url.pathname, url.search);
+    traffic.record(url.pathname);
   }
 }

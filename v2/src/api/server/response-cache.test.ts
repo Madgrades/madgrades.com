@@ -71,4 +71,19 @@ describe("ResponseCache generations", () => {
     cache.promote("v2");
     expect(await cache.get("v2", "k", () => Promise.resolve(2))).toBe(2);
   });
+
+  it("loads a version it holds no generation for without keeping it", async () => {
+    const cache = new ResponseCache(10);
+    await cache.get("v2", "k", () => Promise.resolve("current"));
+    cache.prepare("v3");
+    await cache.get("v3", "k", () => Promise.resolve("next"));
+    // A warm-up render of a release already replaced.
+    expect(await cache.get("v1", "k", () => Promise.resolve("stale"))).toBe(
+      "stale",
+    );
+    expect(await cache.get("v2", "k", () => Promise.resolve("x"))).toBe(
+      "current",
+    );
+    expect(await cache.get("v3", "k", () => Promise.resolve("y"))).toBe("next");
+  });
 });

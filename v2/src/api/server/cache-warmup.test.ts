@@ -25,24 +25,23 @@ describe("isWarmable", () => {
 });
 
 describe("PageTraffic", () => {
-  it("ranks pages by views, with their queries, ignoring the rest", () => {
+  it("ranks warmable pages by views", () => {
     const traffic = new PageTraffic();
-    traffic.record("/courses/a", "");
-    traffic.record("/courses/b", "");
-    traffic.record("/courses/b", "");
-    traffic.record("/courses/b", "?term=1252");
-    traffic.record("/about", "");
-    traffic.record("/about", "");
-    expect(traffic.top(2)).toEqual(["/courses/b", "/courses/a"]);
-    expect(traffic.top(10)).toHaveLength(3);
+    traffic.record("/courses/a");
+    traffic.record("/courses/b");
+    traffic.record("/courses/b");
+    traffic.record("/about");
+    traffic.record("/about");
+    traffic.record("/about");
+    expect(traffic.top(10)).toEqual(["/courses/b", "/courses/a"]);
   });
 
   it("keeps the busiest pages when it fills up", () => {
     const traffic = new PageTraffic();
-    traffic.record("/courses/busy", "");
-    traffic.record("/courses/busy", "");
+    traffic.record("/courses/busy");
+    traffic.record("/courses/busy");
     for (let i = 0; i < 2_001; i++) {
-      traffic.record(`/courses/${String(i)}`, "");
+      traffic.record(`/courses/${String(i)}`);
     }
     expect(traffic.top(1)).toEqual(["/courses/busy"]);
     expect(traffic.top(5_000).length).toBeLessThanOrEqual(2_000);
@@ -89,8 +88,29 @@ describe("warmPages", () => {
           throw new Error("HTTP 500");
         }
       },
+      new AbortController().signal,
     );
     expect(result).toEqual({ rendered: 4, failed: 1 });
     expect(mostOpen).toBe(2);
+  });
+
+  it("starts no page once aborted, and passes the signal on", async () => {
+    const abort = new AbortController();
+    const started: string[] = [];
+    const result = await warmPages(
+      ["/a", "/b", "/c", "/d"],
+      (path, signal) => {
+        started.push(path);
+        if (path === "/b") {
+          abort.abort();
+        }
+        return signal.aborted
+          ? Promise.reject(new Error("aborted"))
+          : Promise.resolve();
+      },
+      abort.signal,
+    );
+    expect(started).toEqual(["/a", "/b"]);
+    expect(result).toEqual({ rendered: 1, failed: 0 });
   });
 });

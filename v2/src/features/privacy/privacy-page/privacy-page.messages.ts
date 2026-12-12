@@ -5,7 +5,7 @@ export const privacyMessages = {
     message:
       "What information Madgrades collects across the website, API, and AI assistant connector, how it is used, and the choices you have.",
   },
-  heading: /*i18n*/ { id: "privacy.heading", message: "Privacy Policy" },
+  heading: /*i18n*/ { id: "privacy.heading", message: "Privacy policy" },
   intro: /*i18n*/ {
     id: "privacy.intro",
     message:

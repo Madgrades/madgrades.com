@@ -60,6 +60,7 @@ import {
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import {
   subjectFilterHref,
@@ -495,10 +496,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   {allRows.length > 0 && (
     <section class="catalog" id="courses">
       <div class="catalog-bar">
-        <div class="catalog-summary">
-          <h2>{t(m.courses)}</h2>
-          <p class="count">{t(m.courseCount, { count: listRows.length })}</p>
-        </div>
+        <SectionHeader
+          title={t(m.courses)}
+          subtitle={t(m.courseCount, { count: listRows.length })}
+          class="catalog-summary"
+        />
         {(showOfferedChip || showSeasonChip || showLevelFilters) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
             <span class="controls-label" aria-hidden="true">
@@ -895,25 +897,8 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .catalog-summary {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-  }
-
-  .catalog-summary h2 {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
-  }
-
-  .count {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
+  .catalog-bar > :global(.catalog-summary) {
+    margin-bottom: 0;
   }
 
   .clear-link {
@@ -1183,14 +1168,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-2);
-    }
-
-    .catalog-summary {
-      justify-content: space-between;
-    }
-
-    .catalog-summary h2 {
-      font-size: var(--font-size-lg);
     }
 
     .controls {

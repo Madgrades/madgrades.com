@@ -139,7 +139,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
-| Section heading with optional subtitle and trailing action link | `SectionHeader` | `v2/src/ui/section-header/` |
+| Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
@@ -387,6 +387,10 @@ Writing rules:
   first time it appears.
 - Sentence case for labels and buttons; title case only for page titles
   kept for v1 parity.
+- Sentence case for every heading and chart title too (owner,
+  2026-12-12): "Privacy policy", "GPA by term". Proper nouns, course codes
+  and acronyms keep their capitals. `src/i18n/heading-case.test.ts` checks
+  every message whose key ends in Title or Heading.
 - Short beats complete; one line under a title. No stacked noun phrases
   ("offering cadence data notes"), vague hedges or filler ("robust",
   "seamless", "leverage").

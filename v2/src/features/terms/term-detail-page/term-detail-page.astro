@@ -22,6 +22,7 @@ import ShareButton from "../../../ui/share-button/share-button.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
 
@@ -159,9 +160,7 @@ const hasSourcesDisclosure =
 
   {view.popularSubjects.length > 0 && (
     <section class="section" aria-labelledby="term-subjects">
-      <h2 id="term-subjects" class="section-title">
-        {t(m.popularSubjects)}
-      </h2>
+      <SectionHeader title={t(m.popularSubjects)} headingId="term-subjects" />
       <ul class="subject-chips">
         {view.popularSubjects.map((subject) => (
           <li>
@@ -176,11 +175,7 @@ const hasSourcesDisclosure =
   )}
 
   <section class="section" aria-labelledby="term-courses">
-    <div class="section-head">
-      <h2 id="term-courses" class="section-title">
-        {coursesHeading}
-      </h2>
-    </div>
+    <SectionHeader title={coursesHeading} headingId="term-courses" />
     {view.courses.length === 0 ? (
       <p class="empty">{t(m.emptyCourses)}</p>
     ) : (
@@ -388,15 +383,6 @@ const hasSourcesDisclosure =
 
   .section {
     margin-bottom: var(--space-7);
-  }
-
-  .section-title {
-    margin: 0 0 var(--space-3);
-    padding-bottom: var(--space-2);
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    color: var(--color-heading);
-    border-bottom: 1px solid var(--color-divider);
   }
 
   .subject-chips {

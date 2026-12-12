@@ -7,6 +7,7 @@ import type { Subject } from "../../../domain/course/course.ts";
 import type { InstructorTimeline } from "../../../domain/instructor/instructor-timeline.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { instructorTimelineMessages as m } from "./instructor-timeline.messages.ts";
 import { timelineRowsMarkup } from "./timeline-rows.ts";
 
@@ -24,10 +25,7 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
 
 {timeline.rows.length > 0 && timeline.terms.length > 0 && (
   <section class="instructor-timeline">
-    <div class="head">
-      <h2>{t(m.heading)}</h2>
-      <p class="hint">{t(m.hint)}</p>
-    </div>
+    <SectionHeader title={t(m.heading)} subtitle={t(m.hint)} class="head" />
     {hasMore && (
       <input id={expandId} type="checkbox" class="visually-hidden it-expand" />
     )}
@@ -82,24 +80,8 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
     max-width: 100%;
   }
 
-  .head:is(.instructor-timeline, .instructor-timeline *) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  h2:is(.instructor-timeline, .instructor-timeline *) {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
-  }
-
-  .hint:is(.instructor-timeline, .instructor-timeline *) {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+  .instructor-timeline > .section-header.head {
+    margin-bottom: 0;
   }
 
   .timeline-scroll:is(.instructor-timeline, .instructor-timeline *) {
@@ -315,10 +297,6 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
   }
 
   @media (max-width: 767px) {
-    h2:is(.instructor-timeline, .instructor-timeline *) {
-      font-size: var(--font-size-lg);
-    }
-
     .course-col:is(.instructor-timeline, .instructor-timeline *) {
       min-width: 150px;
       max-width: 175px;

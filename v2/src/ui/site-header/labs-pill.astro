@@ -28,12 +28,12 @@ const { experiments } = Astro.props;
 </a>
 
 <style>
-  /* The link is a 44px tall hit target; site-header.astro positions it
-     under the wordmark, where it may overlap the logo link's lower edge. */
+  /* site-header.astro places and sizes the link under the wordmark: its
+     hit target runs from the line to the bar's bottom edge, clear of the
+     logo link. */
   .labs-pill {
     display: flex;
     align-items: flex-end;
-    height: 44px;
     text-decoration: none;
     touch-action: manipulation;
     transition: opacity var(--duration-fast);
@@ -58,6 +58,9 @@ const { experiments } = Astro.props;
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--color-link-accent);
+    /* The letters' line box reaches above the trimmed capitals; only the
+       link's own box takes taps, so none spill onto the wordmark. */
+    pointer-events: none;
   }
 
   .labs-pill-count::before {

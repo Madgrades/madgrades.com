@@ -191,6 +191,20 @@ export const flagRegistry = [
     removal:
       "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
   },
+  {
+    name: "section-nav",
+    description:
+      'Prototype of one pattern for secondary sections on long pages: an "On this page" list of links, a sticky chip bar below the first screen on phones and a sticky list in the right column on wider screens; on course pages the Guide tags and the requisites link move into the right column, and subject pages get a right column with Where to start.',
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.sectionNavTitle,
+      summary: labs.sectionNavSummary,
+    },
+    added: "2026-12-12",
+    removal:
+      "If kept, drop the isFlagOn checks in src/pages/courses/[...path].astro and src/pages/subjects/[...path].astro and move section-nav-css.ts into the pages' styles; if dropped, delete src/ui/section-nav/ and the sectionNav props.",
+  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

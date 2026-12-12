@@ -1683,9 +1683,21 @@ msgstr ""
 msgid "error.text"
 msgstr ""
 
+#. Link to a course's labels from UW's Guide (breadth, level, Gen Ed), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.guide"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madspace"
+msgstr ""
+
+#. Link to a subject's list of courses, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.courses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2166,6 +2178,12 @@ msgstr ""
 msgid "instructor.courseDetail"
 msgstr ""
 
+#. Link to the GPA by term chart, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.gpaByTerm"
+msgstr ""
+
 #. The header of the card holding the GPA over time chart.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -2267,6 +2285,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
+msgstr ""
+
+#. Link to the grade chart near the top of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.grades"
 msgstr ""
 
 #. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
@@ -2506,6 +2530,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
+msgstr ""
+
+#. Link to a course's instructors, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.instructors"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3248,6 +3278,24 @@ msgstr ""
 msgid "flagsPage.subtitle"
 msgstr ""
 
+#. One line on the Labs page saying what the On this page links do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.summary"
+msgstr ""
+
+#. Heading of a short list of links to the sections further down a page, and its landmark's name for screen readers
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.title"
+msgstr ""
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.title"
+msgstr ""
+
 #. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3695,6 +3743,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.met"
+msgstr ""
+
+#. Link to what a course requires first (UW's word), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.requisites"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4309,6 +4363,12 @@ msgstr ""
 msgid "sourceAttribution.label"
 msgstr ""
 
+#. Link to the sources and GPA calculation at the bottom of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.sources"
+msgstr ""
+
 #. Collapsible disclosure trigger at the bottom of a course page showing GPA math and Registrar source reports.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -4373,6 +4433,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
+msgstr ""
+
+#. Link to the chart of students enrolled each term, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.enrollment"
 msgstr ""
 
 #. The enrollment chart's vertical axis title
@@ -5201,6 +5267,12 @@ msgstr ""
 msgid "whereToStart.methodOptions"
 msgstr ""
 
+#. Link to the semesters a course was taught, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.offered"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
@@ -5230,6 +5302,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
+msgstr ""
+
+#. Link to a subject's courses that need no other course first, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.whereToStart"
 msgstr ""
 
 #. Heading of a subject page section listing good first courses

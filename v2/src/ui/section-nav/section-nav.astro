@@ -1,0 +1,45 @@
+---
+// "On this page": links to a long page's sections, so secondary sections
+// below the main content are one tap away instead of several screens down
+// (Labs, `section-nav`). A page renders it twice, `bar` in its flow just
+// below the first screen and `rail` at the end of its right column; the
+// page's `with-section-nav` class and a width query show one, and the
+// other is display:none, so it is out of the accessibility tree too.
+// Links only: it works without JavaScript, and Back returns to where the
+// reader was, as any in-page link does.
+import { t } from "../../i18n/i18n.ts";
+import { sectionNavMessages as m } from "./section-nav.messages.ts";
+import { sectionNavCss } from "./section-nav-css.ts";
+import type { NavSection } from "./nav-section.ts";
+
+interface Props {
+  sections: readonly NavSection[];
+  place: "bar" | "rail";
+  /** Writes the rules once per page: on the first copy rendered. */
+  withStyle?: boolean;
+}
+const { sections, place, withStyle = false } = Astro.props;
+const minified = sectionNavCss
+  .replace(/\s+/g, " ")
+  .replace(/ ?([{}:;,>]) ?/g, "$1")
+  .replaceAll(";}", "}")
+  .trim();
+const titleId = `section-nav-${place}`;
+---
+
+{withStyle && <style is:inline set:html={minified} />}
+<nav
+  class:list={["section-nav", `section-nav-${place}`]}
+  aria-labelledby={titleId}
+>
+  <p class="section-nav-title" id={titleId}>
+    {t(m.title)}
+  </p>
+  <ul class="section-nav-list">
+    {sections.map((section) => (
+      <li>
+        <a href={`#${section.id}`}>{section.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>

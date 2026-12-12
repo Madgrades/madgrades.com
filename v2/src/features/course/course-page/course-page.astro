@@ -103,6 +103,10 @@ import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
 // it has without them.
 import CourseTagsStyle from "../course-tags/course-tags-style.astro";
 import CourseTags from "../course-tags/course-tags.astro";
+import SectionNav from "../../../ui/section-nav/section-nav.astro";
+import type { NavSection } from "../../../ui/section-nav/nav-section.ts";
+import SectionTarget from "../../../ui/section-nav/section-target.astro";
+import { sectionNavMessages as navText } from "../../../ui/section-nav/section-nav.messages.ts";
 
 interface Props {
   course: Course;
@@ -132,6 +136,11 @@ interface Props {
   enrollmentRank?: EnrollmentRank | undefined;
   /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
   designations?: CatalogDesignations | undefined;
+  /**
+   * The "On this page" links, and the Guide tags and requisites link in the
+   * right column (Labs, `section-nav`).
+   */
+  sectionNav?: boolean | undefined;
 }
 const {
   course,
@@ -150,6 +159,7 @@ const {
   prerequisitesHref,
   enrollmentRank,
   designations,
+  sectionNav = false,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -803,10 +813,87 @@ const pickerLabels: ComparePickerLabels = {
   browseAll: t(pm.browseAll),
   mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
 };
+const hasTags = enrollmentRank !== undefined || designations !== undefined;
+// Each section the links reach, in page order on a phone. From 768px the
+// right column already holds the "rail" ones beside the chart and runs about
+// as long as the main column, so the page shows no list there.
+const navSections: readonly (NavSection & { where: "main" | "rail" })[] =
+  sectionNav && !unfilteredNoGrades
+    ? [
+        { id: "grades", label: t(navText.grades), where: "main" as const },
+        ...(instructorItems.length > 0 || gpa.terms.length > 0
+          ? [
+              {
+                id: "instructors",
+                label: t(navText.instructors),
+                where: "main" as const,
+              },
+            ]
+          : []),
+        ...(gpa.terms.length > 0
+          ? [
+              {
+                id: "gpa-by-term",
+                label: t(navText.gpaByTerm),
+                where: "main" as const,
+              },
+            ]
+          : []),
+        ...(enrollmentShown.length > 0
+          ? [
+              {
+                id: "enrollment",
+                label: t(navText.enrollment),
+                where: "main" as const,
+              },
+            ]
+          : []),
+        ...(prerequisitesHref !== undefined
+          ? [
+              {
+                id: "requisites",
+                label: t(navText.requisites),
+                where: "rail" as const,
+              },
+            ]
+          : []),
+        ...(hasTags
+          ? [
+              {
+                id: "course-guide",
+                label: t(navText.guide),
+                where: "rail" as const,
+              },
+            ]
+          : []),
+        {
+          id: "when-offered",
+          label: t(navText.offered),
+          where: "rail" as const,
+        },
+        ...(hasSourcesDisclosure
+          ? [
+              {
+                id: sourcesAnchors.disclosure,
+                label: t(navText.sources),
+                where: "main" as const,
+              },
+            ]
+          : []),
+      ]
+    : [];
+const showNav = navSections.length > 2;
+// On a phone the bar holds at the top only inside its containing block, so
+// the columns dissolve into the page and it stays up past the main column,
+// through the sections that follow it.
+const phoneFlowCss =
+  "@media (max-width:767px){.with-section-nav.course-page{gap:var(--space-5)}.with-section-nav .layout,.with-section-nav .layout>.main,.with-section-nav .layout>.rail{display:contents}}";
+const tagsInRail = sectionNav && hasTags;
+const railRequisitesHref = sectionNav ? prerequisitesHref : undefined;
 ---
 
 <div
-  class="container course-page"
+  class:list={["container", "course-page", { "with-section-nav": showNav }]}
   {...reportEntityAttributes(entityReportBase)}
 >
   {(enrollmentRank !== undefined || designations !== undefined) && (
@@ -965,6 +1052,7 @@ const pickerLabels: ComparePickerLabels = {
             </aside>
           )}
           <ChartCard
+            id={showNav ? "grades" : undefined}
             title={cardTitle}
             subtitle={cardSubtitle}
             downloadName={gradeDownloadName}
@@ -1058,7 +1146,13 @@ const pickerLabels: ComparePickerLabels = {
               report={reportContext}
             />
           </ChartCard>
-          {(enrollmentRank !== undefined || designations !== undefined) && (
+          {showNav && (
+            <>
+              <style is:inline set:html={phoneFlowCss} />
+              <SectionNav sections={navSections} place="bar" withStyle />
+            </>
+          )}
+          {hasTags && !tagsInRail && (
             <CourseTags
               rank={enrollmentRank}
               line={designations}
@@ -1066,7 +1160,10 @@ const pickerLabels: ComparePickerLabels = {
             />
           )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (
-            <div class="course-details">
+            <div
+              class="course-details"
+              id={showNav ? "instructors" : undefined}
+            >
               <CourseInstructors
                 instructors={instructorItems}
                 selectedId={view.selection.instructorId}
@@ -1122,22 +1219,24 @@ const pickerLabels: ComparePickerLabels = {
             </div>
           )}
           {enrollmentShown.length > 0 && (
-            <EnrollmentHistory
-              points={enrollmentShown}
-              gpaFirstTerm={gpa.terms[0]}
-              downloadName={buildDownloadStem([
-                courseListings.main.label,
-                "students-enrolled",
-              ])}
-              report={{ entityKind: "course", ...entityReportBase }}
-              sources={termSourceMap(view.enrollmentSources)}
-              imageTitle={t(m.chartTitle, {
-                course: title,
-                selection: t(enrollmentHistoryMessages.title),
-              })}
-            />
+            <SectionTarget id={showNav ? "enrollment" : undefined}>
+              <EnrollmentHistory
+                points={enrollmentShown}
+                gpaFirstTerm={gpa.terms[0]}
+                downloadName={buildDownloadStem([
+                  courseListings.main.label,
+                  "students-enrolled",
+                ])}
+                report={{ entityKind: "course", ...entityReportBase }}
+                sources={termSourceMap(view.enrollmentSources)}
+                imageTitle={t(m.chartTitle, {
+                  course: title,
+                  selection: t(enrollmentHistoryMessages.title),
+                })}
+              />
+            </SectionTarget>
           )}
-          {prerequisitesHref !== undefined && (
+          {prerequisitesHref !== undefined && !sectionNav && (
             <PrerequisitesLink href={prerequisitesHref} />
           )}
         </div>
@@ -1176,7 +1275,21 @@ const pickerLabels: ComparePickerLabels = {
               <span>{t(m.compare)}</span>
             </a>
           </div>
-          <div class="rail-section">
+          {railRequisitesHref !== undefined && (
+            <div class="rail-section" id="requisites">
+              <PrerequisitesLink href={railRequisitesHref} />
+            </div>
+          )}
+          {tagsInRail && (
+            <div class="rail-section" id="course-guide">
+              <CourseTags
+                rank={enrollmentRank}
+                line={designations}
+                report={{ entityKind: "course", ...entityReportBase }}
+              />
+            </div>
+          )}
+          <div class="rail-section" id={showNav ? "when-offered" : undefined}>
             <OfferingPattern
               terms={allCourseTerms}
               currentYear={currentYear}

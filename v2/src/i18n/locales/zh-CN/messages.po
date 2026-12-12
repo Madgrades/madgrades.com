@@ -1686,10 +1686,22 @@ msgstr "带成绩条的课程卡片，按课程的先修要求分组"
 msgid "error.text"
 msgstr "课程数据暂时无法获取，请稍后再试。"
 
+#. Link to a course's labels from UW's Guide (breadth, level, Gen Ed), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.guide"
+msgstr "课程指南"
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madspace"
 msgstr "UW-Madison 课程评价平台，提供可搜索的评价、多维度评分以及 GPA 和成绩分布参考。"
+
+#. Link to a subject's list of courses, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.courses"
+msgstr "课程"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2169,6 +2181,12 @@ msgstr "Google 提供 Google Analytics 和 Google AdSense 服务。你可以在 
 msgid "instructor.courseDetail"
 msgstr "GPA {gpa}，{years}"
 
+#. Link to the GPA by term chart, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.gpaByTerm"
+msgstr "各学期 GPA"
+
 #. The header of the card holding the GPA over time chart.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -2271,6 +2289,12 @@ msgstr "成绩报告 {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "已有成绩"
+
+#. Link to the grade chart near the top of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.grades"
+msgstr "成绩"
 
 #. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
 #. js-lingui-explicit-id
@@ -2509,6 +2533,12 @@ msgstr "教师"
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.instructors"
+msgstr "教师"
+
+#. Link to a course's instructors, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.instructors"
 msgstr "教师"
 
 #. js-lingui-explicit-id
@@ -3251,6 +3281,24 @@ msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学
 msgid "flagsPage.subtitle"
 msgstr "仅在此浏览器中开启，其他人看不到。"
 
+#. One line on the Labs page saying what the On this page links do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.summary"
+msgstr "在较长的课程和学科页面上，手机上用顶部栏、电脑上用页面旁的列表，直接跳到教师、先修要求、选课人数等部分。"
+
+#. Heading of a short list of links to the sections further down a page, and its landmark's name for screen readers
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.title"
+msgstr "本页内容"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.sectionNav.title"
+msgstr "本页内容"
+
 #. Label of a boxed group of still-needed options mixing courses and conditions such as a class standing
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3699,6 +3747,12 @@ msgstr "要求已满足"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.met"
 msgstr "根据你勾选的课程，要求已满足"
+
+#. Link to what a course requires first (UW's word), in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.requisites"
+msgstr "先修要求"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -4312,6 +4366,12 @@ msgstr "来源"
 msgid "sourceAttribution.label"
 msgstr "来源："
 
+#. Link to the sources and GPA calculation at the bottom of a page, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.sources"
+msgstr "来源"
+
 #. Collapsible disclosure trigger at the bottom of a course page showing GPA math and Registrar source reports.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -4377,6 +4437,12 @@ msgstr "仍需：每组各选一项"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
 msgstr "停止对比"
+
+#. Link to the chart of students enrolled each term, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.enrollment"
+msgstr "选课人数"
 
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id
@@ -5204,6 +5270,12 @@ msgstr "最新动态，有你还没看过的更新"
 msgid "whereToStart.methodOptions"
 msgstr "当先修要求是几门课程中任选一门时，每一门都会被计入，所以作为六个选项之一的课程和每个学生都必须修的课程计数相同。数字越大，表示列出它的后续课程越多，而不是说它是那些课程的必修课。"
 
+#. Link to the semesters a course was taught, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.offered"
+msgstr "开课时间"
+
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringTitle"
@@ -5234,6 +5306,12 @@ msgstr "每个数字的来源"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
+
+#. Link to a subject's courses that need no other course first, in the On this page list
+#. js-lingui-explicit-id
+#: src/ui/section-nav/section-nav.messages.ts
+msgid "sectionNav.whereToStart"
+msgstr "从哪里开始"
 
 #. Heading of a subject page section listing good first courses
 #. js-lingui-explicit-id

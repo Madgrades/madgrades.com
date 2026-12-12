@@ -118,7 +118,7 @@ msgstr "{count, plural, one {# curso} other {# cursos}}"
 #. js-lingui-explicit-id
 #: src/ui/directory-row/directory-row.messages.ts
 msgid "directoryRow.coursesLastTaught"
-msgstr "{count, plural, one {# curso} other {# cursos}} · impartido por última vez en {term}"
+msgstr "{count, plural, one {# curso} other {# cursos}} · última vez {term}"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2880,7 +2880,7 @@ msgstr "Más calificados"
 #. js-lingui-explicit-id
 #: src/features/directories/directory-sort.messages.ts
 msgid "directorySort.students"
-msgstr "Más estudiantes calificados"
+msgstr "Más estudiantes con calificación"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts

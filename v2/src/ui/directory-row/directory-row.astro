@@ -20,11 +20,8 @@ interface Props {
   graded?: number | undefined;
   /** How many courses, and the newest term one was taught, under the name. */
   activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
-  /** Keep the grade count on phones, where it's hidden, for a list sorted by it. */
-  countOnPhone?: boolean | undefined;
 }
-const { name, href, code, grades, graded, activity, countOnPhone } =
-  Astro.props;
+const { name, href, code, grades, graded, activity } = Astro.props;
 
 let note: string | undefined;
 if (activity !== undefined && activity.courseCount > 0) {
@@ -50,10 +47,7 @@ if (activity !== undefined && activity.courseCount > 0) {
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
-      <span
-        class:list={["count", { "count-on-phone": countOnPhone === true }]}
-        title={t(stat.grades, { count: graded })}
-      >
+      <span class="count" title={t(stat.grades, { count: graded })}>
         {t(stat.gradesCompact, { count: formatCompactCount(graded) })}
       </span>
     )}
@@ -157,12 +151,8 @@ if (activity !== undefined && activity.courseCount > 0) {
       grid-area: meta;
     }
 
-    .count:not(.count-on-phone) {
+    .count {
       display: none;
-    }
-
-    .count-on-phone {
-      min-width: 0;
     }
   }
 </style>

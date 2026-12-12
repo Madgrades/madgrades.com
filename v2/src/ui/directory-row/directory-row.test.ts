@@ -55,7 +55,7 @@ describe("DirectoryRow", () => {
 
   it("says how many courses and when last taught under the name", async () => {
     const container = await AstroContainer.create();
-    const render = (activity: unknown, countOnPhone = false) =>
+    const render = (activity: unknown) =>
       withLocale("en", () =>
         container.renderToString(DirectoryRow, {
           props: {
@@ -64,19 +64,17 @@ describe("DirectoryRow", () => {
             href: "/subjects/600",
             graded: 405078,
             activity,
-            countOnPhone,
           },
         }),
       );
     expect(
-      await render({ courseCount: 120, lastTerm: termFromCode(1262) }, true),
-    ).toMatch(/120 courses · last taught Fall 2025[\s\S]*count-on-phone/);
+      await render({ courseCount: 120, lastTerm: termFromCode(1262) }),
+    ).toContain("120 courses · last taught Fall 2025");
     expect(await render({ courseCount: 1, lastTerm: undefined })).toContain(
       "1 course<",
     );
     expect(await render({ courseCount: 0, lastTerm: undefined })).not.toContain(
       'class="note',
     );
-    expect(await render(undefined)).not.toContain("count-on-phone");
   });
 });

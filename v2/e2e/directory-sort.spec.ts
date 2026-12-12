@@ -155,6 +155,21 @@ test.describe("sorting the directories", { tag: "@journey:explore" }, () => {
     ).toBeVisible();
   });
 
+  test("/subjects waits for Enter before a keyboard choice applies", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "keyboard");
+    await page.goto("/subjects");
+    const select = page.getByLabel("Sort by");
+    await select.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(select).toHaveValue("courses");
+    await expect(page).toHaveURL(/\/subjects$/);
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/subjects\?sort=courses$/);
+  });
+
   test("/instructors keeps the sort on the next page", async ({ page }) => {
     await page.goto("/instructors?sort=name");
     const next = page.locator(".pagination a", { hasText: "2" }).first();

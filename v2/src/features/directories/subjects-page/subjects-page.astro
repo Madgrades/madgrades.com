@@ -121,7 +121,7 @@ const letterItems: DirectoryLetterItem[] = !byLetter
           hidden={!group.visible}
         >
           {byLetter && <h2 class="group-letter">{group.letter}</h2>}
-          <ol class="index">
+          <ol class:list={["index", { ranked: !byLetter }]}>
             {group.items.map(({ subject, filterText, visible }) => (
               <li
                 data-subject-item
@@ -135,7 +135,6 @@ const letterItems: DirectoryLetterItem[] = !byLetter
                   grades={subject.grades}
                   graded={subject.graded}
                   activity={subject}
-                  countOnPhone={sort === "students"}
                 />
               </li>
             ))}
@@ -183,6 +182,12 @@ const letterItems: DirectoryLetterItem[] = !byLetter
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* A ranked list reads top to bottom, not across two columns. */
+  .index.ranked {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 44rem;
   }
 
   .empty {

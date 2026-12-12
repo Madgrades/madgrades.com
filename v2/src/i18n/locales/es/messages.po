@@ -47,15 +47,17 @@ msgstr "{cadence, select, every {Otoño y Primavera} fall {Otoño} spring {Prima
 msgid "nonLetterGrades.codeLabel"
 msgstr "{code} ({name})"
 
+#. Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabel"
-msgstr "Calificaciones de {code}: la más común es {grade}, {percent}% de {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}"
+msgstr "Calificaciones de {code}, {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}: {shares}"
 
+#. As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabelFew"
-msgstr "Calificaciones de {code}: solo {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}, muy pocas para sacar conclusiones; la más común es {grade}"
+msgstr "Calificaciones de {code}: solo {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}, muy pocas para sacar conclusiones: {shares}"
 
 #. Browser tab title of a course's prerequisites page; {code} such as COMP SCI 400, {title} its name
 #. js-lingui-explicit-id
@@ -2276,11 +2278,11 @@ msgstr "Distribución de calificaciones: {first} vs {second}"
 msgid "gradeSpark.shares"
 msgstr "Distribución de calificaciones: {shares}"
 
-#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. As gradeSpark.shares, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
 msgid "gradeSpark.labelFew"
-msgstr "Distribución de calificaciones: más común {grade} (solo {count, plural, one {# calificación} other {# calificaciones}})"
+msgstr "Distribución de calificaciones: {shares} (solo {count, plural, one {# calificación} other {# calificaciones}})"
 
 #. Note on a course the requirement needs a minimum grade in
 #. js-lingui-explicit-id

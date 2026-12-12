@@ -29,19 +29,9 @@
   fill: var(--color-chart-hist-bar);
 }
 
-.gc-bar.top {
-  fill: var(--color-chart-hist-bar-peak);
-}
-
 .gc-grade {
   text-anchor: middle;
   font-size: 9px;
   font-weight: 500;
   fill: var(--color-chart-axis);
-}
-
-.gc-grade.top {
-  font-weight: 800;
-  fill: var(--color-chart-hist-label-peak);
-  text-decoration: underline;
 }

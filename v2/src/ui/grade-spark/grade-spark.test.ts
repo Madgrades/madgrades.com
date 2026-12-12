@@ -19,8 +19,8 @@ describe("GradeSpark", () => {
       },
     });
     expect(html.match(/<rect/g)).toHaveLength(7);
-    // The mode misleads on a scale whose half steps split one bin, so no
-    // bar is singled out and the label gives every share.
+    // The most common grade reads as the typical grade and conflicts with
+    // the average, so no bar is singled out and the label gives every share.
     expect(html).toContain(
       'aria-label="Grade distribution: A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%"',
     );
@@ -47,7 +47,7 @@ describe("GradeSpark", () => {
     expect(html).toMatch(/class="grade-spark few/);
     expect(html).not.toMatch(/class="top/);
     expect(html).toContain(
-      'aria-label="Grade distribution: most common grade A (only 21 grades)"',
+      'aria-label="Grade distribution: A 43%, AB 24%, B 19%, BC 10%, C 5%, D 0%, F 0% (only 21 grades)"',
     );
   });
 

@@ -118,8 +118,8 @@ export function instructorTilesMarkup(
   links: TileLinks,
 ): InstructorTiles {
   const showing = t(m.showing);
-  let anyChart = false;
-  const tiles = markup`${instructors.map((instructor) => {
+  const charts = instructors.map(miniChart);
+  const tiles = markup`${instructors.map((instructor, index) => {
     const active = selectedId === instructor.id;
     const years = yearsLabel(instructor);
     const count = gradeCount(instructor);
@@ -132,13 +132,12 @@ export function instructorTilesMarkup(
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })
       : t(m.filterLabel, { name: instructor.name });
-    const chart = miniChart(instructor);
-    anyChart ||= chart !== undefined;
+    const chart = charts[index];
     return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="card-badge">${showing}</span>` : undefined}</div>${meta}${chart}</article>`;
   })}`;
   // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
   const axes =
-    anyChart
+    charts.some((chart) => chart !== undefined)
       ? markup`<svg style="display:none"><defs>${axisMarkup()}</defs></svg>`
       : undefined;
   return { axes, tiles };

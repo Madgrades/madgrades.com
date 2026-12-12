@@ -1,0 +1,47 @@
+/* The prerequisites cards' mini grade chart (domain/grades/
+   mini-grade-chart.ts), in the instructor tiles' colours. Global, since the
+   checklist island draws it outside Astro's scope. */
+.gc {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Under 30 grades only the bars fade (#724), as GPA by term fades a
+   term's bar; the labels keep full contrast. */
+.gc.is-few .gc-bar {
+  fill-opacity: 0.4;
+}
+
+.gc-mid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+  opacity: 0.7;
+}
+
+.gc-base {
+  stroke: var(--color-divider);
+  stroke-width: 1;
+}
+
+.gc-bar {
+  fill: var(--color-chart-hist-bar);
+}
+
+.gc-bar.top {
+  fill: var(--color-chart-hist-bar-peak);
+}
+
+.gc-grade {
+  text-anchor: middle;
+  font-size: 9px;
+  font-weight: 500;
+  fill: var(--color-chart-axis);
+}
+
+.gc-grade.top {
+  font-weight: 800;
+  fill: var(--color-chart-hist-label-peak);
+  text-decoration: underline;
+}

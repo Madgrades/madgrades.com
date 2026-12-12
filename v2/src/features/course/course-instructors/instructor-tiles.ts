@@ -155,7 +155,7 @@ export function instructorTilesMarkup(
     if (chart !== undefined) {
       emphases.add(chart.emphasis);
     }
-    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="ci-badge">${showing}</span>` : undefined}</div>${meta}${chart?.svg}</article>`;
+    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="card-badge">${showing}</span>` : undefined}</div>${meta}${chart?.svg}</article>`;
   })}`;
   // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
   const axes =

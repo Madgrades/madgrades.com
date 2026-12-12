@@ -53,6 +53,7 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
+import PrerequisitesLink from "../prerequisites-link/prerequisites-link.astro";
 import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
 import {
   enrollmentFrom,
@@ -91,9 +92,18 @@ import {
 } from "./course-timeframe.ts";
 import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
+import type {
+  CatalogDesignations,
+  EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
 import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
 import GpaTrendFootnote from "../../../ui/gpa-trend/gpa-trend-footnote.astro";
+// Last, so the Labs tags' imports leave the page's bundled CSS in the order
+// it has without them.
+import CatalogTags from "../course-tags/catalog-tags.astro";
+import CourseTagsStyle from "../course-tags/course-tags-style.astro";
+import EnrollmentRankTag from "../course-tags/enrollment-rank-tag.astro";
 
 interface Props {
   course: Course;
@@ -114,6 +124,15 @@ interface Props {
   enrollment?: readonly EnrollmentPoint[] | undefined;
   /** The whole course's GPA trend (Labs, `gpa-trends`), when it qualifies. */
   trend?: CourseTrend | undefined;
+  /**
+   * The course's prerequisites page, when the prerequisites flag is on and
+   * it has one; undefined renders nothing.
+   */
+  prerequisitesHref?: string | undefined;
+  /** The course's enrollment rank tag (Labs, `enrollment-rank`), if shown. */
+  enrollmentRank?: EnrollmentRank | undefined;
+  /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
+  designations?: CatalogDesignations | undefined;
 }
 const {
   course,
@@ -129,6 +148,9 @@ const {
   hasNonDefaultCookie = false,
   enrollment,
   trend,
+  prerequisitesHref,
+  enrollmentRank,
+  designations,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -788,6 +810,9 @@ const pickerLabels: ComparePickerLabels = {
   class="container course-page"
   {...reportEntityAttributes(entityReportBase)}
 >
+  {(enrollmentRank !== undefined || designations !== undefined) && (
+    <CourseTagsStyle />
+  )}
   {/* The heading shows a GPA only for graded grades, and those always get a
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
@@ -1034,6 +1059,22 @@ const pickerLabels: ComparePickerLabels = {
               report={reportContext}
             />
           </ChartCard>
+          {(enrollmentRank !== undefined || designations !== undefined) && (
+            <div class="course-tags">
+              {enrollmentRank !== undefined && (
+                <EnrollmentRankTag
+                  rank={enrollmentRank}
+                  report={{ entityKind: "course", ...entityReportBase }}
+                />
+              )}
+              {designations !== undefined && (
+                <CatalogTags
+                  line={designations}
+                  report={{ entityKind: "course", ...entityReportBase }}
+                />
+              )}
+            </div>
+          )}
           {(instructorItems.length > 0 || gpa.terms.length > 0) && (
             <div class="course-details">
               <CourseInstructors
@@ -1105,6 +1146,9 @@ const pickerLabels: ComparePickerLabels = {
                 selection: t(enrollmentHistoryMessages.title),
               })}
             />
+          )}
+          {prerequisitesHref !== undefined && (
+            <PrerequisitesLink href={prerequisitesHref} />
           )}
         </div>
         <aside class="rail">

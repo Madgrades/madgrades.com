@@ -37,6 +37,7 @@ const series: GpaPoint[] = [
 ];
 const view: CourseView = {
   latestSubjectCodes: [],
+  hasPrerequisitesPage: false,
   instructorOptions: Array.from({ length: instructorLimit + 3 }, (_, i) => ({
     id: String(i),
     name: i === 0 ? "MARC | RENAULT" : `PERSON ${String(i)}`,

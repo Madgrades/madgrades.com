@@ -51,6 +51,28 @@ export function coursePath(course: {
     : `${courseCanonicalPath(course)}/${label}`;
 }
 
+/**
+ * The last path segment of a course's prerequisites page,
+ * `/courses/<code>/<title-label>/prerequisites`, so no title label may be
+ * only this word.
+ */
+export const prerequisitesSegment = "prerequisites";
+
+/** A course's prerequisites page's canonical path, `/courses/<code>/prerequisites`. */
+export function prerequisitesCanonicalPath(course: {
+  readonly code: string;
+}): string {
+  return `${courseCanonicalPath(course)}/${prerequisitesSegment}`;
+}
+
+/** A course's prerequisites page's path with its title's label, the form links use. */
+export function prerequisitesPath(course: {
+  readonly code: string;
+  readonly title: string;
+}): string {
+  return `${coursePath(course)}/${prerequisitesSegment}`;
+}
+
 /** An instructor's canonical path, `/instructors/<code>`. */
 export function instructorCanonicalPath(instructor: {
   readonly code: string;

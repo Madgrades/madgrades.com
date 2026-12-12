@@ -1,0 +1,62 @@
+---
+// A prerequisites page in the site's frame: title, description, canonical
+// URL and structured data around the page itself.
+import {
+  prerequisitesCanonicalPath,
+  prerequisitesPath,
+  coursePath,
+  courseCanonicalPath,
+} from "../../domain/url/entity-path.ts";
+import { t } from "../../i18n/i18n.ts";
+import { coursePrerequisitesData } from "../../site/machine-readable/structured-data.ts";
+import PageLayout from "../../ui/page-layout/page-layout.astro";
+import { namedListings } from "../../domain/prerequisites/requirement.ts";
+import PrerequisitesPage from "./prerequisites-page/prerequisites-page.astro";
+import { prerequisitesPageMessages as m } from "./prerequisites-page/prerequisites-page.messages.ts";
+import type { PrerequisitesPageData } from "./prerequisites-route.ts";
+
+type Props = PrerequisitesPageData;
+const { view, chrome, gradeRange } = Astro.props;
+const code = view.codes[0] ?? view.course.number;
+const title = view.course.title;
+const named =
+  view.requirement.kind === "understood"
+    ? namedListings(view.requirement.tree)
+    : view.requirement.kind === "unclear"
+      ? view.requirement.named
+      : [];
+---
+
+<PageLayout
+  title={t(m.title, { code, title })}
+  description={t(m.description, {
+    code,
+    title,
+    year: view.citation?.academicYear ?? "",
+  })}
+  active="courses"
+  chrome={chrome}
+  canonicalPath={prerequisitesCanonicalPath(view.course)}
+  structuredData={coursePrerequisitesData({
+    path: prerequisitesCanonicalPath(view.course),
+    coursePath: courseCanonicalPath(view.course),
+    code,
+    title,
+    text: view.text,
+    named: named.map((listing) => {
+      const course = view.cards.get(listing)?.course;
+      return {
+        code: listing,
+        title: course?.title,
+        path:
+          course === undefined
+            ? undefined
+            : view.cards.get(listing)?.hasPage === true
+              ? prerequisitesPath(course)
+              : coursePath(course),
+      };
+    }),
+  })}
+>
+  <PrerequisitesPage view={view} gradeRange={gradeRange} />
+</PageLayout>

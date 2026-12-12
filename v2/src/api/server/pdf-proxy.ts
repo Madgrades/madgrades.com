@@ -31,7 +31,27 @@ export async function handlePdfSourceRequest(
     return new Response("Not found", { status: 404 });
   }
 
-  const file = `${report}/${term}-${report}.pdf`;
+  return proxyPdf(
+    `${PDF_ARCHIVE_RAW_BASE}/${report}/${term}-${report}.pdf`,
+    `${term}-${report}.pdf`,
+    request,
+    fetchFn,
+  );
+}
+
+/**
+ * Streams the archived PDF at `upstreamUrl` inline as `filename`, passing
+ * Range through so `#page=<N>` opens without the whole file, and caching it
+ * for a day: the archive's files never change. The one way the site serves
+ * an archived PDF; callers check what they serve first, so it's no open
+ * proxy.
+ */
+export async function proxyPdf(
+  upstreamUrl: string,
+  filename: string,
+  request: Request,
+  fetchFn: typeof fetch = fetch,
+): Promise<Response> {
   const upstreamHeaders = new Headers();
   const range = request.headers.get("range");
   if (range !== null) {
@@ -40,7 +60,7 @@ export async function handlePdfSourceRequest(
 
   let upstream: Response;
   try {
-    upstream = await fetchFn(`${PDF_ARCHIVE_RAW_BASE}/${file}`, {
+    upstream = await fetchFn(upstreamUrl, {
       headers: upstreamHeaders,
     });
   } catch {
@@ -56,7 +76,7 @@ export async function handlePdfSourceRequest(
 
   const headers = new Headers({
     "content-type": "application/pdf",
-    "content-disposition": `inline; filename="${term}-${report}.pdf"`,
+    "content-disposition": `inline; filename="${filename}"`,
     "cache-control": "public, max-age=86400",
     "x-content-type-options": "nosniff",
   });

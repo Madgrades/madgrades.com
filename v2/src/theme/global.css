@@ -218,6 +218,29 @@ select.field-input {
   background-repeat: no-repeat;
 }
 
+/* A small label on a card: the instructor tile's "Showing", a prerequisites
+   card's "Taken" and "Done". */
+.card-badge {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+.card-badge.is-ok {
+  background: var(--color-badge-ok);
+}
+
+.card-badge.is-quiet {
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-chip-bg);
+}
+
 .button {
   display: inline-flex;
   align-items: center;

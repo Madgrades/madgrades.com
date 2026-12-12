@@ -56,7 +56,10 @@ describe("SourceAttribution", () => {
           entityName: "Computer Sciences, BS",
           entityCode: "computer-sciences-bs",
           pagePath: "/majors/computer-sciences-bs",
-          guideHref: "https://example.com/undergrad.pdf#page=757",
+          cited: {
+            label: "Guide",
+            url: "https://example.com/undergrad.pdf#page=757",
+          },
         },
       },
     });

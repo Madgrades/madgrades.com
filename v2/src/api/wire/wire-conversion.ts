@@ -12,7 +12,9 @@ import type {
 } from "../../gen/madgrades/v2/course_pb.ts";
 import type { OfferingEnrollment } from "../../domain/course/enrollment-history.ts";
 import type {
+  CatalogDesignations as WireCatalogDesignations,
   CoursePageCourse as WireCoursePageCourse,
+  EnrollmentRank as WireEnrollmentRank,
   GpaGradeCounts,
   GpaPoint as WireGpaPoint,
 } from "../../gen/madgrades/v2/course_page_pb.ts";
@@ -50,6 +52,10 @@ import type {
   Subject,
   SuggestResult,
 } from "../../domain/course/course.ts";
+import type {
+  CatalogDesignations,
+  EnrollmentRank,
+} from "../../domain/course/course-tags.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
 import type { TermSource } from "../../domain/course/term-source.ts";
 import type {
@@ -327,6 +333,7 @@ export function coursePageCourseFromWire(
         return option === undefined ? [] : [{ ...option, gpa: t.gpa }];
       }),
       latestSubjectCodes: page.latestSubjects.map(idOf),
+      hasPrerequisitesPage: page.hasPrerequisitesPage,
       cumulative: gpaGradesFromWire(page.cumulative),
       grades: gpaGradesFromWire(page.grades),
       range:
@@ -342,8 +349,45 @@ export function coursePageCourseFromWire(
         page.termSources.length > 0 ? page.termSources : fallbackTermSources,
       ),
       enrollmentSources: termSourcesFromWire(page.enrollmentSources),
+      enrollmentRank: enrollmentRankFromWire(page.enrollmentRank),
+      designations: designationsFromWire(page.designations),
     },
   };
+}
+
+/** A course's place on UW's list of its 100 largest courses, if it's on it. */
+export function enrollmentRankFromWire(
+  wire: WireEnrollmentRank | undefined,
+): EnrollmentRank | undefined {
+  return wire === undefined || wire.rank < 1
+    ? undefined
+    : {
+        rank: wire.rank,
+        students: wire.students,
+        academicYear: wire.academicYear,
+        url: wire.url,
+        archiveUrl: wire.archiveUrl,
+      };
+}
+
+/** A course's Course Designation line, if the newest Guide prints one. */
+export function designationsFromWire(
+  wire: WireCatalogDesignations | undefined,
+): CatalogDesignations | undefined {
+  return wire === undefined || wire.designations.length === 0
+    ? undefined
+    : {
+        designations: wire.designations.map((d) => ({
+          category: d.category,
+          value: d.value,
+          someSections: d.someSections,
+        })),
+        catalogCode: wire.catalogCode,
+        academicYear: wire.academicYear,
+        url: wire.url,
+        archiveUrl: wire.archiveUrl,
+        page: wire.page > 0 ? wire.page : undefined,
+      };
 }
 
 function filterChoiceFromWire(choice: WireFilterChoice): FilterChoice {

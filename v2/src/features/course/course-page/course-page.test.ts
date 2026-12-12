@@ -1,4 +1,8 @@
 import { getContainerRenderer } from "@astrojs/preact/container-renderer";
+import type {
+  CatalogDesignations,
+  EnrollmentRank,
+} from "../../../domain/course/course-tags.ts";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { loadRenderers } from "astro:container";
 import { describe, expect, it } from "vitest";
@@ -92,6 +96,7 @@ function makeView(
     ],
     selection,
     latestSubjectCodes: ["266"],
+    hasPrerequisitesPage: false,
     cumulative: { kind: "graded", counts },
     grades: { kind: "graded", counts },
     range: { first: fall, last: spring },
@@ -119,6 +124,9 @@ async function render(
     subjectBaseline?: SubjectView;
     courseGrades?: CourseGrades;
     enrollment?: readonly EnrollmentPoint[];
+    prerequisitesHref?: string;
+    enrollmentRank?: EnrollmentRank;
+    designations?: CatalogDesignations;
   } = {},
   requestUrl?: string,
 ) {
@@ -1083,5 +1091,71 @@ describe("CoursePage enrollment history", () => {
     expect(html.indexOf("enrollment-history")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
     );
+  });
+});
+
+describe("CoursePage prerequisites link", () => {
+  const allTerms = { instructorId: undefined, termCode: undefined };
+  it("shows nothing without the flag's link", async () => {
+    const html = await render(allTerms);
+    expect(html).not.toContain("prerequisites-link");
+  });
+
+  it("links to the prerequisites page when given one", async () => {
+    const html = await render(
+      allTerms,
+      {},
+      {
+        prerequisitesHref:
+          "/courses/nzbq/psychology-of-personality/prerequisites",
+      },
+    );
+    expect(html).toMatch(
+      /<a class="prerequisites-link" href="\/courses\/nzbq\/psychology-of-personality\/prerequisites"/,
+    );
+    expect(html).toContain("What it needs first and what it leads to");
+  });
+});
+
+describe("CoursePage Labs course tags", () => {
+  const enrollmentRank: EnrollmentRank = {
+    rank: 4,
+    students: 2394,
+    academicYear: "2025-26",
+    url: "https://uwmadison.box.com/s/example",
+    archiveUrl: "https://example.org/dapir.xlsx",
+  };
+  const designations: CatalogDesignations = {
+    catalogCode: "COMP SCI 577",
+    academicYear: "2026-27",
+    url: "https://guide.wisc.edu/pdf/courses.pdf",
+    archiveUrl: "https://example.org/courses.pdf",
+    page: 811,
+    designations: [
+      { category: "Level", value: "Advanced", someSections: false },
+    ],
+  };
+  const unfiltered = { instructorId: undefined, termCode: undefined };
+
+  it("adds nothing, not even CSS, when neither tag is shown", async () => {
+    const html = await render(unfiltered);
+    expect(html).not.toContain('class="course-tag');
+    expect(html).not.toContain(".course-tag-note{");
+    expect(html).not.toContain("data-enrollment-rank");
+    expect(html).not.toContain("data-catalog-tags");
+  });
+
+  it("puts both tags under the grade chart, the rank first, with their CSS once", async () => {
+    const html = await render(unfiltered, {}, { enrollmentRank, designations });
+    const heading = headingOf(html);
+    // Nothing new above the GPA: the top screen is the name, GPA and chart.
+    expect(heading).not.toContain("data-enrollment-rank");
+    expect(heading).not.toContain("data-catalog-tags");
+    const chart = html.indexOf('id="grade-chart"');
+    expect(chart).toBeLessThan(html.indexOf("data-enrollment-rank"));
+    expect(html.indexOf("data-enrollment-rank")).toBeLessThan(
+      html.indexOf("data-catalog-tags"),
+    );
+    expect(html.match(/\.course-tag-note\{/g)).toHaveLength(1);
   });
 });

@@ -1,0 +1,173 @@
+import { describe, expect, it } from "vitest";
+import { isMet, neededGroupKind, stillNeeded } from "./checklist.ts";
+import type { Requirement } from "./requirement.ts";
+import { parseTicks, serializeTicks, toggleTick } from "./ticks.ts";
+
+const course = (listing: string): Requirement => ({
+  kind: "course",
+  listing,
+  key: listing,
+  sameTimeOk: false,
+  minGrade: undefined,
+});
+const any = (...parts: Requirement[]): Requirement => ({
+  kind: "any",
+  parts,
+  sameTime: false,
+});
+const all = (...parts: Requirement[]): Requirement => ({
+  kind: "all",
+  parts,
+  sameTime: false,
+});
+const standing: Requirement = {
+  kind: "condition",
+  condition: { kind: "standing", levels: ["graduate/professional"] },
+  key: "standing:graduate-professional",
+};
+
+// COMP SCI 540: (300 or 320) and (MATH 320 or 340) and (STAT 311 or 324),
+// or graduate/professional standing.
+const cs540 = any(
+  all(
+    any(course("COMP SCI 300"), course("COMP SCI 320")),
+    any(course("MATH 320"), course("MATH 340")),
+    any(course("STAT 311"), course("STAT 324")),
+  ),
+  standing,
+);
+const ticks = (...keys: string[]) => new Set(keys);
+
+describe("isMet", () => {
+  const cases: [string, Requirement, ReadonlySet<string>, boolean][] = [
+    ["a course when ticked", course("A 1"), ticks("A 1"), true],
+    ["a course when not ticked", course("A 1"), ticks(), false],
+    [
+      "any with one part",
+      any(course("A 1"), course("A 2")),
+      ticks("A 2"),
+      true,
+    ],
+    [
+      "all with one part missing",
+      all(course("A 1"), course("A 2")),
+      ticks("A 1"),
+      false,
+    ],
+    ["a condition only when ticked", standing, ticks("A 1"), false],
+    [
+      "540 by standing alone",
+      cs540,
+      ticks("standing:graduate-professional"),
+      true,
+    ],
+    [
+      "540 with two of three groups",
+      cs540,
+      ticks("COMP SCI 300", "MATH 340"),
+      false,
+    ],
+    [
+      "540 with all three groups",
+      cs540,
+      ticks("COMP SCI 300", "MATH 340", "STAT 324"),
+      true,
+    ],
+  ];
+  it.each(cases)("%s", (_, node, given, expected) => {
+    expect(isMet(node, given)).toBe(expected);
+  });
+});
+
+describe("stillNeeded", () => {
+  it("is empty once met", () => {
+    expect(stillNeeded(cs540, ticks("standing:graduate-professional"))).toEqual(
+      { groups: [], otherWays: [] },
+    );
+  });
+
+  it("follows the course route the student has ticked, never the standing", () => {
+    // Ticking only COMP SCI 300 on COMP SCI 540 used to say "Still needed:
+    // graduate/professional standing", the way with the fewest open groups.
+    const needed = stillNeeded(cs540, ticks("COMP SCI 300"));
+    expect(needed.groups).toEqual([
+      [course("MATH 320"), course("MATH 340")],
+      [course("STAT 311"), course("STAT 324")],
+    ]);
+    expect(needed.otherWays).toEqual([standing]);
+  });
+
+  it("follows the Guide's first way when nothing is ticked", () => {
+    const needed = stillNeeded(cs540, ticks());
+    expect(needed.groups).toHaveLength(3);
+    expect(needed.otherWays).toEqual([standing]);
+  });
+
+  it("follows the closest of the ways the student has ticked in", () => {
+    const route = any(
+      all(course("A 1"), course("A 2"), course("A 3")),
+      all(course("C 1"), course("C 2")),
+    );
+    expect(stillNeeded(route, ticks("A 1", "C 1")).groups).toEqual([
+      [course("C 2")],
+    ]);
+  });
+
+  it("names every open group of an all", () => {
+    const needed = stillNeeded(
+      all(any(course("A 1"), course("A 2")), course("B 1")),
+      ticks(),
+    );
+    expect(needed.groups).toEqual([
+      [course("A 1"), course("A 2")],
+      [course("B 1")],
+    ]);
+    expect(needed.otherWays).toEqual([]);
+  });
+});
+
+describe("ticks", () => {
+  it("round-trips and toggles", () => {
+    const stored = serializeTicks(toggleTick(ticks("b"), "a"));
+    expect(stored).toBe('["a","b"]');
+    expect([...toggleTick(parseTicks(stored), "b")]).toEqual(["a"]);
+  });
+
+  it("ignores what isn't a list of strings", () => {
+    expect(parseTicks(null).size).toBe(0);
+    expect(parseTicks("{").size).toBe(0);
+    expect(parseTicks('{"a":1}').size).toBe(0);
+    expect([...parseTicks('["a",1]')]).toEqual(["a"]);
+  });
+});
+
+describe("neededGroupKind", () => {
+  it("names a group of one subject's courses by that subject", () => {
+    expect(neededGroupKind([course("MATH 222"), course("MATH 276")])).toEqual({
+      kind: "subject",
+      subject: "MATH",
+    });
+    expect(
+      neededGroupKind([course("COMP SCI 300"), course("COMP SCI 367")]),
+    ).toEqual({ kind: "subject", subject: "COMP SCI" });
+  });
+
+  it("names a group of several subjects' courses as courses", () => {
+    expect(neededGroupKind([course("STAT 240"), course("MATH 309")])).toEqual({
+      kind: "courses",
+    });
+  });
+
+  it("names a group with a condition as a mix", () => {
+    expect(neededGroupKind([course("MATH 222"), standing])).toEqual({
+      kind: "mixed",
+    });
+  });
+
+  it("names a single option as that one course or condition", () => {
+    expect(neededGroupKind([course("COMP SCI 300")])).toEqual({
+      kind: "only-course",
+    });
+    expect(neededGroupKind([standing])).toEqual({ kind: "only-other" });
+  });
+});

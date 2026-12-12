@@ -1,0 +1,13 @@
+---
+// /courses/<code>/prerequisites, the canonical URL of a course's
+// prerequisites page (src/features/prerequisites).
+import PrerequisitesDocument from "../../../features/prerequisites/prerequisites-document.astro";
+import { prerequisitesRoute } from "../../../features/prerequisites/prerequisites-route.ts";
+
+const route = await prerequisitesRoute(Astro, Astro.params.code ?? "", "");
+if (route instanceof Response) {
+  return route;
+}
+---
+
+<PrerequisitesDocument {...route} />

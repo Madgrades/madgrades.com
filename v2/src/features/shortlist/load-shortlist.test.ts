@@ -19,6 +19,7 @@ const samplePage: CoursePage = {
       termOptions: [],
       selection: { instructorId: undefined, termCode: undefined },
       latestSubjectCodes: ["266"],
+      hasPrerequisitesPage: false,
       cumulative: {
         kind: "graded",
         counts: { A: 300, AB: 150, B: 250, BC: 120, C: 100, D: 40, F: 20 },

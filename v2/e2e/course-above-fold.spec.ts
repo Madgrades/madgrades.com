@@ -54,6 +54,144 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
   }
 });
 
+test.describe(
+  "course above the fold with Labs on",
+  { tag: "@journey:course" },
+  () => {
+    // Nothing new goes between the title and the GPA (owner, 2026-12-11):
+    // the prerequisites link sits below the first screen's title, GPA and
+    // grade chart, so turning it on moves none of them.
+    test("the prerequisites link moves nothing on the first screen", async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      // The header row holds the Labs pill (#747), so a flag adds no bar
+      // of its own.
+      const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
+      const tops = async () =>
+        Promise.all(
+          [
+            page.getByRole("heading", { level: 1 }),
+            page.locator(".course-heading .gpa"),
+            page.locator("#grade-chart"),
+          ].map(async (locator) => (await locator.boundingBox())?.y ?? -1),
+        );
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(0);
+      const off = await tops();
+      await page
+        .context()
+        .addCookies([
+          { name: "mg_labs", value: "prerequisites", url: baseURL ?? "" },
+        ]);
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(1);
+      const on = await tops();
+      on.forEach((y, index) => {
+        expect(Math.abs(y - (off[index] ?? 0))).toBeLessThanOrEqual(4);
+      });
+    });
+  },
+);
+
+test("Where to start leaves the subject's course list where it was", async ({
+  page,
+  baseURL,
+}) => {
+  // Labs features sit below the core content (owner, 2026-12-11).
+  await page.setViewportSize({ width: 375, height: 812 });
+  const math = "/subjects/600?rollout=1";
+  const coursesTop = async () =>
+    (await page.locator("#courses h2").first().boundingBox())?.y ?? -1;
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+  const off = await coursesTop();
+  await page
+    .context()
+    .addCookies([
+      { name: "mg_labs", value: "where-to-start", url: baseURL ?? "" },
+    ]);
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(1);
+  expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
+});
+
+// PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
+// and the Guide's designations. Its all-time GPA also differs from its last
+// 5 years', so its heading shows the "last 5 yrs" hint.
+const psychology = "/courses/ngri/introduction-to-psychology";
+
+test.describe(
+  "course above the fold with Labs tags",
+  { tag: "@journey:course" },
+  () => {
+    for (const [name, width, height] of [
+      ["375x812", 375, 812],
+      ["1366x768", 1366, 768],
+    ] as const) {
+      test(`the tags leave the GPA and grade chart where they are at ${name}`, async ({
+        browser,
+        baseURL,
+      }) => {
+        async function tops(
+          flags: string,
+        ): Promise<{ gpa: number; chart: number; tag: number }> {
+          const context = await browser.newContext({
+            viewport: { width, height },
+          });
+          if (flags !== "") {
+            await context.addCookies([
+              { name: "mg_labs", value: flags, url: baseURL ?? "" },
+            ]);
+          }
+          const page = await context.newPage();
+          await page.goto(psychology);
+          // Each top is measured from the course heading's top, so the
+          // click's scroll doesn't matter. The Labs pill's own effect on the
+          // header is "Labs flags above the fold" below.
+          const top = async (selector: string): Promise<number> =>
+            page
+              .locator(selector)
+              .first()
+              .evaluate(
+                (el) =>
+                  el.getBoundingClientRect().top -
+                  (document
+                    .querySelector(".course-heading")
+                    ?.getBoundingClientRect().top ?? 0),
+              );
+          const gpa = await top(".course-heading .gpa");
+          const chart = await top("#grade-chart");
+          let tag = -1;
+          if (flags !== "") {
+            // Opening the rank's note moves nothing above it either.
+            const summary = page.locator("[data-enrollment-rank] > summary");
+            tag = await top("[data-enrollment-rank] > summary");
+            await summary.click();
+            await expect(
+              page.locator("[data-enrollment-rank] .course-tag-source"),
+            ).toBeVisible();
+            expect(await top(".course-heading .gpa")).toBe(gpa);
+            expect(await top("#grade-chart")).toBe(chart);
+          }
+          await context.close();
+          return { gpa, chart, tag };
+        }
+
+        const off = await tops("");
+        const on = await tops("enrollment-rank_catalog-tags");
+        expect(off.gpa).toBeGreaterThan(0);
+        expect(off.chart).toBeGreaterThan(off.gpa);
+        expect(Math.abs(on.gpa - off.gpa)).toBeLessThanOrEqual(4);
+        expect(Math.abs(on.chart - off.chart)).toBeLessThanOrEqual(4);
+        // Nothing new above the GPA or the chart: the tags come after it.
+        expect(on.tag).toBeGreaterThan(on.chart);
+      });
+    }
+  },
+);
+
 test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
@@ -216,45 +354,66 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
   });
 });
 
-// PSYCH 202's all-time GPA differs from its last 5 years', so its heading
-// shows the "last 5 yrs" hint. In the e2e fixture (e2e/fixture/).
-const psychology = "/courses/ngri/introduction-to-psychology";
+// Each language's hint, so a longer translation that wraps fails too.
+const hintText: Readonly<Record<string, RegExp>> = {
+  "en-US": /^\d\.\d\d last 5 yrs$/,
+  es: /^\d,\d\d últ\. 5 años$/,
+  "zh-CN": /^近 5 年 \d\.\d\d$/,
+};
 
-test.describe("the 5-year GPA hint", { tag: "@journey:course" }, () => {
-  for (const [name, width, height] of [
-    ["375x812", 375, 812],
-    ["412x915", 412, 915],
-    ["1366x768", 1366, 768],
-  ] as const) {
-    test(`moves nothing down at ${name}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(psychology);
-      const hint = page.locator(".course-heading .drift-hint");
-      await expect(hint).toBeVisible();
-      const chart = page.locator("#grade-chart");
-      const withHint = (await chart.boundingBox())?.y ?? -1;
-      // The same heading, title wrap and all, without the hint.
-      await hint.evaluate((el) => {
-        el.remove();
-      });
-      const withoutHint = (await chart.boundingBox())?.y ?? -2;
-      expect(withHint).toBe(withoutHint);
-    });
+for (const [locale, text] of Object.entries(hintText)) {
+  test.describe(
+    `the 5-year GPA hint in ${locale}`,
+    { tag: "@journey:course" },
+    () => {
+      test.use({ locale });
 
-    test(`stays whole and readable at ${name}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(psychology);
-      const hint = page.locator(".course-heading .drift-hint");
-      await expect(hint).toHaveText(/^\d\.\d\d last 5 yrs$/);
-      // Not clipped: its box shows all its text, inside the page.
-      const clipped = await hint.evaluate(
-        (el) => el.scrollWidth > el.clientWidth,
-      );
-      expect(clipped).toBe(false);
-      const box = await hint.boundingBox();
-      expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
-        width,
-      );
-    });
-  }
-});
+      for (const [name, width, height] of [
+        ["320x640", 320, 640],
+        ["375x812", 375, 812],
+        ["412x915", 412, 915],
+        ["1366x768", 1366, 768],
+      ] as const) {
+        test(`moves nothing down at ${name}`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
+          // Fails, rather than passing on nothing, if the course loses
+          // its hint.
+          const hint = page.locator(".course-heading .drift-hint");
+          await expect(hint).toHaveCount(1);
+          await expect(hint).toBeVisible();
+          const chart = page.locator("#grade-chart");
+          const withHint = (await chart.boundingBox())?.y ?? -1;
+          // The same heading, title wrap and all, without the hint.
+          await hint.evaluate((el) => {
+            el.remove();
+          });
+          const withoutHint = (await chart.boundingBox())?.y ?? -2;
+          expect(withHint).toBe(withoutHint);
+        });
+
+        test(`stays whole and readable at ${name}`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
+          const hint = page.locator(".course-heading .drift-hint");
+          await expect(hint).toHaveText(text);
+          // Not clipped: its box shows all its text, inside the page.
+          const clipped = await hint.evaluate(
+            (el) => el.scrollWidth > el.clientWidth,
+          );
+          expect(clipped).toBe(false);
+          const box = await hint.boundingBox();
+          expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
+            width,
+          );
+        });
+      }
+    },
+  );
+}

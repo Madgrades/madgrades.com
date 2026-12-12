@@ -1,0 +1,17 @@
+---
+// /courses/<code>/<title-label>/prerequisites, the form links use
+// (src/features/prerequisites).
+import PrerequisitesDocument from "../../../../features/prerequisites/prerequisites-document.astro";
+import { prerequisitesRoute } from "../../../../features/prerequisites/prerequisites-route.ts";
+
+const route = await prerequisitesRoute(
+  Astro,
+  Astro.params.code ?? "",
+  Astro.params.label ?? "",
+);
+if (route instanceof Response) {
+  return route;
+}
+---
+
+<PrerequisitesDocument {...route} />

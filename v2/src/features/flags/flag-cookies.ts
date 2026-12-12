@@ -15,7 +15,12 @@ import {
   signOwnerCookie,
   type OwnerSession,
 } from "../../site/flags/flag-signing.ts";
-import { namesAfter, parseFlagChange } from "./flag-change.ts";
+import {
+  namesAfter,
+  parseFlagChange,
+  readPostedForm,
+  type FlagFormRefusal,
+} from "./flag-change.ts";
 import { usedTokens } from "./flags-page/owner-access.ts";
 
 // The forms on /labs and /flags, and the owner's link, write the two flag
@@ -43,19 +48,27 @@ function nowSeconds(now: Date): number {
   return Math.floor(now.getTime() / 1000);
 }
 
+/** What a flag form did: saved, or why it changed nothing. */
+export type FlagFormOutcome = "saved" | FlagFormRefusal;
+
 /** Applies a /labs row's form to the visitor's labs cookie. */
 export async function saveLabsChange(
   request: Request,
   cookies: AstroCookies,
-): Promise<void> {
-  const change = parseFlagChange(await request.formData());
-  if (change === undefined) {
-    return;
+): Promise<FlagFormOutcome> {
+  const form = await readPostedForm(request);
+  if (form === undefined) {
+    return "malformed";
+  }
+  const allowed = namesInStage("labs");
+  const parsed = parseFlagChange(form, allowed);
+  if (parsed.kind === "refused") {
+    return parsed.refusal;
   }
   const names = namesAfter(
     parseLabsCookie(cookies.get(labsCookieName)?.value),
-    change,
-    namesInStage("labs"),
+    parsed.change,
+    allowed,
   );
   if (names.length === 0) {
     cookies.delete(labsCookieName, { path: "/" });
@@ -66,6 +79,7 @@ export async function saveLabsChange(
       cookieOptions(labsCookieSeconds),
     );
   }
+  return "saved";
 }
 
 /**
@@ -101,21 +115,26 @@ export async function saveOwnerChange(
   cookies: AstroCookies,
   owner: OwnerSession,
   now: Date,
-): Promise<void> {
+): Promise<FlagFormOutcome> {
   const key = flagSettings.key;
-  const form = await request.formData();
+  const form = await readPostedForm(request);
+  if (form === undefined) {
+    return "malformed";
+  }
   if (key === undefined || form.get("forget") === "1") {
     cookies.delete(ownerCookieName, { path: "/" });
-    return;
+    return "saved";
   }
-  const change = parseFlagChange(form);
-  if (change === undefined) {
-    return;
+  const allowed = namesInStage("internal");
+  const parsed = parseFlagChange(form, allowed);
+  if (parsed.kind === "refused") {
+    return parsed.refusal;
   }
-  const names = namesAfter(owner.names, change, namesInStage("internal"));
+  const names = namesAfter(owner.names, parsed.change, allowed);
   cookies.set(
     ownerCookieName,
     signOwnerCookie(key, { names, expires: owner.expires }),
     cookieOptions(owner.expires - nowSeconds(now)),
   );
+  return "saved";
 }

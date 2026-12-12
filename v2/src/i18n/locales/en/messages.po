@@ -529,6 +529,12 @@ msgstr "{season, select, fall {Fall} spring {Spr} summer {Sum} other {}}"
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {Usually Spring} other {Usually Fall}}"
 
+#. The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankSource"
+msgstr "{students, plural, one {# student was} other {# students were}} enrolled on the 10th day of class, fall and spring {year} together."
+
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -539,6 +545,12 @@ msgstr "{subject} average"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
 msgstr "{subject}: all courses"
+
+#. A catalog tag that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.someSections"
+msgstr "{tag} (some sections)"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -585,6 +597,18 @@ msgstr "{term}, so far"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceNoPage"
+msgstr "{year} Guide"
+
+#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSource"
+msgstr "{year} Guide, page {page}"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -607,6 +631,12 @@ msgstr "© 2018–{year} Madgrades"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
 msgstr "+{count} more"
+
+#. A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rank"
+msgstr "<0>#{rank}</0> at UW by enrollment ({year})"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -658,6 +688,12 @@ msgstr "A course listed under several subjects (cross-listed) is counted once, w
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "A GPA by term chart with a straight line rising through the dots."
+
+#. Alt text of the enrollment rank tag's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "A small tag reading \"#2 at UW by enrollment (2025–26)\" below a course's grade chart, above its course Guide tags."
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -1046,6 +1082,12 @@ msgstr "Beyond the extraction pipeline, we've also rearchitected the backend and
 msgid "share.citeBibtex"
 msgstr "BibTeX"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.title"
+msgstr "Biggest courses at UW"
+
 #. Accessible label for the breadcrumb trail above a subject heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -1057,6 +1099,18 @@ msgstr "Breadcrumb"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.breadcrumb"
 msgstr "Breadcrumb"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
+msgstr "Breadth and Gen Ed tags"
+
+#. A catalog tag for a breadth requirement. {value} is quoted from the Guide in English, such as 'Humanities'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.breadth"
+msgstr "Breadth: {value}"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -1851,6 +1905,12 @@ msgstr "Found an error? <0>Open an issue on GitHub</0> or <1>email hello@madgrad
 msgid "courseFilters.fromTerm"
 msgstr "From"
 
+#. A catalog tag for a general education area. {value} is quoted from the Guide in English, such as 'Humanities & Arts'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.genEd"
+msgstr "Gen Ed: {value}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
@@ -2184,6 +2244,12 @@ msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 msgid "ai.gemini4"
 msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 
+#. Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogTitle"
+msgstr "In UW's {year} course Guide"
+
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2294,6 +2360,12 @@ msgstr "Keep the courses you're deciding between and compare them side by side, 
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "Keep the service secure and available, including limiting very heavy use."
+
+#. A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.lsCredit"
+msgstr "L&S credit"
 
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
@@ -2426,6 +2498,12 @@ msgstr "Level"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.level"
 msgstr "Level"
+
+#. A catalog tag for a course's level. {value} is quoted from the Guide in English: Elementary, Intermediate or Advanced.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.level"
+msgstr "Level: {value}"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2837,6 +2915,12 @@ msgstr "Not offered since {term}"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
 msgstr "Not offered since {term}"
+
+#. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.disclaimer"
+msgstr "Not official, and may be wrong or out of date. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>."
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -3343,6 +3427,12 @@ msgstr "Saved"
 msgid "shortlistSave.announcedSaved"
 msgstr "Saved {course} to shortlist."
 
+#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
+msgstr "Saved copy"
+
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.saving"
@@ -3709,6 +3799,12 @@ msgstr "Showing {term}, clear term filter"
 msgid "search.corrected"
 msgstr "Showing results for {query}"
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr "Shows what the course catalog says a course counts toward, such as \"Breadth: Humanities\" or \"Quantitative Reasoning A\", under its grades."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -3729,6 +3825,12 @@ msgstr "Skip to content"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "Slow down"
+
+#. Alt text of the catalog tags' picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.pictureAlt"
+msgstr "Small tags such as \"Breadth: Humanities\" and \"Level: Intermediate\" under a course's grade chart, with a note to check the official Guide and DARS."
 
 #. Footer toggle label to turn winter snowfall animation on or off.
 #. js-lingui-explicit-id
@@ -3955,6 +4057,12 @@ msgstr "System"
 msgid "chartCard.table"
 msgstr "Table"
 
+#. One line on the Labs page saying what the enrollment rank tag does
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.summary"
+msgstr "Tags UW's 100 largest courses by enrollment on their course pages, such as \"#2 at UW by enrollment\"."
+
 #. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -4091,6 +4199,12 @@ msgstr "Theme"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.differentYears"
 msgstr "These cover different years: {first} from {firstRange}, {second} from {secondRange}."
+
+#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankCount"
+msgstr "This count comes from UW's enrollment report, so it differs from the counts of grades and of students enrolled each term elsewhere on this page."
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
@@ -4295,6 +4409,12 @@ msgstr "Usually fall"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.spring"
 msgstr "Usually spring"
+
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "UW enrollment report, {year}"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -4523,6 +4643,12 @@ msgstr "What information Madgrades collects across the website, API, and AI assi
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.intro"
 msgstr "What information Madgrades collects when you use the website, API, or AI assistant connector, how we use it, and the choices you have."
+
+#. Screen-reader label of the list of a course's catalog tags.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogTags"
+msgstr "What the Guide says this course counts toward"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

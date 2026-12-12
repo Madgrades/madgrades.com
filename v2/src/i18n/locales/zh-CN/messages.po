@@ -532,6 +532,12 @@ msgstr "{season, select, fall {秋} spring {春} summer {夏} other {}}"
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {通常在春季开设} other {通常在秋季开设}}"
 
+#. The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankSource"
+msgstr "{year} 学年秋季和春季学期合计，开课第 10 天共有 {students, plural, other {# 名学生}}选课。"
+
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -542,6 +548,12 @@ msgstr "{subject} 平均"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.chartTitle"
 msgstr "{subject}：全部课程"
+
+#. A catalog tag that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.someSections"
+msgstr "{tag}（部分班级）"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -588,6 +600,18 @@ msgstr "{term}（截至目前）"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceNoPage"
+msgstr "{year} 年 Guide"
+
+#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSource"
+msgstr "{year} 年 Guide，第 {page} 页"
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -610,6 +634,12 @@ msgstr "© 2018–{year} Madgrades 版权所有"
 #: src/features/course/course-heading/course-heading.messages.ts
 msgid "course.moreListings"
 msgstr "另有 {count} 个"
+
+#. A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rank"
+msgstr "UW 选课人数<0>第 {rank} 名</0>（{year}）"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -661,6 +691,12 @@ msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
+
+#. Alt text of the enrollment rank tag's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "课程成绩图下方有一个小标签，写着“UW 选课人数第 2 名（2025–26）”，下面是该课程的 Guide 标签。"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -1049,6 +1085,12 @@ msgstr "除了数据提取后端，我们还重新设计了提供网页的后端
 msgid "share.citeBibtex"
 msgstr "BibTeX"
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.title"
+msgstr "UW 最大的课程"
+
 #. Accessible label for the breadcrumb trail above a subject heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -1060,6 +1102,18 @@ msgstr "导航路径"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.breadcrumb"
 msgstr "导航路径"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.title"
+msgstr "Breadth 和通识教育标签"
+
+#. A catalog tag for a breadth requirement. {value} is quoted from the Guide in English, such as 'Humanities'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.breadth"
+msgstr "Breadth：{value}"
 
 #. Heading of the footer's column of links to courses, subjects, instructors and semesters.
 #. js-lingui-explicit-id
@@ -1854,6 +1908,12 @@ msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发邮件至 he
 msgid "courseFilters.fromTerm"
 msgstr "起始学期"
 
+#. A catalog tag for a general education area. {value} is quoted from the Guide in English, such as 'Humanities & Arts'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.genEd"
+msgstr "通识教育：{value}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
@@ -2187,6 +2247,12 @@ msgstr "在对话中，从工具菜单里打开 Madgrades。然后尽管提问�
 msgid "ai.gemini4"
 msgstr "在对话中输入 @ 并选择 Madgrades。然后尽管提问。"
 
+#. Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogTitle"
+msgstr "UW {year} 学年课程 Guide 中的标注"
+
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -2297,6 +2363,12 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
+
+#. A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.lsCredit"
+msgstr "L&S 学分"
 
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
@@ -2429,6 +2501,12 @@ msgstr "级别"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.level"
 msgstr "课程级别"
+
+#. A catalog tag for a course's level. {value} is quoted from the Guide in English: Elementary, Intermediate or Advanced.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.level"
+msgstr "级别：{value}"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2840,6 +2918,12 @@ msgstr "自 {term} 起未开设"
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
 msgstr "自 {term} 起未开设"
+
+#. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.disclaimer"
+msgstr "非官方信息，可能有误或已过时。请查看官方 <0>Guide</0> 和你的 <1>Degree Audit（DARS）</1>。"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id
@@ -3346,6 +3430,12 @@ msgstr "已保存"
 msgid "shortlistSave.announcedSaved"
 msgstr "已将 {course} 保存到收藏夹。"
 
+#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
+msgstr "存档副本"
+
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.saving"
@@ -3712,6 +3802,12 @@ msgstr "当前显示 {term}，清除学期筛选"
 msgid "search.corrected"
 msgstr "以下为“{query}”的结果"
 
+#. One line on the Labs page saying what the catalog tags do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.summary"
+msgstr "在成绩下方显示课程目录中这门课可计入的要求，例如“Breadth: Humanities”或“Quantitative Reasoning A”。"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.cookiesSignin"
@@ -3732,6 +3828,12 @@ msgstr "跳到正文"
 #: src/site/not-found.messages.ts
 msgid "rateLimited.title"
 msgstr "请放慢速度"
+
+#. Alt text of the catalog tags' picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.catalogTags.pictureAlt"
+msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看官方 Guide 和 DARS。"
 
 #. Footer toggle label to turn winter snowfall animation on or off.
 #. js-lingui-explicit-id
@@ -3958,6 +4060,12 @@ msgstr "跟随系统"
 msgid "chartCard.table"
 msgstr "表格"
 
+#. One line on the Labs page saying what the enrollment rank tag does
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.summary"
+msgstr "在 UW 选课人数最多的 100 门课程页面上加一个标签，例如“UW 选课人数第 2 名”。"
+
 #. Short cue inside a pinned touch tooltip telling the user a second tap clears the active term filter.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -4094,6 +4202,12 @@ msgstr "主题"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.differentYears"
 msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
+
+#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankCount"
+msgstr "此人数来自 UW 的选课人数报告，因此与本页其他地方的成绩人数和每学期选课人数不同。"
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
@@ -4298,6 +4412,12 @@ msgstr "通常秋季开设"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.offering.spring"
 msgstr "通常春季开设"
+
+#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "UW 选课人数报告，{year}"
 
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -4526,6 +4646,12 @@ msgstr "说明 Madgrades 在网站、API 和 AI 助手连接器中收集哪些�
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.intro"
 msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，我们收集哪些信息、如何使用这些信息以及你拥有的选择。"
+
+#. Screen-reader label of the list of a course's catalog tags.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogTags"
+msgstr "Guide 中这门课程可计入的要求"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

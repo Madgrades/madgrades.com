@@ -1,13 +1,43 @@
 export const gradeChartMessages = {
-  axis: /*i18n*/ { id: "gradeChart.axis", message: "Students (%)" },
+  axis: /*i18n*/ {
+    id: "gradeChart.axisShare",
+    message: "A to F grades (%)",
+    comment:
+      "Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.",
+  },
   grade: /*i18n*/ { id: "gradeChart.grade", message: "Grade" },
   shareSingle: /*i18n*/ { id: "gradeChart.shareSingle", message: "Share" },
-  countSingle: /*i18n*/ { id: "gradeChart.countSingle", message: "Students" },
+  shareLetters: /*i18n*/ {
+    id: "gradeChart.shareLetters",
+    message: "Share of A to F grades",
+    comment:
+      "Screen-reader table column header for each grade's share of the A to F grades.",
+  },
+  shareLettersNamed: /*i18n*/ {
+    id: "gradeChart.shareLettersNamed",
+    message: "{name}: share of A to F grades",
+    comment:
+      "Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.",
+  },
+  countSingle: /*i18n*/ {
+    id: "gradeChart.countGrades",
+    message: "Grades",
+    comment:
+      "Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).",
+  },
   share: /*i18n*/ { id: "gradeChart.share", message: "{name}: share" },
-  count: /*i18n*/ { id: "gradeChart.count", message: "{name}: students" },
+  count: /*i18n*/ {
+    id: "gradeChart.countGradesNamed",
+    message: "{name}: grades",
+    comment:
+      "Table and CSV column header when two series are compared, such as 'Whole course: grades'.",
+  },
   bar: /*i18n*/ {
-    id: "gradeChart.bar",
-    message: "{grade}: {share} ({count} students)",
+    id: "gradeChart.barGrades",
+    message:
+      "{grade}: {share} ({count, plural, one {# grade} other {# grades}})",
+    comment:
+      "Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.",
   },
   legend: /*i18n*/ { id: "gradeChart.legend", message: "{name} · {gpa} GPA" },
   legendNonLetter: /*i18n*/ {

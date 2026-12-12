@@ -2,9 +2,16 @@
 // A course's grades as 7 tiny bars, A to F, each as tall as its share
 // against the biggest: the shape at a glance, without a GPA. Too small for
 // letter labels, so it carries a label naming the most common grade. No
-// grades draws nothing, never empty bars.
+// grades draws nothing, never empty bars. Under `fewGradesBelow` grades the
+// bars are faded, as GPA by term fades a term's bar (#720), with no grade
+// singled out, and the label says how few (#724).
 import { mostCommonGrade } from "../../domain/course/course-cues.ts";
-import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
+import {
+  fewGradesBelow,
+  gpaGrades,
+  gradedTotal,
+  type Grades,
+} from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
@@ -17,6 +24,14 @@ const height = 28;
 const slot = width / gpaGrades.length;
 const bar = 6;
 const top = mostCommonGrade(grades);
+const total = grades.kind === "none" ? 0 : gradedTotal(grades.counts);
+const few = total < fewGradesBelow;
+const label =
+  top === undefined
+    ? ""
+    : few
+      ? t(m.labelFew, { grade: top, count: total })
+      : t(m.label, { grade: top });
 const peak =
   grades.kind === "none"
     ? 0
@@ -39,14 +54,14 @@ const bars =
 
 {top !== undefined && bars.length > 0 && (
   <svg
-    class="grade-spark"
+    class:list={["grade-spark", { few }]}
     width={width}
     height={height}
     viewBox={`0 0 ${String(width)} ${String(height)}`}
     role="img"
-    aria-label={t(m.label, { grade: top })}
+    aria-label={label}
   >
-    <title>{t(m.label, { grade: top })}</title>
+    <title>{label}</title>
     <line class="base" x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} />
     {bars.map((b) => (
       <rect
@@ -55,7 +70,7 @@ const bars =
         width={bar}
         height={b.h}
         rx="1"
-        class:list={{ top: b.grade === top }}
+        class:list={{ top: b.grade === top && !few }}
       />
     ))}
   </svg>
@@ -73,6 +88,10 @@ const bars =
 
   rect.top {
     fill: var(--color-chart-hist-bar-peak);
+  }
+
+  .few rect {
+    fill-opacity: 0.4;
   }
 
   .base {

@@ -57,6 +57,7 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
 test.describe("Labs flags above the fold", { tag: "@journey:course" }, () => {
   for (const [name, width, height] of [
     ["375x812", 375, 812],
+    ["900x768", 900, 768],
     ["1366x768", 1366, 768],
   ] as const) {
     test(`turning Labs on moves nothing down at ${name}`, async ({

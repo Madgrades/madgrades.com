@@ -15,6 +15,18 @@ export const courseInstructorsMessages = {
     id: "course.instructorsTerms",
     message: "{count, plural, one {# term} other {# terms}}",
   },
+  grades: /*i18n*/ {
+    id: "course.instructorsGrades",
+    message: "{count, plural, one {# grade} other {# grades}}",
+    comment:
+      "On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.",
+  },
+  fewGrades: /*i18n*/ {
+    id: "course.instructorsFewGrades",
+    message: "only {count, plural, one {# grade} other {# grades}}",
+    comment:
+      "As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.",
+  },
   showing: /*i18n*/ {
     id: "course.instructorsShowing",
     message: "Showing",

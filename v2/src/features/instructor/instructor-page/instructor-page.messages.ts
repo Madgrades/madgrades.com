@@ -38,6 +38,13 @@ export const instructorPageMessages = {
     message: "{first} to {last}",
     comment: "The first and last years an instructor taught a course.",
   },
+  courseYearsGrades: /*i18n*/ {
+    id: "instructor.courseYearsGrades",
+    message:
+      "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}",
+    comment:
+      "Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.",
+  },
   noGrades: /*i18n*/ {
     id: "instructor.noGrades",
     message: "No grades have been reported for this instructor.",

@@ -11,11 +11,7 @@ import {
   type NonLetterCounts,
   type NonLetterGrade,
 } from "../../domain/grades/non-letter-grades.ts";
-import {
-  formatCount,
-  formatPercent,
-  formatShortGpa,
-} from "../../i18n/format.ts";
+import { formatPercent, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
   nonLetterGradesMessages as nlm,
@@ -150,7 +146,7 @@ function barsOf(
         title: t(m.bar, {
           grade: input.label,
           share: formatPercent(value.share),
-          count: formatCount(value.count),
+          count: value.count,
         }),
       };
     });

@@ -391,6 +391,19 @@ const shortRevision = revision.slice(0, 7);
     opacity: 0.6;
   }
 
+  /* Below 1120px the settings column is too narrow for the theme picker,
+     which then pushed the page sideways (#745), so it takes its own row
+     under the three link columns. */
+  @media (max-width: 1119px) {
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .info-column {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* On a phone every link is a full-height tap target, the columns stack
      as groups and the language links sit on rows like the menu's. */
   @media (max-width: 768px) {

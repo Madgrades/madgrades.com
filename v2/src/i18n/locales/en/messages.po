@@ -95,6 +95,12 @@ msgstr "{count, plural, one {# filter on} other {# filters on}}"
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr "{count, plural, one {# grade for {scope}, outside A to F} other {# grades for {scope}, all outside A to F}}"
 
+#. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.gradedInAll"
+msgstr "{count, plural, one {# grade in all} other {# grades in all}}"
+
 #. Toggle label below a paired comparison grade chart naming which series the non-letter count belongs to, such as '12 non-letter grades (Fall 2025)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -129,6 +135,12 @@ msgstr "{count, plural, one {# grade, outside A to F} other {# grades, all outsi
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
 msgid "course.gradesStat"
+msgstr "{count, plural, one {# grade} other {# grades}}"
+
+#. On an instructor's tile on a course page: how many A to F grades their chart rests on, such as '1,240 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsGrades"
 msgstr "{count, plural, one {# grade} other {# grades}}"
 
 #. js-lingui-explicit-id
@@ -285,6 +297,12 @@ msgstr "{course}: whole course vs. {selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}s"
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr "{first} to {last}"
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -322,10 +340,11 @@ msgstr "{first}–{last}"
 msgid "course.driftHint"
 msgstr "{gpa} last 5 yrs"
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
-msgstr "{grade}: {share} ({count} students)"
+msgid "gradeChart.barGrades"
+msgstr "{grade}: {share} ({count, plural, one {# grade} other {# grades}})"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -420,6 +439,12 @@ msgstr "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from {nonLetter}."
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr "{name}: grades"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -435,10 +460,11 @@ msgstr "{name}: no grades"
 msgid "gradeChart.share"
 msgstr "{name}: share"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
-msgstr "{name}: students"
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}: share of A to F grades"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -559,6 +585,12 @@ msgstr "{title} - Madgrades"
 msgid "home.range"
 msgstr "{years} years · {firstYear} to {lastYear}"
 
+#. Under a course on the instructor page: the years they taught it and how many A to F grades its tiny chart rests on, such as '2019 to 2024, 1,240 grades'. Under 30 grades the chart is faded and it reads 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/instructor/instructor-page/instructor-page.messages.ts
+msgid "instructor.courseYearsGrades"
+msgstr "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -620,6 +652,12 @@ msgstr "A course listed under several subjects (cross-listed) is counted once, w
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "A GPA by term chart with a straight line rising through the dots."
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "A to F grades (%)"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -807,6 +845,12 @@ msgstr "All time"
 msgid "course.allTime"
 msgstr "All time"
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr "All UW courses ({startYears} and {endYears})"
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -916,6 +960,12 @@ msgstr "Average GPA by term, from {first} to {last}."
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
 msgstr "Average GPA counts each A to F grade on UW-Madison's 4-point scale (A 4.0, AB 3.5, B 3.0, BC 2.5, C 2.0, D 1.0, F 0) and divides by the number of those grades. Grades outside A to F (S/U, CR/N, P, drops, incompletes, NW, NR, and Spring 2020 COVID SD/UD grades) don't count toward GPA. \"All time\" covers every semester we have, so pick recent years when comparing courses whose grading changed over the decades."
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
+msgstr "Average GPA went from about {start} ({startYears}) to about {end} ({endYears})."
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -1627,6 +1677,12 @@ msgstr "Email hello@madgrades.com"
 msgid "about.feedback"
 msgstr "Email hello@madgrades.com"
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr "Every A to F grade in every UW course, {years}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -1849,12 +1905,6 @@ msgstr "Google Gemini"
 msgid "privacy.sharingGoogle"
 msgstr "Google provides Google Analytics and Google AdSense. You can read how Google uses information from partner sites at <0>Google's privacy page</0>."
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr "GPA {direction, select, rose {rose} other {fell}} from about {start} to {end} between {firstYear} and {lastYear}."
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -1923,6 +1973,12 @@ msgstr "Grade distribution: {first} vs {second}"
 msgid "gradeSpark.label"
 msgstr "Grade distribution: most common grade {grade}"
 
+#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. js-lingui-explicit-id
+#: src/ui/grade-spark/grade-spark.messages.ts
+msgid "gradeSpark.labelFew"
+msgstr "Grade distribution: most common grade {grade} (only {count, plural, one {# grade} other {# grades}})"
+
 #. Compact Grade Report source link in an expanded term citation row without a page number.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -1951,6 +2007,12 @@ msgstr "Grade Report {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "Graded"
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
+msgstr "Grades"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -2058,6 +2120,12 @@ msgstr "How GPA is calculated"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
 msgstr "How have grades in ECON 101 changed over the years?"
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
+msgstr "How the all UW courses figure is worked out"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -2831,6 +2899,12 @@ msgstr "On a course's GPA by term chart, draws a line when its grades have clear
 msgid "flagsPage.subtitle"
 msgstr "On in this browser only. Nobody else sees them."
 
+#. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsFewGrades"
+msgstr "only {count, plural, one {# grade} other {# grades}}"
+
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -3497,6 +3571,12 @@ msgstr "Share has an APA or BibTeX citation ready to copy, and pages print clean
 msgid "share.shareLink"
 msgstr "Share link"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "Share of A to F grades"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3731,16 +3811,6 @@ msgstr "Start typing to see results."
 msgid "compare.leave"
 msgstr "Stop comparing"
 
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr "Students"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "Students (%)"
-
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -3924,6 +3994,12 @@ msgstr "Term"
 msgid "demoFlagPage.title"
 msgstr "Test page"
 
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
+msgstr "The caption gives the later GPA minus the earlier one, rounded to 0.05."
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -3997,6 +4073,12 @@ msgstr "The website uses Google Analytics to understand how it is used, and Goog
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "Theme"
+
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "These cover different years: {first} from {firstRange}, {second} from {secondRange}."
 
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id

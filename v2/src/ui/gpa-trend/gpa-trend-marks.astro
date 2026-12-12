@@ -15,13 +15,20 @@ const { marks, part, height } = Astro.props;
 
 {part === "band" ? (
   marks.band !== undefined && (
-    <rect
-      class="gpa-trend-band"
-      x={marks.band.x}
-      y="0"
-      width={marks.band.width}
-      height={height}
-    />
+    <>
+      <rect
+        class="gpa-trend-band"
+        x={marks.band.x}
+        y="0"
+        width={marks.band.width}
+        height={height}
+      />
+      {/* The tint alone is near the page's color; dashed edges at 3:1 or
+          more mark where the band starts and ends (WCAG 1.4.11, #717). */}
+      {[marks.band.x, marks.band.end].map((x) => (
+        <line class="gpa-trend-band-edge" x1={x} y1="0" x2={x} y2={height} />
+      ))}
+    </>
   )
 ) : (
   <line

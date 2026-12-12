@@ -232,16 +232,22 @@ msgstr "{count, plural, one {# instructor starting with {letter}} other {# instr
 msgid "instructorsDir.totalCount"
 msgstr "{count, plural, one {# instructor} other {# instructors}}"
 
-#. Line under the heading of the list of majors
+#. Count beside the heading of the list of majors: every major in the newest Undergraduate Guide
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.subtitle"
-msgstr "{count, plural, one {# major} other {# majors}} in the newest Undergraduate Guide. Open one to see the courses it asks for."
+msgstr "{count, plural, one {# major} other {# majors}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
 msgstr "{count, plural, one {# matching instructor} other {# matching instructors}}"
+
+#. Line under the heading of the list of majors while the filter is in use: how many majors match it
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.matchingCount"
+msgstr "{count, plural, one {# matching major} other {# matching majors}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -466,7 +472,7 @@ msgstr "{course}, {term}, {count, plural, one {# section} other {# sections}}"
 msgid "course.chartTitle"
 msgstr "{course}: {selection}"
 
-#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: Cumulative' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
+#. Whose GPA a calculation in Sources & calculation is, on the course comparison page, such as 'Introduction to Psychology: All instructors' or 'Elementary Matrix and Linear Algebra: Fall 2024'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
@@ -632,7 +638,7 @@ msgstr "{name} has no grades in the selected range. Showing all-time grades inst
 msgid "gradeChart.noNonLetterToCompare"
 msgstr "{name} has no grades outside A to F to compare."
 
-#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'All instructors: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
@@ -650,7 +656,7 @@ msgstr "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from {nonLetter}."
 
-#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. Table and CSV column header when two series are compared, such as 'All instructors: grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
@@ -671,7 +677,7 @@ msgstr "{name}: no grades"
 msgid "gradeChart.share"
 msgstr "{name}: share"
 
-#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
+#. Screen-reader table column header when two series are compared, such as 'All instructors: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.shareLettersNamed"
@@ -715,6 +721,12 @@ msgstr "{page} · Source: UW-Madison Registrar grade reports"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
+
+#. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.schoolAndPage"
+msgstr "{school} · {page}"
 
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
@@ -819,6 +831,12 @@ msgstr "{timeframe}, {instructor}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleTimeframe"
+msgstr "{timeframe}, all instructors"
+
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a timeframe such as 'Last 5 yrs' is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesTimeframeEveryone"
 msgstr "{timeframe}, all instructors"
 
 #. js-lingui-explicit-id
@@ -1103,7 +1121,7 @@ msgstr "All courses"
 msgid "instructor.cumulative"
 msgstr "All courses"
 
-#. Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.
+#. Names the course's grades from every instructor: the grey series beside a picked instructor in the grade and GPA by term charts, the GPA by term line with no instructor picked, and the Sources heading before its range of semesters.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.allInstructors"
@@ -1153,6 +1171,12 @@ msgstr "All saved"
 msgid "termDetail.allSemesters"
 msgstr "All semesters"
 
+#. The grade chart's grey series beside a picked semester, in its legend, tips and table headers: every semester's grades from all instructors.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesAllSemesters"
+msgstr "All semesters"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
@@ -1168,6 +1192,12 @@ msgstr "All semesters, {instructor}"
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleScopeAll"
+msgstr "All semesters, all instructors"
+
+#. The grade chart's grey series beside a picked instructor in a picked semester, in its legend, tips and table headers. Also the course comparison page's label for a course with no semester or instructor picked.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesEveryone"
 msgstr "All semesters, all instructors"
 
 #. Timeframe preset showing all historical grades.
@@ -1357,11 +1387,6 @@ msgstr "Average GPA counts each A to F grade on UW-Madison's 4-point scale (A 4.
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.courseAverages"
 msgstr "Average GPA went from about {start} ({startYears}) to about {end} ({endYears})."
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.gpaTitle"
-msgstr "Average GPA: whole course vs. {instructor}"
 
 #. Label beside an average GPA in a page's heading, such as '3.42 Avg GPA'.
 #. js-lingui-explicit-id
@@ -1639,6 +1664,12 @@ msgstr "Clear"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.clear"
+msgstr "Clear"
+
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
 msgstr "Clear"
 
 #. js-lingui-explicit-id
@@ -2120,6 +2151,12 @@ msgstr "Custom range, {instructor}"
 msgid "course.cardTitleCustom"
 msgstr "Custom range, all instructors"
 
+#. The grade chart's grey series beside a picked instructor in a picked semester, when a custom range of semesters is chosen.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.seriesCustomEveryone"
+msgstr "Custom range, all instructors"
+
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
@@ -2308,6 +2345,12 @@ msgstr "Filter by {term}"
 msgid "instructorsDir.searchPlaceholder"
 msgstr "Filter by instructor name"
 
+#. Placeholder of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchPlaceholder"
+msgstr "Filter by major or school"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchPlaceholder"
@@ -2323,6 +2366,12 @@ msgstr "Filter chart by {name}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "Filter courses"
+
+#. Accessible label of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchLabel"
+msgstr "Filter majors"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -2491,6 +2540,12 @@ msgstr "GPA {gpa}, {years}"
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.cardTitle"
 msgstr "GPA by term"
+
+#. The GPA by term card's header when an instructor is picked. The chart draws the instructor's line beside all instructors', and its legend names both.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.gpaTitle"
+msgstr "GPA by term, {instructor}"
 
 #. Subheading above the MathML weighted GPA calculation.
 #. js-lingui-explicit-id
@@ -3167,7 +3222,7 @@ msgstr "Majors"
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.heading"
-msgstr "Majors A to Z"
+msgstr "Majors"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3437,6 +3492,12 @@ msgstr "No grades on record."
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "No instructors match."
+
+#. Shown on the list of majors when the filter matches none
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.empty"
+msgstr "No majors found."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4290,6 +4351,12 @@ msgstr "Saving..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "Search"
+
+#. Hidden button that applies the filter on the list of majors without JavaScript
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchButton"
 msgstr "Search"
 
 #. js-lingui-explicit-id
@@ -5780,17 +5847,6 @@ msgstr "While rebuilding, we went back through every grade report and fixed what
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.kindAudience"
 msgstr "Who can take it"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cumulative"
-msgstr "Whole course"
-
-#. The whole course's line on the GPA chart, beside an instructor's.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.courseCumulative"
-msgstr "Whole course"
 
 #. Label of one semester in the order on a major's page, like 'Year 1 Fall'
 #. js-lingui-explicit-id

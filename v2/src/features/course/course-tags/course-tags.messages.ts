@@ -35,12 +35,6 @@ export const courseTagsMessages = {
     comment:
       "Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.",
   },
-  lsCredit: /*i18n*/ {
-    id: "courseTags.lsCreditValue",
-    message: "Counts as liberal arts and science credit",
-    comment:
-      "The value of the 'L&S credit' row in a course's details, from the course catalog's 'L&S Liberal Arts and Science' designation: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S).",
-  },
   someSections: /*i18n*/ {
     id: "courseTags.someSections",
     message: "{tag} (some sections)",

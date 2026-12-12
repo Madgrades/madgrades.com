@@ -12,14 +12,27 @@ const designation = (category: string, value: string) => ({
 });
 
 describe("designationListTitle", () => {
-  it("prints the category and value as the catalog does", () => {
+  it("names a designation by its course page row's plain label", () => {
     expect(
       withLocale("en", () =>
         designationListTitle([
           designation("Core GenEd", "Social & Behavioral Science"),
         ]),
       ),
-    ).toBe("Courses that count for Core GenEd: Social & Behavioral Science");
+    ).toBe("Courses that count for Gen Ed: Social & Behavioral Science");
+  });
+
+  it("splits Comm QR into Communication and Quantitative Reasoning", () => {
+    expect(
+      withLocale("en", () =>
+        designationListTitle([
+          designation("Comm QR", "Quantitative Reasoning A"),
+          designation("Comm QR", "Communication B"),
+        ]),
+      ),
+    ).toBe(
+      "Courses that count for Quantitative Reasoning: Quantitative Reasoning A, Communication: Communication B",
+    );
   });
 
   it("names every designation of a list that needs them all", () => {

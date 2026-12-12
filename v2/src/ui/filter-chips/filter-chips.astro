@@ -1,13 +1,20 @@
 ---
 // The filters a page is showing, as one line of chips for a FilterSheet's
 // summary: each chip's link loads the page without that filter. The line
-// scrolls sideways, so it never grows taller.
+// scrolls sideways, so short chips never make it taller; a chip whose label
+// is a long name (`wrap`) wraps its label onto more lines instead of cutting
+// it off.
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { filterChipsMessages as m } from "./filter-chips.messages.ts";
 
 interface Props {
-  chips: readonly { label: string; removeHref: string }[];
+  chips: readonly {
+    label: string;
+    removeHref: string;
+    /** Wrap a long label rather than cut it off with an ellipsis. */
+    wrap?: boolean;
+  }[];
 }
 const { chips } = Astro.props;
 ---
@@ -15,9 +22,9 @@ const { chips } = Astro.props;
 {chips.length > 0 && (
   <ul class="filter-chips" aria-label={t(m.active)}>
     {chips.map((chip) => (
-      <li>
+      <li class:list={{ wrap: chip.wrap === true }}>
         <a
-          class="chip filter-pill-active"
+          class:list={["chip filter-pill-active", { wrap: chip.wrap === true }]}
           href={chip.removeHref}
           aria-label={t(m.remove, { label: chip.label })}
         >
@@ -78,5 +85,22 @@ const { chips } = Astro.props;
   .label {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* A long name keeps its full width up to the cap, then wraps. */
+  li.wrap {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .chip.wrap {
+    max-width: 20rem;
+    padding-block: var(--space-1);
+    white-space: normal;
+    border-radius: var(--radius-lg);
+  }
+
+  .chip.wrap .label {
+    overflow: visible;
   }
 </style>

@@ -264,7 +264,7 @@ describe("SearchPage for a catalog designation's list", () => {
       makeResults({ designations: [genEd], subjects: [], total: 691 }),
     );
     expect(html).toMatch(
-      /<h1[^>]*>Courses that count for Core GenEd: Social &amp; Behavioral Science<\/h1>/,
+      /<h1[^>]*>Courses that count for Gen Ed: Social &amp; Behavioral Science<\/h1>/,
     );
     expect(html).toMatch(/class="designation-count[^"]*"[^>]*>691 courses</);
     // Cited once, like the course page's catalog line.
@@ -287,7 +287,7 @@ describe("SearchPage for a catalog designation's list", () => {
       makeResults({ designations: [genEd], subjects: [] }),
     );
     expect(html).toContain(
-      'aria-label="Remove filter Core GenEd: Social &amp; Behavioral Science"',
+      'aria-label="Remove filter Gen Ed: Social &amp; Behavioral Science"',
     );
     expect(html).toContain('href="/search?level=600&amp;sort=number"');
     // Pages and the filter form keep the list.

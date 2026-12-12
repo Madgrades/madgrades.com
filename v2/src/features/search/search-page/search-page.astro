@@ -138,6 +138,7 @@ const termChipLabel =
 const chips = [
   ...results.designations.map((designation) => ({
     label: designationName(designation),
+    wrap: true,
     removeHref: urlFor({
       designations: query.designations.filter((s) => s !== designation.slug),
       page: 1,

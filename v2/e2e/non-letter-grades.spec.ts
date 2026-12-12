@@ -28,16 +28,16 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await expect(legend.nth(1).locator(".swatch.compare")).toBeVisible();
     await expect(chart.locator(".bar.compare").first()).toHaveAttribute(
       "title",
-      "CR (Credit): 92.9% (13 students)",
+      "CR (Credit): 92.9% (13 grades)",
     );
     // Screen readers get both series from the table.
     const table = chart.locator("table");
     await expect(table.locator("thead th")).toHaveText([
       "Grade",
       "Whole course: share",
-      "Whole course: students",
+      "Whole course: grades",
       "LUDMILA RAO: share",
-      "LUDMILA RAO: students",
+      "LUDMILA RAO: grades",
     ]);
     await expect(table.locator("tbody tr").first()).toContainText(
       /CR \(Credit\)\s*96\.2%\s*75\s*92\.9%\s*13/,

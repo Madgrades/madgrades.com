@@ -4,7 +4,7 @@ import { withLocale } from "../../i18n/i18n.ts";
 import ChartCard from "./chart-card.astro";
 
 describe("ChartCard", () => {
-  it("renders a Chart | Table toggle by default alongside action slot", async () => {
+  it("renders a Bars | Table toggle by default alongside action slot", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(ChartCard, {
@@ -26,6 +26,9 @@ describe("ChartCard", () => {
     expect(html).toContain('role="group"');
     expect(html).toContain('aria-label="Chart view"');
     expect(html).toContain('data-chart-view="chart"');
+    // The chart button names what the chart draws, never just "Chart".
+    expect(html).toMatch(/<span[^>]*>Bars<\/span>/);
+    expect(html).not.toMatch(/<span[^>]*>Chart<\/span>/);
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('data-chart-view="table"');
     expect(html).toContain('aria-pressed="false"');

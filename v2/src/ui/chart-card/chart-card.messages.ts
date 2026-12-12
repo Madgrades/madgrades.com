@@ -3,10 +3,6 @@ export const chartCardMessages = {
     id: "chartCard.viewLabel",
     message: "Chart view",
   },
-  chart: /*i18n*/ {
-    id: "chartCard.chart",
-    message: "Chart",
-  },
   bars: /*i18n*/ {
     id: "chartCard.bars",
     message: "Bars",

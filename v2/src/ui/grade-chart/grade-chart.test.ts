@@ -45,6 +45,27 @@ describe("GradeChart", () => {
     // Shares are of A to F grades, not students or all grades (#727).
     expect(html).toContain("A to F grades (%)");
     expect(html).toMatch(/<th scope="col"[^>]*>Share of A to F grades<\/th>/);
+    // Counts are grades too: a student graded twice counts twice.
+    expect(html).toMatch(/<th scope="col"[^>]*>Grades<\/th>/);
+    expect(html).not.toContain("students");
+  });
+
+  it("tips each bar with its share and its count of grades", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(GradeChart, {
+      props: {
+        title: "Cumulative",
+        series: [
+          {
+            name: "Cumulative",
+            tone: "primary",
+            grades: gradesFromCounts({ ...counts, A: 1500 }),
+          },
+        ],
+      },
+    });
+    expect(html).toMatch(/title="A: [0-9.]+% \(1,500 grades\)"/);
+    expect(html).not.toMatch(/title="[^"]*students\)"/);
   });
 
   it("links each legend GPA that has a calculation to it with a dagger", async () => {
@@ -223,8 +244,8 @@ describe("GradeChart", () => {
       expect(html).toContain("swatch compare");
       expect(html).toContain("Grades outside A to F (%)");
       // Shares of each series' own grades outside A to F.
-      expect(html).toContain('title="CR (Credit): 96.5% (4,995 students)"');
-      expect(html).toContain('title="CR (Credit): 95.8% (300 students)"');
+      expect(html).toContain('title="CR (Credit): 96.5% (4,995 grades)"');
+      expect(html).toContain('title="CR (Credit): 95.8% (300 grades)"');
     });
 
     it("carries both series in the screen-reader table", async () => {
@@ -234,7 +255,7 @@ describe("GradeChart", () => {
       );
       const table = /<table[\s\S]*<\/table>/.exec(html)?.[0] ?? "";
       expect(table).toContain("Cumulative: share");
-      expect(table).toContain("LUDMILA RAO: students");
+      expect(table).toContain("LUDMILA RAO: grades");
       expect(table).toMatch(
         /CR \(Credit\)<\/th>\s*<td[^>]*>96\.5%<\/td>\s*<td[^>]*>4,995<\/td>\s*<td[^>]*>95\.8%<\/td>\s*<td[^>]*>300<\/td>/,
       );

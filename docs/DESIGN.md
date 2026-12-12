@@ -233,12 +233,17 @@ scale reads best, area and angle worst); Few, *Show Me the Numbers*; the
 ASA's statement on p-values (2016) and its *Ethical Guidelines for
 Statistical Practice*.
 
-1. **Discrete or continuous.** A value per term is a separate measurement,
-   so it is a dot (GPA by term's Dots view) or a bar (counts, such as
-   students enrolled). A line joins points only when the quantity is
+1. **Discrete or continuous.** Per-term values are discrete: draw dots,
+   not connecting lines. Lines only for continuous quantities such as a
+   fitted trend. A value per term is a separate measurement, so it is a
+   dot (GPA by term's Dots view) or a bar (counts, such as students
+   enrolled). A line joins points only when the quantity is
    continuous between them or the line is a fitted model. Fall and spring
-   joined by a line read as a zigzag that never happened. *Check:* no
-   `path`/`polyline` through per-term values.
+   joined by a line read as a zigzag that never happened. A view toggle
+   names what each view draws ("Dots", "Bars", "Table"), never just
+   "Chart". *Check:* no `path`/`polyline` through per-term values
+   (`gpa-chart.test.ts`, `enrollment-history.test.ts` and
+   `e2e/enrollment-history.spec.ts` fail on one).
 2. **Bars start at zero.** A bar's length is its value, so its axis starts
    at 0 (GPA bars on 0 to 4; percentages on 0 to the top tick). Dots and
    lines may zoom to the data, like GPA by term's Dots view on 2.5 to 4.0,
@@ -312,7 +317,7 @@ pull request why it can't.
 | --- | --- |
 | Card | `ChartCard`: serif heading, subtitle with the time range, actions on the right |
 | Chart type | The same type as the closest existing chart for that kind of data (per-term: dots; counts: bars; distribution: `GradeChart`) |
-| Table view | `tableToggle` (Chart, Table) or `dotsToggle` (Dots, Bars, Table) over a real `<table>` that is also the screen reader's view |
+| Table view | `tableToggle` (Bars, Table) or `dotsToggle` (Dots, Bars, Table) over a real `<table>` that is also the screen reader's view |
 | CSV | `downloadName` on `ChartCard`, built from the same table (`table-csv.ts`) |
 | Saved image | `SaveImage` where people share the chart (grade chart, GPA by term) |
 | Citations | `SourceAttribution` in the footer: "Source: ..." and "N semester reports", unfolding to one row per term that links the archived PDF at its page and the CSV rows (`term-citations.ts`, #682). One term links straight to its page. No one-off source sentences or raw GitHub links |

@@ -44,7 +44,7 @@ export const labsExperimentsMessages = {
   enrollmentRankPictureAlt: /*i18n*/ {
     id: "labsExperiments.enrollmentRank.pictureAlt",
     message:
-      'A line reading "#4 at UW by enrollment in 2025–26" below a course\'s grade chart, above its course Guide tags.',
+      'A "Course details" section with a "Size" row reading "#4 at UW by enrollment in 2025–26".',
     comment: "Alt text of the enrollment rank's picture on the Labs page",
   },
   catalogTagsTitle: /*i18n*/ {

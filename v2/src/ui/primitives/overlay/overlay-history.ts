@@ -1,0 +1,242 @@
+/**
+ * The one controller for popups drawn by the overlay shell
+ * (`dialog[data-overlay-sheet]`, from `ui/overlay-sheet/`). Each open popup
+ * gets one history entry, so one Back closes it and the next leaves the
+ * page (CLAUDE.md, UI rule 2). A choice made inside it replaces that entry
+ * (`overlayEntryOnTop` tells forms and islands to), so it never costs a
+ * Back. Framework-free, so islands drawn inside a shell use it too.
+ */
+
+interface OverlayState {
+  readonly overlay: string;
+}
+
+function isOverlayState(state: unknown): state is OverlayState {
+  return (
+    typeof state === "object" &&
+    state !== null &&
+    typeof (state as Partial<OverlayState>).overlay === "string"
+  );
+}
+
+/** The popup whose history entry is the current one, if any. */
+export function overlayInState(state: unknown): string | undefined {
+  return isOverlayState(state) ? state.overlay : undefined;
+}
+
+function overlays(): readonly HTMLDialogElement[] {
+  return [
+    ...document.querySelectorAll<HTMLDialogElement>(
+      "dialog[data-overlay-sheet]",
+    ),
+  ];
+}
+
+/** Whether a popup is open on its own history entry. */
+export function overlayEntryOnTop(): boolean {
+  const id = overlayInState(history.state);
+  return id !== undefined && overlays().some((s) => s.id === id && s.open);
+}
+
+const openClass = "overlay-sheet-open";
+
+/**
+ * Keeps an open phone sheet sized and positioned inside the visual
+ * viewport so the on-screen keyboard never covers its options or bottom
+ * actions.
+ */
+function bindSheetViewport(sheet: HTMLDialogElement): () => void {
+  const apply = () => {
+    const vv = window.visualViewport;
+    const height = vv?.height ?? window.innerHeight;
+    const offsetTop = vv?.offsetTop ?? 0;
+    const bottom = Math.max(
+      0,
+      Math.round(window.innerHeight - (height + offsetTop)),
+    );
+    sheet.style.setProperty(
+      "--sheet-vv-height",
+      `${String(Math.round(height))}px`,
+    );
+    sheet.style.setProperty("--sheet-vv-bottom", `${String(bottom)}px`);
+  };
+  document.documentElement.classList.add(openClass);
+  apply();
+  window.visualViewport?.addEventListener("resize", apply);
+  window.visualViewport?.addEventListener("scroll", apply);
+  window.addEventListener("resize", apply);
+  return () => {
+    window.visualViewport?.removeEventListener("resize", apply);
+    window.visualViewport?.removeEventListener("scroll", apply);
+    window.removeEventListener("resize", apply);
+    sheet.style.removeProperty("--sheet-vv-height");
+    sheet.style.removeProperty("--sheet-vv-bottom");
+    if (!overlays().some((s) => s.open)) {
+      document.documentElement.classList.remove(openClass);
+    }
+  };
+}
+
+const viewportCleanups = new WeakMap<HTMLDialogElement, () => void>();
+
+/** The shell's open-state CSS, handed over by `watchOverlays`. */
+let openStyles = "";
+
+/**
+ * Adds the open state's styles as the first popup opens: every page with a
+ * shell would otherwise carry them in its 20 KB CSS budget.
+ */
+function ensureSheetStyles(): void {
+  if (document.querySelector("style[data-overlay-sheet-styles]") !== null) {
+    return;
+  }
+  const style = document.createElement("style");
+  style.dataset.overlaySheetStyles = "";
+  style.textContent = openStyles;
+  document.head.append(style);
+}
+
+export interface OpenOptions {
+  /** A picker field to scroll to and focus (`data-picker-field`). */
+  readonly focusPicker?: string | undefined;
+  /** A heading for this opening, in place of the shell's own. */
+  readonly title?: string | undefined;
+}
+
+/** Opens a shell popup on its own history entry. */
+export function openOverlay(
+  sheet: HTMLDialogElement,
+  { focusPicker, title }: OpenOptions = {},
+): void {
+  if (sheet.open) {
+    return;
+  }
+  if (title !== undefined) {
+    const heading = sheet.querySelector("[data-overlay-title]");
+    if (heading !== null) {
+      heading.textContent = title;
+    }
+  }
+  if (focusPicker !== undefined && focusPicker !== "") {
+    sheet.dataset.activePicker = focusPicker;
+  } else {
+    delete sheet.dataset.activePicker;
+  }
+  ensureSheetStyles();
+  sheet.showModal();
+  viewportCleanups.get(sheet)?.();
+  viewportCleanups.set(sheet, bindSheetViewport(sheet));
+  if (focusPicker !== undefined && focusPicker !== "") {
+    const field = sheet.querySelector<HTMLElement>(
+      `[data-picker-field="${focusPicker}"]`,
+    );
+    field?.scrollIntoView({ block: "nearest" });
+    const input = field?.querySelector<HTMLInputElement>(
+      `input[role="combobox"]`,
+    );
+    if (input !== null && input !== undefined) {
+      input.focus();
+      input.click();
+    }
+  }
+  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
+  // a client-side navigation: the URL stays the same.
+  // eslint-disable-next-line no-restricted-syntax
+  history.pushState({ overlay: sheet.id } satisfies OverlayState, "");
+}
+
+/** Closes a popup, through Back when it holds the current entry. */
+export function requestOverlayClose(sheet: HTMLDialogElement): void {
+  if (overlayInState(history.state) === sheet.id) {
+    history.back();
+  } else {
+    sheet.close();
+  }
+}
+
+/** Closes every popup the current history entry doesn't hold open. */
+function syncWithHistory(): void {
+  const id = overlayInState(history.state);
+  for (const sheet of overlays()) {
+    if (sheet.open && sheet.id !== id) {
+      sheet.close();
+    }
+  }
+}
+
+/** The URL a GET submission of `form` loads. */
+function getUrl(form: HTMLFormElement): string {
+  const url = new URL(form.action);
+  const fields = new URLSearchParams();
+  for (const [key, value] of new FormData(form)) {
+    if (typeof value === "string") {
+      fields.append(key, value);
+    }
+  }
+  url.search = fields.toString();
+  return url.href;
+}
+
+/**
+ * Wires up the shell popups on this page and their open buttons. `styles`
+ * is the shell's open-state CSS, added when the first one opens.
+ */
+export function watchOverlays(styles: string): void {
+  openStyles = styles;
+  // A reload on a popup's entry starts with it closed; drop the stale
+  // entry's state so opening it again pushes one fresh entry.
+  if (overlayInState(history.state) !== undefined) {
+    history.replaceState(null, "");
+  }
+  for (const sheet of overlays()) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      `[data-opens-sheet="${sheet.id}"]`,
+    )) {
+      button.addEventListener("click", () => {
+        openOverlay(sheet, { focusPicker: button.dataset.focusPicker });
+      });
+    }
+    sheet.addEventListener("close", () => {
+      delete sheet.dataset.activePicker;
+      viewportCleanups.get(sheet)?.();
+      viewportCleanups.delete(sheet);
+    });
+    for (const button of sheet.querySelectorAll<HTMLButtonElement>(
+      "[data-closes-sheet]",
+    )) {
+      button.addEventListener("click", () => {
+        requestOverlayClose(sheet);
+      });
+    }
+    // Escape.
+    sheet.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      requestOverlayClose(sheet);
+    });
+    // A tap on the backdrop, outside the sheet's box.
+    sheet.addEventListener("click", (event) => {
+      if (event.target === sheet) {
+        requestOverlayClose(sheet);
+      }
+    });
+  }
+  // A GET form sent from an open popup takes its entry, so Back goes to
+  // the page before, not to the popup. Forms that send themselves (the
+  // course filters) have already prevented the default by now.
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (
+      !event.defaultPrevented &&
+      form instanceof HTMLFormElement &&
+      form.method === "get" &&
+      form.closest("dialog[data-overlay-sheet]") !== null &&
+      overlayEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(getUrl(form));
+    }
+  });
+  addEventListener("popstate", syncWithHistory);
+  // Back from the next page restores this one as it was left.
+  addEventListener("pageshow", syncWithHistory);
+}

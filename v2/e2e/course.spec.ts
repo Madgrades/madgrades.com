@@ -165,7 +165,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await page.goto(algorithmsUrl);
     // Before the picker's island listens, the link goes to the search page.
     await expect(
-      page.locator("dialog.compare-picker-dialog[data-ready]"),
+      page.locator("dialog#compare-picker[data-ready]"),
     ).toBeAttached();
     await page
       .getByRole("link", { name: "Compare with another course" })
@@ -255,7 +255,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(algorithmsUrl);
     await expect(
-      page.locator("dialog.compare-picker-dialog[data-ready]"),
+      page.locator("dialog#compare-picker[data-ready]"),
     ).toBeAttached();
     await page
       .getByRole("link", { name: "Compare with another course" })

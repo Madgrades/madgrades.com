@@ -1,0 +1,83 @@
+---
+// The one overlay shell (CLAUDE.md, UI rule 2): a native <dialog> that is a
+// bottom sheet on a phone, with one header (title and close button), one
+// slide-up, one backdrop, scroll lock and keyboard-aware height. On wide
+// screens it is either drawn inline (`wide="inline"`, the filters, which
+// also stay inline without JavaScript) or a centred card (`wide="card"`).
+// overlay-history.ts gives each open popup one history entry, so one Back
+// closes it; buttons with `data-opens-sheet={id}` open it.
+import Icon from "../icon/icon.astro";
+
+interface Props {
+  /** The dialog's ID, which open buttons and the history entry name. */
+  id: string;
+  /** The heading; an opener can replace it for one opening. */
+  title: string;
+  /** The close button's accessible label. */
+  closeLabel: string;
+  /** How it shows on wide screens. */
+  wide: "inline" | "card";
+  /** "flush" when the content lays out and scrolls its own parts. */
+  body?: "padded" | "flush";
+  /** Extra attributes for the dialog, such as a page's own marker. */
+  [attribute: `data-${string}`]: string | undefined;
+}
+const { id, title, closeLabel, wide, body = "padded", ...data } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<dialog
+  class:list={[
+    "overlay-sheet",
+    `overlay-sheet-${wide}`,
+    `overlay-sheet-${body}`,
+  ]}
+  id={id}
+  data-overlay-sheet
+  aria-labelledby={titleId}
+  aria-modal="true"
+  {...data}
+>
+  <div class="overlay-sheet-head">
+    <h2 id={titleId} data-overlay-title>
+      {title}
+    </h2>
+    <button type="button" class="overlay-sheet-close" data-closes-sheet>
+      <Icon name="close" size={20} label={closeLabel} />
+    </button>
+  </div>
+  <div class="overlay-sheet-body">
+    <slot />
+  </div>
+</dialog>
+
+<script>
+  import { watchOverlays } from "../primitives/overlay/overlay-history.ts";
+  import openStyles from "./overlay-sheet-open.css?inline";
+  watchOverlays(openStyles);
+</script>
+
+<style is:global>
+  /* Global, so the classes carry no scoping attribute. Only the closed and
+     inline states are here, in every page's CSS; the open state, the same
+     for every popup, is overlay-sheet-open.css, injected
+     as the first popup opens. */
+
+  /* Inline on wide screens and on pages without JavaScript: the dialog
+     drawn as an ordinary block, without its header. */
+  .overlay-sheet-inline {
+    all: unset;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  .overlay-sheet-inline .overlay-sheet-head {
+    display: none;
+  }
+
+  @media (max-width: 767px) and (scripting: enabled) {
+    .overlay-sheet-inline:not([open]) {
+      display: none;
+    }
+  }
+</style>

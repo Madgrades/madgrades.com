@@ -18,12 +18,16 @@ import {
   type CompareTargetCourse,
   type CourseSelectionParams,
 } from "./compare-url.ts";
+import {
+  openOverlay,
+  overlayEntryOnTop,
+  requestOverlayClose,
+} from "../../ui/primitives/overlay/overlay-history.ts";
 import pickerCss from "./compare-picker.css?inline";
 
 export interface ComparePickerLabels {
   readonly searchLabel: string;
   readonly searchPlaceholder: string;
-  readonly close: string;
   readonly hint: string;
   readonly noResults: string;
   readonly unavailable: string;
@@ -41,7 +45,6 @@ export interface ComparePickerProps {
   readonly defaultHeading: string;
   readonly defaultFallbackHref: string;
   readonly labels: ComparePickerLabels;
-  readonly initialOpen?: boolean | undefined;
   readonly client?: BrowserApi | undefined;
   readonly onNavigate?: ((url: string) => void) | undefined;
 }
@@ -52,20 +55,8 @@ type SearchState =
   | { readonly kind: "ready"; readonly courses: readonly CourseSuggestion[] }
   | { readonly kind: "failed" };
 
-interface PickerHistoryState {
-  readonly comparePicker: true;
-}
-
 const debounceMs = 80;
 const pickerLimit = 8;
-
-function isPickerHistoryState(state: unknown): state is PickerHistoryState {
-  return (
-    typeof state === "object" &&
-    state !== null &&
-    (state as Partial<PickerHistoryState>).comparePicker === true
-  );
-}
 
 function courseCodeLabel(course: CourseSuggestion): string {
   if (course.codes !== undefined && course.codes.length > 0) {
@@ -144,8 +135,10 @@ function ensurePickerStyles(): void {
 
 /**
  * Instant, keyboard-accessible course search picker for starting or updating a
- * side-by-side comparison. Renders a closed native `<dialog>` on load (0 CLS)
- * and enhances any `[data-compare-picker]` trigger link on the page.
+ * side-by-side comparison. Drawn inside the overlay shell (an OverlaySheet,
+ * `dialog#compare-picker`), which owns the sheet, its header, Back and
+ * Escape; this enhances any `[data-compare-picker]` trigger link on the
+ * page to open it. Until then a trigger is a plain link to search.
  */
 export function ComparePicker({
   firstCourse,
@@ -156,26 +149,23 @@ export function ComparePicker({
   defaultHeading,
   defaultFallbackHref,
   labels,
-  initialOpen = false,
   client,
   onNavigate,
 }: ComparePickerProps) {
   const id = useId();
-  const [open, setOpen] = useState(initialOpen);
   const [mode, setMode] = useState<ComparePickerMode>(defaultCompareMode);
-  const [heading, setHeading] = useState(defaultHeading);
   const [fallbackHref, setFallbackHref] = useState(defaultFallbackHref);
   const [query, setQuery] = useState("");
   const [state, setState] = useState<SearchState>({ kind: "idle" });
   const [active, setActive] = useState(-1);
 
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const requestRef = useRef<AbortController | undefined>(undefined);
   const clientRef = useRef<BrowserApi | undefined>(client);
 
-  // The dialog is closed until a click, so its styles stay out of every
+  // The sheet is closed until a click, so the picker's styles stay out of every
   // course page's inline CSS (the 20 KB budget) and arrive with the island.
   useEffect(() => {
     ensurePickerStyles();
@@ -192,86 +182,38 @@ export function ComparePicker({
     };
   }, []);
 
-  function closeDialog() {
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
-    const dialog = dialogRef.current;
-    if (dialog?.open === true) {
-      if (typeof dialog.close === "function") {
-        dialog.close();
-      } else {
-        // eslint-disable-next-line lingui/no-unlocalized-strings
-        dialog.removeAttribute("open");
-      }
-    }
-    setOpen(false);
-    setActive(-1);
-  }
-
-  function requestClose() {
-    if (isPickerHistoryState(history.state)) {
-      history.back();
-    } else {
-      closeDialog();
-    }
-  }
-
-  function openPicker(options: {
-    readonly nextMode: ComparePickerMode;
-    readonly nextHeading: string;
-    readonly nextFallbackHref: string;
-  }) {
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
-    setMode(options.nextMode);
-    setHeading(options.nextHeading);
-    setFallbackHref(options.nextFallbackHref);
-    setQuery("");
-    setState({ kind: "idle" });
-    setActive(-1);
-    setOpen(true);
-    track({ name: "compare_open", params: { compare_mode: options.nextMode } });
-
-    const dialog = dialogRef.current;
-    if (dialog !== null && !dialog.open) {
-      if (typeof dialog.showModal === "function") {
-        dialog.showModal();
-      } else {
-        // eslint-disable-next-line lingui/no-unlocalized-strings
-        dialog.setAttribute("open", "");
-      }
-      if (!isPickerHistoryState(history.state)) {
-        // One history entry per open popup so Back closes it (UI rule 2).
-        // eslint-disable-next-line no-restricted-syntax
-        history.pushState(
-          { comparePicker: true } satisfies PickerHistoryState,
-          "",
-        );
-      }
-    }
-    requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
+  /** The shell's dialog this picker is drawn in. */
+  function shell(): HTMLDialogElement | null {
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    return rootRef.current?.closest("dialog") ?? null;
   }
 
   useEffect(() => {
-    if (initialOpen) {
-      const dialog = dialogRef.current;
-      if (dialog !== null && !dialog.open) {
-        if (typeof dialog.showModal === "function") {
-          dialog.showModal();
-        } else {
-          // eslint-disable-next-line lingui/no-unlocalized-strings
-          dialog.setAttribute("open", "");
-        }
+    const dialog = shell();
+    function openPicker(options: {
+      readonly nextMode: ComparePickerMode;
+      readonly nextHeading: string;
+      readonly nextFallbackHref: string;
+    }) {
+      clearTimeout(timerRef.current);
+      requestRef.current?.abort();
+      setMode(options.nextMode);
+      setFallbackHref(options.nextFallbackHref);
+      setQuery("");
+      setState({ kind: "idle" });
+      setActive(-1);
+      track({
+        name: "compare_open",
+        params: { compare_mode: options.nextMode },
+      });
+      if (dialog !== null) {
+        openOverlay(dialog, { title: options.nextHeading });
       }
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
     }
-  }, [initialOpen]);
 
-  useEffect(() => {
-    if (isPickerHistoryState(history.state)) {
-      history.replaceState(null, "");
-    }
     const onDocumentClick = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -300,25 +242,15 @@ export function ComparePicker({
           : defaultFallbackHref;
       openPicker({ nextMode, nextHeading, nextFallbackHref });
     };
-    const onPopState = () => {
-      if (!isPickerHistoryState(history.state)) {
-        closeDialog();
-      }
-    };
-    const dialog = dialogRef.current;
-    const onDialogClick = (event: MouseEvent) => {
-      if (event.target === dialog) {
-        if (isPickerHistoryState(history.state)) {
-          history.back();
-        } else {
-          closeDialog();
-        }
-      }
+    // The shell closes the sheet (Back, Escape, the backdrop or its close
+    // button); a search still running is dropped with it.
+    const onClose = () => {
+      clearTimeout(timerRef.current);
+      requestRef.current?.abort();
+      setActive(-1);
     };
     document.addEventListener("click", onDocumentClick);
-    dialog?.addEventListener("click", onDialogClick);
-    window.addEventListener("popstate", onPopState);
-    window.addEventListener("pageshow", onPopState);
+    dialog?.addEventListener("close", onClose);
     // Until this runs, a trigger is a plain link to the search page. Tests
     // wait on this mark before clicking, not on hydration, which comes
     // before effects.
@@ -330,15 +262,12 @@ export function ComparePicker({
         delete dialog.dataset.ready;
       }
       document.removeEventListener("click", onDocumentClick);
-      dialog?.removeEventListener("click", onDialogClick);
-      window.removeEventListener("popstate", onPopState);
-      window.removeEventListener("pageshow", onPopState);
+      dialog?.removeEventListener("close", onClose);
     };
   }, [defaultHeading, defaultFallbackHref]);
 
   const courses = state.kind === "ready" ? state.courses : [];
   const listId = `${id}-list`;
-  const titleId = `${id}-title`;
   const optionId = (index: number) => `${id}-opt-${String(index)}`;
 
   function runSearch(text: string) {
@@ -391,10 +320,11 @@ export function ComparePicker({
     });
     if (onNavigate !== undefined) {
       onNavigate(destination);
-      closeDialog();
+      shell()?.close();
       return;
     }
-    if (isPickerHistoryState(history.state)) {
+    // A choice takes the sheet's history entry, so Back skips the sheet.
+    if (overlayEntryOnTop()) {
       window.location.replace(destination);
     } else {
       window.location.assign(destination);
@@ -410,7 +340,10 @@ export function ComparePicker({
       setActive((current) => (current <= 0 ? courses.length - 1 : current - 1));
     } else if (event.key === "Escape") {
       event.preventDefault();
-      requestClose();
+      const dialog = shell();
+      if (dialog !== null) {
+        requestOverlayClose(dialog);
+      }
     } else if (event.key === "Enter" && courses.length > 0) {
       event.preventDefault();
       const chosen =
@@ -424,40 +357,7 @@ export function ComparePicker({
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="compare-picker-dialog"
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        requestClose();
-      }}
-    >
-      <div className="compare-picker-head">
-        <h2 id={titleId} className="compare-picker-title">
-          {heading}
-        </h2>
-        <button
-          type="button"
-          className="compare-picker-close"
-          aria-label={labels.close}
-          onClick={requestClose}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </div>
-
+    <div className="compare-picker" ref={rootRef}>
       <div className="compare-picker-search">
         <label className="visually-hidden" htmlFor={`${id}-input`}>
           {labels.searchLabel}
@@ -492,7 +392,7 @@ export function ComparePicker({
             autoComplete="off"
             enterKeyHint="search"
             role="combobox"
-            aria-expanded={open && courses.length > 0}
+            aria-expanded={courses.length > 0}
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
@@ -607,6 +507,6 @@ export function ComparePicker({
           {labels.browseAll}
         </a>
       </div>
-    </dialog>
+    </div>
   );
 }

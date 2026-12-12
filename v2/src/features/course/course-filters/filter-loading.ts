@@ -13,7 +13,7 @@ import {
   track,
   type CourseFilter,
 } from "../../../api/browser/analytics-events.ts";
-import { sheetEntryOnTop } from "../../../ui/filter-sheet/filter-sheet-history.ts";
+import { overlayEntryOnTop } from "../../../ui/primitives/overlay/overlay-history.ts";
 
 const scrollStorageKey = "mg_filter_scroll";
 const scrollMaxAgeMs = 15_000;
@@ -167,7 +167,7 @@ function load(form: HTMLFormElement, event: Event | undefined): void {
       select.disabled = select.value === "";
     }
   }
-  if (sheetEntryOnTop()) {
+  if (overlayEntryOnTop()) {
     // Chosen in an open filter sheet: the new page takes the sheet's
     // history entry, so Back goes to the page before, not to the sheet.
     event?.preventDefault();

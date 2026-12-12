@@ -56,7 +56,7 @@ test.describe("search and lookup fields", { tag: "@journey:search" }, () => {
   test("the compare picker is a search field once open", async ({ page }) => {
     await page.goto(algorithmsUrl);
     await expect(
-      page.locator("dialog.compare-picker-dialog[data-ready]"),
+      page.locator("dialog#compare-picker[data-ready]"),
     ).toBeAttached();
     await page
       .getByRole("link", { name: "Compare with another course" })

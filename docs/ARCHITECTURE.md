@@ -13,6 +13,7 @@ added here in the same PR.
 | `v2/src/pages/` | Routes: one file per URL, each loads data and renders a feature. Only routes: tests and logic live with the feature (convention test `src/route-files.test.ts`) |
 | `v2/src/features/` | One folder per page area (home, search, course, explore, about, ai, flags): its loader and components |
 | `v2/src/ui/` | Shared server components: layout, header, footer, charts, pagination, chips |
+| `v2/src/ui/primitives/` | The framework-free part of ui that islands may import too: icon names and shapes, the overlay controller. Nothing in it imports other ui folders, so an island never copies a shared mechanism |
 | `v2/src/islands/` | The only browser components (Preact): the search box, the subject and instructor pickers and the prerequisite checklist |
 | `v2/src/api/` | The API client: `server/` (gRPC to api-v2, cache, visitor address) and `browser/` (suggestions from this site) |
 | `v2/src/domain/` | Pure models and rules: grades, terms, the course view, paging, URL parameters |
@@ -46,6 +47,11 @@ Imports point down only; `eslint.config.js` enforces it with
 - `domain` imports nothing from the app. `api` converts wire messages into
   domain models and never imports UI. `islands` may use `api/browser` but
   never `api/server`.
+- `islands` import nothing from `ui` but `ui/primitives`, framework-free
+  modules (no Astro, no Preact) that both server components and islands
+  use. `ui/primitives` imports only `domain`, `i18n`, `api/browser` and
+  itself. The compare picker's sheet once drifted from the filters' because
+  an island couldn't reach the shared one and copied it (#809).
 - Pages are thin: read the URL, call a feature's loader with
   `apiForRequest`, render the feature inside `PageLayout`.
 
@@ -124,7 +130,7 @@ The one module for each concern. Code that needs the concern goes through it.
 | Charts | `src/ui/grade-chart/` and `src/ui/gpa-chart/` |
 | Mini grade charts: the instructor tiles' (drawn by reference, `src/features/course/course-instructors/instructor-tiles.ts`) and the prerequisites cards' | Cards: geometry in `src/domain/grades/mini-grade-chart.ts`, CSS in `src/ui/mini-grade-chart/`, drawn by `src/islands/prerequisite-checklist/mini-grade-chart.tsx` |
 | Filter changes: charts marked busy until the new page arrives, a change that can't load undone with a message, pickers re-synced on `pageshow` | `src/features/course/course-filters/filter-loading.ts`; charts it drives carry `data-filter-results`, pickers revert on their form's `reset` |
-| Popups and Back: one history entry per open filter sheet, one Back closes it, a choice made in it replaces that entry | `src/ui/filter-sheet/filter-sheet-history.ts`; `filter-loading.ts` asks it (`sheetEntryOnTop`) before loading a choice. The What's new peel follows the same contract in `src/ui/page-corner/page-corner-controller.ts` |
+| Popups and Back: one overlay shell for every sheet and dialog, one history entry per open popup, one Back closes it, a choice made in it replaces that entry | The shell `src/ui/overlay-sheet/overlay-sheet.astro` (a bottom sheet on phones; inline or a centred card on wide screens), opened and closed by `src/ui/primitives/overlay/overlay-history.ts`, which islands drawn inside it use too (the compare picker). `FilterSheet` wraps it; `filter-loading.ts` asks it (`overlayEntryOnTop`) before loading a choice. `overlay-shell.test.ts` fails on a dialog, modal or history entry made anywhere else; `e2e/back-contract.spec.ts` has each popup's row. Not yet moved (#809): the share sheet, leave-site dialog, What's new peel (`src/ui/page-corner/page-corner-controller.ts` keeps the same contract), header search and menu, and the timeframe and report menus |
 | What's new: the changelog, the page corner's unseen dot and the one-time beta welcome | Entries in `src/site/whats-new/whats-new-entries.ts` (one file per new entry); seen state in `src/site/whats-new/whats-new-seen.ts` (localStorage, no cookies); the page in `src/features/whats-new/`, the corner in `src/ui/page-corner/` |
 | The v2 rollout: where pages offer "Use classic Madgrades" and its link (the front door in Madgrades/dockerfiles picks each visitor's variant; this site never does) | `src/site/rollout.ts`, rendered by `src/ui/site-footer/` |
 | Prerequisite ticks: what a student has taken, kept in this browser and shared across its tabs | `src/api/browser/prerequisite-ticks.ts` (localStorage key and parsing in `src/domain/prerequisites/ticks.ts`); the checklist island in `src/islands/prerequisite-checklist/`, the page in `src/features/prerequisites/` |

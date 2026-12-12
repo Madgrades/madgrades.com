@@ -12,6 +12,10 @@ import tseslint from "typescript-eslint";
 /**
  * Layers import downward only: pages -> features -> islands and ui ->
  * site -> api -> i18n -> domain. Each entry lists what a layer may not import.
+ * `ui/primitives` is the framework-free part of ui (icon shapes, the overlay
+ * controller) that islands may import too, so an island never copies a
+ * shared mechanism; it imports nothing else from ui, nor anything an island
+ * may not.
  */
 const layers = [
   {
@@ -51,13 +55,26 @@ const layers = [
     files: ["src/islands/**"],
     banned: [
       "**/features/**",
-      "**/ui/**",
+      "**/ui/*",
+      "!**/ui/primitives",
       "**/site/**",
       "**/pages/**",
       "**/api/server/**",
     ],
   },
   { files: ["src/ui/**"], banned: ["**/features/**", "**/pages/**"] },
+  {
+    files: ["src/ui/primitives/**"],
+    banned: [
+      "**/features/**",
+      "**/pages/**",
+      "**/islands/**",
+      "**/site/**",
+      "**/api/server/**",
+    ],
+    // Out of primitives into another ui folder, such as ../../icon/.
+    bannedRegex: "^\\.\\./\\.\\./(?!\\.\\./)",
+  },
   { files: ["src/features/**"], banned: ["**/pages/**"] },
 ];
 
@@ -135,6 +152,15 @@ export default defineConfig(
               group: layer.banned,
               message: "Imports point down the layers only (eslint.config.js).",
             },
+            ...(layer.bannedRegex === undefined
+              ? []
+              : [
+                  {
+                    regex: layer.bannedRegex,
+                    message:
+                      "ui/primitives imports only domain, i18n, browser api and itself (eslint.config.js).",
+                  },
+                ]),
           ],
         },
       ],

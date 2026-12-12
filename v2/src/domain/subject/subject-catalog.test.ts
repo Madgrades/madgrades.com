@@ -11,6 +11,8 @@ import {
   latestOfferedTerm,
   levelBucketOf,
   nextRegularSeason,
+  notOfferedSinceYear,
+  splitByRecentOffering,
 } from "./subject-catalog.ts";
 
 const fall25: Term = {
@@ -142,9 +144,9 @@ describe("isLevelBucket, availableLevels and filterByLevels", () => {
     expect(
       filterByLevels(rows, ["200", "500"]).map((r) => r.course.number),
     ).toEqual(["200", "577"]);
-    expect(
-      filterByLevels(rows, ["600+"]).map((r) => r.course.number),
-    ).toEqual(["799"]);
+    expect(filterByLevels(rows, ["600+"]).map((r) => r.course.number)).toEqual([
+      "799",
+    ]);
   });
 });
 
@@ -164,9 +166,22 @@ describe("nextRegularSeason and filterUsuallySeason", () => {
   });
 
   it("matches courses offered in that season or Fall & Spring", () => {
-    const f24: Term = { code: 1252, season: "fall", year: 2024, label: "Fall 2024" };
-    const s25: Term = { code: 1254, season: "spring", year: 2025, label: "Spring 2025" };
-    const make = (num: string, recentTerms: readonly Term[]): SubjectCourseRow => ({
+    const f24: Term = {
+      code: 1252,
+      season: "fall",
+      year: 2024,
+      label: "Fall 2024",
+    };
+    const s25: Term = {
+      code: 1254,
+      season: "spring",
+      year: 2025,
+      label: "Spring 2025",
+    };
+    const make = (
+      num: string,
+      recentTerms: readonly Term[],
+    ): SubjectCourseRow => ({
       ...row(num, `Course ${num}`),
       cues: {
         grades: { kind: "none" },
@@ -187,5 +202,79 @@ describe("nextRegularSeason and filterUsuallySeason", () => {
     expect(
       filterUsuallySeason(rows, "fall").map((r) => r.course.number),
     ).toEqual(["200", "400"]);
+  });
+});
+
+describe("splitByRecentOffering", () => {
+  const fall01: Term = {
+    code: 1022,
+    season: "fall",
+    year: 2001,
+    label: "Fall 2001",
+  };
+  function older(number: string): SubjectCourseRow {
+    const base = row(number, `Old ${number}`, fall01);
+    return {
+      ...base,
+      cues: {
+        grades: noGrades,
+        lastTerm: fall01,
+        recentTerms: [],
+        gradedPerYear: 0,
+      },
+    };
+  }
+  const numbers = (rows: readonly SubjectCourseRow[]) =>
+    rows.map((r) => r.course.number);
+
+  it("keeps recent courses in order and folds the rest", () => {
+    const split = splitByRecentOffering([
+      older("101"),
+      row("200", "B", spring26),
+      older("102"),
+      row("300", "C", fall25),
+    ]);
+    expect(split.kind).toBe("current");
+    if (split.kind !== "current") return;
+    expect(numbers(split.current)).toEqual(["200", "300"]);
+    expect(numbers(split.older)).toEqual(["101", "102"]);
+  });
+
+  it("keeps a course it can't date in the list", () => {
+    const split = splitByRecentOffering([row("100", "No cues"), older("101")]);
+    expect(split.kind).toBe("current");
+    if (split.kind !== "current") return;
+    expect(numbers(split.current)).toEqual(["100"]);
+  });
+
+  it("says when every course is older, so they show as usual", () => {
+    const split = splitByRecentOffering([older("101"), older("102")]);
+    expect(split).toEqual({
+      kind: "all-older",
+      older: [older("101"), older("102")],
+    });
+  });
+
+  it("leaves an empty list empty", () => {
+    expect(splitByRecentOffering([])).toEqual({
+      kind: "current",
+      current: [],
+      older: [],
+    });
+  });
+});
+
+describe("notOfferedSinceYear", () => {
+  it("is the year of the term just before the 3-year window", () => {
+    // Fall 2026 and the 8 terms before it reach back to Spring 2024, so the
+    // newest older course ran in Fall 2023 at the latest.
+    const fall26: Term = {
+      code: 1272,
+      season: "fall",
+      year: 2026,
+      label: "Fall 2026",
+    };
+    expect(notOfferedSinceYear(fall26)).toBe(2023);
+    expect(notOfferedSinceYear(spring26)).toBe(2023);
   });
 });

@@ -287,6 +287,12 @@ msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches
 msgid "header.labsOn"
 msgstr "{count, plural, one {Labs #: # experiment on} other {Labs #: # experiments on}}"
 
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.olderSummary"
+msgstr "{count, plural, one {Not offered since {year} (# course)} other {Not offered since {year} (# courses)}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -575,12 +581,6 @@ msgstr "{season, select, fall {Fall} spring {Spr} summer {Sum} other {}}"
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {Usually Spring} other {Usually Fall}}"
 
-#. The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankSource"
-msgstr "{students, plural, one {# student was} other {# students were}} enrolled on the 10th day of class, fall and spring {year} together."
-
 #. Legend and chart title label for the parent subject baseline distribution.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -720,11 +720,11 @@ msgstr "© 2018–{year} Madgrades"
 msgid "course.moreListings"
 msgstr "+{count} more"
 
-#. A small tag under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment (2025–26)'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rank"
-msgstr "<0>#{rank}</0> at UW by enrollment ({year})"
+msgid "courseTags.rankIn"
+msgstr "<0>#{rank}</0> at UW by enrollment in {year}"
 
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -782,11 +782,11 @@ msgstr "A GPA by term chart with a straight line rising through the dots."
 msgid "whereToStart.method"
 msgstr "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list."
 
-#. Alt text of the enrollment rank tag's picture on the Labs page
+#. Alt text of the enrollment rank's picture on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "A small tag reading \"#2 at UW by enrollment (2025–26)\" below a course's grade chart, above its course Guide tags."
+msgstr "A line reading \"#4 at UW by enrollment in 2025–26\" below a course's grade chart, above its course Guide tags."
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -3159,6 +3159,12 @@ msgstr "No Work: enrolled in the course but submitted little or no work."
 msgid "shortlist.sharedEmpty"
 msgstr "None of the courses in this link were found."
 
+#. Above a subject's course list when no course in it was taught in the last 3 academic years. {term} is when the newest of them last ran, such as Fall 2001.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allOlderNote"
+msgstr "None of these courses have been offered since {term}."
+
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -3604,6 +3610,12 @@ msgstr "Questions or privacy requests: <0>hello@madgrades.com</0>."
 msgid "search.quickFilters"
 msgstr "Quick filters"
 
+#. The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankSourceLink"
+msgstr "Rank: UW enrollment report, {year}"
+
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -3840,7 +3852,7 @@ msgstr "Saved copy"
 msgid "prerequisites.savedCopy"
 msgstr "Saved copy"
 
-#. Source link to Madgrades' archived copy of a document (the Guide's PDF or UW's enrollment report), beside the link to the original.
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.savedCopy"
@@ -4703,12 +4715,6 @@ msgstr "These courses don't need another course first, and later courses build o
 msgid "compare.differentYears"
 msgstr "These cover different years: {first} from {firstRange}, {second} from {secondRange}."
 
-#. The second line under the enrollment rank tag. UW's enrollment report is the list of its 100 largest courses published by UW–Madison's office of Data, Academic Planning & Institutional Research.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankCount"
-msgstr "This count comes from UW's enrollment report, so it differs from the counts of grades and of students enrolled each term elsewhere on this page."
-
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -4925,7 +4931,7 @@ msgstr "Usually fall"
 msgid "search.offering.spring"
 msgstr "Usually spring"
 
-#. Source link under the enrollment rank tag's note, to the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). Kept short so the 'Saved copy' link fits on the same line. {year} is an academic year such as 2025–26.
+#. Source link under a course's enrollment rank, to Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankDocument"

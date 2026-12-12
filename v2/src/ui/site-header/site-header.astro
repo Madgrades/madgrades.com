@@ -31,7 +31,7 @@ interface Props {
   bar?: SearchBar | undefined;
   /** The beta site: the page corner opens once with a welcome. */
   welcome?: boolean;
-  /** The visitor's own feature flags that are on, shown as a Labs pill. */
+  /** The visitor's own feature flags that are on, shown under the logo. */
   experiments?: ExperimentsOn | undefined;
   /** On the beta and during the rollout, a menu row back to classic. */
   classic?: ClassicLink | undefined;
@@ -66,11 +66,13 @@ const links: readonly {
         <Icon name="menu" size={20} />
       </summary>
     </details>
-    <a class="home" href="/" aria-label={t(m.home)}>
-      <Logo size={30} />
-      <Wordmark class="wordmark" />
-    </a>
-    {experiments !== undefined && <LabsPill experiments={experiments} />}
+    <div class:list={["brand", { labs: experiments !== undefined }]}>
+      <a class="home" href="/" aria-label={t(m.home)}>
+        <Logo size={30} />
+        <Wordmark class="wordmark" />
+      </a>
+      {experiments !== undefined && <LabsPill experiments={experiments} />}
+    </div>
     {bar === undefined && (
       <div class="phone-actions">
         <a
@@ -299,6 +301,44 @@ const links: readonly {
     display: block;
   }
 
+  /* The logo link, with the Labs line (labs-pill.astro) under the wordmark
+     while the visitor has flags on. The line is drawn over the bar's lower
+     half, not beside the logo, so it takes no width and no height. */
+  .brand {
+    position: relative;
+  }
+
+  /* With the Labs line on, the logo link ends at the wordmark's bottom
+     edge, with the logo and wordmark at its top, so the line's capitals end
+     about at the logo's bottom and the three read as one block. The Labs
+     target is the 24px from there down, inside the bar on every width, so
+     tapping the name or the logo always goes home. The logo, taller than
+     the link, keeps its whole height as Home through ::after. */
+  .labs .home {
+    position: relative;
+    align-items: flex-start;
+    height: 27px;
+    margin-bottom: 15px;
+    padding-top: 5px;
+  }
+
+  .labs .home::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: var(--header-control-height);
+    content: "";
+  }
+
+  .brand > :global(.labs-pill) {
+    position: absolute;
+    top: 27px;
+    left: 34px;
+    height: 24px;
+    padding: 0 6px 14px;
+  }
+
   .home {
     display: flex;
     align-items: center;
@@ -367,7 +407,6 @@ const links: readonly {
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 0;
   }
 
   .menu-utilities {
@@ -549,8 +588,6 @@ const links: readonly {
     }
 
     .menu-utilities {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
       gap: var(--space-2);
       margin-top: var(--space-2);
@@ -595,7 +632,7 @@ const links: readonly {
       grid-row: 1;
     }
 
-    .home {
+    .brand {
       grid-column: 2;
       grid-row: 1;
     }
@@ -609,30 +646,6 @@ const links: readonly {
 
     .search-bar .search-view {
       justify-self: stretch;
-    }
-
-    /* The Labs pill takes its own column between the logo and the box, so
-       the bar keeps its one row. */
-    .bar:has(> :global(.labs-pill)) {
-      grid-template-columns: auto auto auto minmax(0, 1fr);
-    }
-
-    .bar > :global(.labs-pill) {
-      grid-column: 3;
-      grid-row: 1;
-    }
-
-    .bar:has(> :global(.labs-pill)) .search-view {
-      grid-column: 4;
-    }
-  }
-
-  /* From 1120px to 1199px the full bar doesn't fit beside the Labs pill,
-     so the logo drops its wordmark there; the link keeps its accessible
-     name. Below 1120px the links are in the menu and it fits. */
-  @media (min-width: 1120px) and (max-width: 1199px) {
-    .bar:has(> :global(.labs-pill)) .wordmark {
-      display: none;
     }
   }
 
@@ -656,18 +669,9 @@ const links: readonly {
       justify-self: start;
     }
 
-    .home {
+    .brand {
       grid-column: 2;
       grid-row: 1;
-    }
-
-    /* The Labs pill shares the menu button's column, just after it, so the
-       logo stays centred and the bar keeps its one row. */
-    .bar > :global(.labs-pill) {
-      grid-column: 1;
-      grid-row: 1;
-      justify-self: start;
-      margin-left: 44px;
     }
 
     .search-open {
@@ -718,10 +722,6 @@ const links: readonly {
 
     .shortlist-phone[hidden] {
       display: none;
-    }
-
-    .search-open {
-      justify-self: end;
     }
 
     .search-open:hover {
@@ -822,8 +822,11 @@ const links: readonly {
       gap: 0 var(--space-3);
     }
 
-    .search-bar .home {
+    .search-bar .brand {
       grid-column: 1;
+    }
+
+    .search-bar .home {
       padding-inline: 0;
     }
 
@@ -845,18 +848,16 @@ const links: readonly {
       justify-self: end;
     }
 
-    /* On the search page the pill takes its own column before the menu. */
-    .search-bar .bar:has(> :global(.labs-pill)) {
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    /* Without the wordmark the Labs line sits centred under the logo,
+       which rises to make room. */
+    .search-bar .labs .home {
+      transform: translateY(-9px);
     }
 
-    .search-bar .bar > :global(.labs-pill) {
-      grid-column: 3;
-      margin-left: var(--space-1);
-    }
-
-    .search-bar .bar:has(> :global(.labs-pill)) .menu {
-      grid-column: 4;
+    .search-bar :global(.labs-pill) {
+      left: 15px;
+      padding-inline: 2px;
+      transform: translateX(-50%);
     }
   }
 </style>

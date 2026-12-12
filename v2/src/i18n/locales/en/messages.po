@@ -3173,12 +3173,6 @@ msgstr "No count in the report"
 msgid "prerequisites.laterNoneInGuide"
 msgstr "No course in the {year} Guide lists {code} as a requirement."
 
-#. Where to start section on a subject page with no courses to show
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.emptyPlain"
-msgstr "No course in this subject both needs no other course first and has several later courses that build on it."
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"

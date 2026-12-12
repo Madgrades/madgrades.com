@@ -3176,12 +3176,6 @@ msgstr "报告中无人数"
 msgid "prerequisites.laterNoneInGuide"
 msgstr "{year} Guide 中没有课程把 {code} 列为先修要求。"
 
-#. Where to start section on a subject page with no courses to show
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.emptyPlain"
-msgstr "这个学科没有既不需要先修其他课程、又有多门后续课程以它为基础的课程。"
-
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"

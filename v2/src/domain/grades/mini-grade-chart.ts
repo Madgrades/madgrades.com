@@ -1,5 +1,11 @@
 import { mostCommonGrade } from "../course/course-cues.ts";
-import { gradedTotal, sharesOf, type GpaGrade, type Grades } from "./grades.ts";
+import {
+  fewGradesBelow,
+  gradedTotal,
+  sharesOf,
+  type GpaGrade,
+  type Grades,
+} from "./grades.ts";
 
 // A mini bar chart of a course's or instructor's A to F grades: the
 // instructor tiles' and the prerequisites cards'. Every one shares the same
@@ -12,9 +18,6 @@ const plotHeight = 60;
 const baselineY = plotTop + plotHeight;
 const slot = width / 7;
 const barWidth = 18;
-
-/** Fewer A to F grades than this are too few to read a shape from. */
-export const fewGrades = 30;
 
 /** One grade's bar and label, in view box units to one decimal. */
 export interface MiniGradeBar {
@@ -43,7 +46,7 @@ export interface MiniGradeChart {
   readonly topShare: number;
   /** A to F grades in all. */
   readonly total: number;
-  /** Whether `total` is under `fewGrades`. */
+  /** Whether `total` is under `fewGradesBelow`. */
   readonly few: boolean;
 }
 
@@ -70,7 +73,7 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
     top,
     topShare: shares.find((share) => share.grade === top)?.share ?? 0,
     total,
-    few: total < fewGrades,
+    few: total < fewGradesBelow,
     bars: shares.map((share, index) => {
       // A grade given at all keeps a sliver, so it reads as given.
       const h = share.count === 0 ? 0 : Math.max(1.5, share.share * plotHeight);

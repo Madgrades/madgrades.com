@@ -13,7 +13,8 @@ export function miniGradeChartMarkup(
   label: string,
 ): Markup {
   const marks = chart.bars.map((bar) => {
-    const top = bar.top ? " top" : "";
+    // Under `fewGradesBelow` grades no grade is singled out (#724).
+    const top = bar.top && !chart.few ? " top" : "";
     const rect =
       bar.bar === undefined
         ? undefined

@@ -72,6 +72,55 @@ describe("CourseInstructors", () => {
     expect(html).not.toMatch(/\b[0-4]\.\d\d\b/);
   });
 
+  it("gives each tile its grade count, and fades a tile under 30 grades", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(CourseInstructors, {
+        props: {
+          courseUrl: "/courses/mgeo/programming-ii",
+          instructors: [
+            {
+              id: "001",
+              name: "Gary Dahl",
+              years: { first: 2017, last: 2026 },
+              termCount: 7,
+              grades: gradesFromCounts({
+                A: 600,
+                AB: 250,
+                B: 200,
+                BC: 90,
+                C: 60,
+                D: 25,
+                F: 15,
+              }),
+            },
+            {
+              id: "002",
+              name: "Anthony Sauer",
+              years: { first: 2026, last: 2026 },
+              termCount: 1,
+              grades: gradesFromCounts({
+                A: 9,
+                AB: 4,
+                B: 4,
+                BC: 1,
+                C: 1,
+                D: 0,
+                F: 1,
+              }),
+            },
+          ],
+        },
+      }),
+    );
+    expect(html).toContain("<span>1,240 grades</span>");
+    expect(html).toContain("<span>only 20 grades</span>");
+    // One chart faded, with no grade singled out on it.
+    expect(html.match(/class="gc is-few"/g)).toHaveLength(1);
+    const few = html.slice(html.indexOf('class="gc is-few"'));
+    expect(few.slice(0, few.indexOf("</svg>"))).not.toContain(" top");
+  });
+
   it("preserves termCode in tile focus links", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>

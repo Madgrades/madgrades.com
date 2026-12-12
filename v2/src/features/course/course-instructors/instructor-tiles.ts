@@ -1,3 +1,7 @@
+import {
+  fewGradesBelow,
+  gradedTotal,
+} from "../../../domain/grades/grades.ts";
 import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
@@ -23,6 +27,24 @@ function yearsLabel(instructor: InstructorSummary): string | undefined {
       });
 }
 
+/** How many A to F grades a tile rests on, or undefined without any. */
+function gradeCount(instructor: InstructorSummary): number | undefined {
+  return instructor.grades.kind === "graded"
+    ? gradedTotal(instructor.grades.counts)
+    : undefined;
+}
+
+/** "1,240 grades", or "only 12 grades" under `fewGradesBelow` (#724). */
+function gradesLabel(count: number): string {
+  return count < fewGradesBelow
+    ? t(m.fewGrades, { count })
+    : t(m.grades, { count });
+}
+
+/**
+ * A tile's bars. Under `fewGradesBelow` grades they are faded, as GPA by
+ * term fades a term's bar (#720), and no grade is singled out.
+ */
 function miniChart(instructor: InstructorSummary): Markup | undefined {
   const chart = miniGradeChart(instructor.grades);
   if (chart === undefined) {
@@ -49,9 +71,12 @@ export function instructorTilesMarkup(
   return markup`${instructors.map((instructor) => {
     const active = selectedId === instructor.id;
     const years = yearsLabel(instructor);
+    const count = gradeCount(instructor);
     const meta =
-      years !== undefined || instructor.termCount !== undefined
-        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}</div>`
+      years !== undefined ||
+      instructor.termCount !== undefined ||
+      count !== undefined
+        ? markup`<div class="ci-meta">${years === undefined ? undefined : markup`<span>${years}</span>`}${instructor.termCount === undefined ? undefined : markup`<span>${t(m.terms, { count: instructor.termCount })}</span>`}${count === undefined ? undefined : markup`<span>${gradesLabel(count)}</span>`}</div>`
         : undefined;
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })

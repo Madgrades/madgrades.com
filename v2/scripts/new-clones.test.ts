@@ -11,7 +11,13 @@ function clone(
   firstStart = 367,
   files: readonly [string, string] = pages,
 ): Clone {
-  return { files, lines, firstStart, secondStart: 728 };
+  return {
+    files,
+    lines,
+    firstStart,
+    secondStart: 728,
+    fragment: `block ${String(lines)} at ${String(firstStart)}`,
+  };
 }
 
 describe("newClones", () => {
@@ -46,5 +52,27 @@ describe("newClones", () => {
   it("fails a clone between files that share none on main", () => {
     const fresh = clone(50, 1, ["ui/a/a.astro", "ui/b/b.astro"]);
     expect(newClones([fresh], [clone(248)])).toEqual([fresh]);
+  });
+
+  it("passes main's clone paired anew once one of its three copies goes", () => {
+    const share = "  cursor: pointer;\n  touch-action: manipulation;";
+    const onMain: Clone = {
+      files: ["ui/share-button/share-button.astro", "islands/a/a.css"],
+      lines: 12,
+      firstStart: 80,
+      secondStart: 450,
+      fragment: `  padding: 0;\n${share}\n  transition: none;`,
+    };
+    const paired: Clone = {
+      files: ["ui/share-button/share-button.astro", "ui/theme/theme.astro"],
+      lines: 8,
+      firstStart: 88,
+      secondStart: 271,
+      fragment: share.replace(/ {2}/g, "    "),
+    };
+    expect(newClones([paired], [onMain])).toEqual([]);
+    expect(
+      newClones([{ ...paired, fragment: "  cursor: wait;" }], [onMain]),
+    ).toEqual([{ ...paired, fragment: "  cursor: wait;" }]);
   });
 });

@@ -19,6 +19,7 @@ interface Place {
 interface Report {
   readonly duplicates: readonly {
     readonly lines: number;
+    readonly fragment: string;
     readonly firstFile: Place;
     readonly secondFile: Place;
   }[];
@@ -52,6 +53,7 @@ function clonesIn(root: string, out: string): Clone[] {
     lines: clone.lines,
     firstStart: clone.firstFile.start,
     secondStart: clone.secondFile.start,
+    fragment: clone.fragment,
   }));
 }
 

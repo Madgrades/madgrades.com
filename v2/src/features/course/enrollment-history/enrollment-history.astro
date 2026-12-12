@@ -1,6 +1,7 @@
 ---
-// Students enrolled in a course each fall and spring, as one bar per term,
-// folded away under a toggle below the grade content. Terms are discrete,
+// Students enrolled in a course, or in a subject's courses, each fall and
+// spring, as one bar per term, folded away under a toggle below the grade
+// content. Terms are discrete,
 // so no line joins them (docs/DESIGN.md, Charts); a term with no count has
 // no bar. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
@@ -37,6 +38,8 @@ import { enrollmentHistoryCss } from "./enrollment-history-css.ts";
 import { enrollmentHistoryMessages as m } from "./enrollment-history.messages.ts";
 
 interface Props {
+  /** Whose students it counts, which its notes name. */
+  of: "course" | "subject";
   /** Fall and spring terms, oldest first, with at least one count. */
   points: readonly EnrollmentPoint[];
   /** The CSV download's file name, without its extension. */
@@ -56,8 +59,24 @@ interface Props {
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
   imageTitle: string;
 }
-const { points, downloadName, report, imageTitle, sources, gpaFirstTerm } =
+const { of, points, downloadName, report, imageTitle, sources, gpaFirstTerm } =
   Astro.props;
+// The lines that name what is counted: a course's sections, or the
+// sections of a subject's courses.
+const copy =
+  of === "course"
+    ? {
+        notOffered: m.notOffered,
+        definition: m.definition,
+        definitionHelp: m.definitionHelp,
+        countsStart: m.countsStart,
+      }
+    : {
+        notOffered: m.subjectNotOffered,
+        definition: m.subjectDefinition,
+        definitionHelp: m.subjectDefinitionHelp,
+        countsStart: m.subjectCountsStart,
+      };
 
 const width = 1000;
 const height = 160;
@@ -95,7 +114,7 @@ const labels = points.map((point, index) =>
 );
 const gapLabel = (point: EnrollmentPoint) =>
   point.students === undefined && point.missing === "not-offered"
-    ? t(m.notOffered)
+    ? t(copy.notOffered)
     : t(m.noCount);
 const soFarIndex = points.findIndex(
   (point) => point.students !== undefined && point.soFar,
@@ -117,7 +136,7 @@ const startNote =
           reportsFirst: termName(reportsFirst),
           gpaFirst: termName(gpaFirstTerm),
         })
-      : t(m.countsStart, {
+      : t(copy.countsStart, {
           first: names[0] ?? "",
           gpaFirst: termName(gpaFirstTerm),
         });
@@ -356,8 +375,8 @@ const minified = enrollmentHistoryCss
     </figure>
     <div class="eh-notes">
       <p>
-        {t(m.definition)}
-        <HelpTip text={t(m.definitionHelp)} align="end" />
+        {t(copy.definition)}
+        <HelpTip text={t(copy.definitionHelp)} align="end" />
       </p>
       {soFarTerm !== undefined && (
         <p class="eh-key">

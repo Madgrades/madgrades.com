@@ -1,5 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import type { Course, Subject } from "../../../domain/course/course.ts";
+import type { SubjectEnrollment } from "../../../domain/subject/subject-enrollment.ts";
 import type { SubjectView } from "../../../domain/subject/subject-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type {
@@ -96,6 +97,7 @@ async function render(props: {
   latestTermCode?: number;
   timeframe?: Timeframe;
   timeframeSource?: TimeframeSource;
+  enrollment?: SubjectEnrollment;
 }) {
   const container = await AstroContainer.create();
   return container.renderToString(SubjectPage, {
@@ -154,7 +156,9 @@ describe("SubjectPage", () => {
       query: { ...query, termCode: spring.code },
     });
     expect(filtered).toContain('aria-current="true"');
-    expect(filtered).toContain('href="/subjects/266/computer-sciences#courses"');
+    expect(filtered).toContain(
+      'href="/subjects/266/computer-sciences#courses"',
+    );
     expect(filtered).toContain("1 course");
     expect(filtered).toContain("Clear");
     expect(filtered).toContain("Introduction to Algorithms");
@@ -402,5 +406,45 @@ describe("SubjectPage GPA by term citations (#592)", () => {
     expect(html).toMatch(
       /<li id="gpa-term-1254"[^>]*>[\s\S]*?aria-label="GPA: \(3 × 4\.0 \+ 0 × 3\.5 \+ 1 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 4 equals 3\.75">[\s\S]*?<mn class="math-result">3\.75<\/mn>/,
     );
+  });
+});
+
+describe("SubjectPage students enrolled each term (Labs)", () => {
+  const enrollment: SubjectEnrollment = {
+    terms: [
+      { termCode: 1252, students: 2864 },
+      { termCode: 1254, students: 2806 },
+    ],
+    sources: [],
+  };
+
+  it("adds nothing without the flag's data", async () => {
+    const html = await render({ view });
+    expect(html).not.toContain("data-enrollment-history");
+    expect(html).not.toContain("Students enrolled");
+  });
+
+  it("folds the subject's chart below the course list and GPA by term", async () => {
+    const html = await render({ view, enrollment, latestTermCode: 1254 });
+    const chart = html.indexOf("data-enrollment-history");
+    expect(chart).toBeGreaterThan(html.indexOf('id="courses"'));
+    expect(chart).toBeGreaterThan(html.indexOf('id="gpa-by-term"'));
+    expect(html).toContain("Show students enrolled each term");
+    expect(html).toContain("Students enrolled in the subject&#39;s courses");
+    expect(html.match(/class="eh-bar/g)).toHaveLength(2);
+    expect(html).toContain(
+      'data-csv-filename="computer-sciences-students-enrolled"',
+    );
+  });
+
+  it("leaves the chart out when no term has a count", async () => {
+    const html = await render({
+      view,
+      enrollment: {
+        terms: [{ termCode: 1252, students: undefined }],
+        sources: [],
+      },
+    });
+    expect(html).not.toContain("data-enrollment-history");
   });
 });

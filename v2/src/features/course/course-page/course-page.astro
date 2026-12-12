@@ -1133,6 +1133,7 @@ const pickerLabels: ComparePickerLabels = {
           )}
           {enrollmentShown.length > 0 && (
             <EnrollmentHistory
+              of="course"
               points={enrollmentShown}
               gpaFirstTerm={gpa.terms[0]}
               downloadName={buildDownloadStem([

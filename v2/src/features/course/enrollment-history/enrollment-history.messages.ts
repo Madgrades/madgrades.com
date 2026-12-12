@@ -3,7 +3,7 @@ export const enrollmentHistoryMessages = {
     id: "enrollmentHistory.show",
     message: "Show students enrolled each term",
     comment:
-      "Toggle on a course page that opens a chart of how many students enrolled in the course each semester",
+      "Toggle on a course or subject page that opens a chart of how many students enrolled in the course, or the subject's courses, each semester",
   },
   hide: /*i18n*/ {
     id: "enrollmentHistory.hide",
@@ -75,6 +75,33 @@ export const enrollmentHistoryMessages = {
       "This counts every student in the course's sections. The grade charts above count only A to F grades, so their student numbers are often lower.",
     comment:
       "Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it",
+  },
+  subjectNotOffered: /*i18n*/ {
+    id: "enrollmentHistory.subjectNotOffered",
+    message: "No courses offered",
+    comment:
+      "In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered",
+  },
+  subjectDefinition: /*i18n*/ {
+    id: "enrollmentHistory.subjectDefinition",
+    message:
+      "Students enrolled in the subject's courses, from the Registrar's Departmental Instructional Report.",
+    comment:
+      "One line under a subject's enrollment chart saying what it counts",
+  },
+  subjectDefinitionHelp: /*i18n*/ {
+    id: "enrollmentHistory.subjectDefinitionHelp",
+    message:
+      "This counts every student in the sections of the subject's courses. A course listed under more than one subject counts once here, with all of its students. The grade charts above count only A to F grades, so their student numbers are often lower.",
+    comment:
+      "Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it",
+  },
+  subjectCountsStart: /*i18n*/ {
+    id: "enrollmentHistory.subjectCountsStart",
+    message:
+      "Instructional Reports first count this subject's students in {first}; GPA by term above starts in {gpaFirst}.",
+    comment:
+      "Under a subject's enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this subject's students in Fall 2012; GPA by term above starts in Fall 2010.'",
   },
   reportsStart: /*i18n*/ {
     id: "enrollmentHistory.reportsStart",

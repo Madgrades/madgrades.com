@@ -752,6 +752,12 @@ msgstr ""
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr ""
 
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentAlt"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -2492,6 +2498,12 @@ msgstr ""
 msgid "enrollmentHistory.countsStart"
 msgstr ""
 
+#. Under a subject's enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this subject's students in Fall 2012; GPA by term above starts in Fall 2010.'
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectCountsStart"
+msgstr ""
+
 #. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -2985,6 +2997,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.empty"
+msgstr ""
+
+#. In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectNotOffered"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3936,6 +3954,12 @@ msgstr ""
 msgid "flagRegistry.enrollmentHistorySummary"
 msgstr ""
 
+#. One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentSummary"
+msgstr ""
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -4176,7 +4200,7 @@ msgstr ""
 msgid "whereToStart.howCounted"
 msgstr ""
 
-#. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
+#. Toggle on a course or subject page that opens a chart of how many students enrolled in the course, or the subject's courses, each semester
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.show"
@@ -4381,10 +4405,22 @@ msgstr ""
 msgid "enrollmentHistory.title"
 msgstr ""
 
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.subjectEnrollmentTitle"
+msgstr ""
+
 #. One line under the enrollment chart saying what it counts
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definition"
+msgstr ""
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
 msgstr ""
 
 #. Row label for approximate students per year
@@ -4675,6 +4711,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.definitionHelp"
+msgstr ""
+
+#. Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinitionHelp"
 msgstr ""
 
 #. Label of a boxed group holding the one course still needed

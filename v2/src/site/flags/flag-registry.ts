@@ -191,6 +191,26 @@ export const flagRegistry = [
     removal:
       "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
   },
+  {
+    name: "subject-enrollment",
+    description:
+      "Adds a folded chart of students enrolled in a subject's courses each fall and spring, from the Registrar's DIR section counts, below the course list on subject pages.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.subjectEnrollmentTitle,
+      summary: m.subjectEnrollmentSummary,
+      picture: {
+        src: "/labs/subject-enrollment.webp",
+        width: 640,
+        height: 146,
+        alt: m.subjectEnrollmentAlt,
+      },
+    },
+    added: "2026-12-12",
+    removal:
+      "Delete with VisitorApi.subjectEnrollment, src/domain/subject/subject-enrollment.ts and the subject page's enrollment prop once it launches.",
+  },
 ] as const satisfies readonly FlagDefinition[];
 
 export type FlagName = (typeof flagRegistry)[number]["name"];

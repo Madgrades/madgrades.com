@@ -49,11 +49,13 @@ async function render(
   locale: RenderLocale = "en",
   sourcesByTerm: ReadonlyMap<number, TermSource> = sources,
   gpaFirstTerm?: Term,
+  of: "course" | "subject" = "course",
 ): Promise<string> {
   const container = await AstroContainer.create();
   return withLocale(locale, () =>
     container.renderToString(EnrollmentHistory, {
       props: {
+        of,
         points: shown,
         downloadName: "comp-sci-577-students-enrolled",
         imageTitle: "Introduction to Algorithms: Students enrolled each term",
@@ -226,6 +228,27 @@ describe("EnrollmentHistory", () => {
       "Instructional Reports first count this course&#39;s students in Spring 2024; GPA by term above starts in Fall 2021.",
     );
     expect(noCount).not.toMatch(/(\w+ \d{4}) to \1/);
+  });
+
+  it("names a subject's courses in its notes on a subject page", async () => {
+    const gaps: EnrollmentPoint[] = [
+      { term: term(1244), students: 2864, soFar: false },
+      { term: term(1252), students: undefined, missing: "not-offered" },
+      { term: term(1254), students: 2806, soFar: false },
+    ];
+    const html = await render(gaps, "en", sources, term(1222), "subject");
+    expect(html).toContain(
+      "Students enrolled in the subject&#39;s courses, from the Registrar&#39;s Departmental Instructional Report.",
+    );
+    expect(html).toMatch(
+      /aria-label="This counts every student in the sections of the subject.{1,6}s courses\. A course listed under more than one subject counts once here, with all of its students\./,
+    );
+    expect(html).toContain("No courses offered");
+    expect(html).toContain(
+      "Instructional Reports first count this subject&#39;s students in Spring 2024",
+    );
+    expect(html).not.toContain("the course&#39;s sections");
+    expect(html).not.toContain("this course&#39;s");
   });
 
   it("names a single term once in its subtitle", async () => {

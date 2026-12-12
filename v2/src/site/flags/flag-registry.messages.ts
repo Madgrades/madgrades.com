@@ -17,6 +17,24 @@ export const flagRegistryMessages = {
     message: "A bar chart of students enrolled in a course each term",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
+  subjectEnrollmentTitle: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentTitle",
+    message: "Students enrolled in a subject",
+    comment: "Name of an experiment on the Labs page",
+  },
+  subjectEnrollmentSummary: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentSummary",
+    message:
+      "See how many students took a subject's courses each fall and spring, below its course list.",
+    comment:
+      "One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does",
+  },
+  subjectEnrollmentAlt: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentAlt",
+    message:
+      "A bar chart of students enrolled in a subject's courses each term",
+    comment: "Description of the experiment's screenshot on the Labs page",
+  },
   prerequisitesTitle: /*i18n*/ {
     id: "flagRegistry.prerequisitesTitle",
     message: "Prerequisites pages",

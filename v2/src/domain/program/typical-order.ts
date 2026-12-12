@@ -59,22 +59,47 @@ export function typicalOrder(
       ]);
     }
   }
+  // Courses whose requisites name each other, such as MUS PERF 423 and
+  // 425, form a loop with no first course: they share one step, and a
+  // course after any of them comes after all of them.
+  const reaches = (from: string, to: string): boolean => {
+    const seen = new Set<string>();
+    const stack = [from];
+    for (let id = stack.pop(); id !== undefined; id = stack.pop()) {
+      if (id === to) {
+        return true;
+      }
+      if (!seen.has(id)) {
+        seen.add(id);
+        stack.push(...(earlier.get(id) ?? []));
+      }
+    }
+    return false;
+  };
+  const loopOf = new Map<string, readonly string[]>();
+  for (const id of listingOf.keys()) {
+    loopOf.set(
+      id,
+      [...listingOf.keys()].filter(
+        (other) => other === id || (reaches(id, other) && reaches(other, id)),
+      ),
+    );
+  }
   const steps = new Map<string, number>();
-  const visiting = new Set<string>();
-  // A cycle in the catalog's links counts as no prerequisite.
   const step = (id: string): number => {
     const known = steps.get(id);
     if (known !== undefined) {
       return known;
     }
-    if (visiting.has(id)) {
-      return -1;
-    }
-    visiting.add(id);
-    const before = (earlier.get(id) ?? []).map(step);
-    visiting.delete(id);
+    const loop = loopOf.get(id) ?? [id];
+    const before = loop
+      .flatMap((member) => earlier.get(member) ?? [])
+      .filter((earlierId) => !loop.includes(earlierId))
+      .map(step);
     const value = before.length === 0 ? 0 : Math.max(...before) + 1;
-    steps.set(id, value);
+    for (const member of loop) {
+      steps.set(member, value);
+    }
     return value;
   };
   const columns: string[][] = [];

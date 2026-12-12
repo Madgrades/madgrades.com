@@ -139,6 +139,18 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(pairs.first()).toContainText("MATH 213");
   });
 
+  test("Show more is a 44px target", async ({ page, context, baseURL }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/economics-ba");
+    const box = await page
+      .locator("details.more summary")
+      .first()
+      .boundingBox();
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  });
+
   test("a phone never scrolls sideways, even for long cross-listings", async ({
     page,
     context,

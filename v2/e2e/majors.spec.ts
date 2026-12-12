@@ -73,3 +73,34 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     expect(response?.status()).toBe(404);
   });
 });
+
+test.describe("major above the fold", { tag: "@journey:flags" }, () => {
+  for (const [name, width, height] of [
+    ["375x812", 375, 812],
+    ["1366x768", 1366, 768],
+  ] as const) {
+    test(`the name, notice and first course card fit the first ${name} screen`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+      ]);
+      await page.setViewportSize({ width, height });
+      await page.goto(computerSciences);
+      for (const locator of [
+        page.getByRole("heading", { level: 1 }),
+        page.locator("[data-major-notice]"),
+        page.locator("[data-major-requirements] .course-card").first(),
+      ]) {
+        const box = await locator.boundingBox();
+        expect(box).not.toBeNull();
+        expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+          height,
+        );
+      }
+    });
+  }
+});

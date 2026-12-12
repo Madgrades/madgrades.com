@@ -842,6 +842,12 @@ msgstr ""
 msgid "course.allTimeGpaStat"
 msgstr ""
 
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1638,12 +1644,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
-msgstr ""
-
-#. Line under the order heading on a major's page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderSubtitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2884,10 +2884,10 @@ msgstr ""
 msgid "flagsPage.subtitle"
 msgstr ""
 
-#. Heading of the section that lays a major's core courses out in steps
+#. Line under the order heading on a major's page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
+msgid "majorPage.orderSubtitle"
 msgstr ""
 
 #. Label on an unfinished feature only the site's owner can turn on

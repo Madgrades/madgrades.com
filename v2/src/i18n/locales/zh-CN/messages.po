@@ -845,6 +845,12 @@ msgstr "历史平均 GPA"
 msgid "course.allTimeGpaStat"
 msgstr "历史平均 GPA"
 
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "满足先修要求的一种顺序"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1642,12 +1648,6 @@ msgstr "下载 CSV"
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "下载 PNG"
-
-#. Line under the order heading on a major's page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderSubtitle"
-msgstr "每门课程都排在它需要先修的课程之后。你自己的顺序取决于你已修过的课程。"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -2887,11 +2887,11 @@ msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学
 msgid "flagsPage.subtitle"
 msgstr "仅在此浏览器中开启，其他人看不到。"
 
-#. Heading of the section that lays a major's core courses out in steps
+#. Line under the order heading on a major's page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "一种修课顺序"
+msgid "majorPage.orderSubtitle"
+msgstr "只是一种可能的顺序，不是修课计划：每门课程都排在本页上它需要先修的课程之后。"
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id

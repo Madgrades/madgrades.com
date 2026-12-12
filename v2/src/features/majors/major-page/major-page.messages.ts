@@ -31,14 +31,14 @@ export const majorPageMessages = {
   },
   orderHeading: /*i18n*/ {
     id: "majorPage.orderHeading",
-    message: "One order to take them in",
+    message: "An order that meets the prerequisites",
     comment:
       "Heading of the section that lays a major's core courses out in steps",
   },
   orderSubtitle: /*i18n*/ {
     id: "majorPage.orderSubtitle",
     message:
-      "Each course comes after the ones here it needs first. Your own order depends on what you've taken.",
+      "One possible order, not a plan: each course comes after the ones on this page it needs first.",
     comment: "Line under the order heading on a major's page",
   },
   step: /*i18n*/ {

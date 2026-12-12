@@ -1,7 +1,8 @@
 ---
-// A major's page: its name, a notice that it isn't official, one order
-// through its core courses, then its requirement groups as the Guide groups
-// them, each course a card with its grades, and the Guide cited below.
+// A major's page: its name, a notice that it isn't official, its requirement
+// groups as the Guide groups them, each course a card with its grades, then
+// one order through its core courses, and the Guide cited below. The cards
+// come first: the order is an extra.
 import type { MajorView } from "../../../domain/program/major.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
@@ -66,26 +67,6 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       <RichText message={t(m.noticeBody)} links={noticeLinks} />
     </p>
   </aside>
-
-  {order.length > 1 && (
-    <section class="order" data-major-order>
-      <SectionHeader title={t(m.orderHeading)} subtitle={t(m.orderSubtitle)} />
-      <ol class="steps">
-        {order.map((step, index) => (
-          <li class="step">
-            <h3>{t(m.step, { number: index + 1 })}</h3>
-            <ul class="chips">
-              {step.courses.map((course) => (
-                <li>
-                  <SubjectChip label={course.listing} href={course.href} />
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
-  )}
 
   <section class="requirements" data-major-requirements>
     <SectionHeader title={t(m.requirementsHeading)} />
@@ -156,6 +137,26 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       );
     })}
   </section>
+
+  {order.length > 1 && (
+    <section class="order" data-major-order>
+      <SectionHeader title={t(m.orderHeading)} subtitle={t(m.orderSubtitle)} />
+      <ol class="steps">
+        {order.map((step, index) => (
+          <li class="step">
+            <span class="step-label">{t(m.step, { number: index + 1 })}</span>
+            <ul class="chips">
+              {step.courses.map((course) => (
+                <li>
+                  <SubjectChip label={course.listing} href={course.href} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   <footer class="major-source">
     <SourceAttribution
@@ -236,18 +237,23 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   }
 
   .steps {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(8rem, 1fr);
-    gap: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
-    overflow-x: auto;
   }
 
-  .step h3 {
-    margin: 0 0 var(--space-2);
+  .step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .step-label {
+    flex: none;
+    width: 4rem;
     font-size: var(--font-size-sm);
     font-weight: 600;
     color: var(--color-text-muted);
@@ -255,8 +261,7 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
 
   .chips {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin: 0;
     padding: 0;
@@ -339,15 +344,6 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
   @media (max-width: 767px) {
     .major-page {
       padding-top: var(--space-4);
-    }
-
-    .steps {
-      grid-auto-flow: row;
-      grid-auto-columns: auto;
-    }
-
-    .chips {
-      flex-flow: row wrap;
     }
   }
 </style>

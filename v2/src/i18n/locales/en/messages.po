@@ -842,6 +842,12 @@ msgstr "All-time Avg GPA"
 msgid "course.allTimeGpaStat"
 msgstr "All-time Avg GPA"
 
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "An order that meets the prerequisites"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectAnalyticsTitle"
@@ -1639,12 +1645,6 @@ msgstr "Download CSV"
 #: src/ui/save-image/save-image.messages.ts
 msgid "saveImage.save"
 msgstr "Download PNG"
-
-#. Line under the order heading on a major's page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderSubtitle"
-msgstr "Each course comes after the ones here it needs first. Your own order depends on what you've taken."
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -2884,11 +2884,11 @@ msgstr "On a course's GPA by term chart, draws a line when its grades have clear
 msgid "flagsPage.subtitle"
 msgstr "On in this browser only. Nobody else sees them."
 
-#. Heading of the section that lays a major's core courses out in steps
+#. Line under the order heading on a major's page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "One order to take them in"
+msgid "majorPage.orderSubtitle"
+msgstr "One possible order, not a plan: each course comes after the ones on this page it needs first."
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id

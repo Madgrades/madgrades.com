@@ -89,7 +89,7 @@ describe("CourseTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>Course details</h2>");
+    expect(html).toMatch(/<h2[^>]*>Course details<\/h2>/);
     const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
     expect(labels).toEqual(["Size", "In the 2026–27 Guide"]);
     // The rank's row comes first; the disclaimer and source line come last.
@@ -160,7 +160,7 @@ describe("CourseTags", () => {
     const html = await withLocale("zh-CN", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>课程详情</h2>");
+    expect(html).toMatch(/<h2[^>]*>课程详情<\/h2>/);
     expect(html).toContain("2026–27 Guide 中");
     expect(html).toContain("DARS");
   });

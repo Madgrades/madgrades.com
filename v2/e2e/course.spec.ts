@@ -487,7 +487,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     );
     const filtersSection = page.locator("section.filters-section");
     await expect(filtersSection).toBeVisible();
-    const firstInstructorPicker = picker(page, "Instructors").first();
+    const firstInstructorPicker = picker(page, "Instructor").first();
     await firstInstructorPicker.waitFor({ state: "visible" });
     await filtersSection.scrollIntoViewIfNeeded();
 

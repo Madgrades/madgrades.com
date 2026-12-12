@@ -9,7 +9,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export function picker(page: Page, name: string): Locator {
   // Hidden ones too: on a phone the course pickers wait in a closed sheet.
   return page
-    .getByRole("combobox", { name, includeHidden: true })
+    .getByRole("combobox", { name, exact: true, includeHidden: true })
     .and(page.locator("input"));
 }
 
@@ -48,7 +48,7 @@ export async function filter(picker: Locator, label: string): Promise<void> {
   if (!(await picker.isVisible())) {
     const aria = await picker.getAttribute("aria-label");
     const focus =
-      aria === "Instructors"
+      aria === "Instructor"
         ? "instructor"
         : aria === "Semesters"
           ? "semester"

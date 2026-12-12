@@ -1,7 +1,7 @@
 export const courseFiltersMessages = {
   instructors: /*i18n*/ {
     id: "courseFilters.instructors",
-    message: "Instructors",
+    message: "Instructor",
   },
   allInstructors: /*i18n*/ {
     id: "courseFilters.allInstructors",
@@ -42,10 +42,6 @@ export const courseFiltersMessages = {
     id: "courseFilters.applyRange",
     message: "Apply",
     comment: "Submit button for a custom semester range.",
-  },
-  allSemestersFor: /*i18n*/ {
-    id: "courseFilters.allSemestersFor",
-    message: "All semesters ({name})",
   },
   allSemesters: /*i18n*/ {
     id: "courseFilters.allSemesters",

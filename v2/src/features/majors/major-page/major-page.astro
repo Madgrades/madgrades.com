@@ -92,62 +92,98 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       const unstated = group.rule.kind === "unstated";
       const shown = unstated ? [] : group.lines.slice(0, shownLines);
       const hidden = unstated ? group.lines : group.lines.slice(shownLines);
-      const renderLine = (options: (typeof group.lines)[number]) => (
+      type Line = (typeof group.lines)[number];
+      type Course = Line[number]["courses"][number];
+      const renderCourse = (course: Course) =>
+        course.href === undefined ? (
+          <div class="unlisted">
+            <span class="unlisted-title">
+              {course.title === "" ? course.listing : course.title}
+            </span>
+            {course.title !== "" && (
+              <span class="unlisted-code">{course.listing}</span>
+            )}
+            <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
+          </div>
+        ) : (
+          <CourseCard
+            title={course.title}
+            codes={course.codes}
+            href={course.href}
+            grades={course.grades}
+          />
+        );
+      // Courses one option takes together, such as MATH 211 and MATH 213,
+      // and a line's choices each get a labelled box, never a bare "or"
+      // or "and" between rows.
+      const renderOption = (option: Line[number]) =>
+        option.courses.length > 1 ? (
+          <div class="nested" data-major-all-of>
+            <p class="nested-label">{t(m.allOfThese)}</p>
+            {option.courses.map(renderCourse)}
+          </div>
+        ) : (
+          option.courses.map(renderCourse)
+        );
+      const renderLine = (options: Line) => (
         <li class="line">
-          {options.map((option, index) => (
-            <>
-              {index > 0 && <p class="or">{t(m.or)}</p>}
-              {option.courses.map((course) =>
-                course.href === undefined ? (
-                  <div class="unlisted">
-                    <span class="unlisted-title">
-                      {course.title === "" ? course.listing : course.title}
-                    </span>
-                    {course.title !== "" && (
-                      <span class="unlisted-code">{course.listing}</span>
-                    )}
-                    <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
-                  </div>
-                ) : (
-                  <CourseCard
-                    title={course.title}
-                    codes={course.codes}
-                    href={course.href}
-                    grades={course.grades}
-                  />
-                ),
-              )}
-            </>
-          ))}
+          {options.length > 1 ? (
+            <div class="nested" data-major-one-of>
+              <p class="nested-label">{t(m.oneOfThese)}</p>
+              {options.map((option) => (
+                <div class="choice">{renderOption(option)}</div>
+              ))}
+            </div>
+          ) : (
+            options.map(renderOption)
+          )}
         </li>
       );
       // A folded line: the code and title only, no card or grade bars.
-      const renderLightLine = (options: (typeof group.lines)[number]) => (
+      const renderLightCourse = (course: Course) =>
+        course.href === undefined ? (
+          <span class="light">
+            <b>{course.listing}</b>
+            {course.title !== "" && ` ${course.title}`}
+          </span>
+        ) : (
+          <a class="light" href={course.href}>
+            <b>{course.codes[0] ?? course.listing}</b> {course.title}
+          </a>
+        );
+      const renderLightOption = (option: Line[number]) =>
+        option.courses.length > 1 ? (
+          <span class="light-group">
+            <span class="nested-label">{t(m.allOfThese)}</span>
+            {option.courses.map(renderLightCourse)}
+          </span>
+        ) : (
+          option.courses.map(renderLightCourse)
+        );
+      const renderLightLine = (options: Line) => (
         <li>
-          {options.map((option, index) => (
-            <>
-              {index > 0 && <span class="or">{t(m.or)}</span>}
-              {option.courses.map((course) =>
-                course.href === undefined ? (
-                  <span class="light">
-                    <b>{course.listing}</b>
-                    {course.title !== "" && ` ${course.title}`}
-                  </span>
-                ) : (
-                  <a class="light" href={course.href}>
-                    <b>{course.codes[0] ?? course.listing}</b> {course.title}
-                  </a>
-                ),
-              )}
-            </>
-          ))}
+          {options.length > 1 ? (
+            <span class="light-group">
+              <span class="nested-label">{t(m.oneOfThese)}</span>
+              {options.map(renderLightOption)}
+            </span>
+          ) : (
+            options.map(renderLightOption)
+          )}
         </li>
       );
+      // "Take all of these" would hide a line's choice, so a group with
+      // one counts its lines instead ("Take both"), each choice boxed.
+      const hasChoice = group.lines.some((line) => line.length > 1);
+      const rule =
+        group.rule.kind === "all" && hasChoice
+          ? t(m.ruleAllLines, { count: group.lines.length })
+          : ruleText(group.rule);
       return (
         <section class="group" id={group.id} data-major-group>
           <h3 class="group-heading">{group.heading}</h3>
           <p class:list={["rule", { unstated }]}>
-            {ruleText(group.rule)}
+            {rule}
             {unstated && (
               <>
                 {" "}
@@ -377,12 +413,33 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     border-top: 1px solid var(--color-divider);
   }
 
-  .or {
-    margin: 0;
+  .nested {
+    margin-block: var(--space-2);
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+  }
+
+  .nested-label {
+    margin: var(--space-2) 0 0;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
+  }
+
+  .choice + .choice {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .light-group {
+    display: flex;
+    flex-direction: column;
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+  }
+
+  .light-group .nested-label {
+    margin: var(--space-2) 0 0;
   }
 
   .unlisted {

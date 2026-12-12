@@ -55,6 +55,7 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
       <span>{t(m.allMajors)}</span>
     </a>
     <h1>{major.name}</h1>
+    {major.school !== "" && <p class="school">{major.school}</p>}
     {citation !== undefined && (
       <p class="subtitle">{t(m.subtitle, { year: citation.academicYear })}</p>
     )}
@@ -70,6 +71,19 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
 
   <section class="requirements" data-major-requirements>
     <SectionHeader title={t(m.requirementsHeading)} />
+    {groups.length === 0 && (
+      <p class="no-requirements" data-major-empty>
+        <RichText
+          message={t(m.noRequirements)}
+          links={[
+            {
+              href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+              external: true,
+            },
+          ]}
+        />
+      </p>
+    )}
     {groups.map((group) => {
       const shown = group.lines.slice(0, shownLines);
       const hidden = group.lines.slice(shownLines);
@@ -92,7 +106,7 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
                 ) : (
                   <CourseCard
                     title={course.title}
-                    codes={[course.listing]}
+                    codes={course.codes}
                     href={course.href}
                     grades={course.grades}
                   />
@@ -207,9 +221,22 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
     line-height: 1.2;
   }
 
+  .school {
+    margin: var(--space-1) 0 0;
+    font-weight: 600;
+  }
+
   .subtitle {
     margin: var(--space-1) 0 0;
     color: var(--color-text-muted);
+  }
+
+  .no-requirements {
+    margin: 0;
+  }
+
+  .no-requirements :global(a) {
+    color: var(--color-link-accent);
   }
 
   .major-notice {

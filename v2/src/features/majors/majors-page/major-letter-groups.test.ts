@@ -5,6 +5,8 @@ const major = (name: string) => ({
   slug: name.toLowerCase(),
   name,
   degree: "BS",
+  school: "",
+  page: undefined,
 });
 
 describe("majorLetterGroups", () => {

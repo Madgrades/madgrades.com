@@ -1,4 +1,6 @@
 import { groupHeading } from "../../../domain/program/group-heading.ts";
+import { listingCodes } from "../../../domain/program/listing-codes.ts";
+import { requiredGroups } from "../../../domain/program/required-groups.ts";
 import type {
   CourseRange,
   GroupRule,
@@ -11,6 +13,8 @@ import { coursePath } from "../../../domain/url/entity-path.ts";
 /** A course a requirement names, ready for a course card. */
 export interface CourseEntry {
   readonly listing: string;
+  /** The listing's codes, one per subject it is cross-listed in. */
+  readonly codes: readonly string[];
   readonly title: string;
   /** Its course page; unset when Madgrades has no course for the listing. */
   readonly href: string | undefined;
@@ -54,6 +58,7 @@ export function majorSections(view: MajorView): MajorSections {
     const course = card?.course;
     return {
       listing,
+      codes: listingCodes(listing),
       title: course?.title ?? title,
       href: course === undefined ? undefined : coursePath(course),
       grades: course === undefined ? undefined : card?.grades,
@@ -61,7 +66,8 @@ export function majorSections(view: MajorView): MajorSections {
   };
   // A group naming no course or range is a heading or a note the extractor
   // kept as a group; the notice already sends students to the Guide.
-  const listed = view.groups.filter(
+  const required = requiredGroups(view.groups);
+  const listed = required.filter(
     (group) => group.lines.length > 0 || group.ranges.length > 0,
   );
   const groups = listed.map((group) => ({
@@ -75,12 +81,17 @@ export function majorSections(view: MajorView): MajorSections {
     ),
     ranges: group.ranges,
   }));
-  const order = typicalOrder(view).map((step) => ({
+  const order = typicalOrder({ ...view, groups: required }).map((step) => ({
     courses: step.flatMap((listing) => {
       const course = view.courses.get(listing)?.course;
       return course === undefined
         ? []
-        : [{ listing, href: coursePath(course) }];
+        : [
+            {
+              listing: listingCodes(listing)[0] ?? listing,
+              href: coursePath(course),
+            },
+          ];
     }),
   }));
   return { groups, order };

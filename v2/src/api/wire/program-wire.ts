@@ -14,6 +14,7 @@ import type {
   MajorView,
   RequirementGroup,
 } from "../../domain/program/major.ts";
+import { majorSchool } from "../../domain/program/school.ts";
 import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
 
 /** A major on the list, from `ListPrograms`. */
@@ -22,6 +23,11 @@ export function majorSummaryFromWire(program: Program): MajorSummary {
     slug: idOf(program.name),
     name: program.displayName,
     degree: program.degree,
+    school: majorSchool("", program.qualifier),
+    page:
+      program.source !== undefined && program.source.page > 0
+        ? program.source.page
+        : undefined,
   };
 }
 
@@ -101,6 +107,7 @@ export function majorViewFromWire(
     slug: idOf(program.name),
     name: program.displayName,
     degree: program.degree,
+    school: majorSchool("", program.qualifier),
     isMajor: program.kind === Program_Kind.MAJOR,
     found: program.found,
     citation:

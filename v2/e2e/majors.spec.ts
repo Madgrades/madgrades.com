@@ -62,6 +62,65 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     );
   });
 
+  test("a major whose requirements couldn't be read says so and links the Guide", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors/communication-arts-ba");
+    const empty = page.locator("[data-major-empty]");
+    await expect(empty).toContainText(
+      "We couldn't read this major's requirements from the Guide.",
+    );
+    await expect(
+      empty.getByRole("link", { name: "See the Guide page." }),
+    ).toHaveAttribute("href", /\.pdf#page=\d+$/);
+  });
+
+  test("a phone never scrolls sideways, even for long cross-listings", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const path of ["/majors", "/majors/biology-bs-l-s"]) {
+      await page.goto(path);
+      const width = await page.evaluate(
+        () => document.documentElement.scrollWidth,
+      );
+      expect(width, path).toBeLessThanOrEqual(375);
+    }
+  });
+
+  test("majors sharing a name are told apart, and names are never cut off", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/majors");
+    await expect(
+      page.getByRole("link", { name: /^Biology, BS \(L&S\)/ }),
+    ).toContainText("College of Letters & Science");
+    const cut = await page
+      .locator(".index .name")
+      .evaluateAll(
+        (names) =>
+          names.filter((name) => name.scrollWidth > name.clientWidth + 1)
+            .length,
+      );
+    expect(cut).toBe(0);
+  });
+
   test("a program that isn't a major is not found", async ({
     page,
     context,

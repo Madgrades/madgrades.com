@@ -2128,6 +2128,12 @@ msgstr "成绩待发布"
 msgid "ai.grok"
 msgstr "Grok"
 
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "Guide 第 {page} 页"
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
@@ -4621,6 +4627,12 @@ msgstr "vs. 近 5 年"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.compareToLast5Years"
 msgstr "vs. 近 5 年"
+
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr "我们无法从 Guide 中读取该专业的要求。<0>请查看 Guide 页面。</0>"
 
 #. Shown on a requirement group when the Guide's wording didn't say how many are needed
 #. js-lingui-explicit-id

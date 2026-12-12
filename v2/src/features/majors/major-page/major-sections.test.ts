@@ -35,6 +35,7 @@ const view: MajorView = {
   slug: "computer-sciences-bs",
   name: "Computer Sciences, BS",
   degree: "BS",
+  school: "",
   isMajor: true,
   found: true,
   citation: undefined,
@@ -69,18 +70,21 @@ describe("majorSections", () => {
     expect(groups[0]?.lines.map((line) => line[0]?.courses[0])).toEqual([
       {
         listing: "COMP SCI 300",
+        codes: ["COMP SCI 300"],
         title: "Programming II",
         href: "/courses/abcd/programming-ii",
         grades: { kind: "none" },
       },
       {
         listing: "COMP SCI 400",
+        codes: ["COMP SCI 400"],
         title: "Programming III",
         href: "/courses/efgh/programming-iii",
         grades: { kind: "none" },
       },
       {
         listing: "COMP SCI 999",
+        codes: ["COMP SCI 999"],
         title: "Guide title of COMP SCI 999",
         href: undefined,
         grades: undefined,
@@ -90,6 +94,19 @@ describe("majorSections", () => {
 
   it("leaves out groups that name no course", () => {
     expect(majorSections(view).groups.map((group) => group.id)).toEqual([
+      "group-1",
+    ]);
+  });
+
+  it("leaves advice out of the groups and the order", () => {
+    const advised: MajorView = {
+      ...view,
+      groups: [
+        ...view.groups,
+        { ...group(3, ["COMP SCI 400"]), section: "RECOMMENDED ELECTIVES" },
+      ],
+    };
+    expect(majorSections(advised).groups.map((group) => group.id)).toEqual([
       "group-1",
     ]);
   });

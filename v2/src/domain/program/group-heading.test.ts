@@ -71,4 +71,9 @@ describe("groupHeading", () => {
       "Option A",
     );
   });
+  it("drops a rule worded after a colon", () => {
+    expect(
+      groupHeading(group("FOUNDATIONAL", "Data Modeling: complete both")),
+    ).toBe("Data Modeling");
+  });
 });

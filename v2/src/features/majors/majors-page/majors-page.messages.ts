@@ -27,4 +27,10 @@ export const majorsPageMessages = {
     message: "Jump to a letter",
     comment: "Label of the A to Z links on the list of majors",
   },
+  guidePage: /*i18n*/ {
+    id: "majorsPage.guidePage",
+    message: "Guide page {page}",
+    comment:
+      "Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown",
+  },
 };

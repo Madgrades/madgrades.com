@@ -9,6 +9,10 @@ export interface MajorSummary {
   readonly name: string;
   /** The degree, such as `BS`, or empty when the Guide prints none. */
   readonly degree: string;
+  /** The school offering it in plain words, or empty when unknown. */
+  readonly school: string;
+  /** The Guide page it starts on, or undefined. */
+  readonly page: number | undefined;
 }
 
 /**
@@ -86,6 +90,8 @@ export interface MajorView {
   readonly slug: string;
   readonly name: string;
   readonly degree: string;
+  /** The school offering it in plain words, or empty when unknown. */
+  readonly school: string;
   readonly isMajor: boolean;
   /** Whether Madgrades found the major's page in the Guide's text. */
   readonly found: boolean;

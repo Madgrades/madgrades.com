@@ -104,4 +104,11 @@ export const majorPageMessages = {
     message: "All majors",
     comment: "Link from a major's page to the list of majors",
   },
+  noRequirements: /*i18n*/ {
+    id: "majorPage.noRequirements",
+    message:
+      "We couldn't read this major's requirements from the Guide. <0>See the Guide page.</0>",
+    comment:
+      "Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide",
+  },
 };

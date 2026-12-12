@@ -14,8 +14,12 @@ interface Props {
   code?: string | undefined;
   grades?: Grades | undefined;
   graded?: number | undefined;
+  /** A muted line under the name, such as the school offering a major. */
+  note?: string | undefined;
+  /** Let a long name wrap rather than cut it off. */
+  wrap?: boolean | undefined;
 }
-const { name, href, code, grades, graded } = Astro.props;
+const { name, href, code, grades, graded, note, wrap } = Astro.props;
 ---
 
 <a
@@ -23,7 +27,14 @@ const { name, href, code, grades, graded } = Astro.props;
   href={href}
 >
   {code !== undefined && <span class="code course-code">{code}</span>}
-  <span class="name">{name}</span>
+  {note === undefined ? (
+    <span class:list={["name", { wrap }]}>{name}</span>
+  ) : (
+    <span class="label">
+      <span class:list={["name", { wrap }]}>{name}</span>
+      <span class="note">{note}</span>
+    </span>
+  )}
   <span class="meta">
     {grades !== undefined && <GradeSpark grades={grades} />}
     {graded !== undefined && graded > 0 && (
@@ -75,6 +86,23 @@ const { name, href, code, grades, graded } = Astro.props;
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--color-heading);
+  }
+
+  .name.wrap {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .note {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
   }
 
   .directory-row:hover .name {

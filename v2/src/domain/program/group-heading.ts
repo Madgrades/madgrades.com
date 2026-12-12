@@ -2,7 +2,7 @@ import type { RequirementGroup } from "./major.ts";
 
 /** How the Guide words a group's rule, which the rule chip already says. */
 const rulePhrase =
-  /\s*\((?:complete|select|choose|take)\b[^)]*\)|^\s*(?:complete|select|choose|take)\b.*$/i;
+  /\s*\((?:complete|select|choose|take)\b[^)]*\)|(?:^|:)\s*(?:complete|select|choose|take)\b.*$/i;
 
 /** A label that is a credits cell or a column header, not a name. */
 const notAName = /^(?:credits?|[\d\s.,–-]*)$/i;
@@ -35,10 +35,7 @@ function sectionName(section: string): string {
  * section heading when that leaves nothing that names it.
  */
 export function groupHeading(group: RequirementGroup): string {
-  const name = group.label
-    .replace(rulePhrase, "")
-    .replace(/:\s*$/, "")
-    .trim();
+  const name = group.label.replace(rulePhrase, "").replace(/:\s*$/, "").trim();
   if (name !== "" && name.length <= longestName && !notAName.test(name)) {
     return name;
   }

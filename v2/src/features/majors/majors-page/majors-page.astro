@@ -12,6 +12,18 @@ interface Props {
 }
 const { majors } = Astro.props;
 const groups = majorLetterGroups(majors);
+// Majors sharing a name are told apart by school, or by Guide page when the
+// school is unknown.
+const nameCounts = new Map<string, number>();
+for (const major of majors) {
+  nameCounts.set(major.name, (nameCounts.get(major.name) ?? 0) + 1);
+}
+const noteOf = (major: MajorSummary): string | undefined =>
+  major.school !== ""
+    ? major.school
+    : (nameCounts.get(major.name) ?? 0) > 1 && major.page !== undefined
+      ? t(m.guidePage, { page: String(major.page) })
+      : undefined;
 ---
 
 <div class="container majors-directory">
@@ -31,7 +43,12 @@ const groups = majorLetterGroups(majors);
         <ol class="index">
           {group.items.map((major) => (
             <li>
-              <DirectoryRow name={major.name} href={`/majors/${major.slug}`} />
+              <DirectoryRow
+                name={major.name}
+                href={`/majors/${major.slug}`}
+                note={noteOf(major)}
+                wrap
+              />
             </li>
           ))}
         </ol>

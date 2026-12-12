@@ -71,6 +71,12 @@ msgstr ""
 msgid "course.description"
 msgstr ""
 
+#. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAllLines"
+msgstr ""
+
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -94,7 +100,7 @@ msgstr ""
 msgid "termDetail.courseCount"
 msgstr ""
 
-#. How many courses are shown in the subject catalog.
+#. How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.courseCount"
@@ -197,6 +203,12 @@ msgstr ""
 msgid "whereToStart.laterCourses"
 msgstr ""
 
+#. Line under the heading of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.subtitle"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -287,10 +299,22 @@ msgstr ""
 msgid "header.labsOn"
 msgstr ""
 
-#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
+msgstr ""
+
+#. Says how many of a requirement group's courses are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleCourses"
+msgstr ""
+
+#. Opens the courses of a requirement group whose rule we couldn't read; they start folded
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showCourses"
 msgstr ""
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
@@ -442,6 +466,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.standing"
+msgstr ""
+
+#. Browser tab title of a major's page; {major} is like 'Computer Sciences, BS'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.pageTitle"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -697,6 +727,18 @@ msgstr ""
 msgid "courseTags.catalogSource"
 msgstr ""
 
+#. Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guide"
+msgstr ""
+
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.guideWithPage"
+msgstr ""
+
 #. Eyebrow above the home headline naming the span of years, such as '30 years · 1996 to 2026'.
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
@@ -786,6 +828,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr ""
+
+#. Heading of the section that lays a major's core courses out in steps
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
 msgstr ""
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
@@ -941,6 +989,18 @@ msgstr ""
 msgid "courseFilters.allInstructorsIn"
 msgstr ""
 
+#. Link from a major's page to the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allMajors"
+msgstr ""
+
+#. Small label over a box of courses taken together, such as MATH 211 and MATH 213
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.allOfThese"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
@@ -1032,6 +1092,18 @@ msgstr ""
 msgid "prerequisites.otherCourses"
 msgstr ""
 
+#. A range of courses with no upper end a requirement allows
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.rangeAbove"
+msgstr ""
+
+#. A range of courses a requirement allows, like 'Any COMP SCI course numbered 400 to 679'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.range"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.othersText"
@@ -1083,6 +1155,24 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.apply"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1974,6 +2064,12 @@ msgstr ""
 msgid "whatsNew.launch.sources.title"
 msgstr ""
 
+#. Search engine description of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.description"
+msgstr ""
+
 #. Label on a feature that is still being built and may change or go away
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -2126,6 +2222,12 @@ msgstr ""
 msgid "courseFilters.fromTerm"
 msgstr ""
 
+#. Line under a major's name; {year} is like '2026-27'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitle"
+msgstr ""
+
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2161,6 +2263,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
 msgid "notFound.home"
+msgstr ""
+
+#. Link on /labs to the page an experiment adds, once it is on; {title} is its name, like 'Majors'
+#. js-lingui-explicit-id
+#: src/features/flags/flag-row/flag-row.messages.ts
+msgid "flagRow.open"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2362,6 +2470,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok"
+msgstr ""
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2584,6 +2698,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.free"
+msgstr ""
+
+#. Label of the A to Z links on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.jumpNav"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2846,14 +2966,44 @@ msgstr ""
 msgid "whereToStart.notice"
 msgstr ""
 
+#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
 msgstr ""
 
+#. Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.archivedCopyTitle"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
+msgstr ""
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.majors.title"
+msgstr ""
+
+#. Browser tab title of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.pageTitle"
+msgstr ""
+
+#. Heading of the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.heading"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3079,6 +3229,12 @@ msgstr ""
 msgid "subject.noGrades"
 msgstr ""
 
+#. On a course a requirement names that has no grade reports
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.notOnMadgrades"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
@@ -3181,6 +3337,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts
 msgid "course.offeringNotRecent"
+msgstr ""
+
+#. Bold first sentence of the warning on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeLead"
 msgstr ""
 
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
@@ -3292,6 +3454,12 @@ msgstr ""
 msgid "prerequisites.neededMixed"
 msgstr ""
 
+#. Small label over a box of courses where any one meets the line, as on the requisites page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.oneOfThese"
+msgstr ""
+
 #. Label of a boxed group of still-needed courses of one subject; {subject} is its code, such as MATH
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3308,6 +3476,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.oneOption"
+msgstr ""
+
+#. Line under the order heading on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderSubtitle"
 msgstr ""
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
@@ -3724,6 +3898,12 @@ msgstr ""
 msgid "prerequisites.required"
 msgstr ""
 
+#. Heading of the list of a major's requirements
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.requirementsHeading"
+msgstr ""
+
 #. Foot of a course card whose requirement the student's marked courses meet
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3838,24 +4018,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr ""
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3984,6 +4146,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.enrollmentHistorySummary"
+msgstr ""
+
+#. One line on the Labs page saying what the Majors pages do
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.majors.summary"
 msgstr ""
 
 #. One line on the Labs page saying what the prerequisites pages do
@@ -4162,6 +4330,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
+msgstr ""
+
+#. Opens the rest of a long requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showMore"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4396,6 +4570,12 @@ msgstr ""
 msgid "entitySelect.startTyping"
 msgstr ""
 
+#. Heading of one column of the order on a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.step"
+msgstr ""
+
 #. Above the one boxed group still needed; the box's own label says how many of it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4551,6 +4731,18 @@ msgstr ""
 msgid "labsExperiments.enrollmentRank.summary"
 msgstr ""
 
+#. Says a requirement group needs every course in it
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleAll"
+msgstr ""
+
+#. Says a requirement group needs this many credits from its courses
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleCredits"
+msgstr ""
+
 #. Chip on a course card the student marked as taken
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -4624,6 +4816,12 @@ msgstr ""
 msgid "gpaTrend.campusChange"
 msgstr ""
 
+#. Search engine description of a major's page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.description"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4642,6 +4840,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.none"
+msgstr ""
+
+#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.unstatedHelp"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5107,6 +5311,18 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.unclear"
+msgstr ""
+
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr ""
+
+#. Shown on a requirement group when the Guide's wording didn't say how many are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
 msgstr ""
 
 #. js-lingui-explicit-id

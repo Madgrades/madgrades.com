@@ -234,7 +234,10 @@ if (site === undefined) {
   );
 } else {
   for (const page of htmlBudgets) {
-    const response = await fetch(new URL(page.path, site));
+    const response = await fetch(new URL(page.path, site), {
+      headers:
+        page.labs === undefined ? {} : { cookie: `mg_labs=${page.labs}` },
+    });
     const html = await response.text();
     const size = gzipSync(html, { level: 9 }).length;
     const ok = response.ok && size <= page.budgetKb * 1024;

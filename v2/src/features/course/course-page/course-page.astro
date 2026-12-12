@@ -53,7 +53,7 @@ import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
 import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
-import PrerequisitesLink from "../prerequisites-link/prerequisites-link.astro";
+import CourseRequisites from "../course-requisites/course-requisites.astro";
 import { enrollmentHistoryMessages } from "../enrollment-history/enrollment-history.messages.ts";
 import {
   enrollmentFrom,
@@ -93,6 +93,7 @@ import {
 } from "./course-timeframe.ts";
 import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import type {
   CatalogDesignations,
   EnrollmentRank,
@@ -128,7 +129,8 @@ interface Props {
    * The course's prerequisites page, when the prerequisites flag is on and
    * it has one; undefined renders nothing.
    */
-  prerequisitesHref?: string | undefined;
+  /** The course's requisites both ways, with the prerequisites flag on. */
+  requisites?: PrerequisitesView | undefined;
   /** The course's enrollment rank tag (Labs, `enrollment-rank`), if shown. */
   enrollmentRank?: EnrollmentRank | undefined;
   /** The course's catalog tags (Labs, `catalog-tags`), if shown. */
@@ -148,7 +150,7 @@ const {
   hasNonDefaultCookie = false,
   enrollment,
   trend,
-  prerequisitesHref,
+  requisites,
   enrollmentRank,
   designations,
 } = Astro.props;
@@ -1109,6 +1111,7 @@ const pickerLabels: ComparePickerLabels = {
               )}
             </div>
           )}
+          {requisites !== undefined && <CourseRequisites view={requisites} />}
           {enrollmentShown.length > 0 && (
             <EnrollmentHistory
               points={enrollmentShown}
@@ -1124,9 +1127,6 @@ const pickerLabels: ComparePickerLabels = {
                 selection: t(enrollmentHistoryMessages.title),
               })}
             />
-          )}
-          {prerequisitesHref !== undefined && (
-            <PrerequisitesLink href={prerequisitesHref} />
           )}
         </div>
         <aside class="rail">

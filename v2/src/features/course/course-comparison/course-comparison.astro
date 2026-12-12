@@ -50,6 +50,7 @@ import {
 } from "../course-page/course-sources.ts";
 import type { CoursePageData } from "../load-course.ts";
 import { courseComparisonMessages as m } from "./course-comparison.messages.ts";
+import { courseComparisonCss } from "./course-comparison-css.ts";
 
 type Ready = Extract<CoursePageData, { kind: "ready" }>;
 interface Props {
@@ -124,8 +125,7 @@ const courses = [first, second].map((data, index) => {
     termFilter:
       termCode === undefined
         ? undefined
-        : data.view.termOptions.find((term) => term.code === termCode)
-            ?.label,
+        : data.view.termOptions.find((term) => term.code === termCode)?.label,
   };
   return {
     data,
@@ -249,8 +249,14 @@ const pickerLabels: ComparePickerLabels = {
   browseAll: t(pm.browseAll),
   mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
 };
+const minifiedCss = courseComparisonCss
+  .replace(/\s+/g, " ")
+  .replace(/ ?([{}:;,>]) ?/g, "$1")
+  .replaceAll(";}", "}")
+  .trim();
 ---
 
+<style is:inline set:html={minifiedCss} />
 <div class="container course-comparison">
   <div class="compare-head">
     <h1>{t(m.title)}</h1>
@@ -314,7 +320,7 @@ const pickerLabels: ComparePickerLabels = {
             )}
             {column.course.listings.more.length > 0 && (
               <details class="more-listings" data-print-expand>
-                <summary class="more" data-print-hide>
+                <summary class="cc-more" data-print-hide>
                   {t(headingMessages.more, {
                     count: column.course.listings.more.length,
                   })}
@@ -341,7 +347,7 @@ const pickerLabels: ComparePickerLabels = {
             )}
           </div>
           <a
-            class="button replace"
+            class="button cc-replace"
             href={column.replaceHref}
             data-compare-picker
             data-compare-mode={column.mode}
@@ -354,9 +360,9 @@ const pickerLabels: ComparePickerLabels = {
           <h2 class="course-title">
             <a href={column.course.href}>{column.course.title}</a>
           </h2>
-          <p class="selection">{column.course.selection}</p>
+          <p class="cc-selection">{column.course.selection}</p>
         </div>
-        <div class="facts">
+        <div class="cc-facts">
           {column.course.data.view.grades.kind === "graded" ? (
             <>
               <GpaValue
@@ -370,7 +376,7 @@ const pickerLabels: ComparePickerLabels = {
               >
                 <Fragment slot="label">{t(stat.gpa)}</Fragment>
               </GpaValue>
-              <p class="meta">
+              <p class="cc-meta">
                 <span
                   title={t(stat.grades, {
                     count: gradedTotal(column.course.data.view.grades.counts),
@@ -384,11 +390,11 @@ const pickerLabels: ComparePickerLabels = {
                 </span>
               </p>
               {column.course.range !== undefined && (
-                <p class="meta range">{column.course.range}</p>
+                <p class="cc-meta cc-range">{column.course.range}</p>
               )}
             </>
           ) : (
-            <p class="meta">{t(gpaChartMessages.noGrades)}</p>
+            <p class="cc-meta">{t(gpaChartMessages.noGrades)}</p>
           )}
         </div>
       </section>
@@ -582,364 +588,3 @@ const pickerLabels: ComparePickerLabels = {
       });
     });
 </script>
-
-<style>
-  .course-comparison,
-  .summary-card,
-  .card-body,
-  .filter-card {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .course-comparison {
-    gap: var(--space-5);
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-7);
-  }
-
-  .compare-head,
-  .compare-actions,
-  .card-codes,
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .compare-head {
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-4);
-  }
-
-  .compare-head h1 {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    line-height: 1.2;
-  }
-
-  .compare-actions {
-    gap: var(--space-2);
-  }
-
-  .action-btn,
-  .remove-link {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: 40px;
-    padding: 0 var(--space-3);
-    font: 600 var(--font-size-sm) / 1 var(--font-sans);
-    color: var(--color-text);
-    background: var(--color-tint);
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .action-btn:hover,
-  .remove-link:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .action-btn:active,
-  .remove-link:active {
-    opacity: 0.72;
-  }
-
-  .remove-link {
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 1px solid var(--color-border);
-  }
-
-  .remove-link:hover {
-    color: var(--color-text);
-  }
-
-  .summary-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  .summary-card {
-    gap: var(--space-3);
-    padding-top: var(--space-4);
-    border-top: 3px solid var(--color-chart-bar);
-  }
-
-  .summary-card.compare {
-    border-top-color: var(--color-chart-bar-compare);
-  }
-
-  .card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-2);
-  }
-
-  .card-codes {
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .swatch {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 1.25rem;
-    height: 0.75rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-chart-bar);
-  }
-
-  .more-listings,
-  .more-panel {
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-  }
-
-  .more {
-    font-size: var(--font-size-sm);
-  }
-
-  .replace {
-    flex-shrink: 0;
-    min-height: 40px;
-    padding: 0 var(--space-3);
-    font-size: var(--font-size-xs);
-  }
-
-  .card-body {
-    gap: var(--space-1);
-    min-width: 0;
-  }
-
-  .course-title {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    line-height: 1.25;
-  }
-
-  .course-title a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .course-title a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .selection,
-  .meta,
-  .range {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .facts {
-    position: relative;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-4);
-    margin-top: auto;
-  }
-
-  .quick-pills {
-    display: none;
-  }
-
-  .different-years {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-1);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-
-  .compare-sources {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .filter-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-4);
-  }
-
-  .filter-card {
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--color-tint);
-    border-radius: var(--radius-lg);
-  }
-
-  .filter-card-head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .filter-card-head h2 {
-    margin: 0;
-    font-size: var(--font-size-md);
-    line-height: 1.3;
-  }
-
-  @media (max-width: 767px) {
-    .course-comparison {
-      gap: var(--space-3);
-      padding-top: var(--space-3);
-    }
-
-    .compare-head {
-      align-items: flex-start;
-      gap: var(--space-2);
-    }
-
-    .compare-head h1 {
-      font-size: var(--font-size-lg);
-    }
-
-    .compare-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      width: 100%;
-      gap: var(--space-2);
-    }
-
-    .action-btn,
-    .remove-link {
-      justify-content: center;
-      min-height: 44px;
-      padding: 0 var(--space-2);
-      font-size: var(--font-size-xs);
-    }
-
-    .summary-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
-    }
-
-    .summary-card {
-      gap: var(--space-2);
-      padding: var(--space-3);
-      background: var(--color-tint);
-      border-radius: var(--radius-md);
-    }
-
-    .summary-card .replace {
-      background: var(--color-surface);
-    }
-
-    .course-title {
-      font-size: var(--font-size-md);
-    }
-
-    .selection {
-      font-size: var(--font-size-xs);
-    }
-
-    .quick-pills {
-      display: flex;
-      gap: var(--space-2);
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .quick-pill {
-      display: inline-flex;
-      flex-shrink: 0;
-      align-items: center;
-      gap: var(--space-1);
-      min-height: 44px;
-      padding: 0 var(--space-3);
-      font: 700 var(--font-size-xs) / 1 var(--font-sans);
-      color: var(--color-text);
-      white-space: nowrap;
-      background: var(--color-tint);
-      border: 0;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .quick-pill:active {
-      opacity: 0.72;
-    }
-
-    .quick-pill.active {
-      color: var(--color-accent-text);
-      background: var(--color-accent);
-    }
-
-    .pill-swatch {
-      display: inline-block;
-      flex-shrink: 0;
-      width: 0.65rem;
-      height: 0.65rem;
-      border-radius: 999px;
-      background: var(--color-chart-bar);
-    }
-
-    .pill-swatch.compare {
-      background: var(--color-chart-bar-compare);
-    }
-
-    .quick-pill.active .pill-swatch {
-      outline: 1.5px solid var(--color-accent-text);
-    }
-
-    .pill-label {
-      max-width: 13rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .filter-columns {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-3);
-    }
-
-    .filter-card {
-      padding: var(--space-3);
-    }
-
-    .course-comparison :global(.gpa-chart .legend) {
-      margin-top: var(--space-4);
-    }
-  }
-
-  @media (scripting: none) {
-    .quick-pills {
-      display: none;
-    }
-  }
-
-  @media (max-width: 767px) and (scripting: enabled) {
-    .filters-section {
-      display: contents;
-    }
-
-    .filter-card {
-      padding: 0;
-      background: transparent;
-      border-radius: 0;
-    }
-
-    .filter-columns {
-      gap: var(--space-4);
-    }
-
-    .filter-card + .filter-card {
-      padding-top: var(--space-4);
-    }
-  }
-</style>

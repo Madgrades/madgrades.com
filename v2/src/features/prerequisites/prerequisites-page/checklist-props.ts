@@ -1,15 +1,16 @@
 import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { listingSubject } from "../../../domain/prerequisites/checklist.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
-import type {
-  Condition,
-  CourseCard,
-  Requirement,
-} from "../../../domain/prerequisites/requirement.ts";
 import {
-  coursePath,
-  prerequisitesPath,
-} from "../../../domain/url/entity-path.ts";
+  namedListings,
+  requirementKey,
+  type Condition,
+  type CourseCard,
+  type Requirement,
+} from "../../../domain/prerequisites/requirement.ts";
+import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { formatCount, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
 import type {
@@ -18,6 +19,10 @@ import type {
   ConditionData,
   RequirementSection,
 } from "../../../islands/prerequisite-checklist/checklist-props.ts";
+import {
+  groupLabel,
+  requiredForSentence,
+} from "../requisite-copy/requisite-copy.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 const genEdNames = {
@@ -96,12 +101,7 @@ export function cardData(card: CourseCard): CardData {
     key: card.key,
     listing: card.listing,
     title: course?.title,
-    href:
-      course === undefined
-        ? undefined
-        : card.hasPage
-          ? prerequisitesPath(course)
-          : coursePath(course),
+    href: course === undefined ? undefined : coursePath(course),
     grades,
     barsLabel:
       chart === undefined
@@ -122,11 +122,8 @@ function nodes(tree: Requirement): readonly Requirement[] {
     : [tree, ...tree.parts.flatMap(nodes)];
 }
 
-/** The island's props for a course's prerequisites page. */
-export function checklistProps(
-  view: PrerequisitesView,
-  gradeRange: { readonly first: string; readonly last: string } | undefined,
-): ChecklistProps {
+/** The island's props for a course's requisites page. */
+export function checklistProps(view: PrerequisitesView): ChecklistProps {
   const code = view.codes[0] ?? "";
   const trees = [
     ...(view.requirement.kind === "understood" ? [view.requirement.tree] : []),
@@ -137,8 +134,8 @@ export function checklistProps(
   const all = trees.flatMap(nodes);
   const conditions: Record<string, ConditionData> = {};
   const minGrades: Record<string, string> = {};
-  const pickWays: Record<number, string> = {};
   const showMore: Record<number, string> = {};
+  const groupLabels: Record<string, string> = {};
   const neededSubject: Record<string, string> = {};
   for (const node of all) {
     if (node.kind === "condition") {
@@ -149,8 +146,10 @@ export function checklistProps(
       if (node.minGrade !== undefined) {
         minGrades[node.minGrade] = t(m.minGrade, { grade: node.minGrade });
       }
-    } else if (node.kind === "any") {
-      pickWays[node.parts.length] = t(m.pickWays, { count: node.parts.length });
+    } else {
+      groupLabels[requirementKey(node)] = groupLabel(node);
+    }
+    if (node.kind === "any") {
       if (node.parts.length > 5) {
         showMore[node.parts.length - 4] = t(m.showMore, {
           count: node.parts.length - 4,
@@ -158,6 +157,23 @@ export function checklistProps(
       }
     }
   }
+  const groups = requiredFor(view.later).groups;
+  const showAllLater: Record<number, string> = {};
+  const moreSubjects: Record<number, string> = {};
+  for (const group of groups) {
+    showAllLater[group.courses.length] = t(m.showAllLater, {
+      count: group.courses.length,
+    });
+  }
+  for (let count = 1; count <= groups.length; count++) {
+    moreSubjects[count] = t(m.moreSubjects, { count });
+  }
+  const requisiteCount =
+    view.requirement.kind === "understood"
+      ? namedListings(view.requirement.tree).length
+      : view.requirement.kind === "unclear"
+        ? view.requirement.named.length
+        : 0;
   const laterMetCount: Record<number, string> = {};
   for (let count = 1; count <= view.later.length; count += 1) {
     laterMetCount[count] = t(m.laterMetCount, { code, count });
@@ -184,20 +200,23 @@ export function checklistProps(
   };
   return {
     labels: {
-      beforeIt: t(m.beforeIt),
-      tapHint: t(m.tapHint),
+      requisitesTab: t(m.requisitesTab, { count: requisiteCount }),
+      requiredForTab: t(m.requiredForTab, { count: view.later.length }),
+      requisitesHeading: t(m.requisitesHeading),
+      checkHint: t(m.checkHint),
       clear: t(m.clear),
-      pickOne: t(m.pickOne),
+      required: t(m.required),
+      oneOfThese: t(m.oneOfThese),
+      allOfThese: t(m.allOfThese),
+      needAll: t(m.needAll),
+      groups: groupLabels,
       done: t(m.done),
       taken: t(m.taken),
-      and: t(m.and),
       or: t(m.or),
       youConfirm: t(m.youConfirm),
       sameTimeOk: t(m.sameTimeOk),
       minGrades,
-      pickWays,
       showMore,
-      prompt: t(m.prompt),
       met: t(m.met),
       stillNeededOne: t(m.stillNeededOne),
       stillNeededEach: t(m.stillNeededEach),
@@ -209,18 +228,21 @@ export function checklistProps(
         onlyOther: t(m.neededOnlyOther),
       },
       excluded: t(m.excluded, { courses: "{courses}" }),
-      laterHeading: t(m.laterHeading),
-      laterCount: t(m.laterListCount, { count: view.later.length }),
-      laterMetCount,
-      laterNone: t(m.laterNone, {
-        year: view.citation?.academicYear ?? "",
-        code,
+      exclusionGloss: t(m.exclusionGloss, {
+        courses: formatOrList(view.exclusions.map((card) => card.listing)),
       }),
+      laterHeading: t(m.laterHeading, { code }),
+      laterCount: requiredForSentence(
+        code,
+        view.later.length,
+        groups.length,
+        view.citation?.academicYear ?? "",
+      ),
+      laterMetCount,
       otherWays: t(m.otherWays),
       otherCourses: t(m.otherCourses),
-      gradeRange:
-        gradeRange === undefined ? undefined : t(m.gradeRange, gradeRange),
-      showAllLater: t(m.showAllLater, { count: view.later.length }),
+      showAllLater,
+      moreSubjects,
       requirementMet: t(m.requirementMet),
       noGrades: t(courseCardMessages.noGrades),
     },
@@ -230,16 +252,22 @@ export function checklistProps(
     conditions,
     exclusions: view.exclusions.map(cardData),
     exclusionsLabel: t(m.exclusionsLabel),
-    later: view.later.map((later) => ({
-      card: cardData({
-        listing: later.codes[0] ?? "",
-        course: { code: later.code, title: later.title },
-        grades: later.grades,
-        hasPage: true,
-        key: later.key,
+    later: groups.map((group) => ({
+      heading: t(m.subjectCount, {
+        subject: group.subject,
+        count: formatCount(group.courses.length),
       }),
-      chip: chips[later.kind],
-      requirement: later.requirement,
+      courses: group.courses.map((later) => ({
+        card: cardData({
+          listing: later.codes[0] ?? "",
+          course: { code: later.code, title: later.title },
+          grades: later.grades,
+          hasPage: true,
+          key: later.key,
+        }),
+        chip: chips[later.kind],
+        requirement: later.requirement,
+      })),
     })),
   };
 }

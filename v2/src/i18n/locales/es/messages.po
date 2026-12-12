@@ -1470,10 +1470,10 @@ msgstr "Cursos impartidos por semestre"
 msgid "footer.updated"
 msgstr "Cursos actualizados {term}."
 
-#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.pandemic"
+#: src/ui/pandemic-band/pandemic-band.messages.ts
+msgid "pandemicBand.key"
 msgstr "Semestres de COVID-19"
 
 #. js-lingui-explicit-id

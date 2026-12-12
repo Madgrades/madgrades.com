@@ -5,7 +5,6 @@ import {
   fitGpaLine,
   gpaTrendRule,
   gradedTermCodesBetween,
-  isPandemicTerm,
   periodAverage,
   roundToTwentieth,
   stepEvidence,
@@ -274,16 +273,6 @@ describe("terms around the trend", () => {
     ]);
   });
 
-  it("marks Spring 2020 to Spring 2021 as pandemic terms", () => {
-    expect([1202, 1204, 1206, 1212, 1214, 1222].map(isPandemicTerm)).toEqual([
-      false,
-      true,
-      true,
-      true,
-      true,
-      false,
-    ]);
-  });
 
   it("rounds to the nearest 0.05", () => {
     expect(roundToTwentieth(2.712)).toBe(2.7);

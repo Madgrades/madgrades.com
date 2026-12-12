@@ -53,7 +53,7 @@ describe("GpaTrendCaption", () => {
   it("reads the averages and links the campus figure to its footnote", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(GpaTrendCaption, {
-      props: { trend, pandemicKey: true, campusFootnote: footnote },
+      props: { trend, campusFootnote: footnote },
     });
     expect(html).toContain(
       "Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).",
@@ -64,7 +64,6 @@ describe("GpaTrendCaption", () => {
     expect(html).toMatch(
       /<a class="gpa-trend-footnote" href="#sources-campus"[^>]*>‡<\/a>/,
     );
-    expect(html).toContain("COVID-19 semesters");
   });
 });
 

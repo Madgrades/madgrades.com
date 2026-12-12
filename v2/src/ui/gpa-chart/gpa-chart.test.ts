@@ -437,15 +437,15 @@ describe("GpaChart tooltips", () => {
         ],
       },
     });
-    // No trend, and still one band in each of the bars and dots layers,
+    // No trend, and still one band behind both the bars and dots layers,
     // over Spring 2020 to Spring 2021: columns 3 to 5 of 8.
     expect(html).not.toContain(`class="gpa-trend`);
-    expect(html.match(/class="pandemic-band"/g)).toHaveLength(2);
+    expect(html.match(/class="pandemic-band"/g)).toHaveLength(1);
     expect(html).toMatch(/class="pandemic-band" x="375" y="0" width="375"/);
     // Dashed edges mark where it starts and ends, since the tint alone is
     // close to the card's color.
-    expect(html.match(/class="pandemic-band-edge" x1="375"/g)).toHaveLength(2);
-    expect(html.match(/class="pandemic-band-edge" x1="750"/g)).toHaveLength(2);
+    expect(html.match(/class="pandemic-band-edge" x1="375"/g)).toHaveLength(1);
+    expect(html.match(/class="pandemic-band-edge" x1="750"/g)).toHaveLength(1);
     expect(html.match(/COVID-19 semesters/g)).toHaveLength(1);
   });
 

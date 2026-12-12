@@ -289,6 +289,8 @@ const tableRowsHtml = tableRowsMarkup({
           </pattern>
         </defs>
       )}
+      {/* Full height whatever the y scale, so one band serves both layers. */}
+      {band !== undefined && <PandemicBand band={band} height={height} />}
       <g class="bars-layer">
         {windowBand !== undefined && (
           <rect
@@ -299,7 +301,6 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
-        {band !== undefined && <PandemicBand band={band} height={height} />}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
         {barsTrend !== undefined && (
@@ -316,7 +317,6 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
-        {band !== undefined && <PandemicBand band={band} height={height} />}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
         {dotsTrend !== undefined && (
           <GpaTrendMarks marks={dotsTrend} />

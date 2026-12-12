@@ -605,7 +605,7 @@ test.describe("COVID-19 semesters", { tag: "@journey:course" }, () => {
     test(`are shaded with a key on ${path}`, async ({ page }) => {
       await page.goto(path);
       const chart = page.locator(".gpa-chart").last();
-      await expect(chart.locator(".dots-layer .pandemic-band")).toBeVisible();
+      await expect(chart.locator(".pandemic-band")).toBeVisible();
       await expect(chart.locator(".pandemic-key")).toHaveText(
         "COVID-19 semesters",
       );

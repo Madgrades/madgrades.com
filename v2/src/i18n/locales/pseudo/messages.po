@@ -2888,6 +2888,18 @@ msgstr ""
 msgid "header.home"
 msgstr ""
 
+#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr ""
+
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.openSource"
@@ -2916,18 +2928,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
-msgstr ""
-
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr ""
-
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
 msgstr ""
 
 #. js-lingui-explicit-id

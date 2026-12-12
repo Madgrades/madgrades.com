@@ -2891,6 +2891,18 @@ msgstr "Madgrades 不运营这个网站，也无法为它担保。请谨慎提�
 msgid "header.home"
 msgstr "Madgrades 首页"
 
+#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
+
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
+msgstr "Madgrades 自动解读威斯康星大学麦迪逊分校课程目录（Guide），可能会出错。选课前请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.openSource"
@@ -2920,18 +2932,6 @@ msgstr "Madgrades 不隶属于 UW-Madison。你的勾选只保存在这个浏览
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.aboutText"
 msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科和教师轻松搜索。它免费、开源，由 UW-Madison 的学生和校友共同维护。"
-
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr "Madgrades 自动读取课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
-
-#. Warning under Where to start: links to the Guide, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.notice"
-msgstr "Madgrades 自动读取威斯康星大学麦迪逊分校课程目录（Guide），可能会出错。选课前请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

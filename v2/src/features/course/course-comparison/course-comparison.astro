@@ -11,10 +11,8 @@ import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
-import {
-  ComparePicker,
-  type ComparePickerLabels,
-} from "../../../islands/compare-picker/compare-picker.tsx";
+import { ComparePicker } from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerLabels } from "../../../islands/compare-picker/compare-picker-labels.ts";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import { buildSwapCompareUrl } from "../../../islands/compare-picker/compare-url.ts";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -28,6 +26,7 @@ import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import { gradeChartMessages } from "../../../ui/grade-chart/grade-chart.messages.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import Icon from "../../../ui/icon/icon.astro";
+import OverlaySheet from "../../../ui/overlay-sheet/overlay-sheet.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
@@ -238,17 +237,6 @@ const columns = [
   },
 ];
 
-const pickerLabels: ComparePickerLabels = {
-  searchLabel: t(pm.searchLabel),
-  searchPlaceholder: t(pm.searchPlaceholder),
-  close: t(pm.close),
-  hint: t(pm.hint),
-  noResults: t(pm.noResults),
-  unavailable: t(pm.unavailable),
-  current: t(pm.current),
-  browseAll: t(pm.browseAll),
-  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
-};
 const minifiedCss = courseComparisonCss
   .replace(/\s+/g, " ")
   .replace(/ ?([{}:;,>]) ?/g, "$1")
@@ -536,19 +524,27 @@ const minifiedCss = courseComparisonCss
     id={sourcesAnchors.disclosure}
     blocks={courses.map((c) => c.sourcesBlock)}
   />
-  <ComparePicker
-    client:idle
-    firstCourse={{ code: first.course.code, title: one.title }}
-    secondCode={second.course.code}
-    firstSelection={firstSelection}
-    secondSelection={secondSelection}
-    excludeCodes={[first.course.code, second.course.code]}
-    defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
-    defaultFallbackHref={
-      columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
-    }
-    labels={pickerLabels}
-  />
+  <OverlaySheet
+    id="compare-picker"
+    title={columns[1]?.pickerHeading ?? t(m.replace)}
+    closeLabel={t(pm.close)}
+    wide="card"
+    body="flush"
+  >
+    <ComparePicker
+      client:idle
+      firstCourse={{ code: first.course.code, title: one.title }}
+      secondCode={second.course.code}
+      firstSelection={firstSelection}
+      secondSelection={secondSelection}
+      excludeCodes={[first.course.code, second.course.code]}
+      defaultHeading={columns[1]?.pickerHeading ?? t(m.replace)}
+      defaultFallbackHref={
+        columns[1]?.replaceHref ?? `/search?compareWith=${first.course.code}`
+      }
+      labels={comparePickerLabels()}
+    />
+  </OverlaySheet>
 </div>
 
 <script>

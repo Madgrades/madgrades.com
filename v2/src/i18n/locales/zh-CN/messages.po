@@ -546,10 +546,22 @@ msgstr "{levels}年级身份"
 msgid "majorPage.pageTitle"
 msgstr "{major}：必修课程"
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr "{count} 个成绩"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} · GPA {gpa}"
+
+#. The same column header when the table compares two series, such as 'Whole course grades'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesOf"
+msgstr "{name} 成绩数"
 
 #. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
 #. js-lingui-explicit-id
@@ -2648,6 +2660,12 @@ msgstr "已有成绩"
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGrades"
+msgstr "成绩数"
+
+#. Column header in GPA by term's table: how many A to F grades each term's GPA rests on.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGrades"
 msgstr "成绩数"
 
 #. Row label for the compact grade distribution chart
@@ -5550,6 +5568,12 @@ msgstr "开启"
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
 
+#. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyFew"
+msgstr "少于 {count} 个成绩"
+
 #. Course level band for numbers below 100
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -6106,3 +6130,9 @@ msgstr "你的助手读取的数据和本网站相同：注册办公室公开的
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsTitle"
 msgstr "你的选择与权利"
+
+#. Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyWindow"
+msgstr "所选时间段"

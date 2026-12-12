@@ -191,6 +191,12 @@ msgstr "{count, plural, one {# semester} other {# semesters}} ({span})"
 msgid "termsIndex.subtitleRange"
 msgstr "{count, plural, one {# semester} other {# semesters}}, {first} to {last}"
 
+#. In the enrollment chart's tip for one semester: how many students enrolled
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.students"
+msgstr "{count, plural, one {# student} other {# students}}"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.subtitle"
@@ -577,6 +583,12 @@ msgstr "700+"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
 msgstr "A course listed under several subjects (cross-listed) is counted once, with the same grades on each subject's page. Instructors come from UW-Madison's teaching reports and course schedules: a co-taught section counts for each instructor, and sections led by a TA or with no instructor listed may not show under anyone."
+
+#. Description of the experiment's screenshot on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryAlt"
+msgstr "A line chart of students enrolled in a course each term"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -1037,6 +1049,12 @@ msgstr "Chart"
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.csvChart"
 msgstr "Chart"
+
+#. Screen reader label of the enrollment chart
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.summary"
+msgstr "Chart of students enrolled each fall and spring, {first} to {last}"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -1617,6 +1635,12 @@ msgstr "Fall & Spring"
 msgid "search.offering.everyTerm"
 msgstr "Fall & Spring"
 
+#. Under the enrollment chart's heading: it shows fall and spring semesters only, between two terms such as Fall 2006 and Fall 2026
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.span"
+msgstr "Fall and spring, {first} to {last}"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.fallOnly"
@@ -1944,6 +1968,12 @@ msgstr "Hide last 5 years comparison"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.hideLast5Years"
 msgstr "Hide last 5 years overlay"
+
+#. The same toggle once the enrollment chart is open; closes it
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.hide"
+msgstr "Hide students enrolled each term"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -2623,6 +2653,12 @@ msgstr "No Work: enrolled in the course but submitted little or no work."
 msgid "shortlist.sharedEmpty"
 msgstr "None of the courses in this link were found."
 
+#. In the enrollment chart's tip for a semester with no enrollment count: the course wasn't offered or the report has no count
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.noCount"
+msgstr "Not offered or no count"
+
 #. Shown in a course row when the course has not been offered in the last 3 academic years.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -3250,6 +3286,12 @@ msgstr "See all updates"
 msgid "whatsNew.grades.summary"
 msgstr "See how every course did in {term}."
 
+#. One line on the Labs page saying what the enrollment chart on course pages does
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistorySummary"
+msgstr "See how many students took a course each fall and spring, below its grades."
+
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.pick"
@@ -3450,6 +3492,12 @@ msgstr "Show fewer"
 msgid "instructor.showFewer"
 msgstr "Show fewer"
 
+#. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.show"
+msgstr "Show students enrolled each term"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsShowing"
@@ -3589,10 +3637,34 @@ msgstr "Stop comparing"
 msgid "gradeChart.countSingle"
 msgstr "Students"
 
+#. The enrollment chart's vertical axis title
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.axis"
+msgstr "Students"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axis"
 msgstr "Students (%)"
+
+#. Name of an experiment on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/flag-registry.messages.ts
+msgid "flagRegistry.enrollmentHistoryTitle"
+msgstr "Students enrolled each term"
+
+#. Heading of the chart of how many students enrolled each semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.title"
+msgstr "Students enrolled each term"
+
+#. One line under the enrollment chart saying where the counts come from; the tags wrap a link to the archived reports
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.source"
+msgstr "Students enrolled in every section, from the Registrar's <0>Departmental Instructional Report</0>."
 
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
@@ -3739,6 +3811,12 @@ msgstr "Technical information used to limit heavy use is discarded within minute
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.term"
+msgstr "Term"
+
+#. Column heading in the enrollment table: the semester
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.term"
 msgstr "Term"
 
 #. Title of a test page that exists only while the demo feature flag is on

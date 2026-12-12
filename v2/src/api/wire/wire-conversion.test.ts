@@ -1,5 +1,8 @@
 import { create } from "@bufbuild/protobuf";
-import { CourseSchema } from "../../gen/madgrades/v2/course_pb.ts";
+import {
+  CourseOfferingSchema,
+  CourseSchema,
+} from "../../gen/madgrades/v2/course_pb.ts";
 import {
   CoursePageCourseSchema,
   TermSourceSchema,
@@ -25,6 +28,7 @@ import {
   instructorFromWire,
   instructorOfferingsFromWire,
   nonLetterFromWire,
+  offeringEnrollmentFromWire,
   searchViewFromWire,
   subjectFromWire,
   suggestFromWire,
@@ -303,5 +307,30 @@ describe("instructorFromWire", () => {
       }),
     );
     expect(withoutGrades.grades).toBeUndefined();
+  });
+});
+
+describe("offeringEnrollmentFromWire", () => {
+  it("keeps each section's component and enrollment, unset as undefined", () => {
+    const offering = create(CourseOfferingSchema, {
+      term: "terms/1252",
+      sections: [
+        { component: "LEC", number: "001", enrollment: 240 },
+        { component: "DIS", number: "301" },
+      ],
+    });
+    expect(offeringEnrollmentFromWire(offering)).toEqual({
+      termCode: 1252,
+      sections: [
+        { component: "LEC", enrollment: 240 },
+        { component: "DIS", enrollment: undefined },
+      ],
+    });
+  });
+
+  it("skips an offering without a term", () => {
+    expect(
+      offeringEnrollmentFromWire(create(CourseOfferingSchema, { term: "" })),
+    ).toBeUndefined();
   });
 });

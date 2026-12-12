@@ -466,6 +466,18 @@ a new entry, not an edit.
 
 ## Product
 
+- **Enrollment history leaves out summer and counts each student once**
+  (2026-12-11, #705). The course page's "Students enrolled each term"
+  (Labs) charts fall and spring only. Summer runs in sessions of three to
+  twelve weeks with a fraction of the students, so a summer point would
+  read as a collapse every year rather than a change in the course. A
+  term's count comes from the Registrar's Departmental Instructional
+  Report: api-v2 gives each section's students across the course's
+  listings, counting cross-listings once and leaving out other courses
+  that meet in the same room (Madgrades/api.madgrades.com#278). A student
+  is in one section of each component, so an offering's students are its
+  largest component's total, and a term adds its offerings. A term with no count
+  between two that have one is a gap in the line, never a zero.
 - **Explore totals count every term, so lists differ from v1's** (2026-12-08,
   #218). v2's explore totals count every term in course-db, fall 1996 on,
   summers included; v1 counted fall and spring from fall 2006. So the same

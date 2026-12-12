@@ -48,6 +48,8 @@ import { courseHeadingMessages as hm } from "../course-heading/course-heading.me
 import CourseInstructors from "../course-instructors/course-instructors.astro";
 import { buildInstructorSummaries } from "../course-instructors/instructor-summaries.ts";
 import OfferingPattern from "../offering-pattern/offering-pattern.astro";
+import EnrollmentHistory from "../enrollment-history/enrollment-history.astro";
+import type { EnrollmentPoint } from "../../../domain/course/enrollment-history.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import BaselineToggle from "../../../ui/baseline-toggle/baseline-toggle.astro";
 import ChartCard from "../../../ui/chart-card/chart-card.astro";
@@ -95,6 +97,11 @@ interface Props {
   timeframe?: Timeframe | undefined;
   timeframeSource?: TimeframeSource | undefined;
   hasNonDefaultCookie?: boolean | undefined;
+  /**
+   * Students enrolled each fall and spring, when the enrollment-history flag
+   * is on; undefined renders nothing.
+   */
+  enrollment?: readonly EnrollmentPoint[] | undefined;
 }
 const {
   course,
@@ -108,6 +115,7 @@ const {
   timeframe = defaultTimeframe,
   timeframeSource = "default",
   hasNonDefaultCookie = false,
+  enrollment,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -1059,6 +1067,15 @@ const pickerLabels: ComparePickerLabels = {
                 </div>
               )}
             </div>
+          )}
+          {enrollment !== undefined && enrollment.length > 0 && (
+            <EnrollmentHistory
+              points={enrollment}
+              downloadName={buildDownloadStem([
+                courseListings.main.label,
+                "students-enrolled",
+              ])}
+            />
           )}
         </div>
         <aside class="rail">

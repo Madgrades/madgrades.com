@@ -46,6 +46,7 @@ import type {
   SearchView,
 } from "../../domain/listing/list-views.ts";
 import { noGrades, type Grades } from "../../domain/grades/grades.ts";
+import type { OfferingEnrollment } from "../../domain/course/enrollment-history.ts";
 import type { InstructorOffering } from "../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../domain/instructor/instructor-view.ts";
 import type { SubjectView } from "../../domain/subject/subject-view.ts";
@@ -58,6 +59,7 @@ import {
   gradesFromWire,
   instructorFromWire,
   instructorOfferingsFromWire,
+  offeringEnrollmentFromWire,
   searchViewFromWire,
   suggestFromWire,
   instructorPageFromWire,
@@ -414,6 +416,27 @@ export class VisitorApi {
             };
           }),
       ),
+    );
+  }
+
+  /**
+   * The enrollment in each of a course's offerings, every term, for the
+   * enrollment history. `id` is the course's UUID.
+   */
+  courseEnrollment(id: string): Promise<readonly OfferingEnrollment[]> {
+    return this.#cached(`course-enrollment:${id}`, (o) =>
+      readAll(async (skip) => {
+        const page = await this.#api.clients.courses.listCourseOfferings(
+          { parent: `courses/${id}`, pageSize: maxPageSize, skip },
+          o,
+        );
+        return {
+          items: page.courseOfferings.flatMap(
+            (offering) => offeringEnrollmentFromWire(offering) ?? [],
+          ),
+          total: page.totalSize,
+        };
+      }),
     );
   }
 

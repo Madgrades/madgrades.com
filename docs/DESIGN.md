@@ -20,7 +20,7 @@ Every v2 page follows these. The first one wins any conflict.
    goes below. An e2e spec checks the box against the first viewport.
 3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
    Filters button with a count badge, opening `FilterSheet`
-   (`v2/src/ui/filter-sheet/`, the overlay shell's bottom sheet). Without
+   (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
    JavaScript the filters stay a plain GET form.
 4. **Rows: identity, not grades.** Course rows show identity chips and a
    mini histogram, no GPA number, so lists don't encourage grade hunting.
@@ -157,8 +157,9 @@ reference, not a dashboard.
 | A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
 | Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
-| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones, inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
+| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
+| Menus anchored to a trigger: a dropdown on wide screens, a bottom sheet on phones | `<details data-overlay-menu>` with `OverlayMenuHead`, wired by `overlay-menu.ts` | `v2/src/ui/overlay-sheet/`, `v2/src/ui/primitives/overlay/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
 ### Usage rules
@@ -184,6 +185,28 @@ reference, not a dashboard.
   404 page.
 - No sign-in: the site has no accounts.
 
+### Header (owner, 2026-12-12)
+
+One header, `SiteHeader`, on every page, laid out the same way whatever
+the page, scroll position, Labs flags or NEW bar.
+
+- Phones (below 768px): the menu button is always first, on the left, at
+  the same x on every page. Elsewhere the logo is centred and the search
+  button is on the right, the most common mobile pattern (Material's top
+  app bar, most news and university sites). On /search the box is the
+  search, so the logo icon follows the menu and the box fills the rest of
+  the one row, with no search button.
+- A saved course adds a compact shortlist button (its count a badge on
+  the bookmark) just before the search button. The logo stays centred:
+  below 375px it drops its wordmark while that button shows.
+- Tablets (768px to 1119px): the menu button, the logo, then the box.
+- Desktop: the logo on the left, the search box, the links, the icons on
+  the right.
+- The Labs line and the NEW bar never move these sideways; the bar only
+  moves the header down.
+- Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
+  every page kind at 320px, 375px, a tablet and desktop.
+
 ### Footnotes (owner, 2026-12-11)
 
 A † is a footnote mark, and readers expect its footnote further down the
@@ -193,7 +216,7 @@ same page. So:
   fragment (`FootnoteRef`, whose `href` is typed `#...`). A dagger never
   navigates to another page. A footnote may link to more sources elsewhere.
 - The footnote starts with the same mark and names what it explains, such
-  as "† GPA calculation (PSYCH 202: Whole course, Fall 1996 to Spring 2026)",
+  as "† GPA calculation (PSYCH 202: All instructors, Fall 1996 to Spring 2026)",
   then shows the calculation and its sources. Its mark carries
   `data-footnote-mark`.
 - One mark, one footnote. Two footnotes on a page get † and ‡ (a compared
@@ -404,13 +427,22 @@ Writing rules:
   "seamless", "leverage").
 - Check the longest translation at a phone width (375px): labels may
   wrap to two lines, never truncate.
+- UW's course catalog (owner, 2026-12-12). Students don't recognize "the
+  Guide", UW-Madison's name for its catalog (guide.wisc.edu). The first
+  mention on a page says "UW-Madison's course catalog (the Guide)", or
+  "UW's course catalog" in tight places such as headings, chips and short
+  labels; later mentions say "the catalog". A source link reads "UW's
+  2026-27 course catalog, page 412" after "Source:". Never "the Guide" on
+  its own. Spanish: "el catálogo de cursos de UW-Madison (la Guía)", then
+  "el catálogo". Chinese: "威斯康星大学麦迪逊分校课程目录（Guide）", then "课程目录".
 
 Before and after, from the 2026-12-11 copy audit (#695):
 
 | Before | After |
 | --- | --- |
-| Cumulative (chart title) | Whole course |
+| Cumulative (chart title) | All semesters, all instructors |
 | Whole course (grade chart title, owner 2026-12-12) | All semesters, all instructors; Fall 2025, all instructors; All semesters, Chelsea Andrews |
+| Whole course (legend, GPA by term, tables, sources; owner 2026-12-12) | The series it stands against: "All instructors" beside an instructor, "All semesters" beside a semester, "All semesters, all instructors" beside both; GPA by term, Chelsea Andrews |
 | B to AB (beside the GPA) | between B and AB |
 | vs. COMP SCI | vs. COMP SCI average |
 | ~810 students/yr | ~810 students graded/yr |
@@ -436,8 +468,8 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | all semesters (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
-| Every instructor of a course | all instructors (grade chart title, instructor picker) | whole course |
+| Every semester we have | all semesters (a course's grade chart title and legend), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every instructor of a course | all instructors (grade chart title, legend, GPA by term, sources, instructor picker) | whole course |
 
 ### Translations
 
@@ -469,8 +501,7 @@ text uses CJK system fonts listed after the Latin web fonts in
 | --- | --- |
 | Press feedback on every tappable | `.button:active` and link hover styles in `global.css`; reviewed |
 | No color literals | review; literals live only in `v2/src/theme/` |
-| Back lands where expected | `e2e/back-contract.spec.ts`, one row per popup |
-| Every popup uses the one overlay shell | `v2/src/ui/overlay-sheet/overlay-shell.test.ts` |
+| Back lands where expected | back-contract e2e spec |
 | Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
 | Every calculation is typeset as MathML | `e2e/math-style.spec.ts` |
 | Charts and statistics rules; chart card parts | the pull request checklist (`.github/pull_request_template.md`); reviewed |

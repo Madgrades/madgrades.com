@@ -18,13 +18,19 @@ const controller = "ui/primitives/overlay/overlay-history.ts";
  * each. This list only shrinks: never add to it.
  */
 const notYetMoved: Readonly<Record<string, string>> = {
-  "ui/share-button/share-drawer.astro": "#809, share sheet",
-  "ui/share-button/share-drawer-controller.ts": "#809, share sheet",
-  "features/home/leave-site-dialog/leave-site-dialog.astro":
-    "#809, leave-site dialog",
-  "ui/page-corner/page-corner.astro": "#809, What's new peel",
-  "ui/page-corner/page-corner-controller.ts": "#809, What's new peel",
   "ui/site-header/site-header.astro": "#809, header search",
+};
+
+/**
+ * Popups that draw their own frame but open, close and take their history
+ * entry through the controller (`watchOverlay`), with the shell's close
+ * button. The What's new peel turns like a page from the header's corner,
+ * which a bottom sheet or card can't show. Never add to it: a new popup
+ * uses OverlaySheet.
+ */
+const ownFrame: Readonly<Record<string, string>> = {
+  "ui/page-corner/page-corner.astro":
+    "ui/page-corner/page-corner-controller.ts",
 };
 
 const rules: readonly { name: string; pattern: RegExp; home: string }[] = [
@@ -45,6 +51,7 @@ const rules: readonly { name: string; pattern: RegExp; home: string }[] = [
     pattern: /history\.pushState\(/,
     home: controller,
   },
+  { name: "history.back()", pattern: /history\.back\(/, home: controller },
 ];
 
 /** A file's code without its comments, which may name these freely. */
@@ -73,11 +80,25 @@ describe("the overlay shell", () => {
         (file) =>
           file !== rule.home &&
           !(file in notYetMoved) &&
+          !(rule.home === shell && file in ownFrame) &&
           rule.pattern.test(code(file)),
       );
       expect(offenders).toEqual([]);
     });
   }
+
+  it("wires each popup with its own frame through the controller", () => {
+    expect(Object.keys(ownFrame)).toEqual(["ui/page-corner/page-corner.astro"]);
+    for (const [markup, script] of Object.entries(ownFrame)) {
+      expect(code(markup), markup).toMatch(
+        /<dialog\b[^>]*\sdata-overlay-sheet\b/,
+      );
+      expect(code(markup), markup).toMatch(
+        /<button\b[^>]*class="overlay-sheet-close[^>]*\sdata-closes-sheet\b/,
+      );
+      expect(code(script), script).toMatch(/\bwatchOverlay\(/);
+    }
+  });
 
   it("has a back-contract row for each popup", () => {
     const spec = readFileSync(

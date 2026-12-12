@@ -15,7 +15,7 @@ export const comparePickerMessages = {
   },
   searchPlaceholder: /*i18n*/ {
     id: "comparePicker.searchPlaceholder",
-    message: "Search courses (e.g. MATH 340, Algorithms)",
+    message: "Search courses, e.g. MATH 340",
   },
   close: /*i18n*/ {
     id: "comparePicker.close",

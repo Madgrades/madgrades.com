@@ -7,7 +7,8 @@ export const courseRequisitesMessages = {
   },
   gloss: /*i18n*/ {
     id: "courseRequisites.gloss",
-    message: "Courses you need to take first, from UW's Guide",
+    message:
+      "Courses you need to take first, from UW's course catalog",
     comment: "One plain line under the Requisites heading, for first-years",
   },
   seeAll: /*i18n*/ {

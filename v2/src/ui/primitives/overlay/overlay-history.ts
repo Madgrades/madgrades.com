@@ -32,10 +32,116 @@ function overlays(): readonly HTMLDialogElement[] {
   ];
 }
 
+/** A popup that isn't a dialog, such as an anchored menu (overlay-menu.ts). */
+export interface TrackedPopup {
+  readonly id: string;
+  readonly isOpen: () => boolean;
+  readonly close: () => void;
+}
+
+const trackedPopups = new Set<TrackedPopup>();
+
 /** Whether a popup is open on its own history entry. */
 export function overlayEntryOnTop(): boolean {
   const id = overlayInState(history.state);
-  return id !== undefined && overlays().some((s) => s.id === id && s.open);
+  return (
+    id !== undefined &&
+    (overlays().some((s) => s.id === id && s.open) ||
+      [...trackedPopups].some((p) => p.id === id && p.isOpen()))
+  );
+}
+
+/**
+ * Gives a popup that isn't a dialog the same contract: Back closes it, and
+ * a choice made in it replaces its entry (`overlayEntryOnTop`). It calls
+ * `pushOverlayEntry` as it opens.
+ */
+export function trackPopup(popup: TrackedPopup): void {
+  watchPage();
+  trackedPopups.add(popup);
+}
+
+/**
+ * The opened popup's own history entry, so one Back closes it. A popup
+ * opened over an open menu takes the menu's entry and closes it, so the
+ * two never stack (one Back closes one popup, and none is left behind).
+ */
+export function pushOverlayEntry(id: string): void {
+  if (backPending) {
+    // A closed popup's Back hasn't landed yet: push once it has, or the
+    // Back would take this popup's entry instead.
+    queuedEntry = id;
+    return;
+  }
+  const current = overlayInState(history.state);
+  if (current === id) {
+    return;
+  }
+  // The menu may already be closing in this same tap, before its own
+  // toggle gives the entry back: take the entry either way.
+  const below = [...trackedPopups].find((popup) => popup.id === current);
+  if (below !== undefined) {
+    history.replaceState({ overlay: id } satisfies OverlayState, "");
+    below.close();
+    return;
+  }
+  // Not a client-side navigation: the URL stays the same.
+  // eslint-disable-next-line no-restricted-syntax
+  history.pushState({ overlay: id } satisfies OverlayState, "");
+}
+
+/**
+ * Gives back a popup's entry when it closed some other way than Back
+ * (Escape, a tap, a choice), so Back never stops at a popup that is gone.
+ */
+export function releaseOverlayEntry(id: string): void {
+  if (overlayInState(history.state) === id) {
+    backPending = true;
+    history.back();
+  }
+}
+
+/** A Back from `releaseOverlayEntry` that hasn't landed yet. */
+let backPending = false;
+/** A popup opened while that Back was on its way, waiting for its entry. */
+let queuedEntry: string | undefined;
+
+function onPopState(): void {
+  if (backPending) {
+    backPending = false;
+    const id = queuedEntry;
+    queuedEntry = undefined;
+    if (id !== undefined) {
+      pushOverlayEntry(id);
+      return;
+    }
+  }
+  syncWithHistory();
+}
+
+/**
+ * Loads `href` in place of the page's own entry once the open popup's
+ * entry is gone: for a choice that saves a setting and comes back to this
+ * page, so Back goes to the page before, not to this page again.
+ */
+export function replacePageAfterOverlay(href: string): void {
+  addEventListener(
+    "popstate",
+    () => {
+      location.replace(href);
+    },
+    { once: true },
+  );
+  history.back();
+}
+
+/** Holds the page still behind a phone sheet (overlay-sheet-open.css). */
+export function setPageHeld(held: boolean): void {
+  if (held) {
+    document.documentElement.classList.add(openClass);
+  } else if (!overlays().some((sheet) => sheet.open)) {
+    document.documentElement.classList.remove(openClass);
+  }
 }
 
 const openClass = "overlay-sheet-open";
@@ -79,14 +185,20 @@ function bindSheetViewport(sheet: HTMLDialogElement): () => void {
 
 const viewportCleanups = new WeakMap<HTMLDialogElement, () => void>();
 
-/** The shell's open-state CSS, handed over by `watchOverlays`. */
+/** The shell's open-state CSS (overlay-sheet-open.css), handed over by
+ * `watchOverlay` or `setOverlayStyles`. */
 let openStyles = "";
+
+/** Hands over the shell's open-state CSS for popups that aren't dialogs. */
+export function setOverlayStyles(styles: string): void {
+  openStyles = styles;
+}
 
 /**
  * Adds the open state's styles as the first popup opens: every page with a
  * shell would otherwise carry them in its 20 KB CSS budget.
  */
-function ensureSheetStyles(): void {
+export function ensureSheetStyles(): void {
   if (
     openStyles === "" ||
     document.querySelector("style[data-overlay-sheet-styles]") !== null
@@ -142,10 +254,8 @@ export function openOverlay(
       input.click();
     }
   }
-  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2), not
-  // a client-side navigation: the URL stays the same.
-  // eslint-disable-next-line no-restricted-syntax
-  history.pushState({ overlay: sheet.id } satisfies OverlayState, "");
+  // The popup's own entry, so Back closes it (CLAUDE.md, UI rule 2).
+  pushOverlayEntry(sheet.id);
 }
 
 /**
@@ -165,12 +275,32 @@ export function requestOverlayClose(sheet: HTMLDialogElement): void {
   }
 }
 
+/**
+ * Escape in a combobox whose list is already closed. A search field takes
+ * Escape to clear itself, and the field has to prevent that, which also
+ * stops the dialog's own cancel; so the popup around it closes here, as
+ * Escape anywhere else in it would. Says whether there was one to close.
+ */
+export function closeOverlayAround(field: Element): boolean {
+  const sheet = field.closest<HTMLDialogElement>("dialog[data-overlay-sheet]");
+  if (sheet?.open !== true) {
+    return false;
+  }
+  requestOverlayClose(sheet);
+  return true;
+}
+
 /** Closes every popup the current history entry doesn't hold open. */
 function syncWithHistory(): void {
   const id = overlayInState(history.state);
   for (const sheet of overlays()) {
     if (sheet.open && sheet.id !== id) {
       sheet.close();
+    }
+  }
+  for (const popup of trackedPopups) {
+    if (popup.isOpen() && popup.id !== id) {
+      popup.close();
     }
   }
 }
@@ -188,53 +318,18 @@ export function formSubmissionUrl(form: HTMLFormElement): string {
   return url.href;
 }
 
-/**
- * Wires up the shell popups on this page and their open buttons. `styles`
- * is the shell's open-state CSS, added when the first one opens.
- */
-export function watchOverlays(styles: string): void {
-  openStyles = styles;
-  // A popup an island opened before this ran gets its styles now.
-  if (overlays().some((sheet) => sheet.open)) {
-    ensureSheetStyles();
+let pageWatched = false;
+
+/** The listeners every page with popups needs once. */
+function watchPage(): void {
+  if (pageWatched) {
+    return;
   }
+  pageWatched = true;
   // A reload on a popup's entry starts with it closed; drop the stale
   // entry's state so opening it again pushes one fresh entry.
   if (overlayInState(history.state) !== undefined) {
     history.replaceState(null, "");
-  }
-  for (const sheet of overlays()) {
-    for (const button of document.querySelectorAll<HTMLButtonElement>(
-      `[data-opens-sheet="${sheet.id}"]`,
-    )) {
-      button.addEventListener("click", () => {
-        openOverlay(sheet, { focusPicker: button.dataset.focusPicker });
-      });
-    }
-    sheet.addEventListener("close", () => {
-      delete sheet.dataset.closing;
-      delete sheet.dataset.activePicker;
-      viewportCleanups.get(sheet)?.();
-      viewportCleanups.delete(sheet);
-    });
-    for (const button of sheet.querySelectorAll<HTMLButtonElement>(
-      "[data-closes-sheet]",
-    )) {
-      button.addEventListener("click", () => {
-        requestOverlayClose(sheet);
-      });
-    }
-    // Escape.
-    sheet.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      requestOverlayClose(sheet);
-    });
-    // A tap on the backdrop, outside the sheet's box.
-    sheet.addEventListener("click", (event) => {
-      if (event.target === sheet) {
-        requestOverlayClose(sheet);
-      }
-    });
   }
   // A GET form sent from an open popup takes its entry, so Back goes to
   // the page before, not to the popup. Forms that send themselves (the
@@ -252,7 +347,75 @@ export function watchOverlays(styles: string): void {
       location.replace(formSubmissionUrl(form));
     }
   });
-  addEventListener("popstate", syncWithHistory);
+  addEventListener("popstate", onPopState);
   // Back from the next page restores this one as it was left.
   addEventListener("pageshow", syncWithHistory);
+}
+
+/**
+ * Wires one popup: its close buttons (`data-closes-sheet`), Escape, a tap
+ * on the backdrop, and its history entry when something else closes it,
+ * such as a `<form method="dialog">` button. For a popup that draws its
+ * own frame (the What's new peel); OverlaySheet's are wired by
+ * `watchOverlays`. `styles` is the shell's open-state CSS, added when the
+ * first popup opens, which also styles the shared close button.
+ */
+export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
+  openStyles = styles;
+  // A popup an island opened before this ran gets its styles now.
+  if (sheet.open) {
+    ensureSheetStyles();
+  }
+  watchPage();
+  sheet.addEventListener("close", () => {
+    // A Back already on its way takes the entry; a second would leave
+    // the page.
+    const goingBack = sheet.dataset.closing !== undefined;
+    delete sheet.dataset.closing;
+    delete sheet.dataset.activePicker;
+    viewportCleanups.get(sheet)?.();
+    viewportCleanups.delete(sheet);
+    // Closed without Back: take its entry off too, so Back never stops
+    // at a popup that is gone.
+    if (!goingBack && overlayInState(history.state) === sheet.id) {
+      history.back();
+    }
+  });
+  for (const button of sheet.querySelectorAll<HTMLButtonElement>(
+    "[data-closes-sheet]",
+  )) {
+    button.addEventListener("click", () => {
+      requestOverlayClose(sheet);
+    });
+  }
+  // Escape.
+  sheet.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    requestOverlayClose(sheet);
+  });
+  // A tap on the backdrop, outside the sheet's box.
+  sheet.addEventListener("click", (event) => {
+    if (event.target === sheet) {
+      requestOverlayClose(sheet);
+    }
+  });
+}
+
+/**
+ * Wires up OverlaySheet's popups on this page and their open buttons.
+ * `styles` is the shell's open-state CSS, added when the first one opens.
+ */
+export function watchOverlays(styles: string): void {
+  for (const sheet of document.querySelectorAll<HTMLDialogElement>(
+    "dialog.overlay-sheet",
+  )) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>(
+      `[data-opens-sheet="${sheet.id}"]`,
+    )) {
+      button.addEventListener("click", () => {
+        openOverlay(sheet, { focusPicker: button.dataset.focusPicker });
+      });
+    }
+    watchOverlay(sheet, styles);
+  }
 }

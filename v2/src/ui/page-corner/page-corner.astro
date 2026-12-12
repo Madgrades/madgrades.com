@@ -3,7 +3,8 @@
 // back to show a tinted page with the latest What's new entries. On the
 // beta site (`welcome`) the first visit opens it once with a short welcome
 // and the launch highlights. page-corner-controller.ts adds its styles
-// (page-corner.css), shows it, opens it, and keeps the unseen dot and Back.
+// (page-corner.css), shows it, and keeps the unseen dot; it opens and closes
+// through the overlay shell's controller, with the shell's close button.
 // It is an enhancement: every page's CSS budget is spent, and without
 // JavaScript the footer's What's new link is the way in.
 import { t } from "../../i18n/i18n.ts";
@@ -49,6 +50,7 @@ const latestId = whatsNewEntries[0]?.id ?? "";
   id="whats-new-peel"
   aria-labelledby="peel-title"
   data-peel
+  data-overlay-sheet
   data-mode="latest"
   data-welcome={welcome ? "" : undefined}
 >
@@ -65,12 +67,11 @@ const latestId = whatsNewEntries[0]?.id ?? "";
             </h2>
           )}
           <button
-            class="peel-close"
+            class="overlay-sheet-close peel-close"
             type="button"
-            aria-label={t(m.close)}
-            data-peel-close
+            data-closes-sheet
           >
-            <Icon name="close" size={18} />
+            <Icon name="close" size={20} label={t(m.close)} />
           </button>
         </div>
         <ol class="peel-entries" data-for="latest">

@@ -19,7 +19,6 @@ import TermReportScript from "../term-report-link/term-report-script.astro";
 import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
 import { trendMarks } from "../gpa-trend/trend-marks.ts";
 import PandemicBand from "../pandemic-band/pandemic-band.astro";
-import PandemicKey from "../pandemic-band/pandemic-key.astro";
 import { pandemicBand } from "../pandemic-band/pandemic-band.ts";
 import {
   barsMarkup,
@@ -28,6 +27,7 @@ import {
   xTicksMarkup,
   type GpaColumn,
 } from "./gpa-chart-rows.ts";
+import GpaChartKey from "./gpa-chart-key.astro";
 import { gpaChartMessages as m } from "./gpa-chart.messages.ts";
 import type { GpaSeries } from "./gpa-series.ts";
 import { gpaAxis, zoomedGpaAxis } from "./gpa-scale.ts";
@@ -168,6 +168,12 @@ const drawn = series.map((s, seriesIndex) => {
   });
   return { ...s, bars };
 });
+
+// What the key names: each way some term is drawn differently.
+const drawnFew = drawn.flatMap((s) => s.bars.map((bar) => bar.few));
+const keyFew = drawnFew.includes(true);
+const keyEnough = drawnFew.includes(false);
+const keyWindow = hasWindow && terms.some((_, index) => !inWindowAt(index));
 
 const idPrefix = `gpa-${crypto.randomUUID().slice(0, 8)}`;
 const comparePatternId = `${idPrefix}-compare-stripe`;
@@ -326,7 +332,13 @@ const tableRowsHtml = tableRowsMarkup({
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
   </div>
   <div class="x-ticks" aria-hidden="true" set:html={xTicksHtml} />
-  {band !== undefined && <PandemicKey />}
+  <GpaChartKey
+    pandemic={band !== undefined}
+    window={keyWindow}
+    enough={keyEnough}
+    few={keyFew}
+    paired={paired}
+  />
   <div class="visually-hidden">
     <table>
       <thead>
@@ -335,7 +347,12 @@ const tableRowsHtml = tableRowsMarkup({
             {t(m.term)}
           </th>
           {series.map((s) => (
-            <th scope="col">{s.name}</th>
+            <>
+              <th scope="col">{s.name}</th>
+              <th scope="col">
+                {paired ? t(m.tableGradesOf, { name: s.name }) : t(m.tableGrades)}
+              </th>
+            </>
           ))}
           {hasSources && <th scope="col">{t(m.source)}</th>}
         </tr>
@@ -484,7 +501,7 @@ const tableRowsHtml = tableRowsMarkup({
   }
 
   /* Under the rotated term labels, centred like the legend. */
-  .pandemic-key:is(.gpa-chart *) {
+  .gpa-key:is(.gpa-chart *) {
     grid-row: 4;
     grid-column: 1 / -1;
     justify-content: center;

@@ -24,6 +24,36 @@ export const gpaChartMessages = {
     id: "gpaChart.tipNoGrades",
     message: "{name}: no grades",
   },
+  tableGrades: /*i18n*/ {
+    id: "gpaChart.tableGrades",
+    message: "Grades",
+    comment:
+      "Column header in GPA by term's table: how many A to F grades each term's GPA rests on.",
+  },
+  tableGradesOf: /*i18n*/ {
+    id: "gpaChart.tableGradesOf",
+    message: "{name} grades",
+    comment:
+      "The same column header when the table compares two series, such as 'Whole course grades'.",
+  },
+  keyWindow: /*i18n*/ {
+    id: "gpaChart.keyWindow",
+    message: "Your timeframe",
+    comment:
+      "Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.",
+  },
+  keyEnough: /*i18n*/ {
+    id: "gpaChart.keyEnough",
+    message: "{count}+ grades",
+    comment:
+      "Key under GPA by term beside a filled dot or solid bar: a term whose GPA rests on {count} (30) or more A to F grades. Keep it short.",
+  },
+  keyFew: /*i18n*/ {
+    id: "gpaChart.keyFew",
+    message: "Under {count} grades",
+    comment:
+      "Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.",
+  },
   summary: /*i18n*/ {
     id: "gpaChart.summary",
     message: "Average GPA by term, from {first} to {last}.",

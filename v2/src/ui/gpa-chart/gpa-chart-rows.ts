@@ -13,7 +13,7 @@ import {
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { fewGradesBelow } from "../../domain/grades/grades.ts";
-import { formatShortGpa } from "../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
@@ -194,7 +194,10 @@ export function tableRowsMarkup(table: {
         citeHref === undefined
           ? undefined
           : markup`<a class="term-cite" href="${citeHref}" aria-label="${t(m.termCiteAria, { term: termLabel })}">${termFootnoteMark}</a>`;
-      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td>`;
+      // The grades each GPA rests on, which the key's hollow dot and faded
+      // bar refer to; blank with no grades, never 0.
+      const graded = value === undefined ? undefined : s.graded[index];
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}">${graded === undefined ? "" : formatCompactCount(graded)}</td>`;
     });
     const sourceCell = table.hasSources
       ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(

@@ -58,7 +58,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/termCode=1252/);
     await expect(
       page
-        .getByText("Introduction to Algorithms: whole course vs. Fall 2024")
+        .getByText("Introduction to Algorithms: Fall 2024, all instructors")
         .first(),
     ).toBeVisible();
     // The headline is the filtered semester's GPA, named for it.
@@ -84,7 +84,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(/instructorId=0006043085/);
     await expect(
       page
-        .getByText("Introduction to Algorithms: whole course vs. MARC RENAULT")
+        .getByText("Introduction to Algorithms: All semesters, MARC RENAULT")
         .first(),
     ).toBeVisible();
     await expect(

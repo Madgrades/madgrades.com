@@ -24,7 +24,10 @@ test.describe(
         courses.locator(".levels").getByText("Not offered since"),
       ).toHaveCount(0);
       await expect(olderSummary).toHaveText(
-        "Not offered since 2023 (3 courses)",
+        "Not offered in the last 3 years (3 courses)",
+      );
+      await expect(courses.locator(".catalog-summary .count")).toHaveText(
+        "4 courses",
       );
       await expect(older).not.toHaveAttribute("open");
       await expect(older.locator(".course-card").first()).toBeHidden();

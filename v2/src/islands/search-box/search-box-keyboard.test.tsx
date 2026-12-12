@@ -114,8 +114,13 @@ describe("SearchBox catalog designation lists", () => {
     clearSuggestionCache();
   });
 
-  it("suggests a list as a group of its own, after instructors, opening the list", async () => {
-    const client = api([linearAlgebra], [], [renault], [socialScience]);
+  it("puts a list the words name outright first, above the courses", async () => {
+    const client = api(
+      [algorithmsWithGrades, linearAlgebra],
+      [],
+      [renault],
+      [socialScience],
+    );
     renderBox(client, "header", true);
     const input = await typeQuery("gen ed social");
     expect(client.askedForDesignations).toEqual([true]);
@@ -129,13 +134,30 @@ describe("SearchBox catalog designation lists", () => {
     expect(
       screen.getByRole("group", { name: "Lists from the course catalog" }),
     ).toContainElement(option);
-    // The last option drawn, reached by the arrows like the others.
+    // The first option drawn and the first the arrows reach; the top
+    // course's preview card comes next.
+    const drawn = screen.getAllByRole("option");
+    expect(drawn[0]).toBe(option);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(activeOption(input)).toBe(option);
+    expect(option).toHaveAttribute("aria-selected", "true");
+    expect(option).toHaveAttribute("tabindex", "-1");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(activeOption(input)).toBe(drawn[1]);
+    expect(drawn[1]).toHaveClass("search-box-live");
+  });
+
+  it("keeps a list after the courses when a word only partly matches", async () => {
+    const client = api([linearAlgebra], [], [renault], [socialScience]);
+    renderBox(client, "header", true);
+    const input = await typeQuery("gen ed soc");
+    const option = screen.getByRole("option", {
+      name: "Gen Ed: Social & Behavioral Science 691 courses",
+    });
     const drawn = screen.getAllByRole("option");
     expect(drawn.at(-1)).toBe(option);
     fireEvent.keyDown(input, { key: "ArrowUp" });
     expect(activeOption(input)).toBe(option);
-    expect(option).toHaveAttribute("aria-selected", "true");
-    expect(option).toHaveAttribute("tabindex", "-1");
   });
 
   it("opens the list on Enter", async () => {

@@ -47,6 +47,37 @@ export function designationName(
     .replace(/\{value\}/, () => value);
 }
 
+function words(text: string): readonly string[] {
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
+}
+
+/**
+ * Whether the lists lead the suggestions, above the courses: every word
+ * typed is a whole word of one list's category, plain label or value, as
+ * in "gen ed social" or "comm b". A partial word ("gen ed soc") is a weak
+ * match, so the lists stay after the courses.
+ */
+export function designationsLead(
+  query: string,
+  designations: readonly DesignationList[],
+  texts: DesignationTexts,
+): boolean {
+  const typed = words(query);
+  return (
+    typed.length > 0 &&
+    designations.some((designation) => {
+      const { label, value } = designationLabel(designation, texts);
+      const own = new Set(
+        words(`${designation.category} ${label} ${value} ${designation.value}`),
+      );
+      return typed.every((word) => own.has(word));
+    })
+  );
+}
+
 /**
  * The search box's group of catalog designation lists (Labs,
  * `catalog-tags`): one option per list, named as its course page row names

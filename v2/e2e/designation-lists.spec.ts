@@ -137,6 +137,10 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
       name: "Gen Ed: Social & Behavioral Science 8 courses",
     });
     await expect(option).toBeVisible();
+    // The words name the list outright, so it leads the suggestions.
+    await expect(page.getByRole("option").first()).toHaveAccessibleName(
+      "Gen Ed: Social & Behavioral Science 8 courses",
+    );
     await option.click();
     await expect(page).toHaveURL(socialList);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);

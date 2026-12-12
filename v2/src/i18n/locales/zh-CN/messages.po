@@ -218,16 +218,22 @@ msgstr "{count, plural, other {共 # 位教师}}"
 msgid "whereToStart.laterCourses"
 msgstr "{count, plural, other {# 门后续课程以它为基础}}，{subjects, plural, other {分布在 # 个学科}}"
 
-#. Line under the heading of the list of majors
+#. Count beside the heading of the list of majors: every major in the newest Undergraduate Guide
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.subtitle"
-msgstr "最新 Undergraduate Guide 中共有 {count, plural, other {# 个专业}}。打开一个专业，查看它要求的课程。"
+msgstr "{count, plural, other {共 # 个专业}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
 msgstr "{count, plural, other {# 位匹配的教师}}"
+
+#. Line under the heading of the list of majors while the filter is in use: how many majors match it
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.matchingCount"
+msgstr "{count, plural, other {# 个匹配专业}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -1503,6 +1509,12 @@ msgstr "清除"
 msgid "prerequisites.clear"
 msgstr "清除"
 
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
+msgstr "清除"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.clear"
@@ -2161,6 +2173,12 @@ msgstr "按 {term} 筛选"
 msgid "instructorsDir.searchPlaceholder"
 msgstr "按教师姓名筛选"
 
+#. Placeholder of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchPlaceholder"
+msgstr "按专业或学院筛选"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchPlaceholder"
@@ -2176,6 +2194,12 @@ msgstr "按 {name} 筛选图表"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "筛选课程"
+
+#. Accessible label of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchLabel"
+msgstr "筛选专业"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -3019,7 +3043,7 @@ msgstr "专业"
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.heading"
-msgstr "专业（A 到 Z）"
+msgstr "专业"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3287,6 +3311,12 @@ msgstr "未公布成绩"
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "没有匹配的教师。"
+
+#. Shown on the list of majors when the filter matches none
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.empty"
+msgstr "未找到专业。"
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4061,6 +4091,12 @@ msgstr "正在保存..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "搜索"
+
+#. Hidden button that applies the filter on the list of majors without JavaScript
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchButton"
 msgstr "搜索"
 
 #. js-lingui-explicit-id

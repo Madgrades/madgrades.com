@@ -1,8 +1,8 @@
 /**
- * Instant client-side filter for the `/subjects` directory. Matching runs on
- * the already-rendered subject rows with zero network requests, with the
- * same matcher as the server render, and keeps `?q=...` in sync via
- * `history.replaceState`.
+ * Instant client-side filter for the directories filtered in the page
+ * (/subjects, /majors). Matching runs on the already-rendered rows with zero
+ * network requests, with the same matcher as the server render, and keeps
+ * `?q=...` in sync via `history.replaceState`.
  */
 import {
   markSegments,
@@ -43,8 +43,8 @@ export function setMarks(el: HTMLElement, ranges: readonly MatchRange[]): void {
   );
 }
 
-/** Next `/subjects` URL with `?q=...` updated and stale letter hashes cleared. */
-export function subjectsFilterUrl(currentHref: string, query: string): string {
+/** Next URL with `?q=...` updated and stale letter hashes cleared. */
+export function directoryFilterUrl(currentHref: string, query: string): string {
   const url = new URL(currentHref);
   const trimmed = query.trim();
   url.searchParams.delete("query");
@@ -72,23 +72,19 @@ export function formatFilteredCount(
   return templates.other.replace("0", String(visible));
 }
 
-/** Wires instant filtering on `/subjects`; returns a cleanup function. */
-export function watchSubjectsFilter(root: ParentNode = document): () => void {
-  const form = root.querySelector<HTMLFormElement>(
-    "form[data-subjects-filter]",
-  );
+/** Wires instant filtering on a local directory; returns a cleanup function. */
+export function watchDirectoryFilter(root: ParentNode = document): () => void {
+  const form = root.querySelector<HTMLFormElement>("form[data-local-filter]");
   const input = form?.querySelector<HTMLInputElement>('input[name="q"]');
   if (form === null || input === null || input === undefined) {
     return () => undefined;
   }
 
-  const clear = form.querySelector<HTMLElement>("[data-subjects-clear]");
-  const countEl = root.querySelector<HTMLElement>("[data-subjects-count]");
-  const emptyEl = root.querySelector<HTMLElement>("[data-subjects-empty]");
-  const lettersNav = root.querySelector<HTMLElement>("[data-subjects-letters]");
-  const groups = [
-    ...root.querySelectorAll<HTMLElement>("[data-subject-group]"),
-  ];
+  const clear = form.querySelector<HTMLElement>("[data-local-clear]");
+  const countEl = root.querySelector<HTMLElement>("[data-local-count]");
+  const emptyEl = root.querySelector<HTMLElement>("[data-local-empty]");
+  const lettersNav = root.querySelector<HTMLElement>("[data-local-letters]");
+  const groups = [...root.querySelectorAll<HTMLElement>("[data-local-group]")];
   const letterLinks = new Map<string, HTMLElement>();
   for (const link of root.querySelectorAll<HTMLElement>("[data-letter-link]")) {
     const letter = link.dataset.letterLink;
@@ -104,7 +100,7 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
   };
 
   const rows = groups.map((group) =>
-    [...group.querySelectorAll<HTMLElement>("[data-subject-item]")].map(
+    [...group.querySelectorAll<HTMLElement>("[data-local-item]")].map(
       (item) => ({
         item,
         code: item.querySelector<HTMLElement>("[data-row-code]"),
@@ -119,7 +115,7 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
       .map(({ item, code, name }) => [
         code?.textContent ?? "",
         name?.textContent ?? "",
-        item.dataset.subjectCode ?? "",
+        item.dataset.matchExtra ?? "",
       ]),
   );
   for (const { code, name } of rows.flat()) {
@@ -179,7 +175,7 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
     }
 
     if (syncUrl) {
-      const nextUrl = subjectsFilterUrl(window.location.href, value);
+      const nextUrl = directoryFilterUrl(window.location.href, value);
       const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
       if (nextUrl !== currentUrl) {
         window.history.replaceState(null, "", nextUrl);

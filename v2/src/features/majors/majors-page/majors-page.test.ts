@@ -1,0 +1,59 @@
+import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { describe, expect, it } from "vitest";
+import type { MajorSummary } from "../../../domain/program/major.ts";
+import { withLocale } from "../../../i18n/i18n.ts";
+import MajorsPage from "./majors-page.astro";
+
+const major = (name: string, school: string, page?: number): MajorSummary => ({
+  slug: name.toLowerCase().replace(/\W+/g, "-"),
+  name,
+  degree: "BS",
+  school,
+  page,
+});
+
+const majors = [
+  major("Economics, BS", "College of Letters & Science"),
+  major("Computer Sciences, BS", "College of Letters & Science"),
+  major("Art, BS", "", 12),
+  major("Art, BS", "", 40),
+  major("Biology, BS", ""),
+];
+
+const render = (query = "") =>
+  withLocale("en", async () => {
+    const container = await AstroContainer.create();
+    return container.renderToString(MajorsPage, {
+      props: { majors, query },
+    });
+  });
+
+describe("MajorsPage", () => {
+  it("lists majors A to Z under letters in the shared directory chrome", async () => {
+    const html = await render();
+    expect(html).toContain("<h1");
+    expect(html).toContain("5 majors");
+    expect(html).toContain('action="/majors"');
+    expect(html).toContain("data-local-filter");
+    expect(html).toContain('href="#letter-A"');
+    const order = ["Art, BS", "Biology, BS", "Computer Sciences", "Economics"];
+    const at = order.map((name) => html.indexOf(name));
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+
+  it("says which school offers a major, or its Guide page for a shared name", async () => {
+    const html = await render();
+    expect(html).toContain("College of Letters &amp; Science");
+    expect(html).toContain("Guide page 12");
+    expect(html).toContain("Guide page 40");
+    // Biology's name is its own, and its school unknown: no line.
+    expect(html).not.toMatch(/Biology, BS<\/span><span class="note/);
+  });
+
+  it("filters and marks for ?q=, typos included", async () => {
+    const html = await render("computr");
+    expect(html).toContain("1 matching major");
+    expect(html).toMatch(/<mark[^>]*>Computer<\/mark> Sciences, BS/);
+    expect(html).toMatch(/<li[^>]*data-local-item[^>]*hidden/);
+  });
+});

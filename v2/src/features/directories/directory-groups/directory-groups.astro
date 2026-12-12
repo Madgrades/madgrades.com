@@ -1,0 +1,117 @@
+---
+// A local directory's rows (/subjects, /majors): A to Z under letters, or
+// one ranked list, in two columns on wide screens, marked up for the
+// in-page filter (`directory-filter.ts`), which shows, hides and marks them.
+import type { ComponentProps } from "astro/types";
+import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
+
+export interface DirectoryGroupRow {
+  readonly visible: boolean;
+  /** Text the filter matches but the row doesn't show, such as a number. */
+  readonly extra: string;
+  readonly row: ComponentProps<typeof DirectoryRow>;
+}
+
+export interface DirectoryGroup {
+  /** The letter heading, or empty for one ranked list without letters. */
+  readonly letter: string;
+  readonly visible: boolean;
+  readonly rows: readonly DirectoryGroupRow[];
+}
+
+interface Props {
+  groups: readonly DirectoryGroup[];
+  /** Shown when the filter leaves no rows. */
+  empty: string;
+}
+const { groups, empty } = Astro.props;
+const anyVisible = groups.some((group) => group.visible);
+---
+
+<p class="empty" data-local-empty hidden={anyVisible}>
+  {empty}
+</p>
+
+{groups.length > 0 && (
+  <div class="groups">
+    {groups.map((group) => (
+      <section
+        class="group"
+        id={group.letter === "" ? undefined : `letter-${group.letter}`}
+        data-local-group
+        data-letter={group.letter === "" ? undefined : group.letter}
+        hidden={!group.visible}
+      >
+        {group.letter !== "" && <h2 class="group-letter">{group.letter}</h2>}
+        <ol class:list={["index", { ranked: group.letter === "" }]}>
+          {group.rows.map((entry) => (
+            <li
+              data-local-item
+              data-match-extra={entry.extra === "" ? undefined : entry.extra}
+              hidden={!entry.visible}
+            >
+              <DirectoryRow {...entry.row} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+)}
+
+<script>
+  import { watchDirectoryFilter } from "../directory-filter/directory-filter.ts";
+  watchDirectoryFilter();
+</script>
+
+<style>
+  .groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .group {
+    scroll-margin-top: var(--space-5);
+  }
+
+  .group-letter {
+    margin: 0 0 var(--space-2);
+    padding-bottom: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    color: var(--color-link-accent);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .index {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A ranked list reads top to bottom, not across two columns. */
+  .index.ranked {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 44rem;
+  }
+
+  .empty {
+    color: var(--color-text-muted);
+  }
+
+  .group[hidden],
+  .empty[hidden],
+  .index li[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .index {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

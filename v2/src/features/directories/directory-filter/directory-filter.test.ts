@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   formatFilteredCount,
   setMarks,
-  subjectsFilterUrl,
-  watchSubjectsFilter,
-} from "./subjects-filter.ts";
+  directoryFilterUrl,
+  watchDirectoryFilter,
+} from "./directory-filter.ts";
 
 describe("setMarks", () => {
   it("marks text with < and & as text, not markup", () => {
@@ -19,19 +19,19 @@ describe("setMarks", () => {
   });
 });
 
-describe("subjectsFilterUrl", () => {
+describe("directoryFilterUrl", () => {
   it("sets and clears q while preserving other query parameters", () => {
-    expect(subjectsFilterUrl("https://madgrades.com/subjects", "comp")).toBe(
+    expect(directoryFilterUrl("https://madgrades.com/subjects", "comp")).toBe(
       "/subjects?q=comp",
     );
     expect(
-      subjectsFilterUrl(
+      directoryFilterUrl(
         "https://madgrades.com/subjects?lang=zh-CN#letter-M",
         "comp",
       ),
     ).toBe("/subjects?lang=zh-CN&q=comp");
     expect(
-      subjectsFilterUrl(
+      directoryFilterUrl(
         "https://madgrades.com/subjects?q=comp&lang=zh-CN",
         "  ",
       ),
@@ -58,7 +58,7 @@ describe("formatFilteredCount", () => {
   });
 });
 
-describe("watchSubjectsFilter", () => {
+describe("watchDirectoryFilter", () => {
   let cleanup: (() => void) | undefined;
 
   afterEach(() => {
@@ -72,29 +72,29 @@ describe("watchSubjectsFilter", () => {
     window.history.replaceState(null, "", "/subjects");
     document.body.innerHTML = `
       <div class="subjects-directory">
-        <p data-subjects-count data-count-all="3 subjects A to Z" data-count-one="1 matching subject" data-count-other="0 matching subjects">3 subjects A to Z</p>
-        <form data-subjects-filter action="/subjects" method="get">
+        <p data-local-count data-count-all="3 subjects A to Z" data-count-one="1 matching subject" data-count-other="0 matching subjects">3 subjects A to Z</p>
+        <form data-local-filter action="/subjects" method="get">
           <input name="q" value="" />
           <button type="submit">Search</button>
-          <a href="/subjects" data-subjects-clear hidden>Clear</a>
+          <a href="/subjects" data-local-clear hidden>Clear</a>
         </form>
-        <nav data-subjects-letters>
+        <nav data-local-letters>
           <a data-letter-link="C" href="#letter-C">C</a>
           <a data-letter-link="M" href="#letter-M">M</a>
         </nav>
-        <p data-subjects-empty hidden>No subjects found.</p>
-        <section data-subject-group data-letter="C">
+        <p data-local-empty hidden>No subjects found.</p>
+        <section data-local-group data-letter="C">
           <ol>
-            <li data-subject-item data-subject-code="266"><a><span data-row-code>COMP SCI</span><span data-row-name>Computer Sciences</span></a></li>
-            <li data-subject-item data-subject-code="201"><a><span data-row-code>CNSR SCI</span><span data-row-name>Consumer Science</span></a></li>
+            <li data-local-item data-match-extra="266"><a><span data-row-code>COMP SCI</span><span data-row-name>Computer Sciences</span></a></li>
+            <li data-local-item data-match-extra="201"><a><span data-row-code>CNSR SCI</span><span data-row-name>Consumer Science</span></a></li>
           </ol>
         </section>
-        <section data-subject-group data-letter="M">
-          <ol><li data-subject-item data-subject-code="600"><a><span data-row-code>MATH</span><span data-row-name>Mathematics</span></a></li></ol>
+        <section data-local-group data-letter="M">
+          <ol><li data-local-item data-match-extra="600"><a><span data-row-code>MATH</span><span data-row-name>Mathematics</span></a></li></ol>
         </section>
       </div>
     `;
-    cleanup = watchSubjectsFilter(document);
+    cleanup = watchDirectoryFilter(document);
   }
 
   function requireEl<T extends HTMLElement>(
@@ -111,9 +111,9 @@ describe("watchSubjectsFilter", () => {
   it("filters rendered rows immediately on input, updates count, empty state and URL", () => {
     mountDom();
     const input = requireEl('input[name="q"]', HTMLInputElement);
-    const count = requireEl("[data-subjects-count]", HTMLElement);
-    const empty = requireEl("[data-subjects-empty]", HTMLElement);
-    const clear = requireEl("[data-subjects-clear]", HTMLAnchorElement);
+    const count = requireEl("[data-local-count]", HTMLElement);
+    const empty = requireEl("[data-local-empty]", HTMLElement);
+    const clear = requireEl("[data-local-clear]", HTMLAnchorElement);
     const groupC = requireEl('[data-letter="C"]', HTMLElement);
     const groupM = requireEl('[data-letter="M"]', HTMLElement);
     const linkM = requireEl('[data-letter-link="M"]', HTMLElement);

@@ -218,16 +218,22 @@ msgstr "{count, plural, one {# profesor} other {# profesores}}"
 msgid "whereToStart.laterCourses"
 msgstr "{count, plural, one {# curso posterior se basa en él} other {# cursos posteriores se basan en él}}, {subjects, plural, one {en # materia} other {en # materias}}"
 
-#. Line under the heading of the list of majors
+#. Count beside the heading of the list of majors: every major in the newest Undergraduate Guide
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.subtitle"
-msgstr "{count, plural, one {# carrera} other {# carreras}} en la Undergraduate Guide más reciente. Abre una para ver los cursos que pide."
+msgstr "{count, plural, one {# carrera} other {# carreras}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
 msgstr "{count, plural, one {# profesor coincidente} other {# profesores coincidentes}}"
+
+#. Line under the heading of the list of majors while the filter is in use: how many majors match it
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.matchingCount"
+msgstr "{count, plural, one {# carrera coincidente} other {# carreras coincidentes}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -1503,6 +1509,12 @@ msgstr "Limpiar"
 msgid "prerequisites.clear"
 msgstr "Borrar"
 
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
+msgstr "Borrar"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.clear"
@@ -2161,6 +2173,12 @@ msgstr "Filtrar por {term}"
 msgid "instructorsDir.searchPlaceholder"
 msgstr "Filtrar por nombre del profesor"
 
+#. Placeholder of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchPlaceholder"
+msgstr "Filtrar por carrera o escuela"
+
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
 msgid "subjectsDir.searchPlaceholder"
@@ -2176,6 +2194,12 @@ msgstr "Filtrar gráfica por {name}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.filterCourses"
 msgstr "Filtrar cursos"
+
+#. Accessible label of the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchLabel"
+msgstr "Filtrar carreras"
 
 #. js-lingui-explicit-id
 #: src/features/directories/subjects-page/subjects-page.messages.ts
@@ -3019,7 +3043,7 @@ msgstr "Carreras"
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.heading"
-msgstr "Carreras de la A a la Z"
+msgstr "Carreras"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3287,6 +3311,12 @@ msgstr "Sin calificaciones publicadas"
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.empty"
 msgstr "Ningún profesor coincide."
+
+#. Shown on the list of majors when the filter matches none
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.empty"
+msgstr "No se encontraron carreras."
 
 #. js-lingui-explicit-id
 #: src/islands/compare-picker/compare-picker.messages.ts
@@ -4061,6 +4091,12 @@ msgstr "Guardando..."
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.submit"
+msgstr "Buscar"
+
+#. Hidden button that applies the filter on the list of majors without JavaScript
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.searchButton"
 msgstr "Buscar"
 
 #. js-lingui-explicit-id

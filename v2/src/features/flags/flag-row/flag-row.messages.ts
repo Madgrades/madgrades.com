@@ -10,6 +10,12 @@ export const flagRowMessages = {
     message: "Only you",
     comment: "Label on an unfinished feature only the site's owner can turn on",
   },
+  open: /*i18n*/ {
+    id: "flagRow.open",
+    message: "Go to {title}",
+    comment:
+      "Link on /labs to the page an experiment adds, once it is on; {title} is its name, like 'Majors'",
+  },
   on: /*i18n*/ {
     id: "flagRow.on",
     message: "On",

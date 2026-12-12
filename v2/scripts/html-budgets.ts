@@ -4,12 +4,14 @@
  * 5% (#753). CI checks them on the hermetic stack (`e2e/page-budget.spec.ts`,
  * the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` checks
  * any running build, where a release's fuller data can make a page larger.
- * Course and subject pages grow a little with each term of data.
+ * Course and subject pages grow a little with each term of data. A page
+ * behind a Labs flag names it in `labs`, sent as the `mg_labs` cookie.
  */
 export const htmlBudgets: readonly {
   readonly name: string;
   readonly path: string;
   readonly budgetKb: number;
+  readonly labs?: string;
 }[] = [
   { name: "home", path: "/", budgetKb: 29.7 },
   {
@@ -17,8 +19,12 @@ export const htmlBudgets: readonly {
     path: "/courses/e93114a0-6e8a-35fa-9153-a4cd091e9943",
     budgetKb: 79.4,
   },
-  // Redirects to the search page with no query.
-  { name: "explore courses", path: "/explore/courses", budgetKb: 34.3 },
+  // Every subject, with its sort control and each row's courses and last
+  // term (#782): 36.4 KB on 2026-12-12, which /explore/courses now
+  // redirects to, plus 5%.
+  { name: "subjects", path: "/subjects", budgetKb: 38.2 },
+  // A page of instructors, sorted: 26.7 KB on 2026-12-12 plus 5% (#782).
+  { name: "instructors", path: "/instructors", budgetKb: 28.0 },
   { name: "search", path: "/search?query=psych", budgetKb: 30.1 },
   { name: "about", path: "/about", budgetKb: 25.5 },
   { name: "subject COMP SCI", path: "/subjects/266", budgetKb: 54.8 },
@@ -26,5 +32,12 @@ export const htmlBudgets: readonly {
     name: "instructor Marc Renault",
     path: "/instructors/vzghw",
     budgetKb: 36.2,
+  },
+  { name: "majors", path: "/majors", budgetKb: 27.4, labs: "majors" },
+  {
+    name: "major Computer Sciences, BS",
+    path: "/majors/computer-sciences-bs",
+    budgetKb: 29.0,
+    labs: "majors",
   },
 ];

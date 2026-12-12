@@ -9,15 +9,53 @@ export const coursePageMessages = {
     id: "course.chartTitle",
     message: "{course}: {selection}",
   },
-  chartTitleCompare: /*i18n*/ {
-    id: "course.chartTitleCompare",
-    message: "{course}: whole course vs. {selection}",
-  },
-  cardTitleCompare: /*i18n*/ {
-    id: "course.cardTitleCompare",
-    message: "Whole course vs. {selection}",
+  cardTitleScopeAll: /*i18n*/ {
+    id: "course.cardTitleScopeAll",
+    message: "All semesters, all instructors",
     comment:
-      "The grade chart card's header when an instructor or semester is picked.",
+      "No semester or instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleTerm: /*i18n*/ {
+    id: "course.cardTitleTerm",
+    message: "{term}, all instructors",
+    comment:
+      "A semester picked, such as 'Fall 2025, all instructors'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleInstructor: /*i18n*/ {
+    id: "course.cardTitleInstructor",
+    message: "All semesters, {instructor}",
+    comment:
+      "An instructor picked, such as 'All semesters, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleTermInstructor: /*i18n*/ {
+    id: "course.cardTitleTermInstructor",
+    message: "{term}, {instructor}",
+    comment:
+      "A semester and an instructor picked, such as 'Fall 2025, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleTimeframe: /*i18n*/ {
+    id: "course.cardTitleTimeframe",
+    message: "{timeframe}, all instructors",
+    comment:
+      "A timeframe such as 'Last 5 yrs' chosen, no instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleCustom: /*i18n*/ {
+    id: "course.cardTitleCustom",
+    message: "Custom range, all instructors",
+    comment:
+      "A custom range of semesters chosen, no instructor picked. The subtitle gives the range. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleCustomInstructor: /*i18n*/ {
+    id: "course.cardTitleCustomInstructor",
+    message: "Custom range, {instructor}",
+    comment:
+      "A custom range of semesters chosen and an instructor picked. The subtitle gives the range. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
+  },
+  cardTitleTimeframeInstructor: /*i18n*/ {
+    id: "course.cardTitleTimeframeInstructor",
+    message: "{timeframe}, {instructor}",
+    comment:
+      "A timeframe such as 'Last 5 yrs' chosen and an instructor picked. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.",
   },
   gpaTitle: /*i18n*/ {
     id: "course.gpaTitle",
@@ -126,10 +164,6 @@ export const coursePageMessages = {
     message: "Clear instructor",
     comment:
       "Action link in the timeframe fallback banner to clear the instructor filter and view the course in the chosen timeframe.",
-  },
-  chartTitleBaselineCompare: /*i18n*/ {
-    id: "course.chartTitleBaselineCompare",
-    message: "{course}: {baseline} vs. {selection}",
   },
   cardTitleBaselineCompare: /*i18n*/ {
     id: "course.cardTitleBaselineCompare",

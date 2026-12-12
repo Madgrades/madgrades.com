@@ -126,7 +126,7 @@ describe("CourseTags", () => {
     expect(html).toContain(
       "Meanings: from UW&#39;s 2026–27 course catalog, pages 4 to 6",
     );
-    // Madgrades' saved copy, served by the site.
+    // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
     expect(html).not.toContain("DAPIR");
     // One report, naming both sources.

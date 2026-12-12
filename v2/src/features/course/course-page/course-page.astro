@@ -77,6 +77,7 @@ import {
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import {
   headingListings,
+  scopeTitle,
   selectionLabel,
   termRangeLabel,
 } from "./course-labels.ts";
@@ -372,15 +373,12 @@ const series: GradeSeries[] = comparing
             modeSpans: modeSpansOf(view.selection),
           },
         ];
-// The card's header: the selection alone, since the page title names the
-// course.
+// The card's header says which semesters and instructors the chart counts,
+// not the course, since the page title names it. The legend names each
+// series when a filter draws two.
+const scopeCardTitle = scopeTitle(view, effectiveTimeframe);
 const cardTitle = comparing
-  ? scopedActive
-    ? t(m.cardTitleBaselineCompare, {
-        baseline: compareBaselineLabel,
-        selection,
-      })
-    : t(m.cardTitleCompare, { selection })
+  ? scopeCardTitle
   : activeSubjectBaseline !== undefined
     ? t(m.cardTitleBaselineCompare, {
         baseline: courseListings.main.label,
@@ -391,18 +389,8 @@ const cardTitle = comparing
           baseline: allTimeLabel,
           selection: activeFiveYearBaseline.label,
         })
-      : baselineLabel;
-const chartTitle = comparing
-  ? scopedActive
-    ? t(m.chartTitleBaselineCompare, {
-        course: title,
-        baseline: compareBaselineLabel,
-        selection,
-      })
-    : t(m.chartTitleCompare, { course: title, selection })
-  : anyBaselineActive
-    ? t(m.chartTitle, { course: title, selection: cardTitle })
-    : t(m.chartTitle, { course: title, selection: baselineLabel });
+      : scopeCardTitle;
+const chartTitle = t(m.chartTitle, { course: title, selection: cardTitle });
 const range = termRangeLabel(scoped.selectionRange);
 const heroRange = termRangeLabel(scoped.cumulativeRange);
 const headlineIsSelection = comparing && scoped.grades.kind === "graded";

@@ -80,7 +80,10 @@ test.describe("gzipped HTML budgets", { tag: "@journey:course" }, () => {
     test(`${page.name} stays within its gzipped HTML budget`, async ({
       request,
     }) => {
-      const response = await request.get(page.path);
+      const response = await request.get(page.path, {
+        headers:
+          page.labs === undefined ? {} : { cookie: `mg_labs=${page.labs}` },
+      });
       expect(response.status()).toBe(200);
       const kb = gzipSync(await response.text(), { level: 9 }).length / 1024;
       console.log(`${page.name}: ${kb.toFixed(1)} KB gzipped`);

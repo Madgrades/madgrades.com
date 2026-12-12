@@ -19,6 +19,11 @@ export type FlagStage =
       readonly summary: MessageDescriptor;
       /** A screenshot of it, from public/, shown beside the line. */
       readonly picture?: LabsPicture;
+      /**
+       * The page it adds, such as `/majors`, which /labs links to once it is
+       * on; unset for an experiment that changes existing pages.
+       */
+      readonly page?: `/${string}`;
     }
   | {
       readonly kind: "launched";
@@ -110,6 +115,21 @@ export const flagRegistry = [
     added: "2026-12-11",
     removal:
       "On launch, drop the isFlagOn checks in src/pages/courses/[...path].astro; if it is dropped instead, delete src/domain/course/gpa-trend.ts, src/features/course/course-trend/, src/ui/gpa-trend/, the chart's trend prop and public/labs/gpa-trends.webp.",
+  },
+  {
+    name: "majors",
+    description:
+      "Shows /majors, the newest Guide's majors A to Z, and /majors/<program>, a major's requirement groups as course cards with grades and a typical order from the requisite links (#650).",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: labs.majorsTitle,
+      summary: labs.majorsSummary,
+      page: "/majors",
+    },
+    added: "2026-12-11",
+    removal:
+      "On launch, drop the isFlagOn checks in src/pages/majors/ and add /majors to the sitemap and llms.txt; if it is dropped instead, delete src/pages/majors/, src/features/majors/, src/domain/program/, src/api/wire/program-wire.ts and VisitorApi.majors and majorPage.",
   },
   {
     name: "enrollment-rank",

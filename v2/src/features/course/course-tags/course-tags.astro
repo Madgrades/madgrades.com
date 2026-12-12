@@ -54,6 +54,7 @@ if (line !== undefined) {
       label: t(m.savedCopy),
       href: guideArchiveHref(line.archiveUrl, line.page),
       external: true,
+      archived: true,
     },
   );
   // The notes under the rows quote the catalog's definitions pages.
@@ -66,6 +67,7 @@ if (line !== undefined) {
       }),
       href: guideArchiveHref(line.archiveUrl, glossSource.firstPage),
       external: true,
+      archived: true,
     });
   }
   cited.push({

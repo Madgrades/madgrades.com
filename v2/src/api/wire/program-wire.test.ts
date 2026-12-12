@@ -80,15 +80,19 @@ describe("program wire conversion", () => {
       slug: "computer-sciences-bs",
       name: "Computer Sciences, BS",
       degree: "BS",
-      school: "",
+      school: "College of Letters & Science",
       page: 757,
     });
   });
 
-  it("spells out the school a qualifier abbreviates", () => {
-    expect(
-      majorSummaryFromWire({ ...program, qualifier: "(L&S)" }).school,
-    ).toBe("College of Letters & Science");
+  it("spells out the school a qualifier abbreviates, off the name", () => {
+    const major = majorSummaryFromWire({
+      ...program,
+      displayName: "Biology, BS (CALS)",
+      qualifier: "(CALS)",
+    });
+    expect(major.name).toBe("Biology, BS");
+    expect(major.school).toBe("College of Agricultural and Life Sciences");
   });
 
   it("reads each group's rule, lines, ranges and the links", () => {

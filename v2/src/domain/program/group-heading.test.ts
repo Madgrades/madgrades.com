@@ -50,6 +50,23 @@ describe("groupHeading", () => {
     ).toBe("Foundational math courses");
   });
 
+  it("ignores a label made of a table row's pieces", () => {
+    for (const label of [
+      "3-4 Asia",
+      "303 Nonviolence",
+      "3-4 Present)",
+      "AFRICAN/3 FOLKLORE The African Storyteller",
+      "Survey of Selected Global Hand Drumming Traditions 3-4",
+    ]) {
+      expect(
+        groupHeading(group("Cultural and Historical Studies", label)),
+      ).toBe("Cultural and Historical Studies");
+    }
+    expect(groupHeading(group("Core", "Semester 1 (Fall)"))).toBe(
+      "Semester 1 (Fall)",
+    );
+  });
+
   it("ignores a label that is a credits cell", () => {
     expect(groupHeading(group("Literature", "3-4"))).toBe("Literature");
     expect(groupHeading(group("Core", "Credits"))).toBe("Core");

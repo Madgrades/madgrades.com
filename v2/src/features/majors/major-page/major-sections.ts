@@ -1,6 +1,6 @@
 import { groupHeading } from "../../../domain/program/group-heading.ts";
 import { listingCodes } from "../../../domain/program/listing-codes.ts";
-import { requiredGroups } from "../../../domain/program/required-groups.ts";
+import { readGroups } from "../../../domain/program/required-groups.ts";
 import type {
   CourseRange,
   GroupRule,
@@ -66,22 +66,46 @@ export function majorSections(view: MajorView): MajorSections {
   };
   // A group naming no course or range is a heading or a note the extractor
   // kept as a group; the notice already sends students to the Guide.
-  const required = requiredGroups(view.groups);
+  const { groups: required, pieced } = readGroups(view.groups);
   const listed = required.filter(
     (group) => group.lines.length > 0 || group.ranges.length > 0,
   );
-  const groups = listed.map((group) => ({
-    id: `group-${group.number}`,
-    heading: groupHeading(group),
-    rule: group.rule,
-    lines: group.lines.map((line) =>
-      line.options.map((option) => ({
-        courses: option.listings.map((listing) => entry(listing, option.title)),
-      })),
-    ),
-    ranges: group.ranges,
-  }));
-  const order = typicalOrder({ ...view, groups: required }).map((step) => ({
+  const groups: GroupSection[] = [];
+  for (const group of listed) {
+    const section: GroupSection = {
+      id: `group-${String(group.number)}`,
+      heading: groupHeading(group),
+      rule: group.rule,
+      lines: group.lines.map((line) =>
+        line.options.map((option) => ({
+          courses: option.listings.map((listing) =>
+            entry(listing, option.title),
+          ),
+        })),
+      ),
+      ranges: group.ranges,
+    };
+    // A table the Guide breaks over rows or pages comes out as runs of
+    // groups under one heading; unread ones show as one.
+    const previous = groups.at(-1);
+    if (
+      previous?.rule.kind === "unstated" &&
+      section.rule.kind === "unstated" &&
+      previous.heading === section.heading
+    ) {
+      groups[groups.length - 1] = {
+        ...previous,
+        lines: [...previous.lines, ...section.lines],
+        ranges: [...previous.ranges, ...section.ranges],
+      };
+      continue;
+    }
+    groups.push(section);
+  }
+  const order = typicalOrder({
+    ...view,
+    groups: required.filter((group) => !pieced.has(group.number)),
+  }).map((step) => ({
     courses: step.flatMap((listing) => {
       const course = view.courses.get(listing)?.course;
       return course === undefined

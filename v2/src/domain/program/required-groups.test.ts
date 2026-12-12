@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { RequirementGroup } from "./major.ts";
-import { requiredGroups } from "./required-groups.ts";
+import { readGroups } from "./required-groups.ts";
+
+const requiredGroups = (groups: readonly RequirementGroup[]) =>
+  readGroups(groups).groups;
 
 const group = (
   number: number,
@@ -76,6 +79,49 @@ describe("requiredGroups", () => {
     expect(
       groups[0]?.lines.map((line) => line.options[0]?.listings[0]),
     ).toEqual(["L I S 461", "I SY E 570", "L I S 462"]);
+  });
+
+  it("keeps groups joined from pieces out of the order", () => {
+    const { groups, pieced } = readGroups([
+      group(
+        1,
+        "DATA",
+        "Data Ethics: choose one",
+        { kind: "courses", count: 1 },
+        ["L I S 461"],
+      ),
+      group(
+        2,
+        "DATA",
+        "or E C E/ Ethics of Data for Engineers",
+        {
+          kind: "unstated",
+        },
+        ["I SY E 570"],
+      ),
+      group(3, "CORE", "", { kind: "all" }, ["STAT 240"]),
+    ]);
+    expect(groups.map((g) => g.number)).toEqual([1, 3]);
+    expect([...pieced]).toEqual([1]);
+  });
+
+  it("gives a rule with no courses the list after it", () => {
+    const groups = requiredGroups([
+      group(6, "Linear Algebra", "Choose one from the following:", {
+        kind: "courses",
+        count: 1,
+      }),
+      group(
+        7,
+        "Linear Algebra",
+        "Only one linear algebra course may count towards the major",
+        { kind: "unstated" },
+        ["MATH 320", "MATH 340"],
+      ),
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.rule).toEqual({ kind: "courses", count: 1 });
+    expect(groups[0]?.lines).toHaveLength(2);
   });
 
   it("reads complete both as every course", () => {

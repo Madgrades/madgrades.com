@@ -7,6 +7,14 @@ const rulePhrase =
 /** A label that is a credits cell or a column header, not a name. */
 const notAName = /^(?:credits?|[\d\s.,–-]*)$/i;
 
+/**
+ * A label that is pieces of a table's row, such as `3-4 Asia`, `303
+ * Nonviolence`, `Present)` or `AFRICAN/3 FOLKLORE`: it starts with a number,
+ * ends with a credits cell, closes a bracket it never opened or names a
+ * cross-listing.
+ */
+const tableScraps = /^\d|\s\d+(?:-\d+)?$|^[^(]*\)|[A-Z]{2,}\s*\//;
+
 /** A longer label is a sentence of the Guide's, not a group's name. */
 const longestName = 60;
 
@@ -36,7 +44,12 @@ function sectionName(section: string): string {
  */
 export function groupHeading(group: RequirementGroup): string {
   const name = group.label.replace(rulePhrase, "").replace(/:\s*$/, "").trim();
-  if (name !== "" && name.length <= longestName && !notAName.test(name)) {
+  if (
+    name !== "" &&
+    name.length <= longestName &&
+    !notAName.test(name) &&
+    !tableScraps.test(name)
+  ) {
     return name;
   }
   return sectionName(group.section);

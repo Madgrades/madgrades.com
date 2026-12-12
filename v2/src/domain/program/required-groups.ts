@@ -44,17 +44,29 @@ function ruleOf(group: RequirementGroup): GroupRule {
   return group.rule;
 }
 
+/** The groups a major asks for, and which of them we joined from pieces. */
+export interface ReadGroups {
+  readonly groups: readonly RequirementGroup[];
+  /**
+   * Groups put together from a rule and a list, or from an alternative
+   * wrapped onto a group of its own: shown, but left out of the order, as
+   * the join is our reading, not the Guide's.
+   */
+  readonly pieced: ReadonlySet<number>;
+}
+
 /**
  * The groups a major asks for, as students should read them. Advice, honors
  * and college-wide tables are left out; a group whose label is the wrapped
- * rest of an alternative ("or MATH/ …") joins the group before it;
- * "complete both" reads as every course; and a list with no label that is
- * long, or under a heading of choices, reads as unstated.
+ * rest of an alternative ("or MATH/ …") joins the group before it; a rule
+ * with no courses ("Choose one from the following:") takes the unlabeled
+ * list after it in the same section; "complete both" reads as every course;
+ * and a list with no label that is long, or under a heading of choices,
+ * reads as unstated.
  */
-export function requiredGroups(
-  groups: readonly RequirementGroup[],
-): readonly RequirementGroup[] {
+export function readGroups(groups: readonly RequirementGroup[]): ReadGroups {
   const kept: RequirementGroup[] = [];
+  const pieced = new Set<number>();
   for (const group of groups) {
     if (
       notTheMajor.test(group.section.trim()) ||
@@ -63,15 +75,25 @@ export function requiredGroups(
       continue;
     }
     const previous = kept.at(-1);
-    if (previous !== undefined && alternativeLabel.test(group.label.trim())) {
-      kept[kept.length - 1] = {
-        ...previous,
-        lines: [...previous.lines, ...group.lines],
-        ranges: [...previous.ranges, ...group.ranges],
-      };
-      continue;
+    const rule = ruleOf(group);
+    if (previous !== undefined) {
+      const ruleWithNoCourses =
+        previous.lines.length === 0 &&
+        previous.ranges.length === 0 &&
+        previous.rule.kind !== "unstated" &&
+        previous.section.trim() === group.section.trim() &&
+        rule.kind === "unstated";
+      if (alternativeLabel.test(group.label.trim()) || ruleWithNoCourses) {
+        kept[kept.length - 1] = {
+          ...previous,
+          lines: [...previous.lines, ...group.lines],
+          ranges: [...previous.ranges, ...group.ranges],
+        };
+        pieced.add(previous.number);
+        continue;
+      }
     }
-    kept.push({ ...group, rule: ruleOf(group) });
+    kept.push({ ...group, rule });
   }
-  return kept;
+  return { groups: kept, pieced };
 }

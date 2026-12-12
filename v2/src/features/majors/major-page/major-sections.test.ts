@@ -118,4 +118,20 @@ describe("majorSections", () => {
       ),
     ).toEqual([["COMP SCI 300"], ["COMP SCI 400"]]);
   });
+
+  it("shows a run of unread groups under one heading as one", () => {
+    const pieces: MajorView = {
+      ...view,
+      groups: [
+        group(1, ["COMP SCI 300"], { kind: "unstated" }),
+        group(2, ["COMP SCI 400"], { kind: "unstated" }),
+        group(3, ["COMP SCI 999"]),
+      ],
+    };
+    const { groups } = majorSections(pieces);
+    expect(groups.map((g) => [g.id, g.lines.length])).toEqual([
+      ["group-1", 2],
+      ["group-3", 1],
+    ]);
+  });
 });

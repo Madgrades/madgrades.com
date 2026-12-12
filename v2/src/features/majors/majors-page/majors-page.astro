@@ -13,17 +13,19 @@ interface Props {
 const { majors } = Astro.props;
 const groups = majorLetterGroups(majors);
 // Majors sharing a name are told apart by school, or by Guide page when the
-// school is unknown.
+// school is unknown. A name no other major has needs no note.
 const nameCounts = new Map<string, number>();
 for (const major of majors) {
   nameCounts.set(major.name, (nameCounts.get(major.name) ?? 0) + 1);
 }
 const noteOf = (major: MajorSummary): string | undefined =>
-  major.school !== ""
-    ? major.school
-    : (nameCounts.get(major.name) ?? 0) > 1 && major.page !== undefined
-      ? t(m.guidePage, { page: String(major.page) })
-      : undefined;
+  (nameCounts.get(major.name) ?? 0) < 2
+    ? undefined
+    : major.school !== ""
+      ? major.school
+      : major.page === undefined
+        ? undefined
+        : t(m.guidePage, { page: String(major.page) });
 ---
 
 <div class="container majors-directory">

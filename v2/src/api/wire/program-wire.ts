@@ -14,20 +14,24 @@ import type {
   MajorView,
   RequirementGroup,
 } from "../../domain/program/major.ts";
-import { majorSchool } from "../../domain/program/school.ts";
+import { majorName, majorSchool } from "../../domain/program/school.ts";
 import { courseFromWire, gpaGradesFromWire, idOf } from "./wire-conversion.ts";
 
 /** A major on the list, from `ListPrograms`. */
 export function majorSummaryFromWire(program: Program): MajorSummary {
+  const page =
+    program.source !== undefined && program.source.page > 0
+      ? program.source.page
+      : undefined;
   return {
     slug: idOf(program.name),
-    name: program.displayName,
+    name: majorName(program.displayName, program.qualifier),
     degree: program.degree,
-    school: majorSchool("", program.qualifier),
-    page:
-      program.source !== undefined && program.source.page > 0
-        ? program.source.page
-        : undefined,
+    school: majorSchool("", program.qualifier, {
+      academicYear: program.source?.academicYear ?? "",
+      page,
+    }),
+    page,
   };
 }
 
@@ -105,9 +109,12 @@ export function majorViewFromWire(
   const source = program.source;
   return {
     slug: idOf(program.name),
-    name: program.displayName,
+    name: majorName(program.displayName, program.qualifier),
     degree: program.degree,
-    school: majorSchool("", program.qualifier),
+    school: majorSchool("", program.qualifier, {
+      academicYear: source?.academicYear ?? "",
+      page: source !== undefined && source.page > 0 ? source.page : undefined,
+    }),
     isMajor: program.kind === Program_Kind.MAJOR,
     found: program.found,
     citation:

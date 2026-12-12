@@ -1,0 +1,40 @@
+---
+// The COVID-19 semesters' band behind a chart's grid (#722), in the chart's
+// viewBox units. The tint alone is close to the card's color, so dashed
+// edges at 3:1 or more mark where it starts and ends (WCAG 1.4.11, #717).
+import type { PandemicBand } from "./pandemic-band.ts";
+
+interface Props {
+  band: PandemicBand;
+  height: number;
+}
+const { band, height } = Astro.props;
+---
+
+<rect
+  class="pandemic-band"
+  x={band.x}
+  y="0"
+  width={band.width}
+  height={height}
+/>
+{[band.x, band.end].map((x) => (
+  <line class="pandemic-band-edge" x1={x} y1="0" x2={x} y2={height} />
+))}
+
+<style is:global>
+  .pandemic-band {
+    fill: var(--color-tint);
+  }
+  .pandemic-band-edge {
+    stroke: var(--color-text-faint);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+    vector-effect: non-scaling-stroke;
+  }
+  @media (forced-colors: active) {
+    .pandemic-band-edge {
+      stroke: CanvasText;
+    }
+  }
+</style>

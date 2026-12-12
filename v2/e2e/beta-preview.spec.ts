@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { betaWelcomeKey } from "../src/site/whats-new/whats-new-seen.ts";
 
 interface LayoutShiftLike extends PerformanceEntry {
   readonly value: number;
@@ -60,7 +61,7 @@ test.describe("beta preview bar", { tag: "@journey:beta-preview" }, () => {
         );
       expect(new Set(centers).size).toBe(1);
       const box = await banner.boundingBox();
-      expect(box?.height).toBeLessThan(48);
+      expect(box?.height).toBeLessThanOrEqual(32);
     }
   });
 
@@ -142,7 +143,7 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
     );
     await expect(bar.locator("[data-beta-feedback]")).toBeVisible();
     // The footer keeps its own link back.
-    await expect(page.locator("[data-classic-choice]")).toHaveAttribute(
+    await expect(page.locator("footer [data-classic-choice]")).toHaveAttribute(
       "href",
       "/search?query=calc&variant=classic",
     );
@@ -172,7 +173,83 @@ test.describe("rollout bar", { tag: "@journey:beta-preview" }, () => {
         );
       expect(new Set(centers).size).toBe(1);
       const box = await bar.boundingBox();
-      expect(box?.height).toBeLessThan(48);
+      expect(box?.height).toBeLessThanOrEqual(32);
     }
+  });
+});
+
+async function headerAndHeadingY(
+  page: Page,
+): Promise<{ header: number; heading: number }> {
+  const header = await page.locator("header.site-header").boundingBox();
+  const heading = await page.getByRole("heading", { level: 1 }).boundingBox();
+  return { header: header?.y ?? -1, heading: heading?.y ?? -1 };
+}
+
+test.describe("hiding the bar", { tag: "@journey:beta-preview" }, () => {
+  const course = "/courses/ixjw/introduction-to-computer-engineering";
+  for (const [kind, param, selector] of [
+    ["beta", "beta=1", "[data-beta-banner]"],
+    ["rollout", "rollout=1", "[data-rollout-banner]"],
+  ] as const) {
+    for (const [name, width, height] of [
+      ["375x812", 375, 812],
+      ["1366x768", 1366, 768],
+    ] as const) {
+      test(`the ${kind} bar's x hides it for good at ${name}`, async ({
+        page,
+      }) => {
+        // The beta's one-time welcome would open over the bar; seen already.
+        await page.addInitScript((key) => {
+          localStorage.setItem(key, "shown");
+        }, betaWelcomeKey);
+        await page.setViewportSize({ width, height });
+        await page.goto(course);
+        const noBar = await headerAndHeadingY(page);
+
+        await page.goto(`${course}?${param}`);
+        const bar = page.locator(selector);
+        await expect(bar).toBeVisible();
+        const dismiss = bar.getByRole("button", { name: "Hide this bar" });
+        const box = await dismiss.boundingBox();
+        expect(box?.width).toBeGreaterThanOrEqual(44);
+        await dismiss.focus();
+        await page.keyboard.press("Enter");
+        await expect(bar).toBeHidden();
+        // Focus lands on the header, not back at the top of the page.
+        await expect(page.locator("header.site-header")).toBeFocused();
+        expect(await headerAndHeadingY(page)).toEqual(noBar);
+
+        // Still hidden on the next page, from first paint, in the same place
+        // as without a bar.
+        await page.goto(`${course}?${param}`);
+        await expect(bar).toBeHidden();
+        expect(await headerAndHeadingY(page)).toEqual(noBar);
+
+        // The way back to classic stays: in the footer, and in the menu on
+        // phones.
+        const footerLink = page.locator("footer [data-classic-choice]");
+        await expect(footerLink).toHaveText(/Use classic Madgrades/);
+        if (width < 768) {
+          await page.locator("header summary.menu-button").click();
+          await expect(
+            page.locator("header [data-classic-choice]"),
+          ).toBeVisible();
+        }
+      });
+    }
+  }
+
+  test("a dismissal older than 30 days shows the bar again", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "madgrades-bar-hidden",
+        String(Date.now() - 31 * 24 * 60 * 60 * 1000),
+      );
+    });
+    await page.goto("/courses/gxsj?rollout=1");
+    await expect(page.locator("[data-rollout-banner]")).toBeVisible();
   });
 });

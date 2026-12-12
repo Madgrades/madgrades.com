@@ -2,7 +2,7 @@ import {
   TERM_REPORT_FALLBACK_MAILTO,
   type TermReportRow,
 } from "../../domain/course/data-issue-report.ts";
-import { iconMarkup } from "../icon/icon-markup.ts";
+import { iconUseMarkup } from "../icon/icon-markup.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
 
 /**
@@ -19,5 +19,5 @@ export function termReportLinkMarkup(link: {
   readonly title: string;
 }): Markup {
   const { row } = link;
-  return markup`<a class="${link.className}" href="${TERM_REPORT_FALLBACK_MAILTO}" data-term-report="${row.termLabel}"${attr("data-gpa", row.gpa)}${attr("data-pages", row.pdfPages)}${attr("data-lines", row.csvLines)} aria-label="${link.label}" title="${link.title}">${iconMarkup("flag", 13)}</a>`;
+  return markup`<a class="${link.className}" href="${TERM_REPORT_FALLBACK_MAILTO}" data-term-report="${row.termLabel}"${attr("data-gpa", row.gpa)}${attr("data-pages", row.pdfPages)}${attr("data-lines", row.csvLines)} aria-label="${link.label}" title="${link.title}">${iconUseMarkup("flag", 13)}</a>`;
 }

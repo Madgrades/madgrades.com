@@ -36,12 +36,15 @@ import {
   type ClassicUrlOptions,
 } from "../../site/beta-preview.ts";
 import { classicChoiceHref, offersClassic } from "../../site/rollout.ts";
+import { barHiddenKey, barHiddenMs } from "../../site/bar-hidden.ts";
+import type { ClassicLink } from "../../site/classic-link.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import BetaBanner from "../beta-banner/beta-banner.astro";
 import SeasonalAmbiance from "../seasonal-ambiance/seasonal-ambiance.astro";
 import SponsorBanner from "../sponsor-banner/sponsor-banner.astro";
 import SiteFooter from "../site-footer/site-footer.astro";
 import SiteHeader from "../site-header/site-header.astro";
+import { iconSpriteMarkup } from "../icon/icon-markup.ts";
 import type { NavItem } from "../site-header/nav-item.ts";
 import type { SearchBar } from "../site-header/search-bar.ts";
 import { pageLayoutMessages as m } from "./page-layout.messages.ts";
@@ -117,6 +120,14 @@ const classicHref = showBetaBanner
 const classicChoice = offersClassic(SITE_ORIGIN, Astro.url, import.meta.env.DEV)
   ? classicChoiceHref(pageUrl)
   : undefined;
+// The way back to classic, for the header menu and the footer, which keep
+// it once the bar above the header is hidden.
+const classic: ClassicLink | undefined =
+  classicHref !== undefined
+    ? { kind: "beta", href: classicHref }
+    : classicChoice !== undefined
+      ? { kind: "rollout", href: classicChoice }
+      : undefined;
 // The visitor's own feature flags (src/site/flags/): their pages stay out
 // of search results, and the header's Labs pill says how many are on.
 const flags = Astro.locals.flags;
@@ -213,6 +224,23 @@ const printDate = formatCampusDate(chrome.now);
       />
     ))}
     {clean && <link rel="stylesheet" href={cleanLook} />}
+    {classic !== undefined && <script
+      is:inline
+      define:vars={{ key: barHiddenKey, ms: barHiddenMs }}
+    >
+      // Before first paint: a bar dismissed in the last 30 days stays
+      // hidden (site/bar-hidden.ts), so it never flashes.
+      try {
+        const raw = localStorage.getItem(key);
+        const at = Number(raw);
+        const now = Date.now();
+        if (raw !== null && Number.isFinite(at) && at <= now && now - at < ms) {
+          document.documentElement.dataset.barHidden = "";
+        }
+      } catch {
+        // Storage blocked: the bar shows.
+      }
+    </script>}
     <script is:inline>
       (() => {
         const key = "madgrades-theme";
@@ -511,6 +539,7 @@ const printDate = formatCampusDate(chrome.now);
     )}
     <SiteHeader
       welcome={showBetaBanner}
+      classic={classic}
       experiments={experiments}
       active={active}
       search={headerSearch ? chrome.search : undefined}
@@ -526,6 +555,7 @@ const printDate = formatCampusDate(chrome.now);
         <span class="print-tagline">{t(m.printMasthead)}</span>
       </div>
     </div>
+    <Fragment set:html={iconSpriteMarkup().html} />
     <main id="content">
       <slot />
     </main>
@@ -544,7 +574,7 @@ const printDate = formatCampusDate(chrome.now);
       now={chrome.now}
       season={season}
       seasonOn={seasonOn}
-      classicChoiceHref={classicChoice}
+      classic={classic}
     />
     <span id="page-end" hidden></span>
     <script>

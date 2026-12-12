@@ -251,6 +251,19 @@ describe("exact matches from the wire", () => {
     expect(view.total).toBe(855);
   });
 
+  it("keeps a course's grades in the searched term only when there is one", () => {
+    const view = searchViewFromWire(
+      create(ShowSearchPageResponseSchema, {
+        courses: [
+          { ...card("COMP SCI 300", false), termGraded: 1412 },
+          { ...card("COMP SCI 400", false), termGraded: 0 },
+          card("COMP SCI 577", false),
+        ],
+      }),
+    );
+    expect(view.courses.map((c) => c.termGraded)).toEqual([1412, 0, undefined]);
+  });
+
   it("flags the suggestions a subject and number name", () => {
     const result = suggestFromWire(
       create(SuggestResponseSchema, {

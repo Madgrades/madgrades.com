@@ -7,6 +7,7 @@
 import type { Season } from "../../domain/season/season.ts";
 import { formatUptime } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
+import type { ClassicLink } from "../../site/classic-link.ts";
 import { sponsor } from "../../site/sponsorship.ts";
 import { uptimeTone, type Uptime } from "../../site/uptime.ts";
 import { sponsorMessages } from "../sponsor-banner/sponsor-banner.messages.ts";
@@ -29,12 +30,8 @@ interface Props {
   season?: Season;
   /** Whether the season's effect starts on, so the toggle renders pressed. */
   seasonOn?: boolean;
-  /**
-   * During the v2 rollout on madgrades.com, this page with
-   * `variant=classic`, which switches the visitor to classic Madgrades
-   * (site/rollout.ts).
-   */
-  classicChoiceHref?: string | undefined;
+  /** On the beta and during the rollout, the way back to classic Madgrades. */
+  classic?: ClassicLink | undefined;
 }
 const {
   updatedTerm,
@@ -43,7 +40,7 @@ const {
   now,
   season = "none",
   seasonOn = true,
-  classicChoiceHref,
+  classic,
 } = Astro.props;
 const seasonLabel =
   season === "winter"
@@ -119,10 +116,24 @@ const shortRevision = revision.slice(0, 7);
           <li>
             <a href="/privacy">{t(m.privacy)}</a>
           </li>
-          {classicChoiceHref !== undefined && (
+          {classic?.kind === "rollout" && (
             <li>
-              <a href={classicChoiceHref} rel="nofollow" data-classic-choice>
+              <a href={classic.href} rel="nofollow" data-classic-choice>
                 {t(m.useClassic)}
+              </a>
+            </li>
+          )}
+          {classic?.kind === "beta" && (
+            <li>
+              <a
+                class="external-link"
+                href={classic.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-classic-choice
+              >
+                <span>{t(m.useClassic)}</span>
+                <Icon name="external" size={12} />
               </a>
             </li>
           )}
@@ -378,6 +389,19 @@ const shortRevision = revision.slice(0, 7);
     display: inline-flex;
     color: var(--color-text-faint);
     opacity: 0.6;
+  }
+
+  /* Below 1120px the settings column is too narrow for the theme picker,
+     which then pushed the page sideways (#745), so it takes its own row
+     under the three link columns. */
+  @media (max-width: 1119px) {
+    .columns {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .info-column {
+      grid-column: 1 / -1;
+    }
   }
 
   /* On a phone every link is a full-height tap target, the columns stack

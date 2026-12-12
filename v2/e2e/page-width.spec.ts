@@ -106,3 +106,55 @@ test.describe("page width", { tag: "@journey:page-width" }, () => {
     }
   }
 });
+
+// Between the phone layout and a wide desktop, the header's links and the
+// footer's settings once ran past the window (#745). Tablet widths, in
+// English and in Spanish, which has the longest labels.
+const tabletWidths = [768, 900, 1024, 1105] as const;
+const tabletPages = [
+  "/",
+  "/courses/ixjw/introduction-to-computer-engineering",
+  "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
+  "/search?query=calculus",
+  "/about",
+];
+
+test.describe("page width on tablets", { tag: "@journey:page-width" }, () => {
+  for (const locale of ["en-US", "es"]) {
+    test.describe(locale, () => {
+      test.use({ locale });
+
+      test("no page scrolls sideways", async ({ page }, info) => {
+        test.skip(info.project.name !== "desktop", "desktop browser only");
+        for (const width of tabletWidths) {
+          await page.setViewportSize({ width, height: 800 });
+          for (const path of tabletPages) {
+            const response = await page.goto(path);
+            expect(response?.status(), path).toBe(200);
+            const scrollWidth = await page.evaluate(
+              () => document.documentElement.scrollWidth,
+            );
+            expect(
+              scrollWidth,
+              `${path} at ${String(width)}px`,
+            ).toBeLessThanOrEqual(width);
+          }
+        }
+      });
+    });
+  }
+
+  test("the menu opens the links the bar has no room for", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop browser only");
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.goto("/about");
+    const nav = page.getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Subjects" })).toBeHidden();
+    await expect(page.locator("header .search-view")).toBeVisible();
+    await page.locator("header summary.menu-button").click();
+    await expect(nav.getByRole("link", { name: "Subjects" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Semesters" })).toBeVisible();
+  });
+});

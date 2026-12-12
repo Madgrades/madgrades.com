@@ -483,6 +483,9 @@ function courseCardFromWire(course: SearchPageCourse): CourseCardView {
             course.matchedInstructor,
           ),
         }),
+    ...(course.termGraded === undefined
+      ? {}
+      : { termGraded: course.termGraded }),
   };
 }
 

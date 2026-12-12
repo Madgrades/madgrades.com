@@ -39,7 +39,7 @@ function filterHref(instructor: InstructorSummary): string {
   const query = params.toString();
   return query === "" ? courseUrl : `${courseUrl}?${query}`;
 }
-const tiles = instructorTilesMarkup(instructors, selectedId, {
+const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
   filterHref,
   profileHref: (instructor) =>
     `/instructors/${encodeURIComponent(instructor.id)}`,
@@ -61,6 +61,7 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
         checked={expandInitially}
       />
     )}
+    {axes !== undefined && <Fragment set:html={axes.html} />}
     <div class="ci-grid" set:html={tiles.html} />
     {hasMore && (
       <label class="ci-more-toggle" for={expandId} data-print-hide>
@@ -243,15 +244,15 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     stroke-width: 1;
   }
 
-  .ci-bar {
+  .ci-chart rect {
     fill: var(--color-chart-hist-bar);
   }
 
-  .ci-bar.top {
+  .ci-chart rect.top {
     fill: var(--color-chart-hist-bar-peak);
   }
 
-  .ci-chart.few .ci-bar {
+  .ci-chart.few rect {
     fill-opacity: 0.4;
   }
 

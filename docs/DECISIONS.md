@@ -466,6 +466,30 @@ a new entry, not an edit.
   prevention cheat sheet, "Verifying Origin with standard headers"
   (cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).
 
+- **The site warms its own API cache after a release or a restart**
+  (2026-12-12, #752). The site's API cache is keyed by the data version,
+  so each course-db release (13 in 24 hours on 2026-12-11) and each
+  restart left the next visitors with cold pages. When `GetVersion`
+  answers a new release, the site fills a second cache generation for it
+  by rendering about 40 pages through itself (home, explore, the pages
+  asked for most since it started, then the courses, subjects and
+  instructors with the most students graded), 2 at a time, while visitors
+  keep reading the generation they had; then it switches in one step, at
+  most 60 s later, aborting a warm-up still running. Releases can still
+  mix within a page as on main: a visitor's miss during the warm-up loads
+  the new release from api-v2 and keeps it under the old version, the
+  same as in the up to 60 s before the version check notices. After
+  a restart it renders the same pages just after it starts listening.
+  Rendering the real pages (a request to itself with a per-process token)
+  rather than calling the API methods keeps every cache key exactly what a
+  visitor's render asks for, with no second list of a page's calls to keep
+  in step. Not chosen: keeping the old release's answers past the switch
+  (stale-while-revalidate), which would show visitors a mix of releases;
+  an edge-cache crawl from the host (the old `staging-prewarm` work in
+  Madgrades/dockerfiles), which warms Cloudflare, not this cache, and only
+  in the data centers near the host. `src/api/server/cache-warmup.ts`,
+  docs/PERFORMANCE.md "Cache warm-up".
+
 ## Product
 
 - **Enrollment history leaves out summer and counts each student once**
@@ -948,3 +972,17 @@ a new entry, not an edit.
     edges and a dashed swatch border in `--color-text-faint` (5.6:1 on the
     card in light, 5.2:1 in dark; `CanvasText` in forced colors), since
     the tint alone is 1.2:1 against the card (WCAG 1.4.11 asks 3:1).
+- **The beta and rollout bars hide for 30 days, in localStorage**
+  (2026-12-11, #750). The bar above the header cost every page's first
+  screen 45px on a phone. It is now one 32px line with an x that hides it
+  for 30 days; the header menu and the footer keep "Use classic
+  Madgrades", still a `?variant=classic` link on madgrades.com, so the
+  rollout report counts every opt-out as before. The dismissal lives in
+  localStorage and a head script hides the bar before first paint, so it
+  never flashes. Not a cookie read by the server: the beta's edge cache
+  shares one rendered English page among visitors ("Edge cache" in
+  DEPLOYMENT.md), so a per-visitor render would leak between visitors
+  unless the zone's cache rule also skipped that cookie. The bar stays
+  above the header rather than under the course heading: it is one
+  site-wide mechanism, and a per-page slot on course pages only would be
+  a second.

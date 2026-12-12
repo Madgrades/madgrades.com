@@ -11,10 +11,7 @@ import type {
   Subject,
 } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
-import {
-  isPandemicTerm,
-  type CourseTrend,
-} from "../../../domain/course/gpa-trend.ts";
+import type { CourseTrend } from "../../../domain/course/gpa-trend.ts";
 import type {
   CourseSelection,
   CourseView,
@@ -1113,9 +1110,6 @@ const pickerLabels: ComparePickerLabels = {
                     {trend !== undefined && (
                       <GpaTrendCaption
                         trend={trend}
-                        pandemicKey={gpa.terms.some((term) =>
-                          isPandemicTerm(term.code),
-                        )}
                         campusFootnote={footnotes.campus}
                       />
                     )}

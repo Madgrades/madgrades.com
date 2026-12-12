@@ -95,6 +95,12 @@ msgstr ""
 msgid "nonLetterGrades.onlySummaryScoped"
 msgstr ""
 
+#. How many A to F grades the course gave in one semester, on that semester's page, such as '672 grades in Spring 2026'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.termGraded"
+msgstr ""
+
 #. In a course row with no grades in the last 3 years, in place of courseCues.perYear: how many A to F grades its tiny grade chart rests on, all years together.
 #. js-lingui-explicit-id
 #: src/ui/course-cues/course-cues.messages.ts
@@ -1567,10 +1573,10 @@ msgstr ""
 msgid "footer.updated"
 msgstr ""
 
-#. Short label over the shaded Spring 2020 to Spring 2021 terms on the GPA by term chart, when grading rules were different. Keep it short.
+#. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.pandemic"
+#: src/ui/pandemic-band/pandemic-band.messages.ts
+msgid "pandemicBand.key"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2148,6 +2154,12 @@ msgstr ""
 msgid "enrollmentHistory.hide"
 msgstr ""
 
+#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
+msgstr ""
+
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2688,6 +2700,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/pagination/pagination.messages.ts
 msgid "pagination.next"
+msgstr ""
+
+#. On a semester's page, in place of courseCues.termGraded, for a course that gave no A to F grades that semester (only grades such as pass/fail or credit), such as 'No A to F grades in Spring 2020'.
+#. js-lingui-explicit-id
+#: src/ui/course-cues/course-cues.messages.ts
+msgid "courseCues.noTermGrades"
 msgstr ""
 
 #. Shown in place of the grade chart when the selected instructor has zero A-F letter grades.
@@ -4341,6 +4359,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
 msgid "whatsNewPage.entries"
+msgstr ""
+
+#. Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.useClassic"
 msgstr ""
 
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.

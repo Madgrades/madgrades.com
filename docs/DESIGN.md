@@ -185,6 +185,35 @@ reference, not a dashboard.
   404 page.
 - No sign-in: the site has no accounts.
 
+### Page widths (owner, 2026-12-12)
+
+- Two widths only, set by PageLayout's `width` prop; no page or feature
+  sets a max-width on its page column. `src/ui/page-layout/page-width.test.ts`
+  fails if one does.
+- `width="wide"` (the default, `--container-width`): course, subject,
+  instructor, the directories (subjects, instructors, majors, terms),
+  search, compare, shortlist, a major, requisites.
+- `width="reading"` (`--reading-width`, 42rem, about 70 characters):
+  about, privacy, what's new, AI, Labs, flags, and pages like them.
+- The column is always centred in the window and everything in it is
+  left-aligned. Only the home hero, empty states and the 404 and 500
+  messages may centre their content.
+
+### Close, Clear and Reset (owner, 2026-12-12)
+- An "x" icon button, from `ui/close-button`, appears in three places only:
+  - a single field, labelled "Clear search" (size `field`: 14px glyph, 44px
+    target);
+  - a removable chip, labelled "Remove {name}" (size `chip`: 14px glyph in
+    a 34px segment, so two filter pills share a phone row; the target
+    reaches 44px tall);
+  - a banner or sheet close, labelled "Close" (size `sheet`: 20px glyph,
+    48px target).
+- A group of filters clears with a "Clear (N)" text link at the right end
+  of its header row, with no icon before it.
+- "Reset" only where the default is not empty, such as a timeframe; an empty
+  state that resets the timeframe says "Reset filters".
+- Chart term toggles are not filters and keep their own controls.
+
 ### Header (owner, 2026-12-12)
 
 One header, `SiteHeader`, on every page, laid out the same way whatever

@@ -282,7 +282,7 @@ export const prerequisitesPageMessages = {
   },
   savedCopy: /*i18n*/ {
     id: "prerequisites.savedCopy",
-    message: "Saved copy",
+    message: "Archived copy (PDF)",
     comment: "Source link to Madgrades' archived copy of the Guide's PDF",
   },
   footer: /*i18n*/ {

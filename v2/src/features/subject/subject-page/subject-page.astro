@@ -17,7 +17,6 @@ import {
   groupCoursesByLevel,
   latestOfferedTerm,
   nextRegularSeason,
-  notOfferedSinceYear,
   splitByRecentOffering,
   type LevelBucket,
 } from "../../../domain/subject/subject-catalog.ts";
@@ -30,7 +29,6 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { termFromCode } from "../../../domain/terms/term.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
@@ -264,17 +262,6 @@ const olderRows =
   split.kind === "current"
     ? groupCoursesByLevel(split.older).flatMap((group) => group.courses)
     : [];
-const newestDataTerm =
-  latestTermCode === undefined ? undefined : termFromCode(latestTermCode);
-const newestTerm =
-  latestTerm === undefined ||
-  (newestDataTerm !== undefined && newestDataTerm.code > latestTerm.code)
-    ? newestDataTerm
-    : latestTerm;
-const olderSince =
-  newestTerm === undefined
-    ? undefined
-    : String(notOfferedSinceYear(newestTerm));
 // A list of only older courses says when the newest of them last ran.
 const olderLastTerm =
   split.kind === "all-older" ? latestOfferedTerm(split.older) : undefined;
@@ -510,7 +497,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       <div class="catalog-bar">
         <div class="catalog-summary">
           <h2>{t(m.courses)}</h2>
-          <p class="count">{t(m.courseCount, { count: visibleRows.length })}</p>
+          <p class="count">{t(m.courseCount, { count: listRows.length })}</p>
         </div>
         {(showOfferedChip || showSeasonChip || showLevelFilters) && (
           <div class="controls" role="group" aria-label={t(m.filterCourses)}>
@@ -668,15 +655,10 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
               <span class="courses-less-label">{t(m.showFewer)}</span>
             </label>
           )}
-          {olderRows.length > 0 && olderSince !== undefined && (
+          {olderRows.length > 0 && (
             <details class="older" id="older-courses" data-print-expand>
               <summary class="older-summary">
-                <span>
-                  {t(m.olderSummary, {
-                    count: olderRows.length,
-                    year: olderSince,
-                  })}
-                </span>
+                <span>{t(m.olderSummary, { count: olderRows.length })}</span>
                 <Icon name="chevron-down" size={18} />
               </summary>
               <div class="course-list">

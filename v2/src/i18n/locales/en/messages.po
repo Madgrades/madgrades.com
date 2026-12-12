@@ -94,7 +94,7 @@ msgstr "{count, plural, one {# course lists it} other {# courses list it}}"
 msgid "termDetail.courseCount"
 msgstr "{count, plural, one {# course offered} other {# courses offered}}"
 
-#. How many courses are shown in the subject catalog.
+#. How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.courseCount"
@@ -287,11 +287,11 @@ msgstr "{count, plural, one {Exact match for “{query}”} other {Exact matches
 msgid "header.labsOn"
 msgstr "{count, plural, one {Labs #: # experiment on} other {Labs #: # experiments on}}"
 
-#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
-msgstr "{count, plural, one {Not offered since {year} (# course)} other {Not offered since {year} (# courses)}}"
+msgstr "{count, plural, one {Not offered in the last 3 years (# course)} other {Not offered in the last 3 years (# courses)}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id

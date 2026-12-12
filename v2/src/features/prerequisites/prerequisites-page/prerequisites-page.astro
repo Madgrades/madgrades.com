@@ -10,6 +10,7 @@ import {
   prerequisitesCanonicalPath,
 } from "../../../domain/url/entity-path.ts";
 import { formatCount } from "../../../i18n/format.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
 import Icon from "../../../ui/icon/icon.astro";
@@ -43,6 +44,11 @@ const noticeLinks = [
 ];
 const noticeBody = t(m.noticeBody);
 const props = checklistProps(view, gradeRange);
+// Madgrades' saved copy, opened at the page on this site when it can be.
+const savedHref =
+  citation === undefined
+    ? ""
+    : guideArchiveHref(citation.archiveUrl, citation.page);
 ---
 
 <div class="container prerequisites-page" data-prerequisites-page>
@@ -130,8 +136,8 @@ const props = checklistProps(view, gradeRange);
         },
         {
           label: t(m.savedCopy),
-          href: citation.archiveUrl,
-          external: true,
+          href: savedHref,
+          external: !savedHref.startsWith("/"),
         },
       ]}
       report={{

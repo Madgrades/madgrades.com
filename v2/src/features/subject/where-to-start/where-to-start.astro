@@ -12,6 +12,7 @@ import {
   type WhereToStart,
 } from "../../../domain/prerequisites/starting-course.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
 import Icon from "../../../ui/icon/icon.astro";
@@ -39,6 +40,9 @@ const groups = [
   { heading: undefined, courses: shown.starting },
   { heading: t(m.nextHeading), courses: shown.nextSteps },
 ].filter((group) => group.courses.length > 0);
+// Madgrades' saved copy, opened on this site when it can be.
+const savedHref =
+  source === undefined ? "" : guideArchiveHref(source.archiveUrl, undefined);
 const guideHref = source?.pdfUrl ?? "https://guide.wisc.edu/courses/";
 const noticeLinks = [
   { href: guideHref, external: true },
@@ -109,8 +113,8 @@ const noticeLinks = [
             },
             {
               label: t(m.savedCopy),
-              href: source.archiveUrl,
-              external: true,
+              href: savedHref,
+              external: !savedHref.startsWith("/"),
             },
           ]}
           report={{ entityKind: "subject", ...report }}

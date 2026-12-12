@@ -109,4 +109,18 @@ describe("WhereToStart", () => {
     expect(more).toContain("MATH 103");
     expect(more).not.toContain("MATH 102");
   });
+
+  it("opens a saved Guide release asset on this site", async () => {
+    const sha =
+      "1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c";
+    const html = await render({
+      starting: [course("abcd", "COMP SCI 220", 263)],
+      nextSteps: [],
+      source: {
+        ...source,
+        archiveUrl: `https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/${sha}.pdf`,
+      },
+    });
+    expect(html).toContain(`href="/sources/guide/${sha}.pdf"`);
+  });
 });

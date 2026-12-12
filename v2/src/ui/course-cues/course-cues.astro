@@ -74,7 +74,11 @@ const total =
     <li>
       <span class="cue">
         <Icon name="users" size={13} />
-        <span>{t(m.termGraded, termGraded)}</span>
+        <span>
+          {termGraded.count > 0
+            ? t(m.termGraded, termGraded)
+            : t(m.noTermGrades, { term: termGraded.term })}
+        </span>
       </span>
     </li>
   ) : (

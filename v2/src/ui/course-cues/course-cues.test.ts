@@ -80,9 +80,26 @@ describe("CourseCues", () => {
         termGraded: { count: 1412, term: "Fall 1999" },
       },
     });
-    expect(html).toContain("1,412 graded in Fall 1999");
+    expect(html).toContain("1,412 grades in Fall 1999");
     expect(html).not.toContain("grades in all");
     expect(html).not.toContain("graded/yr");
+  });
+
+  it("says a course gave no A to F grades in the term, not 0 graded", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(CourseCues, {
+      props: {
+        cues: {
+          grades: noGrades,
+          lastTerm: term(1204, "spring", 2020),
+          recentTerms: [],
+          gradedPerYear: 0,
+        },
+        termGraded: { count: 0, term: "Spring 2020" },
+      },
+    });
+    expect(html).toContain("No A to F grades in Spring 2020");
+    expect(html).not.toMatch(/\b0 grades?\b/);
   });
 
   it("shows Not offered recently with last term for dormant courses and Offered occasionally for irregular ones", async () => {

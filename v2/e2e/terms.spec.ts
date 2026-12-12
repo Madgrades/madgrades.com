@@ -49,13 +49,13 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     await expect(page.locator(".term-detail .course-list")).not.toContainText(
       /\b[0-4]\.\d\d\b/,
     );
-    // Each says how many it graded that term, most first (#728).
+    // Each says how many grades it gave that term, most first (#728).
     const counts = await page
       .locator(".term-detail .course-card .course-cues")
       .allTextContents();
     const graded = counts.map((text) =>
       Number(
-        /([\d,]+) graded in Spring 2026/.exec(text)?.[1]?.replace(/,/g, ""),
+        /([\d,]+) grades? in Spring 2026/.exec(text)?.[1]?.replace(/,/g, ""),
       ),
     );
     expect(graded.length).toBeGreaterThan(1);

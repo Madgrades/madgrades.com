@@ -30,9 +30,15 @@ export const courseCuesMessages = {
   termGraded: /*i18n*/ {
     id: "courseCues.termGraded",
     comment:
-      "How many A to F grades the course gave in one semester, on that semester's page, such as '1,412 graded in Fall 2025'.",
+      "How many A to F grades the course gave in one semester, on that semester's page, such as '672 grades in Spring 2026'.",
     message:
-      "{count, plural, one {# graded in {term}} other {# graded in {term}}}",
+      "{count, plural, one {# grade in {term}} other {# grades in {term}}}",
+  },
+  noTermGrades: /*i18n*/ {
+    id: "courseCues.noTermGrades",
+    comment:
+      "On a semester's page, in place of courseCues.termGraded, for a course that gave no A to F grades that semester (only grades such as pass/fail or credit), such as 'No A to F grades in Spring 2020'.",
+    message: "No A to F grades in {term}",
   },
   cues: /*i18n*/ { id: "courseCues.cues", message: "About this course" },
 };

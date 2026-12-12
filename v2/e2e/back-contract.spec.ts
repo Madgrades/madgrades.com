@@ -14,7 +14,11 @@ interface Row {
   readonly phoneOnly?: boolean;
   readonly open: (page: Page) => Promise<void>;
   readonly surface: (page: Page) => Locator;
+  /** Its close button, inside the surface; the shell's by default. */
+  readonly closeButton?: string;
   readonly pending?: string;
+  /** Back works but a double tap on close leaves the page. */
+  readonly closePending?: string;
 }
 
 const rows: readonly Row[] = [
@@ -78,6 +82,8 @@ const rows: readonly Row[] = [
     url: "/courses/gxsj",
     open: (page) => page.locator("a[data-page-corner]").click(),
     surface: (page) => page.locator("dialog[data-peel]"),
+    closeButton: "[data-peel-close]",
+    closePending: "#809, What's new peel",
   },
   {
     popup: "share sheet",
@@ -155,6 +161,35 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await expect(row.surface(page)).toBeVisible();
 
       await page.goBack();
+      await expect(row.surface(page)).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
+
+    // The close button goes back too: a double tap must take only the
+    // popup's entry, and leave none behind, so one Back leaves the page.
+    test(`closing the ${row.popup} gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        row.phoneOnly === true && testInfo.project.name !== "phone",
+        "inline on wide screens",
+      );
+      test.fixme(row.pending !== undefined, row.pending);
+      test.fixme(row.closePending !== undefined, row.closePending);
+      await page.goto("/about");
+      await page.goto(row.url);
+      const url = page.url();
+
+      await row.open(page);
+      await expect(row.surface(page)).toBeVisible();
+
+      await row
+        .surface(page)
+        .locator(row.closeButton ?? "[data-closes-sheet]")
+        .dblclick();
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 

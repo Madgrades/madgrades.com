@@ -71,9 +71,14 @@ const layers = [
       "**/islands/**",
       "**/site/**",
       "**/api/server/**",
+      "preact",
+      "preact/**",
+      "astro",
+      "astro/**",
+      "astro:*",
     ],
-    // Out of primitives into another ui folder, such as ../../icon/.
-    bannedRegex: "^\\.\\./\\.\\./(?!\\.\\./)",
+    // Where a relative import lands is checked by
+    // src/ui/primitives/primitives-layer.test.ts, at any folder depth.
   },
   { files: ["src/features/**"], banned: ["**/pages/**"] },
 ];
@@ -152,15 +157,6 @@ export default defineConfig(
               group: layer.banned,
               message: "Imports point down the layers only (eslint.config.js).",
             },
-            ...(layer.bannedRegex === undefined
-              ? []
-              : [
-                  {
-                    regex: layer.bannedRegex,
-                    message:
-                      "ui/primitives imports only domain, i18n, browser api and itself (eslint.config.js).",
-                  },
-                ]),
           ],
         },
       ],

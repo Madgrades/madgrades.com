@@ -1890,6 +1890,12 @@ msgstr "发现错误？<0>在 GitHub 上提交 issue</0>，或<1>发邮件至 he
 msgid "courseFilters.fromTerm"
 msgstr "起始学期"
 
+#. Line under a major's name; {year} is like '2026-27'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitle"
+msgstr "来自 {year} Undergraduate Guide"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
@@ -4128,12 +4134,6 @@ msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05�
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.description"
 msgstr "UW-Madison {major} 要求的课程，以及每门课的成绩和一种修课顺序。"
-
-#. Line under a major's name; {year} is like '2026-27'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.subtitle"
-msgstr "{year} Undergraduate Guide 为这个专业列出的课程"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

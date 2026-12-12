@@ -1890,6 +1890,12 @@ msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>escribe a he
 msgid "courseFilters.fromTerm"
 msgstr "Desde"
 
+#. Line under a major's name; {year} is like '2026-27'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.subtitle"
+msgstr "De la Undergraduate Guide {year}"
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.help"
@@ -4128,12 +4134,6 @@ msgstr "El texto da el GPA posterior menos el anterior, redondeado a 0,05."
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.description"
 msgstr "Los cursos que pide {major} en UW-Madison, con las calificaciones de cada curso y un orden para cursarlos."
-
-#. Line under a major's name; {year} is like '2026-27'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.subtitle"
-msgstr "Los cursos que la Undergraduate Guide {year} indica para esta carrera"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts

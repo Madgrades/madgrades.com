@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
 // The fixture's course-db carries every program of the Guide, with grades
-// for only its cut-down courses: COMP SCI 300 and 577 among them.
+// for only its cut-down courses: COMP SCI 252 and 577 among them, not
+// COMP SCI 300, so most of Computer Sciences, BS has no card.
 const computerSciences = "/majors/computer-sciences-bs";
 
 test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
@@ -50,7 +51,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await expect(page.getByText("Pick one").first()).toBeVisible();
     const card = page
       .locator("[data-major-requirements] .course-card")
-      .filter({ hasText: "COMP SCI 300" })
+      .filter({ hasText: "COMP SCI 577" })
       .first();
     await expect(card.locator("a").first()).toHaveAttribute(
       "href",
@@ -79,7 +80,7 @@ test.describe("major above the fold", { tag: "@journey:flags" }, () => {
     ["375x812", 375, 812],
     ["1366x768", 1366, 768],
   ] as const) {
-    test(`the name, notice and first course card fit the first ${name} screen`, async ({
+    test(`the name, notice and first required course fit the first ${name} screen`, async ({
       page,
       context,
       baseURL,
@@ -92,7 +93,7 @@ test.describe("major above the fold", { tag: "@journey:flags" }, () => {
       for (const locator of [
         page.getByRole("heading", { level: 1 }),
         page.locator("[data-major-notice]"),
-        page.locator("[data-major-requirements] .course-card").first(),
+        page.locator("[data-major-requirements] .line").first(),
       ]) {
         const box = await locator.boundingBox();
         expect(box).not.toBeNull();

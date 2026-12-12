@@ -14,7 +14,7 @@ export const majorPageMessages = {
   },
   subtitle: /*i18n*/ {
     id: "majorPage.subtitle",
-    message: "The courses the {year} Undergraduate Guide lists for this major",
+    message: "From the {year} Undergraduate Guide",
     comment: "Line under a major's name; {year} is like '2026-27'",
   },
   noticeLead: /*i18n*/ {

@@ -14,7 +14,7 @@ export const sourceAttributionMessages = {
     id: "sourceAttribution.guideWithPage",
     message: "UW's {year} course catalog, page {page}",
     comment:
-      "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.",
+      "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.",
   },
   guide: /*i18n*/ {
     id: "sourceAttribution.guide",

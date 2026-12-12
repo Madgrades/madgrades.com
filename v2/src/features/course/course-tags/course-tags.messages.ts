@@ -69,7 +69,7 @@ export const courseTagsMessages = {
     id: "courseTags.catalogSource",
     message: "UW's {year} course catalog, page {page}",
     comment:
-      "Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.",
+      "Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as 'UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.",
   },
   catalogSourceNoPage: /*i18n*/ {
     id: "courseTags.catalogSourceNoPage",

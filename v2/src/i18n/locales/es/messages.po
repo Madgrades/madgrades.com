@@ -5219,7 +5219,7 @@ msgstr "Catálogo de cursos de UW {year}"
 msgid "courseTags.catalogSourceNoPage"
 msgstr "Catálogo de cursos de UW {year}"
 
-#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
@@ -5231,7 +5231,7 @@ msgstr "Catálogo de cursos de UW {year}, página {page}"
 msgid "prerequisites.citation"
 msgstr "Catálogo de cursos de UW {year}, página {page}"
 
-#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.
+#. Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as 'UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSource"
@@ -5320,7 +5320,7 @@ msgstr "No pudimos entender del todo este requisito, así que no podemos comprob
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noRequirements"
-msgstr "No pudimos leer los requisitos de esta carrera en el catálogo. <0>Consulta su página del catálogo.</0>"
+msgstr "No pudimos leer los requisitos de esta carrera en el catálogo. <0>Consulta la página de la carrera en el catálogo.</0>"
 
 #. Shown on a requirement group when the Guide's wording didn't say how many are needed
 #. js-lingui-explicit-id

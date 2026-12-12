@@ -162,7 +162,7 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     const [head = "", firstRow = ""] = (await readFile(csvPath, "utf8")).split(
       "\n",
     );
-    expect(head).toMatch(/Whole course grades/i);
+    expect(head).toMatch(/All instructors grades/i);
     expect(head).toMatch(/Marc Renault grades/i);
     expect(firstRow).not.toMatch(/\d grades/);
     expect(firstRow).toMatch(/^\w+ \d{4},[\d.]+,\d+,/);

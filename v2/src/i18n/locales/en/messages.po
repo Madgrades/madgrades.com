@@ -2106,6 +2106,11 @@ msgid "course.instructorLabel"
 msgstr "Instructor"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "Instructor"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.instructors"
 msgstr "Instructors"
@@ -2138,11 +2143,6 @@ msgstr "Instructors"
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
-msgstr "Instructors"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructors"
 msgstr "Instructors"
 
 #. js-lingui-explicit-id

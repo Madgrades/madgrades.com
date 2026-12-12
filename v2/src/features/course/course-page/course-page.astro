@@ -1131,9 +1131,7 @@ const pickerLabels: ComparePickerLabels = {
                   instructorId={view.selection.instructorId}
                   termCode={view.selection.termCode}
                   hidden={extraTimeframeParams}
-                  showInstructors={
-                    view.instructorOptions.length > 0 ? "phone" : false
-                  }
+                  showInstructors={view.instructorOptions.length > 0}
                   timeframe={effectiveTimeframe}
                   gradedTerms={scoped.gradedTerms}
                   courseUrl={courseUrl}

@@ -266,6 +266,24 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     }
   });
 
+  test("desktop sidebar lists Timeframe, Instructor and Semesters in order", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== "desktop", "desktop sidebar only");
+    await page.goto(physics104Url);
+    const rail = page.locator("aside.rail");
+    await expect(picker(page, "Instructor")).toBeVisible();
+    await expect(rail.locator(".course-filters-wrap .field-label")).toHaveText([
+      "Timeframe",
+      "Instructor",
+      "Semesters",
+    ]);
+
+    // Picking from it filters the page, as on a phone.
+    await pick(picker(page, "Instructor"), "GAGE BONNER");
+    await expect(page).toHaveURL(new RegExp(`instructorId=${bonner}`));
+  });
+
   test("mobile quick-action row keeps Semester, Instructor, and Compare on one row and opens Instructor picker in Filters sheet", async ({
     page,
   }, info) => {
@@ -296,8 +314,8 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     }
 
     // Tapping Instructor opens the Filters sheet with both pickers visible and
-    // focuses Instructors without forcing the on-screen keyboard.
-    await picker(page, "Instructors").waitFor({ state: "attached" });
+    // focuses Instructor without forcing the on-screen keyboard.
+    await picker(page, "Instructor").waitFor({ state: "attached" });
     await page.getByRole("button", { name: "Instructor" }).click();
     const sheet = page.getByRole("dialog", { name: "Filters" });
     await expect(sheet).toBeVisible();
@@ -308,7 +326,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
       sheet.locator('[data-picker-field="semester"]'),
     ).toBeVisible();
 
-    const instInput = picker(page, "Instructors");
+    const instInput = picker(page, "Instructor");
     await expect(instInput).toHaveAttribute("inputmode", "none");
     await expect(instInput).toHaveAttribute("aria-expanded", "true");
 

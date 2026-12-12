@@ -10,6 +10,7 @@
  */
 import {
   ensureSheetStyles,
+  isPageLoad,
   overlayEntryOnTop,
   pushOverlayEntry,
   releaseOverlayEntry,
@@ -36,27 +37,16 @@ function close(menu: HTMLDetailsElement): void {
   }
 }
 
-/** A plain click on a link that loads a page in this tab. */
-function isPageLoad(link: HTMLAnchorElement, event: MouseEvent): boolean {
-  return (
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey &&
-    (link.target === "" || link.target === "_self") &&
-    (link.protocol === "http:" || link.protocol === "https:") &&
-    !link.hasAttribute("download")
-  );
-}
-
 /**
  * Wires one menu. `styles` is the shell's open-state CSS, which also draws
- * the phone sheet.
+ * the phone sheet. `panel` is a menu's panel drawn outside its `<details>`
+ * (the header's links, which show inline on wide screens), which counts as
+ * part of the menu.
  */
 export function watchOverlayMenu(
   menu: HTMLDetailsElement,
   styles: string,
+  panel?: HTMLElement,
 ): void {
   setOverlayStyles(styles);
   if (menu.id === "") {
@@ -89,7 +79,11 @@ export function watchOverlayMenu(
     }
   });
   menu.addEventListener("toggle", () => {
-    setPageHeld(menu.open);
+    // A menu that opens as a phone sheet holds the page still; one whose
+    // panel stays in the page (the header's) must let it scroll.
+    if (panel === undefined) {
+      setPageHeld(menu.open);
+    }
     if (menu.open) {
       // Also for a menu opened another way, such as find in page.
       prepare();
@@ -101,9 +95,9 @@ export function watchOverlayMenu(
       releaseOverlayEntry(menu.id);
     }
   });
-  menu.addEventListener("click", (event) => {
+  const onClick = (event: MouseEvent) => {
     const target = event.target;
-    if (!(target instanceof Element)) {
+    if (!menu.open || !(target instanceof Element)) {
       return;
     }
     if (target.closest("[data-closes-sheet]") !== null) {
@@ -126,20 +120,54 @@ export function watchOverlayMenu(
       event.preventDefault();
       location.replace(link.href);
     }
-  });
+  };
+  menu.addEventListener("click", onClick);
+  panel?.addEventListener("click", onClick);
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (
       !menu.open ||
       !(target instanceof Element) ||
       menu.contains(target) ||
+      panel?.contains(target) === true ||
       // Another menu's trigger: that menu takes this one's entry as it
       // opens (pushOverlayEntry), so closing here would go back twice.
       target.closest("[data-overlay-menu] > summary") !== null
     ) {
       return;
     }
-    close(menu);
+    if (target.closest("a[href]") === null) {
+      close(menu);
+    }
+  });
+  // A page link outside the menu (the logo) takes the menu's entry, as one
+  // inside it does; closing first would race the menu's own Back. On
+  // window, so a link with its own handler (one that opens a sheet, which
+  // takes the entry itself) goes first.
+  addEventListener("click", (event) => {
+    const target = event.target;
+    const link =
+      target instanceof Element
+        ? target.closest<HTMLAnchorElement>("a[href]")
+        : null;
+    if (
+      !menu.open ||
+      link === null ||
+      menu.contains(link) ||
+      panel?.contains(link) === true
+    ) {
+      return;
+    }
+    if (
+      !event.defaultPrevented &&
+      isPageLoad(link, event) &&
+      overlayEntryOnTop()
+    ) {
+      event.preventDefault();
+      location.replace(link.href);
+    } else {
+      close(menu);
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && menu.open) {

@@ -1,0 +1,84 @@
+---
+// Labs (`catalog-tags`): the labels on a course's Course Designation line in
+// the newest Guide, as small tags under the grade chart, with one disclaimer
+// for all of them.
+import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
+import {
+  academicYearLabel,
+  darsUrl,
+  designationTag,
+  guideCourseUrl,
+  guidePdfHref,
+  type CatalogDesignations,
+  type DesignationTag,
+} from "../../../domain/course/course-tags.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
+import { t } from "../../../i18n/i18n.ts";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { courseTagsMessages as m } from "./course-tags.messages.ts";
+
+interface Props {
+  line: CatalogDesignations;
+  /** The page's report context; the report names the Guide's page too. */
+  report: DataIssueContext;
+}
+const { line, report } = Astro.props;
+const year = academicYearLabel(line.academicYear);
+const pdfHref = guidePdfHref(line);
+// Madgrades' copy opens inline on the site, at the same page.
+const savedHref = guideArchiveHref(line.archiveUrl, line.page);
+const source =
+  line.page === undefined
+    ? t(m.catalogSourceNoPage, { year })
+    : t(m.catalogSource, { year, page: String(line.page) });
+const lineReport: DataIssueContext = {
+  ...report,
+  cited: {
+    label:
+      line.page === undefined
+        ? `Guide ${line.academicYear}`
+        : `Guide ${line.academicYear} (p. ${String(line.page)})`,
+    url: line.archiveUrl,
+  },
+};
+
+function label(tag: DesignationTag): string {
+  const text =
+    tag.kind === "lsCredit"
+      ? t(m.lsCredit)
+      : tag.kind === "printed"
+        ? tag.text
+        : t(m[tag.prefix], { value: tag.value });
+  return tag.someSections ? t(m.someSections, { tag: text }) : text;
+}
+const tags = line.designations.map((d) => label(designationTag(d)));
+---
+
+<section class="catalog-tags" data-catalog-tags>
+  <h2 class="catalog-tags-title">{t(m.catalogTitle, { year })}</h2>
+  <ul class="catalog-tags-list" aria-label={t(m.catalogTags)}>
+    {tags.map((tag) => (
+      <li>
+        <StatBadge>{tag}</StatBadge>
+      </li>
+    ))}
+  </ul>
+  <p class="catalog-tags-note">
+    <RichText
+      message={t(m.disclaimer)}
+      links={[
+        { href: guideCourseUrl(line.catalogCode), external: true },
+        { href: darsUrl, external: true },
+      ]}
+    />
+  </p>
+  <SourceAttribution
+    links={[
+      { label: source, href: pdfHref, external: true },
+      { label: t(m.savedCopy), href: savedHref, external: true },
+    ]}
+    report={lineReport}
+  />
+</section>

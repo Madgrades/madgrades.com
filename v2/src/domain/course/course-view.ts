@@ -1,5 +1,6 @@
 import type { GradeCounts, Grades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
+import type { CatalogDesignations, EnrollmentRank } from "./course-tags.ts";
 import type { TermSource } from "./term-source.ts";
 
 /** What the course page shows: everything, one instructor, one term, or both. */
@@ -65,4 +66,8 @@ export interface CourseView {
    * Instructional Reports, summers included; empty until the API has them.
    */
   readonly enrollmentSources?: readonly TermSource[] | undefined;
+  /** Its place among UW's 100 largest courses in the newest ranked year. */
+  readonly enrollmentRank?: EnrollmentRank | undefined;
+  /** Its Course Designation line in the newest Guide. */
+  readonly designations?: CatalogDesignations | undefined;
 }

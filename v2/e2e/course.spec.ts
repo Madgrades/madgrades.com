@@ -75,7 +75,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     const grid = page.locator(".course-instructors");
     await expect(grid).toBeVisible();
     await expect(grid.locator(".ci-tile:visible")).toHaveCount(6);
-    await expect(grid.locator(".ci-tile:visible svg.gc")).toHaveCount(6);
+    await expect(grid.locator(".ci-tile:visible svg.ci-chart")).toHaveCount(6);
 
     // Tapping Marc Renault's tile focuses him beside the course.
     await grid

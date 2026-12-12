@@ -749,12 +749,6 @@ msgstr "Una sección \"Detalles del curso\" con una fila \"Tamaño\" que dice \"
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr "Un gráfico de barras de los estudiantes inscritos en un curso cada semestre"
 
-#. What UW's course catalog says the course designation 'Elementary' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.level-elementary"
-msgstr "Un curso con material mayormente introductorio, normalmente abierto a todos los estudiantes (incluidos los de primer año)"
-
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyMatching"
@@ -1281,7 +1275,7 @@ msgstr "Explora los semestres de UW-Madison desde otoño de 1996 hasta hoy, con 
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-quantitative-reasoning-b"
-msgstr "Se basa en Razonamiento Cuantitativo A para crear modelos, interpretar datos y resolver problemas en un campo"
+msgstr "Parte de Razonamiento Cuantitativo A para modelar, analizar datos y resolver problemas"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1474,17 +1468,11 @@ msgstr "Cerrar búsqueda"
 msgid "privacy.sharingCloudflare"
 msgstr "Cloudflare entrega nuestro sitio web y nuestra API y los protege contra ataques."
 
-#. What UW's course catalog says the course designation 'Social Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.breadth-social-science"
-msgstr "Recopilar, analizar o interpretar datos para estudiar personas, grupos e instituciones"
-
 #. What UW's course catalog says the course designation 'Communication A' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-communication-a"
-msgstr "Habilidades de comunicación de nivel universitario: escritura y oratoria"
+msgstr "Escritura y oratoria de nivel universitario"
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -1704,7 +1692,7 @@ msgstr "Cuenta como crédito de artes liberales y ciencias"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.grad-50-counts-toward-50-graduate-coursework-requirement"
-msgstr "Cuenta para la regla de la Graduate School de que al menos la mitad de los créditos de un programa de posgrado provengan de cursos de posgrado"
+msgstr "Cuenta para la regla del 50% de cursos de posgrado de la Graduate School"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
@@ -1789,18 +1777,6 @@ msgstr "Cursos a los que lleva"
 msgid "footer.updated"
 msgstr "Cursos actualizados {term}."
 
-#. What UW's course catalog says the course designation 'Intermediate' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.level-intermediate"
-msgstr "Cursos con requisitos previos razonables para reflejar un dominio gradual del material"
-
-#. What UW's course catalog says the course designation 'Advanced' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.level-advanced"
-msgstr "Cursos con requisitos previos razonables para reflejar un dominio gradual del material"
-
 #. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
 #: src/ui/pandemic-band/pandemic-band.messages.ts
@@ -1857,6 +1833,12 @@ msgstr "CSV"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.csvData"
 msgstr "Datos CSV"
+
+#. What UW's course catalog says the course designation 'Ethnic Studies' (Ethnic St) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.ethnic-st-ethnic-studies"
+msgstr "Culturas y aportes de grupos raciales o étnicos marginados en EE. UU."
 
 #. Badge on a course already selected in the active comparison.
 #. js-lingui-explicit-id
@@ -1965,7 +1947,7 @@ msgstr "Descargar PNG"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-mathematics-quantitative-reasoning"
-msgstr "Sacar conclusiones de información cuantitativa con matemáticas, lógica, datos y modelos"
+msgstr "Sacar conclusiones de información cuantitativa con matemáticas, lógica y datos"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -1982,12 +1964,6 @@ msgstr "Enviar correo a hello@madgrades.com"
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.feedback"
 msgstr "Escribir a hello@madgrades.com"
-
-#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
-msgstr "Fomenta uno o más de los tres \"hábitos de la mente\" de una educación en artes liberales, según los define el College of Letters & Science"
 
 #. Label of a row in a course's 'Course details' section, for UW's Ethnic Studies requirement. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
@@ -2015,7 +1991,7 @@ msgstr "Cada dato muestra sus fuentes"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-civics-perspectives"
-msgstr "Experiencias y aportes de grupos raciales o étnicos persistentemente marginados en Estados Unidos"
+msgstr "Experiencias de grupos raciales o étnicos persistentemente marginados en EE. UU."
 
 #. Label on a feature that is still being built and may change or go away
 #. js-lingui-explicit-id
@@ -2151,7 +2127,7 @@ msgstr "Para desarrolladores"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.frgn-lang-1st-semester-language"
-msgstr "Para estudiantes sin experiencia previa en el idioma"
+msgstr "Para estudiantes que empiezan el idioma"
 
 #. Button that turns every internal feature off and removes this browser's access to the flags page
 #. js-lingui-explicit-id
@@ -2179,13 +2155,13 @@ msgstr "Desde"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSourceFromNoPage"
-msgstr "Del catálogo de cursos de UW {year}"
+msgstr "Del catálogo de cursos {year} de UW"
 
 #. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'From UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.catalogSourceFrom"
-msgstr "Del catálogo de cursos de UW {year}, página {page}"
+msgstr "Del catálogo de cursos {year} de UW, página {page}"
 
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
@@ -2431,6 +2407,18 @@ msgstr "Trabajo de posgrado"
 msgid "ai.grok"
 msgstr "Grok"
 
+#. What UW's course catalog says the course designation 'Intermediate' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-intermediate"
+msgstr "Tiene requisitos previos razonables, para dominar el material de forma gradual"
+
+#. What UW's course catalog says the course designation 'Advanced' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-advanced"
+msgstr "Tiene requisitos previos razonables, para dominar el material de forma gradual"
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madlease"
@@ -2536,7 +2524,7 @@ msgstr "Cómo usamos la información"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-humanities-arts"
-msgstr "Cultura, expresión, historia y valores humanos, a través de la literatura, la filosofía, los idiomas, la música y las artes"
+msgstr "Cultura, historia y valores humanos: literatura, filosofía, música, artes visuales"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2584,7 +2572,7 @@ msgstr "Incompleto: marca temporal pendiente de completar el trabajo restante de
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-social-behavioral-science"
-msgstr "Comportamiento individual y grupal y sistemas sociales, con métodos de campos como la psicología, la sociología y la economía"
+msgstr "Comportamiento individual y grupal y sistemas sociales, con métodos de las ciencias sociales"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2664,7 +2652,13 @@ msgstr "Profesores"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-quantitative-reasoning-a"
-msgstr "Matemáticas, informática, estadística o lógica formal introductorias de nivel universitario"
+msgstr "Matemáticas, informática, estadística o lógica introductorias de nivel universitario"
+
+#. What UW's course catalog says the course designation 'Elementary' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.level-elementary"
+msgstr "Introductorio; normalmente abierto a todos, incluidos los de primer año"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2696,6 +2690,12 @@ msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesi
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.row.lsCredit"
 msgstr "Crédito de L&S"
+
+#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
+msgstr "L&S es el College of Letters & Science; sus títulos exigen estos créditos"
 
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
@@ -2857,6 +2857,12 @@ msgstr "Como la mayoría de los sitios web, nuestros servidores reciben automát
 msgid "courseTags.gloss.workplace-workplace-experience"
 msgstr "Vincula la experiencia laboral con el aprendizaje en un programa académico"
 
+#. What UW's course catalog says the course designation 'Biological Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-biological-science"
+msgstr "Organismos vivos: estructura, función, crecimiento, evolución y distribución"
+
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.loading"
@@ -2959,6 +2965,12 @@ msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos
 msgid "header.navigation"
 msgstr "Principal"
 
+#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'Meanings: from UW's 2026–27 course catalog, pages 4 to 6'. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.glossSource"
+msgstr "Significados: del catálogo de cursos {year} de UW, páginas {first} a {last}"
+
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.title"
@@ -3026,7 +3038,7 @@ msgstr "Nómbralo Madgrades, pega el enlace, elige Sin autenticación y guarda."
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-natural-science-wellness-lab"
-msgstr "Ciencias Naturales y Bienestar, con aprendizaje activo o práctico que aplica el contenido del curso"
+msgstr "Ciencias Naturales y Bienestar, con aprendizaje activo y práctico"
 
 #. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -3508,13 +3520,13 @@ msgstr "Abrir Labs"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.honors-accelerated-honors"
-msgstr "Abierto a todos los estudiantes; otorga crédito de honores automáticamente"
+msgstr "Abierto a todos; otorga crédito de honores automáticamente"
 
 #. What UW's course catalog says the course designation 'Honors Optional (%)' (Honors) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.honors-honors-optional"
-msgstr "Abierto a todos los estudiantes; puedes declarar un proyecto opcional de honores al inscribirte"
+msgstr "Abierto a todos; tú declaras un proyecto de honores al inscribirte"
 
 #. js-lingui-explicit-id
 #: src/features/home/promo-card/promo-card.messages.ts
@@ -3783,7 +3795,7 @@ msgstr "CSV sin procesar"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.breadth-literature"
-msgstr "Leer e interpretar textos de muchos géneros y de diversas culturas"
+msgstr "Leer e interpretar textos de distintos géneros y culturas"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -4516,6 +4528,12 @@ msgstr "Fuente:"
 msgid "sourcesCalculation.heading"
 msgstr "Fuentes y cálculo"
 
+#. What UW's course catalog says the course designation 'Communication B' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.comm-qr-communication-b"
+msgstr "Hablar, leer, escribir y escuchar, con énfasis en hablar y escribir"
+
 #. js-lingui-explicit-id
 #: src/ui/sponsor-banner/sponsor-banner.messages.ts
 msgid "sponsor.sponsoredBy"
@@ -4641,12 +4659,6 @@ msgstr "Materias"
 msgid "whatsNew.launch.browse.title"
 msgstr "Materias, profesores y semestres"
 
-#. What UW's course catalog says the course designation 'Communication B' (Comm QR) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.comm-qr-communication-b"
-msgstr "Instrucción sustancial en hablar, leer, escribir y escuchar, con énfasis en hablar y escribir"
-
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.unavailable"
@@ -4714,12 +4726,6 @@ msgstr "Sistema"
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.breadth-natural-science"
 msgstr "Estudio sistemático del mundo natural y físico"
-
-#. What UW's course catalog says the course designation 'Physical Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.breadth-physical-science"
-msgstr "Estudio sistemático del mundo físico, como astronomía, química, física y ciencias de la Tierra"
 
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
@@ -4805,12 +4811,6 @@ msgstr "Página de prueba"
 msgid "gpaTrend.campusChange"
 msgstr "El texto da el GPA posterior menos el anterior, redondeado a 0,05."
 
-#. What UW's course catalog says the course designation 'Ethnic Studies' (Ethnic St) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.ethnic-st-ethnic-studies"
-msgstr "La cultura y los aportes de grupos raciales o étnicos persistentemente marginados en Estados Unidos"
-
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataAsIs"
@@ -4846,17 +4846,23 @@ msgstr "El enlace es un servidor MCP. La configuración para Claude Code, Gemini
 msgid "ai.link"
 msgstr "El enlace de Madgrades"
 
+#. What UW's course catalog says the course designation 'Natural Science & Wellness' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.core-gened-natural-science-wellness"
+msgstr "El mundo natural mediante la ciencia, o el bienestar físico, mental y social"
+
 #. Accessible landmark label for the bar on madgrades.com telling a visitor they see the new design
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
 msgid "betaBanner.rolloutRegion"
 msgstr "El nuevo Madgrades"
 
-#. What UW's course catalog says the course designation 'Natural Science & Wellness' (Core GenEd) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. What UW's course catalog says the course designation 'Physical Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.core-gened-natural-science-wellness"
-msgstr "El mundo físico y natural mediante observación, experimentación y teoría, o el bienestar físico, mental, emocional y social"
+msgid "courseTags.gloss.breadth-physical-science"
+msgstr "El mundo físico: astronomía, química, física y ciencias de la Tierra, por ejemplo"
 
 #. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
 #. js-lingui-explicit-id
@@ -4880,12 +4886,6 @@ msgstr "Resumen"
 #: src/site/whats-new/whats-new-entries.ts
 msgid "whatsNew.launch.sources.alt"
 msgstr "El panel Fuentes y cálculo de COMP SCI 577: la fórmula del GPA ponderado y, para cada semestre, la página del informe de calificaciones del Registro con su CSV y un botón para reportar."
-
-#. What UW's course catalog says the course designation 'Biological Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.breadth-biological-science"
-msgstr "La estructura, función, crecimiento, origen, evolución y distribución de los organismos vivos"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -5109,6 +5109,12 @@ msgstr "Usar Madgrades en asistentes de IA"
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.ai"
 msgstr "Usar con IA"
+
+#. What UW's course catalog says the course designation 'Social Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.breadth-social-science"
+msgstr "Usar datos para estudiar personas, grupos e instituciones"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

@@ -35,6 +35,7 @@ export const courseTagsCss = `
 .course-tag-gloss {
   display: block;
   font-size: var(--font-size-xs);
+  line-height: 1.5;
   color: var(--color-text-muted);
 }
 .catalog-tags-note {

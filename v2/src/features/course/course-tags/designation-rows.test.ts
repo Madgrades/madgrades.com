@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { withLocale } from "../../../i18n/i18n.ts";
-import { designationRow } from "./designation-rows.ts";
+import { designationGlossMessages } from "./designation-rows.messages.ts";
+import { designationRow, designationRows } from "./designation-rows.ts";
 
 const row = (category: string, value: string, someSections = false) =>
   withLocale("en", () => designationRow({ category, value, someSections }));
@@ -29,13 +30,40 @@ describe("designationRow", () => {
     );
   });
 
-  it("quotes the catalog's own Level definitions", () => {
+  it("shortens the catalog's own Level definitions", () => {
     expect(row("Level", "Elementary").gloss).toBe(
-      "A course associated with predominantly introductory material, usually open to all students (including first-year students)",
+      "Introductory; usually open to all students, including first-years",
     );
     expect(row("Level", "Advanced").gloss).toBe(
-      "Courses with sensible prerequisites to reflect a gradual mastery of material",
+      "Has sensible prerequisites, for a gradual mastery of material",
     );
+  });
+
+  it("keeps every note short: one line on desktop, two on a phone", () => {
+    for (const descriptor of Object.values(designationGlossMessages)) {
+      expect(descriptor.message.length).toBeLessThanOrEqual(80);
+    }
+  });
+
+  it("shows notes only for the catalog edition they were checked against", () => {
+    const line = (academicYear: string) => ({
+      catalogCode: "PSYCH 202",
+      academicYear,
+      url: "https://guide.wisc.edu/pdf/courses.pdf",
+      archiveUrl: "https://example.org/courses.pdf",
+      page: 3100,
+      designations: [
+        { category: "Level", value: "Elementary", someSections: false },
+      ],
+    });
+    withLocale("en", () => {
+      expect(designationRows(line("2026-27"))[0]?.gloss).toBeDefined();
+      expect(designationRows(line("2027-28"))[0]).toEqual({
+        label: "Level",
+        value: "Elementary",
+        gloss: undefined,
+      });
+    });
   });
 
   it("shows no gloss for a value the catalog doesn't define, and the category as printed for an unknown one", () => {

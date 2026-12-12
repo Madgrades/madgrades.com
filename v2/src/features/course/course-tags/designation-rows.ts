@@ -1,5 +1,8 @@
 import type { MessageDescriptor } from "@lingui/core";
-import type { CatalogDesignation } from "../../../domain/course/course-tags.ts";
+import type {
+  CatalogDesignation,
+  CatalogDesignations,
+} from "../../../domain/course/course-tags.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 import {
@@ -50,6 +53,33 @@ function labelFor({ category, value }: CatalogDesignation): string {
 
 const glosses: Readonly<Record<string, MessageDescriptor | undefined>> =
   designationGlossMessages;
+
+/**
+ * The catalog edition the notes come from, and the pages of its PDF that
+ * define the designations. Another edition shows no notes until they are
+ * checked against it.
+ */
+export const glossSource = {
+  academicYear: "2026-27",
+  firstPage: 4,
+  lastPage: 6,
+} as const;
+
+/** Whether a line's notes can be shown: it is from the notes' edition. */
+export function hasGlosses(line: CatalogDesignations): boolean {
+  return line.academicYear === glossSource.academicYear;
+}
+
+/** The rows of a course's designations, in printed order. */
+export function designationRows(
+  line: CatalogDesignations,
+): readonly DesignationRow[] {
+  const withGlosses = hasGlosses(line);
+  return line.designations.map((designation) => {
+    const row = designationRow(designation);
+    return withGlosses ? row : { ...row, gloss: undefined };
+  });
+}
 
 /** The row for one printed designation, in the page's language. */
 export function designationRow(

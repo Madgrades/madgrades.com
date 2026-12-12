@@ -73,7 +73,7 @@ describe("CourseTags", () => {
     ]);
     // Each value on its own line, with the catalog's meaning under it.
     expect(html).toContain(
-      'Physical Science<span class="course-tag-gloss">Systematic study of the physical world',
+      '<span>Physical Science</span> <span class="course-tag-gloss">The physical world',
     );
     expect(html).toContain("Honors Optional (%) (some sections)");
     expect(html).not.toContain("stat-badge");
@@ -122,6 +122,10 @@ describe("CourseTags", () => {
     );
     expect(html).toContain("From UW&#39;s 2026–27 course catalog, page 811");
     expect(html).toContain("Rank: UW enrollment report, 2025–26");
+    // The notes cite the catalog's definitions pages, in the archived copy.
+    expect(html).toContain(
+      "Meanings: from UW&#39;s 2026–27 course catalog, pages 4 to 6",
+    );
     // Madgrades' saved copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
     expect(html).not.toContain("DAPIR");

@@ -370,6 +370,7 @@ describe("terms around the trend", () => {
     ]);
   });
 
+
   it("rounds to the nearest 0.05", () => {
     expect(roundToTwentieth(2.712)).toBe(2.7);
     expect(roundToTwentieth(3.226)).toBe(3.25);

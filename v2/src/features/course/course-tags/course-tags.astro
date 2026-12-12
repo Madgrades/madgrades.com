@@ -21,7 +21,11 @@ import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
-import { designationRow } from "./designation-rows.ts";
+import {
+  designationRows,
+  glossSource,
+  hasGlosses,
+} from "./designation-rows.ts";
 
 interface Props {
   rank?: EnrollmentRank | undefined;
@@ -30,7 +34,7 @@ interface Props {
   report: DataIssueContext;
 }
 const { rank, line, report } = Astro.props;
-const rows = line?.designations.map(designationRow) ?? [];
+const rows = line === undefined ? [] : designationRows(line);
 
 const links = [];
 const cited = [];
@@ -52,6 +56,18 @@ if (line !== undefined) {
       external: true,
     },
   );
+  // The notes under the rows quote the catalog's definitions pages.
+  if (hasGlosses(line)) {
+    links.push({
+      label: t(m.glossSource, {
+        year,
+        first: String(glossSource.firstPage),
+        last: String(glossSource.lastPage),
+      }),
+      href: guideArchiveHref(line.archiveUrl, glossSource.firstPage),
+      external: true,
+    });
+  }
   cited.push({
     label:
       line.page === undefined
@@ -93,7 +109,7 @@ if (rank !== undefined) {
       <div class="course-tag-row" data-catalog-tags>
         <dt>{row.label}</dt>
         <dd>
-          {row.value}
+          <span>{row.value}</span>{" "}
           {row.gloss !== undefined && (
             <span class="course-tag-gloss">{row.gloss}</span>
           )}

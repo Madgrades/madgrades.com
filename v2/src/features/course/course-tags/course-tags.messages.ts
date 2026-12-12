@@ -59,6 +59,13 @@ export const courseTagsMessages = {
     comment:
       "Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.",
   },
+  glossSource: /*i18n*/ {
+    id: "courseTags.glossSource",
+    message:
+      "Meanings: from UW's {year} course catalog, pages {first} to {last}",
+    comment:
+      "Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'Meanings: from UW's 2026–27 course catalog, pages 4 to 6'. {year} is an academic year; {first} and {last} are page numbers.",
+  },
   disclaimer: /*i18n*/ {
     id: "courseTags.disclaimer",
     message:

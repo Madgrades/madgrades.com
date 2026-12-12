@@ -13,7 +13,6 @@ import {
 } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
-  namedListings,
   type Requirement,
 } from "../../domain/prerequisites/requirement.ts";
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
@@ -343,6 +342,21 @@ export interface PrerequisiteChecklistProps extends ChecklistProps {
   readonly deeper?: ComponentChildren;
 }
 
+/** The tick keys of a requirement's checkboxes: its courses and conditions. */
+function checkboxKeys(
+  tree: Requirement,
+  cards: ChecklistProps["cards"],
+): readonly string[] {
+  if (tree.kind === "condition") {
+    return [tree.key];
+  }
+  if (tree.kind === "course") {
+    const card = cards[tree.listing];
+    return card === undefined ? [] : [card.key];
+  }
+  return tree.parts.flatMap((part) => checkboxKeys(part, cards));
+}
+
 /** Writes a count into a label such as "Clear ({count})". */
 function fillCount(template: string, count: string): string {
   // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
@@ -386,15 +400,12 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   // Ticks are shared by every page; Clear counts and removes only the
   // checkboxes this page draws (the requirement's courses and conditions,
   // and the exclusions), so its number matches what the student sees.
-  // Cards also cover the later courses, which have no checkbox here.
+  // Cards and conditions also cover the later courses, which have no
+  // checkbox here.
   const pageKeys = new Set([
     ...(requirement.kind === "understood"
-      ? namedListings(requirement.tree).flatMap((listing) => {
-          const card = props.cards[listing];
-          return card === undefined ? [] : [card.key];
-        })
+      ? checkboxKeys(requirement.tree, props.cards)
       : []),
-    ...Object.keys(props.conditions),
     ...props.exclusions.map((card) => card.key),
   ]);
   const pageTicks = [...current].filter((key) => pageKeys.has(key)).length;

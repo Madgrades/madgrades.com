@@ -749,6 +749,12 @@ msgstr "1 sugerencia disponible"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. Alt text of the enrollment rank's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "Una sección \"Detalles del curso\" con una fila \"Tamaño\" que dice \"N.º 4 en UW por matrícula en 2025–26\"."
+
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -770,12 +776,6 @@ msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.method"
 msgstr "Un curso posterior cuenta cuando sus requisitos en la Guía nombran este curso, o nombran un curso cuyos requisitos lo nombran, y así sucesivamente. Solo cuentan los cursos ofrecidos en los últimos 5 años, y los cursos que solo pueden tomar estudiantes de posgrado o profesionales no aparecen en la lista."
-
-#. Alt text of the enrollment rank's picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "Una línea que dice \"N.º 4 en UW por matrícula en 2025–26\" debajo del gráfico de calificaciones de un curso, sobre sus etiquetas de la Guide."
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -1686,6 +1686,12 @@ msgstr "Tarjetas de cursos con barras de notas, agrupadas según lo que pide un 
 msgid "error.text"
 msgstr "Los datos de cursos no están disponibles ahora. Inténtalo de nuevo en un minuto."
 
+#. Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.sectionTitle"
+msgstr "Detalles del curso"
+
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.madspace"
@@ -2454,11 +2460,11 @@ msgstr "En un chat, activa Madgrades desde el menú de herramientas y pregunta l
 msgid "ai.gemini4"
 msgstr "En un chat, escribe @, elige Madgrades y pregunta lo que quieras."
 
-#. Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.
+#. Label of a row in the 'Course details' section; its value is a list of tags quoted from UW's course catalog, the Guide, such as 'Breadth: Humanities'. {year} is an academic year such as 2026–27.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogTitle"
-msgstr "En la Guide de cursos {year} de UW"
+msgid "courseTags.guideLabel"
+msgstr "En la Guide {year}"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -4244,6 +4250,12 @@ msgstr "Inicio de sesión: el sitio web de la API usa cookies para mantener tu s
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.fallbackRange"
 msgstr "Desde 1996"
+
+#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.sizeLabel"
+msgstr "Tamaño"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts

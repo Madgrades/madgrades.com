@@ -262,12 +262,16 @@ const minifiedCss = courseComparisonCss
     <h1>{t(m.title)}</h1>
     <div class="compare-actions">
       <a class="action-btn" href={swapHref}>
-        <Icon name="swap" size={16} />
-        <span>{t(m.swap)}</span>
+        <span class="action-label">
+          <Icon name="swap" size={16} />
+          <span>{t(m.swap)}</span>
+        </span>
       </a>
       <a class="action-btn" href={shortlistHref}>
-        <Icon name="bookmark" size={16} />
-        <span>{t(m.openShortlist)}</span>
+        <span class="action-label">
+          <Icon name="bookmark" size={16} />
+          <span>{t(m.openShortlist)}</span>
+        </span>
       </a>
       <button
         type="button"
@@ -281,12 +285,16 @@ const minifiedCss = courseComparisonCss
         }
         aria-label={t(m.copyLinkAria)}
       >
-        <Icon name="copy" size={16} />
-        <span data-copy-text>{t(m.copyLink)}</span>
+        <span class="action-label">
+          <Icon name="copy" size={16} />
+          <span data-copy-text>{t(m.copyLink)}</span>
+        </span>
       </button>
       <a class="remove-link" href={removeHref}>
-        <Icon name="close" size={16} />
-        <span>{t(m.remove)}</span>
+        <span class="action-label">
+          <Icon name="close" size={16} />
+          <span>{t(m.remove)}</span>
+        </span>
       </a>
     </div>
   </div>

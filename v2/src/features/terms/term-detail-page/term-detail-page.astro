@@ -3,6 +3,7 @@
 // courses-listed status, popular subjects in that term, largest courses offered
 // (with identity chips and mini grade histograms, never GPA numbers), and
 // previous/next semester navigation.
+import StatusPill from "../../../ui/status-pill/status-pill.astro";
 import { reportEntityAttributes } from "../../../ui/term-report-link/report-entity-attributes.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import { buildTermCitations } from "../../../domain/course/term-citations.ts";
@@ -85,7 +86,12 @@ const hasSourcesDisclosure =
   <header class="head">
     <div class="title-row">
       <h1>{label}</h1>
-      <span class:list={["status-pill", view.status]}>{statusLabel}</span>
+      <StatusPill
+        tone={view.status === "upcoming" ? "info" : "neutral"}
+        class={view.status}
+      >
+        {statusLabel}
+      </StatusPill>
     </div>
     {view.grades.kind === "graded" && (
       <div class="facts">
@@ -296,32 +302,6 @@ const hasSourcesDisclosure =
   h1 {
     margin: 0;
     font-size: var(--font-size-2xl);
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.25rem 0.7rem;
-    font-size: var(--font-size-xs);
-    font-weight: 650;
-    border-radius: 999px;
-  }
-
-  .status-pill.graded {
-    color: var(--color-text-muted);
-    background: var(--color-tint);
-  }
-
-  /* Info, not the accent red: pending grades are a normal state, not an
-     error. */
-  .status-pill.upcoming {
-    color: var(--color-info-text);
-    background: var(--color-info-bg);
-  }
-
-  .status-pill.directory-only {
-    color: var(--color-text-muted);
-    background: var(--color-tint);
   }
 
   .facts {

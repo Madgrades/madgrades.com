@@ -1,7 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { withLocale } from "../../../i18n/i18n.ts";
-import CatalogTags from "./catalog-tags.astro";
 import CourseTags from "./course-tags.astro";
 import EnrollmentRankTag from "./enrollment-rank-tag.astro";
 
@@ -57,32 +56,6 @@ describe("EnrollmentRankTag", () => {
   });
 });
 
-describe("CatalogTags", () => {
-  it("shows each label as a tag, in printed order", async () => {
-    const container = await AstroContainer.create();
-    const html = await withLocale("en", () =>
-      container.renderToString(CatalogTags, { props: { line } }),
-    );
-    const tags = [
-      ...html.matchAll(/<span class="stat-badge[^"]*"[^>]*>([^<]*)</g),
-    ].map((m) => m[1]);
-    expect(tags).toEqual([
-      "Breadth: Physical Science",
-      "Level: Advanced",
-      "Counts as liberal arts and science credit in L&amp;S (Letters &amp; Science)",
-      "Honors Optional (%) (some sections)",
-    ]);
-  });
-
-  it("reads in a second language, keeping the Guide's own labels", async () => {
-    const container = await AstroContainer.create();
-    const html = await withLocale("zh-CN", () =>
-      container.renderToString(CatalogTags, { props: { line } }),
-    );
-    expect(html).toContain("级别：Advanced");
-  });
-});
-
 describe("CourseTags", () => {
   it("is one labelled section: a heading, then a row for each tag shown", async () => {
     const container = await AstroContainer.create();
@@ -91,10 +64,22 @@ describe("CourseTags", () => {
     );
     expect(html).toContain("<h2>Course details</h2>");
     const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
-    expect(labels).toEqual(["Size", "In the 2026–27 Guide"]);
+    expect(labels).toEqual([
+      "Size",
+      "Breadth",
+      "Level",
+      "L&amp;S credit",
+      "Honors",
+    ]);
+    // Each value on its own line, with the catalog's meaning under it.
+    expect(html).toContain(
+      'Physical Science<span class="course-tag-gloss">Systematic study of the physical world',
+    );
+    expect(html).toContain("Honors Optional (%) (some sections)");
+    expect(html).not.toContain("stat-badge");
     // The rank's row comes first; the disclaimer and source line come last.
     expect(html.indexOf("at UW by enrollment")).toBeLessThan(
-      html.indexOf("Breadth: Physical Science"),
+      html.indexOf("Physical Science"),
     );
     expect(html.indexOf("</dl>")).toBeLessThan(html.indexOf("Not official"));
     expect(html.indexOf("Not official")).toBeLessThan(
@@ -102,13 +87,13 @@ describe("CourseTags", () => {
     );
   });
 
-  it("shows only the Guide's row when the rank is off", async () => {
+  it("shows only the catalog's rows when the rank is off", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { line, report } }),
     );
-    expect([...html.matchAll(/<dt>/g)]).toHaveLength(1);
-    expect(html).not.toContain("Size");
+    expect([...html.matchAll(/<dt>/g)]).toHaveLength(4);
+    expect(html).not.toContain(">Size<");
     expect(html).not.toContain("Rank:");
   });
 
@@ -126,7 +111,7 @@ describe("CourseTags", () => {
     expect(html).not.toContain("decides");
   });
 
-  it("cites the Guide's page and UW's enrollment report on one source line", async () => {
+  it("cites the catalog's page and UW's enrollment report on one source line", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
@@ -135,7 +120,7 @@ describe("CourseTags", () => {
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
     );
-    expect(html).toContain("2026–27 Guide, page 811");
+    expect(html).toContain("From UW&#39;s 2026–27 course catalog, page 811");
     expect(html).toContain("Rank: UW enrollment report, 2025–26");
     // Madgrades' saved copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
@@ -161,7 +146,8 @@ describe("CourseTags", () => {
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
     expect(html).toContain("<h2>课程详情</h2>");
-    expect(html).toContain("2026–27 Guide 中");
+    expect(html).toContain("级别");
+    expect(html).toContain("出自 UW 2026–27 课程目录，第 811 页");
     expect(html).toContain("DARS");
   });
 

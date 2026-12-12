@@ -1,7 +1,4 @@
-import {
-  buildDataIssueLinks,
-  termReportMailto,
-} from "./data-issue-report.ts";
+import { buildDataIssueLinks, termReportMailto } from "./data-issue-report.ts";
 import type { TermSource } from "./term-source.ts";
 
 const spring2026: TermSource = {

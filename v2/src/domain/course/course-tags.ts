@@ -42,48 +42,6 @@ export interface CatalogDesignations {
   readonly page: number | undefined;
 }
 
-/**
- * How a tag reads: the printed label behind a short plain prefix where the
- * label alone would be unclear ("Humanities" is a breadth, "Advanced" a
- * level), a plain name for the Guide's L&S credit line, or the label as
- * printed, which already says what it is ("Quantitative Reasoning A").
- */
-export type DesignationTag =
-  | {
-      readonly kind: "prefixed";
-      readonly prefix: "breadth" | "level" | "genEd";
-      readonly value: string;
-      readonly someSections: boolean;
-    }
-  | { readonly kind: "lsCredit"; readonly someSections: boolean }
-  | {
-      readonly kind: "printed";
-      readonly text: string;
-      readonly someSections: boolean;
-    };
-
-const prefixes: Readonly<Record<string, "breadth" | "level" | "genEd">> = {
-  Breadth: "breadth",
-  Level: "level",
-  // The Core General Education areas of the 2026-27 Guide.
-  "Core GenEd": "genEd",
-};
-
-/** The tag for one printed label. */
-export function designationTag(
-  designation: CatalogDesignation,
-): DesignationTag {
-  const { category, value, someSections } = designation;
-  const prefix = prefixes[category];
-  if (prefix !== undefined) {
-    return { kind: "prefixed", prefix, value, someSections };
-  }
-  if (category === "L&S Credit") {
-    return { kind: "lsCredit", someSections };
-  }
-  return { kind: "printed", text: value, someSections };
-}
-
 /** An academic year such as "2025-26" as people write it: "2025–26". */
 export function academicYearLabel(academicYear: string): string {
   return academicYear.replace("-", "–");

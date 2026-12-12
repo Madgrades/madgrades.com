@@ -81,7 +81,10 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
       "Size",
-      "In the 2026–27 Guide",
+      "Gen Ed",
+      "Breadth",
+      "Level",
+      "L&S credit",
     ]);
     const layout = await page.evaluate(() => {
       const card = document
@@ -141,16 +144,23 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
     await expect(page.locator("[data-enrollment-rank]")).toHaveCount(0);
-    // Only the Guide's row.
+    // One labelled row per designation, each with the catalog's meaning
+    // under its value, and no chips.
     const block = page.locator(".course-tags");
-    await expect(block.locator("dt")).toHaveText(["In the 2026–27 Guide"]);
     const tags = page.locator("[data-catalog-tags]");
-    await expect(tags.locator("li")).toHaveText([
-      "Gen Ed: Social & Behavioral Science",
-      "Breadth: Social Science",
-      "Level: Elementary",
-      "Counts as liberal arts and science credit in L&S (Letters & Science)",
+    await expect(tags.locator("dt")).toHaveText([
+      "Gen Ed",
+      "Breadth",
+      "Level",
+      "L&S credit",
     ]);
+    await expect(tags.locator("dd")).toHaveText([
+      /^Social & Behavioral Science\s*Individual and group behavior/,
+      /^Social Science\s*Collecting, analyzing or interpreting data/,
+      /^Elementary\s*A course associated with predominantly introductory material/,
+      /^Counts as liberal arts and science credit\s*Encourages one or more/,
+    ]);
+    await expect(block.locator(".stat-badge")).toHaveCount(0);
     await expect(page.getByText("Not official, and may be wrong")).toHaveCount(
       1,
     );
@@ -162,7 +172,9 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       block.getByRole("link", { name: "Guide", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
-      block.getByRole("link", { name: "2026–27 Guide, page 3100" }),
+      block.getByRole("link", {
+        name: "From UW's 2026–27 course catalog, page 3100",
+      }),
     ).toHaveAttribute(
       "href",
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
@@ -173,14 +185,16 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // "Source:" sits on the first source link's line, not alone above it.
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
-      .getByRole("link", { name: "2026–27 Guide, page 3100" })
+      .getByRole("link", {
+        name: "From UW's 2026–27 course catalog, page 3100",
+      })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,
     );
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
-    const tagsBox = await tags.boundingBox();
+    const tagsBox = await tags.first().boundingBox();
     expect(tagsBox?.y ?? 0).toBeGreaterThan(
       (chart?.y ?? 0) + (chart?.height ?? 0),
     );

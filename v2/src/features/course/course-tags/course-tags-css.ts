@@ -32,17 +32,10 @@ export const courseTagsCss = `
 .course-tag-rank {
   margin: 0;
 }
-.catalog-tags-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.catalog-tags-list .stat-badge {
-  padding-block: 0.3rem;
-  white-space: normal;
+.course-tag-gloss {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 .catalog-tags-note {
   margin: 0;

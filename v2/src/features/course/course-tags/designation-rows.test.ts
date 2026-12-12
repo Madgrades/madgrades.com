@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { withLocale } from "../../../i18n/i18n.ts";
+import { designationRow } from "./designation-rows.ts";
+
+const row = (category: string, value: string, someSections = false) =>
+  withLocale("en", () => designationRow({ category, value, someSections }));
+
+describe("designationRow", () => {
+  it("labels each category plainly and keeps the catalog's value", () => {
+    expect(row("Core GenEd", "Social & Behavioral Science")).toMatchObject({
+      label: "Gen Ed",
+      value: "Social & Behavioral Science",
+    });
+    expect(row("Breadth", "Social Science").label).toBe("Breadth");
+    expect(row("Level", "Elementary")).toMatchObject({
+      label: "Level",
+      value: "Elementary",
+    });
+    expect(row("L&S Credit", "L&S Liberal Arts and Science")).toMatchObject({
+      label: "L&S credit",
+      value: "Counts as liberal arts and science credit",
+    });
+  });
+
+  it("splits Comm QR into Communication and Quantitative Reasoning", () => {
+    expect(row("Comm QR", "Communication B").label).toBe("Communication");
+    expect(row("Comm QR", "Quantitative Reasoning A").label).toBe(
+      "Quantitative Reasoning",
+    );
+  });
+
+  it("quotes the catalog's own Level definitions", () => {
+    expect(row("Level", "Elementary").gloss).toBe(
+      "A course associated with predominantly introductory material, usually open to all students (including first-year students)",
+    );
+    expect(row("Level", "Advanced").gloss).toBe(
+      "Courses with sensible prerequisites to reflect a gradual mastery of material",
+    );
+  });
+
+  it("shows no gloss for a value the catalog doesn't define, and the category as printed for an unknown one", () => {
+    expect(
+      row("Breadth", "Humanities or Social Science").gloss,
+    ).toBeUndefined();
+    expect(row("New Thing", "Something")).toEqual({
+      label: "New Thing",
+      value: "Something",
+      gloss: undefined,
+    });
+  });
+
+  it("marks a designation that holds for some sections only", () => {
+    expect(row("Honors", "Honors Optional (%)", true).value).toBe(
+      "Honors Optional (%) (some sections)",
+    );
+  });
+
+  it("never says 'Guide' on its own", () => {
+    const all = [
+      row("Core GenEd", "Humanities & Arts"),
+      row("Grad 50%", "Counts toward 50% graduate coursework requirement"),
+      row("Workplace", "Workplace Experience"),
+    ];
+    for (const r of all) {
+      expect(`${r.label} ${r.value} ${r.gloss ?? ""}`).not.toMatch(/Guide/);
+    }
+  });
+});

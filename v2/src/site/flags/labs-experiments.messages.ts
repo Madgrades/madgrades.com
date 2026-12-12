@@ -50,7 +50,7 @@ export const labsExperimentsMessages = {
   catalogTagsPictureAlt: /*i18n*/ {
     id: "labsExperiments.catalogTags.pictureAlt",
     message:
-      'Small tags such as "Breadth: Humanities" and "Level: Intermediate" under a course\'s grade chart, with a note to check the official Guide and DARS.',
+      'A course\'s details listing what UW\'s course catalog says it counts toward, such as "Breadth: Social Science", each with a short note on what it means.',
     comment: "Alt text of the catalog tags' picture on the Labs page",
   },
 };

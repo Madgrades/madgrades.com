@@ -35,59 +35,29 @@ export const courseTagsMessages = {
     comment:
       "Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.",
   },
-  guideLabel: /*i18n*/ {
-    id: "courseTags.guideLabel",
-    message: "In the {year} Guide",
-    comment:
-      "Label of a row in the 'Course details' section; its value is a list of tags quoted from UW's course catalog, the Guide, such as 'Breadth: Humanities'. {year} is an academic year such as 2026–27.",
-  },
-  catalogTags: /*i18n*/ {
-    id: "courseTags.catalogTags",
-    message: "What the Guide says this course counts toward",
-    comment: "Screen-reader label of the list of a course's catalog tags.",
-  },
-  breadth: /*i18n*/ {
-    id: "courseTags.breadth",
-    message: "Breadth: {value}",
-    comment:
-      "A catalog tag for a breadth requirement. {value} is quoted from the Guide in English, such as 'Humanities'.",
-  },
-  level: /*i18n*/ {
-    id: "courseTags.level",
-    message: "Level: {value}",
-    comment:
-      "A catalog tag for a course's level. {value} is quoted from the Guide in English: Elementary, Intermediate or Advanced.",
-  },
-  genEd: /*i18n*/ {
-    id: "courseTags.genEd",
-    message: "Gen Ed: {value}",
-    comment:
-      "A catalog tag for a general education area. {value} is quoted from the Guide in English, such as 'Humanities & Arts'.",
-  },
   lsCredit: /*i18n*/ {
-    id: "courseTags.lsCreditPlain",
-    message:
-      "Counts as liberal arts and science credit in L&S (Letters & Science)",
+    id: "courseTags.lsCreditValue",
+    message: "Counts as liberal arts and science credit",
     comment:
-      "A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.",
+      "The value of the 'L&S credit' row in a course's details, from the course catalog's 'L&S Liberal Arts and Science' designation: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S).",
   },
   someSections: /*i18n*/ {
     id: "courseTags.someSections",
     message: "{tag} (some sections)",
     comment:
-      "A catalog tag that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'.",
+      "A course designation that holds for some sections of the course only, such as 'Honors Optional (%) (some sections)'. {tag} is the row's value.",
   },
   catalogSource: /*i18n*/ {
-    id: "courseTags.catalogSource",
-    message: "{year} Guide, page {page}",
+    id: "courseTags.catalogSourceFrom",
+    message: "From UW's {year} course catalog, page {page}",
     comment:
-      "Source link under a course's catalog tags, opening the Guide's PDF at the page that prints them, such as '2026–27 Guide, page 3100'. {year} is an academic year; {page} a page number.",
+      "Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'From UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.",
   },
   catalogSourceNoPage: /*i18n*/ {
-    id: "courseTags.catalogSourceNoPage",
-    message: "{year} Guide",
+    id: "courseTags.catalogSourceFromNoPage",
+    message: "From UW's {year} course catalog",
     comment:
-      "Source link under a course's catalog tags when the page is unknown, opening the Guide's PDF. {year} is an academic year such as 2026–27.",
+      "Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.",
   },
   disclaimer: /*i18n*/ {
     id: "courseTags.disclaimer",

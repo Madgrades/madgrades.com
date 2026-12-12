@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { termFromCode, type Term } from "../../domain/terms/term.ts";
 import GpaChart from "./gpa-chart.astro";
+import { isLabelledTerm } from "./gpa-chart-rows.ts";
 
 const termOf = (code: number): Term => {
   const found = termFromCode(code);
@@ -458,6 +459,23 @@ describe("GpaChart tooltips", () => {
     // The line runs from the first column's centre to the last's.
     expect(withTrend).toMatch(
       /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,
+    );
+  });
+});
+
+describe("isLabelledTerm", () => {
+  it("always labels the first and last terms, every nth between", () => {
+    // 60 terms, every 2nd: 0, then 3, 5, ..., 59 (1 gives way to 0).
+    const shown = [...Array(60).keys()].filter((i) => isLabelledTerm(i, 60, 2));
+    expect(shown[0]).toBe(0);
+    expect(shown[1]).toBe(3);
+    expect(shown.at(-1)).toBe(59);
+    // 9 terms, every 4th: the grid from the end (8, 4, 0) already has 0.
+    expect([...Array(9).keys()].filter((i) => isLabelledTerm(i, 9, 4))).toEqual(
+      [0, 4, 8],
+    );
+    expect([...Array(5).keys()].filter((i) => isLabelledTerm(i, 5, 1))).toEqual(
+      [0, 1, 2, 3, 4],
     );
   });
 });

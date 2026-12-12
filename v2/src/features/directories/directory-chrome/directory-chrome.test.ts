@@ -10,7 +10,7 @@ describe("DirectoryChrome", () => {
         heading: "Subjects",
         subtitle: {
           text: "212 subjects",
-          dataAttr: "subjects",
+          dataAttr: "local",
           countTemplates: {
             all: "212 subjects",
             one: "1 matching subject",
@@ -27,7 +27,7 @@ describe("DirectoryChrome", () => {
           submitLabel: "Search",
           clearLabel: "Clear",
           showClear: false,
-          filterKey: "subjects",
+          filterKey: "local",
         },
         letters: [
           { label: "A", href: "#letter-A", letterKey: "A" },
@@ -39,13 +39,13 @@ describe("DirectoryChrome", () => {
     });
     expect(html).toContain(">Subjects</h1>");
     expect(html).toContain("212 subjects");
-    expect(html).toContain("data-subjects-count");
+    expect(html).toContain("data-local-count");
     expect(html).toContain('action="/subjects"');
     expect(html).toContain("field-input search-input");
     expect(html).toContain('type="submit"');
     expect(html).toContain("visually-hidden");
     expect(html).toContain("search-clear");
-    expect(html).toContain("data-subjects-clear");
+    expect(html).toContain("data-local-clear");
     expect(html).not.toContain("button-primary");
     expect(html).toContain('href="#letter-A"');
   });

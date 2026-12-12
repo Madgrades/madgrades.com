@@ -22,10 +22,7 @@ describe("movedSubjectUrl", () => {
       ),
     ).toBeUndefined();
     expect(
-      movedSubjectUrl(
-        { segment: "124", label: "ag-lib", search: "" },
-        retired,
-      ),
+      movedSubjectUrl({ segment: "124", label: "ag-lib", search: "" }, retired),
     ).toBeUndefined();
   });
 

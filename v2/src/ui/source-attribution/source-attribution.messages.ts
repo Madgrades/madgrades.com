@@ -10,6 +10,18 @@ export const sourceAttributionMessages = {
     comment:
       "Link to the Registrar Grade Report for one term with page number, such as 'Spring 2026 Grade Report (p. 110)'.",
   },
+  guideWithPage: /*i18n*/ {
+    id: "sourceAttribution.guideWithPage",
+    message: "{year} Undergraduate Guide (p. {page})",
+    comment:
+      "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as '2026-27 Undergraduate Guide (p. 757)'.",
+  },
+  guide: /*i18n*/ {
+    id: "sourceAttribution.guide",
+    message: "{year} Undergraduate Guide",
+    comment:
+      "Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.",
+  },
   termPdf: /*i18n*/ {
     id: "sourceAttribution.termPdf",
     message: "{term} Grade Report",
@@ -141,5 +153,12 @@ export const sourceAttributionMessages = {
     id: "sourceAttribution.reportGithub",
     message: "Open a GitHub issue",
     comment: "Action link opening a pre-filled GitHub issue report.",
+  },
+  archivedCopyTitle: /*i18n*/ {
+    id: "sourceAttribution.archivedCopyTitle",
+    message:
+      "Madgrades' archived copy of this document, in case UW's link changes",
+    comment:
+      "Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.",
   },
 };

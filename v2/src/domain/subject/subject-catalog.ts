@@ -180,3 +180,39 @@ export function filterByLevels(
   const allowed = new Set(levels);
   return rows.filter((row) => allowed.has(levelBucketOf(row.course.number)));
 }
+
+/**
+ * A subject's course list split by whether each course ran in the data's
+ * last 3 academic years, the window the API's `recentTerms` covers.
+ * "current" keeps those courses in the list and folds the rest below it;
+ * "all-older" is a list where none ran lately, shown as is with a note.
+ */
+export type RecentSplit =
+  | {
+      readonly kind: "current";
+      readonly current: readonly SubjectCourseRow[];
+      readonly older: readonly SubjectCourseRow[];
+    }
+  | { readonly kind: "all-older"; readonly older: readonly SubjectCourseRow[] };
+
+/**
+ * Splits `rows` by recent offering, keeping each side in the order given.
+ * A row without offering cues stays current: we don't fold what we can't
+ * date.
+ */
+export function splitByRecentOffering(
+  rows: readonly SubjectCourseRow[],
+): RecentSplit {
+  const current: SubjectCourseRow[] = [];
+  const older: SubjectCourseRow[] = [];
+  for (const row of rows) {
+    if (row.cues === undefined || row.cues.recentTerms.length > 0) {
+      current.push(row);
+    } else {
+      older.push(row);
+    }
+  }
+  return current.length === 0 && older.length > 0
+    ? { kind: "all-older", older }
+    : { kind: "current", current, older };
+}

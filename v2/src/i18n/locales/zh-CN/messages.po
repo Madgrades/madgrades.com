@@ -1835,11 +1835,6 @@ msgstr "已列出课程"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusUpcoming"
-msgstr "已列出课程，成绩待发布"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "开设课程"
 
@@ -2441,6 +2436,18 @@ msgstr "成绩"
 msgid "home.headline"
 msgstr "UW-Madison 每门课程的成绩分布"
 
+#. A term's status on /terms when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
+msgstr "成绩尚未发布"
+
+#. A term page's status when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr "成绩尚未发布"
+
 #. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2458,11 +2465,6 @@ msgstr "A 至 F 以外的成绩（{scope}）"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axisNonLetter"
 msgstr "A 至 F 以外的成绩 (%)"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.upcomingStatus"
-msgstr "成绩待发布"
 
 #. The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -3212,6 +3214,18 @@ msgstr "无成绩"
 msgid "courseCard.noGrades"
 msgstr "无成绩"
 
+#. A term's status on /terms when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "无可用成绩"
+
+#. A term page's status when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "无可用成绩"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.empty"
@@ -3242,16 +3256,6 @@ msgstr "Madgrades 上没有成绩"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
 msgstr "暂无成绩记录。"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr "未公布成绩"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
-msgstr "未公布成绩"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts

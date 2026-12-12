@@ -1832,11 +1832,6 @@ msgstr ""
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusUpcoming"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr ""
 
@@ -2438,6 +2433,18 @@ msgstr ""
 msgid "home.headline"
 msgstr ""
 
+#. A term's status on /terms when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
+msgstr ""
+
+#. A term page's status when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr ""
+
 #. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2454,11 +2461,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axisNonLetter"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.upcomingStatus"
 msgstr ""
 
 #. The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026
@@ -3209,6 +3211,18 @@ msgstr ""
 msgid "courseCard.noGrades"
 msgstr ""
 
+#. A term's status on /terms when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr ""
+
+#. A term page's status when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.empty"
@@ -3238,16 +3252,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
 msgstr ""
 
 #. js-lingui-explicit-id

@@ -142,12 +142,12 @@ describe("TermDetailPage", () => {
     );
 
     expect(html).toContain("Fall 2026");
-    expect(html).toContain("Courses listed, grades pending");
+    expect(html).toContain("Grades not released yet");
     expect(html).toContain("No courses listed for this semester.");
     expect(html).not.toContain("chart-card");
   });
 
-  it("renders a summer semester as directory-only without Grades pending or an empty chart", async () => {
+  it("renders a summer semester as directory-only without Grades not released yet or an empty chart", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(TermDetailPage, {
@@ -175,9 +175,9 @@ describe("TermDetailPage", () => {
     );
 
     expect(html).toContain("Summer 2020");
-    expect(html).toContain("No grades published");
+    expect(html).toContain("No grades available");
     expect(html).toContain("UW-Madison does not publish summer grade reports.");
-    expect(html).not.toContain("Grades pending");
+    expect(html).not.toContain("Grades not released yet");
     expect(html).not.toContain("chart-card");
   });
 });

@@ -2,11 +2,12 @@ import type { AstroIntegration } from "astro";
 
 /**
  * The browser modules every island loads (Preact, its hooks and JSX
- * runtime, the suggestions client) and Vite's preload helper, which the
- * page layout's script imports on every page.
+ * runtime, the suggestions client, the ui primitives islands share with
+ * server components, such as the overlay controller) and Vite's preload
+ * helper, which the page layout's script imports on every page.
  */
 const runtime =
-  /\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|vite\/preload-helper/;
+  /\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|vite\/preload-helper/;
 
 /**
  * Puts the code every island shares into one chunk. Rolldown otherwise

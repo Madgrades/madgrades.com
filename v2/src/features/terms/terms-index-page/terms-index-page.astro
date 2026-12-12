@@ -244,9 +244,11 @@ const yearAnchorIds = index.years.map((group) => {
     border-radius: 999px;
   }
 
+  /* Info, not the accent red: pending grades are a normal state, not an
+     error. */
   .status-pill.upcoming {
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
+    color: var(--color-info-text);
+    background: var(--color-info-bg);
   }
 
   .status-pill.directory-only {

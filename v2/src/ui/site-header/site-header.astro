@@ -650,12 +650,14 @@ const links: readonly {
   }
 
   /* Phones: the menu button, the logo in the middle and the search button,
-     each in a column, so the logo is centred on the page. The menu opens
-     below as a second row. */
+     each in a column, so the logo is centred on the page. The side columns
+     are always equal (minmax, not 1fr, which grows to fit its content), so
+     a saved course's shortlist button never pushes the logo aside. The menu
+     opens below as a second row. */
   @media (max-width: 767px) {
     .bar {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       grid-template-rows: var(--header-height-phone);
       grid-auto-rows: auto;
       align-items: center;
@@ -672,6 +674,21 @@ const links: readonly {
     .brand {
       grid-column: 2;
       grid-row: 1;
+    }
+
+    /* The link hugs the logo, so the logo itself is what's centred and the
+       side columns get the room the shortlist and search buttons need. */
+    .home {
+      padding-inline: 0;
+    }
+
+    /* Below 375px the full wordmark leaves no room for both buttons, so the
+       logo shows alone while the shortlist button does; the link keeps its
+       accessible name. */
+    @media (max-width: 374px) {
+      .bar:has(.shortlist-phone:not([hidden])) .wordmark {
+        display: none;
+      }
     }
 
     .search-open {
@@ -702,22 +719,44 @@ const links: readonly {
       grid-row: 1;
       justify-self: end;
       align-items: center;
-      gap: 2px;
     }
 
+    /* Compact: the bookmark with its count as a badge on its corner, in the
+       desktop count's pill style, so it and the search button fit beside a
+       centred logo from 375px. */
     .shortlist-phone {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      min-width: 44px;
+      width: 36px;
       height: 44px;
-      padding: 0 6px;
-      font-size: var(--font-size-xs);
-      font-weight: 700;
       color: var(--color-link-accent);
       border-radius: var(--radius-md);
       touch-action: manipulation;
+      transition: opacity var(--duration-fast);
+    }
+
+    .shortlist-phone:active {
+      opacity: 0.7;
+    }
+
+    .shortlist-phone-count {
+      position: absolute;
+      top: 5px;
+      right: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-accent-text);
+      background: var(--color-accent);
+      border-radius: 999px;
     }
 
     .shortlist-phone[hidden] {

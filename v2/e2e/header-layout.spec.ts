@@ -40,6 +40,19 @@ const logo = ".site-header a.home";
 const labsLine = ".site-header .labs-pill";
 const searchButton = ".site-header .search-open";
 const searchBox = ".site-header .search-view input[name='query']";
+const shortlistButton = ".site-header .shortlist-phone";
+const wordmark = ".site-header .wordmark";
+
+/** Saves courses before any page loads, so the shortlist button shows. */
+async function saveCourses(page: Page, count: number): Promise<void> {
+  const codes = ["gxsj", "gmup", "kxsx", "nzbq"].slice(0, count);
+  await page.addInitScript((saved) => {
+    localStorage.setItem(
+      "madgrades.shortlist.v1",
+      JSON.stringify({ v: 1, codes: saved }),
+    );
+  }, codes);
+}
 
 interface Box {
   readonly left: number;
@@ -152,6 +165,28 @@ for (const width of phoneWidths) {
         expect(box0.search.right).toBe(first.search.right);
       });
 
+      test("keeps the logo centred with a saved course", async ({
+        page,
+      }, info) => {
+        test.skip(info.project.name !== "phone", "the phone header");
+        const plain = await phoneRow(page, course);
+        await saveCourses(page, 4);
+        for (const path of [course, "/", "/subjects"]) {
+          // phoneRow checks the logo is centred and the order.
+          const row = await phoneRow(page, path);
+          const saved = await box(page, shortlistButton);
+          await expect(page.locator(shortlistButton)).toContainText("4");
+          expect(row.menu).toEqual(plain.menu);
+          expect(row.search).toEqual(plain.search);
+          expect(saved.left, path).toBeGreaterThanOrEqual(row.logo.right);
+          expect(saved.right, path).toBeLessThanOrEqual(row.search.left);
+          // The full wordmark fits from 375px; below, the logo shows alone.
+          await expect(page.locator(wordmark)).toBeVisible({
+            visible: width >= 375,
+          });
+        }
+      });
+
       test("stays put with Labs flags on, the NEW bar and scrolling", async ({
         page,
       }, info) => {
@@ -207,7 +242,12 @@ test.describe("tablet header layout", { tag: "@journey:page-width" }, () => {
   }, info) => {
     test.skip(info.project.name !== "desktop", "one run is enough");
     const seen = new Set<string>();
-    for (const path of [...pages.slice(1), ...searchPages]) {
+    const paths = [...pages.slice(1), ...searchPages];
+    // The same with a saved course, whose button is in the menu here.
+    for (const [i, path] of [...paths, course].entries()) {
+      if (i === paths.length) {
+        await saveCourses(page, 2);
+      }
       await page.goto(path);
       const m = await box(page, menu);
       const l = await box(page, logo);

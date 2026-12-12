@@ -17,6 +17,7 @@ interface Formats {
   compact: Intl.NumberFormat;
   gpa: Intl.NumberFormat;
   shortGpa: Intl.NumberFormat;
+  roughGpa: Intl.NumberFormat;
   percent: Intl.NumberFormat;
   wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
@@ -38,6 +39,10 @@ function formatsFor(locale: FormatLocale): Formats {
     }),
     shortGpa: new Intl.NumberFormat(locale, {
       minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }),
+    roughGpa: new Intl.NumberFormat(locale, {
+      minimumFractionDigits: 1,
       maximumFractionDigits: 2,
     }),
     percent: new Intl.NumberFormat(locale, {
@@ -105,6 +110,11 @@ export function formatGpa(value: number): string {
 /** A GPA in chart labels, such as `3.04`. */
 export function formatShortGpa(value: number): string {
   return formats().shortGpa.format(value);
+}
+
+/** A GPA already rounded for a sentence, such as `2.7` or `3.25`. */
+export function formatRoughGpa(value: number): string {
+  return formats().roughGpa.format(value);
 }
 
 /** A share of students, such as `27.4%`, from a fraction. */

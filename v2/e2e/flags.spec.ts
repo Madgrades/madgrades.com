@@ -210,6 +210,7 @@ const keyPages = [
   "/",
   "/search?query=math",
   "/courses/gxsj",
+  "/courses/ngri/introduction-to-psychology",
   "/explore",
   "/subjects",
   "/labs",

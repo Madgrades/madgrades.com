@@ -7,6 +7,7 @@ import {
   formatDay,
   formatGpa,
   formatPercent,
+  formatRoughGpa,
   formatShortGpa,
   formatWholePercent,
 } from "./format.ts";
@@ -26,6 +27,9 @@ describe("format", () => {
   it("formats GPAs and shares", () => {
     expect(formatGpa(2.97812)).toBe("2.978");
     expect(formatShortGpa(3.0943)).toBe("3.09");
+    expect(formatRoughGpa(2.7)).toBe("2.7");
+    expect(formatRoughGpa(3.25)).toBe("3.25");
+    expect(formatRoughGpa(3)).toBe("3.0");
     expect(formatPercent(0.27354)).toBe("27.4%");
     expect(formatWholePercent(0.44)).toBe("44%");
   });

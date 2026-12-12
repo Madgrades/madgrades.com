@@ -11,6 +11,10 @@ import type {
   Subject,
 } from "../../../domain/course/course.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
+import {
+  isPandemicTerm,
+  type CourseTrend,
+} from "../../../domain/course/gpa-trend.ts";
 import type {
   CourseSelection,
   CourseView,
@@ -84,6 +88,7 @@ import {
 import { gradingModeSpans, selectionTermGradeKinds } from "./grading-mode.ts";
 import type { CourseBaseline } from "../load-course.ts";
 import { scopeSubjectToTimeframe } from "../../subject/subject-page/subject-timeframe.ts";
+import GpaTrendCaption from "../../../ui/gpa-trend/gpa-trend-caption.astro";
 
 interface Props {
   course: Course;
@@ -102,6 +107,8 @@ interface Props {
    * is on; undefined renders nothing.
    */
   enrollment?: readonly EnrollmentPoint[] | undefined;
+  /** The whole course's GPA trend (Labs, `gpa-trends`), when it qualifies. */
+  trend?: CourseTrend | undefined;
 }
 const {
   course,
@@ -116,6 +123,7 @@ const {
   timeframeSource = "default",
   hasNonDefaultCookie = false,
   enrollment,
+  trend,
 } = Astro.props;
 const scoped = scopeCourseToTimeframe(
   view,
@@ -1056,7 +1064,16 @@ const pickerLabels: ComparePickerLabels = {
                       sources={termSourcesByCode}
                       reportable
                       citationIdPrefix={gpaCitationIdPrefix}
+                      trend={trend?.line}
                     />
+                    {trend !== undefined && (
+                      <GpaTrendCaption
+                        trend={trend}
+                        pandemicKey={gpa.terms.some((term) =>
+                          isPandemicTerm(term.code),
+                        )}
+                      />
+                    )}
                     <SourceAttribution
                       slot="footer"
                       termCitations={gpaTermCitations}

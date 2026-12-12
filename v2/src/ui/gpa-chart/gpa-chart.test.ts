@@ -1,5 +1,14 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
+import { termFromCode, type Term } from "../../domain/terms/term.ts";
 import GpaChart from "./gpa-chart.astro";
+
+const termOf = (code: number): Term => {
+  const found = termFromCode(code);
+  if (found === undefined) {
+    throw new Error(`bad code ${String(code)}`);
+  }
+  return found;
+};
 
 describe("GpaChart", () => {
   it("omits a bar at a term without grades and never shows it as 0", async () => {
@@ -315,5 +324,46 @@ describe("GpaChart tooltips", () => {
       },
     });
     expect(html).not.toContain("term-cite");
+  });
+
+  it("draws a trend line and shades the pandemic terms only when given a trend", async () => {
+    const container = await AstroContainer.create();
+    const codes = [1192, 1194, 1202, 1204, 1212, 1214, 1222, 1224];
+    const props = {
+      terms: codes.map((code) => termOf(code).label),
+      termCodes: codes,
+      series: [
+        {
+          name: "All semesters",
+          tone: "primary" as const,
+          values: [2.8, 2.85, 2.9, 3.2, 3.1, 3.1, 3.05, 3.1],
+        },
+      ],
+    };
+    const without = await container.renderToString(GpaChart, { props });
+    const withTrend = await container.renderToString(GpaChart, {
+      props: {
+        ...props,
+        trend: {
+          first: termOf(1192),
+          last: termOf(1224),
+          start: 2.8,
+          end: 3.15,
+          fit: 0.7,
+        },
+      },
+    });
+    expect(without).not.toContain(`class="gpa-trend`);
+    // One line and one band in each of the bars and dots layers.
+    expect(withTrend.match(/class="gpa-trend-line"/g)).toHaveLength(2);
+    expect(withTrend.match(/class="gpa-trend-band"/g)).toHaveLength(2);
+    // The band covers Spring 2020 to Spring 2021: columns 3 to 5 of 8.
+    expect(withTrend).toMatch(
+      /class="gpa-trend-band" x="375" y="0" width="375"/,
+    );
+    // The line runs from the first column's centre to the last's.
+    expect(withTrend).toMatch(
+      /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,
+    );
   });
 });

@@ -3,6 +3,7 @@
 // on a full 0 to 4 scale, rendered on the server so partial comparisons and
 // gaps stay honest. Each term column shows a hover/focus tooltip with every
 // series's GPA.
+import type { GpaLine } from "../../domain/course/gpa-trend.ts";
 import type { TermSource } from "../../domain/course/term-source.ts";
 import {
   isTermInBounds,
@@ -15,6 +16,8 @@ import {
   percent,
 } from "../chart-geometry/chart-geometry.ts";
 import TermReportScript from "../term-report-link/term-report-script.astro";
+import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
+import { trendMarks } from "../gpa-trend/trend-marks.ts";
 import {
   barsMarkup,
   columnsMarkup,
@@ -49,6 +52,8 @@ interface Props {
    * (`termCitationId`); each table GPA then links to its term's row.
    */
   citationIdPrefix?: string | undefined;
+  /** A trend line to draw over the terms (Labs, `gpa-trends`). */
+  trend?: GpaLine | undefined;
 }
 const {
   terms,
@@ -60,6 +65,7 @@ const {
   sources,
   reportable = false,
   citationIdPrefix,
+  trend,
 } = Astro.props;
 const rowSources = terms.map((_, index) => {
   const code = termCodes?.[index];
@@ -193,6 +199,18 @@ const columns: GpaColumn[] = terms.map((term, index) => {
     }),
   };
 });
+const trendFrame = (yOfLayer: (value: number) => number) =>
+  trend === undefined || termCodes === undefined
+    ? undefined
+    : trendMarks(trend, {
+        width,
+        termCodes,
+        centerOf: slotCenterOf,
+        slotStep,
+        yOf: yOfLayer,
+      });
+const barsTrend = trendFrame(yOf);
+const dotsTrend = trendFrame(yDotsOf);
 const firstTerm = terms[0] ?? "";
 const lastTerm = terms.at(-1) ?? "";
 // The parts that repeat per term are one string each (gpa-chart-rows.ts).
@@ -272,8 +290,14 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
+        {barsTrend !== undefined && (
+          <GpaTrendMarks marks={barsTrend} part="band" height={height} />
+        )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
+        {barsTrend !== undefined && (
+          <GpaTrendMarks marks={barsTrend} part="line" height={height} />
+        )}
       </g>
       <g class="dots-layer">
         {windowBand !== undefined && (
@@ -285,7 +309,13 @@ const tableRowsHtml = tableRowsMarkup({
             height={height}
           />
         )}
+        {dotsTrend !== undefined && (
+          <GpaTrendMarks marks={dotsTrend} part="band" height={height} />
+        )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
+        {dotsTrend !== undefined && (
+          <GpaTrendMarks marks={dotsTrend} part="line" height={height} />
+        )}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />

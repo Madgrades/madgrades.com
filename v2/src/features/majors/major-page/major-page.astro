@@ -264,13 +264,15 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
         cited:
           citation === undefined || guideHref === undefined
             ? undefined
-            : {
-                label:
-                  citation.page === undefined
-                    ? `Guide ${citation.academicYear}`
-                    : `Guide ${citation.academicYear} (p. ${String(citation.page)})`,
-                url: guideHref,
-              },
+            : [
+                {
+                  label:
+                    citation.page === undefined
+                      ? `Guide ${citation.academicYear}`
+                      : `Guide ${citation.academicYear} (p. ${String(citation.page)})`,
+                  url: guideHref,
+                },
+              ],
       }}
     />
   </footer>

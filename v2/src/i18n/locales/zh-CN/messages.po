@@ -290,6 +290,12 @@ msgstr "{count, plural, other {“{query}”的精确匹配}}"
 msgid "header.labsOn"
 msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.olderSummary"
+msgstr "{count, plural, other {{year} 年以后未再开设（# 门课程）}}"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -3117,6 +3123,12 @@ msgstr "未交作业：已选课但几乎未提交任何作业。"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.sharedEmpty"
 msgstr "此链接中未找到有效课程。"
+
+#. Above a subject's course list when no course in it was taught in the last 3 academic years. {term} is when the newest of them last ran, such as Fall 2001.
+#. js-lingui-explicit-id
+#: src/features/subject/subject-page/subject-page.messages.ts
+msgid "subject.allOlderNote"
+msgstr "这些课程在 {term} 之后都未再开设。"
 
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id

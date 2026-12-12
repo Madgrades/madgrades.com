@@ -37,6 +37,8 @@ interface Props {
   grades?: Grades | undefined;
   /** Course code for the shortlist Save control, when shown on this row. */
   saveCode?: string | undefined;
+  /** Says "Last taught <term>" for a course that hasn't run lately. */
+  lastTaughtCue?: boolean | undefined;
 }
 const {
   title,
@@ -49,6 +51,7 @@ const {
   termGraded,
   grades,
   saveCode,
+  lastTaughtCue,
 } = Astro.props;
 const sparkGrades = cues?.grades ?? grades;
 const maxVisibleCodes = 3;
@@ -76,7 +79,13 @@ const trailingCode =
         </span>
       )}
     </span>
-    {cues !== undefined && <CourseCues cues={cues} termGraded={termGraded} />}
+    {cues !== undefined && (
+      <CourseCues
+        cues={cues}
+        termGraded={termGraded}
+        lastTaughtCue={lastTaughtCue}
+      />
+    )}
     {detailHighlight !== undefined ? (
       <span class="detail">
         {detailHighlight.prefix}

@@ -3,6 +3,7 @@
 // distribution sparklines and no GPA figures.
 import { formatCompactCount, formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import "../../../ui/directory-row/directory-index.css";
 import GradeSpark from "../../../ui/grade-spark/grade-spark.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
@@ -32,7 +33,7 @@ const { subjects, totalSubjects, id } = Astro.props;
       }
     />
 
-    <ol class="index">
+    <ol class="directory-index">
       {subjects.map((subject) => (
         <li>
           <a class="row" href={subject.href}>
@@ -58,16 +59,6 @@ const { subjects, totalSubjects, id } = Astro.props;
   .popular-subjects {
     max-width: calc(var(--container-width) + 2 * var(--space-4));
     padding-top: var(--space-7);
-  }
-
-  /* An index, as at the back of a book: two columns of entries, no boxes. */
-  .index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
   .row {
@@ -110,10 +101,6 @@ const { subjects, totalSubjects, id } = Astro.props;
   }
 
   @media (max-width: 767px) {
-    .index {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .row {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas:

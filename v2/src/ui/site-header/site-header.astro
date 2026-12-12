@@ -282,10 +282,10 @@ const links: readonly {
   }
 
   /* The page corner (page-corner.css) owns the header's top-right corner,
-     so on phones the bar's last control steps in to leave it clear. On
-     wider screens the theme toggle's own padding keeps its icon clear. */
-  .phone-actions,
-  .search-bar .menu {
+     so on phones the bar's last control steps in to leave it clear (the
+     search page's box does the same, below). On wider screens the theme
+     toggle's own padding keeps its icon clear. */
+  .phone-actions {
     margin-right: var(--space-4);
   }
 
@@ -809,8 +809,9 @@ const links: readonly {
       box-shadow: none;
     }
 
-    /* The search page: the logo, the box across the bar, then the menu,
-       held at the top while the results scroll. */
+    /* The search page: the menu first, as on every page, then the logo
+       and the box filling the rest of the row, held at the top while the
+       results scroll. The box is the search, so there is no search button. */
     .search-bar {
       position: sticky;
       top: 0;
@@ -818,12 +819,12 @@ const links: readonly {
     }
 
     .search-bar .bar {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: auto auto minmax(0, 1fr);
       gap: 0 var(--space-3);
     }
 
     .search-bar .brand {
-      grid-column: 1;
+      grid-column: 2;
     }
 
     .search-bar .home {
@@ -837,15 +838,10 @@ const links: readonly {
     .search-bar .search-view,
     .search-bar .search-view:not([open]) {
       display: flex;
-      grid-column: 2;
+      grid-column: 3;
       grid-row: 1;
       max-width: none;
-      margin: 0 0 0 var(--space-1);
-    }
-
-    .search-bar .menu {
-      grid-column: 3;
-      justify-self: end;
+      margin: 0 var(--space-4) 0 var(--space-1);
     }
 
     /* Without the wordmark the Labs line sits centred under the logo,

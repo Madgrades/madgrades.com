@@ -13,7 +13,7 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     const upcoming = page.locator(".upcoming-row").first();
     await expect(upcoming).toBeVisible();
     await expect(upcoming).toContainText("Fall 2026");
-    await expect(upcoming).toContainText("Grades pending");
+    await expect(upcoming).toContainText("Grades not released yet");
     await expect(upcoming).toHaveAttribute("href", "/terms/fall-2026");
 
     // Graded historical terms are grouped by academic year newest first.
@@ -83,12 +83,12 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
       page.getByRole("heading", { level: 1, name: "Fall 2026" }),
     ).toBeVisible();
     await expect(page.locator(".status-pill.upcoming")).toContainText(
-      "Courses listed, grades pending",
+      "Grades not released yet",
     );
     await expect(page.locator(".term-detail .chart-card")).toHaveCount(0);
   });
 
-  test("/terms/summer-2020 renders directory-only status without Grades pending or an empty chart", async ({
+  test("/terms/summer-2020 renders directory-only status without the not-released status or an empty chart", async ({
     page,
   }) => {
     await page.goto("/terms/summer-2020");
@@ -96,13 +96,13 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
       page.getByRole("heading", { level: 1, name: "Summer 2020" }),
     ).toBeVisible();
     await expect(page.locator(".status-pill.directory-only")).toHaveText(
-      "No grades published",
+      "No grades available",
     );
     await expect(page.locator(".term-detail")).toContainText(
       "UW-Madison does not publish summer grade reports.",
     );
     await expect(page.locator(".term-detail")).not.toContainText(
-      "Grades pending",
+      "Grades not released yet",
     );
     await expect(page.locator(".term-detail .chart-card")).toHaveCount(0);
   });

@@ -935,6 +935,13 @@ a new entry, not an edit.
     to no more than a third of the course's terms; one still under 30
     says so: "(2004 to 2009, only 16 grades)". Of the 186, 29 have an
     end widened and 10 still say "only N grades" at one end or both.
+  - **No line on thin ends** (2026-12-11, #717 review; supersedes "one
+    still under 30 says so" above). A course whose caption end is still
+    under 30 A to F grades after widening gets no trend line and no
+    caption, only its dots: Groundwater Hydraulics drew a line through 8
+    terms that each graded under 30, which overstates what is known. On
+    course-db 2026-12-11 that draws 176 lines (158 rising, 18 falling),
+    down from 186; 20 of them have an end widened.
   - **Pandemic band** (2026-12-11, #717): the band keeps its tint and gets dashed
     edges and a dashed swatch border in `--color-text-faint` (5.6:1 on the
     card in light, 5.2:1 in dark; `CanvasText` in forced colors), since

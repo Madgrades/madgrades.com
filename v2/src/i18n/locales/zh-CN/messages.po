@@ -4025,6 +4025,12 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 msgid "footer.theme"
 msgstr "主题"
 
+#. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
+#. js-lingui-explicit-id
+#: src/features/course/course-comparison/course-comparison.messages.ts
+msgid "compare.differentYears"
+msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
+
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts

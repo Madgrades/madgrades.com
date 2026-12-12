@@ -40,10 +40,11 @@ other visitors no page weight.
 - **Routes behind a flag are 404** when it is off, and never go in the
   sitemap (`v2/src/site/machine-readable/sitemap-xml.ts` lists fixed
   pages only).
-- **The pill.** While any of their own flags are on, the bar above the
-  header says "2 experiments on" and links to `/flags` (the owner) or
-  `/labs` (everyone else). Where no bar shows (locally), a bar with only
-  the pill appears.
+- **The pill.** While any of their own flags are on, the header row shows
+  a "Labs 2" pill (read as "2 Labs experiments on") that links to `/flags`
+  (the owner) or `/labs` (everyone else). It sits in the header's one row,
+  beside the menu button on phones, so turning a flag on moves nothing on
+  the page (#742).
 - **GA4.** Every event carries `flags`, such as `demo-flag,gpa-trends`
   (docs/ANALYTICS.md).
 
@@ -75,7 +76,7 @@ the browser into the new variant first (below).
 3. Open the link in the browser you want the features in. It lands on
    `/flags`, now without the token, which lists every unfinished feature.
    Press **Turn on** beside one.
-4. Browse the site as usual; the bar says "1 experiment on". The browser
+4. Browse the site as usual; the header's pill says "Labs 1". The browser
    keeps access for 30 days. **Forget this browser** on `/flags` turns
    everything off and removes the access.
 

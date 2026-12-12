@@ -83,12 +83,6 @@ msgstr "{count, plural, one {# course} other {# courses}}"
 msgid "search.count"
 msgstr "{count, plural, one {# course} other {# courses}}"
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr "{count, plural, one {# experiment on} other {# experiments on}}"
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -146,6 +140,12 @@ msgstr "{count, plural, one {# instructor starting with {letter}} other {# instr
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.totalCount"
 msgstr "{count, plural, one {# instructor} other {# instructors}}"
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, one {# Labs experiment on} other {# Labs experiments on}}"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
@@ -2172,6 +2172,12 @@ msgstr "Keep the courses you're deciding between and compare them side by side, 
 msgid "privacy.use2"
 msgstr "Keep the service secure and available, including limiting very heavy use."
 
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
+msgstr "Labs"
+
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2478,12 +2484,6 @@ msgstr "New"
 #: src/features/flags/labs-page/labs-page.messages.ts
 msgid "labsPage.experiments"
 msgstr "New features to try"
-
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr "New features you turned on"
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id

@@ -42,4 +42,7 @@ defineGolden({
   selector: "#courses",
   locale: "zh-CN",
   projects: ["phone"],
+  prepare: async (page) => {
+    await page.locator("#older-courses summary").click();
+  },
 });

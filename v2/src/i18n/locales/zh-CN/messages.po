@@ -294,7 +294,7 @@ msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
-msgstr "{count, plural, other {自 {year} 年起未开设（# 门课程）}}"
+msgstr "{count, plural, other {{year} 年以后未再开设（# 门课程）}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -3134,7 +3134,7 @@ msgstr "此链接中未找到有效课程。"
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.allOlderNote"
-msgstr "这些课程自 {term} 起都未开设。"
+msgstr "这些课程在 {term} 之后都未再开设。"
 
 #. In the enrollment chart's tip and table for a semester the course wasn't offered
 #. js-lingui-explicit-id

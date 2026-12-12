@@ -194,6 +194,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
             named: view.requirement.named,
           }
         : { kind: "none", text: t(m.none) };
+  const partial: Record<number, string> = {};
   const others: Record<number, string> = {};
   const andMore: Record<number, string> = {};
   // A row counts at most as many unnamed options or groups as its
@@ -207,6 +208,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
   for (let count = 1; count <= mostLeaves; count += 1) {
     others[count] = t(copyMessages.others, { count });
     andMore[count] = t(m.laterAndMore, { count });
+    partial[count] = t(m.laterPartial, { count });
   }
   return {
     labels: {
@@ -259,7 +261,7 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       laterStatus: {
         locale: htmlLang(),
         met: t(m.laterMetRow),
-        partial: t(m.laterPartial, { needs: "{needs}" }),
+        partial,
         also: t(m.laterAlso, { needs: "{needs}" }),
         none: t(m.laterNone),
         oneOf: t(m.laterOneOf, { options: "{options}" }),

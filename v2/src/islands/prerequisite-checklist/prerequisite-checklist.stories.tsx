@@ -47,7 +47,10 @@ const labels: ChecklistLabels = {
   laterStatus: {
     locale: "en",
     met: "You'd meet the requisites",
-    partial: "Partly met · still needs {needs}",
+    partial: {
+      1: "Partly met · needs 1 more course",
+      2: "Partly met · needs 2 more courses",
+    },
     also: "Also requires {needs}",
     none: "No other requisites",
     oneOf: "one of {options}",

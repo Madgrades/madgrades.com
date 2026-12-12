@@ -109,8 +109,8 @@ export interface ChecklistLabels {
     readonly locale: string;
     /** "You'd meet the requisites". */
     readonly met: string;
-    /** "Partly met · still needs {needs}". */
-    readonly partial: string;
+    /** By number of requisites left: "Partly met · needs 1 more course". */
+    readonly partial: Readonly<Record<number, string>>;
     /** "Also requires {needs}". */
     readonly also: string;
     /** "No other requisites". */

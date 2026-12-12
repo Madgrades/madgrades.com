@@ -215,16 +215,20 @@ function Later({
   const status = (item: LaterData) => {
     const { state, groups } = laterStatus(item.requirement, courseKey, ticks);
     const needs = needsWords(groups, words);
+    // A partly met row only counts what's left; the course's own page
+    // names it.
     const text =
       state === "met"
         ? copy.met
-        : needs === ""
-          ? copy.none
-          : (state === "partial" ? copy.partial : copy.also).replace(
-              // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
-              "{needs}",
-              needs,
-            );
+        : state === "partial"
+          ? (copy.partial[groups.length] ?? "")
+          : needs === ""
+            ? copy.none
+            : copy.also.replace(
+                // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
+                "{needs}",
+                needs,
+              );
     return { state, text };
   };
   const metCount = later.flatMap((group) =>

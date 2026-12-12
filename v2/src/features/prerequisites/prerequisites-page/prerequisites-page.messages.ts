@@ -268,10 +268,11 @@ export const prerequisitesPageMessages = {
       "On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites",
   },
   laterPartial: /*i18n*/ {
-    id: "requisites.laterPartial",
-    message: "Partly met · still needs {needs}",
+    id: "requisites.laterPartialCount",
+    message:
+      "{count, plural, one {Partly met · needs # more course} other {Partly met · needs # more courses}}",
     comment:
-      "On a course in the 'Required for' list when some of its other requisites are checked; {needs} lists the rest, such as 'CHEM 344 and MATH 221'",
+      "On a course in the 'Required for' list when some of its other requisites are checked; # counts the requirements left, each one course or a choice of courses",
   },
   laterAlso: /*i18n*/ {
     id: "requisites.laterAlso",

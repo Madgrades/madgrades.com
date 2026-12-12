@@ -87,6 +87,18 @@ export function PrerequisiteCard({
         {status === undefined || status.text === "" ? null : (
           <span className={`pq-status is-${status.state}`} data-prereq-status>
             {status.state === "met" ? <span aria-hidden="true">✓ </span> : null}
+            {status.state === "partial" ? (
+              // A half-filled circle; not every phone font has U+25D0.
+              <svg
+                className="pq-status-half"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="5" cy="5" r="4.25" />
+                <path d="M5 .75a4.25 4.25 0 0 1 0 8.5z" />
+              </svg>
+            ) : null}
             {status.text}
           </span>
         )}

@@ -422,21 +422,37 @@ label.pq-card .pq-check {
   color: var(--color-text-muted);
 }
 
-/* Met and partly met are filled like the site's other status badges:
-   white on the badge colours passes 4.5:1 in every theme and contrast
-   mode, which the same colours as text on a dark page don't. */
+/* Met and partly met sit on a light tint of the badge colours with the
+   page's own text colour, so they pass 4.5:1 in every theme and contrast
+   mode without outshouting the row; the words carry the meaning. */
 .pq-status.is-met,
 .pq-status.is-partial {
   align-self: flex-start;
   padding: 1px var(--space-2);
-  font-weight: 700;
-  color: var(--color-badge-text);
-  background: var(--color-badge-ok);
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-badge-ok) 16%, var(--color-bg));
   border-radius: var(--radius-md);
 }
 
+.pq-status-half {
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+}
+
+.pq-status-half circle {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+}
+
+.pq-status-half path {
+  fill: currentcolor;
+}
+
 .pq-status.is-partial {
-  background: var(--color-badge-warn);
+  background: color-mix(in srgb, var(--color-badge-warn) 18%, var(--color-bg));
 }
 
 .pq-card .gc {
@@ -545,6 +561,11 @@ label.pq-card .pq-check {
 .pq-unclear-line {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+/* The same size as the count line above it, not a headline. */
+.pq-later-met {
+  font-size: var(--font-size-xs);
 }
 
 .pq-unclear {

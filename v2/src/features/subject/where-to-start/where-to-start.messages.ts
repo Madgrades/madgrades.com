@@ -23,12 +23,6 @@ export const whereToStartMessages = {
     comment:
       "Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years",
   },
-  empty: /*i18n*/ {
-    id: "whereToStart.emptyRequisite",
-    message:
-      "No course in this subject has no requisites and is listed as a requisite by several other courses.",
-    comment: "Where to start section on a subject page with no courses to show",
-  },
   showMore: /*i18n*/ {
     id: "whereToStart.showMore",
     message: "Show {count} more",

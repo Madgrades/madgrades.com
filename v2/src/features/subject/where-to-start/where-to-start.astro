@@ -56,68 +56,67 @@ const noticeLinks = [
 ];
 ---
 
-<section class="where-to-start" id="where-to-start" data-where-to-start>
-  <style is:inline set:html={whereToStartCss} />
-  <h2>{t(m.heading)}</h2>
-  {groups.length > 0 && <p class="wts-line">{t(m.line)}</p>}
-  {groups.length === 0 && <p class="wts-empty">{t(m.empty)}</p>}
-  {groups.map((group) => (
-    <>
-      {group.heading !== undefined && <h3>{group.heading}</h3>}
-      <div class="wts-grid">
-        {group.courses.slice(0, group.first).map((course) => (
-          <CourseCard
-            title={course.title}
-            codes={course.codes}
-            href={coursePath(course)}
-            grades={course.grades}
-            detail={detail(course)}
-          />
-        ))}
-      </div>
-      {group.courses.length > group.first && (
-        <details class="wts-more" data-where-to-start-more>
-          <summary class="button">
-            {t(m.showMore, { count: group.courses.length - group.first })}
-          </summary>
-          <div class="wts-grid">
-            {group.courses.slice(group.first).map((course) => (
-              <CourseCard
-                title={course.title}
-                codes={course.codes}
-                href={coursePath(course)}
-                grades={course.grades}
-                detail={detail(course)}
-              />
-            ))}
-          </div>
-        </details>
-      )}
-    </>
-  ))}
-  {groups.length > 0 && (
-    <>
-      <p class="wts-notice">
-        <RichText message={t(m.notice)} links={noticeLinks} />
-      </p>
-      {source !== undefined && (
-        <SourceAttribution
-          links={[
-            {
-              label: t(m.citation, { year: source.academicYear }),
-              href: source.pdfUrl,
-              external: true,
-            },
-            {
-              label: t(m.savedCopy),
-              href: savedHref,
-              external: !savedHref.startsWith("/"),
-              archived: true,
-            },
-          ]}
-          report={{ entityKind: "subject", ...report }}
-        />
-      )}
-    </>
-  )}
-</section>
+{/* Nothing at all when no course qualifies: a heading over an empty-state
+    line read as if the next section were the place to start. */}
+{groups.length > 0 && (
+  <section class="where-to-start" id="where-to-start" data-where-to-start>
+    <style is:inline set:html={whereToStartCss} />
+    <h2>{t(m.heading)}</h2>
+    <p class="wts-line">{t(m.line)}</p>
+    {groups.map((group) => (
+      <>
+        {group.heading !== undefined && <h3>{group.heading}</h3>}
+        <div class="wts-grid">
+          {group.courses.slice(0, group.first).map((course) => (
+            <CourseCard
+              title={course.title}
+              codes={course.codes}
+              href={coursePath(course)}
+              grades={course.grades}
+              detail={detail(course)}
+            />
+          ))}
+        </div>
+        {group.courses.length > group.first && (
+          <details class="wts-more" data-where-to-start-more>
+            <summary class="button">
+              {t(m.showMore, { count: group.courses.length - group.first })}
+            </summary>
+            <div class="wts-grid">
+              {group.courses.slice(group.first).map((course) => (
+                <CourseCard
+                  title={course.title}
+                  codes={course.codes}
+                  href={coursePath(course)}
+                  grades={course.grades}
+                  detail={detail(course)}
+                />
+              ))}
+            </div>
+          </details>
+        )}
+      </>
+    ))}
+    <p class="wts-notice">
+      <RichText message={t(m.notice)} links={noticeLinks} />
+    </p>
+    {source !== undefined && (
+      <SourceAttribution
+        links={[
+          {
+            label: t(m.citation, { year: source.academicYear }),
+            href: source.pdfUrl,
+            external: true,
+          },
+          {
+            label: t(m.savedCopy),
+            href: savedHref,
+            external: !savedHref.startsWith("/"),
+            archived: true,
+          },
+        ]}
+        report={{ entityKind: "subject", ...report }}
+      />
+    )}
+  </section>
+)}

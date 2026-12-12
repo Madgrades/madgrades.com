@@ -269,12 +269,11 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     await expect(section).toContainText("Report a data issue");
     // PSYCH 202 leads to only one course, too few to suggest.
     await page.goto("/subjects/820");
-    await expect(page.locator("[data-where-to-start]")).toContainText(
-      "No course in this subject has no requisites and is listed as a requisite by several other courses.",
-    );
-    // The intro describes a list, so it's gone when there is none.
-    await expect(page.locator("[data-where-to-start]")).not.toContainText(
-      "Courses with no requisites",
-    );
+    // No heading, line or empty state: the next section would read as
+    // the place to start.
+    await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+    await expect(
+      page.getByRole("heading", { name: "Where to start" }),
+    ).toHaveCount(0);
   });
 });

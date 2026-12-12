@@ -210,7 +210,7 @@ test.describe("hiding the bar", { tag: "@journey:beta-preview" }, () => {
         await page.goto(`${course}?${param}`);
         const bar = page.locator(selector);
         await expect(bar).toBeVisible();
-        const dismiss = bar.getByRole("button", { name: "Hide this bar" });
+        const dismiss = bar.getByRole("button", { name: "Close" });
         const box = await dismiss.boundingBox();
         expect(box?.width).toBeGreaterThanOrEqual(44);
         await dismiss.focus();

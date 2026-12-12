@@ -1580,26 +1580,6 @@ msgid "majorsPage.clear"
 msgstr "清除"
 
 #. js-lingui-explicit-id
-#: src/features/directories/subjects-page/subjects-page.messages.ts
-msgid "subjectsDir.clear"
-msgstr "清除"
-
-#. js-lingui-explicit-id
-#: src/features/directories/instructors-page/instructors-page.messages.ts
-msgid "instructorsDir.clear"
-msgstr "清除"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearInstructor"
-msgstr "清除 {name}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTerm"
-msgstr "清除 {term}"
-
-#. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.clearAll"
 msgstr "全部清空"
@@ -1626,9 +1606,19 @@ msgid "searchBox.clear"
 msgstr "清除搜索"
 
 #. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.clearTimeframe"
-msgstr "清除时间范围"
+#: src/features/directories/subjects-page/subjects-page.messages.ts
+msgid "subjectsDir.clear"
+msgstr "清除搜索"
+
+#. js-lingui-explicit-id
+#: src/features/directories/instructors-page/instructors-page.messages.ts
+msgid "instructorsDir.clear"
+msgstr "清除搜索"
+
+#. js-lingui-explicit-id
+#: src/ui/sponsor-banner/sponsor-banner.messages.ts
+msgid "sponsor.dismiss"
+msgstr "关闭"
 
 #. Accessible label for the close button of a menu shown as a sheet on phones.
 #. js-lingui-explicit-id
@@ -1645,6 +1635,12 @@ msgstr "关闭"
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.close"
+msgstr "关闭"
+
+#. Accessible name of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
 msgstr "关闭"
 
 #. js-lingui-explicit-id
@@ -2117,11 +2113,6 @@ msgstr "发送邮件即可申请删除账号，或查看、更正我们保存的
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsRegions"
 msgstr "根据你所在的地区，你可能享有更多权利，例如反对我们使用你的信息或向当地数据保护机构投诉。如果你位于欧盟或英国：我们处理你的信息是为了提供你请求的服务、运行和保护 Madgrades（我们的合法利益），以及在获得你同意的情况下使用广告 Cookie。Madgrades 在美国运行，因此你的信息将在美国处理。"
-
-#. js-lingui-explicit-id
-#: src/ui/sponsor-banner/sponsor-banner.messages.ts
-msgid "sponsor.dismiss"
-msgstr "关闭"
 
 #. Chip on a group the student's marked courses meet
 #. js-lingui-explicit-id
@@ -2638,11 +2629,11 @@ msgstr "隐藏近 5 年对比"
 msgid "course.hideLast5Years"
 msgstr "隐藏近 5 年叠加"
 
-#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. Tooltip on the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.dismiss"
-msgstr "隐藏此栏"
+msgid "betaBanner.dismissHint"
+msgstr "隐藏此栏 30 天"
 
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
@@ -3986,6 +3977,16 @@ msgid "entitySelect.remove"
 msgstr "移除 {name}"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearInstructor"
+msgstr "移除 {name}"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTerm"
+msgstr "移除 {term}"
+
+#. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.remove"
 msgstr "移除对比"
@@ -4149,6 +4150,11 @@ msgstr "先修要求：以下全部都需要。"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "重置"
+
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.clearTimeframe"
+msgstr "重置时间范围"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

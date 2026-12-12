@@ -99,7 +99,7 @@ describe("BetaBanner's x", () => {
   it("is a labelled button that hides the bar", async () => {
     const html = await render("en", "https://madgrades.com/");
     expect(html).toMatch(
-      /<button[^>]*type="button"[^>]*aria-label="Hide this bar"[^>]*data-bar-dismiss/,
+      /<button[^>]*type="button"[^>]*aria-label="Close"[^>]*data-bar-dismiss/,
     );
   });
 });

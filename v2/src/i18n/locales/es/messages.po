@@ -1062,6 +1062,24 @@ msgstr "Aplicar"
 msgid "searchFilters.apply"
 msgstr "Aplicar filtros"
 
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr "Copia archivada (PDF)"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr "Copia archivada (PDF)"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
+msgstr "Copia archivada (PDF)"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
@@ -2816,6 +2834,12 @@ msgstr "Madgrades lee la Guía automáticamente y puede equivocarse. Revisa la <
 msgid "about.dataSource"
 msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos abiertos</0>. Las calificaciones provienen de los <1>informes públicos de distribución de calificaciones</1> de la Oficina de Registro de UW-Madison, procesados automáticamente con herramientas que hemos creado."
 
+#. Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.archivedCopyTitle"
+msgstr "Copia archivada de este documento en Madgrades, por si cambia el enlace de UW"
+
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.navigation"
@@ -3804,24 +3828,6 @@ msgstr "Guardado"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
 msgstr "Se guardó {course} en la lista corta."
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr "Copia guardada"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr "Copia guardada"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
-msgstr "Copia guardada"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts

@@ -142,4 +142,11 @@ export const sourceAttributionMessages = {
     message: "Open a GitHub issue",
     comment: "Action link opening a pre-filled GitHub issue report.",
   },
+  archivedCopyTitle: /*i18n*/ {
+    id: "sourceAttribution.archivedCopyTitle",
+    message:
+      "Madgrades' archived copy of this document, in case UW's link changes",
+    comment:
+      "Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.",
+  },
 };

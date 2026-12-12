@@ -1400,7 +1400,13 @@ msgstr "Browse UW-Madison semesters from Fall 1996 to present, with course offer
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-quantitative-reasoning-b"
-msgstr "Builds on Quantitative Reasoning A to model, analyze data and solve problems"
+msgstr "Builds on Quantitative Reasoning A to model, interpret data and solve problems"
+
+#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
+msgstr "Builds the College of Letters & Science's liberal arts \"habits of the mind\""
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1958,7 +1964,7 @@ msgstr "CSV data"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.ethnic-st-ethnic-studies"
-msgstr "Cultures and contributions of marginalized racial or ethnic groups in the U.S."
+msgstr "Cultures of persistently marginalized racial or ethnic groups in the U.S."
 
 #. Badge on a course already selected in the active comparison.
 #. js-lingui-explicit-id
@@ -2860,12 +2866,6 @@ msgstr "Keep the service secure and available, including limiting very heavy use
 msgid "courseTags.row.lsCredit"
 msgstr "L&S credit"
 
-#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
-msgstr "L&S is the College of Letters & Science; its degrees require these credits"
-
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -3255,7 +3255,7 @@ msgstr "Name, A to Z"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-natural-science-wellness-lab"
-msgstr "Natural Science & Wellness, with active, hands-on learning"
+msgstr "Natural Science & Wellness, with active or experiential learning"
 
 #. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id

@@ -1403,7 +1403,13 @@ msgstr "Explora los semestres de UW-Madison desde otoño de 1996 hasta hoy, con 
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-quantitative-reasoning-b"
-msgstr "Parte de Razonamiento Cuantitativo A para modelar, analizar datos y resolver problemas"
+msgstr "Se basa en Razonamiento Cuantitativo A: modelar, interpretar datos, resolver problemas"
+
+#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/designation-rows.messages.ts
+msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
+msgstr "Fomenta los \"hábitos mentales\" de artes liberales del College of Letters & Science"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -1961,7 +1967,7 @@ msgstr "Datos CSV"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.ethnic-st-ethnic-studies"
-msgstr "Culturas y aportes de grupos raciales o étnicos marginados en EE. UU."
+msgstr "Culturas de grupos raciales o étnicos persistentemente marginados en EE. UU."
 
 #. Badge on a course already selected in the active comparison.
 #. js-lingui-explicit-id
@@ -2738,7 +2744,7 @@ msgstr "Incompleto: marca temporal pendiente de completar el trabajo restante de
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-social-behavioral-science"
-msgstr "Comportamiento individual y grupal y sistemas sociales, con métodos de las ciencias sociales"
+msgstr "Conducta individual y grupal y sistemas sociales, con métodos de ciencias sociales"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -2818,7 +2824,7 @@ msgstr "Profesores"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.comm-qr-quantitative-reasoning-a"
-msgstr "Matemáticas, informática, estadística o lógica introductorias de nivel universitario"
+msgstr "Matemáticas, informática, estadística o lógica universitarias de nivel inicial"
 
 #. What UW's course catalog says the course designation 'Elementary' (Level) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -2862,12 +2868,6 @@ msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesi
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.row.lsCredit"
 msgstr "Crédito de L&S"
-
-#. What UW's course catalog says the course designation 'L&S Liberal Arts and Science' (L&S Credit) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.gloss.l-s-credit-l-s-liberal-arts-and-science"
-msgstr "L&S es el College of Letters & Science; sus títulos exigen estos créditos"
 
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
@@ -3258,7 +3258,7 @@ msgstr "Nombre, de la A a la Z"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-natural-science-wellness-lab"
-msgstr "Ciencias Naturales y Bienestar, con aprendizaje activo y práctico"
+msgstr "Ciencias Naturales y Bienestar, con aprendizaje activo o experiencial"
 
 #. What UW's course catalog says the course designation '2nd semester language' (Frgn Lang) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -5150,7 +5150,7 @@ msgstr "El nuevo Madgrades"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.breadth-physical-science"
-msgstr "El mundo físico: astronomía, química, física y ciencias de la Tierra, por ejemplo"
+msgstr "El mundo físico, como astronomía, química, física y ciencias de la Tierra"
 
 #. Note under the GPA equation explaining Registrar FERPA redaction of small sections.
 #. js-lingui-explicit-id

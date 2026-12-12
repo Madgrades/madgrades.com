@@ -158,7 +158,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       /^Social & Behavioral Science\s*Individual and group behavior/,
       /^Social Science\s*Using data to study people/,
       /^Elementary\s*Introductory; usually open to all students/,
-      /^Counts as liberal arts and science credit\s*L&S is the College of Letters & Science/,
+      /^Counts as liberal arts and science credit\s*Builds the College of Letters & Science's liberal arts/,
     ]);
     await expect(block.locator(".stat-badge")).toHaveCount(0);
     // Each note fits one line on desktop and two on a phone.

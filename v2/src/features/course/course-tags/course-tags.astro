@@ -69,6 +69,10 @@ if (line !== undefined) {
       external: true,
       archived: true,
     });
+    cited.push({
+      label: `Guide ${line.academicYear} definitions (pp. ${String(glossSource.firstPage)}-${String(glossSource.lastPage)})`,
+      url: line.archiveUrl,
+    });
   }
   cited.push({
     label:

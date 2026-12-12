@@ -1,18 +1,14 @@
 ---
 // Labs (`catalog-tags`): the labels on a course's Course Designation line in
-// the newest Guide, as small tags under the grade chart, with one disclaimer
-// for all of them. Their source is on the tags' source line
-// (course-tags.astro).
+// the newest Guide, as small tags: the value of a row in the course's
+// details (course-tags.astro), which also holds their disclaimer and
+// source.
 import {
-  academicYearLabel,
-  darsUrl,
   designationTag,
-  guideCourseUrl,
   type CatalogDesignations,
   type DesignationTag,
 } from "../../../domain/course/course-tags.ts";
 import { t } from "../../../i18n/i18n.ts";
-import RichText from "../../../ui/rich-text/rich-text.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
 
@@ -20,7 +16,6 @@ interface Props {
   line: CatalogDesignations;
 }
 const { line } = Astro.props;
-const year = academicYearLabel(line.academicYear);
 
 function label(tag: DesignationTag): string {
   const text =
@@ -34,22 +29,10 @@ function label(tag: DesignationTag): string {
 const tags = line.designations.map((d) => label(designationTag(d)));
 ---
 
-<section class="catalog-tags" data-catalog-tags>
-  <h2 class="catalog-tags-title">{t(m.catalogTitle, { year })}</h2>
-  <ul class="catalog-tags-list" aria-label={t(m.catalogTags)}>
-    {tags.map((tag) => (
-      <li>
-        <StatBadge>{tag}</StatBadge>
-      </li>
-    ))}
-  </ul>
-  <p class="catalog-tags-note">
-    <RichText
-      message={t(m.disclaimer)}
-      links={[
-        { href: guideCourseUrl(line.catalogCode), external: true },
-        { href: darsUrl, external: true },
-      ]}
-    />
-  </p>
-</section>
+<ul class="catalog-tags-list" aria-label={t(m.catalogTags)}>
+  {tags.map((tag) => (
+    <li>
+      <StatBadge>{tag}</StatBadge>
+    </li>
+  ))}
+</ul>

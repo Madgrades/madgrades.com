@@ -58,12 +58,11 @@ describe("EnrollmentRankTag", () => {
 });
 
 describe("CatalogTags", () => {
-  it("shows each label as a tag, in printed order, under the Guide's year", async () => {
+  it("shows each label as a tag, in printed order", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(CatalogTags, { props: { line } }),
     );
-    expect(html).toContain("In UW&#39;s 2026–27 course Guide");
     const tags = [
       ...html.matchAll(/<span class="stat-badge[^"]*"[^>]*>([^<]*)</g),
     ].map((m) => m[1]);
@@ -75,10 +74,48 @@ describe("CatalogTags", () => {
     ]);
   });
 
+  it("reads in a second language, keeping the Guide's own labels", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("zh-CN", () =>
+      container.renderToString(CatalogTags, { props: { line } }),
+    );
+    expect(html).toContain("级别：Advanced");
+  });
+});
+
+describe("CourseTags", () => {
+  it("is one labelled section: a heading, then a row for each tag shown", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(CourseTags, { props: { rank, line, report } }),
+    );
+    expect(html).toContain("<h2>Course details</h2>");
+    const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
+    expect(labels).toEqual(["Size", "In the 2026–27 Guide"]);
+    // The rank's row comes first; the disclaimer and source line come last.
+    expect(html.indexOf("at UW by enrollment")).toBeLessThan(
+      html.indexOf("Breadth: Physical Science"),
+    );
+    expect(html.indexOf("</dl>")).toBeLessThan(html.indexOf("Not official"));
+    expect(html.indexOf("Not official")).toBeLessThan(
+      html.indexOf("source-attribution"),
+    );
+  });
+
+  it("shows only the Guide's row when the rank is off", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(CourseTags, { props: { line, report } }),
+    );
+    expect([...html.matchAll(/<dt>/g)]).toHaveLength(1);
+    expect(html).not.toContain("Size");
+    expect(html).not.toContain("Rank:");
+  });
+
   it("says once that the tags aren't official, linking the Guide and DARS", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
-      container.renderToString(CatalogTags, { props: { line } }),
+      container.renderToString(CourseTags, { props: { line, report } }),
     );
     expect(html.match(/Not official/g)).toHaveLength(1);
     expect(html).toContain(
@@ -89,17 +126,6 @@ describe("CatalogTags", () => {
     expect(html).not.toContain("decides");
   });
 
-  it("reads in a second language, keeping the Guide's own labels", async () => {
-    const container = await AstroContainer.create();
-    const html = await withLocale("zh-CN", () =>
-      container.renderToString(CatalogTags, { props: { line } }),
-    );
-    expect(html).toContain("级别：Advanced");
-    expect(html).toContain("DARS");
-  });
-});
-
-describe("CourseTags", () => {
   it("cites the Guide's page and UW's enrollment report on one source line", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
@@ -129,6 +155,16 @@ describe("CourseTags", () => {
     expect(html).not.toContain("—");
   });
 
+  it("reads in a second language", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("zh-CN", () =>
+      container.renderToString(CourseTags, { props: { rank, line, report } }),
+    );
+    expect(html).toContain("<h2>课程详情</h2>");
+    expect(html).toContain("2026–27 Guide 中");
+    expect(html).toContain("DARS");
+  });
+
   it("drops the 'Rank:' prefix when the rank is the only source", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
@@ -137,5 +173,7 @@ describe("CourseTags", () => {
     expect(html).toContain("UW enrollment report, 2025–26");
     expect(html).not.toContain("Rank:");
     expect(html).not.toContain("data-catalog-tags");
+    expect(html).not.toContain("Not official");
+    expect([...html.matchAll(/<dt>/g)]).toHaveLength(1);
   });
 });

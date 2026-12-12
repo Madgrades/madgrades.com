@@ -462,7 +462,7 @@ for (const [locale, cases] of Object.entries(scopeTitles)) {
             const style = getComputedStyle(el);
             await document.fonts.load(
               `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
-              el.textContent ?? "",
+              el.textContent,
             );
           });
           await page.reload();

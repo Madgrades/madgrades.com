@@ -72,6 +72,7 @@ const closeHomes = [
   "ui/filter-sheet/",
   "ui/overlay-sheet/",
   "ui/close-button/",
+  "islands/close-button/",
 ];
 
 /** Close and remove controls outside their shared component. */
@@ -79,7 +80,6 @@ const knownCloseForks: Readonly<Record<string, number>> = {
   "features/course/course-comparison/course-comparison.astro": 1,
   "features/search/compare-banner/compare-banner.astro": 1,
   "features/search/search-page/search-page.astro": 1,
-  "islands/entity-select/entity-select.tsx": 1,
   "ui/baseline-toggle/baseline-toggle.astro": 1,
   // Popups moving to the overlay shell (#809).
   "ui/page-corner/page-corner.astro": 1,
@@ -177,7 +177,8 @@ describe("shared components", () => {
   it.each([
     [
       "icons outside ui/icon",
-      markup,
+      // The island close button draws ui/primitives' close shape.
+      markup.filter((file) => !file.startsWith("islands/close-button/")),
       countOf(iconSvg),
       knownIconForks,
       "ui/icon",

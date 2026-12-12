@@ -197,15 +197,10 @@ const citationRows = isMultiTerm
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
   {isSingleTerm ? (
     <p class="source-line is-inline">
-      <span class="label">{t(m.label)}</span>
       <span class="links">
         {singleTermLinks.map((link, index) => (
-          <>
-            {index > 0 && (
-              <span class="sep" aria-hidden="true">
-                ·
-              </span>
-            )}
+          <span class="item">
+            {index === 0 && <span class="label">{t(m.label)}</span>}
             <a
               href={link.href}
               target="_blank"
@@ -215,7 +210,12 @@ const citationRows = isMultiTerm
               <span>{link.label}</span>
               <Icon name="external" size={11} />
             </a>
-          </>
+            {index < singleTermLinks.length - 1 && (
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+          </span>
         ))}
       </span>
     </p>
@@ -228,17 +228,21 @@ const citationRows = isMultiTerm
       <summary class="citations-trigger">
         {scope !== undefined && (
           <>
-            <span class="scope">{scope}</span>
-            <span class="sep" aria-hidden="true">
-              ·
+            <span class="item">
+              <span class="scope">{scope}</span>
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
             </span>
           </>
         )}
-        <span class="credit">
-          {t(m.label)} {t(m.registrar)}
-        </span>
-        <span class="sep" aria-hidden="true">
-          ·
+        <span class="item">
+          <span class="credit">
+            {t(m.label)} {t(m.registrar)}
+          </span>
+          <span class="sep" aria-hidden="true">
+            ·
+          </span>
         </span>
         <span class="citations-count">
           <span>{t(m.termSourcesCount, { count: citations.length })}</span>
@@ -268,19 +272,14 @@ const citationRows = isMultiTerm
             </span>{" "}
             {semesterScopeLabel}
           </>
-        )}
-      </span>
-      <span class="sep lead-sep" aria-hidden="true">
-        ·
+        )}{" "}
+        <span class="sep lead-sep" aria-hidden="true">
+          ·
+        </span>
       </span>
       <span class="links">
         {cumulativeLinks.map((link, index) => (
-          <>
-            {index > 0 && (
-              <span class="sep" aria-hidden="true">
-                ·
-              </span>
-            )}
+          <span class="item">
             {link.external ? (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
                 <span>{link.label}</span>
@@ -289,7 +288,12 @@ const citationRows = isMultiTerm
             ) : (
               <a href={link.href}>{link.label}</a>
             )}
-          </>
+            {index < cumulativeLinks.length - 1 && (
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+          </span>
         ))}
       </span>
     </p>
@@ -349,14 +353,21 @@ const citationRows = isMultiTerm
   .source-line {
     display: flex;
   }
-  /* "Source:" and its links flow as one wrapping line, so the label never
-     sits alone on a phone. */
+  /* "Source:" and its links flow as one wrapping line; the label shares
+     the first link's item, so it never sits alone on a phone. */
   .source-attribution .source-line.is-inline .links {
     display: contents;
   }
   .source-attribution .sep {
     color: var(--color-text-faint);
     user-select: none;
+  }
+  /* A link and the dot after it wrap together, so a wrapped line never
+     starts with a dot. */
+  .source-attribution .item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
   }
   :is(.source-line a, .report-trigger, .citation-links a) {
     display: inline-flex;

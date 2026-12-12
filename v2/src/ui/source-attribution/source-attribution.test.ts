@@ -42,6 +42,26 @@ describe("SourceAttribution", () => {
     expect(html).toContain('rel="noopener noreferrer"');
   });
 
+  it("keeps each dot with the link before it, so a wrapped line never starts with one", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: { termSource: spring2026, termLabel: "Spring 2026" },
+    });
+    const items = [
+      ...html.matchAll(
+        /<span class="item[^"]*">([\s\S]*?)<\/a>\s*(<span class="sep[^"]*"[^>]*>\s*·\s*<\/span>)?\s*<\/span>/g,
+      ),
+    ];
+    // Three links: the first two end with a dot, the last has none.
+    expect(items.map((item) => item[2] !== undefined)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    // "Source:" shares the first link's item, so it never sits alone.
+    expect(items[0]?.[1]).toContain("Source:");
+  });
+
   it("links the Guide page a page quotes, and reports with it", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourceAttribution, {

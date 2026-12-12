@@ -6,7 +6,8 @@ command: course-data cut down to the courses in its `fixture/courses.txt`,
 built as a release. `course-db.sqlite.gz.sha256` is its checksum, checked
 before every run.
 
-From course-db release db-2026-12-11-78ead46 (its `course-db-fixture.sqlite.gz`),
-which has the catalog's facts, DAPIR's enrollment ranks and the Guide's
-course designations for its courses. docs/TESTING.md ("The fixture") says
+From course-db release db-2026-12-12-3b490c2 (its `course-db-fixture.sqlite.gz`),
+which has the catalog's facts, DAPIR's enrollment ranks, the Guide's
+course designations and each section's DIR page and CSV lines for its
+courses. docs/TESTING.md ("The fixture") says
 what it covers and how to refresh it.

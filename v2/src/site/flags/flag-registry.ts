@@ -174,7 +174,7 @@ export const flagRegistry = [
   {
     name: "prerequisites",
     description:
-      "Adds a prerequisites page per course at /courses/<code>/prerequisites (course cards, a checklist kept in this browser, the courses it leads to) and a link to it on course pages.",
+      "Adds a requisites page per course at /courses/<code>/prerequisites (requisites as checkable rows kept in this browser, the courses that list it as a requisite, their own requisites folded, a graph on desktop) and a Requisites section on course pages.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -189,12 +189,12 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, the course page's prerequisites link and the route's flag check once it launches.",
+      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, src/features/course/course-requisites/ and the route's and course page's flag checks once it launches.",
   },
   {
     name: "where-to-start",
     description:
-      "Adds a Where to start section to subject pages: the courses with no course prerequisites that lead to the most other courses, then key next steps.",
+      "Adds a Where to start section to subject pages: the courses with no requisites that the most other courses list as a requisite, then courses to take next.",
     owner: "thekeenant",
     stage: {
       kind: "labs",

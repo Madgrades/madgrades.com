@@ -3,44 +3,8 @@
 // (docs/FEATURE-FLAGS.md). Every rule starts at .enrollment-history.
 export const enrollmentHistoryCss = `
 .enrollment-history {
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-divider);
-}
-.enrollment-history > .eh-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 48px;
-  padding: var(--space-3) 0;
-  font: 600 var(--font-size-md) / 1.3 var(--font-serif);
-  color: var(--color-heading);
-  list-style: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.enrollment-history > .eh-toggle::-webkit-details-marker {
-  display: none;
-}
-.enrollment-history > .eh-toggle:active {
-  opacity: 0.7;
-}
-.enrollment-history .eh-hide,
-.enrollment-history[open] .eh-show {
-  display: none;
-}
-.enrollment-history[open] .eh-hide {
-  display: inline;
-}
-.enrollment-history .eh-chevron {
-  display: inline-flex;
-  color: var(--color-text-muted);
-  transition: transform var(--duration-fast);
-}
-.enrollment-history[open] .eh-chevron {
-  transform: rotate(180deg);
-}
-.enrollment-history[open] > .eh-toggle {
-  margin-bottom: var(--space-4);
 }
 .enrollment-history .eh-chart {
   display: grid;

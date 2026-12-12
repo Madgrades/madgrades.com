@@ -474,8 +474,14 @@ describe("GpaChart tooltips", () => {
             name: "First",
             tone: "primary",
             values: [2.8, 3.0, undefined, 3.1],
+            graded: [100, 100, undefined, 100],
           },
-          { name: "Second", tone: "compare", values: [2.6, 2.7, 2.9, 3.0] },
+          {
+            name: "Second",
+            tone: "compare",
+            values: [2.6, 2.7, 2.9, 3.0],
+            graded: [100, 100, 100, 100],
+          },
         ],
         trend: {
           first: termOf(1192),

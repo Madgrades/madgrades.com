@@ -91,7 +91,7 @@ describe("CourseTags", () => {
     );
     expect(html).toContain("<h2>Course details</h2>");
     const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
-    expect(labels).toEqual(["Size", "In the 2026\u2060–\u206027 Guide"]);
+    expect(labels).toEqual(["Size", "In UW&#39;s 2026\u2060–\u206027 course catalog"]);
     // The rank's row comes first; the disclaimer and source line come last.
     expect(html.indexOf("at UW by enrollment")).toBeLessThan(
       html.indexOf("Breadth: Physical Science"),
@@ -135,7 +135,7 @@ describe("CourseTags", () => {
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
     );
-    expect(html).toContain("2026\u2060–\u206027 Guide, page 811");
+    expect(html).toContain("UW&#39;s 2026\u2060–\u206027 course catalog, page 811");
     expect(html).toContain("Rank: UW enrollment report, 2025\u2060–\u206026");
     // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
@@ -161,7 +161,7 @@ describe("CourseTags", () => {
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
     expect(html).toContain("<h2>课程详情</h2>");
-    expect(html).toContain("2026\u2060–\u206027 Guide 中");
+    expect(html).toContain("UW 2026\u2060–\u206027 课程目录中");
     expect(html).toContain("DARS");
   });
 

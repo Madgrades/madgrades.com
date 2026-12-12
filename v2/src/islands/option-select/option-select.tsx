@@ -1,5 +1,6 @@
 import type { ComponentChildren, TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
 import "../entity-select/entity-select.css";
 import "./option-select.css";
 
@@ -178,6 +179,12 @@ export function OptionSelect(props: OptionSelectProps) {
   }
 
   function onKeyDown(event: TargetedKeyboardEvent<HTMLInputElement>) {
+    // Keys typed into an input method (such as pinyin) pick its candidates;
+    // Safari sends the key that ends one as keyCode 229.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    if (event.isComposing || event.keyCode === 229) {
+      return;
+    }
     if (!open && (event.key === "ArrowDown" || event.key === "Enter")) {
       event.preventDefault();
       openList();
@@ -194,9 +201,16 @@ export function OptionSelect(props: OptionSelectProps) {
         choose(option);
       }
     } else if (event.key === "Escape") {
-      setOpen(false);
-      setText("");
-      setSuppressKeyboard(isPhoneViewport());
+      // The first Escape closes the list; with it closed, the popup. Always
+      // prevented, or the search field would clear the label it shows.
+      event.preventDefault();
+      if (open) {
+        setOpen(false);
+        setText("");
+        setSuppressKeyboard(isPhoneViewport());
+      } else {
+        closeOverlayAround(event.currentTarget);
+      }
     }
   }
 

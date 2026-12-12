@@ -1,0 +1,22 @@
+---
+// The overlay shell's header (title and close button) for an anchored menu
+// (ui/primitives/overlay/overlay-menu.ts). It shows only where the menu is
+// a bottom sheet, on phones with JavaScript; a dropdown needs no header.
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import { overlayMenuHeadMessages as m } from "./overlay-menu-head.messages.ts";
+
+interface Props {
+  /** The sheet's heading; without one it repeats the menu's trigger text
+   * as it opens, so the page doesn't carry the words twice. */
+  title?: string | undefined;
+}
+const { title } = Astro.props;
+---
+
+<div class="overlay-sheet-head overlay-menu-head" data-overlay-menu-head hidden>
+  <h2>{title}</h2>
+  <button type="button" class="overlay-sheet-close" data-closes-sheet>
+    <Icon name="close" size={20} label={t(m.close)} />
+  </button>
+</div>

@@ -40,18 +40,18 @@ describe("PrerequisitesPage", () => {
         printed: "PSYCH 202",
       }),
     );
-    expect(html).toContain("Not official. Check the <a");
+    expect(html).toContain("Not official. Check UW-Madison&#39;s <a");
     expect(html).toContain('href="https://advising.wisc.edu/find-an-advisor/"');
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=1958"',
     );
     expect(html).toContain(
-      'courses.pdf#page=1958" target="_blank" rel="noopener noreferrer">Guide</a>',
+      'courses.pdf#page=1958" target="_blank" rel="noopener noreferrer">course catalog (the Guide)</a>',
     );
     expect(html).toContain('aria-label="PSYCH 202"');
     // The Guide's own words, always shown, above its citation.
     expect(html).toMatch(/<blockquote[^>]*>PSYCH 202<\/blockquote>/);
-    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 Guide, page 1958");
+    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 course catalog, page 1958");
     for (const label of banned) {
       expect(html).not.toContain(label);
     }
@@ -71,7 +71,7 @@ describe("PrerequisitesPage", () => {
 
   it("says when the Guide lists nothing", async () => {
     const html = await render(view(Coverage.NONE, "", undefined));
-    expect(html).toContain("The Guide lists no requisites for this course.");
+    expect(html).toContain("The catalog lists no requisites for this course.");
   });
 });
 

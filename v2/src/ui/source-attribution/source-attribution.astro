@@ -24,6 +24,7 @@ import {
 } from "../../domain/course/term-source.ts";
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import OverlayMenuHead from "../overlay-sheet/overlay-menu-head.astro";
 import GpaEquationStyle from "../gpa-equation/gpa-equation-style.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import { citationRowsMarkup } from "./citation-rows.ts";
@@ -305,12 +306,13 @@ const citationRows = isMultiTerm
     </p>
   )}
   {reportLinks !== undefined && (
-    <details class="report" data-print-hide>
+    <details class="report" data-overlay-menu data-print-hide>
       <summary class="report-trigger">
         <Icon name="flag" size={12} />
         <span>{t(m.reportIssue)}</span>
       </summary>
-      <div class="report-panel">
+      <div class="report-panel" data-overlay-menu-panel>
+        <OverlayMenuHead />
         <a
           class="report-action"
           href={reportLinks.mailtoUrl}
@@ -333,6 +335,19 @@ const citationRows = isMultiTerm
     </details>
   )}
 </div>
+
+<script>
+  // The report menu is an overlay menu: a bottom sheet on phones, one
+  // history entry, and Back, Escape or a tap outside closes it.
+  import { watchOverlayMenu } from "../primitives/overlay/overlay-menu.ts";
+  import overlayCss from "../overlay-sheet/overlay-sheet-open.css?inline";
+
+  for (const menu of document.querySelectorAll<HTMLDetailsElement>(
+    "details.report[data-overlay-menu]",
+  )) {
+    watchOverlayMenu(menu, overlayCss);
+  }
+</script>
 
 <style is:global>
   .source-attribution {

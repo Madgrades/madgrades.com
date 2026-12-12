@@ -30,7 +30,7 @@ export const subjectsPageMessages = {
     id: "subjectsDir.searchButton",
     message: "Search",
   },
-  clear: /*i18n*/ { id: "subjectsDir.clear", message: "Clear" },
+  clear: /*i18n*/ { id: "subjectsDir.clear", message: "Clear search" },
   jumpNav: /*i18n*/ {
     id: "subjectsDir.jumpNav",
     message: "Jump to letter",

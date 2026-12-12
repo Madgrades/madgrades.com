@@ -118,7 +118,8 @@ jobs:
     needs: queued
     if: ${{ !cancelled() && needs.queued.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The suite took 13.9 min on 2026-12-12; sharding it is #852.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: v2

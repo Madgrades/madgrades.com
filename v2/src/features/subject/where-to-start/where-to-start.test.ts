@@ -102,7 +102,7 @@ describe("WhereToStart", () => {
       nextSteps: [],
       source,
     });
-    expect(html).toContain("2026\u2060–\u206027 Guide");
+    expect(html).toContain("UW&#39;s 2026\u2060–\u206027 course catalog");
     expect(html).toContain("Archived copy (PDF)");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");

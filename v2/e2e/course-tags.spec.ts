@@ -81,7 +81,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
       "Size",
-      "In the 2026\u2060–\u206027 Guide",
+      "In UW's 2026\u2060–\u206027 course catalog",
     ]);
     const layout = await page.evaluate(() => {
       const card = document
@@ -143,7 +143,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-enrollment-rank]")).toHaveCount(0);
     // Only the Guide's row.
     const block = page.locator(".course-tags");
-    await expect(block.locator("dt")).toHaveText(["In the 2026\u2060–\u206027 Guide"]);
+    await expect(block.locator("dt")).toHaveText(["In UW's 2026\u2060–\u206027 course catalog"]);
     const tags = page.locator("[data-catalog-tags]");
     await expect(tags.locator("li")).toHaveText([
       "Gen Ed: Social & Behavioral Science",
@@ -159,10 +159,10 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       block.getByRole("link", { name: "Degree Audit (DARS)" }),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     await expect(
-      block.getByRole("link", { name: "Guide", exact: true }),
+      block.getByRole("link", { name: "course catalog (the Guide)", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
-      block.getByRole("link", { name: "2026\u2060–\u206027 Guide, page 3100" }),
+      block.getByRole("link", { name: "UW's 2026\u2060–\u206027 course catalog, page 3100" }),
     ).toHaveAttribute(
       "href",
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
@@ -177,7 +177,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // "Source:" sits on the first source link's line, not alone above it.
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
-      .getByRole("link", { name: "2026\u2060–\u206027 Guide, page 3100" })
+      .getByRole("link", { name: "UW's 2026\u2060–\u206027 course catalog, page 3100" })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
       (linkBox?.height ?? 0) / 2,

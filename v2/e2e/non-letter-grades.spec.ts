@@ -16,13 +16,13 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     const chart = page.locator("#grade-chart");
     await expect(chart).toHaveClass(/\bpaired\b/);
     await expect(chart.locator(".non-letter-expanded")).toHaveCount(0);
-    // Two bars per grade: the whole course solid, the instructor striped.
+    // Two bars per grade: all instructors solid, the instructor striped.
     await expect(chart.locator(".col")).toHaveCount(3);
     await expect(chart.locator(".bar.primary")).toHaveCount(3);
     await expect(chart.locator(".bar.compare")).toHaveCount(3);
     const legend = chart.locator(".legend li");
     await expect(legend).toHaveText([
-      "Whole course: 78 grades outside A to F",
+      "All instructors: 78 grades outside A to F",
       "LUDMILA RAO: 14 grades outside A to F",
     ]);
     await expect(legend.nth(1).locator(".swatch.compare")).toBeVisible();
@@ -34,8 +34,8 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     const table = chart.locator("table");
     await expect(table.locator("thead th")).toHaveText([
       "Grade",
-      "Whole course: share",
-      "Whole course: grades",
+      "All instructors: share",
+      "All instructors: grades",
       "LUDMILA RAO: share",
       "LUDMILA RAO: grades",
     ]);
@@ -50,7 +50,9 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(esl114);
     const sources = page.locator("details#sources");
     await sources.locator("summary").click();
-    await expect(sources).toContainText("Grades outside A to F (Whole course");
+    await expect(sources).toContainText(
+      "Grades outside A to F (All instructors",
+    );
     const rows = sources.locator(".citation-row");
     await expect(rows).toHaveCount(6);
     const fall2023 = rows.filter({ hasText: "Fall 2023" });
@@ -74,7 +76,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     // never the whole course's count named for the filtered term.
     await expect(headings).toHaveText([
       "Grades outside A to F (Fall 2023)",
-      /^Grades outside A to F \(Whole course, \w+ \d{4} to Fall 2023\)$/,
+      /^Grades outside A to F \(All instructors, \w+ \d{4} to Fall 2023\)$/,
     ]);
     const blocks = sources.locator(".sc-group");
     await expect(blocks.nth(0).locator(".citation-row")).toHaveCount(1);
@@ -94,7 +96,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(`${popHealth717}?termCode=1102`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      "Whole course: 1,000 grades outside A to F",
+      "All semesters: 1,000 grades outside A to F",
       "Fall 2009: 161 grades outside A to F",
     ]);
     await expect(chart).toContainText(
@@ -111,7 +113,7 @@ test.describe("non-letter grades", { tag: "@journey:course" }, () => {
     await page.goto(`${artHistory115}?termCode=1264`);
     const chart = page.locator("#grade-chart");
     await expect(chart.locator(".legend li")).toHaveText([
-      /^Whole course · \d\.\d\d GPA/,
+      /^All semesters · \d\.\d\d GPA/,
       /^Spring 2026 · \d\.\d\d GPA/,
     ]);
     await expect(chart.locator(".non-letter-disclosure summary")).toHaveText(

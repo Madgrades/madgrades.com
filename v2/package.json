@@ -8,7 +8,7 @@
   },
   "scripts": {
     "prepare": "buf generate && lingui compile --typescript",
-    "proto:sync": "cp ../../api.madgrades.com/v2/proto/descriptor.binpb proto/descriptor.binpb",
+    "proto:sync": "buf build ../../api.madgrades.com/v2/proto -o proto/descriptor.binpb",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "node --env-file-if-exists=.env ./dist/server/start.mjs",

@@ -608,3 +608,23 @@ test.describe("course comparison sources", { tag: "@journey:course" }, () => {
     );
   });
 });
+
+// Grading rules changed from Spring 2020 to Spring 2021, so every GPA by
+// term chart shades those terms and names them, with or without a trend
+// line (#722).
+test.describe("COVID-19 semesters", { tag: "@journey:course" }, () => {
+  for (const path of [
+    "/courses/gxsj/introduction-to-algorithms",
+    "/courses/gxsj/introduction-to-algorithms?compareWith=gmup",
+    "/subjects/266/computer-sciences",
+  ]) {
+    test(`are shaded with a key on ${path}`, async ({ page }) => {
+      await page.goto(path);
+      const chart = page.locator(".gpa-chart").last();
+      await expect(chart.locator(".pandemic-band")).toBeVisible();
+      await expect(chart.locator(".pandemic-key")).toHaveText(
+        "COVID-19 semesters",
+      );
+    });
+  }
+});

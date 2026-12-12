@@ -329,14 +329,6 @@ export function gradedTermCodesBetween(first: Term, last: Term): number[] {
   return codes;
 }
 
-/**
- * Spring 2020 to Spring 2021, when UW-Madison let students take courses
- * pass/fail and grades were given differently; the chart shades them.
- */
-export function isPandemicTerm(code: number): boolean {
-  return code >= 1204 && code <= 1214;
-}
-
 /** A GPA or a change rounded to the nearest 0.05, as captions say it. */
 export function roundToTwentieth(value: number): number {
   return Math.round(value * 20) / 20;

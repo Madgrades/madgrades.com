@@ -147,8 +147,13 @@ home network gave a person on the same network "Slow down" on the beta.
   `checkCookies(baseUrl)` for a browser, and `stagingCookieHeader` alone
   for a tool that sends its headers to every host (Lighthouse).
   `playwright.config.ts` and the scripts above use it; a new script that
-  loads a deployed site's pages must too. Without a check key a run still
-  sends the staging cookie.
+  loads a deployed site's pages must too. Without a check key a run sends
+  `madgrades_check=agent`.
+- The check cookie also marks the run as ours on madgrades.com: Caddy logs
+  that it was there (never its value) and the rollout report leaves those
+  requests out (Madgrades/dockerfiles README, "Our own traffic", 2026-12-12).
+  Any agent or one-off script that loads madgrades.com or the beta sends it,
+  with the key or with `agent`.
 - A run that tests the visitors' limit itself (how fast one visitor may
   go) leaves the cookie off on purpose, keeps it short, and says so.
 - Cloudflare may answer a static file from its cache, which reaches

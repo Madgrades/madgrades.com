@@ -157,7 +157,7 @@ reference, not a dashboard.
 | A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
 | Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
-| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones, inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
+| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
@@ -183,6 +183,25 @@ reference, not a dashboard.
   a failed suggestion says search is unavailable. A missing course is the
   404 page.
 - No sign-in: the site has no accounts.
+
+### Header (owner, 2026-12-12)
+
+One header, `SiteHeader`, on every page, laid out the same way whatever
+the page, scroll position, Labs flags or NEW bar.
+
+- Phones (below 768px): the menu button is always first, on the left, at
+  the same x on every page. Elsewhere the logo is centred and the search
+  button is on the right, the most common mobile pattern (Material's top
+  app bar, most news and university sites). On /search the box is the
+  search, so the logo icon follows the menu and the box fills the rest of
+  the one row, with no search button.
+- Tablets (768px to 1119px): the menu button, the logo, then the box.
+- Desktop: the logo on the left, the search box, the links, the icons on
+  the right.
+- The Labs line and the NEW bar never move these sideways; the bar only
+  moves the header down.
+- Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
+  every page kind at 320px, 375px, a tablet and desktop.
 
 ### Footnotes (owner, 2026-12-11)
 

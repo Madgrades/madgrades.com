@@ -15,6 +15,7 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
+import TermCiteKey from "../term-cite-key/term-cite-key.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
 import { trendMarks } from "../gpa-trend/trend-marks.ts";
@@ -303,9 +304,7 @@ const tableRowsHtml = tableRowsMarkup({
         )}
         <path class="grid" d={gridPath(axis.ticks.map(yOf), width)} />
         <Fragment set:html={barsHtml} />
-        {barsTrend !== undefined && (
-          <GpaTrendMarks marks={barsTrend} />
-        )}
+        {barsTrend !== undefined && <GpaTrendMarks marks={barsTrend} />}
       </g>
       <g class="dots-layer">
         {windowBand !== undefined && (
@@ -318,9 +317,7 @@ const tableRowsHtml = tableRowsMarkup({
           />
         )}
         <path class="grid" d={gridPath(dotsAxis.ticks.map(yDotsOf), width)} />
-        {dotsTrend !== undefined && (
-          <GpaTrendMarks marks={dotsTrend} />
-        )}
+        {dotsTrend !== undefined && <GpaTrendMarks marks={dotsTrend} />}
       </g>
     </svg>
     <div class="columns" style={`--step:${stepWidth}`} set:html={columnsHtml} />
@@ -344,6 +341,7 @@ const tableRowsHtml = tableRowsMarkup({
     </table>
     {reportable && <TermReportScript />}
   </div>
+  {citationIdPrefix !== undefined && hasSources && <TermCiteKey of="grades" />}
 </figure>
 
 <script>

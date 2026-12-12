@@ -826,6 +826,18 @@ msgstr "{years} years · {firstYear} to {lastYear}"
 msgid "instructor.courseYearsGrades"
 msgstr "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}"
 
+#. Line under the GPA by term table saying what the § mark after each term's GPA does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.grades"
+msgstr "§ links to that term's grade report and GPA calculation."
+
+#. Line under the students enrolled table saying what the § mark after each term's count does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.enrollment"
+msgstr "§ links to that term's Instructional Report."
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -5518,7 +5530,7 @@ msgstr "UW-Madison Registrar grade reports"
 msgid "termsIndex.pageTitle"
 msgstr "UW-Madison Semesters"
 
-#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"

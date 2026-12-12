@@ -404,6 +404,10 @@ describe("GpaChart tooltips", () => {
     );
     // No sources for Spring 2026, so no row to link to.
     expect(row("Spring 2026")).not.toContain("term-cite");
+    // A line under the table says what the § links to.
+    expect(html).toContain(
+      "§ links to that term&#39;s grade report and GPA calculation.",
+    );
   });
 
   it("links no table GPA without a citation list to point at", async () => {
@@ -418,6 +422,7 @@ describe("GpaChart tooltips", () => {
       },
     });
     expect(html).not.toContain("term-cite");
+    expect(html).not.toContain("term-cite-key");
   });
 
   it("shades the COVID-19 semesters with a key on every chart that has them", async () => {

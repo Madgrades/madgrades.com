@@ -30,6 +30,7 @@ import HelpTip from "../../../ui/help-tip/help-tip.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { sourceAttributionMessages as sm } from "../../../ui/source-attribution/source-attribution.messages.ts";
+import TermCiteKey from "../../../ui/term-cite-key/term-cite-key.astro";
 import TermReportScript from "../../../ui/term-report-link/term-report-script.astro";
 import { termSourceLinksMarkup } from "../../../ui/term-report-link/term-source-links.ts";
 import { countAxis, labelledIndexes } from "./enrollment-axis.ts";
@@ -363,6 +364,7 @@ const minified = enrollmentHistoryCss
         </table>
         <TermReportScript />
       </div>
+      {hasSources && <TermCiteKey of="enrollment" />}
     </figure>
     <div class="eh-notes">
       <p>

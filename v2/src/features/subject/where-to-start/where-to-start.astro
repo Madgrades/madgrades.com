@@ -11,7 +11,6 @@ import {
   type StartingCourse,
   type WhereToStart,
 } from "../../../domain/prerequisites/starting-course.ts";
-import { savedGuideHref } from "../../../domain/prerequisites/saved-guide.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
@@ -90,8 +89,8 @@ const noticeLinks = [
             },
             {
               label: t(m.savedCopy),
-              href: savedGuideHref(source.archiveUrl, undefined),
-              external: false,
+              href: source.archiveUrl,
+              external: true,
             },
           ]}
           report={{ entityKind: "subject", ...report }}

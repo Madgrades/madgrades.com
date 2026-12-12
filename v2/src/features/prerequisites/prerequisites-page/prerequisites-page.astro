@@ -4,7 +4,6 @@
 // to, the Guide's exact wording behind a fold, and one footer line.
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { namedListings } from "../../../domain/prerequisites/requirement.ts";
-import { savedGuideHref } from "../../../domain/prerequisites/saved-guide.ts";
 import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 import {
   coursePath,
@@ -131,8 +130,8 @@ const props = checklistProps(view, gradeRange);
         },
         {
           label: t(m.savedCopy),
-          href: savedGuideHref(citation.archiveUrl, citation.page),
-          external: false,
+          href: citation.archiveUrl,
+          external: true,
         },
       ]}
       report={{

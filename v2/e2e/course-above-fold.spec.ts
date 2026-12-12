@@ -35,6 +35,47 @@ test.describe("course above the fold", { tag: "@journey:course" }, () => {
   }
 });
 
+test.describe(
+  "course above the fold with Labs on",
+  { tag: "@journey:course" },
+  () => {
+    // Nothing new goes between the title and the GPA (owner, 2026-12-11):
+    // the prerequisites link sits below the first screen's title, GPA and
+    // grade chart, so turning it on moves none of them.
+    test("the prerequisites link moves nothing on the first screen", async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      // The rollout bar, as on madgrades.com's new variant, holds the
+      // "experiments on" pill, so a flag adds no bar of its own.
+      const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
+      const tops = async () =>
+        Promise.all(
+          [
+            page.getByRole("heading", { level: 1 }),
+            page.locator(".course-heading .gpa"),
+            page.locator("#grade-chart"),
+          ].map(async (locator) => (await locator.boundingBox())?.y ?? -1),
+        );
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(0);
+      const off = await tops();
+      await page
+        .context()
+        .addCookies([
+          { name: "mg_labs", value: "prerequisites", url: baseURL ?? "" },
+        ]);
+      await page.goto(psych403);
+      await expect(page.locator("[data-prerequisites-link]")).toHaveCount(1);
+      const on = await tops();
+      on.forEach((y, index) => {
+        expect(Math.abs(y - (off[index] ?? 0))).toBeLessThanOrEqual(4);
+      });
+    });
+  },
+);
+
 test.describe("subject above the fold", { tag: "@journey:course" }, () => {
   test("the name, GPA and whole grade chart fit a phone's first screen", async ({
     page,
@@ -87,9 +128,7 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     const sheet = page.getByRole("dialog", { name: "Filters" });
     const semesters = picker(page, "Semesters");
     await expect(sheet).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Instructor" }),
     ).toBeVisible();
@@ -130,12 +169,8 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
     });
     const page = await context.newPage();
     await page.goto(algorithms);
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeHidden();
-    await expect(
-      page.getByRole("button", { name: "Instructor" }),
-    ).toBeHidden();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Instructor" })).toBeHidden();
     const semesters = page.getByRole("combobox", { name: "Semesters" });
     await expect(semesters).toBeVisible();
     await semesters.selectOption({ label: "Fall 2024" });

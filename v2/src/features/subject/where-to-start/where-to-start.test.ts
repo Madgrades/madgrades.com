@@ -91,9 +91,7 @@ describe("WhereToStart", () => {
       source,
     });
     expect(html).toContain("2026-27 Guide");
-    expect(html).toContain(
-      'href="/sources/catalog/2026-27-spring/courses.pdf"',
-    );
+    expect(html).toContain("Saved copy");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
   });

@@ -7,6 +7,7 @@ import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
 import { buildDownloadStem } from "./download-filename.ts";
+import "../primitives/segmented/segmented.css";
 
 interface Props {
   /** Optional anchor ID on the section, such as "gpa-by-term". */
@@ -78,7 +79,7 @@ const hasToolbar =
       <div class="toolbar-primary">
         {tableToggle && (
           <div
-            class="view-toggle"
+            class="view-toggle segmented"
             role="group"
             aria-label={t(m.viewLabel)}
             data-segmented
@@ -87,7 +88,7 @@ const hasToolbar =
               <>
                 <button
                   type="button"
-                  class="view-btn"
+                  class="segment"
                   data-chart-view="dots"
                   aria-pressed="true"
                 >
@@ -96,7 +97,7 @@ const hasToolbar =
                 </button>
                 <button
                   type="button"
-                  class="view-btn"
+                  class="segment"
                   data-chart-view="chart"
                   aria-pressed="false"
                 >
@@ -107,7 +108,7 @@ const hasToolbar =
             ) : (
               <button
                 type="button"
-                class="view-btn"
+                class="segment"
                 data-chart-view="chart"
                 aria-pressed="true"
               >
@@ -117,7 +118,7 @@ const hasToolbar =
             )}
             <button
               type="button"
-              class="view-btn"
+              class="segment"
               data-chart-view="table"
               aria-pressed="false"
             >
@@ -370,56 +371,16 @@ const hasToolbar =
     opacity: 0.7;
   }
 
-  .view-toggle {
-    display: inline-flex;
-    padding: 2px;
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .view-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+  .segment {
     gap: 0.3rem;
-    min-height: 30px;
-    padding: 0.25rem 0.65rem;
-    font: inherit;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: calc(var(--radius-md) - 2px);
-    cursor: pointer;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
   }
 
-  .view-btn :global(.icon) {
+  .segment :global(.icon) {
     opacity: 0.78;
   }
 
-  .view-btn[aria-pressed="true"] :global(.icon) {
+  .segment[aria-pressed="true"] :global(.icon) {
     opacity: 1;
-  }
-
-  .view-btn:hover {
-    color: var(--color-text);
-  }
-
-  .view-btn:active {
-    opacity: 0.75;
-  }
-
-  .view-btn[aria-pressed="true"] {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-subtle);
   }
 
   /* A table row's sources: its report PDF, CSV rows and a report link, and

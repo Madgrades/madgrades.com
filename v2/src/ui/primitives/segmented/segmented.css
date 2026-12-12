@@ -1,0 +1,76 @@
+/* The one segmented control: a tinted track (.segmented, marked
+   data-segmented for its layout test) holding equal segments (.segment),
+   the chosen one raised on the surface. Shared by server components and
+   islands (docs/DESIGN.md, "Segmented controls"); each control sets only
+   its own layout and size. Global class names, so they carry the prefix. */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--color-chip-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* A long label wraps to balanced lines inside its segment. */
+.segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 30px;
+  padding: 0.25rem 0.65rem;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, color, opacity;
+  transition-duration: var(--duration-fast);
+}
+
+:is(a, button).segment:hover {
+  color: var(--color-text);
+}
+
+:is(a, button).segment:active {
+  opacity: 0.75;
+}
+
+/* The chosen segment, by whichever state its control reports: a pressed
+   button, the current link, or the selected tab. */
+.segment:is(
+  [aria-pressed="true"],
+  [aria-current="true"],
+  [aria-selected="true"]
+) {
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+/* The current link's segment is plain text, not a link. */
+.segment[aria-current="true"] {
+  cursor: default;
+}
+
+/* With forced colours the raised surface vanishes, so the chosen segment
+   takes the system highlight. */
+@media (forced-colors: active) {
+  .segment:is(
+    [aria-pressed="true"],
+    [aria-current="true"],
+    [aria-selected="true"]
+  ) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+}

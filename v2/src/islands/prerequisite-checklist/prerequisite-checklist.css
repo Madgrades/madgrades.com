@@ -40,43 +40,25 @@
   display: none;
 }
 
-.pq-switch {
+/* The checklist's tabs: the shared segmented control, kept in view while
+   the list scrolls, its two halves even and tall enough for a thumb. */
+.segmented.pq-switch {
   position: sticky;
   top: 0;
   z-index: 2;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 2px;
-  background: var(--color-chip-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
 }
 
-.pq-switch-side {
+.segment.pq-switch-side {
   min-height: 44px;
   padding: var(--space-1) var(--space-2);
-  font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 0;
-  border-radius: calc(var(--radius-md) - 2px);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    opacity var(--duration-fast);
 }
 
-.pq-switch-side:active {
-  opacity: 0.75;
-}
-
-.pq-switch-side.is-current {
+.segment.pq-switch-side[aria-selected="true"] {
   color: var(--color-heading);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-subtle);
 }
 
 .pq-switch-side:focus-visible {
@@ -548,7 +530,7 @@ label.pq-card .pq-check {
 
 /* Wide screens show both directions side by side, so the switch goes. */
 @media (min-width: 1024px) {
-  .pq-switch {
+  .segmented.pq-switch {
     display: none;
   }
 
@@ -570,12 +552,6 @@ label.pq-card .pq-check {
     overflow: visible;
     clip-path: none;
     margin: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pq-switch-side {
-    transition: none;
   }
 }
 

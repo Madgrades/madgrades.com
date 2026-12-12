@@ -6,6 +6,7 @@
 import type { Grades } from "../../domain/grades/grades.ts";
 import {
   markSegments,
+  shownText,
   type MatchRange,
 } from "../../domain/text-match/text-match.ts";
 import type { Term } from "../../domain/terms/term.ts";
@@ -29,9 +30,10 @@ interface Props {
     { name: readonly MatchRange[]; code: readonly MatchRange[] } | undefined;
 }
 const { name, href, code, grades, graded, activity, marks } = Astro.props;
-const nameSegments = markSegments(name, marks?.name ?? []);
+// Composed text, which the filter's ranges count in.
+const nameSegments = markSegments(shownText(name), marks?.name ?? []);
 const codeSegments =
-  code === undefined ? [] : markSegments(code, marks?.code ?? []);
+  code === undefined ? [] : markSegments(shownText(code), marks?.code ?? []);
 
 let note: string | undefined;
 if (activity !== undefined && activity.courseCount > 0) {
@@ -129,15 +131,18 @@ if (activity !== undefined && activity.courseCount > 0) {
     color: var(--color-text-muted);
   }
 
-  /* What a directory filter matched (docs/DECISIONS.md, #798). */
-  mark {
+  /*
+   * What a directory filter matched (docs/DECISIONS.md, #798). Global, since
+   * the /subjects filter makes marks in the browser without the scope class.
+   */
+  .directory-row :global(mark) {
     border-radius: 2px;
     background: var(--color-accent-soft);
     color: inherit;
   }
 
   @media (forced-colors: active) {
-    mark {
+    .directory-row :global(mark) {
       background: Mark;
       color: MarkText;
     }

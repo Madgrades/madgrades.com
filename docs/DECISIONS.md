@@ -518,7 +518,12 @@ a new entry, not an edit.
   SCI), and then one typo from 4 letters or two from 8, a swap of
   neighbors counting as one. As in api-v2, a word is treated as a typo only
   when it starts no word in any row, so typo matches never show beside
-  exact ones and the list keeps its order. Rows mark what matched with
+  exact ones and the list keeps its order. /instructors decides that row
+  by row instead, since api-v2 already chose the rows: a search for
+  "smith" that also returns SMYTH marks SMYTH too. Rows that api-v2 found
+  by a rule the matcher lacks show no mark. Text is composed (NFC) before
+  it is shown and matched, so a mark never splits a letter from its
+  accent. Rows mark what matched with
   `<mark>`, on the server for `?q=` and live as the filter changes. The
   global search suggestions don't mark matches, so there was no style to
   match; the mark uses `--color-accent-soft`, and `Mark`/`MarkText` in

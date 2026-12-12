@@ -2,9 +2,22 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   formatFilteredCount,
+  setMarks,
   subjectsFilterUrl,
   watchSubjectsFilter,
 } from "./subjects-filter.ts";
+
+describe("setMarks", () => {
+  it("marks text with < and & as text, not markup", () => {
+    const el = document.createElement("span");
+    el.textContent = "<b>R&D</b> Labs";
+    setMarks(el, [{ start: 3, end: 6 }]);
+    expect(el.innerHTML).toBe("&lt;b&gt;<mark>R&amp;D</mark>&lt;/b&gt; Labs");
+    expect(el.textContent).toBe("<b>R&D</b> Labs");
+    setMarks(el, []);
+    expect(el.innerHTML).toBe("&lt;b&gt;R&amp;D&lt;/b&gt; Labs");
+  });
+});
 
 describe("subjectsFilterUrl", () => {
   it("sets and clears q while preserving other query parameters", () => {
@@ -118,6 +131,11 @@ describe("watchSubjectsFilter", () => {
     expect(clear.hidden).toBe(false);
     expect(count.textContent).toBe("1 matching subject");
     expect(window.location.search).toBe("?q=comp");
+
+    input.value = "&";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(empty.hidden).toBe(false);
+    expect(count.textContent).toBe("0 matching subjects");
 
     input.value = "does-not-exist";
     input.dispatchEvent(new Event("input", { bubbles: true }));

@@ -16,7 +16,10 @@ import type {
   SubjectDirectoryEntry,
   SubjectsDirectory,
 } from "../load-subjects-directory.ts";
-import { matchRows } from "../../../domain/text-match/text-match.ts";
+import {
+  matchRows,
+  prepareRows,
+} from "../../../domain/text-match/text-match.ts";
 import { formatFilteredCount } from "./subjects-filter.ts";
 import { subjectsPageMessages as m } from "./subjects-page.messages.ts";
 
@@ -41,7 +44,7 @@ const subjectFields = (subject: SubjectDirectoryEntry) => [
   subject.code,
 ];
 const matches = matchRows(
-  sourceGroups.flatMap((group) => group.items.map(subjectFields)),
+  prepareRows(sourceGroups.flatMap((group) => group.items.map(subjectFields))),
   query,
 );
 let rowIndex = 0;

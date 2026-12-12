@@ -38,6 +38,33 @@ test.describe("directory filter matches", { tag: "@journey:explore" }, () => {
     await expect(page.locator(".subjects-directory mark")).toHaveCount(0);
   });
 
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`/subjects styles marks made while typing, ${colorScheme}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/subjects");
+      await page
+        .getByRole("searchbox", { name: "Filter subjects" })
+        .fill("computer");
+      const mark = page
+        .locator(visibleRows, { hasText: "Computer Sciences" })
+        .locator("[data-row-name] mark")
+        .first();
+      await expect(mark).toHaveText("Computer");
+      const [background, token] = await mark.evaluate((el) => {
+        const probe = document.createElement("span");
+        probe.style.background = "var(--color-accent-soft)";
+        document.body.append(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return [getComputedStyle(el).backgroundColor, expected];
+      });
+      expect(background).toBe(token);
+      expect(background).not.toBe("rgb(255, 255, 0)");
+    });
+  }
+
   test("/instructors marks what a name search matched", async ({ page }) => {
     await page.goto("/instructors?query=renault");
     const row = page.locator(".instructors-directory .directory-row", {

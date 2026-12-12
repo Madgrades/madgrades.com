@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   markSegments,
   matchRows,
+  prepareRows,
   typoDistance,
   type RowMatch,
 } from "./text-match.ts";
@@ -19,7 +20,7 @@ const subjects = [
 ] as const;
 
 const names = (query: string) =>
-  matchRows(subjects, query).flatMap((match, index) =>
+  matchRows(prepareRows(subjects), query).flatMap((match, index) =>
     match === undefined ? [] : [subjects[index]?.[1]],
   );
 
@@ -33,7 +34,7 @@ const marked = (row: readonly string[], match: RowMatch | undefined) =>
 
 describe("matchRows", () => {
   it("matches every row, marking nothing, for an empty query", () => {
-    const matches = matchRows(subjects, "  ");
+    const matches = matchRows(prepareRows(subjects), "  ");
     expect(matches.every((m) => m !== undefined)).toBe(true);
     expect(matches.every((m) => m?.ranges.every((r) => r.length === 0))).toBe(
       true,
@@ -51,7 +52,7 @@ describe("matchRows", () => {
   });
 
   it("marks the part of each word that matched", () => {
-    const [cs] = matchRows([subjects[0]], "comp sci");
+    const [cs] = matchRows(prepareRows([subjects[0]]), "comp sci");
     expect(marked(subjects[0], cs)).toEqual([
       ["COMP", "SCI"],
       ["Comp", "Sci"],
@@ -62,7 +63,7 @@ describe("matchRows", () => {
   it("ignores case and accents both ways", () => {
     expect(names("ESPANOL")).toEqual(["Español y Portugués"]);
     expect(names("portugués")).toEqual(["Español y Portugués"]);
-    const [spanish] = matchRows([subjects[6]], "espanol");
+    const [spanish] = matchRows(prepareRows([subjects[6]]), "espanol");
     expect(marked(subjects[6], spanish)[1]).toEqual(["Español"]);
   });
 
@@ -70,12 +71,12 @@ describe("matchRows", () => {
     expect(names("compsci")).toEqual(["Computer Sciences"]);
     expect(names("cs")).toEqual(["Computer Sciences", "Consumer Science"]);
     expect(names("ece")).toEqual(["Electrical and Computer Engineering"]);
-    const [cs] = matchRows([subjects[0]], "cs");
+    const [cs] = matchRows(prepareRows([subjects[0]]), "cs");
     expect(marked(subjects[0], cs)[0]).toEqual(["C", "S"]);
   });
 
   it("forgives one typo from 4 letters, a swap included, and marks the word", () => {
-    const matches = matchRows(subjects, "computer scei");
+    const matches = matchRows(prepareRows(subjects), "computer scei");
     expect(names("computer scei")).toEqual(["Computer Sciences"]);
     expect(marked(subjects[0], matches[0])[1]).toEqual([
       "Computer",
@@ -105,6 +106,42 @@ describe("matchRows", () => {
     // "bios" starts Biosciences, so it does not also find Biology by typo.
     expect(names("bios")).toEqual(["Biosciences"]);
     expect(names("biol")).toEqual(["Biology"]);
+  });
+});
+
+describe("matchRows edge cases", () => {
+  it("keeps decomposed accents in their word and in the mark", () => {
+    const decomposed = "Nun\u0303ez".normalize("NFD");
+    const rows = prepareRows([[decomposed]]);
+    const [nunez] = matchRows(rows, "nun");
+    // Rows show composed text; the mark covers the whole "ñ".
+    expect(marked(["Nuñez"], nunez)).toEqual([["Nuñ"]]);
+    expect(matchRows(rows, "e")).toEqual([undefined]);
+    expect(
+      matchRows(prepareRows([["Nuñez"]]), "nun\u0303e".normalize("NFD"))[0],
+    ).toBeDefined();
+  });
+
+  it("folds ligatures", () => {
+    expect(
+      matchRows(prepareRows([["Oﬃce of Finance"]]), "office")[0],
+    ).toBeDefined();
+  });
+
+  it("matches nothing for a query with no letters or digits", () => {
+    expect(matchRows(prepareRows(subjects), "&")).toEqual(
+      subjects.map(() => undefined),
+    );
+    expect(matchRows(prepareRows(subjects), " - ")).toEqual(
+      subjects.map(() => undefined),
+    );
+  });
+
+  it("can decide typos row by row, for rows a search chose", () => {
+    const rows = prepareRows([["WESLEY SMITH"], ["ANNA SMYTH"]]);
+    expect(matchRows(rows, "smith")).toEqual([expect.anything(), undefined]);
+    const [, smyth] = matchRows(rows, "smith", { typosPerRow: true });
+    expect(marked(["ANNA SMYTH"], smyth)).toEqual([["SMYTH"]]);
   });
 });
 

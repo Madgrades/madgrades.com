@@ -7,6 +7,7 @@
 import {
   markSegments,
   matchRows,
+  prepareRows,
   type MatchRange,
 } from "../../../domain/text-match/text-match.ts";
 
@@ -16,8 +17,19 @@ export interface CountTemplates {
   readonly other: string;
 }
 
-/** Replaces an element's text with the same text, `ranges` in `<mark>`. */
+const shownRanges = new WeakMap<HTMLElement, string>();
+
+/**
+ * Replaces an element's text with the same text, `ranges` in `<mark>`;
+ * leaves it alone when its ranges haven't changed, as most rows' don't
+ * from one keystroke to the next.
+ */
 export function setMarks(el: HTMLElement, ranges: readonly MatchRange[]): void {
+  const key = ranges.map((r) => `${String(r.start)}-${String(r.end)}`).join();
+  if ((shownRanges.get(el) ?? "") === key) {
+    return;
+  }
+  shownRanges.set(el, key);
   const text = el.textContent;
   el.replaceChildren(
     ...markSegments(text, ranges).map((segment) => {
@@ -100,17 +112,27 @@ export function watchSubjectsFilter(root: ParentNode = document): () => void {
       }),
     ),
   );
-  const fields = rows
-    .flat()
-    .map(({ item, code, name }) => [
-      code?.textContent ?? "",
-      name?.textContent ?? "",
-      item.dataset.subjectCode ?? "",
-    ]);
+  // Words split once; the server may have marked rows for ?q=.
+  const prepared = prepareRows(
+    rows
+      .flat()
+      .map(({ item, code, name }) => [
+        code?.textContent ?? "",
+        name?.textContent ?? "",
+        item.dataset.subjectCode ?? "",
+      ]),
+  );
+  for (const { code, name } of rows.flat()) {
+    for (const el of [code, name]) {
+      if (el?.querySelector("mark")) {
+        shownRanges.set(el, "server");
+      }
+    }
+  }
 
   const apply = (value: string, syncUrl: boolean): void => {
     const trimmed = value.trim();
-    const matches = matchRows(fields, value);
+    const matches = matchRows(prepared, value);
     let totalVisible = 0;
     let rowIndex = 0;
 

@@ -36,10 +36,13 @@ interface TokenMatch {
   readonly range: MatchRange;
 }
 
-const wordPattern = /[\p{L}\p{N}]+/gu;
+// Combining marks belong to their letter's word, for text that is still
+// decomposed.
+const wordPattern = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu;
 
+/** Compatibility decomposition also folds ligatures such as "ﬁ" to "fi". */
 function foldChar(char: string): string {
-  return char.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  return char.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 function wordsOf(text: string): Word[] {
@@ -49,7 +52,12 @@ function wordsOf(text: string): Word[] {
     const ends: number[] = [];
     for (const char of found[0]) {
       offset += char.length;
-      for (const piece of foldChar(char)) {
+      const pieces = foldChar(char);
+      if (pieces === "" && ends.length > 0) {
+        // A combining mark: a match of its letter covers it too.
+        ends[ends.length - 1] = offset;
+      }
+      for (const piece of pieces) {
         folded += piece;
         ends.push(offset);
       }
@@ -199,31 +207,72 @@ function mergeRanges(ranges: readonly MatchRange[]): MatchRange[] {
   return merged;
 }
 
+/** Rows split into words once, to match each change of the filter. */
+export interface PreparedRows {
+  readonly rows: readonly (readonly Word[][])[];
+}
+
+/**
+ * Text as rows show it and the matcher reads it: composed (NFC), so
+ * offsets into one are offsets into the other.
+ */
+export function shownText(text: string): string {
+  return text.normalize("NFC");
+}
+
+/** Splits each row's fields into words, for `matchRows`. */
+export function prepareRows(
+  rows: readonly (readonly string[])[],
+): PreparedRows {
+  return {
+    rows: rows.map((fields) => fields.map((text) => wordsOf(shownText(text)))),
+  };
+}
+
+export interface MatchOptions {
+  /**
+   * Decide which words are typos row by row, for rows that a search
+   * already chose, rather than across every row.
+   */
+  readonly typosPerRow?: boolean;
+}
+
 /**
  * Matches `query` against every row; a row matches when each query word
  * does. As in api-v2's search, a word gets typo matches only when it starts
  * no word in any row, so "biol" finds Biology and not Biosciences, while
  * "scei" finds Sciences: a typo match never shows beside an exact one, so
  * exact matches always come first without reordering the list. An empty
- * query matches every row with no ranges.
+ * query matches every row with no ranges; a query with no letters or
+ * digits matches none.
  */
 export function matchRows(
-  rows: readonly (readonly string[])[],
+  prepared: PreparedRows,
   query: string,
+  options: MatchOptions = {},
 ): (RowMatch | undefined)[] {
-  const tokens = queryTokens(query);
-  const rowWords = rows.map((fields) => fields.map(wordsOf));
-  const typoTokens = new Set(
-    tokens.filter((token) =>
-      rowWords.every((fields) => exactMatches(fields, token).length === 0),
-    ),
+  const tokens = queryTokens(shownText(query));
+  if (tokens.length === 0) {
+    const match = query.trim() === "" ? { ranges: [] } : undefined;
+    return prepared.rows.map((fields) =>
+      match === undefined ? undefined : { ranges: fields.map(() => []) },
+    );
+  }
+  const exact = prepared.rows.map((fields) =>
+    tokens.map((token) => exactMatches(fields, token)),
   );
-  return rowWords.map((fields) => {
+  const typoEverywhere = tokens.map((_, t) =>
+    exact.every((row) => row[t]?.length === 0),
+  );
+  return prepared.rows.map((fields, r) => {
     const found: TokenMatch[] = [];
-    for (const token of tokens) {
-      const matches = typoTokens.has(token)
-        ? typoMatches(fields, token)
-        : exactMatches(fields, token);
+    for (const [t, token] of tokens.entries()) {
+      const exactHere = exact[r]?.[t] ?? [];
+      const typo =
+        options.typosPerRow === true
+          ? exactHere.length === 0
+          : typoEverywhere[t] === true;
+      const matches = typo ? typoMatches(fields, token) : exactHere;
       if (matches.length === 0) {
         return undefined;
       }

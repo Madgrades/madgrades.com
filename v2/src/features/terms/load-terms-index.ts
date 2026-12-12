@@ -8,7 +8,7 @@ import {
 } from "../../domain/terms/term-slug.ts";
 
 /**
- * Whether grades have been released for a term, are pending after finals,
+ * Whether grades have been released for a term, are not released yet,
  * or will never be published (UW-Madison does not publish summer grade reports).
  */
 export type TermStatus = "graded" | "upcoming" | "directory-only";

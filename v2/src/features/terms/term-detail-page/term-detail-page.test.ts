@@ -147,7 +147,7 @@ describe("TermDetailPage", () => {
     expect(html).not.toContain("chart-card");
   });
 
-  it("renders a summer semester as directory-only without Grades not released yet or an empty chart", async () => {
+  it("renders a summer semester as directory-only without the not-released status or an empty chart", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(TermDetailPage, {

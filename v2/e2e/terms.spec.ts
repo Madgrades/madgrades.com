@@ -88,7 +88,7 @@ test.describe("semester almanac", { tag: "@journey:explore" }, () => {
     await expect(page.locator(".term-detail .chart-card")).toHaveCount(0);
   });
 
-  test("/terms/summer-2020 renders directory-only status without Grades not released yet or an empty chart", async ({
+  test("/terms/summer-2020 renders directory-only status without the not-released status or an empty chart", async ({
     page,
   }) => {
     await page.goto("/terms/summer-2020");

@@ -12,12 +12,15 @@ import {
   sortUrlValue,
   type DirectorySort,
 } from "../directory-sort.ts";
-import type { SubjectsDirectory } from "../load-subjects-directory.ts";
+import type {
+  SubjectDirectoryEntry,
+  SubjectsDirectory,
+} from "../load-subjects-directory.ts";
 import {
-  formatFilteredCount,
-  matchesSubjectText,
-  subjectSearchText,
-} from "./subjects-filter.ts";
+  matchRows,
+  prepareRows,
+} from "../../../domain/text-match/text-match.ts";
+import { formatFilteredCount } from "./subjects-filter.ts";
 import { subjectsPageMessages as m } from "./subjects-page.messages.ts";
 
 interface Props {
@@ -34,13 +37,29 @@ const sortValue = sortUrlValue(sort, defaultSubjectSort);
 const sourceGroups = byLetter
   ? directory.groups
   : [{ letter: "", items: directory.sorted }];
+// The filter matches a subject's code, name and number.
+const subjectFields = (subject: SubjectDirectoryEntry) => [
+  subject.abbreviation,
+  subject.name,
+  subject.code,
+];
+const matches = matchRows(
+  prepareRows(sourceGroups.flatMap((group) => group.items.map(subjectFields))),
+  query,
+);
+let rowIndex = 0;
 const groups = sourceGroups.map((group) => {
-  const items = group.items.map((subject) => {
-    const filterText = subjectSearchText(subject);
+  const groupMatches = matches.slice(rowIndex, rowIndex + group.items.length);
+  rowIndex += group.items.length;
+  const items = group.items.map((subject, index) => {
+    const match = groupMatches[index];
     return {
       subject,
-      filterText,
-      visible: matchesSubjectText(filterText, query),
+      visible: match !== undefined,
+      marks:
+        match === undefined
+          ? undefined
+          : { code: match.ranges[0] ?? [], name: match.ranges[1] ?? [] },
     };
   });
   return {
@@ -122,10 +141,10 @@ const letterItems: DirectoryLetterItem[] = !byLetter
         >
           {byLetter && <h2 class="group-letter">{group.letter}</h2>}
           <ol class:list={["index", { ranked: !byLetter }]}>
-            {group.items.map(({ subject, filterText, visible }) => (
+            {group.items.map(({ subject, visible, marks }) => (
               <li
                 data-subject-item
-                data-filter-text={filterText}
+                data-subject-code={subject.code}
                 hidden={!visible}
               >
                 <DirectoryRow
@@ -135,6 +154,7 @@ const letterItems: DirectoryLetterItem[] = !byLetter
                   grades={subject.grades}
                   graded={subject.graded}
                   activity={subject}
+                  marks={marks}
                 />
               </li>
             ))}

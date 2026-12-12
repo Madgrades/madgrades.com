@@ -13,7 +13,7 @@ import {
   type TermSource,
 } from "../../domain/course/term-source.ts";
 import { fewGradesBelow } from "../../domain/grades/grades.ts";
-import { formatShortGpa } from "../../i18n/format.ts";
+import { formatCompactCount, formatShortGpa } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { attr, markup, type Markup } from "../markup/markup.ts";
 import { termSourceLinksMarkup } from "../term-report-link/term-source-links.ts";
@@ -150,6 +150,7 @@ export function tableRowsMarkup(table: {
   readonly citationIdPrefix?: string | undefined;
 }): Markup {
   const { terms, series, rowSources, citationIdPrefix } = table;
+  const paired = series.length > 1;
   const noGradesLabel = t(m.noGrades);
   const csvLabel = t(m.sourceCsv);
   const reportTitle = t(m.sourceReportTitle);
@@ -194,7 +195,18 @@ export function tableRowsMarkup(table: {
         citeHref === undefined
           ? undefined
           : markup`<a class="term-cite" href="${citeHref}" aria-label="${t(m.termCiteAria, { term: termLabel })}">${termFootnoteMark}</a>`;
-      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}</td>`;
+      // The grades each GPA rests on, which the key's hollow dot and faded
+      // bar refer to; blank with no grades, never 0.
+      const graded = value === undefined ? undefined : s.graded[index];
+      const count = graded === undefined ? "" : formatCompactCount(graded);
+      // A pair's table has no room for two Grades columns on a phone, so
+      // there the count also sits under the GPA (gpa-chart.astro shows one
+      // or the other); the CSV keeps only the column.
+      const inline =
+        paired && graded !== undefined
+          ? markup`<span class="graded-inline" data-csv-skip>${t(m.tableGradesInline, { n: graded, count })}</span>`
+          : undefined;
+      return markup`<td data-sort="${value === undefined ? "" : String(value)}">${value === undefined ? noGradesLabel : formatShortGpa(value)}${cite}${inline}</td><td class="graded-cell" data-sort="${graded === undefined ? "" : String(graded)}"${attr("data-csv-value", graded === undefined ? undefined : String(graded))}>${count}</td>`;
     });
     const sourceCell = table.hasSources
       ? markup`<td class="source-cell"><span class="source-cell-inner">${termSourceLinksMarkup(
@@ -203,7 +215,10 @@ export function tableRowsMarkup(table: {
             pdfLabel:
               pages === undefined
                 ? t(m.sourcePdf)
-                : t(m.sourcePdfWithPages, { pages }),
+                : // "p. 230" stays on one line when the cell wraps.
+                  t(m.sourcePdfWithPages, {
+                    pages: pages.replace(" ", "\u00a0"),
+                  }),
             csvHref,
             csvLabel,
             csvWrapClass: "source-csv-wrap",

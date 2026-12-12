@@ -144,6 +144,29 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
       "comp-sci-577-marc-renault-gpa-by-term.png",
     );
 
+    // A pair's CSV names whose grades each Grades column counts, gives exact
+    // counts rather than the table's compact ones, and leaves out the counts
+    // shown under each GPA on phones.
+    await filteredCards
+      .nth(1)
+      .getByRole("button", { name: "Table", exact: true })
+      .click();
+    const [filteredGpaCsv] = await Promise.all([
+      page.waitForEvent("download"),
+      filteredCards
+        .nth(1)
+        .getByRole("button", { name: "Download CSV" })
+        .click(),
+    ]);
+    const csvPath = await filteredGpaCsv.path();
+    const [head = "", firstRow = ""] = (await readFile(csvPath, "utf8")).split(
+      "\n",
+    );
+    expect(head).toMatch(/All instructors grades/i);
+    expect(head).toMatch(/Marc Renault grades/i);
+    expect(firstRow).not.toMatch(/\d grades/);
+    expect(firstRow).toMatch(/^\w+ \d{4},[\d.]+,\d+,/);
+
     await page.goto("/subjects/266/computer-sciences");
     const subjectCards = page.locator(".chart-card");
     await subjectCards

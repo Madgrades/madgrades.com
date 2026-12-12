@@ -61,14 +61,87 @@ export function trackPopup(popup: TrackedPopup): void {
   trackedPopups.add(popup);
 }
 
-/** The opened popup's own history entry, so one Back closes it. */
+/**
+ * The opened popup's own history entry, so one Back closes it. A popup
+ * opened over an open menu takes the menu's entry and closes it, so the
+ * two never stack (one Back closes one popup, and none is left behind).
+ */
 export function pushOverlayEntry(id: string): void {
-  if (overlayInState(history.state) === id) {
+  if (backPending) {
+    // A closed popup's Back hasn't landed yet: push once it has, or the
+    // Back would take this popup's entry instead.
+    queuedEntry = id;
+    return;
+  }
+  const current = overlayInState(history.state);
+  if (current === id) {
+    return;
+  }
+  // The menu may already be closing in this same tap, before its own
+  // toggle gives the entry back: take the entry either way.
+  const below = [...trackedPopups].find((popup) => popup.id === current);
+  if (below !== undefined) {
+    history.replaceState({ overlay: id } satisfies OverlayState, "");
+    below.close();
     return;
   }
   // Not a client-side navigation: the URL stays the same.
   // eslint-disable-next-line no-restricted-syntax
   history.pushState({ overlay: id } satisfies OverlayState, "");
+}
+
+/**
+ * Gives back a popup's entry when it closed some other way than Back
+ * (Escape, a tap, a choice), so Back never stops at a popup that is gone.
+ */
+export function releaseOverlayEntry(id: string): void {
+  if (overlayInState(history.state) === id) {
+    backPending = true;
+    history.back();
+  }
+}
+
+/** A Back from `releaseOverlayEntry` that hasn't landed yet. */
+let backPending = false;
+/** A popup opened while that Back was on its way, waiting for its entry. */
+let queuedEntry: string | undefined;
+
+function onPopState(): void {
+  if (backPending) {
+    backPending = false;
+    const id = queuedEntry;
+    queuedEntry = undefined;
+    if (id !== undefined) {
+      pushOverlayEntry(id);
+      return;
+    }
+  }
+  syncWithHistory();
+}
+
+/**
+ * Loads `href` in place of the page's own entry once the open popup's
+ * entry is gone: for a choice that saves a setting and comes back to this
+ * page, so Back goes to the page before, not to this page again.
+ */
+export function replacePageAfterOverlay(href: string): void {
+  addEventListener(
+    "popstate",
+    () => {
+      location.replace(href);
+    },
+    { once: true },
+  );
+  history.back();
+}
+
+/** Holds the page still behind a phone sheet (overlay-sheet-open.css). */
+export function setPageHeld(held: boolean): void {
+  if (held) {
+    document.documentElement.classList.add(openClass);
+  } else if (!overlays().some((sheet) => sheet.open)) {
+    document.documentElement.classList.remove(openClass);
+  }
 }
 
 const openClass = "overlay-sheet-open";
@@ -259,7 +332,7 @@ function watchPage(): void {
       location.replace(formSubmissionUrl(form));
     }
   });
-  addEventListener("popstate", syncWithHistory);
+  addEventListener("popstate", onPopState);
   // Back from the next page restores this one as it was left.
   addEventListener("pageshow", syncWithHistory);
 }

@@ -135,8 +135,6 @@ describe("NonLetterGrades", () => {
         scopeLabel: "Fall 2025",
       },
     });
-    expect(html).toContain(
-      "154 grades for Fall 2025, all outside A to F",
-    );
+    expect(html).toContain("154 grades for Fall 2025, all outside A to F");
   });
 });

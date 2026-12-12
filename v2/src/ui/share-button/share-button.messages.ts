@@ -8,7 +8,8 @@ export const shareButtonMessages = {
   shareAria: /*i18n*/ {
     id: "share.buttonAria",
     message: "Share {title}",
-    comment: "Accessible label for the Share button on a course, subject, or instructor page",
+    comment:
+      "Accessible label for the Share button on a course, subject, or instructor page",
   },
   drawerTitle: /*i18n*/ {
     id: "share.drawerTitle",
@@ -28,12 +29,14 @@ export const shareButtonMessages = {
   copy: /*i18n*/ {
     id: "share.copy",
     message: "Copy",
-    comment: "Short button at the end of the link bar in the Share drawer that copies the link",
+    comment:
+      "Short button at the end of the link bar in the Share drawer that copies the link",
   },
   copyLink: /*i18n*/ {
     id: "share.copyLink",
     message: "Copy link",
-    comment: "Accessible label for the link bar's Copy button in the Share drawer",
+    comment:
+      "Accessible label for the link bar's Copy button in the Share drawer",
   },
   copied: /*i18n*/ {
     id: "share.copied",
@@ -43,12 +46,14 @@ export const shareButtonMessages = {
   shareLink: /*i18n*/ {
     id: "share.shareLink",
     message: "Share link",
-    comment: "Primary button in the Share drawer that opens the system share sheet, where the browser has one",
+    comment:
+      "Primary button in the Share drawer that opens the system share sheet, where the browser has one",
   },
   citeThisPage: /*i18n*/ {
     id: "share.citeThisPage",
     message: "Cite this page",
-    comment: "Disclosure trigger inside the Share drawer for APA and BibTeX academic citations",
+    comment:
+      "Disclosure trigger inside the Share drawer for APA and BibTeX academic citations",
   },
   citeApa: /*i18n*/ {
     id: "share.citeApa",

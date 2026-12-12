@@ -127,6 +127,11 @@
   /* An anchored menu (overlay-menu.ts) is the same sheet on a phone: its
      panel rises from the bottom with the shell's header, and its summary
      stretches over the page as the backdrop, so a tap outside closes it. */
+  /* The trigger is the backdrop now: no press dimming across the page. */
+  [data-overlay-menu][open] > summary:active {
+    opacity: 1;
+  }
+
   [data-overlay-menu][open] > summary::before {
     content: "";
     position: fixed;

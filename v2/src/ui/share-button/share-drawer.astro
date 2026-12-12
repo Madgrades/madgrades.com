@@ -48,12 +48,7 @@ import { shareButtonMessages as m } from "./share-button.messages.ts";
       </button>
     </div>
 
-    <button
-      type="button"
-      class="action-primary"
-      data-share-native
-      hidden
-    >
+    <button type="button" class="action-primary" data-share-native hidden>
       <Icon name="share" size={18} />
       <span>{t(m.shareLink)}</span>
     </button>
@@ -120,8 +115,7 @@ import { shareButtonMessages as m } from "./share-button.messages.ts";
       aria-live="polite"
       aria-atomic="true"
       data-share-live
-    >
-    </div>
+    ></div>
   </div>
 </OverlaySheet>
 
@@ -157,7 +151,9 @@ import { shareButtonMessages as m } from "./share-button.messages.ts";
     return undefined;
   }
 
-  function parseTriggerTimeframe(button: HTMLButtonElement): Timeframe | undefined {
+  function parseTriggerTimeframe(
+    button: HTMLButtonElement,
+  ): Timeframe | undefined {
     const preset = button.dataset.shareRange;
     if (preset === "5y" || preset === "10y") {
       return { kind: "preset", preset };

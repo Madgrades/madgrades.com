@@ -380,9 +380,7 @@ export function stirFlakesNearPointer(
   }
 
   // Peel outermost/topmost flakes closest to the pointer first.
-  candidates.sort(
-    (a, b) => a.depthFromTop - b.depthFromTop || a.dist - b.dist,
-  );
+  candidates.sort((a, b) => a.depthFromTop - b.depthFromTop || a.dist - b.dist);
 
   const stirred: StirredFlake[] = [];
   const clampedPointerVx = Math.max(-220, Math.min(220, pointer.vx));
@@ -395,9 +393,7 @@ export function stirFlakesNearPointer(
     }
 
     const outward =
-      candidate.dx === 0
-        ? (jitter() - 0.5) * 18
-        : Math.sign(candidate.dx) * 14;
+      candidate.dx === 0 ? (jitter() - 0.5) * 18 : Math.sign(candidate.dx) * 14;
     const impulseX =
       clampedPointerVx * (0.34 + candidate.proximity * 0.16) +
       outward * (0.25 + candidate.proximity * 0.4) +

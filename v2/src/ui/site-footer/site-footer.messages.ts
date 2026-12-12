@@ -19,7 +19,8 @@ export const siteFooterMessages = {
   labs: /*i18n*/ {
     id: "footer.labs",
     message: "Labs",
-    comment: "Footer link to the page of experimental features visitors can turn on",
+    comment:
+      "Footer link to the page of experimental features visitors can turn on",
   },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
   useClassic: /*i18n*/ {

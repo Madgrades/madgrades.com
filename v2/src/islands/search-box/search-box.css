@@ -276,6 +276,11 @@
   white-space: nowrap;
 }
 
+/* A catalog list's name wraps rather than hiding its value. */
+.search-box-option-designation .search-box-title {
+  white-space: normal;
+}
+
 /* Quiet cues per course; suggestions never rank by GPA. */
 .search-box-level {
   flex-shrink: 0;

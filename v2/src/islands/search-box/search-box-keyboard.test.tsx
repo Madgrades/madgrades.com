@@ -10,6 +10,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import type { DesignationList } from "../../domain/course/course-tags.ts";
 import {
   algorithmsWithGrades,
   compSciNames,
@@ -51,13 +52,20 @@ function api(
   courses: readonly CourseSuggestion[],
   subjects: readonly Subject[] = [],
   instructors: readonly Instructor[] = [],
-): BrowserApi & { readonly queries: string[] } {
+  designations: readonly DesignationList[] = [],
+): BrowserApi & {
+  readonly queries: string[];
+  readonly askedForDesignations: boolean[];
+} {
   const queries: string[] = [];
+  const askedForDesignations: boolean[] = [];
   return {
     queries,
-    suggest: (query: string) => {
+    askedForDesignations,
+    suggest: (query, _signal, _limit, _range, withDesignations) => {
       queries.push(query);
-      return Promise.resolve({ courses, subjects, instructors });
+      askedForDesignations.push(withDesignations === true);
+      return Promise.resolve({ courses, subjects, instructors, designations });
     },
     searchCourses: () => Promise.resolve(courses),
     searchInstructors: () => Promise.resolve([]),
@@ -65,13 +73,18 @@ function api(
   };
 }
 
-function renderBox(client: BrowserApi, variant: "header" | "hero" = "header") {
+function renderBox(
+  client: BrowserApi,
+  variant: "header" | "hero" = "header",
+  designations = false,
+) {
   return render(
     <SearchBox
       variant={variant}
       subjectNamesUrl={compSciNames}
       labels={searchBoxLabels}
       client={client}
+      designations={designations}
     />,
   );
 }
@@ -88,6 +101,83 @@ function activeOption(input: HTMLElement): HTMLElement | null {
   const id = input.getAttribute("aria-activedescendant");
   return id === null ? null : document.getElementById(id);
 }
+
+const socialScience: DesignationList = {
+  slug: "core-gened/social-and-behavioral-science",
+  category: "Core GenEd",
+  value: "Social & Behavioral Science",
+  courseCount: 691,
+};
+
+describe("SearchBox catalog designation lists", () => {
+  beforeEach(() => {
+    clearSuggestionCache();
+  });
+
+  it("suggests a list as a group of its own, after instructors, opening the list", async () => {
+    const client = api([linearAlgebra], [], [renault], [socialScience]);
+    renderBox(client, "header", true);
+    const input = await typeQuery("gen ed social");
+    expect(client.askedForDesignations).toEqual([true]);
+    const option = screen.getByRole("option", {
+      name: "Core GenEd: Social & Behavioral Science 691 courses",
+    });
+    expect(option).toHaveAttribute(
+      "href",
+      "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+    );
+    expect(
+      screen.getByRole("group", { name: "Lists from the course catalog" }),
+    ).toContainElement(option);
+    // The last option drawn, reached by the arrows like the others.
+    const drawn = screen.getAllByRole("option");
+    expect(drawn.at(-1)).toBe(option);
+    fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(activeOption(input)).toBe(option);
+    expect(option).toHaveAttribute("aria-selected", "true");
+    expect(option).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("opens the list on Enter", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { href: "http://localhost/", assign });
+    try {
+      renderBox(api([], [], [], [socialScience]), "header", true);
+      const input = await typeQuery("gen ed social");
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter", cancelable: true });
+      expect(assign).toHaveBeenCalledWith(
+        "/search?designation=core-gened%2Fsocial-and-behavioral-science",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("says one course in the singular", async () => {
+    renderBox(
+      api([], [], [], [{ ...socialScience, courseCount: 1 }]),
+      "header",
+      true,
+    );
+    await typeQuery("gen ed social");
+    expect(
+      screen.getByRole("option", {
+        name: "Core GenEd: Social & Behavioral Science 1 course",
+      }),
+    ).toBeVisible();
+  });
+
+  it("neither asks for nor shows lists without the flag", async () => {
+    const client = api([linearAlgebra], [], [], [socialScience]);
+    renderBox(client);
+    await typeQuery("gen ed social");
+    expect(client.askedForDesignations).toEqual([false]);
+    expect(
+      screen.queryByRole("group", { name: "Lists from the course catalog" }),
+    ).toBeNull();
+  });
+});
 
 describe("SearchBox keyboard and ARIA", () => {
   beforeEach(() => {

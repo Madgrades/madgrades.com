@@ -12,6 +12,7 @@ import {
 import { sharesOf } from "../../../domain/grades/grades.ts";
 import type { Term } from "../../../domain/terms/term.ts";
 import type { Chrome } from "../../../site/load-chrome.ts";
+import { isFlagOn } from "../../../site/flags/flag-evaluation.ts";
 import Icon from "../../../ui/icon/icon.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import { selectSpecimens, type HomeSpecimen } from "./select-specimens.ts";
@@ -96,6 +97,7 @@ const headlineWords = t(m.headline)
           variant="hero"
           autoFocus
           timeframe={Astro.locals.timeframePreset}
+          designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
           {...search}
           examplesUrl={searchExamplesFile.url}
           tryChips={tryChips}

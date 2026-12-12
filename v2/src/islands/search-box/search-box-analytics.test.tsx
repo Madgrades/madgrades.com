@@ -52,6 +52,7 @@ function mixedApi(): BrowserApi {
             gpa: undefined,
           },
         ],
+        designations: [],
       }),
   };
 }

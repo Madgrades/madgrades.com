@@ -16,7 +16,8 @@ declare global {
 export type SearchBoxPlace = "hero" | "header";
 
 /** What kind of page a search suggestion opens. */
-export type SuggestionKind = "course" | "subject" | "instructor";
+export type SuggestionKind =
+  "course" | "subject" | "instructor" | "designation";
 
 /** Which course page filter changed. */
 export type CourseFilter = "instructor" | "term" | "timeframe" | "term_range";

@@ -6,7 +6,12 @@ import {
   parseTimeframePreset,
   type TimeframePreset,
 } from "../domain/terms/timeframe.ts";
+import {
+  suggestionsWithDesignations,
+  wantsDesignations,
+} from "../features/search/designation-list/designation-suggestions.ts";
 import { noStoreCacheControl } from "../site/cache-control.ts";
+import { isFlagOn } from "../site/flags/flag-evaluation.ts";
 import { scopeSuggestPreview } from "../site/suggest-timeframe.ts";
 
 const maxLimit = 10;
@@ -23,8 +28,9 @@ function parseLimit(raw: string | null): number {
 }
 
 /**
- * Combined autocomplete suggestions (courses, subjects, instructors) in one
- * round-trip, backed by SearchPageService.Suggest. Scopes the top course's
+ * Combined autocomplete suggestions (courses, subjects, instructors, and
+ * catalog designation lists for boxes that ask with the Labs flag on) in
+ * one round-trip, backed by SearchPageService.Suggest. Scopes the top course's
  * preview histogram to the active timeframe preference (`?range=` or
  * `mg_range` cookie) with graceful all-time fallback for retired courses.
  */
@@ -41,9 +47,12 @@ export const GET: APIRoute = async ({
   const api = apiForRequest(request, clientAddress, locals.apiTiming);
   const raw: SuggestResult =
     query === ""
-      ? { courses: [], subjects: [], instructors: [] }
+      ? { courses: [], subjects: [], instructors: [], designations: [] }
       : await api.suggest(query, limit);
-  const found = await scopeSuggestPreview(api, raw, preset);
+  const found = suggestionsWithDesignations(
+    await scopeSuggestPreview(api, raw, preset),
+    wantsDesignations(url.searchParams, isFlagOn(locals.flags, "catalog-tags")),
+  );
   const cookieDriven = urlRange === undefined && preset !== "all";
   return new Response(JSON.stringify(found), {
     headers: {

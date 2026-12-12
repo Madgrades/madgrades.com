@@ -52,3 +52,26 @@ defineGolden({
       .waitFor({ state: "visible" });
   },
 });
+
+// A catalog designation list among the suggestions (Labs, `catalog-tags`).
+defineGolden({
+  name: "search-box-designation",
+  path: "/",
+  selector: (project) =>
+    project === "phone"
+      ? ".home-hero .search-box"
+      : ".home-hero .search-box-results",
+  prepare: async (page) => {
+    await page
+      .context()
+      .addCookies([
+        { name: "mg_labs", value: "catalog-tags", url: page.url() },
+      ]);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole("combobox").fill("gen ed social");
+    await page
+      .getByRole("group", { name: "Lists from the course catalog" })
+      .waitFor({ state: "visible" });
+  },
+});

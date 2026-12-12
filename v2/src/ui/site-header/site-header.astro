@@ -9,6 +9,7 @@
 // link to /search.
 import type { ClassicLink } from "../../site/classic-link.ts";
 import type { Chrome } from "../../site/load-chrome.ts";
+import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
 import Logo from "../logo/logo.astro";
@@ -112,6 +113,7 @@ const links: readonly {
               client:idle
               variant="header"
               timeframe={Astro.locals.timeframePreset}
+              designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
               {...search}
               {...(bar === undefined
                 ? {}

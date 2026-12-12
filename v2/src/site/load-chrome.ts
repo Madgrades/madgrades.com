@@ -41,6 +41,13 @@ export function searchBoxLabels(): SearchBoxLabels {
     otherMatches: t(m.otherMatches),
     subjects: t(m.subjects),
     instructors: t(m.instructors),
+    designations: t(m.designations),
+    designationName: t(m.designationName, {
+      category: "{category}",
+      value: "{value}",
+    }),
+    designationOneCourse: t(m.designationOneCourse),
+    designationCourses: t(m.designationCourses, { count: "{count}" }),
     noResults: t(m.noResults),
     noResultsHint: t(m.noResultsHint),
     unavailable: t(m.unavailable),

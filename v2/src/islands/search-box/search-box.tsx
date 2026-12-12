@@ -18,6 +18,7 @@ import {
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 import {
   coursePath,
+  designationListPath,
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
@@ -26,6 +27,10 @@ import {
   roughly,
   type Offering,
 } from "../../domain/course/course-cues.ts";
+import {
+  DesignationOptions,
+  type DesignationLabels,
+} from "./designation-options.tsx";
 import {
   loadExamples,
   loadSubjectNames,
@@ -55,7 +60,7 @@ import {
 import "./search-box.css";
 
 /** The box's text, translated on the server so the island ships no catalog. */
-export interface SearchBoxLabels {
+export interface SearchBoxLabels extends DesignationLabels {
   readonly label: string;
   readonly placeholder: string;
   readonly submit: string;
@@ -108,6 +113,8 @@ export interface SearchBoxProps {
   readonly compareWith?: string;
   /** Other fields a new search keeps, such as the search page's filters. */
   readonly keep?: readonly (readonly [string, string])[];
+  /** Suggest lists of courses by catalog designation (Labs, `catalog-tags`). */
+  readonly designations?: boolean;
   /** For tests and stories: the API to call instead of the real one. */
   readonly client?: BrowserApi;
 }
@@ -310,6 +317,7 @@ export function SearchBox(props: SearchBoxProps) {
         controller.signal,
         undefined,
         props.timeframe,
+        props.designations === true,
       );
       const namesPromise = loadSubjectNames(props.subjectNamesUrl);
 
@@ -327,6 +335,10 @@ export function SearchBox(props: SearchBoxProps) {
             props.compareWith === undefined
               ? result.instructors.slice(0, entitySuggestionCount)
               : [];
+          const nextDesignations =
+            props.compareWith === undefined && props.designations === true
+              ? result.designations.slice(0, entitySuggestionCount)
+              : [];
           setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
           setCachedSuggestions(
@@ -336,6 +348,7 @@ export function SearchBox(props: SearchBoxProps) {
               courses: result.courses,
               subjects: nextSubjects,
               instructors: nextInstructors,
+              designations: nextDesignations,
             },
             props.timeframe,
           );
@@ -345,6 +358,7 @@ export function SearchBox(props: SearchBoxProps) {
             courses: result.courses,
             subjects: nextSubjects,
             instructors: nextInstructors,
+            designations: nextDesignations,
           });
           setActive(-1);
           void namesPromise.then((names) => {
@@ -398,10 +412,13 @@ export function SearchBox(props: SearchBoxProps) {
   const ready = suggestions.kind === "ready" ? suggestions : undefined;
   const subjectOptions: readonly Subject[] = ready?.subjects ?? [];
   const instructorOptions: readonly Instructor[] = ready?.instructors ?? [];
+  const designationOptions = ready?.designations ?? [];
   const courses = (ready?.courses ?? []).slice(
     0,
     courseSuggestionCount(
-      subjectOptions.length + instructorOptions.length,
+      subjectOptions.length +
+        instructorOptions.length +
+        designationOptions.length,
       ready?.courses.length ?? 0,
     ),
   );
@@ -419,22 +436,32 @@ export function SearchBox(props: SearchBoxProps) {
     subjects,
   );
   // One list for the arrow keys, in the order the options are drawn: the
-  // live preview card (when shown), other matches, subjects, instructors.
+  // live preview card (when shown), other matches, subjects, instructors,
+  // catalog designation lists.
   const hrefs = [
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
     ...subjectOptions.map((subject) => subjectPath(subject)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
+    ...designationOptions.map((designation) =>
+      designationListPath(designation.slug),
+    ),
   ];
   const otherStart = hasLive ? 1 : 0;
   const subjectStart = otherStart + otherCourses.length;
   const instructorStart = subjectStart + subjectOptions.length;
+  const designationStart = instructorStart + instructorOptions.length;
   const hasList =
     otherCourses.length > 0 ||
     subjectOptions.length > 0 ||
-    instructorOptions.length > 0;
+    instructorOptions.length > 0 ||
+    designationOptions.length > 0;
   const empty = hrefs.length === 0;
-  const grouped = subjectOptions.length + instructorOptions.length > 0;
+  const grouped =
+    subjectOptions.length +
+      instructorOptions.length +
+      designationOptions.length >
+    0;
   const showQuickPicks =
     inModalDialog && suggestions.kind === "closed" && query.trim() === "";
   // The list is a listbox only while it has options to choose (or they are
@@ -566,7 +593,12 @@ export function SearchBox(props: SearchBoxProps) {
       name: "suggestion_choose",
       params: {
         search_box: variant,
-        suggestion_kind: suggestionKindAt(index, subjectStart, instructorStart),
+        suggestion_kind: suggestionKindAt(
+          index,
+          subjectStart,
+          instructorStart,
+          designationStart,
+        ),
       },
     });
   }
@@ -1026,6 +1058,16 @@ export function SearchBox(props: SearchBoxProps) {
                 );
               })}
             </div>
+          )}
+          {designationOptions.length > 0 && (
+            <DesignationOptions
+              id={id}
+              designations={designationOptions}
+              start={designationStart}
+              active={active}
+              labels={labels}
+              hover={hover}
+            />
           )}
         </div>
       </div>

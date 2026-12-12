@@ -305,6 +305,7 @@ describe("SearchBox", () => {
           readonly courses: readonly (typeof algorithmsWithGrades)[];
           readonly subjects: readonly [];
           readonly instructors: readonly [];
+          readonly designations: readonly [];
         }) => void)
       | undefined;
     let calls = 0;
@@ -320,6 +321,7 @@ describe("SearchBox", () => {
           readonly courses: readonly (typeof algorithmsWithGrades)[];
           readonly subjects: readonly [];
           readonly instructors: readonly [];
+          readonly designations: readonly [];
         }>((resolve) => {
           resolveSecond = resolve;
         });
@@ -357,6 +359,7 @@ describe("SearchBox", () => {
       courses: [algorithmsWithGrades],
       subjects: [],
       instructors: [],
+      designations: [],
     });
     expect(
       await screen.findByRole("option", {
@@ -553,6 +556,7 @@ describe("SearchBox", () => {
         courses: [algorithmsWithGrades],
         subjects: [],
         instructors: [],
+        designations: [],
       }),
     );
     const searchCourses = vi.fn(() => Promise.resolve([]));
@@ -648,6 +652,7 @@ describe("SearchBox", () => {
         ],
         subjects: [],
         instructors: [],
+        designations: [],
       }),
     );
     const client = {
@@ -676,6 +681,7 @@ describe("SearchBox", () => {
       expect.any(AbortSignal),
       undefined,
       "5y",
+      false,
     );
     expect(preview).toHaveTextContent("Last 5 yrs");
     expect(preview).toHaveTextContent("100 grades");

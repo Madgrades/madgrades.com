@@ -24,6 +24,30 @@ export const searchBoxMessages = {
   },
   subjects: /*i18n*/ { id: "searchBox.subjects", message: "Subjects" },
   instructors: /*i18n*/ { id: "searchBox.instructors", message: "Instructors" },
+  designations: /*i18n*/ {
+    id: "searchBox.designations",
+    comment:
+      "Heading of the search suggestions that are lists of courses from UW's course catalog, such as every course that counts for Core GenEd: Social & Behavioral Science.",
+    message: "Lists from the course catalog",
+  },
+  designationName: /*i18n*/ {
+    id: "searchBox.designationName",
+    comment:
+      "A list of courses in the search suggestions, named by a designation as UW's course catalog prints it in English: its category, then its value, such as Core GenEd: Social & Behavioral Science.",
+    message: "{category}: {value}",
+  },
+  designationOneCourse: /*i18n*/ {
+    id: "searchBox.designationOneCourse",
+    comment:
+      "Beside a list of courses in the search suggestions when the catalog gives the designation to one course.",
+    message: "1 course",
+  },
+  designationCourses: /*i18n*/ {
+    id: "searchBox.designationCourses",
+    comment:
+      "Beside a list of courses in the search suggestions: how many courses the catalog gives the designation, such as 691 courses.",
+    message: "{count} courses",
+  },
   tryLabel: /*i18n*/ {
     id: "searchBox.tryLabel",
     message: "Try",

@@ -41,6 +41,12 @@ msgstr "{baseline} 对比 {selection}"
 msgid "course.offeringCadence"
 msgstr "{cadence, select, every {秋春季} fall {秋季} spring {春季} summer {夏季} other {偶尔开设}}"
 
+#. A list of courses in the search suggestions, named by a designation as UW's course catalog prints it in English: its category, then its value, such as Core GenEd: Social & Behavioral Science.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationName"
+msgstr "{category}：{value}"
+
 #. A designation as UW's course catalog prints it, in English: its category, then its value, such as Core GenEd: Social & Behavioral Science. Used in the list's heading and its removable filter chip.
 #. js-lingui-explicit-id
 #: src/features/search/designation-list/designation-list.messages.ts
@@ -301,6 +307,12 @@ msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
 msgstr "{count, plural, other {{year} 年以后未再开设（# 门课程）}}"
+
+#. Beside a list of courses in the search suggestions: how many courses the catalog gives the designation, such as 691 courses.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationCourses"
+msgstr "{count} 门课程"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -730,6 +742,12 @@ msgstr "约 {count}/年"
 #: src/ui/gpa-scale/gpa-scale.messages.ts
 msgid "gpaScale.near"
 msgstr "~{grade}"
+
+#. Beside a list of courses in the search suggestions when the catalog gives the designation to one course.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designationOneCourse"
+msgstr "1 门课程"
 
 #. Screen reader announcement when one search suggestion loads
 #. js-lingui-explicit-id
@@ -2874,6 +2892,12 @@ msgstr "与大多数网站一样，我们的服务器在每次请求时会自动
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.workplace-workplace-experience"
 msgstr "将工作经历与学术项目中的学习相结合"
+
+#. Heading of the search suggestions that are lists of courses from UW's course catalog, such as every course that counts for Core GenEd: Social & Behavioral Science.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.designations"
+msgstr "课程目录中的列表"
 
 #. What UW's course catalog says the course designation 'Biological Science' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id

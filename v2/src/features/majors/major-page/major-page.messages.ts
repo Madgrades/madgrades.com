@@ -14,7 +14,7 @@ export const majorPageMessages = {
   },
   subtitle: /*i18n*/ {
     id: "majorPage.subtitle",
-    message: "From the {year} Undergraduate Guide",
+    message: "From UW-Madison's {year} course catalog (the Guide)",
     comment: "Line under a major's name; {year} is like '2026-27'",
   },
   noticeLead: /*i18n*/ {
@@ -154,14 +154,14 @@ export const majorPageMessages = {
   },
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
-    message: "We couldn't tell how many of these you need. Check the Guide.",
+    message: "We couldn't tell how many of these you need. Check the catalog.",
     comment:
       "Shown on a requirement group when the Guide's wording didn't say how many are needed",
   },
   unstatedHelp: /*i18n*/ {
     id: "majorPage.unstatedHelp",
     message:
-      "The Guide's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
+      "The catalog's words for this list didn't say how many of its courses you need, so we don't show it as required or put it in the order.",
     comment:
       "Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'",
   },
@@ -219,7 +219,7 @@ export const majorPageMessages = {
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",
     message:
-      "We couldn't read this major's requirements from the Guide. <0>See the Guide page.</0>",
+      "We couldn't read this major's requirements from the catalog. <0>See its catalog page.</0>",
     comment:
       "Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide",
   },

@@ -8,6 +8,7 @@
 // The visitor's own experiments show in the header instead (labs-pill.astro),
 // so turning one on adds no bar. Its x hides it for 30 days (bar-hidden.ts),
 // and the header menu and the footer keep the way back to classic.
+import CloseButton from "../close-button/close-button.astro";
 import { t } from "../../i18n/i18n.ts";
 import { betaFeedbackHref } from "../../site/beta-preview.ts";
 import Icon from "../icon/icon.astro";
@@ -68,15 +69,13 @@ const rollout = props.kind === "rollout";
         <span class="beta-long">{t(m.sendFeedback)}</span>
         <span class="beta-short">{t(m.sendFeedbackShort)}</span>
       </a>
-      <button
-        type="button"
+      <CloseButton
+        size="field"
+        label={t(m.dismiss)}
+        title={t(m.dismissHint)}
         class="beta-dismiss"
-        aria-label={t(m.dismiss)}
-        title={t(m.dismiss)}
-        data-bar-dismiss
-      >
-        <Icon name="close" size={14} />
-      </button>
+        data-bar-dismiss=""
+      />
     </div>
   </div>
 </aside>
@@ -187,38 +186,20 @@ const rollout = props.kind === "rollout";
     display: none;
   }
 
-  .beta-dismiss {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    /* 44px wide, so a tap meant for it can't land on the What's new corner
-       just below; as tall as the 32px bar allows (31px plus its border). */
+  /* 44px wide, so a tap meant for it can't land on the What's new corner
+     just below; as tall as the 32px bar allows (31px plus its border). */
+  .beta-banner .beta-dismiss {
     width: 44px;
+    min-width: 0;
     height: 31px;
+    min-height: 0;
     margin-right: calc(-1 * var(--space-3));
-    padding: 0;
     color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    touch-action: manipulation;
-    transition:
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .beta-dismiss:hover {
-    color: var(--color-link-hover);
-  }
-
-  .beta-dismiss:active {
-    opacity: 0.7;
   }
 
   /* Without JavaScript the x could not remember anything. */
   @media (scripting: none) {
-    .beta-dismiss {
+    .beta-banner .beta-dismiss {
       display: none;
     }
   }
@@ -246,9 +227,12 @@ const rollout = props.kind === "rollout";
       display: inline;
     }
 
-    .beta-link,
-    .beta-dismiss {
+    .beta-link {
       min-height: calc(var(--beta-banner-height-phone) - 1px);
+    }
+
+    .beta-banner .beta-dismiss {
+      height: calc(var(--beta-banner-height-phone) - 1px);
     }
   }
 </style>

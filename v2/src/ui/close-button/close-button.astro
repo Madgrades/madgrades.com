@@ -1,0 +1,103 @@
+---
+// The one "x" control: it closes a banner or sheet, clears a single field,
+// or removes one chip (docs/DESIGN.md, "Close, Clear and Reset"). Each
+// size has one glyph and one tap target, so every "x" on the site draws
+// and hits the same. A link when it goes somewhere (a chip that removes a
+// filter by URL), a button otherwise.
+import Icon from "../icon/icon.astro";
+
+type Size = "sheet" | "field" | "chip";
+
+interface Props {
+  /**
+   * sheet: a banner's or sheet's close, 20px glyph in a 48px target.
+   * field: clears one text field, 14px in 44px. chip: removes one chip,
+   * 14px in a 34px-wide segment whose target reaches 44px tall.
+   */
+  size: Size;
+  /** What it does, such as "Close", "Clear search" or "Remove CHEM 103". */
+  label: string;
+  href?: string | undefined;
+  class?: string | undefined;
+  hidden?: boolean | undefined;
+  /** A tooltip, where the "x" alone may not say what closing does. */
+  title?: string | undefined;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { size, label, href, class: className, ...rest } = Astro.props;
+const glyph: Record<Size, number> = { sheet: 20, field: 14, chip: 14 };
+const classes = ["close-button", size, className];
+---
+
+{href === undefined ? (
+  <button type="button" class:list={classes} aria-label={label} {...rest}>
+    <Icon name="close" size={glyph[size]} />
+  </button>
+) : (
+  <a class:list={classes} href={href} aria-label={label} {...rest}>
+    <Icon name="close" size={glyph[size]} />
+  </a>
+)}
+
+<style>
+  .close-button {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .close-button[hidden] {
+    display: none;
+  }
+
+  .sheet {
+    min-width: 48px;
+    min-height: 48px;
+    color: var(--color-text);
+  }
+
+  .field {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* The segment stays 34px wide so two active filter pills still share a
+     375px row; the target reaches 44px tall above and below it, never
+     sideways onto the chip's own label. */
+  .chip {
+    min-width: 34px;
+    color: inherit;
+  }
+
+  .chip::before {
+    position: absolute;
+    inset: 50% 0 auto;
+    height: max(100%, 44px);
+    content: "";
+    transform: translateY(-50%);
+  }
+
+  @media (hover: hover) {
+    .sheet:hover,
+    .field:hover {
+      color: var(--color-text);
+      background: var(--color-surface-hover);
+    }
+  }
+
+  .close-button:active {
+    opacity: 0.7;
+  }
+</style>

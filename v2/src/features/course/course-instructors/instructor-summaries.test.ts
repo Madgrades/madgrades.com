@@ -83,18 +83,26 @@ describe("buildInstructorSummaries", () => {
     expect(result[1]?.grades).toEqual(highA);
   });
 
-  it("uses the selected term's summed section grades without falling back to all-time", () => {
+  it("uses the selected term's summed section grades, years and term count", () => {
     const result = buildInstructorSummaries(options, courseGrades, 1262);
-    // The years and term count cover the same semester as the grades.
+    // Only who taught the picked semester, counted over that semester.
+    expect(result.map((i) => i.id)).toEqual(["001"]);
     expect(result[0]?.termCount).toBe(1);
     expect(result[0]?.years).toEqual({ first: 2025, last: 2025 });
-    expect(result[1]?.termCount).toBeUndefined();
-    expect(result[1]?.years).toBeUndefined();
     expect(result[0]?.grades).toEqual(
       gradesFromCounts({ A: 30, AB: 25, B: 35, BC: 15, C: 10, D: 3, F: 2 }),
     );
-    // Never falls back to all-time grades when a term is selected.
-    expect(result[1]?.grades).toEqual(noGrades);
+  });
+
+  it("lets a picked semester outside the timeframe override it", () => {
+    const result = buildInstructorSummaries(options, courseGrades, 1252, {
+      minCode: 1262,
+      maxCode: 1266,
+    });
+    expect(result.map((i) => i.id)).toEqual(["001", "002"]);
+    expect(result[1]?.termCount).toBe(1);
+    expect(result[1]?.years).toEqual({ first: 2024, last: 2024 });
+    expect(result[1]?.grades).toEqual(highA);
   });
 
   it("counts years and terms inside the timeframe only", () => {
@@ -105,6 +113,28 @@ describe("buildInstructorSummaries", () => {
     expect(result.map((i) => i.id)).toEqual(["001"]);
     expect(result[0]?.termCount).toBe(1);
     expect(result[0]?.years).toEqual({ first: 2025, last: 2025 });
+  });
+
+  it("spans the timeframe's years, summer included", () => {
+    const withSummer: CourseGrades = {
+      ...courseGrades,
+      offerings: [
+        ...courseGrades.offerings,
+        {
+          termCode: 1266,
+          grades: fallOnly,
+          sections: [
+            { section: "001", instructorIds: ["001"], grades: fallOnly },
+          ],
+        },
+      ],
+    };
+    const result = buildInstructorSummaries(options, withSummer, undefined, {
+      minCode: 1252,
+      maxCode: 1266,
+    });
+    expect(result[0]?.termCount).toBe(3);
+    expect(result[0]?.years).toEqual({ first: 2024, last: 2026 });
   });
 
   it("returns noGrades when an instructor's sections in the selected term have no A to F grades", () => {
@@ -122,7 +152,8 @@ describe("buildInstructorSummaries", () => {
       ],
     };
     const result = buildInstructorSummaries(options, withUngradedTerm, 1264);
-    expect(result[1]?.grades).toEqual(noGrades);
+    expect(result.map((i) => i.id)).toEqual(["002"]);
+    expect(result[0]?.grades).toEqual(noGrades);
   });
 
   it("handles missing courseGrades gracefully without empty distributions", () => {

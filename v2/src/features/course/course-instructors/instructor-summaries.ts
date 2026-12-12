@@ -30,8 +30,8 @@ export interface InstructorSummary {
  * with each instructor's grade distribution and distinct term count from
  * `courseGrades`. When a term is selected, each tile reflects that term's
  * sections; otherwise it shows the instructor's cumulative distribution for
- * this course. The years and term count always cover the same terms as the
- * grades, so a tile never pairs one semester's grades with "2015 to 2026,
+ * this course. With grades loaded, the years and term count cover the same
+ * terms as the grades, so a tile never pairs one semester's grades with "2015 to 2026,
  * 11 terms".
  */
 export function buildInstructorSummaries(
@@ -50,12 +50,16 @@ export function buildInstructorSummaries(
     }));
   }
 
+  // A picked semester overrides the timeframe, as it does for the rest of
+  // the page, so the tiles shown and their years, terms and grades share it.
+  const scope: TermBounds | undefined =
+    termCode === undefined ? bounds : { minCode: termCode, maxCode: termCode };
   const termsByInstructor = new Map<string, Set<number>>();
   const scopedGradesByInstructor = new Map<string, Grades[]>();
   const termGradesByInstructor = new Map<string, Grades[]>();
 
   for (const offering of courseGrades.offerings) {
-    const inBounds = isTermInBounds(offering.termCode, bounds);
+    const inBounds = isTermInBounds(offering.termCode, scope);
     for (const section of offering.sections) {
       for (const instructorId of section.instructorIds) {
         if (inBounds) {
@@ -66,7 +70,7 @@ export function buildInstructorSummaries(
           }
           terms.add(offering.termCode);
 
-          if (bounds !== undefined) {
+          if (scope !== undefined) {
             let scoped = scopedGradesByInstructor.get(instructorId);
             if (scoped === undefined) {
               scoped = [];
@@ -89,7 +93,7 @@ export function buildInstructorSummaries(
   }
 
   const filtered =
-    bounds === undefined
+    scope === undefined
       ? instructors
       : instructors.filter((instructor) => {
           const termSet = termsByInstructor.get(instructor.id);
@@ -97,27 +101,23 @@ export function buildInstructorSummaries(
         });
 
   return filtered.map((instructor) => {
-    const allTerms = termsByInstructor.get(instructor.id);
-    const scopedTerms =
-      termCode === undefined
-        ? allTerms
-        : allTerms?.has(termCode) === true
-          ? new Set([termCode])
-          : undefined;
-    const termCount =
-      scopedTerms !== undefined && scopedTerms.size > 0
-        ? scopedTerms.size
-        : undefined;
+    const terms = [...(termsByInstructor.get(instructor.id) ?? [])];
+    const termCount = terms.length > 0 ? terms.length : undefined;
+    const termYears = terms
+      .map((code) => termFromCode(code)?.year)
+      .filter((year) => year !== undefined);
     const years =
-      termCode === undefined && bounds === undefined
+      scope === undefined
         ? instructor.years
-        : yearsOf(scopedTerms);
+        : termYears.length === 0
+          ? undefined
+          : { first: Math.min(...termYears), last: Math.max(...termYears) };
     // When a term is selected, use only that term's sections; never fall back
     // to all-time grades if the instructor had no A to F grades in that term.
     const grades =
       termCode !== undefined
         ? sumGrades(termGradesByInstructor.get(instructor.id) ?? [])
-        : bounds === undefined
+        : scope === undefined
           ? (courseGrades.instructors.get(instructor.id) ?? noGrades)
           : sumGrades(scopedGradesByInstructor.get(instructor.id) ?? []);
 
@@ -129,16 +129,4 @@ export function buildInstructorSummaries(
       grades,
     };
   });
-}
-
-/** The calendar years of the first and last of these terms. */
-function yearsOf(
-  terms: ReadonlySet<number> | undefined,
-): InstructorSummary["years"] {
-  const years = [...(terms ?? [])]
-    .map((code) => termFromCode(code)?.year)
-    .filter((year) => year !== undefined);
-  return years.length === 0
-    ? undefined
-    : { first: Math.min(...years), last: Math.max(...years) };
 }

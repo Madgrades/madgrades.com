@@ -1,3 +1,4 @@
+import type { Grades } from "../../domain/grades/grades.ts";
 import type { Requirement } from "../../domain/prerequisites/requirement.ts";
 
 /** A course card, ready to draw: the page worked out its link and bars. */
@@ -9,9 +10,9 @@ export interface CardData {
   readonly title: string | undefined;
   /** Its prerequisites page, or its course page without one. */
   readonly href: string | undefined;
-  /** Each grade's share of its A to F grades, A to F, or none. */
-  readonly bars: readonly number[] | undefined;
-  /** Names the bars' most common grade, for screen readers. */
+  /** Its A to F grades, drawn as the mini grade chart. */
+  readonly grades: Grades;
+  /** Names the chart's most common grade and its count of grades. */
   readonly barsLabel: string;
 }
 
@@ -58,6 +59,12 @@ export interface ChecklistLabels {
   readonly laterCount: string;
   readonly laterMetCount: Readonly<Record<number, string>>;
   readonly laterNone: string;
+  /** Before the ways not followed, such as "Or instead:". */
+  readonly otherWays: string;
+  /** Names a way not followed that is a set of courses. */
+  readonly otherCourses: string;
+  /** The terms the grade bars cover, named once above each list of cards. */
+  readonly gradeRange: string | undefined;
   readonly showAllLater: string;
   readonly requirementMet: string;
 }

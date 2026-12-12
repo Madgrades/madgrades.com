@@ -4,6 +4,8 @@
 // to, the Guide's exact wording behind a fold, and one footer line.
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { namedListings } from "../../../domain/prerequisites/requirement.ts";
+import { savedGuideHref } from "../../../domain/prerequisites/saved-guide.ts";
+import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 import {
   coursePath,
   prerequisitesCanonicalPath,
@@ -19,8 +21,9 @@ import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts
 
 interface Props {
   view: PrerequisitesView;
+  gradeRange: { first: string; last: string } | undefined;
 }
-const { view } = Astro.props;
+const { view, gradeRange } = Astro.props;
 const code = view.codes[0] ?? view.course.number;
 const space = code.lastIndexOf(" ");
 const beforeCount =
@@ -39,11 +42,8 @@ const noticeLinks = [
   { href: "https://registrar.wisc.edu/dars/", external: true },
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
-const noticeBody =
-  citation?.page === undefined
-    ? t(m.noticeBodyNoPage)
-    : t(m.noticeBody, { page: String(citation.page) });
-const props = checklistProps(view);
+const noticeBody = t(m.noticeBody);
+const props = checklistProps(view, gradeRange);
 ---
 
 <div class="container prerequisites-page" data-prerequisites-page>
@@ -61,7 +61,7 @@ const props = checklistProps(view);
         <span class="pp-subject">{code.slice(0, space)}</span>{" "}
         {code.slice(space + 1)}
       </p>
-      <a class="pp-pill" href={coursePath(view.course)}>
+      <a class="button" href={coursePath(view.course)}>
         {t(m.grades)}
       </a>
     </div>
@@ -79,12 +79,14 @@ const props = checklistProps(view);
           </span>
         </p>
       )}
-      <p class="pp-count" data-prereq-count="later">
-        <span class="pp-number">{formatCount(view.later.length)}</span>
-        <span class="pp-count-label">
-          {t(m.laterCount, { count: view.later.length })}
-        </span>
-      </p>
+      {view.later.length > 0 && (
+        <p class="pp-count" data-prereq-count="later">
+          <span class="pp-number">{formatCount(view.later.length)}</span>
+          <span class="pp-count-label">
+            {t(m.laterCount, { count: view.later.length })}
+          </span>
+        </p>
+      )}
     </div>
   </header>
 
@@ -127,7 +129,11 @@ const props = checklistProps(view);
           href: guideHref,
           external: true,
         },
-        { label: t(m.savedCopy), href: citation.archiveUrl, external: true },
+        {
+          label: t(m.savedCopy),
+          href: savedGuideHref(citation.archiveUrl, citation.page),
+          external: false,
+        },
       ]}
       report={{
         entityKind: "course",
@@ -173,30 +179,6 @@ const props = checklistProps(view);
 
   .pp-subject {
     color: var(--color-accent);
-  }
-
-  .pp-pill {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: 999px;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .pp-pill:hover {
-    background: var(--color-button-hover);
-  }
-
-  .pp-pill:active {
-    opacity: 0.75;
   }
 
   h1 {

@@ -1,5 +1,6 @@
 import { Fragment } from "preact";
 import { useState } from "preact/hooks";
+import { noGrades } from "../../domain/grades/grades.ts";
 import { isMet } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
@@ -63,7 +64,7 @@ function Leaf({
     listing: node.listing,
     title: undefined,
     href: undefined,
-    bars: undefined,
+    grades: noGrades,
     barsLabel: "",
   };
   const notes = [
@@ -90,9 +91,9 @@ function GroupHead({
 }) {
   return (
     <div className="pq-group-head">
-      <span className="pq-chip">{label}</span>
+      <span className="card-badge is-quiet">{label}</span>
       {met ? (
-        <span className="pq-chip is-done">{context.labels.done}</span>
+        <span className="card-badge is-ok">{context.labels.done}</span>
       ) : null}
     </div>
   );
@@ -124,7 +125,7 @@ function PickOne({
       {!expanded && hidden > 0 ? (
         <button
           type="button"
-          className="pq-pill"
+          className="button pq-more"
           onClick={() => {
             setExpanded(true);
           }}

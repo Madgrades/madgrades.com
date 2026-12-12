@@ -44,6 +44,16 @@ msgstr ""
 msgid "nonLetterGrades.codeLabel"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.barsLabel"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.barsLabelFew"
+msgstr ""
+
 #. Browser tab title of a course's prerequisites page; {code} such as COMP SCI 400, {title} its name
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -169,6 +179,12 @@ msgstr ""
 msgid "instructorsDir.totalCount"
 msgstr ""
 
+#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.laterCourses"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -235,28 +251,22 @@ msgstr ""
 msgid "courseCues.perYear"
 msgstr ""
 
-#. Label beside a big number: how many courses the requirement names
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.beforeCount"
-msgstr ""
-
 #. Label beside a big number: how many courses list this one in their requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterCount"
 msgstr ""
 
+#. Label beside a big number: how many courses the requirement names
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.beforeCount"
+msgstr ""
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
-msgstr ""
-
-#. Line on a course card: how many courses list it as a prerequisite, directly or through others, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.leadsTo"
 msgstr ""
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
@@ -574,6 +584,12 @@ msgstr ""
 msgid "site.titleSuffix"
 msgstr ""
 
+#. Source link to the Guide edition the prerequisites come from
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
+msgstr ""
+
 #. Source link to the Guide's PDF when its page is unknown
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -646,6 +662,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.method"
 msgstr ""
 
 #. Description of the experiment's screenshot on the Labs page
@@ -871,6 +892,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.and"
+msgstr ""
+
+#. One of the other ways to meet a requirement, when it's a set of courses
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.otherCourses"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1912,12 +1939,6 @@ msgstr ""
 msgid "courseFilters.fromTerm"
 msgstr ""
 
-#. Small print under the Where to start section
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.note"
-msgstr ""
-
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2131,6 +2152,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingStatus"
+msgstr ""
+
+#. The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.gradeRange"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2560,13 +2587,13 @@ msgstr ""
 msgid "about.aboutText"
 msgstr ""
 
-#. Warning on prerequisites pages; <0> links to the Guide's PDF, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
 #. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeBody"
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
 msgstr ""
 
-#. Warning on prerequisites pages when the Guide's page is unknown; links as in the other version
+#. Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.noticeBodyNoPage"
@@ -2708,15 +2735,15 @@ msgstr ""
 msgid "instructor.courseDetailNoGpa"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.laterNoneInGuide"
+msgstr ""
+
 #. Where to start section on a subject page with no courses to show
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.empty"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.laterNone"
+msgid "whereToStart.emptyPlain"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3063,6 +3090,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.sameTimeOk"
+msgstr ""
+
+#. Before the other ways to meet a requirement than the one followed, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.otherWays"
 msgstr ""
 
 #. Other non-letter grades not broken out in registrar reports.
@@ -3508,6 +3541,12 @@ msgstr ""
 
 #. Source link to Madgrades' archived copy of the Guide's PDF
 #. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr ""
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.savedCopy"
 msgstr ""
@@ -3860,6 +3899,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.showFewer"
+msgstr ""
+
+#. Fold under Where to start that explains the later course counts
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.howCounted"
 msgstr ""
 
 #. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
@@ -4320,7 +4365,7 @@ msgstr ""
 #. One line under the Where to start heading on a subject page
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.line"
+msgid "whereToStart.lineBuildOn"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4786,6 +4831,11 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.openUnseen"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.methodOptions"
 msgstr ""
 
 #. js-lingui-explicit-id

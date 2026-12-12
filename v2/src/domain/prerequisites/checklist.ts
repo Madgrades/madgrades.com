@@ -33,33 +33,67 @@ function openCount(node: Requirement, ticks: ReadonlySet<string>): number {
   }
 }
 
+/** Whether any course or condition in `node` is ticked. */
+function hasTick(node: Requirement, ticks: ReadonlySet<string>): boolean {
+  return isLeaf(node)
+    ? ticks.has(node.key)
+    : node.parts.some((part) => hasTick(part, ticks));
+}
+
+/** What is still needed, and the other ways to meet the requirement. */
+export interface StillNeeded {
+  /** Groups of options: the student needs one of each group. */
+  readonly groups: readonly (readonly Requirement[])[];
+  /** The ways not followed, in the Guide's order, such as a standing. */
+  readonly otherWays: readonly Requirement[];
+}
+
 /**
- * What is still needed, as groups of options: the student needs one of
- * each group. It follows the closest way to meet the requirement, the one
- * with the fewest open groups (the first such in the Guide's order), and is
- * empty once it's met.
+ * What is still needed to meet a requirement, empty once it's met. Where
+ * the requirement has several ways, it follows the way the student has
+ * ticked something in, the one with the fewest open groups among those,
+ * and the Guide's first way when nothing is ticked, so a standing or
+ * program is never named as still needed while a course route has ticks.
+ * The ways not followed are listed apart.
  */
 export function stillNeeded(
   node: Requirement,
   ticks: ReadonlySet<string>,
-): readonly (readonly Requirement[])[] {
+): StillNeeded {
   if (isMet(node, ticks)) {
-    return [];
+    return { groups: [], otherWays: [] };
   }
   switch (node.kind) {
     case "course":
     case "condition":
-      return [[node]];
-    case "all":
-      return node.parts.flatMap((part) => stillNeeded(part, ticks));
+      return { groups: [[node]], otherWays: [] };
+    case "all": {
+      const parts = node.parts.map((part) => stillNeeded(part, ticks));
+      return {
+        groups: parts.flatMap((part) => part.groups),
+        otherWays: parts.flatMap((part) => part.otherWays),
+      };
+    }
     case "any": {
-      // A plain list of options is one group; otherwise follow the closest.
+      // A plain list of options is one group.
       if (node.parts.every(isLeaf)) {
-        return [node.parts];
+        return { groups: [node.parts], otherWays: [] };
       }
-      const counts = node.parts.map((part) => openCount(part, ticks));
-      const closest = node.parts[counts.indexOf(Math.min(...counts))];
-      return closest === undefined ? [] : stillNeeded(closest, ticks);
+      const ticked = node.parts.filter((part) => hasTick(part, ticks));
+      const candidates = ticked.length > 0 ? ticked : node.parts.slice(0, 1);
+      const counts = candidates.map((part) => openCount(part, ticks));
+      const chosen = candidates[counts.indexOf(Math.min(...counts))];
+      if (chosen === undefined) {
+        return { groups: [], otherWays: [] };
+      }
+      const inner = stillNeeded(chosen, ticks);
+      return {
+        groups: inner.groups,
+        otherWays: [
+          ...node.parts.filter((part) => part !== chosen),
+          ...inner.otherWays,
+        ],
+      };
     }
   }
 }

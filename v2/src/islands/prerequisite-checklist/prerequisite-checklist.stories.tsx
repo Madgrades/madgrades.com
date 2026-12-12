@@ -25,7 +25,11 @@ const labels: ChecklistLabels = {
   laterHeading: "Courses this leads to",
   laterCount: "1 course lists it",
   laterMetCount: {},
-  laterNone: "No course lists it yet.",
+  laterNone:
+    "No course in the 2026-27 Guide lists COMP SCI 540 as a requirement.",
+  otherWays: "Or instead:",
+  otherCourses: "another set of courses",
+  gradeRange: "Grades: Fall 1996 to Spring 2026",
   showAllLater: "Show all",
   requirementMet: "Requirement met",
 };
@@ -35,8 +39,11 @@ const card = (key: string, listing: string, title: string): CardData => ({
   listing,
   title,
   href: `/courses/${key.slice(7)}`,
-  bars: [0.3, 0.25, 0.2, 0.1, 0.1, 0.03, 0.02],
-  barsLabel: "Most common: A",
+  grades: {
+    kind: "graded",
+    counts: { A: 300, AB: 250, B: 200, BC: 100, C: 100, D: 30, F: 20 },
+  },
+  barsLabel: "COMP SCI 300 grades: most common A, 30% of 1,000 A to F grades",
 });
 
 const course = (key: string, listing: string): Requirement => ({

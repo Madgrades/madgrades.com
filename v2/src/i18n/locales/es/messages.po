@@ -47,6 +47,16 @@ msgstr "{cadence, select, every {Otoño y Primavera} fall {Otoño} spring {Prima
 msgid "nonLetterGrades.codeLabel"
 msgstr "{code} ({name})"
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.barsLabel"
+msgstr "Calificaciones de {code}: la más común es {grade}, {percent}% de {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}"
+
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.barsLabelFew"
+msgstr "Calificaciones de {code}: solo {count, plural, one {# calificación de A a F} other {# calificaciones de A a F}}, muy pocas para sacar conclusiones; la más común es {grade}"
+
 #. Browser tab title of a course's prerequisites page; {code} such as COMP SCI 400, {title} its name
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -172,6 +182,12 @@ msgstr "{count, plural, one {# profesor que empieza por {letter}} other {# profe
 msgid "instructorsDir.totalCount"
 msgstr "{count, plural, one {# profesor} other {# profesores}}"
 
+#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.laterCourses"
+msgstr "{count, plural, one {# curso posterior se basa en él} other {# cursos posteriores se basan en él}}, {subjects, plural, one {en # materia} other {en # materias}}"
+
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.matchingCount"
@@ -238,29 +254,23 @@ msgstr "{count, plural, one {# semestre} other {# semestres}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, one {~# estudiante calificado/año} other {~# estudiantes calificados/año}}"
 
-#. Label beside a big number: how many courses the requirement names
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.beforeCount"
-msgstr "{count, plural, one {curso antes} other {cursos antes}}"
-
 #. Label beside a big number: how many courses list this one in their requirement
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterCount"
 msgstr "{count, plural, one {curso al que lleva} other {cursos a los que lleva}}"
 
+#. Label beside a big number: how many courses the requirement names
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.beforeCount"
+msgstr "{count, plural, one {curso indicado} other {cursos indicados}}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
-
-#. Line on a course card: how many courses list it as a prerequisite, directly or through others, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.leadsTo"
-msgstr "{count, plural, one {Lleva a # curso} other {Lleva a # cursos}} {subjects, plural, one {en # materia} other {en # materias}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -577,6 +587,12 @@ msgstr "Ya están las calificaciones de {term}"
 msgid "site.titleSuffix"
 msgstr "{title} - Madgrades"
 
+#. Source link to the Guide edition the prerequisites come from
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
+msgstr "Guía {year}"
+
 #. Source link to the Guide's PDF when its page is unknown
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -650,6 +666,11 @@ msgstr "Un curso que aparece en varias materias (listado cruzado) se cuenta una 
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los puntos."
+
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.method"
+msgstr "Un curso posterior cuenta cuando sus requisitos en la Guía nombran este curso, o nombran un curso cuyos requisitos lo nombran, y así sucesivamente. Solo cuentan los cursos ofrecidos en los últimos 5 años, y los cursos que solo pueden tomar estudiantes de posgrado o profesionales no aparecen en la lista."
 
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
@@ -875,6 +896,12 @@ msgstr "Analítica y anuncios en el sitio web"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.and"
 msgstr "y"
+
+#. One of the other ways to meet a requirement, when it's a set of courses
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.otherCourses"
+msgstr "otro conjunto de cursos"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1915,12 +1942,6 @@ msgstr "¿Encontraste un error? <0>Abre un issue en GitHub</0> o <1>escribe a he
 msgid "courseFilters.fromTerm"
 msgstr "Desde"
 
-#. Small print under the Where to start section
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.note"
-msgstr "Según los requisitos previos de la Guía, contando los cursos ofrecidos en los últimos 5 años. No es oficial: revisa la Guía y pregunta a tu asesor."
-
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2135,6 +2156,12 @@ msgstr "Calificaciones fuera de A a F (%)"
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
 msgid "termsIndex.upcomingStatus"
 msgstr "Calificaciones pendientes"
+
+#. The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.gradeRange"
+msgstr "Calificaciones: de {first} a {last}"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -2563,13 +2590,13 @@ msgstr "Madgrades no forma parte de UW-Madison. Lo que marcas se queda en este n
 msgid "about.aboutText"
 msgstr "Madgrades hace que los informes públicos de calificaciones de UW-Madison sean fáciles de buscar por curso, materia y profesor. Es gratuito, de código abierto y mantenido por estudiantes y exalumnos de UW-Madison."
 
-#. Warning on prerequisites pages; <0> links to the Guide's PDF, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. Warning under Where to start: links to the Guide, the Degree Audit and advising
 #. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeBody"
-msgstr "Madgrades lee la Guía automáticamente y puede equivocarse. Revisa la <0>Guía oficial (página {page})</0> y tu <1>Degree Audit (DARS)</1>, y confírmalo con tu <2>asesor académico</2> antes de inscribirte."
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.notice"
+msgstr "Madgrades lee la Guía automáticamente y puede equivocarse. Revisa la <0>Guía oficial</0> y tu <1>Degree Audit (DARS)</1>, y confírmalo con tu <2>asesor académico</2> antes de inscribirte."
 
-#. Warning on prerequisites pages when the Guide's page is unknown; links as in the other version
+#. Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.noticeBodyNoPage"
@@ -2711,16 +2738,16 @@ msgstr "No se registraron calificaciones de A a F para esta selección."
 msgid "instructor.courseDetailNoGpa"
 msgstr "Sin calificaciones A a F, {years}"
 
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.laterNoneInGuide"
+msgstr "Ningún curso de la Guía {year} incluye {code} como requisito."
+
 #. Where to start section on a subject page with no courses to show
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.empty"
-msgstr "En esta materia no hay ningún curso que no pida nada antes y lleve a {count} o más cursos."
-
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.laterNone"
-msgstr "Ningún curso lo pide todavía."
+msgid "whereToStart.emptyPlain"
+msgstr "Ningún curso de esta materia cumple a la vez con no requerir otro curso antes y tener varios cursos posteriores que se basen en él."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -3067,6 +3094,12 @@ msgstr "o"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.sameTimeOk"
 msgstr "O al mismo tiempo"
+
+#. Before the other ways to meet a requirement than the one followed, such as a class standing
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.otherWays"
+msgstr "O en su lugar:"
 
 #. Other non-letter grades not broken out in registrar reports.
 #. js-lingui-explicit-id
@@ -3511,6 +3544,12 @@ msgstr "Se guardó {course} en la lista corta."
 
 #. Source link to Madgrades' archived copy of the Guide's PDF
 #. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr "Copia guardada"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.savedCopy"
 msgstr "Copia guardada"
@@ -3864,6 +3903,12 @@ msgstr "Mostrar menos"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.showFewer"
 msgstr "Mostrar menos"
+
+#. Fold under Where to start that explains the later course counts
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.howCounted"
+msgstr "Mostrar cómo se cuenta"
 
 #. Toggle on a course page that opens a chart of how many students enrolled in the course each semester
 #. js-lingui-explicit-id
@@ -4323,8 +4368,8 @@ msgstr "Tema"
 #. One line under the Where to start heading on a subject page
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.line"
-msgstr "Estos cursos no piden otro curso antes, y son la base de más cursos."
+msgid "whereToStart.lineBuildOn"
+msgstr "Estos cursos no requieren otro curso antes, y otros cursos posteriores se basan en ellos. Cuantos más cursos posteriores, más arriba en la lista."
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -4790,6 +4835,11 @@ msgstr "Novedades de Madgrades: nuevas funciones y las calificaciones de cada se
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.openUnseen"
 msgstr "Novedades, con actualizaciones que aún no has visto"
+
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.methodOptions"
+msgstr "Cuando un requisito es uno entre varios cursos, se cuenta cada uno de ellos, así que un curso que es una de seis opciones cuenta igual que uno que todo estudiante debe tomar. Un número mayor significa que más cursos posteriores lo mencionan, no que sea obligatorio para ellos."
 
 #. js-lingui-explicit-id
 #: src/features/course/offering-pattern/offering-pattern.messages.ts

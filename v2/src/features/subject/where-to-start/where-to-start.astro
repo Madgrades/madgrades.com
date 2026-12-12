@@ -1,27 +1,36 @@
 ---
 // A subject page's "Where to start": its courses that need no other course
-// first and lead to the most, then the key next steps. Ranked by how much
-// they lead to, never by grades. Shown only with the `where-to-start` flag
-// on; its rules are written beside it, so a subject page without it is
-// unchanged (docs/FEATURE-FLAGS.md).
+// first and that later courses build on, then the next steps, with how the
+// count is made behind a fold and the Guide edition it comes from. Ordered
+// by that count, ties by number, never by grades. Shown only with the
+// `where-to-start` flag on; its rules are written beside it, so a subject
+// page without it is unchanged (docs/FEATURE-FLAGS.md).
+import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import {
-  fewestLater,
   suggestedOnly,
   type StartingCourse,
   type WhereToStart,
 } from "../../../domain/prerequisites/starting-course.ts";
+import { savedGuideHref } from "../../../domain/prerequisites/saved-guide.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { whereToStartMessages as m } from "./where-to-start.messages.ts";
 import { whereToStartCss } from "./where-to-start-css.ts";
 
 interface Props {
   whereToStart: WhereToStart;
+  /** The subject, for Report a data issue. */
+  report: TermReportEntity;
 }
+const { report } = Astro.props;
 const shown = suggestedOnly(Astro.props.whereToStart);
+const source = shown.source;
 const detail = (course: StartingCourse) =>
-  t(m.leadsTo, {
+  t(m.laterCourses, {
     count: course.laterCount,
     subjects: course.laterSubjectCount,
   });
@@ -29,15 +38,19 @@ const groups = [
   { heading: undefined, courses: shown.starting },
   { heading: t(m.nextHeading), courses: shown.nextSteps },
 ].filter((group) => group.courses.length > 0);
+const guideHref = source?.pdfUrl ?? "https://guide.wisc.edu/courses/";
+const noticeLinks = [
+  { href: guideHref, external: true },
+  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
+];
 ---
 
 <section class="where-to-start" id="where-to-start" data-where-to-start>
   <style is:inline set:html={whereToStartCss} />
   <h2>{t(m.heading)}</h2>
   <p class="wts-line">{t(m.line)}</p>
-  {groups.length === 0 && (
-    <p class="wts-empty">{t(m.empty, { count: fewestLater })}</p>
-  )}
+  {groups.length === 0 && <p class="wts-empty">{t(m.empty)}</p>}
   {groups.map((group) => (
     <>
       {group.heading !== undefined && <h3>{group.heading}</h3>}
@@ -54,5 +67,36 @@ const groups = [
       </div>
     </>
   ))}
-  {groups.length > 0 && <p class="wts-note">{t(m.note)}</p>}
+  {groups.length > 0 && (
+    <>
+      <details class="wts-fold" data-where-to-start-method>
+        <summary>
+          <span>{t(m.howCounted)}</span>
+          <Icon name="chevron-down" size={16} />
+        </summary>
+        <p>{t(m.method)}</p>
+        <p>{t(m.methodOptions)}</p>
+      </details>
+      <p class="wts-notice">
+        <RichText message={t(m.notice)} links={noticeLinks} />
+      </p>
+      {source !== undefined && (
+        <SourceAttribution
+          links={[
+            {
+              label: t(m.citation, { year: source.academicYear }),
+              href: source.pdfUrl,
+              external: true,
+            },
+            {
+              label: t(m.savedCopy),
+              href: savedGuideHref(source.archiveUrl, undefined),
+              external: false,
+            },
+          ]}
+          report={{ entityKind: "subject", ...report }}
+        />
+      )}
+    </>
+  )}
 </section>

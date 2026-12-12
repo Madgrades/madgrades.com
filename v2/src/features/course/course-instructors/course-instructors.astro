@@ -3,6 +3,7 @@ import { t } from "../../../i18n/i18n.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
+import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 
 interface Props {
   instructors: readonly InstructorSummary[];
@@ -203,17 +204,6 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
     border-radius: 2px;
   }
 
-  .ci-badge {
-    flex-shrink: 0;
-    padding: 0.1rem 0.45rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    line-height: 1.4;
-    color: var(--color-accent-text);
-    background: var(--color-accent);
-    border-radius: 999px;
-  }
-
   .ci-meta {
     display: flex;
     flex-wrap: wrap;
@@ -224,44 +214,8 @@ const tiles = instructorTilesMarkup(instructors, selectedId, {
   }
 
   .ci-chart {
-    display: block;
-    width: 100%;
-    height: auto;
     margin-top: auto;
     padding-top: var(--space-1);
-  }
-
-  .ci-mid {
-    stroke: var(--color-border);
-    stroke-width: 1;
-    stroke-dasharray: 2 2;
-    opacity: 0.7;
-  }
-
-  .ci-base {
-    stroke: var(--color-divider);
-    stroke-width: 1;
-  }
-
-  .ci-bar {
-    fill: var(--color-chart-hist-bar);
-  }
-
-  .ci-bar.top {
-    fill: var(--color-chart-hist-bar-peak);
-  }
-
-  .ci-grade {
-    text-anchor: middle;
-    font-size: 9px;
-    font-weight: 500;
-    fill: var(--color-chart-axis);
-  }
-
-  .ci-grade.top {
-    font-weight: 800;
-    fill: var(--color-chart-hist-label-peak);
-    text-decoration: underline;
   }
 
   .ci-more-toggle {

@@ -82,22 +82,34 @@ describe("isMet", () => {
 describe("stillNeeded", () => {
   it("is empty once met", () => {
     expect(stillNeeded(cs540, ticks("standing:graduate-professional"))).toEqual(
-      [],
+      { groups: [], otherWays: [] },
     );
   });
 
-  it("lists the open group of the closest way, the Guide's first on a tie", () => {
-    const needed = stillNeeded(cs540, ticks("COMP SCI 300", "MATH 340"));
-    expect(needed).toEqual([[course("STAT 311"), course("STAT 324")]]);
+  it("follows the course route the student has ticked, never the standing", () => {
+    // Ticking only COMP SCI 300 on COMP SCI 540 used to say "Still needed:
+    // graduate/professional standing", the way with the fewest open groups.
+    const needed = stillNeeded(cs540, ticks("COMP SCI 300"));
+    expect(needed.groups).toEqual([
+      [course("MATH 320"), course("MATH 340")],
+      [course("STAT 311"), course("STAT 324")],
+    ]);
+    expect(needed.otherWays).toEqual([standing]);
   });
 
-  it("follows the course route when it is as close as another", () => {
+  it("follows the Guide's first way when nothing is ticked", () => {
+    const needed = stillNeeded(cs540, ticks());
+    expect(needed.groups).toHaveLength(3);
+    expect(needed.otherWays).toEqual([standing]);
+  });
+
+  it("follows the closest of the ways the student has ticked in", () => {
     const route = any(
-      all(course("A 1"), any(course("B 1"), course("B 2"))),
+      all(course("A 1"), course("A 2"), course("A 3")),
       all(course("C 1"), course("C 2")),
     );
-    expect(stillNeeded(route, ticks("A 1"))).toEqual([
-      [course("B 1"), course("B 2")],
+    expect(stillNeeded(route, ticks("A 1", "C 1")).groups).toEqual([
+      [course("C 2")],
     ]);
   });
 
@@ -106,7 +118,11 @@ describe("stillNeeded", () => {
       all(any(course("A 1"), course("A 2")), course("B 1")),
       ticks(),
     );
-    expect(needed).toEqual([[course("A 1"), course("A 2")], [course("B 1")]]);
+    expect(needed.groups).toEqual([
+      [course("A 1"), course("A 2")],
+      [course("B 1")],
+    ]);
+    expect(needed.otherWays).toEqual([]);
   });
 });
 

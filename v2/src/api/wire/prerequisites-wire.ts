@@ -1,5 +1,6 @@
 import type { JsonObject, JsonValue } from "@bufbuild/protobuf";
 import type {
+  GuideCitation,
   LaterKind,
   PrerequisitesView,
 } from "../../domain/prerequisites/prerequisites-view.ts";
@@ -15,7 +16,10 @@ import {
   type PrerequisiteCourse,
   type ShowCoursePrerequisitesPageResponse,
 } from "../../gen/madgrades/v2/course_prerequisites_page_pb.ts";
-import { CourseRequisites_ParseCoverage as Coverage } from "../../gen/madgrades/v2/requisites_pb.ts";
+import {
+  type CatalogSource,
+  CourseRequisites_ParseCoverage as Coverage,
+} from "../../gen/madgrades/v2/requisites_pb.ts";
 import type {
   ShowSubjectPageResponse,
   StartingCourse as WireStartingCourse,
@@ -255,16 +259,21 @@ export function prerequisitesViewFromWire(
         },
       ];
     }),
-    citation:
-      source === undefined || source.url === ""
-        ? undefined
-        : {
-            academicYear: source.academicYear,
-            pdfUrl: source.url,
-            archiveUrl: source.archiveUrl,
-            page: source.page > 0 ? source.page : undefined,
-          },
+    citation: citationFromWire(source),
   };
+}
+
+function citationFromWire(
+  source: CatalogSource | undefined,
+): GuideCitation | undefined {
+  return source === undefined || source.url === ""
+    ? undefined
+    : {
+        academicYear: source.academicYear,
+        pdfUrl: source.url,
+        archiveUrl: source.archiveUrl,
+        page: source.page > 0 ? source.page : undefined,
+      };
 }
 
 function startingCourseFromWire(wire: WireStartingCourse): StartingCourse[] {
@@ -290,5 +299,6 @@ export function whereToStartFromWire(
   return {
     starting: page.startingCourses.flatMap(startingCourseFromWire),
     nextSteps: page.nextSteps.flatMap(startingCourseFromWire),
+    source: citationFromWire(page.startingCoursesSource),
   };
 }

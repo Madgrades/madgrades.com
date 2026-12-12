@@ -82,7 +82,9 @@ describe("PrerequisitesPage", () => {
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=1958"',
     );
-    expect(html).toContain("Guide (page 1958)");
+    expect(html).toContain(
+      'courses.pdf#page=1958" target="_blank" rel="noopener noreferrer">Guide</a>',
+    );
     expect(html).toContain('aria-label="PSYCH 202"');
     expect(html).toContain("Show the Guide&#39;s exact wording");
     for (const label of banned) {

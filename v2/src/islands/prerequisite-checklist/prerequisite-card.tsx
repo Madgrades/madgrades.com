@@ -1,5 +1,5 @@
-import { gpaGrades as grades } from "../../domain/grades/grades.ts";
 import type { CardData } from "./checklist-props.ts";
+import { MiniGradeChart } from "./mini-grade-chart.tsx";
 
 /** The card's code: the subject in red, the number in ink. */
 function Code({ listing }: { readonly listing: string }) {
@@ -9,33 +9,6 @@ function Code({ listing }: { readonly listing: string }) {
       <span className="pq-subject">{listing.slice(0, space)}</span>{" "}
       {listing.slice(space + 1)}
     </span>
-  );
-}
-
-/**
- * A course's A to F grades as 7 small bars, all alike, on one 0 to 100%
- * scale so cards compare side by side.
- */
-function Bars({ card }: { readonly card: CardData }) {
-  if (card.bars === undefined) {
-    return null;
-  }
-  return (
-    <div className="pq-bars" role="img" aria-label={card.barsLabel}>
-      {card.bars.map((share, index) => (
-        <span className="pq-bar-slot" key={grades[index]}>
-          <span
-            className="pq-bar"
-            style={{
-              height: share === 0 ? "0" : `max(2px, ${String(share * 100)}%)`,
-            }}
-          />
-          <span className="pq-grade" aria-hidden="true">
-            {grades[index]}
-          </span>
-        </span>
-      ))}
-    </div>
   );
 }
 
@@ -82,16 +55,16 @@ export function PrerequisiteCard({
       <span className="pq-top">
         {code}
         {checked ? (
-          <span className="pq-chip is-taken">{tick.takenLabel}</span>
+          <span className="card-badge">{tick.takenLabel}</span>
         ) : chip === undefined ? null : (
-          <span className="pq-chip">{chip}</span>
+          <span className="card-badge is-quiet">{chip}</span>
         )}
       </span>
       {card.title === undefined ? null : (
         <span className="pq-title">{card.title}</span>
       )}
       {note === undefined ? null : <span className="pq-note">{note}</span>}
-      <Bars card={card} />
+      <MiniGradeChart grades={card.grades} label={card.barsLabel} />
       {metLabel === undefined ? null : (
         <span className="pq-met">{metLabel}</span>
       )}
@@ -152,9 +125,7 @@ export function ConditionCard({
     <>
       <span className="pq-top">
         <span className="pq-kind">{kind}</span>
-        {checked ? (
-          <span className="pq-chip is-taken">{tick.takenLabel}</span>
-        ) : null}
+        {checked ? <span className="card-badge">{tick.takenLabel}</span> : null}
       </span>
       <span className="pq-condition">{label}</span>
       <span className="pq-note">{confirm}</span>

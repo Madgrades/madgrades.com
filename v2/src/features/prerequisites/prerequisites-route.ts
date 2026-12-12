@@ -2,6 +2,8 @@ import type { AstroGlobal } from "astro";
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { isFlagOn } from "../../site/flags/flag-evaluation.ts";
 import { loadChrome } from "../../site/load-chrome.ts";
+import { byCode } from "../../domain/terms/term.ts";
+import { termName } from "../../i18n/term-name.ts";
 import type { PrerequisitesView } from "../../domain/prerequisites/prerequisites-view.ts";
 import { loadPrerequisites } from "./load-prerequisites.ts";
 
@@ -9,6 +11,9 @@ import { loadPrerequisites } from "./load-prerequisites.ts";
 export interface PrerequisitesPageData {
   readonly view: PrerequisitesView;
   readonly chrome: Awaited<ReturnType<typeof loadChrome>>;
+  /** The terms the cards' grades span, such as Fall 1996 to Spring 2026. */
+  readonly gradeRange:
+    { readonly first: string; readonly last: string } | undefined;
 }
 
 /**
@@ -29,16 +34,25 @@ export async function prerequisitesRoute(
     astro.clientAddress,
     astro.locals.apiTiming,
   );
-  const [chrome, route] = await Promise.all([
+  const [chrome, route, terms] = await Promise.all([
     loadChrome(api),
     loadPrerequisites(api, segment, label, astro.url.search),
+    api.terms(),
   ]);
+  const first = [...terms.values()].sort(byCode)[0];
   switch (route.kind) {
     case "not-found":
       return astro.rewrite("/404");
     case "moved":
       return astro.redirect(route.location, 301);
     case "ready":
-      return { view: route.view, chrome };
+      return {
+        view: route.view,
+        chrome,
+        gradeRange:
+          first === undefined || chrome.updatedTerm === undefined
+            ? undefined
+            : { first: termName(first), last: chrome.updatedTerm },
+      };
   }
 }

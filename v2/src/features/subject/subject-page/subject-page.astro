@@ -478,7 +478,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     </section>
   )}
 
-  {whereToStart !== undefined && <WhereToStart whereToStart={whereToStart} />}
+  {whereToStart !== undefined && (
+    <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
+  )}
 
   {allRows.length > 0 && (
     <section class="catalog" id="courses">

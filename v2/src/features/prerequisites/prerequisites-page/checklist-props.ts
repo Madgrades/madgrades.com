@@ -1,5 +1,4 @@
-import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { sharesOf } from "../../../domain/grades/grades.ts";
+import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import type {
   Condition,
@@ -17,7 +16,6 @@ import type {
   ConditionData,
   RequirementSection,
 } from "../../../islands/prerequisite-checklist/checklist-props.ts";
-import { gradeSparkMessages } from "../../../ui/grade-spark/grade-spark.messages.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 const genEdNames = {
@@ -91,7 +89,7 @@ export function conditionCopy(condition: Condition): ConditionData {
 /** A course card's drawing: its link, bars and their label. */
 export function cardData(card: CourseCard): CardData {
   const { course, grades } = card;
-  const top = mostCommonGrade(grades);
+  const chart = miniGradeChart(grades);
   return {
     key: card.key,
     listing: card.listing,
@@ -102,12 +100,16 @@ export function cardData(card: CourseCard): CardData {
         : card.hasPage
           ? prerequisitesPath(course)
           : coursePath(course),
-    bars:
-      grades.kind === "graded"
-        ? sharesOf(grades.counts).map((share) => share.share)
-        : undefined,
+    grades,
     barsLabel:
-      top === undefined ? "" : t(gradeSparkMessages.label, { grade: top }),
+      chart === undefined
+        ? ""
+        : t(chart.few ? m.barsLabelFew : m.barsLabel, {
+            code: card.listing,
+            grade: chart.top,
+            percent: Math.round(chart.topShare * 100),
+            count: chart.total,
+          }),
   };
 }
 
@@ -119,7 +121,10 @@ function nodes(tree: Requirement): readonly Requirement[] {
 }
 
 /** The island's props for a course's prerequisites page. */
-export function checklistProps(view: PrerequisitesView): ChecklistProps {
+export function checklistProps(
+  view: PrerequisitesView,
+  gradeRange: { readonly first: string; readonly last: string } | undefined,
+): ChecklistProps {
   const code = view.codes[0] ?? "";
   const trees = [
     ...(view.requirement.kind === "understood" ? [view.requirement.tree] : []),
@@ -195,7 +200,14 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
       laterHeading: t(m.laterHeading),
       laterCount: t(m.laterListCount, { count: view.later.length }),
       laterMetCount,
-      laterNone: t(m.laterNone),
+      laterNone: t(m.laterNone, {
+        year: view.citation?.academicYear ?? "",
+        code,
+      }),
+      otherWays: t(m.otherWays),
+      otherCourses: t(m.otherCourses),
+      gradeRange:
+        gradeRange === undefined ? undefined : t(m.gradeRange, gradeRange),
       showAllLater: t(m.showAllLater, { count: view.later.length }),
       requirementMet: t(m.requirementMet),
     },

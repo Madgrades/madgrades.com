@@ -1,4 +1,5 @@
 import type { Grades } from "../grades/grades.ts";
+import type { GuideCitation } from "./prerequisites-view.ts";
 
 /**
  * A course on a subject's "Where to start", with how much it leads to.
@@ -20,6 +21,8 @@ export interface StartingCourse {
 export interface WhereToStart {
   readonly starting: readonly StartingCourse[];
   readonly nextSteps: readonly StartingCourse[];
+  /** The Guide edition the requisites come from, with no page. */
+  readonly source: GuideCitation | undefined;
 }
 
 /** Fewest courses a course must lead to before it's worth suggesting. */
@@ -41,6 +44,7 @@ export function isSuggested(course: StartingCourse): boolean {
 /** A subject's "Where to start" with only the courses worth suggesting. */
 export function suggestedOnly(whereToStart: WhereToStart): WhereToStart {
   return {
+    ...whereToStart,
     starting: whereToStart.starting.filter(isSuggested),
     nextSteps: whereToStart.nextSteps.filter(isSuggested),
   };

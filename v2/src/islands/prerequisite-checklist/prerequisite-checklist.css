@@ -32,42 +32,16 @@
   color: var(--color-text-muted);
 }
 
+.pq-range {
+  margin: calc(var(--space-2) * -1) 0 0;
+}
+
 .pq-head .is-clear {
   margin-left: auto;
 }
 
-.pq-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.pq-more {
   align-self: flex-start;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  font: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-tint);
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    opacity var(--duration-fast);
-}
-
-.pq-pill:hover {
-  background: var(--color-button-hover);
-}
-
-.pq-pill:active {
-  opacity: 0.75;
-}
-
-.pq-pill:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
 }
 
 .pq-grid {
@@ -127,38 +101,6 @@
   gap: var(--space-1) var(--space-2);
 }
 
-.pq-chip {
-  flex-shrink: 0;
-  align-self: flex-start;
-  padding: 0.1rem 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--color-chip-text);
-  text-decoration: none;
-  background: var(--color-chip-bg);
-  border-radius: 999px;
-}
-
-.pq-chip.is-taken {
-  color: var(--color-accent-text);
-  background: var(--color-accent);
-}
-
-.pq-chip.is-done {
-  color: var(--color-accent-text);
-  background: var(--color-badge-ok);
-}
-
-.pq-chip.is-option {
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-a.pq-chip:hover {
-  text-decoration: underline;
-}
-
 .pq-card {
   position: relative;
   display: flex;
@@ -179,8 +121,10 @@ a.pq-chip:hover {
   cursor: pointer;
 }
 
-.pq-card.is-tickable:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .pq-card.is-tickable:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .pq-card.is-tickable:active {
@@ -193,6 +137,9 @@ a.pq-chip:hover {
   outline-offset: 2px;
 }
 
+/* After the hover rule and as specific, so a ticked card keeps its tint
+   while hovered, as a selected instructor tile does. */
+.pq-card.is-tickable.is-taken,
 .pq-card.is-taken {
   background: var(--color-accent-soft);
   box-shadow: inset 0 0 0 2px var(--color-accent);
@@ -239,10 +186,6 @@ a.pq-chip:hover {
 }
 
 .pq-title {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   font-family: var(--font-serif);
   font-size: var(--font-size-sm);
   line-height: 1.3;
@@ -259,7 +202,6 @@ a.pq-chip:hover {
 
 .pq-condition {
   overflow-wrap: anywhere;
-  hyphens: auto;
   font-size: var(--font-size-sm);
   font-weight: 700;
   line-height: 1.3;
@@ -278,46 +220,9 @@ a.pq-chip:hover {
   color: var(--color-badge-ok);
 }
 
-.pq-bars {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  align-items: end;
-  height: 52px;
+.pq-card .mgc {
   margin-top: auto;
-  padding-top: var(--space-2);
-  border-bottom: 1px solid var(--color-divider);
-}
-
-.pq-bar-slot {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  height: 100%;
-}
-
-.pq-bar {
-  width: 62%;
-  background: var(--color-chart-hist-bar);
-  border-radius: 2px 2px 0 0;
-}
-
-.pq-grade {
-  position: absolute;
-  top: 100%;
-  padding-top: 2px;
-  font-size: 9px;
-  font-weight: 500;
-  color: var(--color-chart-axis);
-}
-
-.pq-card:has(.pq-bars) {
-  padding-bottom: calc(var(--space-3) + 12px);
-}
-
-.pq-card:has(.pq-bars):has(.pq-met) .pq-met {
-  margin-top: 14px;
+  padding-top: var(--space-1);
 }
 
 .pq-exclusions {
@@ -350,6 +255,16 @@ a.pq-chip:hover {
   margin-top: var(--space-2);
   font-weight: 600;
   color: var(--color-accent);
+}
+
+.pq-result-line.is-other-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 .pq-needed {
@@ -401,15 +316,10 @@ a.pq-chip:hover {
   .pq-card {
     padding: var(--space-2) var(--space-3);
   }
-
-  .pq-card:has(.pq-bars) {
-    padding-bottom: calc(var(--space-2) + 12px);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pq-card,
-  .pq-pill {
+  .pq-card {
     transition: none;
   }
 }

@@ -6,7 +6,10 @@ import {
   writeTicks,
 } from "../../api/browser/prerequisite-ticks.ts";
 import { isMet, stillNeeded } from "../../domain/prerequisites/checklist.ts";
-import type { Requirement } from "../../domain/prerequisites/requirement.ts";
+import {
+  isLeaf,
+  type Requirement,
+} from "../../domain/prerequisites/requirement.ts";
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
 import type { ChecklistProps, LaterData } from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
@@ -39,7 +42,7 @@ function Result({
   readonly notice: ComponentChildren;
 }) {
   const { labels, ticks } = context;
-  const needed = stillNeeded(tree, ticks);
+  const { groups: needed, otherWays } = stillNeeded(tree, ticks);
   const met = needed.length === 0;
   const status = (() => {
     if (ticks.size === 0) {
@@ -57,13 +60,23 @@ function Result({
           {needed.map((group, index) => (
             <li key={index} className="pq-chips">
               {group.map((option, optionIndex) => (
-                <span key={optionIndex} className="pq-chip is-option">
+                <span key={optionIndex} className="card-badge is-quiet">
                   {optionLabel(option, context)}
                 </span>
               ))}
             </li>
           ))}
         </ul>
+        {otherWays.length === 0 ? null : (
+          <p className="pq-result-line pq-chips is-other-ways">
+            <span>{labels.otherWays}</span>
+            {otherWays.map((way, index) => (
+              <span key={index} className="card-badge is-quiet">
+                {isLeaf(way) ? optionLabel(way, context) : labels.otherCourses}
+              </span>
+            ))}
+          </p>
+        )}
       </>
     );
   })();
@@ -124,6 +137,9 @@ function Later({
           <span className="pq-hint">{labels.laterCount}</span>
         ) : null}
       </div>
+      {later.length > 0 && labels.gradeRange !== undefined ? (
+        <p className="pq-hint pq-range">{labels.gradeRange}</p>
+      ) : null}
       {later.length === 0 ? (
         <p className="pq-empty">{labels.laterNone}</p>
       ) : (
@@ -149,7 +165,7 @@ function Later({
           {!expanded && later.length > laterPreview ? (
             <button
               type="button"
-              className="pq-pill"
+              className="button pq-more"
               data-js-only
               onClick={() => {
                 setExpanded(true);
@@ -212,7 +228,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
               </span>
               <button
                 type="button"
-                className="pq-pill is-clear"
+                className="button is-clear"
                 data-js-only
                 onClick={() => {
                   writeTicks(new Set());
@@ -223,6 +239,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
             </>
           ) : null}
         </div>
+        {requirement.kind === "understood" &&
+        labels.gradeRange !== undefined ? (
+          <p className="pq-hint pq-range">{labels.gradeRange}</p>
+        ) : null}
         {requirement.kind === "understood" ? (
           <>
             <RequirementTree node={requirement.tree} context={context} />
@@ -232,13 +252,13 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 <span className="pq-chips">
                   {props.exclusions.map((card) =>
                     card.href === undefined ? (
-                      <span key={card.key} className="pq-chip is-option">
+                      <span key={card.key} className="card-badge is-quiet">
                         {card.listing}
                       </span>
                     ) : (
                       <a
                         key={card.key}
-                        className="pq-chip is-option"
+                        className="card-badge is-quiet"
                         href={card.href}
                       >
                         {card.listing}

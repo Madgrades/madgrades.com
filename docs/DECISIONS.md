@@ -909,8 +909,11 @@ a new entry, not an edit.
   leaves the browser, so nothing about a student's record reaches
   Madgrades. Conditions such as standing or a program are ticked by the
   student ("You confirm this"); nothing is inferred. "Still needed"
-  follows the way to meet the requirement with the fewest open groups,
-  the Guide's first on a tie. Every page says, at the top and under the
+  follows the way the student has ticked something in, the one with the
+  fewest open groups among those, and the Guide's first way only when
+  nothing is ticked, so a standing or program is never offered as still
+  needed while a course route has ticks (#719 review); the other ways
+  are named on one "Or instead:" line. Every page says, at the top and under the
   result, that it is not official and points to the Guide page, DARS and
   an advisor.
 - **"Where to start" ranks by what a course leads to, computed in
@@ -925,3 +928,23 @@ a new entry, not an edit.
   site leaves out graduate courses (numbered 700 and up), which rank only
   for lack of other candidates, and courses leading to fewer than 3
   others: `isSuggested` in `v2/src/domain/prerequisites/starting-course.ts`.
+  api-v2 also leaves out courses whose every way needs graduate or
+  professional standing (Madgrades/api.madgrades.com#291), and orders
+  ties by course number so equals don't read as ranked.
+- **"Where to start" keeps its count of later courses and explains it
+  behind a fold** (2026-12-11, #731). The count gives each option of a
+  "one of" requirement full credit, so a course that is one of six
+  options counts the same as one every student must take. Counting only
+  required links was the other choice, but most upper-level UW courses
+  also allow "or graduate/professional standing" or "or declared in"
+  a program, so almost no course is required on every way and the
+  section would be empty in most subjects. The card says what the
+  number is ("255 later courses build on it, in 33 subjects", never
+  "Leads to"), the line under the heading has no "most" or rank words,
+  and "Show how this is counted" (DESIGN.md "Details behind Show...")
+  says how a course is counted, that options each count and that a
+  bigger number isn't "required". The section cites the Guide edition
+  and Madgrades' saved copy through `SourceAttribution`, with Report a
+  data issue. The prerequisites page's counts are direct (the courses
+  the requirement names, the courses that name it) and use different
+  words ("courses named", "courses it leads to").

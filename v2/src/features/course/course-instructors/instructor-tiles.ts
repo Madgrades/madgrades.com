@@ -1,22 +1,9 @@
-import { mostCommonGrade } from "../../../domain/course/course-cues.ts";
-import { sharesOf } from "../../../domain/grades/grades.ts";
+import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
+import { miniGradeChartMarkup } from "../../../ui/mini-grade-chart/mini-grade-chart.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
-
-// Every mini bar chart shares the same 0 to 100% vertical scale so tiles
-// compare honestly side by side.
-const chartWidth = 182;
-const chartHeight = 80;
-const plotTop = 4;
-const plotHeight = 60;
-const baselineY = plotTop + plotHeight;
-const midY = plotTop + plotHeight / 2;
-const labelY = 77;
-const slotWidth = chartWidth / 7;
-const barWidth = 18;
 
 /** Where a tile's links go, from the course page's filters. */
 export interface TileLinks {
@@ -37,30 +24,16 @@ function yearsLabel(instructor: InstructorSummary): string | undefined {
 }
 
 function miniChart(instructor: InstructorSummary): Markup | undefined {
-  const shares =
-    instructor.grades.kind === "graded"
-      ? sharesOf(instructor.grades.counts)
-      : [];
-  const top = mostCommonGrade(instructor.grades);
-  if (shares.length === 0 || top === undefined) {
+  const chart = miniGradeChart(instructor.grades);
+  if (chart === undefined) {
     return undefined;
   }
-  const topShare = shares.find((s) => s.grade === top)?.share ?? 0;
   const label = t(m.chartLabel, {
     name: instructor.name,
-    grade: top,
-    percent: Math.round(topShare * 100),
+    grade: chart.top,
+    percent: Math.round(chart.topShare * 100),
   });
-  const marks = shares.map((s, index) => {
-    const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-    const isTop = s.grade === top ? " top" : "";
-    const bar =
-      h > 0
-        ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2" class="ci-bar${isTop}"/>`
-        : undefined;
-    return markup`${bar}<text x="${coordinate(index * slotWidth + slotWidth / 2)}" y="${labelY}" class="ci-grade${isTop}">${s.grade}</text>`;
-  });
-  return markup`<svg class="ci-chart" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><title>${label}</title><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${marks}</svg>`;
+  return miniGradeChartMarkup(chart, label, "ci-chart");
 }
 
 /**
@@ -83,6 +56,6 @@ export function instructorTilesMarkup(
     const focusLabel = active
       ? t(m.showingLabel, { name: instructor.name })
       : t(m.filterLabel, { name: instructor.name });
-    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="ci-badge">${showing}</span>` : undefined}</div>${meta}${miniChart(instructor)}</article>`;
+    return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="card-badge">${showing}</span>` : undefined}</div>${meta}${miniChart(instructor)}</article>`;
   })}`;
 }

@@ -23,8 +23,7 @@ export const prerequisitesPageMessages = {
   },
   beforeCount: /*i18n*/ {
     id: "prerequisites.beforeCount",
-    message:
-      "{count, plural, one {course before it} other {courses before it}}",
+    message: "{count, plural, one {course named} other {courses named}}",
     comment:
       "Label beside a big number: how many courses the requirement names",
   },
@@ -41,18 +40,11 @@ export const prerequisitesPageMessages = {
     comment: "Bold first sentence of the warning on prerequisites pages",
   },
   noticeBody: /*i18n*/ {
-    id: "prerequisites.noticeBody",
-    message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide (page {page})</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
-    comment:
-      "Warning on prerequisites pages; <0> links to the Guide's PDF, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
-  },
-  noticeBodyNoPage: /*i18n*/ {
     id: "prerequisites.noticeBodyNoPage",
     message:
       "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
     comment:
-      "Warning on prerequisites pages when the Guide's page is unknown; links as in the other version",
+      "Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising",
   },
   beforeIt: /*i18n*/ {
     id: "prerequisites.beforeIt",
@@ -131,6 +123,34 @@ export const prerequisitesPageMessages = {
     id: "prerequisites.stillNeededOne",
     message: "Still needed: one of these",
   },
+  otherWays: /*i18n*/ {
+    id: "prerequisites.otherWays",
+    message: "Or instead:",
+    comment:
+      "Before the other ways to meet a requirement than the one followed, such as a class standing",
+  },
+  otherCourses: /*i18n*/ {
+    id: "prerequisites.otherCourses",
+    message: "another set of courses",
+    comment:
+      "One of the other ways to meet a requirement, when it's a set of courses",
+  },
+  barsLabel: /*i18n*/ {
+    id: "prerequisites.barsLabel",
+    message:
+      "{code} grades: most common {grade}, {percent}% of {count, plural, one {# A to F grade} other {# A to F grades}}",
+  },
+  barsLabelFew: /*i18n*/ {
+    id: "prerequisites.barsLabelFew",
+    message:
+      "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}",
+  },
+  gradeRange: /*i18n*/ {
+    id: "prerequisites.gradeRange",
+    message: "Grades: {first} to {last}",
+    comment:
+      "The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026",
+  },
   stillNeededEach: /*i18n*/ {
     id: "prerequisites.stillNeededEach",
     message: "Still needed: one from each line",
@@ -162,8 +182,8 @@ export const prerequisitesPageMessages = {
       "Counting {code} and what you checked, the requirement is met for {count, plural, one {# of these} other {# of these}}.",
   },
   laterNone: /*i18n*/ {
-    id: "prerequisites.laterNone",
-    message: "No course lists it yet.",
+    id: "prerequisites.laterNoneInGuide",
+    message: "No course in the {year} Guide lists {code} as a requirement.",
   },
   showAllLater: /*i18n*/ {
     id: "prerequisites.showAllLater",

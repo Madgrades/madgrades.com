@@ -15,7 +15,7 @@ const pages = [
     // 641 KB since the fixture carries each term's PDF page and CSV lines,
     // as a release does, so every term has a citation row (684 KB on the
     // beta). 700 since each of its instructor tiles and course sparks says
-    // how many grades it rests on (#724), about 1 KB more.
+    // how many grades it rests on (#724), about 3 KB more.
     maxRawKb: 700,
     maxRenderMs: 25,
   },

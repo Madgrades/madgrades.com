@@ -533,4 +533,58 @@ test.describe("search", { tag: "@journey:search" }, () => {
       page.mouse.click(box.x + box.width / 2, box.y + box.height / 2),
     ]);
   });
+
+  // The field's styles load with the page; only the results and open
+  // states wait for the island's script. On a slow phone a tap before the
+  // island hydrates must still find the styled box, not a bare input.
+  test("a tap before the search box hydrates finds it already styled", async ({
+    page,
+    browserName,
+  }, info) => {
+    test.skip(browserName !== "chromium", "throttles the CPU through CDP");
+    const phone = info.project.name === "phone";
+    const looks = async (): Promise<string> => {
+      if (phone) {
+        await page.getByRole("link", { name: "Search courses" }).click();
+      }
+      const input = page.locator("header .search-box-input");
+      await expect(input).toBeVisible();
+      return input.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [
+          style.height,
+          style.borderRadius,
+          style.backgroundColor,
+          style.paddingLeft,
+          style.fontSize,
+        ].join(" ");
+      });
+    };
+
+    await page.goto("/subjects");
+    await page.waitForFunction(() =>
+      document.querySelector("header astro-island:not([ssr])"),
+    );
+    const hydrated = await looks();
+
+    // The island's script never arrives, on a CPU six times slower.
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    await page.route(/search-box[^/]*\.js$/, (route) => route.abort());
+    await page.goto("/subjects", { waitUntil: "domcontentloaded" });
+    expect(await looks()).toBe(hydrated);
+    // And it is the designed box, not an unstyled input that both loads
+    // happen to share: its height and padding are the site's own.
+    const bare = await page.evaluate(() => {
+      const input = document.createElement("input");
+      input.type = "search";
+      document.body.append(input);
+      const style = getComputedStyle(input);
+      return { height: style.height, padding: style.paddingLeft };
+    });
+    const [height, , , padding] = hydrated.split(" ");
+    expect(height).not.toBe(bare.height);
+    expect(padding).not.toBe(bare.padding);
+    await expect(page.locator("header astro-island[ssr]")).toHaveCount(1);
+  });
 });

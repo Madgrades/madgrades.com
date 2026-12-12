@@ -28,7 +28,7 @@ test.describe(
       await expect(
         page.locator(".subjects-directory .directory-row:visible").first(),
       ).toContainText("Computer Sciences");
-      await expect(page.locator("[data-subjects-count]")).toContainText(
+      await expect(page.locator("[data-local-count]")).toContainText(
         "1 matching subject",
       );
       expect(requests).toEqual([]);
@@ -37,13 +37,13 @@ test.describe(
       await expect(
         page.locator(".subjects-directory .directory-row:visible"),
       ).toHaveCount(0);
-      await expect(page.locator("[data-subjects-empty]")).toBeVisible();
+      await expect(page.locator("[data-local-empty]")).toBeVisible();
       expect(requests).toEqual([]);
 
-      await page.locator("[data-subjects-clear]").click();
+      await page.locator("[data-local-clear]").click();
       await expect(page).toHaveURL(/\/subjects$/);
       await expect(input).toBeFocused();
-      await expect(page.locator("[data-subjects-empty]")).toBeHidden();
+      await expect(page.locator("[data-local-empty]")).toBeHidden();
       const restored = await page
         .locator(".subjects-directory .directory-row:visible")
         .count();
@@ -125,7 +125,7 @@ test.describe(
 
       await page.goto("/subjects");
       const countText = await page
-        .locator("[data-subjects-count]")
+        .locator("[data-local-count]")
         .textContent();
       expect(countText?.trim()).toMatch(/^\d+ subjects?$/);
       expect(countText).not.toContain("A to Z");

@@ -19,11 +19,51 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await row.locator("[data-flag-page]").click();
 
     await expect(page).toHaveURL(/\/majors$/);
+    // The link reads its name, then the school offering it.
     await page
-      .getByRole("link", { name: "Computer Sciences, BS", exact: true })
+      .getByRole("link", { name: /^Computer Sciences, BS\b/ })
+      .first()
       .click();
     await expect(page).toHaveURL(computerSciences);
     await expect(page.locator("h1")).toHaveText("Computer Sciences, BS");
+  });
+
+  test("list majors like the other directories, with a filter that marks what matched", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    await page.goto("/majors");
+    await expect(page.locator("h1")).toHaveText("Majors");
+    await expect(
+      page.getByRole("navigation", { name: "Jump to a letter" }),
+    ).toBeVisible();
+    const filter = page.getByRole("searchbox", { name: "Filter majors" });
+    await filter.fill("computr sci");
+    await expect(page).toHaveURL(/\/majors\?q=computr\+sci$/);
+    const rows = page.locator(".majors-directory li:not([hidden])");
+    const row = rows.filter({ hasText: "Computer Sciences, BS" });
+    await expect(row).toHaveCount(1);
+    await expect(row.locator("[data-row-name] mark")).toHaveText([
+      "Computer",
+      "Sci",
+    ]);
+    // "sci" also starts "Science" in the school under the name.
+    await expect(row.locator("[data-row-note] mark")).toHaveText(["Sci"]);
+    await expect(page.locator("[data-local-count]")).toContainText(
+      /matching major/,
+    );
+    await filter.fill("engineering college");
+    const engineering = rows.filter({ hasText: "Aerospace Engineering, BS" });
+    await expect(engineering.locator("[data-row-note] mark")).toHaveText([
+      "College",
+      "Engineering",
+    ]);
+    await filter.fill("zzzz");
+    await expect(page.getByText("No majors found.")).toBeVisible();
   });
 
   test("show a major's groups as course cards, with one notice", async ({

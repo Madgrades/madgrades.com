@@ -11,7 +11,11 @@ import {
 } from "../../domain/grades/grades.ts";
 import type { CourseCardView } from "../../domain/listing/list-views.ts";
 import { byCode, type Term } from "../../domain/terms/term.ts";
-import { findTermByParam, termPath, termSlug } from "../../domain/terms/term-slug.ts";
+import {
+  findTermByParam,
+  termPath,
+  termSlug,
+} from "../../domain/terms/term-slug.ts";
 import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { queryString } from "../../domain/url/url-params.ts";
 import { classifyTermStatus, type TermStatus } from "./load-terms-index.ts";
@@ -66,7 +70,10 @@ const topCourseLimit = 15;
 const popularSubjectLimit = 10;
 
 function subjectPrefixOf(courseCode: string): string {
-  return courseCode.replace(/\s+\d+[A-Za-z]*$/, "").trim().toUpperCase();
+  return courseCode
+    .replace(/\s+\d+[A-Za-z]*$/, "")
+    .trim()
+    .toUpperCase();
 }
 
 function derivePopularSubjects(
@@ -127,7 +134,9 @@ export async function loadTermPage(
   const { term } = match;
   const status = classifyTermStatus(term, newestGradedCode);
   const chronological = [...termsMap.values()].sort(byCode);
-  const index = chronological.findIndex((candidate) => candidate.code === term.code);
+  const index = chronological.findIndex(
+    (candidate) => candidate.code === term.code,
+  );
   const prevTerm = index > 0 ? chronological[index - 1] : undefined;
   const nextTerm =
     index >= 0 && index + 1 < chronological.length

@@ -3,7 +3,6 @@
 // histogram and no GPA number: A to Z under letters, or one list in another
 // sort.
 import { t } from "../../../i18n/i18n.ts";
-import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import DirectoryChrome, {
   type DirectoryLetterItem,
 } from "../directory-chrome/directory-chrome.astro";
@@ -12,15 +11,10 @@ import {
   sortUrlValue,
   type DirectorySort,
 } from "../directory-sort.ts";
-import type {
-  SubjectDirectoryEntry,
-  SubjectsDirectory,
-} from "../load-subjects-directory.ts";
-import {
-  matchRows,
-  prepareRows,
-} from "../../../domain/text-match/text-match.ts";
-import { formatFilteredCount } from "./subjects-filter.ts";
+import type { SubjectsDirectory } from "../load-subjects-directory.ts";
+import { matchGroups, visibleCount } from "../directory-filter/match-groups.ts";
+import { formatFilteredCount } from "../directory-filter/directory-filter.ts";
+import DirectoryGroups from "../directory-groups/directory-groups.astro";
 import { subjectsPageMessages as m } from "./subjects-page.messages.ts";
 
 interface Props {
@@ -37,51 +31,23 @@ const sortValue = sortUrlValue(sort, defaultSubjectSort);
 const sourceGroups = byLetter
   ? directory.groups
   : [{ letter: "", items: directory.sorted }];
-// The filter matches a subject's code, name and number.
-const subjectFields = (subject: SubjectDirectoryEntry) => [
-  subject.abbreviation,
-  subject.name,
-  subject.code,
-];
-const matches = matchRows(
-  prepareRows(sourceGroups.flatMap((group) => group.items.map(subjectFields))),
+const groups = matchGroups(
+  sourceGroups,
+  (subject) => ({
+    code: subject.abbreviation,
+    name: subject.name,
+    note: "",
+    extra: subject.code,
+  }),
   query,
 );
-let rowIndex = 0;
-const groups = sourceGroups.map((group) => {
-  const groupMatches = matches.slice(rowIndex, rowIndex + group.items.length);
-  rowIndex += group.items.length;
-  const items = group.items.map((subject, index) => {
-    const match = groupMatches[index];
-    return {
-      subject,
-      visible: match !== undefined,
-      marks:
-        match === undefined
-          ? undefined
-          : { code: match.ranges[0] ?? [], name: match.ranges[1] ?? [] },
-    };
-  });
-  return {
-    letter: group.letter,
-    items,
-    visible: items.some((item) => item.visible),
-  };
-});
-const visibleCount = groups.reduce(
-  (sum, group) => sum + group.items.filter((item) => item.visible).length,
-  0,
-);
+const shownCount = visibleCount(groups);
 const countTemplates = {
   all: t(m.subtitle, { count: directory.total }),
   one: t(m.matchingCount, { count: 1 }),
   other: t(m.matchingCount, { count: 0 }),
 };
-const initialSubtitle = formatFilteredCount(
-  visibleCount,
-  query,
-  countTemplates,
-);
+const initialSubtitle = formatFilteredCount(shownCount, query, countTemplates);
 const letterItems: DirectoryLetterItem[] = !byLetter
   ? []
   : groups.map((group) => ({
@@ -97,7 +63,7 @@ const letterItems: DirectoryLetterItem[] = !byLetter
     heading={t(m.heading)}
     subtitle={{
       text: initialSubtitle,
-      dataAttr: "subjects",
+      dataAttr: "local",
       countTemplates,
     }}
     search={{
@@ -110,13 +76,13 @@ const letterItems: DirectoryLetterItem[] = !byLetter
       submitLabel: t(m.searchButton),
       clearLabel: t(m.clear),
       showClear: query !== "",
-      filterKey: "subjects",
+      filterKey: "local",
       keep: sortValue === undefined ? [] : [{ name: "sort", value: sortValue }],
     }}
     letters={letterItems}
     lettersLabel={t(m.jumpNav)}
-    lettersHidden={visibleCount === 0}
-    lettersDataAttr="subjects"
+    lettersHidden={shownCount === 0}
+    lettersDataAttr="local"
     sort={{
       action: "/subjects",
       current: sort,
@@ -125,50 +91,27 @@ const letterItems: DirectoryLetterItem[] = !byLetter
     }}
   />
 
-  <p class="empty" data-subjects-empty hidden={visibleCount > 0}>
-    {t(m.empty)}
-  </p>
-
-  {groups.length > 0 && (
-    <div class="groups">
-      {groups.map((group) => (
-        <section
-          class="group"
-          id={byLetter ? `letter-${group.letter}` : undefined}
-          data-subject-group
-          data-letter={byLetter ? group.letter : undefined}
-          hidden={!group.visible}
-        >
-          {byLetter && <h2 class="group-letter">{group.letter}</h2>}
-          <ol class:list={["index", { ranked: !byLetter }]}>
-            {group.items.map(({ subject, visible, marks }) => (
-              <li
-                data-subject-item
-                data-subject-code={subject.code}
-                hidden={!visible}
-              >
-                <DirectoryRow
-                  name={subject.name}
-                  code={subject.abbreviation}
-                  href={subject.href}
-                  grades={subject.grades}
-                  graded={subject.graded}
-                  activity={subject}
-                  marks={marks}
-                />
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
-  )}
+  <DirectoryGroups
+    empty={t(m.empty)}
+    groups={groups.map((group) => ({
+      letter: byLetter ? group.letter : "",
+      visible: group.visible,
+      rows: group.items.map(({ item: subject, visible, marks }) => ({
+        visible,
+        extra: subject.code,
+        row: {
+          name: subject.name,
+          code: subject.abbreviation,
+          href: subject.href,
+          grades: subject.grades,
+          graded: subject.graded,
+          activity: subject,
+          marks,
+        },
+      })),
+    }))}
+  />
 </div>
-
-<script>
-  import { watchSubjectsFilter } from "./subjects-filter.ts";
-  watchSubjectsFilter();
-</script>
 
 <style>
   .subjects-directory {
@@ -176,57 +119,9 @@ const letterItems: DirectoryLetterItem[] = !byLetter
     padding-bottom: var(--space-8);
   }
 
-  .groups {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .group {
-    scroll-margin-top: var(--space-5);
-  }
-
-  .group-letter {
-    margin: 0 0 var(--space-2);
-    padding-bottom: var(--space-1);
-    font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
-    color: var(--color-link-accent);
-    border-bottom: 1px solid var(--color-divider);
-  }
-
-  .index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* A ranked list reads top to bottom, not across two columns. */
-  .index.ranked {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 44rem;
-  }
-
-  .empty {
-    color: var(--color-text-muted);
-  }
-
-  .group[hidden],
-  .empty[hidden],
-  .index li[hidden] {
-    display: none;
-  }
-
   @media (max-width: 767px) {
     .subjects-directory {
       padding-top: var(--space-4);
-    }
-
-    .index {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

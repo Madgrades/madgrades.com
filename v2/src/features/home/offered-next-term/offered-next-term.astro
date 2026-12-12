@@ -19,35 +19,37 @@ const termLabel = nextTerm === undefined ? undefined : termName(nextTerm);
 const visibleSubjects = subjects.slice(0, 6);
 ---
 
-{nextTerm !== undefined && termLabel !== undefined && visibleSubjects.length > 0 && (
-  <section id={id} class="container offered-next-term">
-    <SectionHeader
-      title={t(m.title, { term: termLabel })}
-      icon="calendar"
-      titleHref={termPath(nextTerm)}
-      action={{
-        label: t(m.all, { term: termLabel }),
-        href: `/search${queryString({ term: nextTerm.code })}`,
-      }}
-    />
-    <ul class="chips">
-      {visibleSubjects.map((subject) => (
-        <li>
-          <a
-            class="chip"
-            href={`/search${queryString({
-              subjects: [subject.code],
-              term: nextTerm.code,
-            })}`}
-          >
-            <span class="abbr course-code">{subject.abbreviation}</span>
-            <span class="name">{subject.name}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
+{nextTerm !== undefined &&
+  termLabel !== undefined &&
+  visibleSubjects.length > 0 && (
+    <section id={id} class="container offered-next-term">
+      <SectionHeader
+        title={t(m.title, { term: termLabel })}
+        icon="calendar"
+        titleHref={termPath(nextTerm)}
+        action={{
+          label: t(m.all, { term: termLabel }),
+          href: `/search${queryString({ term: nextTerm.code })}`,
+        }}
+      />
+      <ul class="chips">
+        {visibleSubjects.map((subject) => (
+          <li>
+            <a
+              class="chip"
+              href={`/search${queryString({
+                subjects: [subject.code],
+                term: nextTerm.code,
+              })}`}
+            >
+              <span class="abbr course-code">{subject.abbreviation}</span>
+              <span class="name">{subject.name}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
 <style>
   .offered-next-term {

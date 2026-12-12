@@ -6,7 +6,10 @@ import type {
 } from "../../../domain/instructor/instructor-timeline.ts";
 import type { InstructorView } from "../../../domain/instructor/instructor-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
-import type { Timeframe, TimeframeSource } from "../../../domain/terms/timeframe.ts";
+import type {
+  Timeframe,
+  TimeframeSource,
+} from "../../../domain/terms/timeframe.ts";
 import InstructorPage from "./instructor-page.astro";
 
 const counts = { A: 3, AB: 0, B: 1, BC: 0, C: 0, D: 0, F: 0 };

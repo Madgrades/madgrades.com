@@ -6,9 +6,11 @@ import { describe, expect, it } from "vitest";
 // per concern, theme tokens only. Review only checks screenshots, so a copy
 // of a shared component that almost fit would land unnoticed; these checks
 // make each kind of fork fail here instead. Each map below lists today's
-// known forks with how many each file holds. The counts only go down: a
-// file with more fails, and a file with fewer fails until its entry is
-// lowered or removed, so a fixed fork can't quietly come back.
+// known forks with how many each file holds. A file over its count fails.
+// A file under it passes, so parallel fixes never conflict here; sweeps
+// lower the counts. Where no shared component exists yet, a file may hold
+// one more per `fork-allowance: #<issue>` comment naming the issue that
+// will remove it.
 const srcDir = fileURLToPath(new URL(".", import.meta.url));
 
 function sourceFiles(pattern: RegExp): string[] {
@@ -57,10 +59,19 @@ const knownIconForks: Readonly<Record<string, number>> = {
   "islands/shortlist-compare/shortlist-compare.tsx": 9,
 };
 
-// A close or remove control: the close icon or a multiplication sign used
-// as one. Chips remove through ui/filter-chips (not counted); popups close
-// through the overlay shell.
-const closeControl = /name="close"|>\s*(?:×|&times;)\s*</g;
+// A close or remove control: the close icon, or a multiplication sign or
+// cross used as one (not MathML's <mo>×</mo>). The components that own
+// closing and removing are not counted.
+const closeControl =
+  /name="close"|(?<!<mo)>\s*(?:×|✕|✖|&times;|&#215;|&#x[dD]7;)\s*<|\{\s*["'](?:×|✕|✖)["']\s*\}/g;
+
+/** Where the shared close and remove controls live. */
+const closeHomes = [
+  "ui/filter-chips/",
+  "ui/filter-sheet/",
+  "ui/overlay-sheet/",
+  "ui/close-button/",
+];
 
 /** Close and remove controls outside their shared component. */
 const knownCloseForks: Readonly<Record<string, number>> = {
@@ -73,8 +84,7 @@ const knownCloseForks: Readonly<Record<string, number>> = {
   "ui/baseline-toggle/baseline-toggle.astro": 1,
   "ui/beta-banner/beta-banner.astro": 1,
   "ui/sponsor-banner/sponsor-banner.astro": 1,
-  // Popups: the overlay audit owns these.
-  "ui/filter-sheet/filter-sheet.astro": 1,
+  // Popups moving to the overlay shell (#809).
   "ui/page-corner/page-corner.astro": 1,
   "ui/share-button/share-drawer.astro": 1,
 };
@@ -114,8 +124,16 @@ const knownChipForks: Readonly<Record<string, number>> = {
 // A literal color: hex with a letter in it or written as a value (issue
 // numbers such as #608 are digits only), a color function, or a named
 // color as a CSS value. Colors come from the theme's tokens.
-const colorLiteral =
-  /(?<![\w&/-])#(?=[0-9a-f]*[a-f])(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|["':]\s*#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(|\b(?:color|background|fill|stroke|border[\w-]*)\s*:\s*(?:white|black)\b/gi;
+const colorLiteral = new RegExp(
+  [
+    String.raw`(?<![\w&/-])#(?=[0-9a-f]*[a-f])(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])`,
+    String.raw`["':]\s*#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])`,
+    String.raw`\s#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\s*[;!]`,
+    String.raw`\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch)\(`,
+    String.raw`\b(?:color|background(?:-color)?|fill|stroke|outline(?:-color)?|border(?:-[a-z]+)*|box-shadow|text-shadow|caret-color|accent-color)\s*:[^;{}"'\n]*(?<![\w-])(?:white|black|red|green|blue|gray|grey|silver|orange|yellow|purple|pink|brown|navy|teal|maroon)(?![\w-])`,
+  ].join("|"),
+  "gi",
+);
 
 /** Files allowed literal colors, and why. */
 const colorHomes: Readonly<Record<string, string>> = {
@@ -136,6 +154,22 @@ function countOf(pattern: RegExp): (text: string) => number {
   return (text) => [...text.matchAll(pattern)].length;
 }
 
+/** How many forks each file may hold: its known count plus its allowances. */
+function overCount(
+  found: Readonly<Record<string, number>>,
+  known: Readonly<Record<string, number>>,
+): string[] {
+  return Object.entries(found).flatMap(([file, count]) => {
+    const allowances = [
+      ...readFileSync(srcDir + file, "utf8").matchAll(/fork-allowance: #\d+/g),
+    ].length;
+    const allowed = (known[file] ?? 0) + allowances;
+    return count > allowed
+      ? [`${file}: ${String(count)}, allowed ${String(allowed)}`]
+      : [];
+  });
+}
+
 const colorFiles = sourceFiles(/\.(astro|tsx|ts|css)$/).filter(
   (file) => !Object.keys(colorHomes).some((home) => file.startsWith(home)),
 );
@@ -145,7 +179,9 @@ describe("shared components", () => {
     ["icons outside ui/icon", markup, countOf(iconSvg), knownIconForks],
     [
       "close and remove controls",
-      markup.filter((file) => !file.startsWith("ui/filter-chips/")),
+      markup.filter(
+        (file) => !closeHomes.some((home) => file.startsWith(home)),
+      ),
       countOf(closeControl),
       knownCloseForks,
     ],
@@ -163,12 +199,12 @@ describe("shared components", () => {
       countOf(colorLiteral),
       knownColorForks,
     ],
-  ] as const)(
-    "%s match the known forks, which only shrink",
-    (_, files, measure, known) => {
-      expect(counts(files, measure)).toEqual(known);
-    },
-  );
+  ] as const)("%s stay within the known forks", (_, files, measure, known) => {
+    expect(
+      overCount(counts(files, measure), known),
+      "Reuse the shared component (CLAUDE.md, UI rule 13). If none exists yet, add a `fork-allowance: #<issue>` comment naming the issue that adds it.",
+    ).toEqual([]);
+  });
 
   it("names only color homes that exist", () => {
     const files = sourceFiles(/./);

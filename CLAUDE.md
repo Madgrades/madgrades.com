@@ -134,20 +134,21 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     the standard parts" in [docs/DESIGN.md](docs/DESIGN.md) (2026-12-11);
     a PR that adds or changes one ticks the checklist in
     `.github/pull_request_template.md`.
-13. Forks fail CI (2026-12-12, #811). `npm run check` runs two guards for
-    rules 1, 2 and 4:
-    - `npm run duplication` (jscpd) fails when `v2/src` gains a copy-pasted
-      block that isn't in `v2/.jscpd-baseline.json`. To see which block,
-      run `npx jscpd --config .jscpd.json --baseline .jscpd-baseline.json`
-      and look for `[NEW]`. Fix it by reusing the shared code. Run
-      `npm run duplication:baseline` only when you edit inside an existing
-      copy or remove one, and say so in the commit body.
-    - `src/shared-components.test.ts` fails on a hand-drawn 24x24 icon
-      outside `ui/icon`, a close or remove "x" outside its shared component,
-      chip or pill styles outside `ui/` and the theme, and colour literals
-      outside the theme. Its lists of known forks only shrink: each PR that
-      removes a fork lowers or deletes that file's entry in the same change.
-      Never raise one to make a check pass.
+13. Forks fail CI (2026-12-12, #811). `npm run check` in `v2/` runs two
+    guards for rules 1, 2 and 4:
+    - `npm run duplication` (jscpd, `scripts/check-duplication.ts`) fails
+      when `v2/src` has a copy-pasted block that `origin/main` doesn't, and
+      prints both places. Reuse the shared code instead. There is no
+      baseline file: jscpd scans main's tree each run.
+    - `src/shared-components.test.ts` fails when a file holds more of a
+      fork than its listed count: a hand-drawn 24x24 icon outside
+      `ui/icon`, a close or remove "x" outside the components that own it,
+      chip or pill styles outside `ui/` and the theme, or a colour literal
+      outside the theme. Where no shared component exists yet (islands
+      can't import `ui/icon`; there is no shared close button yet), a file
+      may hold one more per `fork-allowance: #<issue>` comment naming the
+      issue that removes it. Counts are lowered in sweeps; never raise one
+      to make a check pass.
 
 ## Site v2 rules (2026-12-08)
 - Preact only where the page is dynamic in the browser (islands in

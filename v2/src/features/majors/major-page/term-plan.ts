@@ -38,6 +38,24 @@ const fewestPerTerm = 3;
 /** Semesters in four years, which the plan fits a major into. */
 const terms4Years = 8;
 
+/**
+ * A course numbered 300 or above, which UW numbers as intermediate or
+ * advanced: never in Year 1, as its requisites may be outside the major.
+ */
+const advanced = /\s[3-9]\d\d$/;
+
+/** Year 2 Fall, the first semester a course numbered 300 or above goes in. */
+const firstAdvancedTerm = 2;
+
+/** A semester past any real plan, where the rest go in at once. */
+const guardTerm = 40;
+
+/** One way to meet a slot: the course IDs it takes, and whether one is 300+. */
+interface Way {
+  readonly ids: readonly string[];
+  readonly advanced: boolean;
+}
+
 /** Credits an elective slot stands for, as most UW courses carry. */
 const electiveCredits = 3;
 
@@ -102,8 +120,11 @@ function merged(slots: readonly PlanSlot[]): PlanSlot[] {
         slot.kind !== "course" &&
         other.kind === slot.kind &&
         other.groupId === slot.groupId &&
-        (other.kind !== "elective" ||
-          (slot.kind === "elective" && other.credits === slot.credits)),
+        // Two lines of one group are different choices; only the slots of
+        // one Pick N share their options.
+        (other.kind === "choice"
+          ? slot.kind === "choice" && other.options === slot.options
+          : slot.kind === "elective" && other.credits === slot.credits),
     );
     const same = out[index];
     if (same !== undefined && same.kind !== "course") {
@@ -121,29 +142,32 @@ function merged(slots: readonly PlanSlot[]): PlanSlot[] {
  * the plan never offers it before students usually can take it; an elective
  * needs any one of its courses.
  */
-function waysOf(slot: PlanSlot, groups: readonly GroupSection[]): string[][] {
-  const ids = (option: OptionEntry) =>
-    option.courses.flatMap((course) =>
+function waysOf(slot: PlanSlot, groups: readonly GroupSection[]): Way[] {
+  const way = (courses: readonly CourseEntry[]): Way => ({
+    ids: courses.flatMap((course) =>
       course.courseId === undefined ? [] : [course.courseId],
-    );
+    ),
+    advanced: courses.some((course) => advanced.test(course.listing)),
+  });
   switch (slot.kind) {
     case "course":
-      return [slot.course.courseId === undefined ? [] : [slot.course.courseId]];
+      return [way([slot.course])];
     case "choice":
-      return slot.options.slice(0, 1).map(ids);
+      return slot.options.slice(0, 1).map((option) => way(option.courses));
     case "elective":
       return (groups.find((group) => group.id === slot.groupId)?.lines ?? [])
         .flat()
-        .map(ids);
+        .map((option) => way(option.courses));
   }
 }
 
 /**
  * One possible plan through a major, a semester at a time from Year 1 Fall:
  * every fixed course, a slot for each choice a group asks for, and a
- * 3-credit slot per 3 credits of electives, in at most eight semesters. A
- * slot goes in the first semester after the fixed courses its requisites
- * name, three a semester or as many as fit the major in four years, fixed
+ * 3-credit slot per 3 credits of electives. A slot goes in the first
+ * semester after the fixed courses its requisites name (any one, for "one
+ * of" requisites), and a course numbered 300 or above no earlier than Year
+ * 2; three a semester, or as many as fit the major in four years, fixed
  * courses and choices before electives. Courses whose
  * requisites name each other, such as MUS PERF 423 and 425, don't hold each
  * other back. Requisites on courses the plan doesn't fix are left to the
@@ -178,39 +202,58 @@ export function termPlan(
         : [],
     ),
   );
-  const earlier = new Map<string, string[]>();
+  // A course waits for every fixed course it requires, and for one of the
+  // fixed courses it needs one of.
+  const required = new Map<string, string[]>();
+  const oneOf = new Map<string, string[]>();
   for (const link of links) {
-    if (link.kind !== "concurrent" && fixed.has(link.earlierId)) {
-      earlier.set(link.courseId, [
-        ...(earlier.get(link.courseId) ?? []),
-        link.earlierId,
-      ]);
+    if (link.kind === "concurrent" || !fixed.has(link.earlierId)) {
+      continue;
     }
+    const into = link.kind === "required" ? required : oneOf;
+    into.set(link.courseId, [
+      ...(into.get(link.courseId) ?? []),
+      link.earlierId,
+    ]);
   }
+  const before = (id: string) => [
+    ...(required.get(id) ?? []),
+    ...(oneOf.get(id) ?? []),
+  ];
   const reaches = (from: string, to: string): boolean => {
     const visited = new Set<string>();
-    const stack = [...(earlier.get(from) ?? [])];
+    const stack = before(from);
     for (let id = stack.pop(); id !== undefined; id = stack.pop()) {
       if (id === to) {
         return true;
       }
       if (!visited.has(id)) {
         visited.add(id);
-        stack.push(...(earlier.get(id) ?? []));
+        stack.push(...before(id));
       }
     }
     return false;
   };
   const termOf = new Map<string, number>();
-  const ready = (ways: readonly string[][], term: number) =>
+  const done = (earlierId: string, id: string, term: number) => {
+    const at = termOf.get(earlierId);
+    return (at !== undefined && at < term) || reaches(earlierId, id);
+  };
+  const ready = (ways: readonly Way[], term: number) =>
     ways.length === 0 ||
-    ways.some((way) =>
-      way.every((id) =>
-        (earlier.get(id) ?? []).every((before) => {
-          const at = termOf.get(before);
-          return (at !== undefined && at < term) || reaches(before, id);
+    ways.some(
+      (way) =>
+        (!way.advanced || term >= firstAdvancedTerm) &&
+        way.ids.every((id) => {
+          const any = oneOf.get(id) ?? [];
+          return (
+            (required.get(id) ?? []).every((earlierId) =>
+              done(earlierId, id, term),
+            ) &&
+            (any.length === 0 ||
+              any.some((earlierId) => done(earlierId, id, term)))
+          );
         }),
-      ),
     );
   const order = [
     ...slots.filter((slot) => slot.kind !== "elective"),
@@ -218,12 +261,11 @@ export function termPlan(
   ];
   const ways = new Map(order.map((slot) => [slot, waysOf(slot, groups)]));
   // Three a semester, or more when a major has more than 24 to fit in four
-  // years; whatever its requisites hold past Year 4 Spring goes there.
+  // years. A requisite chain longer than that runs past Year 4.
   const perTerm = Math.max(
     fewestPerTerm,
     Math.ceil(order.length / terms4Years),
   );
-  const lastTerm = terms4Years - 1;
   const terms: PlanSlot[][] = [];
   const left = new Set(order);
   for (let term = 0; left.size > 0; term++) {
@@ -231,7 +273,9 @@ export function termPlan(
     for (const slot of order) {
       if (
         left.has(slot) &&
-        (term >= lastTerm ||
+        // Every fixed course is placed in time, so a slot always becomes
+        // ready; past the guard the rest go in at once all the same.
+        (term >= guardTerm ||
           (placed.length < perTerm && ready(ways.get(slot) ?? [], term)))
       ) {
         placed.push(slot);

@@ -78,7 +78,7 @@ msgstr "{codes} Distribución de calificaciones y GPA promedio de UW-Madison a l
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryAllLines"
-msgstr "{count, plural, =2 {Las dos partes, una a elegir} other {Las # partes, algunas a elegir}}"
+msgstr "{count, plural, =2 {Las dos partes, con una elección} other {Las # partes, con una elección}}"
 
 #. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
 #. js-lingui-explicit-id
@@ -467,17 +467,17 @@ msgstr "{gpa} últ. 5 años"
 msgid "gradeChart.barGrades"
 msgstr "{grade}: {share} ({count, plural, one {# calificación} other {# calificaciones}})"
 
+#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceMore"
+msgstr "{group}: {count, plural, one {uno} other {#}} de {first}, {second} o {rest, plural, one {# más} other {# más}}"
+
 #. Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.slotChoice"
 msgstr "{group}: {count, plural, one {uno} other {#}} de {options}"
-
-#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {options} names the two most taken, like 'MATH 320, 340'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotChoiceMore"
-msgstr "{group}: {count, plural, one {uno} other {#}} de {options} o {rest, plural, one {# más} other {# más}}"
 
 #. Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options
 #. js-lingui-explicit-id
@@ -898,12 +898,6 @@ msgstr "Un curso posterior cuenta cuando sus requisitos en la Guía nombran este
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
 msgstr "Una línea que dice \"N.º 4 en UW por matrícula en 2025–26\" debajo del gráfico de calificaciones de un curso, sobre sus etiquetas de la Guide."
-
-#. Heading of the section that lays a major's courses out semester by semester
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "Un orden posible que cumple los requisitos"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -3553,6 +3547,12 @@ msgstr "Uno de estos cursos"
 msgid "prerequisites.oneOption"
 msgstr "Una opción"
 
+#. Heading of the section that lays a major's courses out semester by semester
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
+msgstr "Un orden posible"
+
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
@@ -3563,7 +3563,7 @@ msgstr "solo {count, plural, one {# calificación} other {# calificaciones}}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.orderScope"
-msgstr "Solo los cursos de esta carrera. Tu título también pide educación general y otros requisitos; consulta tu <0>Degree Audit (DARS)</0>."
+msgstr "Solo los cursos de esta carrera y solo los requisitos entre ellos. Tu título también pide educación general y otros requisitos; consulta tu <0>Degree Audit (DARS)</0>."
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id

@@ -50,7 +50,7 @@ export const majorPageMessages = {
   summaryAllLines: /*i18n*/ {
     id: "majorPage.summaryAllLines",
     message:
-      "{count, plural, =2 {Both parts, one a choice} other {All # parts, some a choice}}",
+      "{count, plural, =2 {Both parts, with a choice} other {All # parts, with a choice}}",
     comment:
       "Overview rule for a requirement whose every part is needed, where some parts let you choose a course",
   },
@@ -88,14 +88,14 @@ export const majorPageMessages = {
   },
   orderHeading: /*i18n*/ {
     id: "majorPage.orderHeading",
-    message: "A possible order that meets the requisites",
+    message: "One possible order",
     comment:
       "Heading of the section that lays a major's courses out semester by semester",
   },
   orderScope: /*i18n*/ {
     id: "majorPage.orderScope",
     message:
-      "Only this major's courses. Your degree also needs general education and other requirements; see your <0>Degree Audit (DARS)</0>.",
+      "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements; see your <0>Degree Audit (DARS)</0>.",
     comment:
       "Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page",
   },
@@ -114,9 +114,9 @@ export const majorPageMessages = {
   slotChoiceMore: /*i18n*/ {
     id: "majorPage.slotChoiceMore",
     message:
-      "{group}: {count, plural, one {one} other {#}} of {options}, or {rest, plural, one {# other} other {# others}}",
+      "{group}: {count, plural, one {one} other {#}} of {first}, {second}, or {rest, plural, one {# other} other {# others}}",
     comment:
-      "Places in one semester of the order for courses you choose from a long list; {count} is how many; {options} names the two most taken, like 'MATH 320, 340'",
+      "Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'",
   },
   slotChoiceOptions: /*i18n*/ {
     id: "majorPage.slotChoiceOptions",

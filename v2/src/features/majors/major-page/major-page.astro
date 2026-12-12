@@ -5,11 +5,7 @@
 // as compact rows. A choice shows its 3 most taken courses first and folds
 // the rest; the catalog is cited below.
 import type { MajorView } from "../../../domain/program/major.ts";
-import {
-  formatAndList,
-  formatList,
-  formatOrList,
-} from "../../../i18n/format.ts";
+import { formatAndList, formatOrList } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 import Icon from "../../../ui/icon/icon.astro";
@@ -54,9 +50,12 @@ const ruleText = (group: GroupSection): string => {
     case "all":
       // "Take all of these" would hide a line's choice, so a group with
       // one counts its lines instead ("Take both"), each choice boxed.
-      return group.lines.some((line) => line.length > 1)
-        ? t(m.ruleAllLines, { count: group.lines.length })
-        : t(m.ruleAll);
+      // One line of choices is a pick: "Pick one", never "Take all 1".
+      return group.lines.length === 1 && (group.lines[0]?.length ?? 0) > 1
+        ? t(m.ruleCourses, { count: 1 })
+        : group.lines.some((line) => line.length > 1)
+          ? t(m.ruleAllLines, { count: group.lines.length })
+          : t(m.ruleAll);
     case "courses":
       return t(m.ruleCourses, { count: group.rule.count });
     case "credits":
@@ -121,16 +120,18 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     });
   }
   const named = 3;
+  const labels = optionLabels(slot.options.slice(0, named));
   return slot.options.length <= named
     ? t(m.slotChoice, {
         group: slot.heading,
         count: slot.count,
-        options: formatOrList(optionLabels(slot.options)),
+        options: formatOrList(labels),
       })
     : t(m.slotChoiceMore, {
         group: slot.heading,
         count: slot.count,
-        options: formatList(optionLabels(slot.options.slice(0, 2))),
+        first: labels[0] ?? "",
+        second: labels[1] ?? "",
         rest: slot.options.length - 2,
       });
 };
@@ -188,29 +189,31 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
         />
       </p>
       <ol class="terms">
-        {plan.map((term) => (
-          <li class="term">
-            <span class="term-label">
-              {t(m.term, { year: term.year, season: term.season })}
-            </span>
-            <ul class="slots">
-              {term.slots.map((slot) => (
-                <li>
-                  {slot.kind === "course" ? (
-                    <SubjectChip
-                      label={slot.course.codes[0] ?? slot.course.listing}
-                      href={slot.course.href}
-                    />
-                  ) : (
-                    <a class="slot" href={`#${slot.groupId}`} data-major-slot>
-                      {slotText(slot)}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
+        {plan
+          .filter((term) => term.slots.length > 0)
+          .map((term) => (
+            <li class="term">
+              <span class="term-label">
+                {t(m.term, { year: term.year, season: term.season })}
+              </span>
+              <ul class="slots">
+                {term.slots.map((slot) => (
+                  <li>
+                    {slot.kind === "course" ? (
+                      <SubjectChip
+                        label={slot.course.codes[0] ?? slot.course.listing}
+                        href={slot.course.href}
+                      />
+                    ) : (
+                      <a class="slot" href={`#${slot.groupId}`} data-major-slot>
+                        {slotText(slot)}
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
       </ol>
     </section>
   )}
@@ -372,7 +375,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     gap: var(--space-6);
     padding-top: var(--space-5);
     padding-bottom: var(--space-8);
-    max-width: 48rem;
   }
 
   .back {
@@ -572,7 +574,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
 
   .term {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
+    grid-template-columns: 7rem minmax(0, 1fr);
     gap: var(--space-3);
     align-items: baseline;
     padding: var(--space-2) 0;

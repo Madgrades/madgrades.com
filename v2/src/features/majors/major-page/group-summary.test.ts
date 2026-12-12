@@ -52,6 +52,12 @@ describe("groupSummary", () => {
     ).toEqual({ kind: "allLines", count: 2 });
   });
 
+  it("reads one line of choices as a pick", () => {
+    expect(
+      groupSummary(group({ kind: "all" }, [[option("A"), option("B")]])),
+    ).toEqual({ kind: "pick", count: 1, total: 2, pairs: false });
+  });
+
   it("says how many of how many for a pick", () => {
     expect(
       groupSummary(group({ kind: "courses", count: 1 }, singles(5))),

@@ -163,7 +163,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const order = page.locator("[data-major-order]");
     await expect(order).toContainText("Year 1 Fall");
     await expect(order).toContainText(
-      "Only this major's courses. Your degree also needs general education and other requirements",
+      "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements",
     );
     await expect(
       order.locator("[data-major-slot]").filter({ hasText: "Linear Algebra" }),

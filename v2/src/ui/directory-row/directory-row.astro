@@ -20,7 +20,7 @@ interface Props {
   wrap?: boolean | undefined;
   /**
    * On a phone, run the code into the name's first line rather than above
-   * it, for long lists such as a major's courses.
+   * it, for long lists such as a major's courses. The name always wraps.
    */
   inlineCode?: boolean | undefined;
 }
@@ -39,7 +39,10 @@ const inline = code !== undefined && inlineCode === true;
   {inline ? (
     <span class="inline-label">
       <span class="code course-code">{code}</span>{" "}
-      <span class:list={["name", { wrap }]}>{name}</span>
+      <span class="label">
+        <span class="name wrap">{name}</span>
+        {note !== undefined && <span class="note">{note}</span>}
+      </span>
     </span>
   ) : (
     <>
@@ -182,6 +185,14 @@ const inline = code !== undefined && inlineCode === true;
 
     .inline-label .name {
       font-size: 1rem;
+    }
+
+    .inline-label .label {
+      display: inline;
+    }
+
+    .inline-label .note {
+      display: block;
     }
 
     .has-code .name {

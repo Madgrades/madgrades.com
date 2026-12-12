@@ -464,16 +464,16 @@ msgstr ""
 msgid "gradeChart.barGrades"
 msgstr ""
 
+#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceMore"
+msgstr ""
+
 #. Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.slotChoice"
-msgstr ""
-
-#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {options} names the two most taken, like 'MATH 320, 340'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.slotChoiceMore"
 msgstr ""
 
 #. Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options
@@ -894,12 +894,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr ""
-
-#. Heading of the section that lays a major's courses out semester by semester
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
 msgstr ""
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
@@ -3548,6 +3542,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.oneOption"
+msgstr ""
+
+#. Heading of the section that lays a major's courses out semester by semester
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderHeading"
 msgstr ""
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.

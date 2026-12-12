@@ -154,7 +154,16 @@ describe("termPlan", () => {
     expect(names(plan)).toEqual([["A", "choice:math"]]);
   });
 
-  it("fits a major in four years, however many courses it asks for", () => {
+  it("fits many courses into four years, more than three a semester", () => {
+    const many = Array.from({ length: 30 }, (_, index) => [
+      option(`C${String(index)}`),
+    ]);
+    const plan = termPlan([group("core", { kind: "all" }, many)], []);
+    expect(plan).toHaveLength(8);
+    expect(plan[0]?.slots).toHaveLength(4);
+  });
+
+  it("runs a requisite chain past Year 4 rather than cramming it", () => {
     const chain = Array.from({ length: 10 }, (_, index) => `C${String(index)}`);
     const plan = termPlan(
       [
@@ -163,14 +172,56 @@ describe("termPlan", () => {
           { kind: "all" },
           chain.map((listing) => [option(listing)]),
         ),
-        group("e", { kind: "credits", count: 60 }, [[option("E")]]),
       ],
       chain
         .slice(1)
         .map((listing, index) => required(listing, `C${String(index)}`)),
     );
-    expect(plan).toHaveLength(8);
-    expect(names(plan).at(-1)).toContain("C9");
+    expect(names(plan)).toEqual(chain.map((listing) => [listing]));
+  });
+
+  it("waits for any one of a course's one-of requisites", () => {
+    const plan = termPlan(
+      [
+        group("core", { kind: "all" }, [
+          [option("A")],
+          [option("B")],
+          [option("C")],
+        ]),
+      ],
+      [
+        { courseId: "C", earlierId: "A", kind: "one-of" },
+        { courseId: "C", earlierId: "B", kind: "one-of" },
+        required("B", "A"),
+      ],
+    );
+    expect(names(plan)).toEqual([["A"], ["B", "C"]]);
+  });
+
+  it("puts a course numbered 300 or above no earlier than Year 2", () => {
+    const plan = termPlan(
+      [
+        group("core", { kind: "all" }, [
+          [option("MATH 221")],
+          [option("MATH 421")],
+        ]),
+      ],
+      [],
+    );
+    expect(names(plan)).toEqual([["MATH 221"], [], ["MATH 421"]]);
+  });
+
+  it("keeps two choices of one group apart", () => {
+    const plan = termPlan(
+      [
+        group("core", { kind: "all" }, [
+          [option("A"), option("B")],
+          [option("C"), option("D")],
+        ]),
+      ],
+      [],
+    );
+    expect(names(plan)).toEqual([["choice:core", "choice:core"]]);
   });
 
   it("is empty with fewer than two slots", () => {

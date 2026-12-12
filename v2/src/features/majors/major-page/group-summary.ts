@@ -32,6 +32,10 @@ export function groupSummary(group: GroupSection): GroupSummary {
   const pairs = options.some((option) => option.courses.length > 1);
   switch (group.rule.kind) {
     case "all": {
+      // One line of choices is a pick, never "All 1 parts".
+      if (group.lines.length === 1 && options.length > 1) {
+        return { kind: "pick", count: 1, total: options.length, pairs };
+      }
       if (group.lines.some((line) => line.length > 1)) {
         return { kind: "allLines", count: group.lines.length };
       }

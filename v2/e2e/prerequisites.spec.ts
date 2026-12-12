@@ -53,7 +53,7 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(psych403);
     await page.goBack();
     await expect(page.locator("[data-prereq-notice]")).toHaveText(
-      "Not official. Check the Guide and your Degree Audit (DARS) before you enroll.",
+      "Not official. Check UW-Madison's course catalog (the Guide) and your Degree Audit (DARS) before you enroll.",
     );
     await expect(
       page.getByRole("link", { name: "academic advisor" }),

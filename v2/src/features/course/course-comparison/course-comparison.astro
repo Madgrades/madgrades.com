@@ -5,6 +5,7 @@
 // per-course filters (2-column tonal row on desktop, shared bottom sheet from
 // quick-pills on phones). The second course's choices live in
 // `course2InstructorId` and `course2TermCode`.
+import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
@@ -93,7 +94,15 @@ const courses = [first, second].map((data, index) => {
   const sourcesBlock = {
     ...selectionSourcesBlock({
       selection: {
-        label: t(m.sourcesScope, { course: title, selection }),
+        // The range beside it names the semesters, so with nothing picked
+        // the heading names whose grades, as the course page's does.
+        label: t(m.sourcesScope, {
+          course: title,
+          selection:
+            instructorId === undefined && termCode === undefined
+              ? t(coursePageMessages.allInstructors)
+              : selection,
+        }),
         // A term filter already names its term.
         range: termCode === undefined ? range : undefined,
         grades: data.view.grades,
@@ -237,11 +246,7 @@ const columns = [
   },
 ];
 
-const minifiedCss = courseComparisonCss
-  .replace(/\s+/g, " ")
-  .replace(/ ?([{}:;,>]) ?/g, "$1")
-  .replaceAll(";}", "}")
-  .trim();
+const minifiedCss = minifyCss(courseComparisonCss);
 ---
 
 <style is:inline set:html={minifiedCss} />

@@ -31,13 +31,13 @@ export const whereToStartMessages = {
   notice: /*i18n*/ {
     id: "whereToStart.notice",
     message:
-      "Madgrades reads the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
+      "Madgrades interprets UW-Madison's course catalog (the Guide) automatically and can make mistakes. Check the official <0>catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll.",
     comment:
       "Warning under Where to start: links to the Guide, the Degree Audit and advising",
   },
   citation: /*i18n*/ {
     id: "whereToStart.citation",
-    message: "{year} Guide",
+    message: "UW's {year} course catalog",
     comment: "Source link to the Guide edition the prerequisites come from",
   },
   savedCopy: /*i18n*/ {

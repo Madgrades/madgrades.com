@@ -14,11 +14,22 @@ describe("TimeframePopover", () => {
     });
     expect(html).toContain("<details");
     expect(html).toContain("Last 5 yrs Avg GPA");
-    expect(html).toContain('href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"');
-    expect(html).toContain('href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"');
-    expect(html).toContain('href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"');
+    expect(html).toContain(
+      'href="/timeframe?to=all&amp;back=%2Fcourses%2Fgxsj"',
+    );
+    expect(html).toContain(
+      'href="/timeframe?to=5y&amp;back=%2Fcourses%2Fgxsj"',
+    );
+    expect(html).toContain(
+      'href="/timeframe?to=10y&amp;back=%2Fcourses%2Fgxsj"',
+    );
     expect(html).toContain('data-timeframe-choice="5y" aria-current="true"');
     expect(html).toContain("Applies across the site.");
+    // An overlay menu whose choices come back to this page, so a choice
+    // replaces the page's own history entry, not the menu's.
+    expect(html).toContain("data-overlay-menu");
+    expect(html.match(/<a [^>]*data-timeframe-choice[^>]*>/g)).toHaveLength(3);
+    expect(html.match(/<a [^>]*data-overlay-reload[^>]*>/g)).toHaveLength(3);
   });
 
   it("leaves all presets unselected when a custom range is active", async () => {

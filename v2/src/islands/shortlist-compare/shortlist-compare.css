@@ -461,8 +461,8 @@
   min-width: 0;
   height: 32px;
   min-height: 0;
-  background-color: var(--color-tint);
   border-radius: 999px;
+  background-color: var(--color-tint);
   transition:
     background-color var(--duration-fast),
     color var(--duration-fast),

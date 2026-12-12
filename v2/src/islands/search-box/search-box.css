@@ -117,8 +117,7 @@
   color: var(--color-text-faint);
 }
 
-.search-box-submit,
-.search-box-clear {
+.search-box-submit {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -136,15 +135,21 @@
   width: 2.6em;
 }
 
-.search-box-submit svg,
-.search-box-clear svg {
+.search-box-submit svg {
   display: block;
 }
 
-/* The ✕ sits left of the submit button while there are words. */
-.search-box-clear {
+/* The ✕ (islands/close-button) sits left of the submit button while there
+   are words, as tall as the field. */
+.search-box .search-box-clear {
+  position: absolute;
+  top: 0;
   right: 2.6em;
+  bottom: 0;
   width: 2.4em;
+  min-width: 0;
+  min-height: 0;
+  color: var(--color-text-faint);
 }
 
 .search-box:has(.search-box-clear) .search-box-input {

@@ -12,6 +12,8 @@ import { betaWelcomeKey } from "./src/site/whats-new/whats-new-seen.ts";
 const baseURL = process.env.BASE_URL ?? "http://localhost:4321";
 const hermetic = process.env.E2E_HERMETIC === "true";
 const ci = process.env.CI !== undefined;
+/** The page budgets, which time server renders (the `budget` project). */
+const budgetSpec = "e2e/page-budget.spec.ts";
 // Against a deployed site, such as the beta, every browser is one of our
 // checks: it carries the staging cookie, so the beta serves it rather than
 // sending it to madgrades.com, and the check key, so its pages never spend
@@ -58,8 +60,20 @@ export default defineConfig({
       : {},
   },
   projects: [
-    { name: "desktop", use: { viewport: { width: 1366, height: 900 } } },
-    { name: "phone", use: { ...devices["Pixel 7"] } },
+    {
+      name: "desktop",
+      use: { viewport: { width: 1366, height: 900 } },
+      testIgnore: budgetSpec,
+    },
+    { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: budgetSpec },
+    // Render times are only comparable on an idle server: with the other
+    // specs' browsers rendering pages alongside, PSYCH 202's fastest warm
+    // render took twice as long (#703). So the budgets run last, alone.
+    {
+      name: "budget",
+      testMatch: budgetSpec,
+      dependencies: ["desktop", "phone"],
+    },
   ],
   webServer: {
     // The hermetic run's settings come from scripts/e2e.ts, not v2/.env.

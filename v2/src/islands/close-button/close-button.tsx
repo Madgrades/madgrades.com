@@ -8,7 +8,7 @@ import {
   closeGlyphSize,
   type CloseButtonSize,
 } from "../../ui/primitives/close-button/close-button-size.ts";
-import { iconShapes } from "../../ui/primitives/icon/icon-shapes.ts";
+import { closeShape } from "../../ui/primitives/icon/icon-shapes.ts";
 
 interface CloseButtonProps {
   readonly size: CloseButtonSize;
@@ -49,7 +49,7 @@ export function CloseButton({
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: iconShapes.close }}
+        dangerouslySetInnerHTML={{ __html: closeShape }}
       />
     </button>
   );

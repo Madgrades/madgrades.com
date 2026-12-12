@@ -1617,12 +1617,6 @@ msgstr "Clear search"
 msgid "sponsor.dismiss"
 msgstr "Close"
 
-#. Accessible label for the close button of a menu shown as a sheet on phones.
-#. js-lingui-explicit-id
-#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
-msgid "overlayMenu.close"
-msgstr "Close"
-
 #. Accessible label for closing the Share drawer
 #. js-lingui-explicit-id
 #: src/ui/share-button/share-button.messages.ts
@@ -1632,6 +1626,12 @@ msgstr "Close"
 #. js-lingui-explicit-id
 #: src/ui/page-corner/page-corner.messages.ts
 msgid "pageCorner.close"
+msgstr "Close"
+
+#. Accessible label for the close button of a menu shown as a sheet on phones.
+#. js-lingui-explicit-id
+#: src/ui/overlay-sheet/overlay-menu-head.messages.ts
+msgid "overlayMenu.close"
 msgstr "Close"
 
 #. Accessible name of the x button that hides the beta or new-design bar above the header for 30 days

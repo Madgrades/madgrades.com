@@ -34,7 +34,7 @@ const pages = [
   {
     name: "subject COMP SCI with students enrolled each term (Labs)",
     path: "/subjects/266/computer-sciences",
-    // 541 KB on 2026-12-12 (62.6 KB gzipped): the folded chart's table and
+    // 541 KB on 2026-12-12 (62.6 KB gzipped): the chart's table and
     // citation list add about 2.4 KB per term over its 41 terms, as the
     // course chart's do.
     labs: "subject-enrollment",

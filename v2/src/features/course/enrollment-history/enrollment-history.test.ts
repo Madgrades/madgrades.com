@@ -73,11 +73,11 @@ async function render(
 }
 
 describe("EnrollmentHistory", () => {
-  it("starts folded behind a plain toggle", async () => {
+  it("is a section shown directly, headed by its title", async () => {
     const html = await render();
-    expect(html).toMatch(/<details class="enrollment-history"[^>]*>/);
-    expect(html).not.toMatch(/<details[^>]*\sopen/);
-    expect(html).toContain("Show students enrolled each term");
+    expect(html).toMatch(/<section class="enrollment-history"[^>]*>/);
+    expect(html).not.toContain('<details class="enrollment-history');
+    expect(html).toMatch(/<h2[^>]*>Students enrolled each term<\/h2>/);
     expect(html).toContain("Students enrolled each term");
     expect(html).toContain("Fall and spring, Spring 2024 to Fall 2025");
   });
@@ -236,17 +236,16 @@ describe("EnrollmentHistory", () => {
       { term: term(1252), students: undefined, missing: "not-offered" },
       { term: term(1254), students: 2806, soFar: false },
     ];
-    const html = await render(gaps, "en", sources, term(1222), "subject");
+    const html = await render(gaps, "en", sources, undefined, "subject");
     expect(html).toContain(
-      "Students enrolled in the subject&#39;s courses, from the Registrar&#39;s Departmental Instructional Report.",
+      "Students in this subject&#39;s courses each fall and spring, from the Registrar&#39;s Departmental Instructional Reports.",
     );
     expect(html).toMatch(
       /aria-label="This counts every student in the sections of the subject.{1,6}s courses\. A course listed under more than one subject counts once here, with all of its students\./,
     );
     expect(html).toContain("No courses offered");
-    expect(html).toContain(
-      "Instructional Reports first count this subject&#39;s students in Spring 2024",
-    );
+    expect(html).not.toContain("Instructional Reports start");
+    expect(html).not.toContain("Instructional Reports first count");
     expect(html).not.toContain("the course&#39;s sections");
     expect(html).not.toContain("this course&#39;s");
   });

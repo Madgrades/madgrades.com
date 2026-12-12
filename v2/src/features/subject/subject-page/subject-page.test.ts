@@ -488,13 +488,18 @@ describe("SubjectPage students enrolled each term (Labs)", () => {
     expect(html).not.toContain("Students enrolled");
   });
 
-  it("folds the subject's chart below the course list and GPA by term", async () => {
+  it("shows the subject's chart below the course list and GPA by term", async () => {
     const html = await render({ view, enrollment, latestTermCode: 1254 });
     const chart = html.indexOf("data-enrollment-history");
     expect(chart).toBeGreaterThan(html.indexOf('id="courses"'));
     expect(chart).toBeGreaterThan(html.indexOf('id="gpa-by-term"'));
-    expect(html).toContain("Show students enrolled each term");
-    expect(html).toContain("Students enrolled in the subject&#39;s courses");
+    expect(html).not.toContain('<details class="enrollment-history');
+    expect(html).toMatch(/<h2[^>]*>Students enrolled each term<\/h2>/);
+    expect(html.match(/Students enrolled each term<\/h2>/g)).toHaveLength(1);
+    expect(html).toContain(
+      "Students in this subject&#39;s courses each fall and spring",
+    );
+    expect(html).not.toContain("Instructional Reports start");
     expect(html.match(/class="eh-bar/g)).toHaveLength(2);
     expect(html).toContain(
       'data-csv-filename="computer-sciences-students-enrolled"',

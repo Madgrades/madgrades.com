@@ -2364,12 +2364,6 @@ msgstr "Ocultar comparación de los últimos 5 años"
 msgid "course.hideLast5Years"
 msgstr "Ocultar superposición de últimos 5 años"
 
-#. The same toggle once the enrollment chart is open; closes it
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.hide"
-msgstr "Ocultar estudiantes inscritos cada semestre"
-
 #. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
@@ -2500,12 +2494,6 @@ msgstr "Informe de instrucción {pages}"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.countsStart"
 msgstr "Los Informes de instrucción cuentan por primera vez a los estudiantes de este curso en {first}; el GPA por semestre de arriba empieza en {gpaFirst}."
-
-#. Under a subject's enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this subject's students in Fall 2012; GPA by term above starts in Fall 2010.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.subjectCountsStart"
-msgstr "Los Informes de instrucción cuentan por primera vez a los estudiantes de esta materia en {first}; el GPA por semestre de arriba empieza en {gpaFirst}."
 
 #. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
 #. js-lingui-explicit-id
@@ -4215,12 +4203,6 @@ msgstr "Mostrar menos"
 msgid "whereToStart.howCounted"
 msgstr "Mostrar cómo se cuenta"
 
-#. Toggle on a course or subject page that opens a chart of how many students enrolled in the course, or the subject's courses, each semester
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.show"
-msgstr "Mostrar estudiantes inscritos cada semestre"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showWording"
@@ -4432,17 +4414,17 @@ msgstr "Estudiantes inscritos en una materia"
 msgid "enrollmentHistory.definition"
 msgstr "Estudiantes inscritos en las secciones del curso, según el Departmental Instructional Report de la Oficina de Registro."
 
-#. One line under a subject's enrollment chart saying what it counts
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.subjectDefinition"
-msgstr "Estudiantes inscritos en los cursos de la materia, según el Departmental Instructional Report de la Oficina de Registro."
-
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
 msgstr "Estudiantes calificados / año"
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
+msgstr "Estudiantes de los cursos de esta materia cada otoño y primavera, según los Departmental Instructional Reports de la Oficina de Registro."
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

@@ -2364,12 +2364,6 @@ msgstr "隐藏近 5 年对比"
 msgid "course.hideLast5Years"
 msgstr "隐藏近 5 年叠加"
 
-#. The same toggle once the enrollment chart is open; closes it
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.hide"
-msgstr "隐藏每学期选课人数"
-
 #. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
 #. js-lingui-explicit-id
 #: src/ui/beta-banner/beta-banner.messages.ts
@@ -2500,12 +2494,6 @@ msgstr "教学报告 {pages}"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.countsStart"
 msgstr "教学报告从 {first} 起才统计本课程的学生；上方的每学期 GPA 从 {gpaFirst} 开始。"
-
-#. Under a subject's enrollment chart when it starts later than the GPA by term chart above because the Registrar's reports have no student count for the earlier semesters, such as 'Instructional Reports first count this subject's students in Fall 2012; GPA by term above starts in Fall 2010.'
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.subjectCountsStart"
-msgstr "教学报告从 {first} 起才统计本学科的学生；上方的每学期 GPA 从 {gpaFirst} 开始。"
 
 #. Under the enrollment chart when it starts later than the GPA by term chart above because the Registrar's Departmental Instructional Reports only go back to Fall 2006, such as 'Instructional Reports start in Fall 2006; GPA by term above starts in Fall 1996.'
 #. js-lingui-explicit-id
@@ -4215,12 +4203,6 @@ msgstr "收起"
 msgid "whereToStart.howCounted"
 msgstr "查看计数方法"
 
-#. Toggle on a course or subject page that opens a chart of how many students enrolled in the course, or the subject's courses, each semester
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.show"
-msgstr "显示每学期选课人数"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showWording"
@@ -4432,17 +4414,17 @@ msgstr "学科选课人数"
 msgid "enrollmentHistory.definition"
 msgstr "课程各班级的选课学生人数，来自教务处的院系教学报告（Departmental Instructional Report）。"
 
-#. One line under a subject's enrollment chart saying what it counts
-#. js-lingui-explicit-id
-#: src/features/course/enrollment-history/enrollment-history.messages.ts
-msgid "enrollmentHistory.subjectDefinition"
-msgstr "该学科各课程的选课学生人数，来自教务处的院系教学报告（Departmental Instructional Report）。"
-
 #. Row label for approximate students per year
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.studentsPerYearLabel"
 msgstr "获得成绩的学生 / 年"
+
+#. One line under a subject's enrollment chart saying what it counts
+#. js-lingui-explicit-id
+#: src/features/course/enrollment-history/enrollment-history.messages.ts
+msgid "enrollmentHistory.subjectDefinition"
+msgstr "该学科各课程每个秋季和春季学期的学生人数，来自教务处的院系教学报告（Departmental Instructional Reports）。"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts

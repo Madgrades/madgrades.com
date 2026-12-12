@@ -774,7 +774,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     <EnrollmentHistory
       of="subject"
       points={enrollmentShown}
-      gpaFirstTerm={gpa.terms[0]}
       downloadName={buildDownloadStem([displayName, "students-enrolled"])}
       report={{ entityKind: "subject", ...entityReportBase }}
       sources={termSourceMap(enrollment.sources)}

@@ -1,7 +1,7 @@
 ---
 // Students enrolled in a course, or in a subject's courses, each fall and
-// spring, as one bar per term, folded away under a toggle below the grade
-// content. Terms are discrete,
+// spring, as one bar per term, a section of its own below the grade content,
+// shown directly like every Labs section there. Terms are discrete,
 // so no line joins them (docs/DESIGN.md, Charts); a term with no count has
 // no bar. Its rules ride inline with it, so only pages that show it pay for
 // them (the course page's CSS is near its budget).
@@ -27,7 +27,6 @@ import {
   percent,
 } from "../../../ui/chart-geometry/chart-geometry.ts";
 import HelpTip from "../../../ui/help-tip/help-tip.astro";
-import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { sourceAttributionMessages as sm } from "../../../ui/source-attribution/source-attribution.messages.ts";
@@ -53,7 +52,8 @@ interface Props {
   sources: ReadonlyMap<number, TermSource>;
   /**
    * The first term GPA by term shows above, so a later start here is said,
-   * with why, beside the chart.
+   * with why, beside the chart. A subject's chart leaves it out: its term
+   * span already says where it starts.
    */
   gpaFirstTerm?: Term | undefined;
   /** The saved image's title, naming the course, such as "Intro: Students enrolled each term". */
@@ -69,13 +69,11 @@ const copy =
         notOffered: m.notOffered,
         definition: m.definition,
         definitionHelp: m.definitionHelp,
-        countsStart: m.countsStart,
       }
     : {
         notOffered: m.subjectNotOffered,
         definition: m.subjectDefinition,
         definitionHelp: m.subjectDefinitionHelp,
-        countsStart: m.subjectCountsStart,
       };
 
 const width = 1000;
@@ -136,7 +134,7 @@ const startNote =
           reportsFirst: termName(reportsFirst),
           gpaFirst: termName(gpaFirstTerm),
         })
-      : t(copy.countsStart, {
+      : t(m.countsStart, {
           first: names[0] ?? "",
           gpaFirst: termName(gpaFirstTerm),
         });
@@ -194,15 +192,8 @@ const minified = enrollmentHistoryCss
   .trim();
 ---
 
-<details class="enrollment-history" data-enrollment-history data-print-expand>
+<section class="enrollment-history" data-enrollment-history>
   <style is:inline set:html={minified} />
-  <summary class="eh-toggle">
-    <span class="eh-show">{t(m.show)}</span>
-    <span class="eh-hide">{t(m.hide)}</span>
-    <span class="eh-chevron" aria-hidden="true" data-print-hide>
-      <Icon name="chevron-down" size={16} />
-    </span>
-  </summary>
   <ChartCard
     title={t(m.title)}
     subtitle={span}
@@ -394,7 +385,7 @@ const minified = enrollmentHistoryCss
       report={report}
     />
   </ChartCard>
-</details>
+</section>
 
 <script>
   import { moveBetweenTermColumns } from "../../../ui/term-columns/term-column-keys.ts";

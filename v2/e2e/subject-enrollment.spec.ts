@@ -21,7 +21,7 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
     await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
   });
 
-  test("folds a chart of the subject's students each term below its courses", async ({
+  test("shows a chart of the subject's students each term below its courses", async ({
     page,
   }) => {
     await turnOn(page);
@@ -31,23 +31,24 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
     // Below the grade chart, the course list and GPA by term.
     const below = async (selector: string) => {
       const box = await page.locator(selector).first().boundingBox();
-      const folded = await history.boundingBox();
-      expect(folded?.y ?? 0).toBeGreaterThan(box?.y ?? Infinity);
+      const shown = await history.boundingBox();
+      expect(shown?.y ?? 0).toBeGreaterThan(box?.y ?? Infinity);
     };
     await below("#overall-grades");
     await below("#courses");
     await below("#gpa-by-term");
 
-    const toggle = history.locator(".eh-toggle");
-    await expect(toggle.locator(".eh-show")).toHaveText(
-      "Show students enrolled each term",
-    );
-    await toggle.click();
+    // Shown directly under its one heading, with no toggle.
+    await expect(history).toHaveJSProperty("tagName", "SECTION");
+    await expect(history.locator(":scope > summary")).toHaveCount(0);
     await expect(history.getByRole("heading")).toHaveText(
       "Students enrolled each term",
     );
-    await expect(history).toContainText(
-      "Students enrolled in the subject's courses, from the Registrar's Departmental Instructional Report.",
+    await expect(history.locator(".eh-notes")).toContainText(
+      "Students in this subject's courses each fall and spring, from the Registrar's Departmental Instructional Reports.",
+    );
+    await expect(history.locator(".eh-notes")).not.toContainText(
+      "Instructional Reports start",
     );
     // Bars only: the plot's one path is its grid (docs/DESIGN.md, Charts).
     const plot = history.locator(".eh-plot svg");
@@ -94,7 +95,6 @@ test.describe("subject enrollment", { tag: "@journey:subject" }, () => {
     await turnOn(page);
     await page.goto(asian);
     const history = page.locator("[data-enrollment-history]");
-    await history.locator(".eh-toggle").click();
     await history.getByRole("button", { name: "Table", exact: true }).click();
     const row = history.locator("tbody tr", {
       has: page.locator("th", { hasText: /^Spring 2020$/ }),

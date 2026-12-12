@@ -149,7 +149,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
   },
   {
     name: "catalog-tags",

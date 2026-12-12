@@ -73,7 +73,8 @@ function levelParamToken(bucket: LevelBucket): string {
 /** Parses a subject page URL's parameters. */
 export function subjectQueryFromUrl(params: URLSearchParams): SubjectQuery {
   const termCode = parseTermCode(params.get("term"));
-  const season = termCode === undefined ? parseSeason(params.get("season")) : undefined;
+  const season =
+    termCode === undefined ? parseSeason(params.get("season")) : undefined;
   const levels = parseLevels(params);
   const baseline = parseBaseline(params.get("baseline"));
   return {

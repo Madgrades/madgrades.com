@@ -199,23 +199,28 @@ const citationRows = isMultiTerm
     <p class="source-line is-inline">
       <span class="links">
         {singleTermLinks.map((link, index) => (
-          <span class="item">
-            {index === 0 && <span class="label">{t(m.label)}</span>}
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={archivedTitle(link)}
-            >
-              <span>{link.label}</span>
-              <Icon name="external" size={11} />
-            </a>
-            {index < singleTermLinks.length - 1 && (
-              <span class="sep" aria-hidden="true">
-                ·
-              </span>
-            )}
-          </span>
+          <>
+            {index > 0 && " "}
+            <span class="item">
+              {index === 0 && <span class="label">{t(m.label)} </span>}
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={archivedTitle(link)}
+              >
+                <span class="head">{link.label}</span>
+                {/* A word joiner keeps the icon on the last word's line. */}
+                {"\u2060"}
+                <Icon name="external" size={11} />
+              </a>
+              {index < singleTermLinks.length - 1 && (
+                <span class="sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+            </span>
+          </>
         ))}
       </span>
     </p>
@@ -353,10 +358,35 @@ const citationRows = isMultiTerm
   .source-line {
     display: flex;
   }
-  /* "Source:" and its links flow as one wrapping line; the label shares
-     the first link's item, so it never sits alone on a phone. */
+  /* "Source:" and its links flow as text. Only the label and link text
+     wrap, so the label stays with the first link and each link's last
+     word, icon and dot stay together ("página 3100 ↗ ·"). */
+  .source-attribution .source-line.is-inline {
+    display: block;
+    /* Lines as far apart as the wrapping links were (24px plus a 4px
+       gap), without the gap's half above the first line and below the
+       last. */
+    margin-block: calc(var(--space-1) / -2);
+    line-height: calc(24px + var(--space-1));
+  }
   .source-attribution .source-line.is-inline .links {
     display: contents;
+  }
+  .source-attribution .source-line.is-inline .item {
+    display: inline;
+    white-space: nowrap;
+  }
+  .source-attribution .source-line.is-inline :is(.label, .head) {
+    white-space: normal;
+  }
+  .source-attribution .source-line.is-inline a {
+    display: inline;
+  }
+  .source-attribution .source-line.is-inline a .icon {
+    margin-inline-start: 0.25rem;
+  }
+  .source-attribution .source-line.is-inline .sep {
+    margin-inline-start: 0.4rem;
   }
   .source-attribution .sep {
     color: var(--color-text-faint);

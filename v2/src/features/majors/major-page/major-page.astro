@@ -148,7 +148,12 @@ const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
           <h3 class="group-heading">{group.heading}</h3>
           <p class:list={["rule", { unstated }]}>
             {ruleText(group.rule)}
-            {unstated && <HelpTip text={t(m.unstatedHelp)} align="end" />}
+            {unstated && (
+              <>
+                {" "}
+                <HelpTip text={t(m.unstatedHelp)} align="end" />
+              </>
+            )}
           </p>
           {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
           {hidden.length > 0 && (

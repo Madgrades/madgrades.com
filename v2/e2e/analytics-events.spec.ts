@@ -92,7 +92,7 @@ test.describe("analytics events", { tag: "@journey:course" }, () => {
       ["share_open", {}],
       ["citation_copy", { citation_format: "bibtex" }],
     ]);
-    await drawer.locator("[data-share-close]").click();
+    await drawer.locator("[data-closes-sheet]").click();
 
     await clearSent(page);
     await page.locator("[data-compare-picker]:visible").first().click();

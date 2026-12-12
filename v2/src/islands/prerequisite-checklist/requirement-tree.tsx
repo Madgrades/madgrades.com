@@ -6,7 +6,7 @@ import { isMet } from "../../domain/prerequisites/checklist.ts";
 import {
   isLeaf,
   type Requirement,
-  type RequirementGroup,
+  requirementKey,
   type RequirementLeaf,
 } from "../../domain/prerequisites/requirement.ts";
 import type {
@@ -28,7 +28,7 @@ export interface TreeContext {
   readonly onToggle: (key: string) => void;
 }
 
-function tickFor(context: TreeContext, key: string) {
+function tickFor(context: TreeContext, key: string, name: string) {
   const ticks = context.ticks;
   return ticks === undefined
     ? undefined
@@ -38,6 +38,7 @@ function tickFor(context: TreeContext, key: string) {
           context.onToggle(key);
         },
         takenLabel: context.labels.taken,
+        checkLabel: name,
       };
 }
 
@@ -56,7 +57,7 @@ function Leaf({
         kind={condition?.kind ?? ""}
         label={condition?.label ?? node.key}
         confirm={labels.youConfirm}
-        tick={tickFor(context, node.key)}
+        tick={tickFor(context, node.key, condition?.label ?? node.key)}
       />
     );
   }
@@ -75,24 +76,29 @@ function Leaf({
   return (
     <PrerequisiteCard
       card={{ ...card, key: node.key }}
-      tick={tickFor(context, node.key)}
+      tick={tickFor(context, node.key, node.listing)}
       note={notes.length === 0 ? undefined : notes.join(" · ")}
     />
   );
 }
 
 function GroupHead({
+  number,
   label,
   met,
   context,
 }: {
+  readonly number: number | undefined;
   readonly label: string;
   readonly met: boolean;
   readonly context: TreeContext;
 }) {
   return (
     <div className="pq-group-head">
-      <span className="card-badge is-quiet">{label}</span>
+      {number === undefined ? null : (
+        <span className="pq-number">{number}</span>
+      )}
+      <span className="pq-group-label">{label}</span>
       {met ? (
         <span className="card-badge is-ok">{context.labels.done}</span>
       ) : null}
@@ -100,29 +106,23 @@ function GroupHead({
   );
 }
 
-/** A plain "Pick one" list: its first cards, then "Show N more". */
-function PickOne({
-  node,
+/** A list of options as rows: the first few, then "Show N more". */
+function Options({
+  parts,
   context,
 }: {
-  readonly node: RequirementGroup;
+  readonly parts: readonly Requirement[];
   readonly context: TreeContext;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const hidden =
-    node.parts.length - previewCount(node.parts.length, groupPreview);
-  const shown =
-    expanded || hidden === 0 ? node.parts : node.parts.slice(0, groupPreview);
-  const met = context.ticks !== undefined && isMet(node, context.ticks);
+  const hidden = parts.length - previewCount(parts.length, groupPreview);
+  const shown = expanded || hidden === 0 ? parts : parts.slice(0, groupPreview);
   return (
-    <div className={`pq-group${met ? " is-met" : ""}`}>
-      <GroupHead label={context.labels.pickOne} met={met} context={context} />
-      <div className="pq-grid">
-        {shown.map((part, index) =>
-          isLeaf(part) ? (
-            <Leaf key={index} node={part} context={context} />
-          ) : null,
-        )}
+    <>
+      <div className="pq-rows">
+        {shown.map((part, index) => (
+          <Inner key={index} node={part} context={context} />
+        ))}
       </div>
       {!expanded && hidden > 0 ? (
         <button
@@ -135,22 +135,151 @@ function PickOne({
           {context.labels.showMore[hidden] ?? ""}
         </button>
       ) : null}
+    </>
+  );
+}
+
+/**
+ * What a box holds below its own level: a course or condition as a row,
+ * and a group as one labelled row ("One of: MATH 211, 221 or 217") that
+ * opens to its own rows, so nothing is joined by a bare "and" or "or" and
+ * a box never holds another box.
+ */
+function Inner({
+  node,
+  context,
+}: {
+  readonly node: Requirement;
+  readonly context: TreeContext;
+}) {
+  if (isLeaf(node)) {
+    return <Leaf node={node} context={context} />;
+  }
+  const met = context.ticks !== undefined && isMet(node, context.ticks);
+  return (
+    <details className={`pq-sub${met ? " is-met" : ""}`} data-prereq-sub>
+      <summary>
+        <span>{context.labels.groups[requirementKey(node)] ?? ""}</span>
+        {met ? (
+          <span className="card-badge is-ok">{context.labels.done}</span>
+        ) : null}
+      </summary>
+      <div className="pq-rows">
+        {node.parts.map((part, index) => (
+          <Inner key={index} node={part} context={context} />
+        ))}
+      </div>
+    </details>
+  );
+}
+
+/**
+ * One thing a student must satisfy, as a box: "Required" around a single
+ * course or condition, "One of these" around a choice, "All of these"
+ * around a set.
+ */
+function Box({
+  node,
+  number,
+  context,
+}: {
+  readonly node: Requirement;
+  readonly number: number | undefined;
+  readonly context: TreeContext;
+}) {
+  const { labels } = context;
+  const met = context.ticks !== undefined && isMet(node, context.ticks);
+  const label = isLeaf(node)
+    ? labels.required
+    : node.kind === "any"
+      ? labels.oneOfThese
+      : labels.allOfThese;
+  return (
+    <div className={`pq-group${met ? " is-met" : ""}`} data-prereq-box>
+      <GroupHead number={number} label={label} met={met} context={context} />
+      {isLeaf(node) ? (
+        <div className="pq-rows">
+          <Leaf node={node} context={context} />
+        </div>
+      ) : (
+        <Options parts={node.parts} context={context} />
+      )}
     </div>
   );
 }
 
-function Connector({ label }: { readonly label: string }) {
+/**
+ * One way to meet a requirement as numbered boxes under "You need all of
+ * these:", or a single box when it is one thing.
+ */
+function Boxes({
+  node,
+  context,
+}: {
+  readonly node: Requirement;
+  readonly context: TreeContext;
+}) {
+  const parts = node.kind === "all" ? node.parts : [node];
+  if (parts.length < 2) {
+    return <Box node={node} number={undefined} context={context} />;
+  }
   return (
-    <div className="pq-connector" aria-hidden="true">
+    <div className="pq-boxes">
+      <p className="pq-intro">{context.labels.needAll}</p>
+      {parts.map((part, index) => (
+        <Box key={index} node={part} number={index + 1} context={context} />
+      ))}
+    </div>
+  );
+}
+
+/** The other ways, each a standing, program or single course, as one box. */
+function OrInstead({
+  parts,
+  context,
+}: {
+  readonly parts: readonly RequirementLeaf[];
+  readonly context: TreeContext;
+}) {
+  const met =
+    context.ticks !== undefined &&
+    parts.some((part) => context.ticks?.has(part.key) === true);
+  return (
+    <div
+      className={`pq-group is-instead${met ? " is-met" : ""}`}
+      data-prereq-instead
+    >
+      <GroupHead
+        number={undefined}
+        label={context.labels.otherWays}
+        met={met}
+        context={context}
+      />
+      <div className="pq-rows">
+        {parts.map((part, index) => (
+          <Leaf key={index} node={part} context={context} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A plain "or" between two ways through courses, as a section break. */
+function OrDivider({ label }: { readonly label: string }) {
+  return (
+    <div className="pq-or" aria-hidden="true">
       <span>{label}</span>
     </div>
   );
 }
 
 /**
- * A requirement drawn as cards: "Pick one" groups in a bordered box,
- * groups that are all needed stacked with "and", and options that are
- * themselves groups stacked with "or" in a "Pick one of these N ways" box.
+ * A requirement drawn as boxes, each one thing to satisfy. When the Guide
+ * joins ways with "or", the first way is the main content; other ways
+ * through courses follow it after a plain "or" break, and ways that are one
+ * thing (a standing, a program, a single course) gather in a small "Or
+ * instead:" box. Deeper groups show inside their box as rows joined by
+ * "and" or "or", so at most one level nests.
  */
 export function RequirementTree({
   node,
@@ -159,36 +288,24 @@ export function RequirementTree({
   readonly node: Requirement;
   readonly context: TreeContext;
 }) {
-  if (isLeaf(node)) {
-    return (
-      <div className="pq-grid">
-        <Leaf node={node} context={context} />
-      </div>
-    );
+  if (node.kind !== "any" || node.parts.every(isLeaf)) {
+    return <Boxes node={node} context={context} />;
   }
-  const group = node;
-  if (group.kind === "any" && group.parts.every(isLeaf)) {
-    return <PickOne node={group} context={context} />;
-  }
-  const stack = (connector: string) =>
-    group.parts.map((part, index) => (
-      <Fragment key={index}>
-        {index > 0 ? <Connector label={connector} /> : null}
-        <RequirementTree node={part} context={context} />
-      </Fragment>
-    ));
-  if (group.kind === "all") {
-    return <div className="pq-stack">{stack(context.labels.and)}</div>;
-  }
-  const met = context.ticks !== undefined && isMet(group, context.ticks);
+  const [first, ...rest] = node.parts;
+  const paths = rest.filter((part) => !isLeaf(part));
+  const single = rest.filter(isLeaf);
   return (
-    <div className={`pq-group is-ways${met ? " is-met" : ""}`}>
-      <GroupHead
-        label={context.labels.pickWays[group.parts.length] ?? ""}
-        met={met}
-        context={context}
-      />
-      <div className="pq-stack">{stack(context.labels.or)}</div>
+    <div className="pq-ways">
+      {first === undefined ? null : <Boxes node={first} context={context} />}
+      {paths.map((path, index) => (
+        <Fragment key={index}>
+          <OrDivider label={context.labels.or} />
+          <Boxes node={path} context={context} />
+        </Fragment>
+      ))}
+      {single.length === 0 ? null : (
+        <OrInstead parts={single} context={context} />
+      )}
     </div>
   );
 }

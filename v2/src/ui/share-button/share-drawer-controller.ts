@@ -9,6 +9,7 @@ import {
   displayUrlParts,
 } from "../../domain/share/share-url.ts";
 import type { Timeframe } from "../../domain/terms/timeframe.ts";
+import { openOverlay } from "../primitives/overlay/overlay-history.ts";
 import drawerCss from "./share-drawer.css?inline";
 
 function ensureDrawerStyles(): void {
@@ -153,19 +154,9 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
   }
   wiredDialog = dialog;
 
-  const closeBtn = dialog.querySelector<HTMLButtonElement>("[data-share-close]");
-  closeBtn?.addEventListener("click", () => {
-    dialog.close();
-  });
-
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) {
-      dialog.close();
-    }
-  });
-
+  // The overlay shell closes it (Back, Escape, the backdrop or its close
+  // button); this puts the drawer back as it was.
   dialog.addEventListener("close", () => {
-    document.documentElement.classList.remove("share-drawer-open");
     if (copyResetTimer !== undefined) {
       window.clearTimeout(copyResetTimer);
       copyResetTimer = undefined;
@@ -235,8 +226,9 @@ function wireDialogOnce(dialog: HTMLDialogElement): void {
 }
 
 /**
- * Populates the shared `<dialog data-share-drawer>` with the Madgrades QR code
- * and current view URL, then opens it modally.
+ * Populates the shared `<dialog data-share-drawer>` (an OverlaySheet) with
+ * the Madgrades QR code and current view URL, then opens it on its own
+ * history entry.
  */
 export function openShareDrawer(options: OpenShareOptions): void {
   const dialog = document.querySelector<HTMLDialogElement>("[data-share-drawer]");
@@ -315,9 +307,8 @@ export function openShareDrawer(options: OpenShareOptions): void {
 
   setCopiedState(dialog, false);
   resetCiteCopiedStates(dialog);
-  document.documentElement.classList.add("share-drawer-open");
   if (!dialog.open) {
     track({ name: "share_open" });
-    dialog.showModal();
+    openOverlay(dialog);
   }
 }

@@ -1,15 +1,43 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Subject } from "../../domain/course/course.ts";
 import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
-import type { CourseCardView, SearchView } from "../../domain/listing/list-views.ts";
+import type {
+  CourseCardView,
+  SearchView,
+} from "../../domain/listing/list-views.ts";
 import type { Term } from "../../domain/terms/term.ts";
 import { loadTermPage } from "./load-term-page.ts";
 
-const summer2020: Term = { code: 1206, season: "summer", year: 2020, label: "Summer 2020" };
-const fall2025: Term = { code: 1262, season: "fall", year: 2025, label: "Fall 2025" };
-const spring2026: Term = { code: 1264, season: "spring", year: 2026, label: "Spring 2026" };
-const summer2026: Term = { code: 1266, season: "summer", year: 2026, label: "Summer 2026" };
-const fall2026: Term = { code: 1272, season: "fall", year: 2026, label: "Fall 2026" };
+const summer2020: Term = {
+  code: 1206,
+  season: "summer",
+  year: 2020,
+  label: "Summer 2020",
+};
+const fall2025: Term = {
+  code: 1262,
+  season: "fall",
+  year: 2025,
+  label: "Fall 2025",
+};
+const spring2026: Term = {
+  code: 1264,
+  season: "spring",
+  year: 2026,
+  label: "Spring 2026",
+};
+const summer2026: Term = {
+  code: 1266,
+  season: "summer",
+  year: 2026,
+  label: "Summer 2026",
+};
+const fall2026: Term = {
+  code: 1272,
+  season: "fall",
+  year: 2026,
+  label: "Fall 2026",
+};
 
 const termsMap = new Map<number, Term>([
   [summer2020.code, summer2020],

@@ -1,0 +1,597 @@
+/* The results, live preview and open states, added by the island's
+   script (injectStyle) so they stay out of every page's inline CSS.
+   What the server renders is in search-box.css. */
+.search-box-results {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  z-index: 20;
+  width: 100%;
+  max-height: 22rem;
+  overflow-y: auto;
+  text-align: left;
+  background: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-raised);
+}
+
+.search-box-results,
+.search-box-live,
+.search-box-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.search-box-hero .search-box-results {
+  top: calc(4rem + 0.5rem);
+}
+
+.search-box-header .search-box-results {
+  width: max(100%, min(calc(100vw - 2rem), 24rem));
+}
+
+.search-box-group {
+  padding: 0.5rem 0.9rem 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.search-box-group[hidden] {
+  display: none;
+}
+
+.search-box-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 48px;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-text);
+  user-select: none;
+  transition: background-color var(--duration-fast);
+}
+
+.search-box-option-course {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* The mouse moves the highlight too (see hover() in search-box.tsx), so
+   one row is lit at a time and :hover never shows a second one. */
+.search-box-option[aria-selected="true"] {
+  background: var(--color-surface-hover);
+}
+
+/* The arrow keys also draw the focus ring: the tint alone is under 3:1
+   against the list in every theme, and forced colors drop it. */
+[data-kb] [aria-selected="true"] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.search-box-option-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-box-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.55rem;
+}
+
+.search-box-title {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A catalog list's name wraps rather than hiding its value. */
+.search-box-option-designation .search-box-title {
+  white-space: normal;
+}
+
+/* Lists the words name outright come first, set off from the courses. */
+.search-box-lead {
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* Quiet cues per course; suggestions never rank by GPA. */
+.search-box-level {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.search-box-code {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.search-box-spark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.search-box-spark rect {
+  fill: var(--color-chart-hist-bar);
+}
+
+.search-box-spark rect.top {
+  fill: var(--color-chart-hist-bar-peak);
+}
+
+.search-box-spark-base {
+  stroke: var(--color-divider);
+  stroke-width: 1;
+}
+
+.search-box-message {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.8rem 1rem;
+  color: var(--color-text-muted);
+}
+
+.search-box-message strong {
+  color: var(--color-text);
+}
+
+.search-box-option-wrap {
+  display: flex;
+  align-items: stretch;
+}
+
+.search-box-option-wrap .search-box-option {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-box-spark-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 72px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.9rem;
+  background: var(--color-tint);
+  border: 0;
+  border-left: 1px solid var(--color-divider);
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.search-box-spark-btn:hover {
+  background: var(--color-surface-hover);
+}
+
+.search-box-spark-btn[aria-pressed="true"] {
+  background: var(--color-accent-soft);
+}
+
+.search-box-spark-btn:active {
+  opacity: 0.75;
+}
+
+.search-box-quick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.search-box-quick-label {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.search-box-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Live course distribution card pinned above matches on phones and beside on desktop. */
+.search-box-live {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+  background: var(--color-surface);
+  border-bottom: 0;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.search-box-live.is-confident {
+  background: var(--color-accent-soft);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.search-box-live[aria-selected="true"] {
+  background: var(--color-surface-hover);
+}
+
+.search-box-live.is-confident[aria-selected="true"] {
+  background: var(--color-accent-soft);
+}
+
+.search-box-live:active {
+  opacity: 0.85;
+}
+
+.search-box-live-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.search-box-live-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.search-box-live-code {
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+  color: var(--color-link-accent);
+}
+
+.search-box-live-title {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-box-live-chevron {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+}
+
+.search-box-live-cues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.search-box-live-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.search-box-live-cue svg {
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.search-box-live-sep {
+  color: var(--color-text-faint);
+}
+
+.search-box-live-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.search-box-live-col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.search-box-live-pct {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.search-box-live-pct.top {
+  font-weight: 800;
+  color: var(--color-chart-hist-label-peak);
+}
+
+.search-box-live-track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 52px;
+  padding: 3px 2px 0;
+  background: var(--color-table-head);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.search-box-live-bar {
+  width: 100%;
+  background: var(--color-chart-hist-bar);
+  border-radius: 2px 2px 0 0;
+}
+
+.search-box-live-bar.top {
+  background: var(--color-chart-hist-bar-peak);
+}
+
+.search-box-live-grade {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.search-box-live-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.search-box-live-scope {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .search-box-results.has-live {
+    max-height: 28rem;
+    overflow: hidden;
+  }
+
+  .search-box-results.has-live.has-list {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: stretch;
+    width: min(740px, calc(100vw - 2 * var(--space-4)));
+  }
+
+  .search-box-results.has-live:not(.has-list) {
+    width: min(440px, calc(100vw - 2 * var(--space-4)));
+  }
+
+  .search-box-results.has-live:not(.has-list) .search-box-list {
+    display: none;
+  }
+
+  .search-box-hero .search-box-results.has-live {
+    left: 0;
+    transform: none;
+  }
+
+  .search-box-header .search-box-results.has-live.has-list {
+    width: min(680px, calc(100vw - 6rem));
+  }
+
+  .search-box-header .search-box-results.has-live:not(.has-list) {
+    width: min(420px, calc(100vw - 6rem));
+  }
+
+  .search-box-results.has-live.has-list .search-box-live {
+    position: static;
+    height: auto;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+  }
+
+  .search-box-results.has-live .search-box-live-track {
+    height: 76px;
+  }
+
+  .search-box-results.has-live.has-list .search-box-list {
+    min-width: 0;
+    max-height: 28rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  /* Leading lists span both columns, and the panel scrolls as one. */
+  .search-box-results.has-lead {
+    overflow-y: auto;
+  }
+
+  .search-box-results.has-lead > .search-box-lead {
+    grid-column: 1 / -1;
+  }
+
+  .search-box-results.has-lead.has-live.has-list .search-box-live,
+  .search-box-results.has-lead.has-live.has-list .search-box-list {
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 767px) {
+  html.search-focus-lock,
+  html.search-focus-lock body {
+    overflow: hidden;
+  }
+
+  /* Pinned to the visual viewport, which a keyboard can pan down the page. */
+  .search-box-hero.is-focused {
+    position: fixed;
+    top: var(--search-vv-top, 0px);
+    right: 0;
+    left: 0;
+    z-index: 60;
+    flex-direction: column;
+    height: var(--search-vv-height, 100dvh);
+    background: var(--color-bg);
+  }
+
+  .search-box-hero.is-focused .search-box-bar {
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-header-bg);
+  }
+
+  .search-box-hero.is-focused .search-box-try {
+    padding-inline: var(--space-4);
+  }
+
+  .search-box-hero.is-focused .search-box-back {
+    display: inline-flex;
+  }
+
+  .search-box-hero.is-focused .search-box-input {
+    min-height: 40px;
+    padding: 0.45rem 2.6rem 0.45rem 0.85rem;
+    font-size: var(--font-size-md);
+    border-width: 1px;
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .search-box-hero.is-focused:has(.search-box-clear) .search-box-input {
+    padding-right: 5rem;
+  }
+
+  .search-box-hero.is-focused .search-box-clear {
+    right: 2.6rem;
+  }
+
+  .search-box-hero.is-focused .search-box-submit {
+    width: 2.6rem;
+  }
+
+  .search-box-hero.is-focused .search-box-submit svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .search-box-hero.is-focused .search-box-results {
+    position: static;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.search-box-list[hidden] {
+  display: none;
+}
+
+@keyframes search-box-fade-in {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.search-box-live:not(.search-box-skel-live),
+.search-box-list:not(.search-box-skel-list) {
+  animation: search-box-fade-in 120ms ease-out;
+}
+
+.search-box-skel-live,
+.search-box-skel-row {
+  cursor: default;
+  pointer-events: none;
+}
+
+.search-box-skel-live .search-box-live-titles,
+.search-box-skel-row .search-box-option-main {
+  gap: 0.35rem;
+}
+
+.search-box-skel-live .search-box-live-titles {
+  width: 100%;
+}
+
+.search-box-skel-code,
+.search-box-skel-foot,
+.search-box-skel-row-meta {
+  height: 0.72rem;
+}
+
+.search-box-skel-code {
+  width: 5.2rem;
+}
+
+.search-box-skel-title {
+  width: 78%;
+  height: 0.95rem;
+}
+
+.search-box-skel-chip {
+  width: 4.5rem;
+  height: 1.25rem;
+  border-radius: 999px;
+}
+
+.search-box-skel-bar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+}
+
+.search-box-skel-grade {
+  width: 0.9rem;
+  height: 0.65rem;
+  margin-top: 2px;
+}
+
+.search-box-skel-foot {
+  width: 5.5rem;
+}
+
+.search-box-skel-group {
+  width: 6rem;
+  height: 0.7rem;
+}
+
+.search-box-skel-row-title {
+  height: 0.9rem;
+}
+
+.search-box-skel-spark {
+  width: 56px;
+  height: 22px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,36 @@
+---
+// A course's requisites summary as the page, a fold or the course page
+// shows it: sentences, or a short bulleted list when "and" and "or" mix.
+import type { SummaryLine } from "./requisite-copy.ts";
+
+interface Props {
+  lines: readonly SummaryLine[];
+}
+const { lines } = Astro.props;
+---
+
+{lines.map((line) =>
+  line.kind === "text" ? (
+    <p class="rs-line">{line.text}</p>
+  ) : (
+    <>
+      <p class="rs-line">{line.lead}</p>
+      <ul class="rs-list">
+        {line.items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </>
+  ),
+)}
+
+<style>
+  .rs-line {
+    margin: 0;
+  }
+
+  .rs-list {
+    margin: 0;
+    padding-left: 1.25em;
+  }
+</style>

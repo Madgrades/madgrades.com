@@ -1,6 +1,7 @@
 ---
 // Warm almanac directory of all UW-Madison semesters grouped by academic year,
 // newest first, distinguishing upcoming schedule-only terms from graded terms.
+import StatusPill from "../../../ui/status-pill/status-pill.astro";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import Icon from "../../../ui/icon/icon.astro";
@@ -63,11 +64,14 @@ const yearAnchorIds = index.years.map((group) => {
                 <a class="upcoming-row" href={entry.href}>
                   <span class="term-label">{termName(entry.term)}</span>
                   <span class="row-right">
-                    <span class:list={["status-pill", entry.status]}>
+                    <StatusPill
+                      tone={entry.status === "directory-only" ? "neutral" : "info"}
+                      class={entry.status}
+                    >
                       {entry.status === "directory-only"
                         ? t(m.directoryOnlyStatus)
                         : t(m.upcomingStatus)}
-                    </span>
+                    </StatusPill>
                     <Icon name="chevron-right" size={16} />
                   </span>
                 </a>
@@ -190,6 +194,7 @@ const yearAnchorIds = index.years.map((group) => {
   /* The status drops below the term when both do not fit, as Spanish's
      "Calificaciones aún no publicadas" does not on a narrow phone. */
   .upcoming-row {
+    --status-pill-bg: var(--color-surface);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -231,27 +236,10 @@ const yearAnchorIds = index.years.map((group) => {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+    /* Shrinks so a long status wraps instead of widening a narrow phone
+       ("Calificaciones aún no publicadas" at 320px). */
+    min-width: 0;
     color: var(--color-text-muted);
-    flex-shrink: 0;
-  }
-
-  .status-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.6rem;
-    font-size: var(--font-size-xs);
-    font-weight: 650;
-    border-radius: 999px;
-  }
-
-  .status-pill.upcoming {
-    color: var(--color-accent);
-    background: var(--color-accent-soft);
-  }
-
-  .status-pill.directory-only {
-    color: var(--color-text-muted);
-    background: var(--color-surface);
   }
 
   .year-row {

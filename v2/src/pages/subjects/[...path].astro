@@ -1,10 +1,7 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
-import {
-  subjectCodePath,
-  subjectPath,
-} from "../../domain/url/entity-path.ts";
+import { subjectCodePath, subjectPath } from "../../domain/url/entity-path.ts";
 import { subjectCode } from "../../domain/url/url-params.ts";
 import { loadSubjectMarkdown } from "../../features/subject/subject-markdown.ts";
 import SubjectPage from "../../features/subject/subject-page/subject-page.astro";
@@ -34,7 +31,10 @@ const api = apiForRequest(
   Astro.locals.apiTiming,
 );
 if (prefersMarkdown(Astro.request.headers.get("accept"))) {
-  return markdownResponse(await loadSubjectMarkdown(api, segment), "negotiated");
+  return markdownResponse(
+    await loadSubjectMarkdown(api, segment),
+    "negotiated",
+  );
 }
 const query = subjectQueryFromUrl(Astro.url.searchParams);
 // Loads the full subject catalog (100 courses per page, parallel if > 100);
@@ -54,10 +54,16 @@ const moved = movedSubjectUrl(
 if (moved !== undefined) {
   return Astro.redirect(moved, 301);
 }
-// Only browsers with "Where to start" on pay for its call.
-const whereToStart = isFlagOn(Astro.locals.flags, "where-to-start")
-  ? await api.subjectWhereToStart(view.subject.code)
-  : undefined;
+// Only browsers with "Where to start" or the enrollment chart on pay for
+// their calls, made at once.
+const [whereToStart, enrollment] = await Promise.all([
+  isFlagOn(Astro.locals.flags, "where-to-start")
+    ? api.subjectWhereToStart(view.subject.code)
+    : undefined,
+  isFlagOn(Astro.locals.flags, "subject-enrollment")
+    ? api.subjectEnrollment(view.subject.code)
+    : undefined,
+]);
 const resolvedTimeframe = resolveTimeframe(
   Astro.url.searchParams,
   Astro.locals.timeframePreset,
@@ -86,5 +92,6 @@ const canonicalPath = subjectPath(view.subject);
     timeframe={resolvedTimeframe.timeframe}
     timeframeSource={resolvedTimeframe.source}
     whereToStart={whereToStart}
+    enrollment={enrollment}
   />
 </PageLayout>

@@ -105,6 +105,35 @@ describe("OptionSelect", () => {
     });
   });
 
+  it("takes Escape for its open list, then closes the sheet around it", async () => {
+    const { container } = renderInForm("");
+    const sheet = document.createElement("dialog");
+    sheet.id = "test-sheet";
+    sheet.dataset.overlaySheet = "";
+    sheet.setAttribute("open", "");
+    // jsdom has no dialog methods.
+    sheet.close = () => {
+      sheet.removeAttribute("open");
+    };
+    const form = container.querySelector("form");
+    if (form === null) {
+      throw new Error("no form");
+    }
+    sheet.append(form);
+    document.body.append(sheet);
+    const box = await screen.findByRole("combobox", { name: "Instructors" });
+    fireEvent.focus(box);
+    expect(box).toHaveAttribute("aria-expanded", "true");
+
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
+    expect(box).toHaveAttribute("aria-expanded", "false");
+    expect(sheet.open).toBe(true);
+
+    expect(fireEvent.keyDown(box, { key: "Escape" })).toBe(false);
+    expect(sheet.open).toBe(false);
+    sheet.remove();
+  });
+
   it("opens from the arrow beside the field", async () => {
     renderInForm("");
     const field = await screen.findByRole("combobox", { name: "Instructors" });

@@ -91,7 +91,11 @@ export function coursePageTitle(
   return title;
 }
 
-/** What the chart shows: "Cumulative", an instructor, a term, or both. */
+/**
+ * The picked selection's name: an instructor, a semester, or both, such as
+ * "Marc Renault (Fall 2024)". With nothing picked, "All semesters, all
+ * instructors", as the course comparison page labels a course.
+ */
 export function selectionLabel(view: CourseView): string {
   const instructor = view.instructorOptions.find(
     (i) => i.id === view.selection.instructorId,
@@ -106,8 +110,37 @@ export function selectionLabel(view: CourseView): string {
   return (
     instructor?.name ??
     (term === undefined ? undefined : termName(term)) ??
-    t(m.cumulative)
+    t(m.seriesEveryone)
   );
+}
+
+/**
+ * The grade chart's grey series beside a picked semester or instructor: it
+ * names what the selection narrows. A picked semester sits beside all
+ * semesters (or the chosen timeframe), a picked instructor beside all
+ * instructors, and both beside all semesters and all instructors.
+ */
+export function baselineSeriesLabel(
+  selection: CourseView["selection"],
+  timeframe: Timeframe,
+): string {
+  if (selection.termCode === undefined) {
+    return t(m.allInstructors);
+  }
+  if (selection.instructorId === undefined) {
+    return timeframe.kind === "custom"
+      ? t(m.customRangeLabel)
+      : timeframe.preset === "all"
+        ? t(m.seriesAllSemesters)
+        : t(timeframe.preset === "5y" ? tm.fiveYears : tm.tenYears);
+  }
+  return timeframe.kind === "custom"
+    ? t(m.seriesCustomEveryone)
+    : timeframe.preset === "all"
+      ? t(m.seriesEveryone)
+      : t(m.seriesTimeframeEveryone, {
+          timeframe: t(timeframe.preset === "5y" ? tm.fiveYears : tm.tenYears),
+        });
 }
 
 /**

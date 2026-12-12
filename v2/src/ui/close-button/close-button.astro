@@ -1,0 +1,40 @@
+---
+// The one "x" control: it closes a banner or sheet, clears a single field,
+// or removes one chip (docs/DESIGN.md, "Close, Clear and Reset"). Each
+// size has one glyph and one tap target, so every "x" on the site draws
+// and hits the same. A link when it goes somewhere (a chip that removes a
+// filter by URL), a button otherwise. Islands draw the same control with
+// islands/close-button, from the same stylesheet.
+import Icon from "../icon/icon.astro";
+import "../primitives/close-button/close-button.css";
+import {
+  closeGlyphSize,
+  type CloseButtonSize,
+} from "../primitives/close-button/close-button-size.ts";
+
+interface Props {
+  /** See CloseButtonSize. */
+  size: CloseButtonSize;
+  /** What it does, such as "Close", "Clear search" or "Remove CHEM 103". */
+  label: string;
+  href?: string | undefined;
+  class?: string | undefined;
+  hidden?: boolean | undefined;
+  /** A tooltip, where the "x" alone may not say what closing does. */
+  title?: string | undefined;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { size, label, href, class: className, ...rest } = Astro.props;
+const classes = ["close-button", `close-button-${size}`, className];
+---
+
+{href === undefined ? (
+  <button type="button" class:list={classes} aria-label={label} {...rest}>
+    <Icon name="close" size={closeGlyphSize[size]} />
+  </button>
+) : (
+  <a class:list={classes} href={href} aria-label={label} {...rest}>
+    <Icon name="close" size={closeGlyphSize[size]} />
+  </a>
+)}

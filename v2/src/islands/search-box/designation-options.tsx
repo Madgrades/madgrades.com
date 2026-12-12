@@ -14,6 +14,8 @@ export interface DesignationLabels {
   readonly designationName: string;
   /** The plain words a course page's rows use for each category. */
   readonly designationTexts: DesignationTexts;
+  /** The page's language, for each list's course count. */
+  readonly designationLocale: string;
   readonly designationOneCourse: string;
   /** `{count}` courses. */
   readonly designationCourses: string;
@@ -32,49 +34,31 @@ interface Props {
 
 /**
  * A designation by the plain label its course page row uses, such as
- * "Gen Ed: Social & Behavioral Science" for Core GenEd.
+ * "Gen Ed: Social & Behavioral Science" for Core GenEd. The value is quoted
+ * from the catalog in English, so it alone is marked `lang="en"`.
  */
-export function designationName(
-  designation: DesignationList,
-  labels: DesignationLabels,
-): string {
+function DesignationName(props: {
+  readonly designation: DesignationList;
+  readonly labels: DesignationLabels;
+}) {
   const { label, value } = designationLabel(
-    designation,
-    labels.designationTexts,
+    props.designation,
+    props.labels.designationTexts,
   );
-  return labels.designationName
-    .replace(/\{category\}/, () => label)
-    .replace(/\{value\}/, () => value);
-}
-
-function words(text: string): readonly string[] {
-  return text
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word !== "");
-}
-
-/**
- * Whether the lists lead the suggestions, above the courses: every word
- * typed is a whole word of one list's category, plain label or value, as
- * in "gen ed social" or "comm b". A partial word ("gen ed soc") is a weak
- * match, so the lists stay after the courses.
- */
-export function designationsLead(
-  query: string,
-  designations: readonly DesignationList[],
-  texts: DesignationTexts,
-): boolean {
-  const typed = words(query);
   return (
-    typed.length > 0 &&
-    designations.some((designation) => {
-      const { label, value } = designationLabel(designation, texts);
-      const own = new Set(
-        words(`${designation.category} ${label} ${value} ${designation.value}`),
-      );
-      return typed.every((word) => own.has(word));
-    })
+    <>
+      {props.labels.designationName
+        .split(/(\{category\}|\{value\})/)
+        .map((part) =>
+          part === "{category}" ? (
+            label
+          ) : part === "{value}" ? (
+            <span lang="en">{value}</span>
+          ) : (
+            part
+          ),
+        )}
+    </>
   );
 }
 
@@ -109,14 +93,16 @@ export function DesignationOptions(props: Props) {
             onPointerMove={hover(at)}
           >
             <span className="search-box-title">
-              {designationName(designation, labels)}
+              <DesignationName designation={designation} labels={labels} />
             </span>{" "}
             <span className="search-box-level">
               {designation.courseCount === 1
                 ? labels.designationOneCourse
                 : fillCount(
                     labels.designationCourses,
-                    designation.courseCount.toLocaleString(),
+                    designation.courseCount.toLocaleString(
+                      labels.designationLocale,
+                    ),
                   )}
             </span>
           </a>

@@ -7,7 +7,7 @@ import { newestGradedTerm } from "../domain/terms/newest-graded-term.ts";
 import type { Term } from "../domain/terms/term.ts";
 import { termPath } from "../domain/terms/term-slug.ts";
 import { designationTexts } from "../i18n/designation-label.ts";
-import { t } from "../i18n/i18n.ts";
+import { htmlLang, t } from "../i18n/i18n.ts";
 import { termName } from "../i18n/term-name.ts";
 import type { SearchBoxLabels } from "../islands/search-box/search-box.tsx";
 import { searchBoxMessages as m } from "../islands/search-box/search-box.messages.ts";
@@ -48,6 +48,7 @@ export function searchBoxLabels(): SearchBoxLabels {
       value: "{value}",
     }),
     designationTexts: designationTexts(),
+    designationLocale: htmlLang(),
     designationOneCourse: t(m.designationOneCourse),
     designationCourses: t(m.designationCourses, { count: "{count}" }),
     noResults: t(m.noResults),

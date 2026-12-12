@@ -31,6 +31,7 @@ export const searchBoxLabels: SearchBoxLabels = {
     workplace: "Workplace",
     lsCreditValue: "Counts as liberal arts and science credit",
   },
+  designationLocale: "en",
   designationOneCourse: "1 course",
   designationCourses: "{count} courses",
   noResultsHint: "Try a course name or number.",

@@ -33,8 +33,8 @@ import {
 import {
   DesignationOptions,
   type DesignationLabels,
-  designationsLead,
 } from "./designation-options.tsx";
+import { designationsLead } from "./designation-lead.ts";
 import {
   loadExamples,
   loadSubjectNames,

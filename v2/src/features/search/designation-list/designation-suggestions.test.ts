@@ -20,15 +20,12 @@ const result: SuggestResult = {
 };
 
 describe("wantsDesignations", () => {
-  it("needs both the box's ask and the visitor's flag", () => {
-    const asked = new URLSearchParams("query=gen+ed&lists=1");
-    const notAsked = new URLSearchParams("query=gen+ed");
-    expect(wantsDesignations(asked, true)).toBe(true);
-    expect(wantsDesignations(asked, false)).toBe(false);
-    expect(wantsDesignations(notAsked, true)).toBe(false);
-    expect(wantsDesignations(new URLSearchParams("lists=yes"), true)).toBe(
-      false,
+  it("follows the box's ask alone, since the answer is cached by URL", () => {
+    expect(wantsDesignations(new URLSearchParams("query=gen+ed&lists=1"))).toBe(
+      true,
     );
+    expect(wantsDesignations(new URLSearchParams("query=gen+ed"))).toBe(false);
+    expect(wantsDesignations(new URLSearchParams("lists=yes"))).toBe(false);
   });
 });
 

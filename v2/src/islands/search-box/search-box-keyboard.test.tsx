@@ -190,6 +190,32 @@ describe("SearchBox catalog designation lists", () => {
     ).toBeVisible();
   });
 
+  it("counts in the page's language and marks the catalog's English value", async () => {
+    render(
+      <SearchBox
+        variant="header"
+        subjectNamesUrl={compSciNames}
+        labels={{
+          ...searchBoxLabels,
+          designationName: "{category} · {value}",
+          designationTexts: {
+            ...searchBoxLabels.designationTexts,
+            genEd: "Educación general",
+          },
+          designationLocale: "de",
+        }}
+        client={api([], [], [], [{ ...socialScience, courseCount: 12345 }])}
+        designations
+      />,
+    );
+    await typeQuery("gen ed social");
+    const option = screen.getByRole("option", {
+      name: "Educación general · Social & Behavioral Science 12.345 courses",
+    });
+    const english = option.querySelector('[lang="en"]');
+    expect(english?.textContent).toBe("Social & Behavioral Science");
+  });
+
   it("neither asks for nor shows lists without the flag", async () => {
     const client = api([linearAlgebra], [], [], [socialScience]);
     renderBox(client);

@@ -45,7 +45,7 @@ export interface FlagState {
   /**
    * The flags on for this visitor alone (internal and labs), sorted. When
    * any is, the page is theirs: private, noindex and shown with the
-   * "experiments on" pill.
+   * header's Labs pill.
    */
   readonly optedIn: readonly string[];
   /** The owner's verified cookie, which opens /flags. */

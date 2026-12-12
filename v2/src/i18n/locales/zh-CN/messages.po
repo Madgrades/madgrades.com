@@ -86,12 +86,6 @@ msgstr "{count, plural, other {# 门课程}}"
 msgid "search.count"
 msgstr "{count, plural, other {# 门课程}}"
 
-#. Pill in the bar above the header while this visitor has experimental features turned on; links to the list of them
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.experimentsOn"
-msgstr "{count, plural, other {已开启 # 项实验}}"
-
 #. Read by screen readers for the number badge on the Filters button.
 #. js-lingui-explicit-id
 #: src/ui/filter-sheet/filter-sheet.messages.ts
@@ -233,6 +227,12 @@ msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
+
+#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labsOn"
+msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
@@ -2286,6 +2286,12 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 
+#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.labs"
+msgstr "实验室"
+
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -2592,12 +2598,6 @@ msgstr "新"
 #: src/features/flags/labs-page/labs-page.messages.ts
 msgid "labsPage.experiments"
 msgstr "可试用的新功能"
-
-#. Accessible landmark label for the bar that only says how many experimental features are on
-#. js-lingui-explicit-id
-#: src/ui/beta-banner/beta-banner.messages.ts
-msgid "betaBanner.flagsRegion"
-msgstr "你开启的新功能"
 
 #. Footer toggle label to turn New Year confetti animation on or off.
 #. js-lingui-explicit-id

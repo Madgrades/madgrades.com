@@ -78,7 +78,12 @@ interface SourceLink {
   readonly label: string;
   readonly href: string;
   readonly external: boolean;
+  /** Madgrades' archived copy of the source, titled to say why it's there. */
+  readonly archived?: boolean | undefined;
 }
+
+const archivedTitle = (link: SourceLink): string | undefined =>
+  link.archived === true ? t(m.archivedCopyTitle) : undefined;
 
 const {
   termSource,
@@ -201,7 +206,12 @@ const citationRows = isMultiTerm
                 ·
               </span>
             )}
-            <a href={link.href} target="_blank" rel="noopener noreferrer">
+            <a
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={archivedTitle(link)}
+            >
               <span>{link.label}</span>
               <Icon name="external" size={11} />
             </a>

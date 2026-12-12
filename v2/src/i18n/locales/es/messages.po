@@ -103,7 +103,7 @@ msgstr "{count, plural, one {# curso lo pide} other {# cursos lo piden}}"
 msgid "termDetail.courseCount"
 msgstr "{count, plural, one {# curso ofrecido} other {# cursos ofrecidos}}"
 
-#. How many courses are shown in the subject catalog.
+#. How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.courseCount"
@@ -302,11 +302,11 @@ msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coin
 msgid "header.labsOn"
 msgstr "{count, plural, one {Labs #: # experimento activado} other {Labs #: # experimentos activados}}"
 
-#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. {year} is the newest year they could have run, such as 2023.
+#. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.olderSummary"
-msgstr "{count, plural, one {No se ofrece desde {year} (# curso)} other {No se ofrecen desde {year} (# cursos)}}"
+msgstr "{count, plural, one {No se ha ofrecido en los últimos 3 años (# curso)} other {No se han ofrecido en los últimos 3 años (# cursos)}}"
 
 #. Says how many of a requirement group's courses are needed
 #. js-lingui-explicit-id
@@ -361,11 +361,6 @@ msgstr "{course}, {term}, {count, plural, one {# sección} other {# secciones}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
-msgid "course.chartTitleBaselineCompare"
-msgstr "{course}: {baseline} frente a {selection}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
 msgstr "{course}: {selection}"
 
@@ -374,11 +369,6 @@ msgstr "{course}: {selection}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
 msgstr "{course}: {selection}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.chartTitleCompare"
-msgstr "{course}: todo el curso vs. {selection}"
 
 #. Decade jump link label, such as 2020s.
 #. js-lingui-explicit-id
@@ -675,11 +665,35 @@ msgstr "Ya están las calificaciones de {term}"
 msgid "enrollmentHistory.soFarKey"
 msgstr "{term} está en curso, así que su cifra puede cambiar."
 
+#. A semester and an instructor picked, such as 'Fall 2025, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTermInstructor"
+msgstr "{term}, {instructor}"
+
+#. A semester picked, such as 'Fall 2025, all instructors'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTerm"
+msgstr "{term}, todos los profesores"
+
 #. A semester still in progress, such as 'Fall 2026, so far', in the enrollment chart's tip and table: its count may still change
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.termSoFar"
 msgstr "{term}, hasta ahora"
+
+#. A timeframe such as 'Last 5 yrs' chosen and an instructor picked. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframeInstructor"
+msgstr "{timeframe}, {instructor}"
+
+#. A timeframe such as 'Last 5 yrs' chosen, no instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframe"
+msgstr "{timeframe}, todos los profesores"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -1005,6 +1019,18 @@ msgstr "Todos los semestres"
 msgid "courseFilters.allSemesters"
 msgstr "Todos los semestres"
 
+#. An instructor picked, such as 'All semesters, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleInstructor"
+msgstr "Todos los semestres, {instructor}"
+
+#. No semester or instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleScopeAll"
+msgstr "Todos los semestres y profesores"
+
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-toggle/timeframe-toggle.messages.ts
@@ -1133,6 +1159,24 @@ msgstr "Aplicar"
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.apply"
 msgstr "Aplicar filtros"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.savedCopy"
+msgstr "Copia archivada (PDF)"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.savedCopy"
+msgstr "Copia archivada (PDF)"
+
+#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.savedCopy"
+msgstr "Copia archivada (PDF)"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
@@ -1898,18 +1942,30 @@ msgstr "GPA promedio personalizado"
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
 msgid "timeframe.customRangeLabel"
-msgstr "Rango personalizado"
+msgstr "Período elegido"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.customRangeLabel"
-msgstr "Rango personalizado"
+msgstr "Período elegido"
+
+#. A custom range of semesters chosen and an instructor picked. The subtitle gives the range. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustomInstructor"
+msgstr "Período elegido, {instructor}"
+
+#. A custom range of semesters chosen, no instructor picked. The subtitle gives the range. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustom"
+msgstr "Período elegido, todos los profesores"
 
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.customRange"
-msgstr "Rango personalizado..."
+msgstr "Período elegido..."
 
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -2923,6 +2979,12 @@ msgstr "Madgrades lee la Guide automáticamente y puede equivocarse. Revisa la <
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.dataSource"
 msgstr "Madgrades republica registros públicos con el espíritu de los <0>datos abiertos</0>. Las calificaciones provienen de los <1>informes públicos de distribución de calificaciones</1> de la Oficina de Registro de UW-Madison, procesados automáticamente con herramientas que hemos creado."
+
+#. Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.
+#. js-lingui-explicit-id
+#: src/ui/source-attribution/source-attribution.messages.ts
+msgid "sourceAttribution.archivedCopyTitle"
+msgstr "Copia archivada de este documento en Madgrades, por si cambia el enlace de UW"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -3960,24 +4022,6 @@ msgstr "Guardado"
 #: src/ui/shortlist-save/shortlist-save.messages.ts
 msgid "shortlistSave.announcedSaved"
 msgstr "Se guardó {course} en la lista corta."
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.savedCopy"
-msgstr "Copia guardada"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.savedCopy"
-msgstr "Copia guardada"
-
-#. Source link to Madgrades' archived copy of the Guide's PDF, beside the link to the original.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.savedCopy"
-msgstr "Copia guardada"
 
 #. js-lingui-explicit-id
 #: src/ui/save-image/save-image.messages.ts
@@ -5478,12 +5522,6 @@ msgstr "Todo el curso"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.courseCumulative"
 msgstr "Todo el curso"
-
-#. The grade chart card's header when an instructor or semester is picked.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cardTitleCompare"
-msgstr "Todo el curso vs. {selection}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

@@ -22,13 +22,24 @@ defineGolden({
   prepare: open,
 });
 
-// Its sources. The pinned api-v2 sends no per-term Instructional Report
-// sources yet, so this is the one-line credit until the fixture has them.
+// Its sources: the one-line credit, folded.
 defineGolden({
   name: "enrollment-history-sources",
   path: "/labs",
   selector: "[data-enrollment-history] .source-attribution",
   prepare: open,
+});
+
+// Its per-term citation list, unfolded: each term's Instructional Report
+// page, CSV lines and data issue report.
+defineGolden({
+  name: "enrollment-history-citations",
+  path: "/labs",
+  selector: "[data-enrollment-history] .source-attribution",
+  prepare: async (page) => {
+    await open(page);
+    await page.locator("[data-enrollment-history] .citations-trigger").click();
+  },
 });
 
 // The table view, with each term's sources.

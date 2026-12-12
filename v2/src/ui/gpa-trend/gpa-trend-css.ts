@@ -13,6 +13,12 @@ const css = `
   fill: var(--color-tint);
   background: var(--color-tint);
 }
+.gpa-trend-band-edge {
+  stroke: var(--color-text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
 .gpa-trend-caption {
   margin: var(--space-3) 0 0;
   font-size: var(--font-size-sm);
@@ -30,11 +36,28 @@ const css = `
   display: inline-block;
   width: 1rem;
   height: 0.8rem;
-  border: 1px solid var(--color-divider);
+  border: 1px dashed var(--color-text-faint);
   border-radius: var(--radius-sm);
 }
+.gpa-trend-sup {
+  line-height: 0;
+}
+.gpa-trend-footnote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  margin: -6px -9px -6px -8px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 999px;
+}
+.gpa-trend-footnote:hover {
+  color: var(--color-link-accent);
+}
 @media (forced-colors: active) {
-  .gpa-trend-line { stroke: CanvasText; }
+  .gpa-trend-line, .gpa-trend-band-edge { stroke: CanvasText; }
 }
 `;
 

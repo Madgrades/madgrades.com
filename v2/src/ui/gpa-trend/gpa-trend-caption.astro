@@ -1,10 +1,12 @@
 ---
-// The words under a trend line: what the line says in a sentence, the
-// campus comparison, and a key for the shaded pandemic terms. Carries the
-// marks' styles too, written into the HTML so pages without a trend pay
-// nothing for them.
+// The words under a trend line: the course's first and last years'
+// averages, the campus comparison with a dagger to its footnote, and a key
+// for the shaded pandemic terms. Carries the marks' styles too, written
+// into the HTML so pages without a trend pay nothing for them.
 import type { CourseTrend } from "../../domain/course/gpa-trend.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import { t } from "../../i18n/i18n.ts";
+import { markup } from "../markup/markup.ts";
 import { gpaTrendCaption } from "./gpa-trend-caption.ts";
 import { gpaTrendCss } from "./gpa-trend-css.ts";
 import { gpaTrendMessages as m } from "./gpa-trend.messages.ts";
@@ -13,14 +15,28 @@ interface Props {
   trend: CourseTrend;
   /** Whether the chart shades pandemic terms, which then need a key. */
   pandemicKey: boolean;
+  /** The campus figure's footnote, in "Sources & calculation" below. */
+  campusFootnote: FootnoteRef | undefined;
 }
-const { trend, pandemicKey } = Astro.props;
-const sentences = gpaTrendCaption(trend);
+const { trend, pandemicKey, campusFootnote } = Astro.props;
+const caption = gpaTrendCaption(trend);
+// One string, so the mark sits on the sentence with no space before it.
+const campus =
+  caption.campus === undefined
+    ? undefined
+    : markup`${caption.campus}${
+        campusFootnote === undefined
+          ? undefined
+          : markup`<sup class="gpa-trend-sup"><a class="gpa-trend-footnote" href="${campusFootnote.href}" aria-label="${t(m.campusFootnoteAria)}">${campusFootnote.mark}</a></sup>`
+      }`;
 ---
 
 <style is:inline set:html={gpaTrendCss} />
 <div class="gpa-trend-caption" data-gpa-trend>
-  <p>{sentences.join(" ")}</p>
+  <p>
+    {caption.course}
+    {campus !== undefined && <Fragment set:html={` ${campus.html}`} />}
+  </p>
   {pandemicKey && (
     <p class="gpa-trend-key">
       <span class="gpa-trend-swatch" aria-hidden="true" />

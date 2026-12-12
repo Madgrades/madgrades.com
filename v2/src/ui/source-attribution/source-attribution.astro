@@ -51,6 +51,11 @@ interface Props {
   methodologyHref?: string | undefined;
   /** Page context for the pre-filled "Report a data issue" disclosure. */
   report?: DataIssueContext | undefined;
+  /**
+   * Whose sources these are, when a card cites two (a compared pair), such
+   * as "COMP SCI 300"; shown before the per-term list's credit.
+   */
+  scope?: string | undefined;
   /** Which Registrar report the citations link; the grade report by default. */
   citedReport?: CitedReport | undefined;
 }
@@ -66,6 +71,7 @@ const {
   spanRange,
   methodologyHref,
   report,
+  scope,
   citedReport = "grades",
 } = Astro.props;
 
@@ -180,6 +186,14 @@ const citationRows = isMultiTerm
       data-sources-disclosure={citationIdPrefix === undefined ? undefined : ""}
     >
       <summary class="citations-trigger">
+        {scope !== undefined && (
+          <>
+            <span class="scope">{scope}</span>
+            <span class="sep" aria-hidden="true">
+              ·
+            </span>
+          </>
+        )}
         <span class="credit">
           {t(m.label)} {t(m.registrar)}
         </span>
@@ -341,6 +355,10 @@ const citationRows = isMultiTerm
   .citations-trigger::-webkit-details-marker,
   .report-trigger::-webkit-details-marker {
     display: none;
+  }
+  .source-attribution .scope {
+    font-weight: 600;
+    color: var(--color-text);
   }
   .citations-count {
     display: inline-flex;

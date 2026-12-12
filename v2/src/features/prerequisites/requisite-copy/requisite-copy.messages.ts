@@ -89,6 +89,6 @@ export const requisiteCopyMessages = {
   },
   requiredForNone: /*i18n*/ {
     id: "requisites.requiredForNone",
-    message: "No course in the {year} Guide lists {code} as a requisite.",
+    message: "No course in the {year} catalog lists {code} as a requisite.",
   },
 };

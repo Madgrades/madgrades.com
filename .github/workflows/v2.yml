@@ -27,8 +27,58 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  queued:
+    name: Merge queue result
+    # On main, whether the merge queue already passed this exact commit: a
+    # merge group's head commit is the commit main fast-forwards to, so its
+    # run checked the same tree and pushed the same image. Main then skips
+    # repeating check and End-to-end and pins that image, minutes sooner.
+    # Commits that reach main any other way are checked in full.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      packages: read
+    outputs:
+      passed: ${{ steps.find.outputs.passed }}
+    steps:
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: find
+        name: Find a passed merge queue run of this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          passed=false
+          runs=$(gh api "repos/$REPO/actions/workflows/v2.yml/runs?event=merge_group&head_sha=$SHA" \
+            --jq '.workflow_runs[].id')
+          for run in $runs; do
+            green=$(gh api "repos/$REPO/actions/runs/$run/jobs" --jq '[.jobs[]
+              | select(.name == "check" or .name == "End-to-end" or .name == "Docker image")
+              | select(.conclusion == "success")] | length')
+            if [ "$green" = 3 ]; then passed=true; fi
+          done
+          # A queue run whose change didn't touch v2 pushed no image; main's
+          # own run then finds nothing to build either.
+          if [ "$passed" = true ] && ! docker buildx imagetools inspect \
+              "ghcr.io/madgrades/site-v2:sha-$SHA" >/dev/null 2>&1; then
+            echo "The merge queue passed $SHA but pushed no image"
+            passed=false
+          fi
+          echo "Merge queue passed $SHA with its image: $passed"
+          echo "passed=$passed" >>"$GITHUB_OUTPUT"
+
   check:
     # Exactly `npm run check`, which agents run before pushing.
+    needs: queued
+    if: ${{ !cancelled() && needs.queued.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -65,6 +115,8 @@ jobs:
     # The browser resolves only the site's address; analytics and ads are
     # off (scripts/e2e.ts). This repository is public, so hosted runners
     # cost nothing (docs/DECISIONS.md).
+    needs: queued
+    if: ${{ !cancelled() && needs.queued.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -175,18 +227,24 @@ jobs:
 
   docker:
     name: Docker image
+    needs: queued
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # Main publishes the image the Compose stack pins by digest, only after
-    # it boots; pull requests and the merge queue build and boot it without
-    # pushing.
+    # The merge queue and main push the image the Compose stack pins by
+    # digest (sha-<commit>), only after it boots; pull requests build and
+    # boot it without pushing. Main reuses the queue's image of the same
+    # commit when the queue passed it, and builds its own otherwise.
     permissions:
       contents: read
       packages: write
-    # The pushed image's digest, for the pin job; empty when nothing was
-    # pushed.
+    # The pushed image with its digest, for the pin job; empty when nothing
+    # was pushed.
     outputs:
-      image: ${{ steps.push.outputs.image }}
+      image: ${{ steps.push.outputs.image || steps.reuse.outputs.image }}
+    env:
+      REUSE: ${{ needs.queued.outputs.passed == 'true' }}
+      PUSH: ${{ github.event_name == 'push' || github.event_name == 'merge_group' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -195,12 +253,13 @@ jobs:
           fetch-depth: 0
           filter: blob:none
       - id: changes
+        if: env.REUSE != 'true'
         uses: ./.github/actions/v2-changed
       - name: Set up Buildx
-        if: steps.changes.outputs.v2 == 'true'
+        if: steps.changes.outputs.v2 == 'true' || env.REUSE == 'true'
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Log in to GitHub Container Registry
-        if: steps.changes.outputs.v2 == 'true' && github.event_name == 'push'
+        if: (steps.changes.outputs.v2 == 'true' && env.PUSH == 'true') || env.REUSE == 'true'
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
@@ -241,10 +300,14 @@ jobs:
           test "$(docker inspect -f '{{.State.ExitCode}}' site-smoke)" = 0
       # Main's runs no longer cancel each other, so an older run can finish
       # after a newer one. Every commit's sha tag is pushed; `latest` moves
-      # only while this commit is still main's tip, so it never goes back.
-      - name: Push the checked image from main
+      # only from main and while this commit is still main's tip, so it never
+      # goes back. A merge group's head commit becomes main's, so its sha tag
+      # is the image main pins.
+      - name: Push the checked image
         id: push
-        if: steps.changes.outputs.v2 == 'true' && github.event_name == 'push'
+        if: steps.changes.outputs.v2 == 'true' && env.PUSH == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
           docker push ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
           digest=$(docker inspect -f '{{range .RepoDigests}}{{println .}}{{end}}' \
@@ -252,9 +315,24 @@ jobs:
             | grep -m1 '^ghcr.io/madgrades/site-v2@sha256:' | cut -d@ -f2)
           test -n "$digest"
           echo "image=ghcr.io/madgrades/site-v2:sha-${{ github.sha }}@$digest" >>"$GITHUB_OUTPUT"
+          if [ "$EVENT" != push ]; then exit 0; fi
           tip=$(git ls-remote origin refs/heads/main | cut -f1)
           if [ "$tip" = "${{ github.sha }}" ]; then
             docker push ghcr.io/madgrades/site-v2:latest
+          else
+            echo "main moved on to $tip; leaving latest to its run"
+          fi
+      - name: Reuse the merge queue's image
+        id: reuse
+        if: env.REUSE == 'true'
+        run: |
+          image=ghcr.io/madgrades/site-v2:sha-${{ github.sha }}
+          digest=$(docker buildx imagetools inspect "$image" --format '{{json .Manifest.Digest}}' | tr -d '"')
+          [[ $digest =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "image=$image@$digest" >>"$GITHUB_OUTPUT"
+          tip=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$tip" = "${{ github.sha }}" ]; then
+            docker buildx imagetools create -t ghcr.io/madgrades/site-v2:latest "$image@$digest"
           else
             echo "main moved on to $tip; leaving latest to its run"
           fi
@@ -262,13 +340,18 @@ jobs:
   pin:
     name: Pin on the beta and production
     # Continuous deployment: once main's checks, end-to-end suite and image
-    # all pass, open a Madgrades/dockerfiles PR pinning the image in
+    # all pass (or the merge queue passed this commit), open a Madgrades/dockerfiles PR pinning the image in
     # compose.beta.yml and compose.production.yml, with auto-merge on. Its
     # checks take about a minute; the deployer on each host rolls it out at
     # its next pull, and rolls it back by itself if the site turns unready
     # or answers 5xx (dockerfiles README, "Continuous deployment").
     needs: [check, e2e, docker]
-    if: github.event_name == 'push' && needs.docker.outputs.image != ''
+    # check and End-to-end are skipped when the merge queue passed this
+    # commit; any failure stops the pin.
+    if: >-
+      !cancelled() && github.event_name == 'push' &&
+      needs.docker.outputs.image != '' &&
+      !contains(needs.*.result, 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # One pin at a time, newest last, so two quick merges can't race.

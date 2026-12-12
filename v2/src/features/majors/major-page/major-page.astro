@@ -1,0 +1,515 @@
+---
+// A major's page: its name, a notice that it isn't official, its requirement
+// groups as the Guide groups them, each course a card with its grades, then
+// one order through its core courses, and the Guide cited below. The cards
+// come first: the order is an extra.
+import type { MajorView } from "../../../domain/program/major.ts";
+import { t } from "../../../i18n/i18n.ts";
+import CourseCard from "../../../ui/course-card/course-card.astro";
+import HelpTip from "../../../ui/help-tip/help-tip.astro";
+import Icon from "../../../ui/icon/icon.astro";
+import RichText from "../../../ui/rich-text/rich-text.astro";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import SubjectChip from "../../../ui/subject-chip/subject-chip.astro";
+import { majorPageMessages as m } from "./major-page.messages.ts";
+import { majorSections, shownLines } from "./major-sections.ts";
+
+interface Props {
+  major: MajorView;
+}
+const { major } = Astro.props;
+const { groups, order } = majorSections(major);
+const citation = major.citation;
+const guideHref =
+  citation === undefined
+    ? undefined
+    : citation.page === undefined
+      ? citation.pdfUrl
+      : `${citation.pdfUrl}#page=${citation.page}`;
+const noticeLinks = [
+  {
+    href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+    external: true,
+  },
+  { href: "https://registrar.wisc.edu/dars/", external: true },
+  { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
+];
+const ruleText = (rule: MajorView["groups"][number]["rule"]): string => {
+  switch (rule.kind) {
+    case "all":
+      return t(m.ruleAll);
+    case "courses":
+      return t(m.ruleCourses, { count: rule.count });
+    case "credits":
+      return t(m.ruleCredits, { count: rule.count });
+    case "unstated":
+      return t(m.ruleUnstated);
+  }
+};
+---
+
+<div class="container major-page">
+  <header class="major-head">
+    <a class="back" href="/majors">
+      <Icon name="chevron-left" size={14} />
+      <span>{t(m.allMajors)}</span>
+    </a>
+    <h1>{major.name}</h1>
+    {major.school !== "" && <p class="school">{major.school}</p>}
+    {citation !== undefined && (
+      <p class="subtitle">{t(m.subtitle, { year: citation.academicYear })}</p>
+    )}
+  </header>
+
+  <aside class="major-notice" data-major-notice>
+    <Icon name="info" size={16} />
+    <p>
+      <strong>{t(m.noticeLead)}</strong>{" "}
+      <RichText message={t(m.noticeBody)} links={noticeLinks} />
+    </p>
+  </aside>
+
+  <section class="requirements" data-major-requirements>
+    <SectionHeader title={t(m.requirementsHeading)} />
+    {groups.length === 0 && (
+      <p class="no-requirements" data-major-empty>
+        <RichText
+          message={t(m.noRequirements)}
+          links={[
+            {
+              href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+              external: true,
+            },
+          ]}
+        />
+      </p>
+    )}
+    {groups.map((group) => {
+      // A group we couldn't read the rule of shows no cards: its courses
+      // wait folded, as plain rows, so the page stays light and nothing in
+      // it reads as required.
+      const unstated = group.rule.kind === "unstated";
+      const shown = unstated ? [] : group.lines.slice(0, shownLines);
+      const hidden = unstated ? group.lines : group.lines.slice(shownLines);
+      type Line = (typeof group.lines)[number];
+      type Course = Line[number]["courses"][number];
+      const renderCourse = (course: Course) =>
+        course.href === undefined ? (
+          <div class="unlisted">
+            <span class="unlisted-title">
+              {course.title === "" ? course.listing : course.title}
+            </span>
+            {course.title !== "" && (
+              <span class="unlisted-code">{course.listing}</span>
+            )}
+            <span class="unlisted-note">{t(m.notOnMadgrades)}</span>
+          </div>
+        ) : (
+          <CourseCard
+            title={course.title}
+            codes={course.codes}
+            href={course.href}
+            grades={course.grades}
+          />
+        );
+      // Courses one option takes together, such as MATH 211 and MATH 213,
+      // and a line's choices each get a labelled box, never a bare "or"
+      // or "and" between rows.
+      const renderOption = (option: Line[number]) =>
+        option.courses.length > 1 ? (
+          <div class="nested" data-major-all-of>
+            <p class="nested-label">{t(m.allOfThese)}</p>
+            {option.courses.map(renderCourse)}
+          </div>
+        ) : (
+          option.courses.map(renderCourse)
+        );
+      const renderLine = (options: Line) => (
+        <li class="line">
+          {options.length > 1 ? (
+            <div class="nested" data-major-one-of>
+              <p class="nested-label">{t(m.oneOfThese)}</p>
+              {options.map((option) => (
+                <div class="choice">{renderOption(option)}</div>
+              ))}
+            </div>
+          ) : (
+            options.map(renderOption)
+          )}
+        </li>
+      );
+      // A folded line: the code and title only, no card or grade bars.
+      const renderLightCourse = (course: Course) =>
+        course.href === undefined ? (
+          <span class="light">
+            <b>{course.listing}</b>
+            {course.title !== "" && ` ${course.title}`}
+          </span>
+        ) : (
+          <a class="light" href={course.href}>
+            <b>{course.codes[0] ?? course.listing}</b> {course.title}
+          </a>
+        );
+      const renderLightOption = (option: Line[number]) =>
+        option.courses.length > 1 ? (
+          <span class="light-group">
+            <span class="nested-label">{t(m.allOfThese)}</span>
+            {option.courses.map(renderLightCourse)}
+          </span>
+        ) : (
+          option.courses.map(renderLightCourse)
+        );
+      const renderLightLine = (options: Line) => (
+        <li>
+          {options.length > 1 ? (
+            <span class="light-group">
+              <span class="nested-label">{t(m.oneOfThese)}</span>
+              {options.map(renderLightOption)}
+            </span>
+          ) : (
+            options.map(renderLightOption)
+          )}
+        </li>
+      );
+      // "Take all of these" would hide a line's choice, so a group with
+      // one counts its lines instead ("Take both"), each choice boxed.
+      const hasChoice = group.lines.some((line) => line.length > 1);
+      const rule =
+        group.rule.kind === "all" && hasChoice
+          ? t(m.ruleAllLines, { count: group.lines.length })
+          : ruleText(group.rule);
+      return (
+        <section class="group" id={group.id} data-major-group>
+          <h3 class="group-heading">{group.heading}</h3>
+          <p class:list={["rule", { unstated }]}>
+            {rule}
+            {unstated && (
+              <>
+                {" "}
+                <HelpTip text={t(m.unstatedHelp)} align="end" />
+              </>
+            )}
+          </p>
+          {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
+          {hidden.length > 0 && (
+            <details class="more">
+              <summary>
+                {unstated
+                  ? t(m.showCourses, { count: hidden.length })
+                  : t(m.showMore, { count: hidden.length })}
+              </summary>
+              <ul class="light-lines">{hidden.map(renderLightLine)}</ul>
+            </details>
+          )}
+          {group.ranges.length > 0 && (
+            <ul class="ranges">
+              {group.ranges.map((range) => (
+                <li>
+                  {range.last === undefined
+                    ? t(m.rangeAbove, {
+                        subject: range.subject,
+                        first: String(range.first),
+                      })
+                    : t(m.range, {
+                        subject: range.subject,
+                        first: String(range.first),
+                        last: String(range.last),
+                      })}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      );
+    })}
+  </section>
+
+  {order.length > 1 && (
+    <section class="order" data-major-order>
+      <SectionHeader title={t(m.orderHeading)} subtitle={t(m.orderSubtitle)} />
+      <ol class="steps">
+        {order.map((step, index) => (
+          <li class="step">
+            <span class="step-label">{t(m.step, { number: index + 1 })}</span>
+            <ul class="chips">
+              {step.courses.map((course) => (
+                <li>
+                  <SubjectChip label={course.listing} href={course.href} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <footer class="major-source">
+    <SourceAttribution
+      guide={
+        citation === undefined || guideHref === undefined
+          ? undefined
+          : {
+              academicYear: citation.academicYear,
+              href: guideHref,
+              page: citation.page,
+            }
+      }
+      report={{
+        entityKind: "major",
+        entityName: major.name,
+        entityCode: major.slug,
+        pagePath: `/majors/${major.slug}`,
+        cited:
+          citation === undefined || guideHref === undefined
+            ? undefined
+            : [
+                {
+                  label:
+                    citation.page === undefined
+                      ? `Guide ${citation.academicYear}`
+                      : `Guide ${citation.academicYear} (p. ${String(citation.page)})`,
+                  url: guideHref,
+                },
+              ],
+      }}
+    />
+  </footer>
+</div>
+
+<style>
+  .major-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-top: var(--space-5);
+    padding-bottom: var(--space-8);
+    max-width: 48rem;
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  h1 {
+    margin: var(--space-2) 0 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-2xl);
+    line-height: 1.2;
+  }
+
+  .school {
+    margin: var(--space-1) 0 0;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: var(--space-1) 0 0;
+    color: var(--color-text-muted);
+  }
+
+  .no-requirements {
+    margin: 0;
+  }
+
+  .no-requirements :global(a) {
+    color: var(--color-link-accent);
+  }
+
+  .major-notice {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-md);
+    background: var(--color-tint);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+  }
+
+  .major-notice :global(svg) {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--color-text-muted);
+  }
+
+  .major-notice p {
+    margin: 0;
+  }
+
+  .major-notice :global(a) {
+    color: var(--color-link-accent);
+  }
+
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .step-label {
+    flex: none;
+    width: 4rem;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .requirements {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .group-heading {
+    margin: 0;
+    padding-bottom: var(--space-1);
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .rule {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+
+  .rule.unstated {
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .lines,
+  .ranges {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .line + .line {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .nested {
+    margin-block: var(--space-2);
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+  }
+
+  .nested-label {
+    margin: var(--space-2) 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .choice + .choice {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .light-group {
+    display: flex;
+    flex-direction: column;
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-divider);
+  }
+
+  .light-group .nested-label {
+    margin: var(--space-2) 0 0;
+  }
+
+  .unlisted {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--space-4) 0;
+  }
+
+  .unlisted-title {
+    font-family: var(--font-serif);
+    font-size: var(--font-size-md);
+    line-height: 1.3;
+  }
+
+  .unlisted-code,
+  .unlisted-note {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .light-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .light-lines li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-2);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .light {
+    padding: var(--space-3) 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The code as the course cards' subject chip prints it. */
+  .light b {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--color-link-accent);
+    white-space: nowrap;
+  }
+
+  a.light:active {
+    opacity: 0.7;
+  }
+
+  .ranges li {
+    padding: var(--space-2) 0;
+  }
+
+  .more summary {
+    cursor: pointer;
+    padding: var(--space-2) 0;
+    color: var(--color-link-accent);
+    font-size: var(--font-size-sm);
+  }
+
+  @media (max-width: 767px) {
+    .major-page {
+      padding-top: var(--space-4);
+    }
+  }
+</style>

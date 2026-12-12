@@ -48,7 +48,7 @@ export const whereToStartMessages = {
   },
   savedCopy: /*i18n*/ {
     id: "whereToStart.savedCopy",
-    message: "Saved copy",
+    message: "Archived copy (PDF)",
     comment: "Source link to Madgrades' archived copy of the Guide's PDF",
   },
 };

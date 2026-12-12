@@ -85,14 +85,14 @@ describe("WhereToStart", () => {
     expect(html).not.toContain("data-where-to-start-method");
   });
 
-  it("cites the Guide edition and its saved copy, with Report a data issue", async () => {
+  it("cites the Guide edition and its archived copy, with Report a data issue", async () => {
     const html = await render({
       starting: [course("abcd", "COMP SCI 220", 263)],
       nextSteps: [],
       source,
     });
     expect(html).toContain("2026-27 Guide");
-    expect(html).toContain("Saved copy");
+    expect(html).toContain("Archived copy (PDF)");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
   });

@@ -197,7 +197,7 @@ describe("CoursePage heading", () => {
       /<span class="numeral big[^"]*" data-sources="#sources-selection">3\.00<\/span>/,
     );
     expect(heading).toMatch(/<span class="gpa-scope[^"]*">Fall 2024<\/span>/);
-    expect(html).toContain("Whole course vs. Fall 2024");
+    expect(html).toContain("Fall 2024, all instructors");
   });
 
   it("shows the instructor's GPA in CourseHeading, matching the instructor's chart series and the first Sources calculation, with Cumulative explained second", async () => {
@@ -607,7 +607,7 @@ describe("CoursePage timeframe scoping", () => {
       },
     );
 
-    expect(html).toContain("All instructors vs. Marc Renault");
+    expect(html).toContain("Last 10 yrs, Marc Renault");
     expect(html).toContain(
       "Filtered to Last 10 yrs (Fall 2024 to Spring 2026)",
     );

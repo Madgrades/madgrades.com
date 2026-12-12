@@ -68,7 +68,7 @@ const laterLine = requiredForSentence(
   later.groups.length,
   citation?.academicYear ?? "",
 );
-// Madgrades' saved copy, opened at the page on this site when it can be.
+// Madgrades' archived copy, opened at the page on this site when it can be.
 const savedHref =
   citation === undefined
     ? ""
@@ -150,6 +150,7 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
           label: t(m.savedCopy),
           href: savedHref,
           external: !savedHref.startsWith("/"),
+          archived: true,
         },
       ]}
       report={{

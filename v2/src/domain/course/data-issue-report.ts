@@ -7,7 +7,7 @@ export const SITE_ORIGIN = "https://madgrades.com";
 
 /** Page and provenance context pre-filled into a data issue report. */
 export interface DataIssueContext {
-  readonly entityKind: "course" | "subject" | "instructor" | "term";
+  readonly entityKind: "course" | "subject" | "instructor" | "term" | "major";
   readonly entityName: string;
   readonly entityCode: string;
   /** Path and optional query string on madgrades.com, starting with "/". */

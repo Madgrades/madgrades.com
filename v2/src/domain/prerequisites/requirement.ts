@@ -121,3 +121,14 @@ export function namedListings(tree: Requirement): readonly string[] {
   visit(tree);
   return [...listings];
 }
+
+/**
+ * A requirement's identity from what it holds, such as `any(course:x,
+ * course:y)`, so a label worked out on the server finds its group in the
+ * browser.
+ */
+export function requirementKey(node: Requirement): string {
+  return node.kind === "course" || node.kind === "condition"
+    ? node.key
+    : `${node.kind}(${node.parts.map(requirementKey).join(",")})`;
+}

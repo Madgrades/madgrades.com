@@ -3,6 +3,7 @@
 // one ranked list, in two columns on wide screens, marked up for the
 // in-page filter (`directory-filter.ts`), which shows, hides and marks them.
 import type { ComponentProps } from "astro/types";
+import "../../../ui/directory-row/directory-index.css";
 import DirectoryRow from "../../../ui/directory-row/directory-row.astro";
 
 export interface DirectoryGroupRow {
@@ -43,7 +44,7 @@ const anyVisible = groups.some((group) => group.visible);
         hidden={!group.visible}
       >
         {group.letter !== "" && <h2 class="group-letter">{group.letter}</h2>}
-        <ol class:list={["index", { ranked: group.letter === "" }]}>
+        <ol class:list={["directory-index", "index", { ranked: group.letter === "" }]}>
           {group.rows.map((entry) => (
             <li
               data-local-item
@@ -84,15 +85,6 @@ const anyVisible = groups.some((group) => group.visible);
     border-bottom: 1px solid var(--color-divider);
   }
 
-  .index {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-7);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   /* A ranked list reads top to bottom, not across two columns. */
   .index.ranked {
     grid-template-columns: minmax(0, 1fr);
@@ -107,11 +99,5 @@ const anyVisible = groups.some((group) => group.visible);
   .empty[hidden],
   .index li[hidden] {
     display: none;
-  }
-
-  @media (max-width: 767px) {
-    .index {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 </style>

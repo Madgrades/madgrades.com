@@ -83,7 +83,10 @@ const links: readonly {
           hidden
         >
           <Icon name="bookmark-filled" size={18} />
-          <span class="shortlist-phone-count" data-shortlist-count>
+          <span
+            class="shortlist-count shortlist-phone-count"
+            data-shortlist-count
+          >
             0
           </span>
         </a>
@@ -709,7 +712,8 @@ const links: readonly {
     }
 
     .search-open:active,
-    .search-close:active {
+    .search-close:active,
+    .shortlist-phone:active {
       opacity: 0.7;
     }
 
@@ -721,8 +725,8 @@ const links: readonly {
       align-items: center;
     }
 
-    /* Compact: the bookmark with its count as a badge on its corner, in the
-       desktop count's pill style, so it and the search button fit beside a
+    /* Compact: the bookmark with its count (the desktop count's pill) as a
+       badge on its corner, so it and the search button fit beside a
        centred logo from 375px. */
     .shortlist-phone {
       position: relative;
@@ -737,26 +741,10 @@ const links: readonly {
       transition: opacity var(--duration-fast);
     }
 
-    .shortlist-phone:active {
-      opacity: 0.7;
-    }
-
     .shortlist-phone-count {
       position: absolute;
-      top: 5px;
-      right: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      font-size: 0.65rem;
-      font-weight: 700;
-      line-height: 1;
-      color: var(--color-accent-text);
-      background: var(--color-accent);
-      border-radius: 999px;
+      top: 3px;
+      right: -2px;
     }
 
     .shortlist-phone[hidden] {

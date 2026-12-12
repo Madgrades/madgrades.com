@@ -44,7 +44,10 @@ import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
-import type { GpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
+import {
+  gpaSeries as makeGpaSeries,
+  type GpaSeries,
+} from "../../../ui/gpa-chart/gpa-series.ts";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
 import CourseHeading from "../course-heading/course-heading.astro";
@@ -583,20 +586,15 @@ const gpa =
     ? alignGpa([view.gpaSeries])
     : alignGpa([view.cumulativeGpaSeries, view.gpaSeries]);
 const gpaSeries: GpaSeries[] = [
-  {
-    name: instructorName === undefined ? cumulative : t(m.courseCumulative),
-    tone: "primary",
-    values: gpa.values[0] ?? [],
-  },
+  makeGpaSeries(
+    instructorName === undefined ? cumulative : t(m.courseCumulative),
+    "primary",
+    gpa,
+    0,
+  ),
   ...(instructorName === undefined
     ? []
-    : [
-        {
-          name: instructorName,
-          tone: "compare" as const,
-          values: gpa.values[1] ?? [],
-        },
-      ]),
+    : [makeGpaSeries(instructorName, "compare", gpa, 1)]),
 ];
 const gpaCardTitle =
   instructorName === undefined

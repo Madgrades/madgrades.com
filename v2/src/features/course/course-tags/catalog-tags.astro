@@ -12,6 +12,7 @@ import {
   type CatalogDesignations,
   type DesignationTag,
 } from "../../../domain/course/course-tags.ts";
+import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import StatBadge from "../../../ui/stat-badge/stat-badge.astro";
@@ -26,6 +27,8 @@ interface Props {
 const { line, report } = Astro.props;
 const year = academicYearLabel(line.academicYear);
 const pdfHref = guidePdfHref(line);
+// Madgrades' copy opens inline on the site, at the same page.
+const savedHref = guideArchiveHref(line.archiveUrl, line.page);
 const source =
   line.page === undefined
     ? t(m.catalogSourceNoPage, { year })
@@ -74,7 +77,7 @@ const tags = line.designations.map((d) => label(designationTag(d)));
   <SourceAttribution
     links={[
       { label: source, href: pdfHref, external: true },
-      { label: t(m.savedCopy), href: line.archiveUrl, external: true },
+      { label: t(m.savedCopy), href: savedHref, external: true },
     ]}
     report={lineReport}
   />

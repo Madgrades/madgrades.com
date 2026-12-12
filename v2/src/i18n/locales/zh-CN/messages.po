@@ -272,11 +272,11 @@ msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 msgid "prerequisites.laterCount"
 msgstr "{count, plural, other {门后续课程}}"
 
-#. Label beside a big number: how many courses the requirement names
+#. Label beside a big number: how many different courses the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.beforeCount"
-msgstr "{count, plural, other {门列出的课程}}"
+msgid "prerequisites.beforeCountListed"
+msgstr "{count, plural, other {门课程列在其先修要求中}}"
 
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
@@ -1664,6 +1664,12 @@ msgstr "人数"
 msgid "prerequisites.laterMetCount"
 msgstr "算上 {code} 和你勾选的课程，其中 {count, plural, other {# 门}}的要求已满足。"
 
+#. A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.lsCreditPlain"
+msgstr "可计入 L&S（Letters & Science，文理学院）的文理学分"
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
@@ -2565,12 +2571,6 @@ msgstr "保存你正在考虑的课程并并排比较，或把清单分享给朋
 msgid "privacy.use2"
 msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 
-#. A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.lsCredit"
-msgstr "L&S 学分"
-
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2809,12 +2809,6 @@ msgstr "Madgrades 让 UW-Madison 公开的成绩报告可以按课程、学科�
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.notice"
-msgstr "Madgrades 自动读取 Guide，可能会出错。选课前请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
-
-#. Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeBodyNoPage"
 msgstr "Madgrades 自动读取 Guide，可能会出错。选课前请查看官方 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>，并向你的<2>学业顾问</2>确认。"
 
 #. js-lingui-explicit-id
@@ -3148,17 +3142,17 @@ msgstr "自 {term} 起未开设"
 msgid "course.offeringNotRecent"
 msgstr "自 {term} 起未开设"
 
-#. Bold first sentence of the warning on prerequisites pages
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeLead"
-msgstr "非官方信息，可能有误或已过时。"
-
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
 msgstr "非官方信息，可能有误或已过时。请查看官方 <0>Guide</0> 和你的 <1>Degree Audit（DARS）</1>。"
+
+#. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.noticeShort"
+msgstr "非官方信息。选课前请查看 <0>Guide</0> 和你的 <1>Degree Audit (DARS)</1>。"
 
 #. Label before a row of course codes
 #. js-lingui-explicit-id
@@ -3171,6 +3165,12 @@ msgstr "已获得以下课程学分的学生不能选"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.excluded"
 msgstr "已获得 {courses} 学分的学生不能选。"
+
+#. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.advisor"
+msgstr "不确定？请咨询你的<0>学业顾问</0>。"
 
 #. Screen-reader text for an empty cell in the teaching timeline.
 #. js-lingui-explicit-id

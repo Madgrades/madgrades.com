@@ -55,6 +55,10 @@ export const courseTagsCss = `
   padding: 0;
   list-style: none;
 }
+.catalog-tags-list .stat-badge {
+  padding-block: 0.3rem;
+  white-space: normal;
+}
 .catalog-tags-note {
   margin: var(--space-2) 0 0;
   font-size: var(--font-size-xs);

@@ -61,10 +61,11 @@ export const courseTagsMessages = {
       "A catalog tag for a general education area. {value} is quoted from the Guide in English, such as 'Humanities & Arts'.",
   },
   lsCredit: /*i18n*/ {
-    id: "courseTags.lsCredit",
-    message: "L&S credit",
+    id: "courseTags.lsCreditPlain",
+    message:
+      "Counts as liberal arts and science credit in L&S (Letters & Science)",
     comment:
-      "A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).",
+      "A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.",
   },
   someSections: /*i18n*/ {
     id: "courseTags.someSections",

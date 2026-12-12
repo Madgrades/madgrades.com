@@ -269,10 +269,10 @@ msgstr ""
 msgid "prerequisites.laterCount"
 msgstr ""
 
-#. Label beside a big number: how many courses the requirement names
+#. Label beside a big number: how many different courses the course's prerequisite lists, counting every option, such as '18 courses listed in its requirement'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.beforeCount"
+msgid "prerequisites.beforeCountListed"
 msgstr ""
 
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
@@ -1661,6 +1661,12 @@ msgstr ""
 msgid "prerequisites.laterMetCount"
 msgstr ""
 
+#. A catalog tag, from the Guide's 'L&S Credit' line: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S). Spell out the college's name; first-year students don't know the abbreviation.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.lsCreditPlain"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
@@ -2562,12 +2568,6 @@ msgstr ""
 msgid "privacy.use2"
 msgstr ""
 
-#. A catalog tag: the course counts as Liberal Arts and Science credit in the College of Letters & Science (L&S).
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.lsCredit"
-msgstr ""
-
 #. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -2806,12 +2806,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.notice"
-msgstr ""
-
-#. Warning on prerequisites pages: links to the Guide at the course's page, the Degree Audit and advising
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeBodyNoPage"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -3145,16 +3139,16 @@ msgstr ""
 msgid "course.offeringNotRecent"
 msgstr ""
 
-#. Bold first sentence of the warning on prerequisites pages
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.noticeLead"
-msgstr ""
-
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.disclaimer"
+msgstr ""
+
+#. One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.noticeShort"
 msgstr ""
 
 #. Label before a row of course codes
@@ -3167,6 +3161,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.excluded"
+msgstr ""
+
+#. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "prerequisites.advisor"
 msgstr ""
 
 #. Screen-reader text for an empty cell in the teaching timeline.

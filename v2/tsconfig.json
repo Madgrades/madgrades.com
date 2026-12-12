@@ -1,6 +1,6 @@
 {
   "extends": "astro/tsconfigs/strictest",
-  "include": [".astro/types.d.ts", "**/*", ".storybook/*.ts"],
+  "include": [".astro/types.d.ts", "**/*", ".storybook/*.ts", "src/pages/.well-known/*.ts"],
   "exclude": ["dist", "node_modules", "storybook-static", "coverage", "eslint.config.js"],
   "compilerOptions": {
     "strict": true,

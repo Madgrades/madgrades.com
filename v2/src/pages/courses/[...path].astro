@@ -2,10 +2,7 @@
 import { apiForRequest } from "../../api/server/site-api.ts";
 import { enrollmentByTerm } from "../../domain/course/enrollment-history.ts";
 import { resolveTimeframe } from "../../domain/terms/timeframe.ts";
-import {
-  courseCanonicalPath,
-  prerequisitesPath,
-} from "../../domain/url/entity-path.ts";
+import { courseCanonicalPath } from "../../domain/url/entity-path.ts";
 import { courseRefParam } from "../../domain/url/url-params.ts";
 import CourseComparison from "../../features/course/course-comparison/course-comparison.astro";
 import { loadCourseMarkdown } from "../../features/course/course-markdown.ts";
@@ -124,11 +121,12 @@ const trend =
   selection.instructorId === undefined
     ? await loadCourseTrend(api, data.view.gpaSeries)
     : undefined;
-const prerequisitesHref =
+// Only browsers with the prerequisites experiment on pay for its call.
+const requisites =
   second?.kind !== "ready" &&
   data.view.hasPrerequisitesPage &&
   isFlagOn(Astro.locals.flags, "prerequisites")
-    ? prerequisitesPath(data.course)
+    ? await api.coursePrerequisites(data.course.code)
     : undefined;
 const codes = [listings.main, ...listings.also, ...listings.more]
   .map((listing) => listing.label)
@@ -183,7 +181,7 @@ const classicCourse = {
       hasNonDefaultCookie={hasNonDefaultCookie}
       enrollment={enrollment}
       trend={trend}
-      prerequisitesHref={prerequisitesHref}
+      requisites={requisites}
       enrollmentRank={
         isFlagOn(Astro.locals.flags, "enrollment-rank")
           ? data.view.enrollmentRank

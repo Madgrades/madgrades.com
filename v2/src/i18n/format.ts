@@ -22,6 +22,8 @@ interface Formats {
   wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
   list: Intl.ListFormat;
+  andList: Intl.ListFormat;
+  orList: Intl.ListFormat;
   day: Intl.DateTimeFormat;
   campusDate: Intl.DateTimeFormat;
 }
@@ -56,6 +58,8 @@ function formatsFor(locale: FormatLocale): Formats {
     }),
     uptime: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
     list: new Intl.ListFormat(locale, { type: "unit", style: "short" }),
+    andList: new Intl.ListFormat(locale, { type: "conjunction" }),
+    orList: new Intl.ListFormat(locale, { type: "disjunction" }),
     // A plain calendar day is stored as midnight UTC, so it is read back in
     // UTC; any other zone shows the day before west of Greenwich.
     day: new Intl.DateTimeFormat(locale, {
@@ -135,6 +139,16 @@ export function formatUptime(percent: number): string {
 /** Items listed without a conjunction, such as `E C E 252, MATH 252`. */
 export function formatList(items: readonly string[]): string {
   return formats().list.format(items);
+}
+
+/** Items joined with "and", such as `MATH 221, 222, and 234`. */
+export function formatAndList(items: readonly string[]): string {
+  return formats().andList.format(items);
+}
+
+/** Items joined with "or", such as `COMP SCI 300 or 320`. */
+export function formatOrList(items: readonly string[]): string {
+  return formats().orList.format(items);
 }
 
 /**

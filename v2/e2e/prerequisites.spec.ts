@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The prerequisites Labs experiment. In the fixture, PSYCH 403 needs PSYCH
+// The prerequisites Labs experiment: requisites pages and sections. In the fixture, PSYCH 403 needs PSYCH
 // 202, and CHEM 361, COMP SCI 566 and MATH 467 each take MATH 340 as one
 // option among others.
 const psych403 = "/courses/nzbq/psychology-of-personality";
@@ -19,37 +19,49 @@ async function hydrated(page: Page): Promise<void> {
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
 }
 
-test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
+test.describe("requisites pages", { tag: "@journey:course" }, () => {
   test("are missing, and unlinked, while off", async ({ page }) => {
     const response = await page.goto(psych403Prerequisites);
     expect(response?.status()).toBe(404);
     const course = await page.goto(psych403);
     const html = (await course?.text()) ?? "";
-    expect(html).not.toContain("prerequisites-link");
+    expect(html).not.toContain("course-requisites");
     expect(html).not.toContain("/prerequisites");
   });
 
-  test("link from the course page and say they're not official", async ({
+  test("open from the course page's section and say they're not official", async ({
     page,
   }) => {
     await turnOn(page, "prerequisites");
     await page.goto(psych403);
-    await page.locator("[data-prerequisites-link]").click();
+    const section = page.locator("[data-course-requisites]");
+    await expect(section.getByRole("heading", { level: 2 })).toHaveText(
+      "Requisites",
+    );
+    await expect(section).toContainText("Requisites: PSYCH 202.");
+    await section.locator("[data-course-requisites-all]").click();
     await expect(page).toHaveURL(psych403Prerequisites);
-    await expect(page.locator("h1")).toContainText("Prerequisites");
-    // One Back returns to the course page.
+    await expect(page.locator("h1")).toHaveText("Requisites for PSYCH 403");
+    // The breadcrumb leads back, and one Back returns to the course page.
+    await expect(page.locator("[data-prereq-crumbs]")).toContainText(
+      "PSYCH 403",
+    );
     await page.goBack();
     await expect(page).toHaveURL(psych403);
     await page.goForward();
+    await page.locator("[data-prereq-crumbs] a").click();
+    await expect(page).toHaveURL(psych403);
+    await page.goBack();
     await expect(page.locator("[data-prereq-notice]")).toHaveText(
       "Not official. Check the Guide and your Degree Audit (DARS) before you enroll.",
     );
     await expect(
       page.getByRole("link", { name: "academic advisor" }),
     ).toHaveAttribute("href", "https://advising.wisc.edu/find-an-advisor/");
+    // The Guide's own words, always shown, above where they come from.
     await expect(
-      page.getByRole("link", { name: "Degree Audit (DARS)" }).first(),
-    ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
+      page.locator("[data-prereq-wording] blockquote"),
+    ).toBeVisible();
     // The short URL works too, as for course pages, and a wrong title
     // moves to the right one.
     const short = await page.goto("/courses/nzbq/prerequisites");
@@ -61,41 +73,49 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     expect(none?.status()).toBe(404);
   });
 
-  test("show the first course card on a phone's first screen", async ({
+  test("show the first box and row on a phone's first screen", async ({
     page,
   }) => {
-    // COMP SCI 566's requirement opens with a box of alternative routes, so
-    // the notice and counts above it must stay short.
     await turnOn(page, "prerequisites");
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/courses/pmlx/prerequisites");
-    const card = page.locator("[data-prereq-before] [data-prereq-card]");
-    const box = await card.first().locator(".pq-top").boundingBox();
-    expect(box).not.toBeNull();
-    expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(812);
+    for (const path of ["/courses/pmlx/prerequisites", psych403Prerequisites]) {
+      await page.goto(path);
+      const row = page.locator("[data-prereq-before] [data-prereq-card]");
+      const box = await row.first().boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? Infinity)).toBeLessThanOrEqual(
+        812,
+      );
+    }
   });
 
-  test("checks taps in the browser and keeps them", async ({ page }) => {
+  test("checks boxes in the browser and keeps them", async ({ page }) => {
     await turnOn(page, "prerequisites");
     await page.goto(psych403Prerequisites);
     await hydrated(page);
     const result = page.locator("[data-prereq-result]");
-    await expect(result).toContainText("Tap the courses you've taken");
+    // Nothing checked: the hint, no Clear and no result.
+    await expect(page.locator("[data-prereq-before]")).toContainText(
+      "Check what you've taken to see what's left",
+    );
+    await expect(page.getByRole("button", { name: "Clear" })).toHaveCount(0);
+    await expect(result).toHaveCount(0);
 
-    // A tap is checked here, with no request.
+    // A check is worked out here, with no request, and doesn't navigate.
     const requests: string[] = [];
     page.on("request", (request) => requests.push(request.url()));
-    // A tap anywhere on the card but its code, which links to the course.
-    const card = page.locator(
-      "[data-prereq-before] [data-prereq-card='PSYCH 202']",
-    );
-    await card.locator(".pq-title").click();
+    const box = page.getByRole("checkbox", { name: "PSYCH 202" });
+    await box.check();
+    await expect(page).toHaveURL(psych403Prerequisites);
     await expect(result).toContainText(
-      "Requirement met, based on what you checked",
+      "Based on what you checked, you've met the requisites.",
     );
-    await expect(page.locator("[data-prereq-before]")).toContainText(
-      "Based only on what you tapped.",
+    await expect(page.locator(".pq-result-notice")).toHaveText(
+      "This only counts the courses you checked here. Your Degree Audit (DARS) has your real record.",
     );
+    await expect(
+      page.locator("[data-prereq-before] [data-prereq-card='PSYCH 202']"),
+    ).toHaveClass(/is-taken/);
     expect(requests).toEqual([]);
     expect(
       await page.evaluate((key) => localStorage.getItem(key), storageKey),
@@ -106,65 +126,51 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     await other.goto(psych403Prerequisites);
     await hydrated(other);
     await expect(other.locator("[data-prereq-result]")).toContainText(
-      "Requirement met",
+      "you've met the requisites",
     );
     await page.reload();
     await hydrated(page);
-    await expect(
-      page.getByRole("checkbox", { name: "PSYCH 202" }),
-    ).toBeChecked();
+    await expect(box).toBeChecked();
 
     // Clear takes it back, in both tabs.
     await page.getByRole("button", { name: "Clear" }).click();
-    await expect(result).toContainText("Tap the courses you've taken");
-    await expect(other.locator("[data-prereq-result]")).toContainText(
-      "Tap the courses you've taken",
-    );
+    await expect(result).toHaveCount(0);
+    await expect(other.locator("[data-prereq-result]")).toHaveCount(0);
   });
 
-  test("follow the course route a student has ticked in", async ({ page }) => {
+  test("follow the course route a student has checked", async ({ page }) => {
     // COMP SCI 566 needs COMP SCI 400, a math course and a statistics
-    // course, or graduate/professional standing. With only MATH 340 ticked,
-    // the standing is one open group to the courses' two, but the student
-    // is on the course route, so the standing is only named as another way.
+    // course, or graduate/professional standing. With only MATH 340
+    // checked, the student is on the course route, so the standing is only
+    // named as another way.
     await turnOn(page, "prerequisites");
     await page.goto("/courses/pmlx/prerequisites");
     await hydrated(page);
-    await page
-      .locator("[data-prereq-before] [data-prereq-card='MATH 340'] .pq-title")
-      .click();
+    await page.getByRole("checkbox", { name: "MATH 340" }).check();
     const result = page.locator("[data-prereq-result]");
-    await expect(result).toContainText("Still needed: one from each group");
-    // Each group in its own labelled box, so a long group wrapping onto
-    // several rows on a phone still reads as one group.
+    await expect(result).toContainText("You still need one from each group:");
     const groups = result.locator("[data-prereq-needed]");
     await expect(groups).toHaveCount(2);
-    await expect(groups.nth(0)).toContainText("This course");
     await expect(groups.nth(0)).toContainText("COMP SCI 400");
-    await expect(groups.nth(1)).toContainText("One of these courses");
     await expect(groups.nth(1)).toContainText("STAT 311");
-    const needed = result.locator(".pq-needed");
-    await expect(needed).not.toContainText("standing");
+    await expect(result.locator(".pq-needed")).not.toContainText("standing");
     await expect(result.locator(".is-other-ways")).toContainText(
       /Or instead:.*standing/,
     );
-    // One line under the result; the full notice is at the top.
-    await expect(page.locator(".pq-result-notice")).toHaveText(
-      "Based only on what you tapped. Check your Degree Audit (DARS) before you enroll.",
+    // The standing is its own small box, headed as the Guide's "or" reads.
+    await expect(page.locator("[data-prereq-instead]")).toContainText(
+      "Or instead:",
     );
-    // With one group left, the heading needs no "one from each group".
-    await page
-      .locator("[data-prereq-before] [data-prereq-card='COMP SCI 400']")
-      .click();
+    await page.getByRole("checkbox", { name: "COMP SCI 400" }).check();
     await expect(groups).toHaveCount(1);
     await expect(result.locator(".pq-result-line").first()).toHaveText(
-      "Still needed",
+      "You still need",
     );
   });
 
   test("show a group one longer than its preview whole", async ({ page }) => {
     // COMP SCI 566's math group has five courses: a "Show 1 more" button
-    // would take the room of the card it hides, so all five show.
+    // would take the room of the row it hides, so all five show.
     await turnOn(page, "prerequisites");
     await page.goto("/courses/pmlx/prerequisites");
     await hydrated(page);
@@ -185,15 +191,14 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     ).toHaveCount(0);
   });
 
-  test("say No grades on a card for a course without any", async ({ page }) => {
+  test("say No grades on a row for a course without any", async ({ page }) => {
     await turnOn(page, "prerequisites");
     await page.goto("/courses/pmlx/prerequisites");
-    const card = page.locator(
+    const row = page.locator(
       "[data-prereq-before] [data-prereq-card='MATH 320']",
     );
-    await expect(card).toContainText("No grades");
-    await expect(card.locator("svg")).toHaveCount(0);
-    // A course with grades draws its chart instead.
+    await expect(row).toContainText("No grades");
+    await expect(row.locator("svg.gc")).toHaveCount(0);
     const graded = page.locator(
       "[data-prereq-before] [data-prereq-card='MATH 340']",
     );
@@ -201,41 +206,26 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     await expect(graded).not.toContainText("No grades");
   });
 
-  test("keep a ticked card's tint while it's hovered", async ({ page }) => {
-    // No color transition, so each reading is the settled color.
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  test("switch to the courses that list it as a requisite", async ({
+    page,
+  }) => {
     await turnOn(page, "prerequisites");
-    await page.goto(psych403Prerequisites);
-    await hydrated(page);
-    const card = page.locator(
-      "[data-prereq-before] [data-prereq-card='PSYCH 202']",
-    );
-    const background = () =>
-      card.evaluate((element) => getComputedStyle(element).backgroundColor);
-    const untaken = await background();
-    // The tap leaves the pointer over the card, as on a touch screen.
-    await card.locator(".pq-title").click();
-    await expect(card).toHaveClass(/is-taken/);
-    await card.hover();
-    const taken = await background();
-    expect(taken).not.toBe(untaken);
-    await page.mouse.move(0, 0);
-    expect(await background()).toBe(taken);
-  });
-
-  test("list the courses a course leads to", async ({ page }) => {
-    await turnOn(page, "prerequisites");
+    await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/courses/gmup/prerequisites");
+    await hydrated(page);
     const later = page.locator("[data-prereq-later]");
+    await expect(later).toBeHidden();
+    await page.getByRole("tab", { name: /Required for/ }).click();
+    await expect(later).toBeVisible();
     await expect(later.locator("[data-prereq-card]")).toHaveCount(3);
     await expect(later).toContainText("CHEM 361");
-    await expect(later).toContainText("One option");
+    await expect(later).toContainText(
+      "3 courses in 3 subjects list MATH 340 as a requisite.",
+    );
+    await expect(page.locator("[data-prereq-before]")).toBeHidden();
   });
 
-  test("show the requirement without JavaScript", async ({
-    browser,
-    baseURL,
-  }) => {
+  test("show both sides without JavaScript", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     await context.addCookies([
       { name: "mg_labs", value: "prerequisites", url: baseURL ?? "" },
@@ -246,7 +236,7 @@ test.describe("prerequisites pages", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-prereq-before]")).toContainText(
       "PSYCH 202",
     );
-    await expect(page.locator("[data-prereq-result]")).toBeHidden();
+    await expect(page.locator("[data-prereq-result]")).toHaveCount(0);
     await context.close();
   });
 });
@@ -257,7 +247,9 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     expect((await response?.text()) ?? "").not.toContain("where-to-start");
   });
 
-  test("suggests courses later courses build on", async ({ page }) => {
+  test("suggests courses that other courses list as a requisite", async ({
+    page,
+  }) => {
     await turnOn(page, "where-to-start");
     await page.goto("/subjects/600");
     const section = page.locator("[data-where-to-start]");
@@ -266,24 +258,23 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     );
     await expect(section).toContainText("MATH 340");
     await expect(section).toContainText(
-      "3 later courses build on it, in 3 subjects",
+      "Requisite for 3 courses in 3 subjects",
     );
     // MATH 758 needs graduate/professional standing: never a place to start.
     await expect(section).not.toContainText("MATH 758");
-    // How it's counted, behind a fold, and where it comes from.
-    const method = section.locator("[data-where-to-start-method]");
-    await expect(method).not.toHaveAttribute("open");
-    await method.locator("summary").click();
-    await expect(method).toContainText("each of them is counted");
+    // How it ranks is said in the intro, and where it comes from below.
+    await expect(section).toContainText(
+      "ranked by how many other courses list them as a requisite",
+    );
     await expect(section).toContainText("Report a data issue");
     // PSYCH 202 leads to only one course, too few to suggest.
     await page.goto("/subjects/820");
     await expect(page.locator("[data-where-to-start]")).toContainText(
-      "No course in this subject both needs no other course first and has several later courses that build on it.",
+      "No course in this subject has no requisites and is listed as a requisite by several other courses.",
     );
     // The intro describes a list, so it's gone when there is none.
     await expect(page.locator("[data-where-to-start]")).not.toContainText(
-      "These courses",
+      "Courses with no requisites",
     );
   });
 });

@@ -18,20 +18,20 @@ export const flagRegistryMessages = {
     comment: "Description of the experiment's screenshot on the Labs page",
   },
   prerequisitesTitle: /*i18n*/ {
-    id: "flagRegistry.prerequisitesTitle",
-    message: "Prerequisites pages",
+    id: "flagRegistry.requisitesTitle",
+    message: "Course requisites",
     comment: "Name of an experiment on the Labs page",
   },
   prerequisitesSummary: /*i18n*/ {
-    id: "flagRegistry.prerequisitesSummary",
+    id: "flagRegistry.requisitesSummary",
     message:
-      "See what a course needs first and what it leads to, and tap the courses you've taken.",
+      "See what each course requires and which courses require it. Check the courses you've taken to see what's left.",
     comment: "One line on the Labs page saying what the prerequisites pages do",
   },
   prerequisitesAlt: /*i18n*/ {
-    id: "flagRegistry.prerequisitesAlt",
+    id: "flagRegistry.requisitesAlt",
     message:
-      "Course cards with grade bars, grouped by what a course needs first",
+      "A course's requisites as rows with small grade charts, grouped in boxes",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
   whereToStartTitle: /*i18n*/ {

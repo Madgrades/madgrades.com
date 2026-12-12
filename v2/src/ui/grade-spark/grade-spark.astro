@@ -5,72 +5,49 @@
 // grades draws nothing, never empty bars. Under `fewGradesBelow` grades the
 // bars are faded, as GPA by term fades a term's bar (#720), with no grade
 // singled out, and the label says how few (#724).
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
-import {
-  fewGradesBelow,
-  gpaGrades,
-  gradedTotal,
-  type Grades,
-} from "../../domain/grades/grades.ts";
+import type { Grades } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
+import { sparkShape } from "./grade-spark-shape.ts";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
 interface Props {
   grades: Grades;
 }
 const { grades } = Astro.props;
-const width = 60;
-const height = 28;
-const slot = width / gpaGrades.length;
-const bar = 6;
-const top = mostCommonGrade(grades);
-const total = grades.kind === "none" ? 0 : gradedTotal(grades.counts);
-const few = total < fewGradesBelow;
+const shape = sparkShape(grades);
 const label =
-  top === undefined
+  shape === undefined
     ? ""
-    : few
-      ? t(m.labelFew, { grade: top, count: total })
-      : t(m.label, { grade: top });
-const peak =
-  grades.kind === "none"
-    ? 0
-    : Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-const bars =
-  grades.kind === "none" || peak === 0
-    ? []
-    : gpaGrades.map((grade, index) => {
-        const count = grades.counts[grade];
-        // A grade given at all keeps a sliver, so it reads as given.
-        const h = count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
-        return {
-          grade,
-          x: index * slot + (slot - bar) / 2,
-          y: height - 1 - h,
-          h,
-        };
-      });
+    : shape.few
+      ? t(m.labelFew, { grade: shape.top, count: shape.total })
+      : t(m.label, { grade: shape.top });
 ---
 
-{top !== undefined && bars.length > 0 && (
+{shape !== undefined && (
   <svg
-    class:list={["grade-spark", { few }]}
-    width={width}
-    height={height}
-    viewBox={`0 0 ${String(width)} ${String(height)}`}
+    class:list={["grade-spark", { few: shape.few }]}
+    width={shape.width}
+    height={shape.height}
+    viewBox={`0 0 ${String(shape.width)} ${String(shape.height)}`}
     role="img"
     aria-label={label}
   >
     <title>{label}</title>
-    <line class="base" x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} />
-    {bars.map((b) => (
+    <line
+      class="base"
+      x1="0"
+      x2={shape.width}
+      y1={shape.height - 0.5}
+      y2={shape.height - 0.5}
+    />
+    {shape.bars.map((b) => (
       <rect
         x={b.x}
         y={b.y}
-        width={bar}
+        width={shape.barWidth}
         height={b.h}
         rx="1"
-        class:list={{ top: b.grade === top && !few }}
+        class:list={{ top: b.grade === shape.top && !shape.few }}
       />
     ))}
   </svg>

@@ -1,6 +1,13 @@
-/* The prerequisites checklist: course cards built like the course page's
-   instructor tiles, "Pick one" groups, the live result and later courses. */
+/* A course's requisites both ways: the exclusions block, the two-way
+   switch, compact course rows with visible checkboxes, "one of" blocks,
+   the live result, and the courses that list it, by subject. */
 .pq-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pq-panels {
   display: flex;
   flex-direction: column;
   gap: var(--space-7);
@@ -12,19 +19,77 @@
   gap: var(--space-3);
 }
 
-.pq-head {
+/* The switch says which list shows, so the panel's own heading is for
+   screen readers only on phones, and shows on wide screens. */
+.pq-panel-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Above .pq-section's display, which would otherwise show a hidden panel. */
+.pq-panel[hidden] {
+  display: none;
+}
+
+.pq-switch {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  background: var(--color-chip-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.pq-switch-side {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 2px);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.pq-switch-side:active {
+  opacity: 0.75;
+}
+
+.pq-switch-side.is-current {
+  color: var(--color-heading);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-subtle);
+}
+
+.pq-switch-side:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.pq-head,
+.pq-tickbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-3);
 }
 
-.pq-head h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-heading);
+.pq-tickbar {
+  min-height: 36px;
 }
 
 .pq-hint {
@@ -32,11 +97,7 @@
   color: var(--color-text-muted);
 }
 
-.pq-range {
-  margin: calc(var(--space-2) * -1) 0 0;
-}
-
-.pq-head .is-clear {
+.pq-tickbar .is-clear {
   margin-left: auto;
 }
 
@@ -44,14 +105,9 @@
   align-self: flex-start;
 }
 
-.pq-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.pq-grid.is-later {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.pq-rows {
+  display: flex;
+  flex-direction: column;
 }
 
 .pq-stack {
@@ -62,8 +118,8 @@
 .pq-group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
@@ -72,27 +128,139 @@
   border-color: var(--color-badge-ok);
 }
 
+.pq-group.is-subject {
+  padding: 0;
+  border: 0;
+}
+
 .pq-group-head {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.pq-connector {
-  display: flex;
-  justify-content: center;
-  padding: var(--space-1) 0;
+.pq-group-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-heading);
 }
 
-.pq-connector span {
-  padding: 0 var(--space-2);
-  font-size: 0.7rem;
+.pq-boxes,
+.pq-ways {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pq-ways {
+  gap: var(--space-4);
+}
+
+.pq-intro {
+  margin: 0;
+  font-size: var(--font-size-sm);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  color: var(--color-heading);
+}
+
+/* "or" between two ways through courses: a rule with the word on it. */
+.pq-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.pq-or::before,
+.pq-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-divider);
+}
+
+.pq-group-head {
+  align-items: center;
+  min-height: 24px;
+}
+
+/* A fixed circle with its digits centred, on the label's centre line. */
+.pq-number {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-surface);
+  background: var(--color-heading);
+  border-radius: 50%;
+}
+
+.pq-group-label {
+  line-height: 1;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-muted);
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+}
+
+/* A group inside a box: one labelled row that opens to its own rows. */
+.pq-sub {
+  border-top: 1px solid var(--color-divider);
+}
+
+.pq-sub > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-heading);
+  cursor: pointer;
+}
+
+.pq-sub > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron at the row's end says it opens. */
+.pq-sub > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  margin-right: var(--space-2);
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: rotate(45deg);
+}
+
+.pq-sub[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.pq-sub > summary:active {
+  opacity: 0.75;
+}
+
+.pq-sub > .pq-rows {
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-divider);
+  margin-bottom: var(--space-2);
+}
+
+.pq-rows > .pq-sub:first-child {
+  border-top: 0;
 }
 
 .pq-chips {
@@ -101,68 +269,82 @@
   gap: var(--space-1) var(--space-2);
 }
 
+/* A course row: checkbox, code and title, then the grade bars. */
 .pq-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-height: 48px;
-  padding: var(--space-3);
-  background: var(--color-tint);
-  border-radius: var(--radius-md);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-divider);
   -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color var(--duration-fast),
-    transform var(--duration-fast),
-    opacity var(--duration-fast);
 }
 
-.pq-card.is-tickable {
+.pq-rows > .pq-card:first-child,
+.pq-group-head + .pq-rows > .pq-card:first-child {
+  border-top: 0;
+}
+
+.pq-group .pq-card {
+  padding-inline: 0;
+}
+
+.pq-card.is-taken {
+  background: var(--color-accent-soft);
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+}
+
+.pq-card.is-met .pq-met {
+  display: inline;
+}
+
+/* The checkbox and a 44px square around it are the tick's whole target,
+   above the row's link. */
+.pq-check {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1)
+    calc(var(--space-2) * -1) calc(var(--space-3) * -1);
   cursor: pointer;
 }
 
-@media (hover: hover) {
-  .pq-card.is-tickable:hover {
-    background: var(--color-surface-hover);
-  }
+.pq-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
 }
 
-.pq-card.is-tickable:active {
-  opacity: 0.85;
-  transform: scale(0.99);
-}
-
-.pq-card.is-tickable:has(input:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-/* After the hover rule and as specific, so a ticked card keeps its tint
-   while hovered, as a selected instructor tile does. */
-.pq-card.is-tickable.is-taken,
-.pq-card.is-taken {
-  background: var(--color-accent-soft);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
-}
-
-.pq-card.is-met {
-  box-shadow: inset 0 0 0 2px var(--color-badge-ok);
+.pq-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .pq-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: var(--space-2);
   min-width: 0;
 }
 
 .pq-code {
   white-space: nowrap;
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--color-heading);
 }
 
@@ -171,25 +353,31 @@
 }
 
 .pq-link {
-  position: relative;
-  z-index: 1;
   color: inherit;
   text-decoration: none;
 }
 
-.pq-link:hover {
-  text-decoration: underline;
+/* The code's link covers the row, under the checkbox. */
+.pq-link.is-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
-.pq-link:active {
-  opacity: 0.7;
+@media (hover: hover) {
+  .pq-card:hover .pq-link {
+    text-decoration: underline;
+  }
+}
+
+.pq-card:has(.pq-link):active {
+  opacity: 0.8;
 }
 
 .pq-title {
-  font-family: var(--font-serif);
   font-size: var(--font-size-sm);
   line-height: 1.3;
-  color: var(--color-heading);
+  color: var(--color-text-muted);
 }
 
 .pq-kind {
@@ -208,8 +396,15 @@
   color: var(--color-heading);
 }
 
+label.pq-card {
+  cursor: pointer;
+}
+
+label.pq-card .pq-check {
+  z-index: auto;
+}
+
 .pq-note {
-  margin-top: auto;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
@@ -220,20 +415,51 @@
   color: var(--color-badge-ok);
 }
 
-/* The chart fills its card up to the width of a four-column card on a
-   desktop, so the wider three-column cards of "Courses this leads to" draw
-   it the same size as the cards above them. */
 .pq-card .gc {
-  max-width: 240px;
-  margin-top: auto;
-  padding-top: var(--space-1);
+  flex-shrink: 0;
+  width: 80px;
+}
+
+.pq-no-grades {
+  flex-shrink: 0;
+  width: 80px;
+  font-size: var(--font-size-xs);
+  text-align: right;
+  color: var(--color-text-muted);
 }
 
 .pq-exclusions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.pq-exclusions p {
+  margin: 0;
+}
+
+.pq-exclusions-line {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-heading);
+}
+
+.pq-exclusions-line a {
+  color: inherit;
+}
+
+.pq-exclusions.is-warning {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.pq-exclusions-warning {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-accent);
 }
 
 .pq-result {
@@ -253,12 +479,6 @@
   margin: 0;
   font-weight: 700;
   color: var(--color-heading);
-}
-
-.pq-result-line.is-excluded {
-  margin-top: var(--space-2);
-  font-weight: 600;
-  color: var(--color-accent);
 }
 
 .pq-result-line.is-other-ways {
@@ -296,13 +516,6 @@
   color: var(--color-text-muted);
 }
 
-.pq-no-grades {
-  margin-top: auto;
-  padding-top: var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 .pq-result-notice {
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-divider);
@@ -329,24 +542,46 @@
   border-left: 3px solid var(--color-border);
 }
 
-@media (max-width: 767px) {
-  .pq-grid,
-  .pq-grid.is-later {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
+/* Wide screens show both directions side by side, so the switch goes. */
+@media (min-width: 1024px) {
+  .pq-switch {
+    display: none;
   }
 
-  .pq-group {
-    padding: var(--space-2);
+  .pq-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--space-7);
   }
 
-  .pq-card {
-    padding: var(--space-2) var(--space-3);
+  .pq-panel[hidden] {
+    display: flex;
+  }
+
+  .pq-panel-heading {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--color-heading);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pq-card {
+  .pq-switch-side {
     transition: none;
   }
+}
+
+/* A long program name wraps inside its badge instead of widening the page. */
+.pq-chips .card-badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

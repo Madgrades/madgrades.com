@@ -1,0 +1,142 @@
+---
+// One course's requisites, folded: "What COMP SCI 300 needs" opens to its
+// requisites sentence, rows for the courses it names and, one level down,
+// folds of its own. Rows use the checklist's row styles, which the
+// island's CSS sets on the page.
+import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
+import { requisiteListings } from "../../../domain/prerequisites/prerequisites-view.ts";
+import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { t } from "../../../i18n/i18n.ts";
+import { MiniGradeChart } from "../../../islands/prerequisite-checklist/mini-grade-chart.tsx";
+import Icon from "../../../ui/icon/icon.astro";
+import { cardData } from "../prerequisites-page/checklist-props.ts";
+import type { ChainFold } from "../requisite-chain.ts";
+import { summaryLines } from "../requisite-copy/requisite-copy.ts";
+import RequisiteSummary from "../requisite-copy/requisite-summary.astro";
+import { requisiteChainListMessages as m } from "./requisite-chain-list.messages.ts";
+
+interface Props {
+  fold: ChainFold;
+  nested: boolean;
+}
+const { fold, nested } = Astro.props;
+/** Rows a fold shows before linking to the course's own page. */
+const shownRows = 8;
+const { view } = fold;
+const listings = requisiteListings(view);
+const sentences =
+  view.requirement.kind === "understood"
+    ? summaryLines(requisiteSummary(view.requirement.tree))
+    : [{ kind: "text" as const, text: view.text }];
+const rows = listings.slice(0, shownRows).flatMap((listing) => {
+  const card = view.cards.get(listing);
+  return card === undefined ? [] : [cardData(card)];
+});
+const more = Math.max(0, listings.length - shownRows);
+const href = coursePath(view.course);
+---
+
+<details
+  class:list={["rc-fold", { "is-nested": nested }]}
+  data-requisite-fold={fold.listing}
+>
+  <summary>
+    <span>{t(m.whatItNeeds, { code: fold.listing })}</span>
+    <Icon name="chevron-down" size={16} />
+  </summary>
+  <div class="rc-body">
+    <div class="rc-sentence">
+      <RequisiteSummary lines={sentences} />
+    </div>
+    <div class="pq-rows">
+      {rows.map((row) => (
+        <div class="pq-card" data-prereq-card={row.listing}>
+          <span class="pq-text">
+            <span class="pq-top">
+              {row.href === undefined ? (
+                <span class="pq-code">{row.listing}</span>
+              ) : (
+                <a class="pq-link is-row" href={row.href}>
+                  <span class="pq-code">{row.listing}</span>
+                </a>
+              )}
+            </span>
+            {row.title !== undefined && (
+              <span class="pq-title">{row.title}</span>
+            )}
+          </span>
+          {miniGradeChart(row.grades) === undefined ? (
+            <span class="pq-no-grades">{row.barsLabel}</span>
+          ) : (
+            <MiniGradeChart grades={row.grades} label={row.barsLabel} />
+          )}
+        </div>
+      ))}
+    </div>
+    {more > 0 && (
+      <a class="rc-more" href={href}>
+        {t(m.andMore, { count: more })}
+      </a>
+    )}
+    {fold.children.map((child) => (
+      <Astro.self fold={child} nested={true} />
+    ))}
+  </div>
+</details>
+
+<style>
+  .rc-fold {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .rc-fold:last-child {
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .rc-fold summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-heading);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .rc-fold summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .rc-fold summary:active {
+    opacity: 0.75;
+  }
+
+  .rc-fold[open] > summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .rc-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-bottom: var(--space-3);
+  }
+
+  .rc-fold.is-nested {
+    margin-left: var(--space-3);
+  }
+
+  .rc-sentence {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  .rc-more {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+  }
+</style>

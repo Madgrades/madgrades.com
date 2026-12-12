@@ -1,35 +1,41 @@
 ---
-// A course's prerequisites page: the heading, the notice, the requirement as
-// cards a student can tick (the checklist island), the courses it leads
-// to, the Guide's exact wording behind a fold, and one footer line.
+// A course's requisites page, a subpage of its course page: a breadcrumb
+// back, the heading, the requisites as one sentence in the Guide's style
+// with the count of courses that list it, the notice, then the two
+// directions (the checklist island, a switch on phones and side by side on
+// wide screens), the Guide's exact words and the source line.
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
-import { namedListings } from "../../../domain/prerequisites/requirement.ts";
+import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
+import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
 import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 import {
   coursePath,
   prerequisitesCanonicalPath,
 } from "../../../domain/url/entity-path.ts";
-import { formatCount } from "../../../i18n/format.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { PrerequisiteChecklist } from "../../../islands/prerequisite-checklist/prerequisite-checklist.tsx";
 import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import type { RequisiteChain } from "../requisite-chain.ts";
+import {
+  requiredForSentence,
+  summaryLines,
+} from "../requisite-copy/requisite-copy.ts";
+import RequisiteSummary from "../requisite-copy/requisite-summary.astro";
+import RequisiteChainList from "../requisite-chain-list/requisite-chain-list.astro";
+import RequisiteGraph from "../requisite-graph/requisite-graph.astro";
 import { checklistProps } from "./checklist-props.ts";
 import { prerequisitesPageMessages as m } from "./prerequisites-page.messages.ts";
 
 interface Props {
   view: PrerequisitesView;
+  chain: RequisiteChain;
   gradeRange: { first: string; last: string } | undefined;
 }
-const { view, gradeRange } = Astro.props;
+const { view, chain, gradeRange } = Astro.props;
 const code = view.codes[0] ?? view.course.number;
-const space = code.lastIndexOf(" ");
-const beforeCount =
-  view.requirement.kind === "understood"
-    ? namedListings(view.requirement.tree).length
-    : undefined;
 const citation = view.citation;
 const guideHref =
   citation === undefined
@@ -37,8 +43,8 @@ const guideHref =
     : citation.page === undefined
       ? citation.pdfUrl
       : `${citation.pdfUrl}#page=${String(citation.page)}`;
-// One short line, so the first course cards fit on a phone's first screen;
-// the advisor link waits in the footer.
+// One short line, so the switch and first rows fit on a phone's first
+// screen; the advisor link waits in the footer.
 const noticeLinks = [
   { href: guideHref, external: true },
   { href: "https://registrar.wisc.edu/dars/", external: true },
@@ -50,57 +56,57 @@ const advisorLinks = [
 const resultNoticeLinks = [
   { href: "https://registrar.wisc.edu/dars/", external: true },
 ];
-const props = checklistProps(view, gradeRange);
+const props = checklistProps(view);
+const summary =
+  view.requirement.kind === "understood"
+    ? summaryLines(requisiteSummary(view.requirement.tree))
+    : [];
+const later = requiredFor(view.later);
+const laterLine = requiredForSentence(
+  code,
+  later.total,
+  later.groups.length,
+  citation?.academicYear ?? "",
+);
 // Madgrades' saved copy, opened at the page on this site when it can be.
 const savedHref =
   citation === undefined
     ? ""
     : guideArchiveHref(citation.archiveUrl, citation.page);
+const quote = view.text.replace(/^Requisites:\s*/, "");
 ---
 
 <div class="container prerequisites-page" data-prerequisites-page>
-  {/* Without JavaScript, nothing promises a tap will do something. */}
+  {/* Without JavaScript, nothing promises a tap will do something, and
+      both directions show, one after the other. */}
   <noscript>
     <style>
       [data-js-only] {
         display: none !important;
       }
+      [data-prerequisites-page] [role="tabpanel"][hidden] {
+        display: flex !important;
+      }
     </style>
   </noscript>
+  <nav class="pp-crumbs" aria-label={t(m.crumb)} data-prereq-crumbs>
+    <a href={coursePath(view.course)} aria-label={t(m.back, { code })}>
+      <Icon name="chevron-left" size={16} />
+      <span>{code}</span>
+    </a>
+    <span class="pp-crumb-sep" aria-hidden="true">
+      ›
+    </span>
+    <span aria-current="page">{t(m.crumb)}</span>
+  </nav>
   <header class="pp-head">
-    <div class="pp-top">
-      <p class="pp-code">
-        <span class="pp-subject">{code.slice(0, space)}</span>{" "}
-        {code.slice(space + 1)}
-      </p>
-      <a class="button" href={coursePath(view.course)}>
-        {t(m.grades)}
-      </a>
-    </div>
-    <h1>
-      {t(m.heading)}
-      <span class="visually-hidden">{code}</span>
-    </h1>
+    <h1>{t(m.heading, { code })}</h1>
     <p class="pp-title">{view.course.title}</p>
-    <div class="pp-counts">
-      {beforeCount !== undefined && (
-        <p class="pp-count" data-prereq-count="before">
-          <span class="pp-number">{formatCount(beforeCount)}</span>
-          <span class="pp-count-label">
-            {t(m.beforeCount, { count: beforeCount })}
-          </span>
-        </p>
-      )}
-      {view.later.length > 0 && (
-        <p class="pp-count" data-prereq-count="later">
-          <span class="pp-number">{formatCount(view.later.length)}</span>
-          <span class="pp-count-label">
-            {t(m.laterCount, { count: view.later.length })}
-          </span>
-        </p>
-      )}
-    </div>
   </header>
+
+  <div class="pp-summary" data-requisite-summary>
+    <RequisiteSummary lines={summary} />
+  </div>
 
   <p class="pp-notice" data-prereq-notice>
     <Icon name="info" size={14} />
@@ -109,20 +115,21 @@ const savedHref =
     </span>
   </p>
 
+  <RequisiteGraph view={view} chain={chain} later={later} />
+
   <PrerequisiteChecklist client:idle {...props}>
     <p class="pp-notice-text" slot="notice">
       <RichText message={t(m.resultNotice)} links={resultNoticeLinks} />
     </p>
+    <RequisiteChainList slot="deeper" view={view} chain={chain} />
   </PrerequisiteChecklist>
 
-  {view.text !== "" && view.requirement.kind !== "unclear" && (
-    <details class="pp-fold" data-prereq-wording>
-      <summary>
-        <span>{t(m.showWording)}</span>
-        <Icon name="chevron-down" size={16} />
-      </summary>
-      <blockquote class="pp-quote">{view.text}</blockquote>
-    </details>
+  {later.total === 0 && <p class="pp-later-none">{laterLine}</p>}
+
+  {quote !== "" && (
+    <figure class="pp-guide" data-prereq-wording>
+      <blockquote class="pp-quote">{quote}</blockquote>
+    </figure>
   )}
 
   {citation !== undefined && (
@@ -154,6 +161,10 @@ const savedHref =
     />
   )}
 
+  {gradeRange !== undefined && (
+    <p class="pp-footer">{t(m.gradeRange, gradeRange)}</p>
+  )}
+
   <p class="pp-footer">
     <RichText message={t(m.advisor)} links={advisorLinks} /> {t(m.footer)}
   </p>
@@ -163,34 +174,41 @@ const savedHref =
   .prerequisites-page {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    padding-top: var(--space-6);
+    gap: var(--space-4);
+    padding-top: var(--space-4);
     padding-bottom: var(--space-8);
+  }
+
+  .pp-crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .pp-crumbs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 32px;
+    font-weight: 700;
+    color: var(--color-heading);
+    text-decoration: none;
+  }
+
+  .pp-crumbs a:hover span {
+    text-decoration: underline;
+  }
+
+  .pp-crumbs a:active {
+    opacity: 0.7;
   }
 
   .pp-head {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-  }
-
-  .pp-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  .pp-code {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--color-heading);
-  }
-
-  .pp-subject {
-    color: var(--color-accent);
   }
 
   h1 {
@@ -204,36 +222,24 @@ const savedHref =
   .pp-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 
-  .pp-counts {
+  .pp-summary {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-6);
-    margin-top: var(--space-3);
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
-  .pp-count {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
+  .pp-summary {
+    line-height: 1.45;
+    color: var(--color-text);
+  }
+
+  .pp-later-none {
     margin: 0;
-  }
-
-  .pp-number {
-    font-family: var(--font-serif);
-    font-size: var(--font-size-2xl);
-    line-height: 1;
-    color: var(--color-heading);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .pp-count-label {
-    max-width: 11em;
     font-size: var(--font-size-sm);
-    line-height: 1.2;
     color: var(--color-text-muted);
   }
 
@@ -246,7 +252,6 @@ const savedHref =
     color: var(--color-text-muted);
   }
 
-  /* Beside the first line, as the box had it. */
   .pp-notice :global(svg) {
     flex-shrink: 0;
     align-self: flex-start;
@@ -271,40 +276,17 @@ const savedHref =
     color: var(--color-text-muted);
   }
 
-  .pp-fold {
-    border-top: 1px solid var(--color-divider);
-    border-bottom: 1px solid var(--color-divider);
-  }
-
-  .pp-fold summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 56px;
-    font-family: var(--font-serif);
-    font-size: var(--font-size-md);
-    font-weight: 600;
-    color: var(--color-heading);
-    list-style: none;
-    cursor: pointer;
-  }
-
-  .pp-fold summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .pp-fold summary:active {
-    opacity: 0.75;
-  }
-
-  .pp-fold[open] summary :global(svg) {
-    transform: rotate(180deg);
+  .pp-guide {
+    margin: var(--space-4) 0 0;
   }
 
   .pp-quote {
-    margin: 0 0 var(--space-3);
+    margin: 0;
     padding: var(--space-2) var(--space-3);
     font-family: var(--font-serif);
+    line-height: 1.5;
+    color: var(--color-text);
+    overflow-wrap: anywhere;
     border-left: 3px solid var(--color-border);
   }
 
@@ -316,8 +298,23 @@ const savedHref =
 
   @media (max-width: 767px) {
     .prerequisites-page {
+      gap: var(--space-3);
+      padding-top: var(--space-2);
+    }
+
+    h1 {
+      font-size: var(--font-size-lg);
+    }
+
+    .pp-summary {
+      font-size: var(--font-size-sm);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .prerequisites-page {
       gap: var(--space-5);
-      padding-top: var(--space-4);
+      padding-top: var(--space-5);
     }
   }
 </style>

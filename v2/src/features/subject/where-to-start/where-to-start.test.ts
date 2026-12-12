@@ -49,9 +49,9 @@ describe("WhereToStart", () => {
       source,
     });
     expect(html).toContain("Where to start");
-    expect(html).toContain("263 later courses build on it, in 2 subjects");
+    expect(html).toContain("Requisite for 263 courses in 2 subjects");
     expect(html.indexOf("COMP SCI 220")).toBeLessThan(
-      html.indexOf("Common next steps"),
+      html.indexOf("Courses to take next"),
     );
     expect(html).toContain('href="/courses/abcd/course-comp-sci-220"');
     // Ranked by what they lead to: no GPA anywhere.
@@ -67,21 +67,22 @@ describe("WhereToStart", () => {
     expect(html).not.toContain("MATH 709");
     expect(html).not.toContain("MATH 96");
     expect(html).toContain(
-      "No course in this subject both needs no other course first and has several later courses that build on it.",
+      "No course in this subject has no requisites and is listed as a requisite by several other courses.",
     );
-    expect(html).not.toContain("Common next steps");
+    expect(html).not.toContain("Courses to take next");
     expect(html).not.toContain("Report a data issue");
   });
 
-  it("says how the count is made, and that options each count", async () => {
+  it("says how it ranks in its intro, with no fold to open", async () => {
     const html = await render({
       starting: [course("abcd", "COMP SCI 220", 263)],
       nextSteps: [],
       source,
     });
-    expect(html).toMatch(/<details[^>]*data-where-to-start-method/);
-    expect(html).toContain("Show how this is counted");
-    expect(html).toContain("each of them is counted");
+    expect(html).toContain(
+      "ranked by how many other courses list them as a requisite",
+    );
+    expect(html).not.toContain("data-where-to-start-method");
   });
 
   it("cites the Guide edition and its saved copy, with Report a data issue", async () => {

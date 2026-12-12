@@ -71,11 +71,11 @@ async function render(
 }
 
 describe("EnrollmentHistory", () => {
-  it("starts folded behind a plain toggle", async () => {
+  it("is a section shown directly, headed by its title", async () => {
     const html = await render();
-    expect(html).toMatch(/<details class="enrollment-history"[^>]*>/);
-    expect(html).not.toMatch(/<details[^>]*\sopen/);
-    expect(html).toContain("Show students enrolled each term");
+    expect(html).toMatch(/<section class="enrollment-history"[^>]*>/);
+    expect(html).not.toContain('<details class="enrollment-history');
+    expect(html).toMatch(/<h2[^>]*>Students enrolled each term<\/h2>/);
     expect(html).toContain("Students enrolled each term");
     expect(html).toContain("Fall and spring, Spring 2024 to Fall 2025");
   });

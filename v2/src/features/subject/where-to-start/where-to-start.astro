@@ -16,7 +16,6 @@ import { coursePath } from "../../../domain/url/entity-path.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
 import { t } from "../../../i18n/i18n.ts";
 import CourseCard from "../../../ui/course-card/course-card.astro";
-import Icon from "../../../ui/icon/icon.astro";
 import RichText from "../../../ui/rich-text/rich-text.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import { whereToStartMessages as m } from "./where-to-start.messages.ts";
@@ -98,14 +97,6 @@ const noticeLinks = [
   ))}
   {groups.length > 0 && (
     <>
-      <details class="wts-fold" data-where-to-start-method>
-        <summary>
-          <span>{t(m.howCounted)}</span>
-          <Icon name="chevron-down" size={16} />
-        </summary>
-        <p>{t(m.method)}</p>
-        <p>{t(m.methodOptions)}</p>
-      </details>
       <p class="wts-notice">
         <RichText message={t(m.notice)} links={noticeLinks} />
       </p>

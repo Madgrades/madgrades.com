@@ -5,49 +5,34 @@ export const whereToStartMessages = {
     comment: "Heading of a subject page section listing good first courses",
   },
   line: /*i18n*/ {
-    id: "whereToStart.lineBuildOn",
+    id: "whereToStart.lineRequisite",
     message:
-      "These courses don't need another course first, and later courses build on them. The more later courses, the higher on the list.",
+      "Courses with no requisites, ranked by how many other courses list them as a requisite, directly or through another course.",
     comment: "One line under the Where to start heading on a subject page",
   },
   nextHeading: /*i18n*/ {
-    id: "whereToStart.nextHeading",
-    message: "Common next steps",
+    id: "whereToStart.nextHeadingTakeNext",
+    message: "Courses to take next",
     comment:
       "Subheading on a subject page for courses that follow the starting courses and lead to many others",
   },
   laterCourses: /*i18n*/ {
-    id: "whereToStart.laterCourses",
+    id: "whereToStart.requisiteFor",
     message:
-      "{count, plural, one {# later course builds on it} other {# later courses build on it}}, {subjects, plural, one {in # subject} other {in # subjects}}",
+      "{count, plural, one {Requisite for # course} other {Requisite for # courses}} {subjects, plural, one {in # subject} other {in # subjects}}",
     comment:
       "Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years",
   },
   empty: /*i18n*/ {
-    id: "whereToStart.emptyPlain",
+    id: "whereToStart.emptyRequisite",
     message:
-      "No course in this subject both needs no other course first and has several later courses that build on it.",
+      "No course in this subject has no requisites and is listed as a requisite by several other courses.",
     comment: "Where to start section on a subject page with no courses to show",
   },
   showMore: /*i18n*/ {
     id: "whereToStart.showMore",
     message: "Show {count} more",
     comment: "Button under a Where to start list that shows its other courses",
-  },
-  howCounted: /*i18n*/ {
-    id: "whereToStart.howCounted",
-    message: "Show how this is counted",
-    comment: "Fold under Where to start that explains the later course counts",
-  },
-  method: /*i18n*/ {
-    id: "whereToStart.method",
-    message:
-      "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list.",
-  },
-  methodOptions: /*i18n*/ {
-    id: "whereToStart.methodOptions",
-    message:
-      "When a prerequisite is one of several courses, each of them is counted, so a course that is one option out of six counts the same as one every student must take. A bigger count means more later courses list it, not that it's required for them.",
   },
   notice: /*i18n*/ {
     id: "whereToStart.notice",

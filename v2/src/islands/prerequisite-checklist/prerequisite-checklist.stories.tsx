@@ -4,21 +4,24 @@ import type { CardData, ChecklistLabels } from "./checklist-props.ts";
 import { PrerequisiteChecklist } from "./prerequisite-checklist.tsx";
 
 const labels: ChecklistLabels = {
-  beforeIt: "Before it",
-  tapHint: "Tap what you've taken",
+  requisitesTab: "Requisites (1)",
+  requiredForTab: "Required for (1)",
+  requisitesHeading: "Requisites",
+  checkHint: "Check what you've taken to see what's left",
   clear: "Clear",
-  pickOne: "Pick one",
+  required: "Required",
+  oneOfThese: "One of these",
+  allOfThese: "All of these",
+  needAll: "You need all of these:",
+  groups: {},
   done: "Done",
   taken: "Taken",
-  and: "and",
   or: "or",
-  youConfirm: "You confirm this",
-  sameTimeOk: "Or at the same time",
+  youConfirm: "Check this yourself",
+  sameTimeOk: "Or take it at the same time",
   minGrades: {},
-  pickWays: { 2: "Pick one of these 2 ways" },
   showMore: {},
-  prompt: "Tap the courses you've taken",
-  met: "Requirement met, based on what you checked",
+  met: "Requisites met, based on what you checked",
   stillNeededOne: "Still needed",
   stillNeededEach: "Still needed: one from each group",
   neededGroup: {
@@ -28,17 +31,18 @@ const labels: ChecklistLabels = {
     onlyCourse: "This course",
     onlyOther: "This requirement",
   },
-  excluded: "Not open to students with credit for {courses}.",
-  laterHeading: "Courses this leads to",
-  laterCount: "1 course lists it",
+  excluded:
+    "You checked {courses} as taken, so you can't also take this course for credit.",
+  exclusionGloss:
+    "If you already have credit for COMP SCI 200, you can't also take this course for credit. They usually cover similar material.",
+  laterHeading: "Courses that list COMP SCI 400 as a requisite",
+  laterCount: "1 course in 1 subject lists COMP SCI 400 as a requisite.",
   laterMetCount: {},
-  laterNone:
-    "No course in the 2026-27 Guide lists COMP SCI 540 as a requirement.",
   otherWays: "Or instead:",
   otherCourses: "another set of courses",
-  gradeRange: "Grades: Fall 1996 to Spring 2026",
-  showAllLater: "Show all",
-  requirementMet: "Requirement met",
+  showAllLater: {},
+  moreSubjects: {},
+  requirementMet: "Requisites met",
   noGrades: "No grades",
 };
 
@@ -99,13 +103,18 @@ const base = {
   exclusionsLabel: "Not open to students with credit for",
   later: [
     {
-      card: card(
-        "course:xcak",
-        "COMP SCI 540",
-        "Introduction to Artificial Intelligence",
-      ),
-      chip: "One option",
-      requirement: course("course:nzkh", "COMP SCI 400"),
+      heading: "COMP SCI (1)",
+      courses: [
+        {
+          card: card(
+            "course:xcak",
+            "COMP SCI 540",
+            "Introduction to Artificial Intelligence",
+          ),
+          chip: "One option",
+          requirement: course("course:nzkh", "COMP SCI 400"),
+        },
+      ],
     },
   ],
 };
@@ -120,7 +129,7 @@ export const Unclear: Story = {
     requirement: {
       kind: "unclear",
       sentence:
-        "We couldn't fully understand this requirement, so we can't check it for you. Here's the exact wording from the Guide.",
+        "We couldn't fully read these requisites, so we can't check them for you. The Guide's exact words are below.",
       quote: "COMP SCI 300 or consent of instructor",
       named: ["COMP SCI 300"],
     },
@@ -132,7 +141,7 @@ export const NoRequirement: Story = {
     ...base,
     requirement: {
       kind: "none",
-      text: "The Guide lists nothing this course needs first.",
+      text: "The Guide lists no requisites for this course.",
     },
   },
 };

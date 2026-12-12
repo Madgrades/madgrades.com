@@ -19,27 +19,17 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
     await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
   });
 
-  test("folds a chart of students each term below the grades", async ({
+  test("shows a chart of students each term below the grades", async ({
     page,
   }) => {
     await turnOn(page);
     await page.goto(course);
     const history = page.locator("[data-enrollment-history]");
-    const toggle = history.locator(".eh-toggle");
-    await expect(toggle.locator(".eh-show")).toHaveText(
-      "Show students enrolled each term",
-    );
-    await expect(toggle.locator(".eh-hide")).toBeHidden();
-    await expect(history.locator(".eh-chart")).toBeHidden();
+    // Shown directly, like every Labs section below the chart: no toggle.
+    await expect(history.locator(":scope > summary")).toHaveCount(0);
     const grades = await page.locator("#grade-chart").boundingBox();
-    const folded = await history.boundingBox();
-    expect(folded?.y ?? 0).toBeGreaterThan(grades?.y ?? Infinity);
-
-    await toggle.click();
-    await expect(toggle.locator(".eh-hide")).toHaveText(
-      "Hide students enrolled each term",
-    );
-    await expect(toggle.locator(".eh-show")).toBeHidden();
+    const shown = await history.boundingBox();
+    expect(shown?.y ?? 0).toBeGreaterThan(grades?.y ?? Infinity);
     await expect(history.locator(".eh-chart")).toBeVisible();
     await expect(history.getByRole("heading")).toHaveText(
       "Students enrolled each term",
@@ -133,7 +123,6 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
         course,
       ]) {
         await page.goto(path);
-        await page.locator("[data-enrollment-history] .eh-toggle").click();
         const boxes = await page
           .locator("[data-enrollment-history] .eh-x-ticks span:visible")
           .evaluateAll((spans) =>

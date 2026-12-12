@@ -1,5 +1,6 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
+import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
 import {
   createBrowserApi,
@@ -52,7 +53,17 @@ import {
   type Suggestions,
   type TryChip,
 } from "./suggestions.ts";
+import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+// What the server renders (the field, its buttons and the hero's chips) is
+// styled with the page, so a tap before hydration already finds a styled
+// box. The results, live preview and open states arrive with the script.
 import "./search-box.css";
+import searchBoxCss from "./search-box-open.css?inline";
+
+if (typeof document !== "undefined") {
+  // eslint-disable-next-line lingui/no-unlocalized-strings
+  injectStyle("search-box", searchBoxCss);
+}
 
 /** The box's text, translated on the server so the island ships no catalog. */
 export interface SearchBoxLabels {
@@ -548,7 +559,7 @@ export function SearchBox(props: SearchBoxProps) {
         if (href !== undefined) {
           event.preventDefault();
           trackChoice(active);
-          window.location.assign(href);
+          loadPage(href, event.currentTarget);
         }
       } else if (highConfidence && courses[0] !== undefined) {
         event.preventDefault();
@@ -556,7 +567,7 @@ export function SearchBox(props: SearchBoxProps) {
           name: "search_submit",
           params: { search_box: variant, search_target: "top_match" },
         });
-        window.location.assign(hrefOf(courses[0]));
+        loadPage(hrefOf(courses[0]), event.currentTarget);
       }
     }
   }

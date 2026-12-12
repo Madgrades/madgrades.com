@@ -295,12 +295,12 @@ describe("CoursePage Reset link", () => {
   it("gives the active semester pill its own clear link preserving instructorId", async () => {
     const termOnly = await render({ instructorId: undefined, termCode: 1252 });
     expect(termOnly).toMatch(
-      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms" aria-label="Clear Fall 2024"/,
+      /class="[^"]*quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms" aria-label="Remove Fall 2024"/,
     );
 
     const both = await render({ instructorId: "001", termCode: 1252 });
     expect(both).toMatch(
-      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Clear Fall 2024"/,
+      /class="[^"]*quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?instructorId=001" aria-label="Remove Fall 2024"/,
     );
   });
 
@@ -317,7 +317,7 @@ describe("CoursePage Reset link", () => {
 
     const filtered = await render({ instructorId: "001", termCode: 1252 });
     expect(filtered).toMatch(
-      /class="quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?termCode=1252" aria-label="Clear Marc Renault"/,
+      /class="[^"]*quick-pill-clear[^"]*" href="\/courses\/gxsj\/introduction-to-algorithms\?termCode=1252" aria-label="Remove Marc Renault"/,
     );
   });
 });
@@ -653,7 +653,7 @@ describe("CoursePage timeframe scoping", () => {
     );
     expect(html).not.toContain("reset-pill");
     expect(html).toMatch(
-      /class="quick-pill-clear[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
+      /class="[^"]*quick-pill-clear[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
     );
     expect(html).toMatch(
       /class="reset-filters[^"]*" href="\/timeframe\?to=all&amp;back=%2Fcourses%2Fgxsj%2Fintroduction-to-algorithms"/,
@@ -942,6 +942,10 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
     expect(active).toContain('aria-label="Hide last 5 years overlay"');
+    // A line under the chart gives the terms each series counts.
+    expect(active).toContain(
+      "Last 5 yrs: this course&#39;s A to F grades, Fall 2024 to Spring 2026. All time: Fall 1996 to Spring 2026.",
+    );
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
@@ -956,6 +960,14 @@ describe("CoursePage subject baseline comparison", () => {
     expect(html).toContain('class="baseline-toggle active');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+    // The average's name links to its subject, and a line under the chart
+    // says what it counts.
+    expect(html).toMatch(
+      /<a class="legend-link[^"]*" href="\/subjects\/266\/computer-sciences">COMP SCI average<\/a>/,
+    );
+    expect(html).toContain(
+      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, including this course&#39;s.",
+    );
   });
 
   it("preserves active timeframe URL params in the baseline toggle link", async () => {

@@ -149,7 +149,7 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/enrollment-rank-tag.astro, its row and link in course-tags.astro, the course page's enrollmentRank prop and public/labs/enrollment-rank.webp.",
   },
   {
     name: "catalog-tags",
@@ -169,12 +169,12 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
+      "On launch, drop the isFlagOn check in src/pages/courses/[...path].astro; if it is dropped instead, delete src/features/course/course-tags/catalog-tags.astro, its row, disclaimer and links in course-tags.astro, the course page's designations prop and public/labs/catalog-tags.webp.",
   },
   {
     name: "prerequisites",
     description:
-      "Adds a prerequisites page per course at /courses/<code>/prerequisites (course cards, a checklist kept in this browser, the courses it leads to) and a link to it on course pages.",
+      "Adds a requisites page per course at /courses/<code>/prerequisites (requisites as checkable rows kept in this browser, the courses that list it as a requisite, their own requisites folded, a graph on desktop) and a Requisites section on course pages.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -189,12 +189,12 @@ export const flagRegistry = [
     },
     added: "2026-12-11",
     removal:
-      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, the course page's prerequisites link and the route's flag check once it launches.",
+      "Delete with src/features/prerequisites/, src/islands/prerequisite-checklist/, src/features/course/course-requisites/ and the route's and course page's flag checks once it launches.",
   },
   {
     name: "where-to-start",
     description:
-      "Adds a Where to start section to subject pages: the courses with no course prerequisites that lead to the most other courses, then key next steps.",
+      "Adds a Where to start section to subject pages: the courses with no requisites that the most other courses list as a requisite, then courses to take next.",
     owner: "thekeenant",
     stage: {
       kind: "labs",
@@ -210,6 +210,26 @@ export const flagRegistry = [
     added: "2026-12-11",
     removal:
       "Delete with src/features/subject/where-to-start/ and VisitorApi.subjectWhereToStart once it launches.",
+  },
+  {
+    name: "subject-enrollment",
+    description:
+      "Adds a folded chart of students enrolled in a subject's courses each fall and spring, from the Registrar's DIR section counts, below the course list on subject pages.",
+    owner: "thekeenant",
+    stage: {
+      kind: "labs",
+      title: m.subjectEnrollmentTitle,
+      summary: m.subjectEnrollmentSummary,
+      picture: {
+        src: "/labs/subject-enrollment.webp",
+        width: 640,
+        height: 146,
+        alt: m.subjectEnrollmentAlt,
+      },
+    },
+    added: "2026-12-12",
+    removal:
+      "Delete with VisitorApi.subjectEnrollment, src/domain/subject/subject-enrollment.ts and the subject page's enrollment prop once it launches.",
   },
 ] as const satisfies readonly FlagDefinition[];
 

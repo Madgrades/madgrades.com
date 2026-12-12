@@ -1,0 +1,186 @@
+---
+// The course among its requisites, on wide screens only: an SVG drawn on
+// the server, left to right from its requisites' requisites to the
+// subjects of the courses that list it. Every box is a link. Phones get the
+// switch and rows instead, so this is hidden under 1024px.
+import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
+import type { RequiredFor } from "../../../domain/prerequisites/required-for.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
+import { formatCount } from "../../../i18n/format.ts";
+import { t } from "../../../i18n/i18n.ts";
+import type { RequisiteChain } from "../requisite-chain.ts";
+import {
+  nodeHeight,
+  nodeWidth,
+  requisiteGraphLayout,
+  titleLines,
+} from "./requisite-graph-layout.ts";
+import { requisiteGraphMessages as m } from "./requisite-graph.messages.ts";
+
+interface Props {
+  view: PrerequisitesView;
+  chain: RequisiteChain;
+  later: RequiredFor<unknown>;
+}
+const { view, chain, later } = Astro.props;
+const code = view.codes[0] ?? view.course.number;
+const layout = requisiteGraphLayout(
+  view,
+  chain,
+  later,
+  { label: code, href: coursePath(view.course) },
+  {
+    course: (courseCode, title) => coursePath({ code: courseCode, title }),
+    subject: () => "#required-for",
+    subjectDetail: (count) => t(m.subjectDetail, { count }),
+  },
+);
+/** Room above the boxes for the column headings. */
+const head = 28;
+const headings = [
+  { x: 0, label: t(m.columnTheirs) },
+  { x: 1, label: t(m.columnRequisites) },
+  { x: 3, label: t(m.columnRequiredFor) },
+];
+const columnWidth = (layout.width - nodeWidth) / 3;
+const centerId = view.course.code;
+const show = layout.nodes.length > 1;
+---
+
+{show && (
+  <figure class="rg" data-requisite-graph>
+    <svg
+      viewBox={`0 0 ${String(layout.width)} ${String(layout.height + head)}`}
+      role="img"
+      aria-label={t(m.label, { code })}
+    >
+      {headings.map((heading) => (
+        <text class="rg-head" x={heading.x * columnWidth} y={14}>
+          {heading.label}
+        </text>
+      ))}
+      <g transform={`translate(0 ${String(head)})`}>
+        {layout.edges.map((edge) => {
+          const x1 = edge.from.x + nodeWidth;
+          const y1 = edge.from.y + nodeHeight / 2;
+          const x2 = edge.to.x;
+          const y2 = edge.to.y + nodeHeight / 2;
+          const mid = (x1 + x2) / 2;
+          return (
+            <path
+              class="rg-edge"
+              d={`M${String(x1)},${String(y1)}C${String(mid)},${String(y1)} ${String(mid)},${String(y2)} ${String(x2)},${String(y2)}`}
+            />
+          );
+        })}
+        {layout.nodes.map((node) => {
+          const box = (
+            <>
+              <rect
+                class:list={["rg-box", { "is-course": node.id === centerId }]}
+                x={node.x}
+                y={node.y}
+                width={nodeWidth}
+                height={nodeHeight}
+                rx={8}
+              />
+              <text class="rg-label" x={node.x + 10} y={node.y + 18}>
+                {node.label}
+              </text>
+              <text class="rg-detail" x={node.x + 10} y={node.y + 34}>
+                {titleLines(node.detail).map((line, index) => (
+                  <tspan x={node.x + 10} dy={index === 0 ? 0 : 13}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+            </>
+          );
+          return node.href === undefined ? (
+            <g>{box}</g>
+          ) : (
+            <a class="rg-node" href={node.href}>
+              <title>{`${node.label}: ${node.detail}`}</title>
+              {box}
+            </a>
+          );
+        })}
+        {layout.hidden.map((column) => (
+          <text class="rg-more" x={column.x + 10} y={layout.height - 6}>
+            {t(m.more, { count: formatCount(column.count) })}
+          </text>
+        ))}
+      </g>
+    </svg>
+  </figure>
+)}
+
+<style>
+  .rg {
+    display: none;
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .rg {
+      display: block;
+    }
+  }
+
+  .rg svg {
+    display: block;
+    width: 100%;
+    max-width: 960px;
+    height: auto;
+  }
+
+  .rg-head {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    fill: var(--color-text-muted);
+  }
+
+  .rg-edge {
+    fill: none;
+    stroke: var(--color-border);
+    stroke-width: 1.5;
+  }
+
+  .rg-box {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+  }
+
+  .rg-box.is-course {
+    fill: var(--color-accent-soft);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+  }
+
+  .rg-node:hover .rg-box {
+    fill: var(--color-surface-hover);
+  }
+
+  .rg-node:hover .rg-label {
+    text-decoration: underline;
+  }
+
+  .rg-node:focus-visible .rg-box {
+    stroke: var(--color-focus);
+    stroke-width: 2;
+  }
+
+  .rg-label {
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--color-heading);
+  }
+
+  .rg-detail,
+  .rg-more {
+    font-size: 11px;
+    fill: var(--color-text-muted);
+  }
+</style>

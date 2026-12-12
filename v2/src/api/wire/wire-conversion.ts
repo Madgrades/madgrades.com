@@ -39,6 +39,7 @@ import type {
 import type { ShowInstructorPageResponse } from "../../gen/madgrades/v2/instructor_page_pb.ts";
 import type { Subject as WireSubject } from "../../gen/madgrades/v2/subject_pb.ts";
 import type { ShowSubjectPageResponse } from "../../gen/madgrades/v2/subject_page_pb.ts";
+import type { SubjectEnrollment } from "../../domain/subject/subject-enrollment.ts";
 import {
   Term_Season,
   type Term as WireTerm,
@@ -413,6 +414,7 @@ function courseCuesFromWire(row: {
 }
 
 function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
+  const isCourse = row.resource.startsWith("courses/");
   return {
     id: idOf(row.resource),
     code: row.code,
@@ -422,8 +424,17 @@ function exploreRowFromWire(row: WireExploreRow): ExploreRowView {
     averageGraded: row.averageGraded,
     gpa: row.gpa,
     grades: row.grades === undefined ? undefined : gradesFromWire(row.grades),
-    // Only course rows have a last term.
-    cues: row.lastTerm === undefined ? undefined : courseCuesFromWire(row),
+    // A course row's last term goes in its cues; an instructor's or
+    // subject's stands alone.
+    cues:
+      isCourse && row.lastTerm !== undefined
+        ? courseCuesFromWire(row)
+        : undefined,
+    courseCount: row.courseCount,
+    lastTerm:
+      isCourse || row.lastTerm === undefined
+        ? undefined
+        : termFromWire(row.lastTerm),
   };
 }
 
@@ -653,4 +664,20 @@ export function offeringEnrollmentFromWire(
           enrollment: section.enrollment,
         })),
       };
+}
+
+/** A subject's enrollment each term, from ShowSubjectPage with `includeEnrollment`. */
+export function subjectEnrollmentFromWire(
+  page: ShowSubjectPageResponse,
+): SubjectEnrollment {
+  return {
+    terms: page.enrollmentSeries.flatMap((point) => {
+      const termCode =
+        point.term === undefined ? undefined : termCodeOf(point.term.name);
+      return termCode === undefined
+        ? []
+        : [{ termCode, students: point.students }];
+    }),
+    sources: termSourcesFromWire(page.enrollmentSources),
+  };
 }

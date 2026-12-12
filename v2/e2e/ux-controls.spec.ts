@@ -44,13 +44,16 @@ test.describe("chart table toggle", { tag: "@journey:course" }, () => {
     await expect(gradeCard.locator("#grade-chart .chart")).toBeHidden();
     await expect(gradeCard.getByRole("table")).toBeVisible();
     await expect(
-      gradeCard.getByRole("columnheader", { name: "Grade" }),
+      gradeCard.getByRole("columnheader", { name: "Grade", exact: true }),
     ).toBeVisible();
     await expect(
-      gradeCard.getByRole("columnheader", { name: "Share", exact: true }),
+      gradeCard.getByRole("columnheader", {
+        name: "Share of A to F grades",
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
-      gradeCard.getByRole("columnheader", { name: "Students", exact: true }),
+      gradeCard.getByRole("columnheader", { name: "Grades", exact: true }),
     ).toBeVisible();
 
     const gradeCsvBtn = gradeCard.getByRole("button", { name: "Download CSV" });

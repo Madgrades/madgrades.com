@@ -378,10 +378,11 @@ msgstr "{first}–{last}"
 msgid "course.driftHint"
 msgstr "{gpa} last 5 yrs"
 
+#. Tip on one grade's bar, such as 'A: 31.8% (3,650 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.bar"
-msgstr "{grade}: {share} ({count} students)"
+msgid "gradeChart.barGrades"
+msgstr "{grade}: {share} ({count, plural, one {# grade} other {# grades}})"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -482,6 +483,12 @@ msgstr "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})"
 msgid "gradeChart.modeSpansScoped"
 msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from {nonLetter}."
 
+#. Table and CSV column header when two series are compared, such as 'Whole course: grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGradesNamed"
+msgstr "{name}: grades"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsChartLabel"
@@ -497,10 +504,11 @@ msgstr "{name}: no grades"
 msgid "gradeChart.share"
 msgstr "{name}: share"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.count"
-msgstr "{name}: students"
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}: share of A to F grades"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -705,6 +713,12 @@ msgstr "A GPA by term chart with a straight line rising through the dots."
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.method"
 msgstr "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list."
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "A to F grades (%)"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -2152,6 +2166,12 @@ msgstr "Grade Report {pages}"
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.statusGraded"
 msgstr "Graded"
+
+#. Table and CSV column header for how many of each grade were given (grades, not students: one student graded in two terms counts twice).
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.countGrades"
+msgstr "Grades"
 
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
@@ -3878,6 +3898,12 @@ msgstr "Share has an APA or BibTeX citation ready to copy, and pages print clean
 msgid "share.shareLink"
 msgstr "Share link"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "Share of A to F grades"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -4160,16 +4186,6 @@ msgstr "Still needed: one of these"
 #: src/features/search/compare-banner/compare-banner.messages.ts
 msgid "compare.leave"
 msgstr "Stop comparing"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.countSingle"
-msgstr "Students"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "Students (%)"
 
 #. The enrollment chart's vertical axis title
 #. js-lingui-explicit-id

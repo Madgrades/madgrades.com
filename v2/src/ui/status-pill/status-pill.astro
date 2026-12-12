@@ -1,0 +1,41 @@
+---
+// A short status beside a title or in a row, such as a term's "Graded" or
+// "Grades not released yet". Neutral for settled states; info for a normal
+// state still in progress, never the accent red, which reads as an error.
+// The neutral fill is --status-pill-bg where the parent sets one (a pill on
+// a tinted row needs the surface colour to stand out).
+interface Props {
+  tone: "neutral" | "info";
+  /** The state it shows, such as `graded`, for tests and page styles. */
+  class?: string;
+}
+const { tone, class: className } = Astro.props;
+---
+
+<span class:list={["status-pill", tone, className]}>
+  <slot />
+</span>
+
+<style>
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0.2rem 0.65rem;
+    font-size: var(--font-size-xs);
+    font-weight: 650;
+    border: 1px solid transparent;
+    border-radius: 999px;
+  }
+
+  .neutral {
+    color: var(--color-text-muted);
+    background: var(--status-pill-bg, var(--color-tint));
+  }
+
+  .info {
+    color: var(--color-info-text);
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+  }
+</style>

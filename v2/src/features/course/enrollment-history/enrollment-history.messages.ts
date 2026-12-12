@@ -1,15 +1,4 @@
 export const enrollmentHistoryMessages = {
-  show: /*i18n*/ {
-    id: "enrollmentHistory.show",
-    message: "Show students enrolled each term",
-    comment:
-      "Toggle on a course page that opens a chart of how many students enrolled in the course each semester",
-  },
-  hide: /*i18n*/ {
-    id: "enrollmentHistory.hide",
-    message: "Hide students enrolled each term",
-    comment: "The same toggle once the enrollment chart is open; closes it",
-  },
   title: /*i18n*/ {
     id: "enrollmentHistory.title",
     message: "Students enrolled each term",
@@ -75,6 +64,26 @@ export const enrollmentHistoryMessages = {
       "This counts every student in the course's sections. The grade charts above count only A to F grades, so their student numbers are often lower.",
     comment:
       "Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it",
+  },
+  subjectNotOffered: /*i18n*/ {
+    id: "enrollmentHistory.subjectNotOffered",
+    message: "No courses offered",
+    comment:
+      "In a subject's enrollment chart tip and table for a semester none of the subject's courses was offered",
+  },
+  subjectDefinition: /*i18n*/ {
+    id: "enrollmentHistory.subjectDefinition",
+    message:
+      "Students in this subject's courses each fall and spring, from the Registrar's Departmental Instructional Reports.",
+    comment:
+      "One line under a subject's enrollment chart saying what it counts",
+  },
+  subjectDefinitionHelp: /*i18n*/ {
+    id: "enrollmentHistory.subjectDefinitionHelp",
+    message:
+      "This counts every student in the sections of the subject's courses. A course listed under more than one subject counts once here, with all of its students. The grade charts above count only A to F grades, so their student numbers are often lower.",
+    comment:
+      "Help bubble beside a subject's enrollment chart definition: how cross-listed courses count, and why its numbers differ from the grade charts above it",
   },
   reportsStart: /*i18n*/ {
     id: "enrollmentHistory.reportsStart",

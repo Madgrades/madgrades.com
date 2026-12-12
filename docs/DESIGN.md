@@ -20,7 +20,7 @@ Every v2 page follows these. The first one wins any conflict.
    goes below. An e2e spec checks the box against the first viewport.
 3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
    Filters button with a count badge, opening `FilterSheet`
-   (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
+   (`v2/src/ui/filter-sheet/`, the overlay shell's bottom sheet). Without
    JavaScript the filters stay a plain GET form.
 4. **Rows: identity, not grades.** Course rows show identity chips and a
    mini histogram, no GPA number, so lists don't encourage grade hunting.
@@ -157,7 +157,8 @@ reference, not a dashboard.
 | A GPA's place on the letter scale | `GpaScale` | `v2/src/ui/gpa-scale/` |
 | Question mark with an explanation | `HelpTip` | `v2/src/ui/help-tip/` |
 | Key number in a heading (GPA, grade count) | `StatBadge` | `v2/src/ui/stat-badge/` |
-| Filters: inline, a bottom sheet on phones | `FilterSheet` | `v2/src/ui/filter-sheet/` |
+| Every sheet and dialog: one header (title, 48px close), bottom sheet on phones (full height for pickers, `fit="content"` for short content such as sharing or a confirmation), inline or a centred card on wide screens | `OverlaySheet` | `v2/src/ui/overlay-sheet/` |
+| Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 
 ### Usage rules
@@ -196,6 +197,25 @@ reference, not a dashboard.
 - The column is always centred in the window and everything in it is
   left-aligned. Only the home hero, empty states and the 404 and 500
   messages may centre their content.
+
+### Header (owner, 2026-12-12)
+
+One header, `SiteHeader`, on every page, laid out the same way whatever
+the page, scroll position, Labs flags or NEW bar.
+
+- Phones (below 768px): the menu button is always first, on the left, at
+  the same x on every page. Elsewhere the logo is centred and the search
+  button is on the right, the most common mobile pattern (Material's top
+  app bar, most news and university sites). On /search the box is the
+  search, so the logo icon follows the menu and the box fills the rest of
+  the one row, with no search button.
+- Tablets (768px to 1119px): the menu button, the logo, then the box.
+- Desktop: the logo on the left, the search box, the links, the icons on
+  the right.
+- The Labs line and the NEW bar never move these sideways; the bar only
+  moves the header down.
+- Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
+  every page kind at 320px, 375px, a tablet and desktop.
 
 ### Footnotes (owner, 2026-12-11)
 
@@ -471,7 +491,8 @@ text uses CJK system fonts listed after the Latin web fonts in
 | --- | --- |
 | Press feedback on every tappable | `.button:active` and link hover styles in `global.css`; reviewed |
 | No color literals | review; literals live only in `v2/src/theme/` |
-| Back lands where expected | back-contract e2e spec |
+| Back lands where expected | `e2e/back-contract.spec.ts`, one row per popup |
+| Every popup uses the one overlay shell | `v2/src/ui/overlay-sheet/overlay-shell.test.ts` |
 | Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
 | Every calculation is typeset as MathML | `e2e/math-style.spec.ts` |
 | Charts and statistics rules; chart card parts | the pull request checklist (`.github/pull_request_template.md`); reviewed |

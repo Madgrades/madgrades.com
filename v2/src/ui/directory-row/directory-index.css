@@ -1,0 +1,17 @@
+/* A list of directory rows, as at the back of a book: two columns of
+   entries, no boxes, one column on phones. Shared by /subjects, /majors,
+   /instructors and the home page's popular subjects (UI rule 13). */
+.directory-index {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-7);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 767px) {
+  .directory-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

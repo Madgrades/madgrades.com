@@ -461,6 +461,46 @@ describe("GpaChart tooltips", () => {
       /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,
     );
   });
+
+  it("joins no per-term dots with a line; only a fitted trend is a line", async () => {
+    const container = await AstroContainer.create();
+    const codes = [1192, 1194, 1202, 1204];
+    const html = await container.renderToString(GpaChart, {
+      props: {
+        terms: codes.map((code) => termOf(code).label),
+        termCodes: codes,
+        series: [
+          {
+            name: "First",
+            tone: "primary",
+            values: [2.8, 3.0, undefined, 3.1],
+            graded: [100, 100, undefined, 100],
+          },
+          {
+            name: "Second",
+            tone: "compare",
+            values: [2.6, 2.7, 2.9, 3.0],
+            graded: [100, 100, 100, 100],
+          },
+        ],
+        trend: {
+          first: termOf(1192),
+          last: termOf(1204),
+          start: 2.8,
+          end: 3.1,
+          fit: 0.7,
+        },
+      },
+    });
+    const dots =
+      /<g class="dots-layer">(.*?)<\/g>/s.exec(html)?.[1] ?? "missing";
+    // The grid is the layer's only path, and the trend its only line.
+    expect(dots.match(/<path/g)).toHaveLength(1);
+    expect(dots).toMatch(/<path class="grid"/);
+    expect(dots).not.toMatch(/<polyline/);
+    expect(dots.match(/<line/g)).toHaveLength(1);
+    expect(dots).toMatch(/<line class="gpa-trend-line"/);
+  });
 });
 
 describe("isLabelledTerm", () => {

@@ -65,4 +65,24 @@ describe("handlePdfSourceRequest", () => {
     );
     expect(response.status).toBe(404);
   });
+
+  it("streams a term's Departmental Instructional Report from dir/", async () => {
+    let seenUrl = "";
+    const fakeFetch: typeof fetch = (input) => {
+      seenUrl = typeof input === "string" ? input : "";
+      return Promise.resolve(new Response(new Uint8Array([0x25])));
+    };
+    const response = await handlePdfSourceRequest(
+      "1262",
+      new Request("https://madgrades.com/sources/dir/1262.pdf"),
+      fakeFetch,
+      "dir",
+    );
+    expect(seenUrl).toBe(
+      "https://raw.githubusercontent.com/Madgrades/madgrades-pdf-archive/main/dir/1262-dir.pdf",
+    );
+    expect(response.headers.get("content-disposition")).toBe(
+      'inline; filename="1262-dir.pdf"',
+    );
+  });
 });

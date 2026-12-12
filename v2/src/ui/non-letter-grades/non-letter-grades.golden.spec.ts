@@ -10,3 +10,10 @@ defineGolden({
       .click();
   },
 });
+
+// ESL 114 has only CR and N grades, so its chart is the expanded bars.
+defineGolden({
+  name: "non-letter-grades-expanded",
+  path: "/courses/udbv",
+  selector: ".non-letter-expanded",
+});

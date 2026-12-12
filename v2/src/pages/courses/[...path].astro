@@ -108,7 +108,10 @@ const subjectBaseline =
 // Only browsers with the enrollment history on pay for its call.
 const enrollment =
   second?.kind !== "ready" && isFlagOn(Astro.locals.flags, "enrollment-history")
-    ? enrollmentByTerm(await api.courseEnrollment(data.course.id))
+    ? enrollmentByTerm(
+        await api.courseEnrollment(data.course.id),
+        chrome.updatedTermCode,
+      )
     : undefined;
 // The trend describes the whole course, so it's left off a page about one
 // instructor's or a comparison's GPA.

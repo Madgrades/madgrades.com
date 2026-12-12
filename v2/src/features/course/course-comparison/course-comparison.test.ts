@@ -289,9 +289,13 @@ describe("CourseComparison", () => {
     expect(html).toContain(
       "These cover different years: COMP SCI 577 from Fall 2024 to Spring 2025, MATH 340 from Fall 1996 to Spring 2025.",
     );
-    // Above both charts.
-    expect(html.indexOf("data-different-years")).toBeLessThan(
+    // Below the grade chart, so the chart stays on the first screen, and
+    // above the GPA chart's card.
+    expect(html.indexOf("data-different-years")).toBeGreaterThan(
       html.indexOf('id="grade-chart"'),
+    );
+    expect(html.indexOf("data-different-years")).toBeLessThan(
+      html.indexOf("GPA by term"),
     );
   });
 

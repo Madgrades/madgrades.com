@@ -2,6 +2,7 @@ import {
   termCitationId,
   type TermCitation,
 } from "../../domain/course/term-citations.ts";
+import type { CitedReport } from "../../domain/course/term-source.ts";
 import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
 import { buildGpaMath } from "../../domain/grades/gpa-math.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -18,11 +19,14 @@ import { sourceAttributionMessages as m } from "./source-attribution.messages.ts
  * parentheses. `"sources"` is the page's "Sources & calculation" list.
  * With `idPrefix`, each row gets an id (`termCitationId`) a chart's GPA
  * links to, and a row with counts shows how its GPA is calculated.
+ * `report` names the PDF each row links: the grade report, or the
+ * Departmental Instructional Report enrollment counts come from.
  */
 export function citationRowsMarkup(
   citations: readonly TermCitation[],
   style: "card" | "sources",
   idPrefix?: string,
+  report: CitedReport = "grades",
 ): Markup {
   const card = style === "card";
   const selectedLabel = t(m.selectedTerm);
@@ -42,9 +46,13 @@ export function citationRowsMarkup(
     const links = termSourceLinksMarkup({
       pdfHref: citation.pdfHref,
       pdfLabel:
-        citation.pdfPages === undefined
-          ? t(m.rowPdf)
-          : t(m.rowPdfWithPages, { pages: citation.pdfPages }),
+        report === "instructional"
+          ? citation.pdfPages === undefined
+            ? t(m.rowInstructionalPdf)
+            : t(m.rowInstructionalPdfWithPages, { pages: citation.pdfPages })
+          : citation.pdfPages === undefined
+            ? t(m.rowPdf)
+            : t(m.rowPdfWithPages, { pages: citation.pdfPages }),
       csvHref: citation.csvHref,
       csvLabel,
       csvWrapClass: card ? "citation-csv-wrap" : undefined,

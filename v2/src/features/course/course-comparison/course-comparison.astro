@@ -145,7 +145,7 @@ const courses = [first, second].map((data, index) => {
 });
 const [one, two] = courses as [(typeof courses)[0], (typeof courses)[0]];
 // An older course's all-time grades partly compare eras with a newer
-// one's, so the page says when the two cover different years (#725,
+// one's, so the grade card says when the two cover different years (#725,
 // DESIGN.md "Charts and statistics" rule 7).
 const differentYears =
   one.range !== undefined &&
@@ -425,13 +425,6 @@ const pickerLabels: ComparePickerLabels = {
     )}
   </div>
 
-  {differentYears !== undefined && (
-    <p class="different-years" data-different-years>
-      <Icon name="calendar" size={14} />
-      <span>{differentYears}</span>
-    </p>
-  )}
-
   <ChartCard
     title={t(m.gradeCardTitle)}
     downloadName={gradeDownloadName}
@@ -450,6 +443,14 @@ const pickerLabels: ComparePickerLabels = {
       caption="hidden"
     />
     <div slot="footer" class="compare-sources">
+      {/* Below the chart, not above it, so the chart stays on the first
+          screen on a phone. */}
+      {differentYears !== undefined && (
+        <p class="different-years" data-different-years>
+          <Icon name="calendar" size={14} />
+          <span>{differentYears}</span>
+        </p>
+      )}
       {courses.map((c) => (
         <div {...reportEntityAttributes(c.sourcesBlock.reportEntity)}>
           <SourceAttribution
@@ -756,7 +757,7 @@ const pickerLabels: ComparePickerLabels = {
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    margin: 0;
+    margin: 0 0 var(--space-1);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

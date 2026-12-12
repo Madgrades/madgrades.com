@@ -17,21 +17,39 @@ export const flagRegistryMessages = {
     message: "A bar chart of students enrolled in a course each term",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
+  subjectEnrollmentTitle: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentTitle",
+    message: "Students enrolled in a subject",
+    comment: "Name of an experiment on the Labs page",
+  },
+  subjectEnrollmentSummary: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentSummary",
+    message:
+      "See how many students took a subject's courses each fall and spring, below its course list.",
+    comment:
+      "One line on the Labs page saying what the enrollment chart on subject pages (such as Computer Sciences) does",
+  },
+  subjectEnrollmentAlt: /*i18n*/ {
+    id: "flagRegistry.subjectEnrollmentAlt",
+    message:
+      "A bar chart of students enrolled in a subject's courses each term",
+    comment: "Description of the experiment's screenshot on the Labs page",
+  },
   prerequisitesTitle: /*i18n*/ {
-    id: "flagRegistry.prerequisitesTitle",
-    message: "Prerequisites pages",
+    id: "flagRegistry.requisitesTitle",
+    message: "Course requisites",
     comment: "Name of an experiment on the Labs page",
   },
   prerequisitesSummary: /*i18n*/ {
-    id: "flagRegistry.prerequisitesSummary",
+    id: "flagRegistry.requisitesSummary",
     message:
-      "See what a course needs first and what it leads to, and tap the courses you've taken.",
+      "See what each course requires and which courses require it. Check the courses you've taken to see what's left.",
     comment: "One line on the Labs page saying what the prerequisites pages do",
   },
   prerequisitesAlt: /*i18n*/ {
-    id: "flagRegistry.prerequisitesAlt",
+    id: "flagRegistry.requisitesAlt",
     message:
-      "Course cards with grade bars, grouped by what a course needs first",
+      "A course's requisites as rows with small grade charts, grouped in boxes",
     comment: "Description of the experiment's screenshot on the Labs page",
   },
   whereToStartTitle: /*i18n*/ {

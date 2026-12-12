@@ -26,7 +26,8 @@ html.share-drawer-open body {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-raised);
+  /* The overlay shell's lift, which this sheet moves onto next (#809). */
+  box-shadow: var(--shadow-raised-hover);
   overflow: hidden;
   opacity: 0;
   transform: translateY(8px) scale(0.98);

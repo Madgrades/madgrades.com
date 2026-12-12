@@ -13,7 +13,10 @@ import {
   track,
   type CourseFilter,
 } from "../../../api/browser/analytics-events.ts";
-import { sheetEntryOnTop } from "../../../ui/filter-sheet/filter-sheet-history.ts";
+import {
+  formSubmissionUrl,
+  overlayEntryOnTop,
+} from "../../../ui/primitives/overlay/overlay-history.ts";
 
 const scrollStorageKey = "mg_filter_scroll";
 const scrollMaxAgeMs = 15_000;
@@ -167,27 +170,14 @@ function load(form: HTMLFormElement, event: Event | undefined): void {
       select.disabled = select.value === "";
     }
   }
-  if (sheetEntryOnTop()) {
+  if (overlayEntryOnTop()) {
     // Chosen in an open filter sheet: the new page takes the sheet's
     // history entry, so Back goes to the page before, not to the sheet.
     event?.preventDefault();
-    location.replace(submissionUrl(form));
+    location.replace(formSubmissionUrl(form));
   } else if (event === undefined) {
     form.submit();
   }
-}
-
-/** The URL a GET submission of `form` loads. */
-function submissionUrl(form: HTMLFormElement): string {
-  const url = new URL(form.action);
-  const fields = new URLSearchParams();
-  for (const [key, value] of new FormData(form)) {
-    if (typeof value === "string") {
-      fields.append(key, value);
-    }
-  }
-  url.search = fields.toString();
-  return url.href;
 }
 
 /** Wires up the filter forms on this page. */

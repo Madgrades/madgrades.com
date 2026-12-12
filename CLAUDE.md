@@ -139,7 +139,8 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     - `npm run duplication` (jscpd, `scripts/check-duplication.ts`) fails
       when `v2/src` has a copy-pasted block that `origin/main` doesn't, and
       prints both places. Reuse the shared code instead. There is no
-      baseline file: jscpd scans main's tree each run.
+      baseline file: jscpd scans main's tree each run, and a clone main
+      already has may move or grow by a few lines without failing.
     - `src/shared-components.test.ts` fails when a file holds more of a
       fork than its listed count: a hand-drawn 24x24 icon outside
       `ui/icon`, a close or remove "x" outside the components that own it,

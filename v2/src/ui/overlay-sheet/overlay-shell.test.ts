@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 // dialog, and overlay-history.ts opens it on its own history entry. A
 // dialog, modal or history entry made anywhere else is a second popup
 // mechanism, which is how the compare picker's sheet drifted from the
-// filters' (#809). Each popup also needs its row in e2e/back-contract.spec.ts.
+// filters' (#809). Each popup also needs its row in e2e/back-contract.spec.ts,
+// which names its dialog by ID.
 const src = fileURLToPath(new URL("../..", import.meta.url));
 const shell = "ui/overlay-sheet/overlay-sheet.astro";
 const controller = "ui/primitives/overlay/overlay-history.ts";
@@ -92,6 +93,25 @@ describe("the overlay shell", () => {
       expect(code(markup), markup).toContain('class="overlay-sheet-close');
       expect(code(script), script).toMatch(/\bwatchOverlay\(/);
     }
+  });
+
+  it("has a back-contract row for each popup", () => {
+    const spec = readFileSync(
+      fileURLToPath(
+        new URL("../../../e2e/back-contract.spec.ts", import.meta.url),
+      ),
+      "utf8",
+    );
+    const ids = files.flatMap((file) =>
+      [
+        ...code(file).matchAll(
+          /<(?:OverlaySheet|FilterSheet)\b[^>]*?\sid="([^"]+)"/g,
+        ),
+      ].map((match) => match[1] ?? ""),
+    );
+    expect(ids.length).toBeGreaterThan(0);
+    const missing = ids.filter((id) => !spec.includes(`#${id}`));
+    expect(missing).toEqual([]);
   });
 
   it("lists only popups that still bypass it", () => {

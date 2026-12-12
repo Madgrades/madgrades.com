@@ -84,7 +84,7 @@ const rows: readonly Row[] = [
     url: "/courses/gxsj",
     open: (page) =>
       page.locator("[data-share-trigger]:visible").first().click(),
-    surface: (page) => page.locator("dialog[data-share-drawer]"),
+    surface: (page) => page.locator("dialog#share-drawer"),
   },
   {
     popup: "leave-site dialog",
@@ -94,7 +94,7 @@ const rows: readonly Row[] = [
       await link.scrollIntoViewIfNeeded();
       await link.click();
     },
-    surface: (page) => page.locator("dialog[data-leave-site]"),
+    surface: (page) => page.locator("dialog#leave-site"),
   },
   {
     popup: "header search",
@@ -153,6 +153,31 @@ test.describe("back contract", { tag: "@journey:back" }, () => {
       await expect(row.surface(page)).toBeVisible();
 
       await page.goBack();
+      await expect(row.surface(page)).toBeHidden();
+      expect(page.url()).toBe(url);
+
+      await page.goBack();
+      await expect(page).toHaveURL(/\/about$/);
+    });
+
+    // The close button goes back too: a double tap must take only the
+    // popup's entry, and leave none behind, so one Back leaves the page.
+    test(`closing the ${row.popup} gives back its entry`, async ({
+      page,
+    }, testInfo) => {
+      test.skip(
+        row.phoneOnly === true && testInfo.project.name !== "phone",
+        "inline on wide screens",
+      );
+      test.fixme(row.pending !== undefined, row.pending);
+      await page.goto("/about");
+      await page.goto(row.url);
+      const url = page.url();
+
+      await row.open(page);
+      await expect(row.surface(page)).toBeVisible();
+
+      await row.surface(page).locator("[data-closes-sheet]").dblclick();
       await expect(row.surface(page)).toBeHidden();
       expect(page.url()).toBe(url);
 

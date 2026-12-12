@@ -209,9 +209,8 @@ export function ComparePicker({
       if (dialog !== null) {
         openOverlay(dialog, { title: options.nextHeading });
       }
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
+      // In the tap's own task, so iOS raises the keyboard.
+      inputRef.current?.focus();
     }
 
     const onDocumentClick = (event: MouseEvent) => {
@@ -230,7 +229,8 @@ export function ComparePicker({
         return;
       }
       const trigger = target.closest<HTMLElement>(comparePickerTriggerSelector);
-      if (trigger === null) {
+      // Without its sheet the trigger stays a link to search.
+      if (trigger === null || dialog === null) {
         return;
       }
       event.preventDefault();

@@ -88,7 +88,10 @@ let openStyles = "";
  * shell would otherwise carry them in its 20 KB CSS budget.
  */
 function ensureSheetStyles(): void {
-  if (document.querySelector("style[data-overlay-sheet-styles]") !== null) {
+  if (
+    openStyles === "" ||
+    document.querySelector("style[data-overlay-sheet-styles]") !== null
+  ) {
     return;
   }
   const style = document.createElement("style");
@@ -146,9 +149,17 @@ export function openOverlay(
   history.pushState({ overlay: sheet.id } satisfies OverlayState, "");
 }
 
-/** Closes a popup, through Back when it holds the current entry. */
+/**
+ * Closes a popup, through Back when it holds the current entry. Back is
+ * asynchronous, so a second Escape or tap before it lands is ignored
+ * rather than going back a page.
+ */
 export function requestOverlayClose(sheet: HTMLDialogElement): void {
+  if (sheet.dataset.closing !== undefined) {
+    return;
+  }
   if (overlayInState(history.state) === sheet.id) {
+    sheet.dataset.closing = "";
     history.back();
   } else {
     sheet.close();
@@ -224,6 +235,7 @@ export function watchOverlay(sheet: HTMLDialogElement, styles: string): void {
   openStyles = styles;
   watchPage();
   sheet.addEventListener("close", () => {
+    delete sheet.dataset.closing;
     delete sheet.dataset.activePicker;
     viewportCleanups.get(sheet)?.();
     viewportCleanups.delete(sheet);

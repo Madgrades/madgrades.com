@@ -28,6 +28,13 @@
   }
 }
 
+/* global.css's reduced-motion rule doesn't reach ::backdrop. */
+@media (prefers-reduced-motion: reduce) {
+  .overlay-sheet::backdrop {
+    transition: none;
+  }
+}
+
 .overlay-sheet[open] .overlay-sheet-head {
   display: flex;
   flex-shrink: 0;
@@ -86,6 +93,11 @@
 html.overlay-sheet-open,
 html.overlay-sheet-open body {
   overflow: hidden;
+}
+
+/* Keeps the page from shifting sideways where scrollbars take space. */
+html.overlay-sheet-open {
+  scrollbar-gutter: stable;
 }
 
 /* Phones: a bottom sheet fixed to the visible viewport, so the keyboard

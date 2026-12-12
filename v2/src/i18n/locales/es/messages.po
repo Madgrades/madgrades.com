@@ -1853,11 +1853,6 @@ msgstr "Cursos publicados"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusUpcoming"
-msgstr "Cursos publicados, calificaciones pendientes"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.coursesOffered"
 msgstr "Cursos ofrecidos"
 
@@ -2459,6 +2454,18 @@ msgstr "Notas"
 msgid "home.headline"
 msgstr "Calificaciones de cada clase en UW-Madison"
 
+#. A term's status on /terms when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.upcomingStatus"
+msgstr "Calificaciones aún no publicadas"
+
+#. A term page's status when UW-Madison has not released its grade report yet: a fall or spring term after the newest report.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusUpcoming"
+msgstr "Calificaciones aún no publicadas"
+
 #. Subheading in Sources & calculation for grades with no GPA (S, U, CR, N and the like), above the Registrar reports they come from.
 #. js-lingui-explicit-id
 #: src/ui/sources-calculation/sources-calculation.messages.ts
@@ -2476,11 +2483,6 @@ msgstr "Calificaciones fuera de A a F ({scope})"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.axisNonLetter"
 msgstr "Calificaciones fuera de A a F (%)"
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.upcomingStatus"
-msgstr "Calificaciones pendientes"
 
 #. The terms the grade bars on the cards cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -3242,6 +3244,18 @@ msgstr "Sin calificaciones"
 msgid "courseCard.noGrades"
 msgstr "Sin calificaciones"
 
+#. A term's status on /terms when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/terms-index-page/terms-index-page.messages.ts
+msgid "termsIndex.directoryOnlyStatus"
+msgstr "No hay calificaciones disponibles"
+
+#. A term page's status when UW-Madison published no grades for it: summer terms, which it never reports.
+#. js-lingui-explicit-id
+#: src/features/terms/term-detail-page/term-detail-page.messages.ts
+msgid "termDetail.statusDirectoryOnly"
+msgstr "No hay calificaciones disponibles"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.empty"
@@ -3272,16 +3286,6 @@ msgstr "Sin calificaciones en Madgrades"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.noGrades"
 msgstr "Sin calificaciones registradas."
-
-#. js-lingui-explicit-id
-#: src/features/terms/terms-index-page/terms-index-page.messages.ts
-msgid "termsIndex.directoryOnlyStatus"
-msgstr "Sin calificaciones publicadas"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.statusDirectoryOnly"
-msgstr "Sin calificaciones publicadas"
 
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts

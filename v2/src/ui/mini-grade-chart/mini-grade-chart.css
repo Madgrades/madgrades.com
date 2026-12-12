@@ -7,8 +7,10 @@
   height: auto;
 }
 
-.gc.is-few {
-  opacity: 0.45;
+/* Under 30 grades only the bars fade (#724), as GPA by term fades a
+   term's bar; the labels keep full contrast. */
+.gc.is-few .gc-bar {
+  fill-opacity: 0.4;
 }
 
 .gc-mid {

@@ -19,15 +19,15 @@ export const majorPageMessages = {
   },
   noticeLead: /*i18n*/ {
     id: "majorPage.noticeLead",
-    message: "Not official, and may be wrong or out of date.",
+    message: "Not official and may be wrong.",
     comment: "Bold first sentence of the warning on a major's page",
   },
   noticeBody: /*i18n*/ {
     id: "majorPage.noticeBody",
     message:
-      "Madgrades interprets the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>.",
+      "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2>.",
     comment:
-      "Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
+      "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
   },
   overviewHeading: /*i18n*/ {
     id: "majorPage.overviewHeading",

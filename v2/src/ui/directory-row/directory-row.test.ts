@@ -1,6 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 import { gradesFromCounts, noGrades } from "../../domain/grades/grades.ts";
+import { termFromCode } from "../../domain/terms/term.ts";
 import { withLocale } from "../../i18n/i18n.ts";
 import DirectoryRow from "./directory-row.astro";
 
@@ -70,8 +71,33 @@ describe("DirectoryRow", () => {
     expect(html).toMatch(
       /class="inline-label[^"]*"[^>]*>\s*<span class="code course-code[^"]*"[^>]*>MATH 221/,
     );
-    expect(html).toMatch(/class="name wrap[^"]*"/);
+    expect(html).toMatch(/class="name[^"]*"/);
     expect(html).toContain("Also listed as E C E 221");
     expect(html).not.toContain("GPA");
+  });
+
+  it("says how many courses and when last taught under the name", async () => {
+    const container = await AstroContainer.create();
+    const render = (activity: unknown) =>
+      withLocale("en", () =>
+        container.renderToString(DirectoryRow, {
+          props: {
+            name: "Mathematics",
+            code: "MATH",
+            href: "/subjects/600",
+            graded: 405078,
+            activity,
+          },
+        }),
+      );
+    expect(
+      await render({ courseCount: 120, lastTerm: termFromCode(1262) }),
+    ).toContain("120 courses · last taught Fall 2025");
+    expect(await render({ courseCount: 1, lastTerm: undefined })).toContain(
+      "1 course<",
+    );
+    expect(await render({ courseCount: 0, lastTerm: undefined })).not.toContain(
+      'class="note',
+    );
   });
 });

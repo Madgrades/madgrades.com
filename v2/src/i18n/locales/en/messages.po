@@ -112,6 +112,12 @@ msgstr "{count, plural, one {# course lists it} other {# courses list it}}"
 msgid "termDetail.courseCount"
 msgstr "{count, plural, one {# course offered} other {# courses offered}}"
 
+#. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
+#. js-lingui-explicit-id
+#: src/ui/directory-row/directory-row.messages.ts
+msgid "directoryRow.courses"
+msgstr "{count, plural, one {# course} other {# courses}}"
+
 #. How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -122,6 +128,12 @@ msgstr "{count, plural, one {# course} other {# courses}}"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.count"
 msgstr "{count, plural, one {# course} other {# courses}}"
+
+#. Under a subject's or instructor's name in the /subjects and /instructors lists: how many courses the subject lists or the instructor taught, in every semester, and the newest semester one was taught, such as '48 courses · last taught Fall 2025'.
+#. js-lingui-explicit-id
+#: src/ui/directory-row/directory-row.messages.ts
+msgid "directoryRow.coursesLastTaught"
+msgstr "{count, plural, one {# course} other {# courses}} · last taught {term}"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -868,6 +880,12 @@ msgstr "1 suggestion available"
 msgid "search.level.grad"
 msgstr "700+"
 
+#. Alt text of the enrollment rank's picture on the Labs page
+#. js-lingui-explicit-id
+#: src/site/flags/labs-experiments.messages.ts
+msgid "labsExperiments.enrollmentRank.pictureAlt"
+msgstr "A \"Course details\" section with a \"Size\" row reading \"#4 at UW by enrollment in 2025–26\"."
+
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -889,12 +907,6 @@ msgstr "A GPA by term chart with a straight line rising through the dots."
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.method"
 msgstr "A later course counts when its prerequisites in the Guide name this course, or name a course whose prerequisites name it, and so on. Only courses offered in the last 5 years count, and courses only graduate or professional students can take are left out of the list."
-
-#. Alt text of the enrollment rank's picture on the Labs page
-#. js-lingui-explicit-id
-#: src/site/flags/labs-experiments.messages.ts
-msgid "labsExperiments.enrollmentRank.pictureAlt"
-msgstr "A line reading \"#4 at UW by enrollment in 2025–26\" below a course's grade chart, above its course Guide tags."
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -1500,6 +1512,12 @@ msgstr "Chart view"
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
 
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2>."
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.childrenTitle"
@@ -1864,6 +1882,12 @@ msgstr "Course cards with grade bars, grouped by what a course needs first"
 #: src/site/not-found.messages.ts
 msgid "error.text"
 msgstr "Course data is unavailable right now. Try again in a minute."
+
+#. Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.sectionTitle"
+msgstr "Course details"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2669,11 +2693,11 @@ msgstr "In a chat, turn Madgrades on from the tools menu. Then ask away."
 msgid "ai.gemini4"
 msgstr "In a chat, type @ and pick Madgrades. Then ask away."
 
-#. Small heading over a course's catalog tags (such as 'Breadth: Humanities'), quoted from UW's course catalog, the Guide. {year} is an academic year such as 2026–27.
+#. Label of a row in the 'Course details' section; its value is a list of tags quoted from UW's course catalog, the Guide, such as 'Breadth: Humanities'. {year} is an academic year such as 2026–27.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogTitle"
-msgstr "In UW's {year} course Guide"
+msgid "courseTags.guideLabel"
+msgstr "In the {year} Guide"
 
 #. UW-Madison I grade meaning.
 #. js-lingui-explicit-id
@@ -3002,12 +3026,6 @@ msgstr "Madgrades home"
 msgid "whereToStart.notice"
 msgstr "Madgrades interprets the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, and confirm with your <2>academic advisor</2> before you enroll."
 
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr "Madgrades interprets the Guide automatically and can make mistakes. Check the official <0>Guide</0> and your <1>Degree Audit (DARS)</1>, the Registrar's check of what your degree still needs, and confirm with your <2>academic advisor</2>."
-
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.openSource"
@@ -3110,10 +3128,22 @@ msgstr "More below"
 msgid "comparePicker.mostCommonGrade"
 msgstr "Most common: {grade}"
 
+#. Sort choice: the subjects that list the most courses, or the instructors who taught the most courses, first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.courses"
+msgstr "Most courses"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.sort.popular"
 msgstr "Most graded"
+
+#. Sort choice: the subjects or instructors that gave the most A to F grades, in every semester, first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.students"
+msgstr "Most students graded"
 
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
@@ -3134,6 +3164,12 @@ msgstr "Name it Madgrades, paste the link and choose Add."
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.grok3"
 msgstr "Name it Madgrades, paste the link, choose No authentication, and save."
+
+#. Sort choice: subjects or instructors alphabetically.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.name"
+msgstr "Name, A to Z"
 
 #. Short pill badge in the bar on madgrades.com for visitors who get the new design
 #. js-lingui-explicit-id
@@ -3208,12 +3244,6 @@ msgstr "No count in the report"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.laterNoneInGuide"
 msgstr "No course in the {year} Guide lists {code} as a requirement."
-
-#. Where to start section on a subject page with no courses to show
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.emptyPlain"
-msgstr "No course in this subject both needs no other course first and has several later courses that build on it."
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -3409,7 +3439,7 @@ msgstr "Not offered since {term}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeLead"
-msgstr "Not official, and may be wrong or out of date."
+msgstr "Not official and may be wrong."
 
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
@@ -4526,6 +4556,12 @@ msgstr "Signing in: the API website uses cookies to keep you signed in. They are
 msgid "home.fallbackRange"
 msgstr "Since 1996"
 
+#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by enrollment in 2025–26'.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.sizeLabel"
+msgstr "Size"
+
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
 msgid "site.skip"
@@ -4564,9 +4600,21 @@ msgstr "Some plans and school accounts don't allow custom connectors. If you can
 msgid "error.title"
 msgstr "Something went wrong"
 
+#. Button beside the sort dropdown, shown only when JavaScript is off; it reloads the list in the picked order.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.apply"
+msgstr "Sort"
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.sortBy"
+msgstr "Sort by"
+
+#. Label of the dropdown above the /subjects and /instructors lists that picks their order.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.sortBy"
 msgstr "Sort by"
 
 #. Table column header for per-term PDF and CSV source links.
@@ -4848,6 +4896,12 @@ msgstr "Taught by {name} ({firstYear} to {lastYear})"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.matchedInstructor.year"
 msgstr "Taught by {name} ({year})"
+
+#. Sort choice: the subjects or instructors with a course in the newest semester first.
+#. js-lingui-explicit-id
+#: src/features/directories/directory-sort.messages.ts
+msgid "directorySort.recent"
+msgstr "Taught most recently"
 
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts

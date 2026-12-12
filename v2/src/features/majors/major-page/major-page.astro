@@ -266,7 +266,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
             code={course.codes[0] ?? course.listing}
             href={course.href}
             grades={course.grades}
-            wrap
             inlineCode
           />
         );
@@ -564,9 +563,11 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     font-weight: 700;
   }
 
+  /* One label column as wide as the longest label, so each fits one line. */
   .terms {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--space-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -574,8 +575,8 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
 
   .term {
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: var(--space-3);
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: baseline;
     padding: var(--space-2) 0;
     border-top: 1px solid var(--color-divider);
@@ -584,6 +585,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
   .term-label {
     font-size: var(--font-size-sm);
     font-weight: 600;
+    white-space: nowrap;
     color: var(--color-text-muted);
   }
 

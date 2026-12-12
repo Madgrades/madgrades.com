@@ -354,41 +354,66 @@ test.describe("course filter sheet", { tag: "@journey:course" }, () => {
   });
 });
 
-test.describe("the 5-year GPA hint", { tag: "@journey:course" }, () => {
-  for (const [name, width, height] of [
-    ["375x812", 375, 812],
-    ["412x915", 412, 915],
-    ["1366x768", 1366, 768],
-  ] as const) {
-    test(`moves nothing down at ${name}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(psychology);
-      const hint = page.locator(".course-heading .drift-hint");
-      await expect(hint).toBeVisible();
-      const chart = page.locator("#grade-chart");
-      const withHint = (await chart.boundingBox())?.y ?? -1;
-      // The same heading, title wrap and all, without the hint.
-      await hint.evaluate((el) => {
-        el.remove();
-      });
-      const withoutHint = (await chart.boundingBox())?.y ?? -2;
-      expect(withHint).toBe(withoutHint);
-    });
+// Each language's hint, so a longer translation that wraps fails too.
+const hintText: Readonly<Record<string, RegExp>> = {
+  "en-US": /^\d\.\d\d last 5 yrs$/,
+  es: /^\d,\d\d últ\. 5 años$/,
+  "zh-CN": /^近 5 年 \d\.\d\d$/,
+};
 
-    test(`stays whole and readable at ${name}`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.goto(psychology);
-      const hint = page.locator(".course-heading .drift-hint");
-      await expect(hint).toHaveText(/^\d\.\d\d last 5 yrs$/);
-      // Not clipped: its box shows all its text, inside the page.
-      const clipped = await hint.evaluate(
-        (el) => el.scrollWidth > el.clientWidth,
-      );
-      expect(clipped).toBe(false);
-      const box = await hint.boundingBox();
-      expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
-        width,
-      );
-    });
-  }
-});
+for (const [locale, text] of Object.entries(hintText)) {
+  test.describe(
+    `the 5-year GPA hint in ${locale}`,
+    { tag: "@journey:course" },
+    () => {
+      test.use({ locale });
+
+      for (const [name, width, height] of [
+        ["320x640", 320, 640],
+        ["375x812", 375, 812],
+        ["412x915", 412, 915],
+        ["1366x768", 1366, 768],
+      ] as const) {
+        test(`moves nothing down at ${name}`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
+          // Fails, rather than passing on nothing, if the course loses
+          // its hint.
+          const hint = page.locator(".course-heading .drift-hint");
+          await expect(hint).toHaveCount(1);
+          await expect(hint).toBeVisible();
+          const chart = page.locator("#grade-chart");
+          const withHint = (await chart.boundingBox())?.y ?? -1;
+          // The same heading, title wrap and all, without the hint.
+          await hint.evaluate((el) => {
+            el.remove();
+          });
+          const withoutHint = (await chart.boundingBox())?.y ?? -2;
+          expect(withHint).toBe(withoutHint);
+        });
+
+        test(`stays whole and readable at ${name}`, async ({ page }) => {
+          await page.setViewportSize({ width, height });
+          await page.goto(psychology);
+          // Measure in the page's own fonts: a wider fallback serif can wrap
+          // the hint before they load.
+          await page.evaluate(() => document.fonts.ready);
+          const hint = page.locator(".course-heading .drift-hint");
+          await expect(hint).toHaveText(text);
+          // Not clipped: its box shows all its text, inside the page.
+          const clipped = await hint.evaluate(
+            (el) => el.scrollWidth > el.clientWidth,
+          );
+          expect(clipped).toBe(false);
+          const box = await hint.boundingBox();
+          expect((box?.x ?? -1) + (box?.width ?? Infinity)).toBeLessThanOrEqual(
+            width,
+          );
+        });
+      }
+    },
+  );
+}

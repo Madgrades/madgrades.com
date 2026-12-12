@@ -19,8 +19,8 @@ production build, on home, search, a course page and explore.
 | Server response (TTFB) on a local cache miss | under 200 ms | `npm run lighthouse` and timing a cold server |
 | JavaScript per island, gzipped, with what it loads up front | 30 KB at most, in at most 3 files over 2 rounds of requests, the second already loaded with the page | `npm run budgets` (CI) |
 | CSS each page carries (inlined), gzipped | 20 KB at most | `npm run budgets` (CI) |
-| HTML of one page, gzipped, CSS included | each page type's size on 2026-12-08 plus 10%, 11.6 to 19.5 KB; the largest course page (PSYCH 202) 80 KB, its size on 2026-12-11 plus about 7% (#753) | `BUDGET_SITE_URL=<site> npm run budgets` against a production build with the API (`v2/scripts/check-budgets.ts`) |
-| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 7% over its 618 KB on 2026-12-11, #753), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
+| HTML of one page, gzipped, CSS included | each page type's size on the e2e fixture on 2026-12-12 plus about 5%: 79.4 KB for the largest course page (PSYCH 202), 25.5 to 54.8 KB for the others (`v2/scripts/html-budgets.ts`, #753) | `npm run e2e:hermetic` (CI `e2e` job, the `budget` project); `BUDGET_SITE_URL=<site> npm run budgets` against any running build |
+| Heavy pages' HTML, raw, and warm render (PSYCH 202, COMP SCI, an instructor on the e2e fixture) | per page in `v2/e2e/page-budget.spec.ts`, about 10% over their size on 2026-12-10 (PSYCH 202: about 5% over its 622 KB on 2026-12-12, #753), and render times about twice theirs | `npm run e2e:hermetic` (CI `e2e` job), as the `budget` project once every other spec is done; alone: `npm run e2e:hermetic -- --project=budget --no-deps` |
 
 `npm run budgets` marks any size past 90% of its budget with a warning
 (`⚠`, and a GitHub annotation in CI) and still passes, so a pull request
@@ -417,6 +417,28 @@ proxy standing in for the edge. Other pages: COMP SCI 577 -4% raw (534.7 to
 Screenshots of PSYCH 202, COMP SCI 577, the subject and an instructor page,
 desktop and Pixel 7, light and dark, every tile shown and every list open,
 are pixel-identical before and after in Chromium.
+
+The gzipped HTML budgets had been set on 2026-12-08, when PSYCH 202 was
+104.5 KB raw, and only ran by hand (`BUDGET_SITE_URL`), so every page went
+over them unnoticed: the course page grew to about 680 KB raw with the
+per-term source citations and report links in three lists of up to 60
+terms, a GPA calculation typeset in MathML for each term, the GPA table
+view and the instructor small multiples. They are now each page's size on
+the e2e fixture plus about 5%, and the `budget` project checks them in CI
+(2026-12-12, after merging main):
+
+| Page | Measured | Budget |
+| --- | --- | --- |
+| Home | 28.3 KB | 29.7 KB |
+| Course PSYCH 202 | 75.6 KB | 79.4 KB |
+| Explore courses (redirects to search) | 32.6 KB | 34.3 KB |
+| Search ("psych") | 28.7 KB | 30.1 KB |
+| About | 24.3 KB | 25.5 KB |
+| Subject COMP SCI | 52.1 KB | 54.8 KB |
+| Instructor Marc Renault | 34.4 KB | 36.2 KB |
+
+The instructor is Marc Renault because the one the old check named is not
+in the fixture.
 
 Not done, and why:
 

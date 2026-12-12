@@ -1,4 +1,6 @@
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
+import { htmlBudgets } from "../scripts/html-budgets.ts";
 
 // The heaviest pages' HTML size and warm server render, so the long lists
 // they repeat can't creep back as one Astro chunk per row
@@ -35,6 +37,10 @@ const pages = [
   },
 ] as const;
 
+// One worker, in order: the gzipped checks' requests would slow the timed
+// renders (fullyParallel is on in playwright.config.ts).
+test.describe.configure({ mode: "default" });
+
 const warmups = 10;
 const runs = 15;
 
@@ -61,6 +67,22 @@ test.describe("page budgets", { tag: "@journey:course" }, () => {
       );
       expect(bytes / 1024).toBeLessThanOrEqual(page.maxRawKb);
       expect(renderMs).toBeLessThanOrEqual(page.maxRenderMs);
+    });
+  }
+});
+
+// Each page type's HTML gzipped, CSS included, as a visitor downloads it
+// (scripts/html-budgets.ts), so a page can't grow past its budget unseen.
+test.describe("gzipped HTML budgets", { tag: "@journey:course" }, () => {
+  for (const page of htmlBudgets) {
+    test(`${page.name} stays within its gzipped HTML budget`, async ({
+      request,
+    }) => {
+      const response = await request.get(page.path);
+      expect(response.status()).toBe(200);
+      const kb = gzipSync(await response.text(), { level: 9 }).length / 1024;
+      console.log(`${page.name}: ${kb.toFixed(1)} KB gzipped`);
+      expect(kb).toBeLessThanOrEqual(page.budgetKb);
     });
   }
 });

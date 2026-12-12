@@ -34,7 +34,7 @@ describe("CourseRequisites", () => {
     );
     expect(html).toMatch(/<h2[^>]*>Requisites<\/h2>/);
     expect(html).toContain(
-      "Courses you need to take first, from UW&#39;s Guide",
+      "Courses you need to take first, from UW&#39;s course catalog",
     );
     // Mixed "and" and "or" read as a list, never one long sentence.
     expect(html).toContain("Requisites: you need all of these.");

@@ -3,7 +3,7 @@ import { ComparePicker, type ComparePickerLabels } from "./compare-picker.tsx";
 
 const labels: ComparePickerLabels = {
   searchLabel: "Search for a course to compare",
-  searchPlaceholder: "Search courses (e.g. MATH 340, Algorithms)",
+  searchPlaceholder: "Search courses, e.g. MATH 340",
   hint: "Type a subject, number, or title to pick a course.",
   noResults: "No matching courses found.",
   unavailable: "Search is unavailable right now.",

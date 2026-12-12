@@ -190,7 +190,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       block.getByRole("link", { name: "Degree Audit (DARS)" }),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     await expect(
-      block.getByRole("link", { name: "Guide", exact: true }),
+      block.getByRole("link", { name: "course catalog (the Guide)", exact: true }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
       block.getByRole("link", {

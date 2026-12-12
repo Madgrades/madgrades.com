@@ -8,7 +8,7 @@ export const prerequisitesPageMessages = {
   description: /*i18n*/ {
     id: "requisites.pageDescription",
     message:
-      "The requisites of {code} ({title}) at UW-Madison and the courses that list it as a requisite, from the {year} Guide, with grades for each course.",
+      "The requisites of {code} ({title}) at UW-Madison and the courses that list it as a requisite, from UW's {year} course catalog, with grades for each course.",
     comment: "Search result description of a course's requisites page",
   },
   heading: /*i18n*/ {
@@ -81,7 +81,7 @@ export const prerequisitesPageMessages = {
   notice: /*i18n*/ {
     id: "prerequisites.noticeShort",
     message:
-      "Not official. Check the <0>Guide</0> and your <1>Degree Audit (DARS)</1> before you enroll.",
+      "Not official. Check UW-Madison's <0>course catalog (the Guide)</0> and your <1>Degree Audit (DARS)</1> before you enroll.",
     comment:
       "One short warning line at the top of prerequisites pages: links to the Guide at the course's page and the Degree Audit",
   },
@@ -268,21 +268,21 @@ export const prerequisitesPageMessages = {
   unclear: /*i18n*/ {
     id: "requisites.unclear",
     message:
-      "We couldn't fully read these requisites, so we can't check them for you. The Guide's exact words are below.",
+      "We couldn't fully read these requisites, so we can't check them for you. The catalog's exact words are below.",
   },
   none: /*i18n*/ {
     id: "requisites.noneInGuide",
-    message: "The Guide lists no requisites for this course.",
+    message: "The catalog lists no requisites for this course.",
   },
   citation: /*i18n*/ {
     id: "requisites.citation",
-    message: "From UW's {year} Guide, page {page}",
+    message: "From UW's {year} course catalog, page {page}",
     comment:
-      "Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 Guide, page 834'",
+      "Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'",
   },
   citationNoPage: /*i18n*/ {
     id: "requisites.citationNoPage",
-    message: "From UW's {year} Guide",
+    message: "From UW's {year} course catalog",
     comment: "Source link to the Guide's PDF when its page is unknown",
   },
   savedCopy: /*i18n*/ {

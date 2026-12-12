@@ -20,7 +20,7 @@ Every v2 page follows these. The first one wins any conflict.
    goes below. An e2e spec checks the box against the first viewport.
 3. **Filters on phones: chips plus a sheet.** A summary line or chips and a
    Filters button with a count badge, opening `FilterSheet`
-   (`v2/src/ui/filter-sheet/`, the overlay shell's bottom sheet). Without
+   (`v2/src/ui/filter-sheet/`, a native `<dialog>` bottom sheet). Without
    JavaScript the filters stay a plain GET form.
 4. **Rows: identity, not grades.** Course rows show identity chips and a
    mini histogram, no GPA number, so lists don't encourage grade hunting.
@@ -195,6 +195,9 @@ the page, scroll position, Labs flags or NEW bar.
   app bar, most news and university sites). On /search the box is the
   search, so the logo icon follows the menu and the box fills the rest of
   the one row, with no search button.
+- A saved course adds a compact shortlist button (its count a badge on
+  the bookmark) just before the search button. The logo stays centred:
+  below 375px it drops its wordmark while that button shows.
 - Tablets (768px to 1119px): the menu button, the logo, then the box.
 - Desktop: the logo on the left, the search box, the links, the icons on
   the right.
@@ -486,8 +489,7 @@ text uses CJK system fonts listed after the Latin web fonts in
 | --- | --- |
 | Press feedback on every tappable | `.button:active` and link hover styles in `global.css`; reviewed |
 | No color literals | review; literals live only in `v2/src/theme/` |
-| Back lands where expected | `e2e/back-contract.spec.ts`, one row per popup |
-| Every popup uses the one overlay shell | `v2/src/ui/overlay-sheet/overlay-shell.test.ts` |
+| Back lands where expected | back-contract e2e spec |
 | Every † links to its footnote below, with the same mark | `e2e/footnotes.spec.ts` |
 | Every calculation is typeset as MathML | `e2e/math-style.spec.ts` |
 | Charts and statistics rules; chart card parts | the pull request checklist (`.github/pull_request_template.md`); reviewed |

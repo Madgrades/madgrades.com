@@ -899,3 +899,17 @@ a new entry, not an edit.
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
   `v2/src/domain/course/gpa-trend.ts`.
+- **The beta and rollout bars hide for 30 days, in localStorage**
+  (2026-12-11, #750). The bar above the header cost every page's first
+  screen 45px on a phone. It is now one 32px line with an x that hides it
+  for 30 days; the header menu and the footer keep "Use classic
+  Madgrades", still a `?variant=classic` link on madgrades.com, so the
+  rollout report counts every opt-out as before. The dismissal lives in
+  localStorage and a head script hides the bar before first paint, so it
+  never flashes. Not a cookie read by the server: the beta's edge cache
+  shares one rendered English page among visitors ("Edge cache" in
+  DEPLOYMENT.md), so a per-visitor render would leak between visitors
+  unless the zone's cache rule also skipped that cookie. The bar stays
+  above the header rather than under the course heading: it is one
+  site-wide mechanism, and a per-page slot on course pages only would be
+  a second.

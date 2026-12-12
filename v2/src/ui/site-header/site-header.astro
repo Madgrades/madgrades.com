@@ -7,6 +7,7 @@
 // is one island in a native dialog: drawn in place where it shows inline,
 // opened as a modal on phones. Without JavaScript the search button is a
 // link to /search.
+import type { ClassicLink } from "../../site/classic-link.ts";
 import type { Chrome } from "../../site/load-chrome.ts";
 import { SearchBox } from "../../islands/search-box/search-box.tsx";
 import { t } from "../../i18n/i18n.ts";
@@ -32,8 +33,17 @@ interface Props {
   welcome?: boolean;
   /** The visitor's own feature flags that are on, shown as a Labs pill. */
   experiments?: ExperimentsOn | undefined;
+  /** On the beta and during the rollout, a menu row back to classic. */
+  classic?: ClassicLink | undefined;
 }
-const { active, search, bar, welcome = false, experiments } = Astro.props;
+const {
+  active,
+  search,
+  bar,
+  welcome = false,
+  experiments,
+  classic,
+} = Astro.props;
 
 const links: readonly {
   item: NavItem;
@@ -149,6 +159,28 @@ const links: readonly {
             0
           </span>
         </a>
+        {classic?.kind === "rollout" && (
+          <a
+            href={classic.href}
+            class="link mobile-only classic-link"
+            rel="nofollow"
+            data-classic-choice
+          >
+            {t(m.useClassic)}
+          </a>
+        )}
+        {classic?.kind === "beta" && (
+          <a
+            href={classic.href}
+            class="link mobile-only classic-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-classic-choice
+          >
+            {t(m.useClassic)}
+            <Icon name="external" size={16} />
+          </a>
+        )}
       </nav>
       <div class="menu-utilities">
         <div class="menu-languages">
@@ -670,6 +702,14 @@ const links: readonly {
     .link.active {
       color: var(--color-link-accent);
       background: none;
+    }
+
+    /* The way back to classic: a quieter row under the site's own links. */
+    .classic-link {
+      gap: 6px;
+      font-family: inherit;
+      font-size: var(--font-size-md);
+      color: var(--color-text-muted);
     }
 
     .menu-utilities {

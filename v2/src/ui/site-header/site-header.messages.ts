@@ -10,6 +10,12 @@ export const siteHeaderMessages = {
   navigation: /*i18n*/ { id: "header.navigation", message: "Main" },
   openSearch: /*i18n*/ { id: "header.openSearch", message: "Search courses" },
   closeSearch: /*i18n*/ { id: "header.closeSearch", message: "Close search" },
+  useClassic: /*i18n*/ {
+    id: "header.useClassic",
+    message: "Use classic Madgrades",
+    comment:
+      'Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design\'s name.',
+  },
   labs: /*i18n*/ {
     id: "header.labs",
     message: "Labs",

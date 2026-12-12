@@ -2026,6 +2026,12 @@ msgstr "Hide last 5 years overlay"
 msgid "enrollmentHistory.hide"
 msgstr "Hide students enrolled each term"
 
+#. Accessible name and tooltip of the x button that hides the beta or new-design bar above the header for 30 days
+#. js-lingui-explicit-id
+#: src/ui/beta-banner/beta-banner.messages.ts
+msgid "betaBanner.dismiss"
+msgstr "Hide this bar"
+
 #. Footer toggle button label for WCAG AAA high contrast mode.
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
@@ -4146,6 +4152,12 @@ msgstr "Unsatisfactory: pass-fail with no credit earned, does not affect GPA."
 #: src/features/whats-new/whats-new-page/whats-new-page.messages.ts
 msgid "whatsNewPage.entries"
 msgstr "Updates"
+
+#. Row in the phone menu on the beta and while the new design rolls out: goes back to the previous design. "Classic Madgrades" is the previous design's name.
+#. js-lingui-explicit-id
+#: src/ui/site-header/site-header.messages.ts
+msgid "header.useClassic"
+msgstr "Use classic Madgrades"
 
 #. Footer link on madgrades.com while the new design rolls out: switches this visitor back to the previous design of the whole site. "Classic Madgrades" is the previous design's name.
 #. js-lingui-explicit-id

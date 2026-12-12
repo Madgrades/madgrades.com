@@ -29,6 +29,11 @@ export const whereToStartMessages = {
       "No course in this subject both needs no other course first and has several later courses that build on it.",
     comment: "Where to start section on a subject page with no courses to show",
   },
+  showMore: /*i18n*/ {
+    id: "whereToStart.showMore",
+    message: "Show {count} more",
+    comment: "Button under a Where to start list that shows its other courses",
+  },
   howCounted: /*i18n*/ {
     id: "whereToStart.howCounted",
     message: "Show how this is counted",

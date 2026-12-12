@@ -479,10 +479,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     </section>
   )}
 
-  {whereToStart !== undefined && (
-    <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
-  )}
-
   {allRows.length > 0 && (
     <section class="catalog" id="courses">
       <div class="catalog-bar">
@@ -642,6 +638,11 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </>
       )}
     </section>
+  )}
+
+  {/* Below the course list, so a Labs feature never pushes it down. */}
+  {whereToStart !== undefined && (
+    <WhereToStart whereToStart={whereToStart} report={entityReportBase} />
   )}
 
   {scoped.grades.kind === "graded" && gpa.terms.length > 0 && (

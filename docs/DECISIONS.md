@@ -947,4 +947,7 @@ a new entry, not an edit.
   and Madgrades' saved copy through `SourceAttribution`, with Report a
   data issue. The prerequisites page's counts are direct (the courses
   the requirement names, the courses that name it) and use different
-  words ("courses named", "courses it leads to").
+  words ("courses named", "courses it leads to"). The section sits below the
+  subject's course list and shows 3 starting courses and 3 next steps,
+  the rest behind "Show N more", so it never pushes the course list
+  down (owner, 2026-12-11; checked in e2e/course-above-fold.spec.ts).

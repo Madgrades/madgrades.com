@@ -13,4 +13,7 @@ export const whereToStartCss = [
   ".where-to-start .wts-fold[open] summary svg{transform:rotate(180deg)}",
   ".where-to-start .wts-fold p{margin:0 0 var(--space-3);color:var(--color-text)}",
   ".where-to-start .wts-notice{margin:0;padding:var(--space-3) var(--space-4);font-size:var(--font-size-sm);color:var(--color-info-text);background:var(--color-info-bg);border:1px solid var(--color-info-border);border-radius:var(--radius-lg)}",
+  ".where-to-start .wts-more summary{list-style:none;align-self:flex-start;width:fit-content}",
+  ".where-to-start .wts-more summary::-webkit-details-marker{display:none}",
+  ".where-to-start .wts-more[open] summary{display:none}",
 ].join("");

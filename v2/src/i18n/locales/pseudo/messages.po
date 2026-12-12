@@ -3842,6 +3842,12 @@ msgstr ""
 msgid "courseFilters.show"
 msgstr ""
 
+#. Button under a Where to start list that shows its other courses
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.showMore"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"

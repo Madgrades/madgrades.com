@@ -27,6 +27,8 @@ interface Props {
 }
 const { report } = Astro.props;
 const shown = suggestedOnly(Astro.props.whereToStart);
+/** Courses each list shows before "Show more", so the section stays short. */
+const shownFirst = 3;
 const source = shown.source;
 const detail = (course: StartingCourse) =>
   t(m.laterCourses, {
@@ -54,7 +56,7 @@ const noticeLinks = [
     <>
       {group.heading !== undefined && <h3>{group.heading}</h3>}
       <div class="wts-grid">
-        {group.courses.map((course) => (
+        {group.courses.slice(0, shownFirst).map((course) => (
           <CourseCard
             title={course.title}
             codes={course.codes}
@@ -64,6 +66,24 @@ const noticeLinks = [
           />
         ))}
       </div>
+      {group.courses.length > shownFirst && (
+        <details class="wts-more" data-where-to-start-more>
+          <summary class="button">
+            {t(m.showMore, { count: group.courses.length - shownFirst })}
+          </summary>
+          <div class="wts-grid">
+            {group.courses.slice(shownFirst).map((course) => (
+              <CourseCard
+                title={course.title}
+                codes={course.codes}
+                href={coursePath(course)}
+                grades={course.grades}
+                detail={detail(course)}
+              />
+            ))}
+          </div>
+        </details>
+      )}
     </>
   ))}
   {groups.length > 0 && (

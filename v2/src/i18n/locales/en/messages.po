@@ -3842,6 +3842,12 @@ msgstr "Shortlist needs JavaScript to read your saved courses from this browser.
 msgid "courseFilters.show"
 msgstr "Show"
 
+#. Button under a Where to start list that shows its other courses
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.showMore"
+msgstr "Show {count} more"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"

@@ -76,6 +76,28 @@ test.describe(
   },
 );
 
+test("Where to start leaves the subject's course list where it was", async ({
+  page,
+  baseURL,
+}) => {
+  // Labs features sit below the core content (owner, 2026-12-11).
+  await page.setViewportSize({ width: 375, height: 812 });
+  const math = "/subjects/600?rollout=1";
+  const coursesTop = async () =>
+    (await page.locator("#courses h2").first().boundingBox())?.y ?? -1;
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(0);
+  const off = await coursesTop();
+  await page
+    .context()
+    .addCookies([
+      { name: "mg_labs", value: "where-to-start", url: baseURL ?? "" },
+    ]);
+  await page.goto(math);
+  await expect(page.locator("[data-where-to-start]")).toHaveCount(1);
+  expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
+});
+
 test.describe("subject above the fold", { tag: "@journey:course" }, () => {
   test("the name, GPA and whole grade chart fit a phone's first screen", async ({
     page,

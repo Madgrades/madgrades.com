@@ -95,4 +95,18 @@ describe("WhereToStart", () => {
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");
   });
+
+  it("shows 3 courses a list and folds the rest behind Show more", async () => {
+    const html = await render({
+      starting: ["A", "B", "C", "D", "E"].map((letter, index) =>
+        course(`abc${letter.toLowerCase()}`, `MATH ${String(100 + index)}`, 10),
+      ),
+      nextSteps: [],
+      source,
+    });
+    expect(html).toContain("Show 2 more");
+    const more = html.slice(html.indexOf("data-where-to-start-more"));
+    expect(more).toContain("MATH 103");
+    expect(more).not.toContain("MATH 102");
+  });
 });

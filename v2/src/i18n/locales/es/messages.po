@@ -3845,6 +3845,12 @@ msgstr "La lista necesita JavaScript para leer tus cursos guardados en este nave
 msgid "courseFilters.show"
 msgstr "Mostrar"
 
+#. Button under a Where to start list that shows its other courses
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.showMore"
+msgstr "Mostrar {count} más"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"

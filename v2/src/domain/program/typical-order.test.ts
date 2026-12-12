@@ -108,13 +108,34 @@ describe("typicalOrder", () => {
     expect(order).toEqual([["PHYS 201", "MATH 222"]]);
   });
 
-  it("survives a cycle in the links", () => {
+  it("puts courses that require each other in one step", () => {
     const order = typicalOrder({
-      groups: [group({ kind: "all" }, [["A"], ["B"]])],
-      courses: courses("A", "B"),
-      links: [link("A", "B"), link("B", "A")],
+      groups: [
+        group({ kind: "all" }, [
+          ["MUS PERF 101"],
+          ["MUS PERF 423"],
+          ["MUS PERF 425"],
+          ["MUS PERF 500"],
+        ]),
+      ],
+      courses: courses(
+        "MUS PERF 101",
+        "MUS PERF 423",
+        "MUS PERF 425",
+        "MUS PERF 500",
+      ),
+      links: [
+        link("MUS PERF 423", "MUS PERF 425"),
+        link("MUS PERF 425", "MUS PERF 423"),
+        link("MUS PERF 423", "MUS PERF 101"),
+        link("MUS PERF 500", "MUS PERF 425"),
+      ],
     });
-    expect(order.flat().sort()).toEqual(["A", "B"]);
+    expect(order).toEqual([
+      ["MUS PERF 101"],
+      ["MUS PERF 423", "MUS PERF 425"],
+      ["MUS PERF 500"],
+    ]);
   });
 
   it("is empty with fewer than two courses on Madgrades", () => {

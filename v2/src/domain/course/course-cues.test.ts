@@ -1,11 +1,5 @@
-import { gradesFromCounts, noGrades } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
-import {
-  levelOf,
-  mostCommonGrade,
-  offeringOf,
-  roughly,
-} from "./course-cues.ts";
+import { levelOf, offeringOf, roughly } from "./course-cues.ts";
 
 const term = (season: Term["season"], year: number): Term => ({
   code: 0,
@@ -71,14 +65,6 @@ describe("levelOf", () => {
     expect(levelOf("MATH 96")).toBe(0);
     expect(levelOf("E C E 252")).toBe(200);
     expect(levelOf("NO NUMBER")).toBeUndefined();
-  });
-});
-
-describe("mostCommonGrade", () => {
-  it("finds the biggest bar, the better grade on a tie", () => {
-    const counts = { A: 10, AB: 30, B: 30, BC: 5, C: 1, D: 0, F: 0 };
-    expect(mostCommonGrade(gradesFromCounts(counts))).toBe("AB");
-    expect(mostCommonGrade(noGrades)).toBeUndefined();
   });
 });
 

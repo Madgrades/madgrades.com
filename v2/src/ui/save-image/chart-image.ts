@@ -69,8 +69,6 @@ export interface ChartColors {
   readonly primary: string;
   readonly compare: string;
   readonly histBar: string;
-  readonly histBarPeak: string;
-  readonly histLabelPeak: string;
   readonly accent: string;
   readonly font: string;
   readonly serifFont: string;
@@ -273,58 +271,34 @@ function drawGradeChart(
   const paired = chart.series.length > 1;
   context.textAlign = "center";
 
-  let singlePeakGrade: string | undefined;
   chart.series.forEach((series, seriesIndex) => {
-    const peakShare = Math.max(0, ...series.bars.map((b) => b.share));
     series.bars.forEach((bar, gradeIndex) => {
       const offset = (seriesIndex - (chart.series.length - 1) / 2) * barWidth;
       const center = left + groupWidth * gradeIndex + groupWidth / 2 + offset;
       const barHeight = ((bar.share * 100) / max) * plotHeight;
-      const isPeak = !paired && bar.share > 0 && bar.share === peakShare;
-      if (isPeak) {
-        singlePeakGrade = bar.grade;
-      }
       const barX = center - barWidth / 2;
       const barY = bottom - barHeight;
       if (paired && series.tone === "compare") {
         fillCompareRect(context, barX, barY, barWidth, barHeight, colors);
-      } else if (paired) {
-        context.fillStyle = colors.primary;
-        context.fillRect(barX, barY, barWidth, barHeight);
-      } else if (isPeak) {
-        context.fillStyle = colors.histBarPeak;
-        context.fillRect(barX, barY, barWidth, barHeight);
       } else {
-        context.fillStyle = colors.histBar;
+        context.fillStyle = paired ? colors.primary : colors.histBar;
         context.fillRect(barX, barY, barWidth, barHeight);
       }
-      if (paired && series.tone === "compare") {
-        context.fillStyle = colors.compare;
-        context.font = `bold 12px ${colors.font}`;
-      } else if (isPeak) {
-        context.fillStyle = colors.histLabelPeak;
-        context.font = `bold 12px ${colors.font}`;
-      } else {
-        context.fillStyle = colors.text;
-        context.font = `${paired ? "bold" : "500"} 12px ${colors.font}`;
-      }
+      context.fillStyle =
+        paired && series.tone === "compare" ? colors.compare : colors.text;
+      context.font = `${paired ? "bold" : "500"} 12px ${colors.font}`;
       context.fillText(bar.percent, center, bottom - barHeight - 16);
-      context.fillStyle = isPeak ? colors.histLabelPeak : colors.muted;
-      context.font = `${isPeak ? "600" : "400"} 10px ${colors.font}`;
+      context.fillStyle = colors.muted;
+      context.font = `400 10px ${colors.font}`;
       context.fillText(bar.count, center, bottom - barHeight - 4);
     });
   });
 
   grades.forEach((grade, index) => {
-    const isPeakGrade = !paired && grade === singlePeakGrade;
     const center = left + groupWidth * index + groupWidth / 2;
-    context.fillStyle = isPeakGrade ? colors.histLabelPeak : colors.text;
-    context.font = `${isPeakGrade || paired ? "bold" : "500"} 13px ${colors.font}`;
+    context.fillStyle = colors.text;
+    context.font = `${paired ? "bold" : "500"} 13px ${colors.font}`;
     context.fillText(grade, center, bottom + 22);
-    if (isPeakGrade) {
-      const textWidth = context.measureText(grade).width;
-      context.fillRect(center - textWidth / 2, bottom + 25, textWidth, 2);
-    }
   });
 
   drawLegend(context, chart.series, colors, width, bottom + 54);

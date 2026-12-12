@@ -51,7 +51,8 @@ const card = (key: string, listing: string, title: string): CardData => ({
     kind: "graded",
     counts: { A: 300, AB: 250, B: 200, BC: 100, C: 100, D: 30, F: 20 },
   },
-  barsLabel: "COMP SCI 300 grades: most common A, 30% of 1,000 A to F grades",
+  barsLabel:
+    "COMP SCI 300 grades, 1,000 A to F grades: A 30%, AB 25%, B 20%, BC 10%, C 10%, D 3%, F 2%",
 });
 
 const course = (key: string, listing: string): Requirement => ({

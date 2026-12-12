@@ -5,14 +5,17 @@ import {
   createBrowserApi,
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
-import { mostCommonGrade } from "../../domain/course/course-cues.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
-import { gpaGrades, type Grades } from "../../domain/grades/grades.ts";
+import {
+  gpaGrades,
+  sharesOf,
+  type Grades,
+} from "../../domain/grades/grades.ts";
+import { formatWholePercent } from "../../i18n/format.ts";
 import {
   buildPickerDestinationUrl,
   comparePickerTriggerSelector,
   defaultCompareMode,
-  formatGradeLabel,
   parseCompareMode,
   type ComparePickerMode,
   type CompareTargetCourse,
@@ -29,7 +32,7 @@ export interface ComparePickerLabels {
   readonly unavailable: string;
   readonly current: string;
   readonly browseAll: string;
-  readonly mostCommonGrade: string;
+  readonly gradeDistribution: string;
 }
 
 export interface ComparePickerProps {
@@ -76,24 +79,22 @@ function courseCodeLabel(course: CourseSuggestion): string {
 
 function MiniGradeSpark({
   grades,
-  labelTemplate,
+  label,
 }: {
   readonly grades: Grades | undefined;
-  readonly labelTemplate: string;
+  readonly label: string;
 }) {
   if (grades?.kind !== "graded") {
     return null;
   }
-  const top = mostCommonGrade(grades);
   const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-  if (top === undefined || peak === 0) {
+  if (peak === 0) {
     return null;
   }
   const width = 56;
   const height = 24;
   const slot = width / gpaGrades.length;
   const bar = 5.5;
-  const label = formatGradeLabel(labelTemplate, top);
   return (
     <svg
       className="compare-picker-spark"
@@ -101,7 +102,14 @@ function MiniGradeSpark({
       height={height}
       viewBox={`0 0 ${String(width)} ${String(height)}`}
       role="img"
-      aria-label={label}
+      aria-label={label.replace(
+        "{shares}",
+        // Joined with commas rather than Intl.ListFormat: islands format in
+        // English, and "and" would read oddly inside a translated label.
+        sharesOf(grades.counts)
+          .map((s) => `${s.grade} ${formatWholePercent(s.share)}`)
+          .join(", "),
+      )}
     >
       <line
         className="base"
@@ -122,7 +130,6 @@ function MiniGradeSpark({
             width={bar}
             height={h}
             rx="1"
-            className={grade === top ? "top" : undefined}
           />
         );
       })}
@@ -592,7 +599,7 @@ export function ComparePicker({
                     )}
                     <MiniGradeSpark
                       grades={course.grades}
-                      labelTemplate={labels.mostCommonGrade}
+                      label={labels.gradeDistribution}
                     />
                   </span>
                 </button>

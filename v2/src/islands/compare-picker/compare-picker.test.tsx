@@ -14,7 +14,7 @@ const labels: ComparePickerLabels = {
   unavailable: "Search is unavailable right now.",
   current: "Current",
   browseAll: "Browse all courses",
-  mostCommonGrade: "Most common: {grade}",
+  gradeDistribution: "Grade distribution: {shares}",
 };
 
 const suggestions: readonly CourseSuggestion[] = [
@@ -71,7 +71,7 @@ describe("ComparePicker", () => {
     document.body.append(trigger);
 
     try {
-      const { getByRole, getByText } = render(
+      const { getAllByRole, getByRole, getByText } = render(
         <ComparePicker
           firstCourse={{ code: "gxsj", title: "Introduction to Algorithms" }}
           excludeCodes={["gxsj"]}
@@ -94,7 +94,15 @@ describe("ComparePicker", () => {
 
       expect(getByText("MATH 340")).toBeTruthy();
       expect(getByText("Current")).toBeTruthy();
-      expect(getByRole("img", { name: "Most common: B" })).toBeTruthy();
+      // Every bar alike, labelled with every grade's share, never "most
+      // common".
+      const sparks = getAllByRole("img", {
+        name: /^Grade distribution: A \d+%, AB \d+%, B \d+%, BC \d+%, C \d+%, D \d+%, F \d+%$/,
+      });
+      expect(sparks.length).toBeGreaterThan(0);
+      for (const spark of sparks) {
+        expect(spark.querySelector("rect[class]")).toBeNull();
+      }
 
       // Keyboard navigation selects the second option and navigates.
       fireEvent.keyDown(input, { key: "ArrowDown" });

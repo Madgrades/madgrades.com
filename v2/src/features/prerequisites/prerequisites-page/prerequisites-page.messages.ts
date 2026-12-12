@@ -149,12 +149,16 @@ export const prerequisitesPageMessages = {
   barsLabel: /*i18n*/ {
     id: "prerequisites.barsLabel",
     message:
-      "{code} grades: most common {grade}, {percent}% of {count, plural, one {# A to F grade} other {# A to F grades}}",
+      "{code} grades, {count, plural, one {# A to F grade} other {# A to F grades}}: {shares}",
+    comment:
+      "Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.",
   },
   barsLabelFew: /*i18n*/ {
     id: "prerequisites.barsLabelFew",
     message:
-      "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}",
+      "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from: {shares}",
+    comment:
+      "As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.",
   },
   gradeRange: /*i18n*/ {
     id: "prerequisites.gradeRange",

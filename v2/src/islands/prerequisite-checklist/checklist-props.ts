@@ -13,7 +13,7 @@ export interface CardData {
   /** Its A to F grades, drawn as the mini grade chart. */
   readonly grades: Grades;
   /**
-   * Names the chart's most common grade and its count of grades, or says
+   * Gives each grade's share and the count of grades, or says
    * "No grades", shown in the chart's place, when the course has none.
    */
   readonly barsLabel: string;

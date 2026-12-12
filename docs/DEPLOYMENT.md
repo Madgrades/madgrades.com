@@ -180,8 +180,12 @@ Only the coordinator deploys, in batches.
   after, the deployer watches `/readyz` and the new variant's 5xx rate and
   rolls the site back by itself on a failure, and that repo's `Verify
   deploy` re-pins the previous image with an issue (Madgrades/dockerfiles
-  README, "Continuous deployment"). A merge is live in about 12 to 15
-  minutes. api-v2 is still pinned by hand.
+  README, "Continuous deployment"). api-v2 is still pinned by hand.
+- The merge queue's run checks the exact commit main fast-forwards to and
+  pushes its image (`sha-<commit>`), so main's run skips check and
+  End-to-end and pins that image (the `Merge queue result` job). A merge is
+  live in about 2 to 3 minutes plus the deployer's pull interval. A commit
+  that reaches main any other way is checked and built in full first.
 - Deploys don't drop requests: the new container starts beside the old
   one, takes traffic once its healthcheck (`/healthz`, 200 when the server
   is up and api-v2 answers) passes, and the old one finishes its requests

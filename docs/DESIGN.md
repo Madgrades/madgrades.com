@@ -414,7 +414,7 @@ One word per meaning, on every screen and in every language.
 | Meaning | Say | Not |
 | --- | --- | --- |
 | A term (Fall 2024) | semester in pickers, term in data | session |
-| A to F grades given | grades | students (except the chart axis, as today) |
+| A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
 | Every semester we have | whole course (a course's chart), all courses (instructor, subject), all time (timeframe) | cumulative |

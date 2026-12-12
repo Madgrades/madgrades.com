@@ -438,6 +438,12 @@ msgstr "{name}: sin calificaciones"
 msgid "gradeChart.share"
 msgstr "{name}: proporción"
 
+#. Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLettersNamed"
+msgstr "{name}: proporción de calificaciones de A a F"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.count"
@@ -605,6 +611,12 @@ msgstr "Una gráfica de GPA por semestre con una línea recta que sube entre los
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.enrollmentHistoryAlt"
 msgstr "Un gráfico de líneas de los estudiantes inscritos en un curso cada semestre"
+
+#. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.axisShare"
+msgstr "Calificaciones de A a F (%)"
 
 #. Under a chart of a course that switched grading mode: the terms each kind of grade comes from, such as 'A to F grades from Spring 1997 to Spring 2009; non-letter grades from Fall 2008 to Spring 2016.'
 #. js-lingui-explicit-id
@@ -3445,6 +3457,12 @@ msgstr "Compartir tiene una cita APA o BibTeX lista para copiar, y las páginas 
 msgid "share.shareLink"
 msgstr "Compartir enlace"
 
+#. Screen-reader table column header for each grade's share of the A to F grades.
+#. js-lingui-explicit-id
+#: src/ui/grade-chart/grade-chart.messages.ts
+msgid "gradeChart.shareLetters"
+msgstr "Proporción de calificaciones de A a F"
+
 #. js-lingui-explicit-id
 #: src/features/shortlist/shortlist-page/shortlist-page.messages.ts
 msgid "shortlistPage.sharedPageTitle"
@@ -3683,11 +3701,6 @@ msgstr "Estudiantes"
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.axis"
 msgstr "Estudiantes"
-
-#. js-lingui-explicit-id
-#: src/ui/grade-chart/grade-chart.messages.ts
-msgid "gradeChart.axis"
-msgstr "Estudiantes (%)"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id

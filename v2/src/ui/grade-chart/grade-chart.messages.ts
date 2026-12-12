@@ -1,7 +1,24 @@
 export const gradeChartMessages = {
-  axis: /*i18n*/ { id: "gradeChart.axis", message: "Students (%)" },
+  axis: /*i18n*/ {
+    id: "gradeChart.axisShare",
+    message: "A to F grades (%)",
+    comment:
+      "Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.",
+  },
   grade: /*i18n*/ { id: "gradeChart.grade", message: "Grade" },
   shareSingle: /*i18n*/ { id: "gradeChart.shareSingle", message: "Share" },
+  shareLetters: /*i18n*/ {
+    id: "gradeChart.shareLetters",
+    message: "Share of A to F grades",
+    comment:
+      "Screen-reader table column header for each grade's share of the A to F grades.",
+  },
+  shareLettersNamed: /*i18n*/ {
+    id: "gradeChart.shareLettersNamed",
+    message: "{name}: share of A to F grades",
+    comment:
+      "Screen-reader table column header when two series are compared, such as 'Whole course: share of A to F grades'.",
+  },
   countSingle: /*i18n*/ { id: "gradeChart.countSingle", message: "Students" },
   share: /*i18n*/ { id: "gradeChart.share", message: "{name}: share" },
   count: /*i18n*/ { id: "gradeChart.count", message: "{name}: students" },

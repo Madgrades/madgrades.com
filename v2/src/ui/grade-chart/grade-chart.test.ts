@@ -42,6 +42,9 @@ describe("GradeChart", () => {
     expect(html).toContain("30.0%");
     expect(html).toContain("<table");
     expect(html).not.toMatch(/<ul class="legend\b/);
+    // Shares are of A to F grades, not students or all grades (#727).
+    expect(html).toContain("A to F grades (%)");
+    expect(html).toMatch(/<th scope="col"[^>]*>Share of A to F grades<\/th>/);
   });
 
   it("links each legend GPA that has a calculation to it with a dagger", async () => {
@@ -98,6 +101,8 @@ describe("GradeChart", () => {
     expect(html).toContain("grade-chart paired");
     expect(html).toContain("bar compare");
     expect(html).toContain("swatch compare");
+    expect(html).toContain("Cumulative: share of A to F grades");
+    expect(html).toContain("Fall 2024: share of A to F grades");
   });
 
   it("says there are no grades instead of drawing zeros", async () => {

@@ -64,7 +64,8 @@ export const subjectPageMessages = {
   courseCount: /*i18n*/ {
     id: "subject.courseCount",
     message: "{count, plural, one {# course} other {# courses}}",
-    comment: "How many courses are shown in the subject catalog.",
+    comment:
+      "How many courses the subject catalog lists, not counting those folded under 'Not offered in the last 3 years'.",
   },
   offeredFilter: /*i18n*/ {
     id: "subject.offeredFilter",
@@ -132,6 +133,19 @@ export const subjectPageMessages = {
     message: "Show fewer",
     comment:
       "Button below an expanded course list on a subject page to collapse back to the initial courses.",
+  },
+  olderSummary: /*i18n*/ {
+    id: "subject.olderSummary",
+    message:
+      "{count, plural, one {Not offered in the last 3 years (# course)} other {Not offered in the last 3 years (# courses)}}",
+    comment:
+      "Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.",
+  },
+  allOlderNote: /*i18n*/ {
+    id: "subject.allOlderNote",
+    message: "None of these courses have been offered since {term}.",
+    comment:
+      "Above a subject's course list when no course in it was taught in the last 3 academic years. {term} is when the newest of them last ran, such as Fall 2001.",
   },
   noGrades: /*i18n*/ {
     id: "subject.noGrades",

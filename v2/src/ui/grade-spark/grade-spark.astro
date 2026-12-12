@@ -13,6 +13,7 @@ import {
   type Grades,
 } from "../../domain/grades/grades.ts";
 import { t } from "../../i18n/i18n.ts";
+import { coordinate } from "../chart-geometry/chart-geometry.ts";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
 interface Props {
@@ -65,10 +66,10 @@ const bars =
     <line class="base" x1="0" x2={width} y1={height - 0.5} y2={height - 0.5} />
     {bars.map((b) => (
       <rect
-        x={b.x}
-        y={b.y}
+        x={coordinate(b.x)}
+        y={coordinate(b.y)}
         width={bar}
-        height={b.h}
+        height={coordinate(b.h)}
         rx="1"
         class:list={{ top: b.grade === top && !few }}
       />

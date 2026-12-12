@@ -18,13 +18,15 @@ interface Props {
   code?: string | undefined;
   grades?: Grades | undefined;
   graded?: number | undefined;
+  /** A muted line under the name, such as the school offering a major. */
+  note?: string | undefined;
   /** How many courses, and the newest term one was taught, under the name. */
   activity?: { courseCount: number; lastTerm: Term | undefined } | undefined;
 }
 const { name, href, code, grades, graded, activity } = Astro.props;
 
-let note: string | undefined;
-if (activity !== undefined && activity.courseCount > 0) {
+let note = Astro.props.note;
+if (note === undefined && activity !== undefined && activity.courseCount > 0) {
   note =
     activity.lastTerm === undefined
       ? t(m.courses, { count: activity.courseCount })

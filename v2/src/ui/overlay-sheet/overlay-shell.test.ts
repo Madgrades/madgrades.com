@@ -51,6 +51,7 @@ const rules: readonly { name: string; pattern: RegExp; home: string }[] = [
     pattern: /history\.pushState\(/,
     home: controller,
   },
+  { name: "history.back()", pattern: /history\.back\(/, home: controller },
 ];
 
 /** A file's code without its comments, which may name these freely. */

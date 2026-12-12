@@ -9,22 +9,79 @@ import {
 } from "../../../domain/grades/grades.ts";
 import { nonLetterFromCounts } from "../../../domain/grades/non-letter-grades.ts";
 import type { Timeframe } from "../../../domain/terms/timeframe.ts";
-import { scopeCourseToTimeframe, scopePickerOptions } from "./course-timeframe.ts";
+import {
+  scopeCourseToTimeframe,
+  scopePickerOptions,
+} from "./course-timeframe.ts";
 
-const fall2010 = { code: 1112, season: "fall", year: 2010, label: "Fall 2010" } as const;
-const spring2016 = { code: 1164, season: "spring", year: 2016, label: "Spring 2016" } as const;
-const fall2021 = { code: 1222, season: "fall", year: 2021, label: "Fall 2021" } as const;
-const spring2026 = { code: 1264, season: "spring", year: 2026, label: "Spring 2026" } as const;
+const fall2010 = {
+  code: 1112,
+  season: "fall",
+  year: 2010,
+  label: "Fall 2010",
+} as const;
+const spring2016 = {
+  code: 1164,
+  season: "spring",
+  year: 2016,
+  label: "Spring 2016",
+} as const;
+const fall2021 = {
+  code: 1222,
+  season: "fall",
+  year: 2021,
+  label: "Fall 2021",
+} as const;
+const spring2026 = {
+  code: 1264,
+  season: "spring",
+  year: 2026,
+  label: "Spring 2026",
+} as const;
 
-const lowCounts: GradeCounts = { A: 10, AB: 10, B: 40, BC: 20, C: 20, D: 0, F: 0 }; // GPA 2.85
-const highCounts: GradeCounts = { A: 70, AB: 20, B: 10, BC: 0, C: 0, D: 0, F: 0 }; // GPA 3.80
-const combinedCounts: GradeCounts = { A: 80, AB: 30, B: 50, BC: 20, C: 20, D: 0, F: 0 }; // GPA 3.325
+const lowCounts: GradeCounts = {
+  A: 10,
+  AB: 10,
+  B: 40,
+  BC: 20,
+  C: 20,
+  D: 0,
+  F: 0,
+}; // GPA 2.85
+const highCounts: GradeCounts = {
+  A: 70,
+  AB: 20,
+  B: 10,
+  BC: 0,
+  C: 0,
+  D: 0,
+  F: 0,
+}; // GPA 3.80
+const combinedCounts: GradeCounts = {
+  A: 80,
+  AB: 30,
+  B: 50,
+  BC: 20,
+  C: 20,
+  D: 0,
+  F: 0,
+}; // GPA 3.325
 
 function makeView(overrides: Partial<CourseView> = {}): CourseView {
   return {
     instructorOptions: [
-      { id: "old", name: "Old Prof", gpa: 2.85, years: { first: 2010, last: 2016 } },
-      { id: "new", name: "New Prof", gpa: 3.8, years: { first: 2021, last: 2026 } },
+      {
+        id: "old",
+        name: "Old Prof",
+        gpa: 2.85,
+        years: { first: 2010, last: 2016 },
+      },
+      {
+        id: "new",
+        name: "New Prof",
+        gpa: 3.8,
+        years: { first: 2021, last: 2026 },
+      },
     ],
     termOptions: [
       { ...spring2026, gpa: 3.8 },
@@ -57,17 +114,35 @@ const courseGrades: CourseGrades = {
     {
       termCode: fall2010.code,
       grades: gradesFromCounts(lowCounts),
-      sections: [{ section: "001", instructorIds: ["old"], grades: gradesFromCounts(lowCounts) }],
+      sections: [
+        {
+          section: "001",
+          instructorIds: ["old"],
+          grades: gradesFromCounts(lowCounts),
+        },
+      ],
     },
     {
       termCode: fall2021.code,
       grades: gradesFromCounts(highCounts),
-      sections: [{ section: "001", instructorIds: ["new"], grades: gradesFromCounts(highCounts) }],
+      sections: [
+        {
+          section: "001",
+          instructorIds: ["new"],
+          grades: gradesFromCounts(highCounts),
+        },
+      ],
     },
     {
       termCode: spring2026.code,
       grades: gradesFromCounts(highCounts),
-      sections: [{ section: "001", instructorIds: ["new"], grades: gradesFromCounts(highCounts) }],
+      sections: [
+        {
+          section: "001",
+          instructorIds: ["new"],
+          grades: gradesFromCounts(highCounts),
+        },
+      ],
     },
   ],
   instructors: new Map([
@@ -86,7 +161,10 @@ describe("scopeCourseToTimeframe", () => {
     );
     expect(scoped.effectiveTimeframe).toEqual({ kind: "preset", preset: "5y" });
     expect(scoped.fallback).toBeUndefined();
-    expect(scoped.cumulativeRange).toEqual({ first: fall2021, last: spring2026 });
+    expect(scoped.cumulativeRange).toEqual({
+      first: fall2021,
+      last: spring2026,
+    });
     expect(scoped.cumulative.kind).toBe("graded");
     if (scoped.cumulative.kind === "graded") {
       expect(gpaOf(scoped.cumulative.counts)).toBeCloseTo(3.8, 2);
@@ -143,8 +221,16 @@ describe("scopeCourseToTimeframe", () => {
     const retiredGrades: CourseGrades = {
       total: gradesFromCounts(lowCounts),
       offerings: [
-        { termCode: fall2010.code, grades: gradesFromCounts(lowCounts), sections: [] },
-        { termCode: spring2016.code, grades: gradesFromCounts(lowCounts), sections: [] },
+        {
+          termCode: fall2010.code,
+          grades: gradesFromCounts(lowCounts),
+          sections: [],
+        },
+        {
+          termCode: spring2016.code,
+          grades: gradesFromCounts(lowCounts),
+          sections: [],
+        },
       ],
       instructors: new Map(),
     };
@@ -154,14 +240,20 @@ describe("scopeCourseToTimeframe", () => {
       { kind: "preset", preset: "5y" },
       spring2026.code,
     );
-    expect(scoped.effectiveTimeframe).toEqual({ kind: "preset", preset: "all" });
+    expect(scoped.effectiveTimeframe).toEqual({
+      kind: "preset",
+      preset: "all",
+    });
     expect(scoped.fallback).toEqual({
       kind: "retired-course",
       lastTerm: spring2016,
       requested: { kind: "preset", preset: "5y" },
     });
     expect(scoped.cumulative).toEqual(gradesFromCounts(lowCounts));
-    expect(scoped.cumulativeRange).toEqual({ first: fall2010, last: spring2016 });
+    expect(scoped.cumulativeRange).toEqual({
+      first: fall2010,
+      last: spring2016,
+    });
   });
 
   it("falls back to All time when a selected instructor has 0 graded terms in the window", () => {
@@ -177,7 +269,10 @@ describe("scopeCourseToTimeframe", () => {
       { kind: "preset", preset: "5y" },
       spring2026.code,
     );
-    expect(scoped.effectiveTimeframe).toEqual({ kind: "preset", preset: "all" });
+    expect(scoped.effectiveTimeframe).toEqual({
+      kind: "preset",
+      preset: "all",
+    });
     expect(scoped.fallback).toEqual({
       kind: "instructor-empty",
       instructorName: "Old Prof",
@@ -280,23 +375,43 @@ describe("scopePickerOptions", () => {
         termCode: fall2010.code,
         grades: gradesFromCounts(combinedCounts),
         sections: [
-          { section: "001", instructorIds: ["both"], grades: gradesFromCounts(lowCounts) },
-          { section: "002", instructorIds: ["other"], grades: gradesFromCounts(highCounts) },
+          {
+            section: "001",
+            instructorIds: ["both"],
+            grades: gradesFromCounts(lowCounts),
+          },
+          {
+            section: "002",
+            instructorIds: ["other"],
+            grades: gradesFromCounts(highCounts),
+          },
         ],
       },
       {
         termCode: fall2021.code,
         grades: gradesFromCounts(combinedCounts),
         sections: [
-          { section: "001", instructorIds: ["new"], grades: gradesFromCounts(highCounts) },
-          { section: "002", instructorIds: ["other"], grades: gradesFromCounts(lowCounts) },
+          {
+            section: "001",
+            instructorIds: ["new"],
+            grades: gradesFromCounts(highCounts),
+          },
+          {
+            section: "002",
+            instructorIds: ["other"],
+            grades: gradesFromCounts(lowCounts),
+          },
         ],
       },
       {
         termCode: spring2026.code,
         grades: gradesFromCounts(highCounts),
         sections: [
-          { section: "001", instructorIds: ["both"], grades: gradesFromCounts(highCounts) },
+          {
+            section: "001",
+            instructorIds: ["both"],
+            grades: gradesFromCounts(highCounts),
+          },
         ],
       },
     ],
@@ -313,7 +428,9 @@ describe("scopePickerOptions", () => {
     instructorId: string | undefined,
     termCode: number,
   ): GradeCounts | undefined {
-    const offering = pickerGrades.offerings.find((o) => o.termCode === termCode);
+    const offering = pickerGrades.offerings.find(
+      (o) => o.termCode === termCode,
+    );
     const grades =
       instructorId === undefined
         ? offering?.grades
@@ -329,24 +446,48 @@ describe("scopePickerOptions", () => {
       (term) => countsOf(selection.instructorId, term.code) !== undefined,
     );
     const series = (instructorId: string | undefined) =>
-      [...terms]
-        .reverse()
-        .flatMap((term) => {
-          const counts = countsOf(instructorId, term.code);
-          return counts === undefined ? [] : [{ kind: "graded" as const, term, counts }];
-        });
+      [...terms].reverse().flatMap((term) => {
+        const counts = countsOf(instructorId, term.code);
+        return counts === undefined
+          ? []
+          : [{ kind: "graded" as const, term, counts }];
+      });
     const shown = sumGrades(
       instructorTerms
-        .filter((term) => selection.termCode === undefined || term.code === selection.termCode)
-        .map((term) => gradesFromCounts(countsOf(selection.instructorId, term.code) ?? noCounts)),
+        .filter(
+          (term) =>
+            selection.termCode === undefined ||
+            term.code === selection.termCode,
+        )
+        .map((term) =>
+          gradesFromCounts(
+            countsOf(selection.instructorId, term.code) ?? noCounts,
+          ),
+        ),
     );
     const taught = (id: string) =>
-      selection.termCode === undefined || countsOf(id, selection.termCode) !== undefined;
+      selection.termCode === undefined ||
+      countsOf(id, selection.termCode) !== undefined;
     return makeView({
       instructorOptions: [
-        { id: "both", name: "Both Prof", gpa: gpaOf(combinedCounts), years: { first: 2010, last: 2026 } },
-        { id: "new", name: "New Prof", gpa: gpaOf(highCounts), years: { first: 2021, last: 2021 } },
-        { id: "other", name: "Other Prof", gpa: gpaOf(combinedCounts), years: { first: 2010, last: 2021 } },
+        {
+          id: "both",
+          name: "Both Prof",
+          gpa: gpaOf(combinedCounts),
+          years: { first: 2010, last: 2026 },
+        },
+        {
+          id: "new",
+          name: "New Prof",
+          gpa: gpaOf(highCounts),
+          years: { first: 2021, last: 2021 },
+        },
+        {
+          id: "other",
+          name: "Other Prof",
+          gpa: gpaOf(combinedCounts),
+          years: { first: 2010, last: 2021 },
+        },
       ].filter((i) => taught(i.id)),
       termOptions: instructorTerms.map((term) => ({
         ...term,
@@ -355,9 +496,13 @@ describe("scopePickerOptions", () => {
       selection,
       cumulative: gradesFromCounts(combinedCounts),
       grades: shown,
-      range: { first: instructorTerms.at(-1) ?? fall2010, last: instructorTerms[0] ?? spring2026 },
+      range: {
+        first: instructorTerms.at(-1) ?? fall2010,
+        last: instructorTerms[0] ?? spring2026,
+      },
       gpaSeries: series(selection.instructorId),
-      cumulativeGpaSeries: selection.instructorId === undefined ? [] : series(undefined),
+      cumulativeGpaSeries:
+        selection.instructorId === undefined ? [] : series(undefined),
     });
   }
 
@@ -375,16 +520,31 @@ describe("scopePickerOptions", () => {
       timeframe,
       spring2026.code,
     );
-    return scoped.grades.kind === "graded" ? gpaOf(scoped.grades.counts) : undefined;
+    return scoped.grades.kind === "graded"
+      ? gpaOf(scoped.grades.counts)
+      : undefined;
   }
 
   function notes(selection: CourseView["selection"], timeframe: Timeframe) {
     const view = apiView(selection);
-    const scoped = scopeCourseToTimeframe(view, pickerGrades, timeframe, spring2026.code);
-    const options = scopePickerOptions(view, pickerGrades, scoped.effectiveBounds);
+    const scoped = scopeCourseToTimeframe(
+      view,
+      pickerGrades,
+      timeframe,
+      spring2026.code,
+    );
+    const options = scopePickerOptions(
+      view,
+      pickerGrades,
+      scoped.effectiveBounds,
+    );
     return {
-      instructors: Object.fromEntries(options.instructors.map((i) => [i.id, i.gpa])),
-      terms: Object.fromEntries(options.terms.map((term) => [term.code, term.gpa])),
+      instructors: Object.fromEntries(
+        options.instructors.map((i) => [i.id, i.gpa]),
+      ),
+      terms: Object.fromEntries(
+        options.terms.map((term) => [term.code, term.gpa]),
+      ),
     };
   }
 
@@ -468,7 +628,10 @@ describe("scopePickerOptions", () => {
       fromCode: fall2021.code,
       toCode: fall2021.code,
     };
-    const shown = notes({ instructorId: undefined, termCode: undefined }, fall2021Only);
+    const shown = notes(
+      { instructorId: undefined, termCode: undefined },
+      fall2021Only,
+    );
     expect(shown.instructors).toEqual({
       both: undefined,
       new: gpaOf(highCounts),

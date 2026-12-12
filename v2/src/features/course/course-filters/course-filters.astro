@@ -108,9 +108,7 @@ const allInstructors =
 const allSemesters = t(m.allSemesters);
 const noResults = t(entitySelectMessages.noResults);
 const showTimeframe =
-  timeframe !== undefined &&
-  courseUrl !== undefined &&
-  gradedTerms.length > 1;
+  timeframe !== undefined && courseUrl !== undefined && gradedTerms.length > 1;
 const presetChoices: readonly { preset: TimeframePreset; label: string }[] = [
   { preset: "all", label: t(tm.all) },
   { preset: "5y", label: t(tm.fiveYears) },
@@ -123,7 +121,8 @@ const presetHref = (preset: TimeframePreset): string => {
   }
   if (preset === "all") {
     const query = params.toString();
-    const back = query === "" ? (courseUrl ?? "/") : `${courseUrl ?? "/"}?${query}`;
+    const back =
+      query === "" ? (courseUrl ?? "/") : `${courseUrl ?? "/"}?${query}`;
     return hasNonDefaultCookie
       ? timeframeSwitchHref("all", new URL(back, "https://madgrades.invalid"))
       : back;
@@ -148,159 +147,167 @@ const customToOptions: readonly SelectOption[] = [
 ---
 
 <div class="course-filters-wrap">
-{showTimeframe && (
-  <div class="timeframe-field">
-    <span class="field-label">{t(m.timeframe)}</span>
-    <div
-      class="timeframe-presets"
-      role="group"
-      aria-label={t(m.timeframe)}
-      data-segmented
-    >
-      {presetChoices.map((choice) =>
-        choice.preset === activePreset ? (
-          <span
-            class="timeframe-option current"
-            data-course-timeframe={choice.preset}
-            aria-current="true"
-          >
-            {choice.label}
-          </span>
-        ) : (
-          <a
-            class="timeframe-option"
-            href={presetHref(choice.preset)}
-            data-course-timeframe={choice.preset}
-          >
-            {choice.label}
-          </a>
-        ),
-      )}
-    </div>
-    <details class="custom-range" open={timeframe.kind === "custom"}>
-      <summary class="custom-range-toggle">{t(m.customRange)}</summary>
-      <form class="custom-range-form" method="get" action={courseUrl}>
-        {instructorId !== undefined && (
-          <input type="hidden" name={name("instructorId")} value={instructorId} />
-        )}
-        <div class="custom-range-row">
-          <div class="custom-range-field">
-            <span class="custom-range-label">{t(m.fromTerm)}</span>
-            <OptionSelect
-              client:idle
-              name="from"
-              label={t(m.fromTerm)}
-              noResults={noResults}
-              autoSubmit={false}
+  {showTimeframe && (
+    <div class="timeframe-field">
+      <span class="field-label">{t(m.timeframe)}</span>
+      <div
+        class="timeframe-presets"
+        role="group"
+        aria-label={t(m.timeframe)}
+        data-segmented
+      >
+        {presetChoices.map((choice) =>
+          choice.preset === activePreset ? (
+            <span
+              class="timeframe-option current"
+              data-course-timeframe={choice.preset}
+              aria-current="true"
             >
-              <OptionSelectNative
+              {choice.label}
+            </span>
+          ) : (
+            <a
+              class="timeframe-option"
+              href={presetHref(choice.preset)}
+              data-course-timeframe={choice.preset}
+            >
+              {choice.label}
+            </a>
+          ),
+        )}
+      </div>
+      <details class="custom-range" open={timeframe.kind === "custom"}>
+        <summary class="custom-range-toggle">{t(m.customRange)}</summary>
+        <form class="custom-range-form" method="get" action={courseUrl}>
+          {instructorId !== undefined && (
+            <input
+              type="hidden"
+              name={name("instructorId")}
+              value={instructorId}
+            />
+          )}
+          <div class="custom-range-row">
+            <div class="custom-range-field">
+              <span class="custom-range-label">{t(m.fromTerm)}</span>
+              <OptionSelect
+                client:idle
                 name="from"
                 label={t(m.fromTerm)}
-                options={customFromOptions}
-                selected={customFromCode === undefined ? "" : String(customFromCode)}
-              />
-            </OptionSelect>
-          </div>
-          <div class="custom-range-field">
-            <span class="custom-range-label">{t(m.toTerm)}</span>
-            <OptionSelect
-              client:idle
-              name="to"
-              label={t(m.toTerm)}
-              noResults={noResults}
-              autoSubmit={false}
-            >
-              <OptionSelectNative
+                noResults={noResults}
+                autoSubmit={false}
+              >
+                <OptionSelectNative
+                  name="from"
+                  label={t(m.fromTerm)}
+                  options={customFromOptions}
+                  selected={
+                    customFromCode === undefined ? "" : String(customFromCode)
+                  }
+                />
+              </OptionSelect>
+            </div>
+            <div class="custom-range-field">
+              <span class="custom-range-label">{t(m.toTerm)}</span>
+              <OptionSelect
+                client:idle
                 name="to"
                 label={t(m.toTerm)}
-                options={customToOptions}
-                selected={customToCode === undefined ? "" : String(customToCode)}
-              />
-            </OptionSelect>
+                noResults={noResults}
+                autoSubmit={false}
+              >
+                <OptionSelectNative
+                  name="to"
+                  label={t(m.toTerm)}
+                  options={customToOptions}
+                  selected={
+                    customToCode === undefined ? "" : String(customToCode)
+                  }
+                />
+              </OptionSelect>
+            </div>
           </div>
-        </div>
-        <button class="button custom-range-apply" type="submit">
-          {t(m.applyRange)}
-        </button>
-      </form>
-    </details>
-  </div>
-)}
-<form
-  class="course-filters"
-  method="get"
-  data-auto-submit
-  data-preserve-scroll={preserveScroll ? "" : undefined}
->
-  {Object.entries(hidden).map(([key, value]) => (
-    <input type="hidden" name={key} value={value} />
-  ))}
-  {!showInstructors && instructorId !== undefined && (
-    <input type="hidden" name={name("instructorId")} value={instructorId} />
+          <button class="button custom-range-apply" type="submit">
+            {t(m.applyRange)}
+          </button>
+        </form>
+      </details>
+    </div>
   )}
-  {showInstructors && (
-    <div class="field" data-picker-field="instructor">
+  <form
+    class="course-filters"
+    method="get"
+    data-auto-submit
+    data-preserve-scroll={preserveScroll ? "" : undefined}
+  >
+    {Object.entries(hidden).map(([key, value]) => (
+      <input type="hidden" name={key} value={value} />
+    ))}
+    {!showInstructors && instructorId !== undefined && (
+      <input type="hidden" name={name("instructorId")} value={instructorId} />
+    )}
+    {showInstructors && (
+      <div class="field" data-picker-field="instructor">
+        <div class="field-head">
+          <span class="field-label">{t(m.instructors)}</span>
+          {chosenInstructor !== undefined && (
+            <a
+              class="instructor-page"
+              href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
+            >
+              {t(m.instructorPage, { name: chosenInstructor.name })}
+              <Icon name="chevron-right" />
+            </a>
+          )}
+        </div>
+        <OptionSelect
+          client:idle
+          name={name("instructorId")}
+          label={t(m.instructors)}
+          noResults={noResults}
+        >
+          <OptionSelectNative
+            name={name("instructorId")}
+            label={t(m.instructors)}
+            all={{ value: "", label: allInstructors }}
+            options={instructorOptions}
+            selected={instructorId ?? ""}
+          />
+        </OptionSelect>
+      </div>
+    )}
+    <div class="field" data-picker-field="semester">
       <div class="field-head">
-        <span class="field-label">{t(m.instructors)}</span>
-        {chosenInstructor !== undefined && (
-          <a
-            class="instructor-page"
-            href={`/instructors/${encodeURIComponent(chosenInstructor.id)}`}
-          >
-            {t(m.instructorPage, { name: chosenInstructor.name })}
-            <Icon name="chevron-right" />
+        <span class="field-label">{t(m.semesters)}</span>
+        {resetHref !== undefined && resetLabel !== undefined && (
+          <a class="reset-filters" href={resetHref}>
+            <Icon name="reset" size={13} />
+            <span>{resetLabel}</span>
           </a>
         )}
       </div>
       <OptionSelect
         client:idle
-        name={name("instructorId")}
-        label={t(m.instructors)}
+        name={name("termCode")}
+        label={t(m.semesters)}
         noResults={noResults}
       >
         <OptionSelectNative
-          name={name("instructorId")}
-          label={t(m.instructors)}
-          all={{ value: "", label: allInstructors }}
-          options={instructorOptions}
-          selected={instructorId ?? ""}
+          name={name("termCode")}
+          label={t(m.semesters)}
+          all={{ value: "", label: allSemesters }}
+          options={termOptions}
+          selected={termCode === undefined ? "" : String(termCode)}
         />
       </OptionSelect>
     </div>
-  )}
-  <div class="field" data-picker-field="semester">
-    <div class="field-head">
-      <span class="field-label">{t(m.semesters)}</span>
-      {resetHref !== undefined && resetLabel !== undefined && (
-        <a class="reset-filters" href={resetHref}>
-          <Icon name="reset" size={13} />
-          <span>{resetLabel}</span>
-        </a>
-      )}
-    </div>
-    <OptionSelect
-      client:idle
-      name={name("termCode")}
-      label={t(m.semesters)}
-      noResults={noResults}
-    >
-      <OptionSelectNative
-        name={name("termCode")}
-        label={t(m.semesters)}
-        all={{ value: "", label: allSemesters }}
-        options={termOptions}
-        selected={termCode === undefined ? "" : String(termCode)}
-      />
-    </OptionSelect>
-  </div>
-  <p class="offline" role="status" data-offline-message={t(m.offline)}></p>
-  <noscript>
-    <button class="button" type="submit">
-      {t(m.show)}
-    </button>
-  </noscript>
-  <slot />
-</form>
+    <p class="offline" role="status" data-offline-message={t(m.offline)}></p>
+    <noscript>
+      <button class="button" type="submit">
+        {t(m.show)}
+      </button>
+    </noscript>
+    <slot />
+  </form>
 </div>
 
 <script>

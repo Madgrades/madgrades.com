@@ -14,6 +14,8 @@ const major = (name: string, school: string, page?: number): MajorSummary => ({
 
 const majors = [
   major("Economics, BS", "College of Letters & Science"),
+  major("Nursing, BS", "School of Nursing", 70),
+  major("Nursing, BS", "School of Nursing", 72),
   major("Computer Sciences, BS", "College of Letters & Science"),
   major("Art, BS", "", 12),
   major("Art, BS", "", 40),
@@ -32,7 +34,7 @@ describe("MajorsPage", () => {
   it("lists majors A to Z under letters in the shared directory chrome", async () => {
     const html = await render();
     expect(html).toContain("<h1");
-    expect(html).toContain("5 majors");
+    expect(html).toContain("7 majors");
     expect(html).toContain('action="/majors"');
     expect(html).toContain("data-local-filter");
     expect(html).toContain('href="#letter-A"');
@@ -55,5 +57,23 @@ describe("MajorsPage", () => {
     expect(html).toContain("1 matching major");
     expect(html).toMatch(/<mark[^>]*>Computer<\/mark> Sciences, BS/);
     expect(html).toMatch(/<li[^>]*data-local-item[^>]*hidden/);
+  });
+
+  it("matches and marks the school under the name", async () => {
+    const html = await render("letters");
+    expect(html).toContain("2 matching majors");
+    expect(html).toMatch(/<mark[^>]*>Letters<\/mark> &amp; Science/);
+  });
+
+  it("tells apart majors with the same name and school by Guide page", async () => {
+    const html = await render();
+    expect(html).toContain("School of Nursing · Guide page 70");
+    expect(html).toContain("School of Nursing · Guide page 72");
+  });
+
+  it("shows the empty line and hides the letters when nothing matches", async () => {
+    const html = await render("zzzz");
+    expect(html).toMatch(/<p[^>]*data-local-empty(?![^>]*hidden)[^>]*>/);
+    expect(html).toMatch(/<nav[^>]*data-local-letters[^>]*hidden/);
   });
 });

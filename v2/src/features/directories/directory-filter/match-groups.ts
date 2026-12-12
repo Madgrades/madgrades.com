@@ -10,14 +10,17 @@ export interface FilterFields {
   /** The code before the name, such as `COMP SCI`, or empty. */
   readonly code: string;
   readonly name: string;
+  /** The line under the name, when the filter matches and marks it, or empty. */
+  readonly note: string;
   /** Text the filter matches but the row doesn't mark, such as a number. */
   readonly extra: string;
 }
 
-/** What a filter matched in a row's code and name. */
+/** What a filter matched in a row's code, name and note. */
 export interface RowMarks {
   readonly code: readonly MatchRange[];
   readonly name: readonly MatchRange[];
+  readonly note: readonly MatchRange[];
 }
 
 export interface MatchedItem<T> {
@@ -46,7 +49,7 @@ export function matchGroups<T>(
       groups.flatMap((group) =>
         group.items.map((item) => {
           const fields = fieldsOf(item);
-          return [fields.code, fields.name, fields.extra];
+          return [fields.code, fields.name, fields.note, fields.extra];
         }),
       ),
     ),
@@ -62,7 +65,11 @@ export function matchGroups<T>(
         marks:
           match === undefined
             ? undefined
-            : { code: match.ranges[0] ?? [], name: match.ranges[1] ?? [] },
+            : {
+                code: match.ranges[0] ?? [],
+                name: match.ranges[1] ?? [],
+                note: match.ranges[2] ?? [],
+              },
       };
     });
     return {

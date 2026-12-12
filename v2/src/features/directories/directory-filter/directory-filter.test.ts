@@ -185,4 +185,29 @@ describe("watchDirectoryFilter", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     expect(names()).toEqual(["Computer Sciences", "Consumer Science"]);
   });
+
+  it("matches and marks a note when the row has no code", () => {
+    window.history.replaceState(null, "", "/majors");
+    document.body.innerHTML = `
+      <p data-local-count data-count-all="2 majors" data-count-one="1 matching major" data-count-other="0 matching majors">2 majors</p>
+      <form data-local-filter><input name="q" value="" /></form>
+      <section data-local-group data-letter="A">
+        <ol>
+          <li data-local-item><a><span data-row-name>Art, BS</span><span data-row-note>School of Education</span></a></li>
+          <li data-local-item><a><span data-row-name>Astronomy, BS</span><span data-row-note>College of Letters &amp; Science</span></a></li>
+        </ol>
+      </section>
+    `;
+    cleanup = watchDirectoryFilter(document);
+    const input = requireEl('input[name="q"]', HTMLInputElement);
+    input.value = "educaton";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const visible = [
+      ...document.querySelectorAll<HTMLElement>("li:not([hidden])"),
+    ];
+    expect(visible).toHaveLength(1);
+    expect(visible[0]?.querySelector("[data-row-note]")?.innerHTML).toBe(
+      "School of <mark>Education</mark>",
+    );
+  });
 });

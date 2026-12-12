@@ -16,6 +16,12 @@ export const majorsPageMessages = {
     comment:
       "Count beside the heading of the list of majors: every major in the newest Undergraduate Guide",
   },
+  schoolAndPage: /*i18n*/ {
+    id: "majorsPage.schoolAndPage",
+    message: "{school} · {page}",
+    comment:
+      "Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'",
+  },
   matchingCount: /*i18n*/ {
     id: "majorsPage.matchingCount",
     message:

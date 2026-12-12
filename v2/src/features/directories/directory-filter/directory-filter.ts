@@ -105,6 +105,7 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
         item,
         code: item.querySelector<HTMLElement>("[data-row-code]"),
         name: item.querySelector<HTMLElement>("[data-row-name]"),
+        note: item.querySelector<HTMLElement>("[data-row-note]"),
       }),
     ),
   );
@@ -112,14 +113,15 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
   const prepared = prepareRows(
     rows
       .flat()
-      .map(({ item, code, name }) => [
+      .map(({ item, code, name, note }) => [
         code?.textContent ?? "",
         name?.textContent ?? "",
+        note?.textContent ?? "",
         item.dataset.matchExtra ?? "",
       ]),
   );
-  for (const { code, name } of rows.flat()) {
-    for (const el of [code, name]) {
+  for (const { code, name, note } of rows.flat()) {
+    for (const el of [code, name, note]) {
       if (el?.querySelector("mark")) {
         shownRanges.set(el, "server");
       }
@@ -137,7 +139,7 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
       const groupMatches = matches.slice(rowIndex, rowIndex + groupRows.length);
       rowIndex += groupRows.length;
       let groupVisible = 0;
-      groupRows.forEach(({ item, code, name }, index) => {
+      groupRows.forEach(({ item, code, name, note }, index) => {
         const match = groupMatches[index];
         item.hidden = match === undefined;
         if (match !== undefined) {
@@ -148,6 +150,9 @@ export function watchDirectoryFilter(root: ParentNode = document): () => void {
         }
         if (name !== null) {
           setMarks(name, match?.ranges[1] ?? []);
+        }
+        if (note !== null) {
+          setMarks(note, match?.ranges[2] ?? []);
         }
       });
       group.hidden = groupVisible === 0;

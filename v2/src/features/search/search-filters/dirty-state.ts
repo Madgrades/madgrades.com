@@ -47,9 +47,7 @@ export function wireSearchFilterDirtyState(form: HTMLFormElement): () => void {
   };
 }
 
-export function initSearchFilterDirtyStates(
-  root: ParentNode = document,
-): void {
+export function initSearchFilterDirtyStates(root: ParentNode = document): void {
   for (const form of root.querySelectorAll<HTMLFormElement>(
     "form.search-filters",
   )) {

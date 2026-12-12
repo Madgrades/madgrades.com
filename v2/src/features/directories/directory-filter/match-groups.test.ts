@@ -17,6 +17,7 @@ const groups = [
 const fields = (s: (typeof groups)[number]["items"][number]) => ({
   code: s.abbreviation,
   name: s.name,
+  note: "",
   extra: s.code,
 });
 
@@ -25,7 +26,11 @@ describe("matchGroups", () => {
     const matched = matchGroups(groups, fields, "");
     expect(visibleCount(matched)).toBe(3);
     expect(matched.every((g) => g.visible)).toBe(true);
-    expect(matched[0]?.items[0]?.marks).toEqual({ code: [], name: [] });
+    expect(matched[0]?.items[0]?.marks).toEqual({
+      code: [],
+      name: [],
+      note: [],
+    });
   });
 
   it("hides rows and groups the query doesn't match and marks code and name", () => {
@@ -35,6 +40,7 @@ describe("matchGroups", () => {
     expect(matched[0]?.items[0]?.marks).toEqual({
       code: [{ start: 0, end: 4 }],
       name: [{ start: 0, end: 4 }],
+      note: [],
     });
     expect(matched[0]?.items[1]?.marks).toBeUndefined();
   });
@@ -42,6 +48,10 @@ describe("matchGroups", () => {
   it("matches the extra text without marking it", () => {
     const matched = matchGroups(groups, fields, "600");
     expect(visibleCount(matched)).toBe(1);
-    expect(matched[1]?.items[0]?.marks).toEqual({ code: [], name: [] });
+    expect(matched[1]?.items[0]?.marks).toEqual({
+      code: [],
+      name: [],
+      note: [],
+    });
   });
 });

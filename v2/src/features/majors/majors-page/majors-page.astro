@@ -27,18 +27,35 @@ const nameCounts = new Map<string, number>();
 for (const major of majors) {
   nameCounts.set(major.name, (nameCounts.get(major.name) ?? 0) + 1);
 }
+const schoolCounts = new Map<string, number>();
+for (const major of majors) {
+  const key = `${major.name}\n${major.school}`;
+  schoolCounts.set(key, (schoolCounts.get(key) ?? 0) + 1);
+}
 const noteOf = (major: MajorSummary): string | undefined => {
-  if (major.school !== "") {
-    return major.school;
+  const page =
+    major.page === undefined
+      ? undefined
+      : t(m.guidePage, { page: String(major.page) });
+  const shared =
+    (schoolCounts.get(`${major.name}\n${major.school}`) ?? 0) > 1 ||
+    (major.school === "" && (nameCounts.get(major.name) ?? 0) > 1);
+  if (major.school === "") {
+    return shared ? page : undefined;
   }
-  return (nameCounts.get(major.name) ?? 0) < 2 || major.page === undefined
-    ? undefined
-    : t(m.guidePage, { page: String(major.page) });
+  return shared && page !== undefined
+    ? t(m.schoolAndPage, { school: major.school, page })
+    : major.school;
 };
 
 const groups = matchGroups(
   groupByLetter(majors, htmlLang()),
-  (major) => ({ code: "", name: major.name, extra: major.school }),
+  (major) => ({
+    code: "",
+    name: major.name,
+    note: noteOf(major) ?? "",
+    extra: "",
+  }),
   query,
 );
 const shownCount = visibleCount(groups);
@@ -87,11 +104,12 @@ const countTemplates = {
       visible: group.visible,
       rows: group.items.map(({ item: major, visible, marks }) => ({
         visible,
-        extra: major.school,
+        extra: "",
         row: {
           name: major.name,
           href: `/majors/${major.slug}`,
           note: noteOf(major),
+          noteMatched: true,
           marks,
         },
       })),

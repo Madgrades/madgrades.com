@@ -47,10 +47,21 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const rows = page.locator(".majors-directory li:not([hidden])");
     const row = rows.filter({ hasText: "Computer Sciences, BS" });
     await expect(row).toHaveCount(1);
-    await expect(row.locator("mark")).toHaveText(["Computer", "Sci"]);
+    await expect(row.locator("[data-row-name] mark")).toHaveText([
+      "Computer",
+      "Sci",
+    ]);
+    // "sci" also starts "Science" in the school under the name.
+    await expect(row.locator("[data-row-note] mark")).toHaveText(["Sci"]);
     await expect(page.locator("[data-local-count]")).toContainText(
       /matching major/,
     );
+    await filter.fill("engineering college");
+    const engineering = rows.filter({ hasText: "Aerospace Engineering, BS" });
+    await expect(engineering.locator("[data-row-note] mark")).toHaveText([
+      "College",
+      "Engineering",
+    ]);
     await filter.fill("zzzz");
     await expect(page.getByText("No majors found.")).toBeVisible();
   });

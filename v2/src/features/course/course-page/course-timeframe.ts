@@ -68,7 +68,12 @@ function gradedPoints(series: readonly GpaPoint[]): readonly {
 }[] {
   return series.flatMap((point) =>
     point.kind === "graded"
-      ? [{ term: point.term, grades: { kind: "graded" as const, counts: point.counts } }]
+      ? [
+          {
+            term: point.term,
+            grades: { kind: "graded" as const, counts: point.counts },
+          },
+        ]
       : [],
   );
 }
@@ -90,7 +95,9 @@ function spanFromPoints(
       last = term;
     }
   }
-  return first !== undefined && last !== undefined ? { first, last } : undefined;
+  return first !== undefined && last !== undefined
+    ? { first, last }
+    : undefined;
 }
 
 function courseGradesInBounds(
@@ -306,11 +313,15 @@ export function scopeCourseToTimeframe(
     courseGrades,
     requestedBounds,
   );
-  const scopedCumulativeRange = spanFromPoints(cumulativePoints, requestedBounds);
+  const scopedCumulativeRange = spanFromPoints(
+    cumulativePoints,
+    requestedBounds,
+  );
 
   // Retired / dormant course: 0 graded terms in the requested window.
   if (
-    (scopedCumulative.kind !== "graded" || scopedCumulativeRange === undefined) &&
+    (scopedCumulative.kind !== "graded" ||
+      scopedCumulativeRange === undefined) &&
     scopedCumulativeNonLetter.kind !== "some"
   ) {
     return {
@@ -470,7 +481,9 @@ export function scopePickerOptions(
             instructorGradesInBounds(
               instructor.id,
               courseGrades,
-              instructor.id === view.selection.instructorId ? selectionPoints : [],
+              instructor.id === view.selection.instructorId
+                ? selectionPoints
+                : [],
               instructorBounds,
             ),
           ),

@@ -611,6 +611,12 @@ msgstr "{page} · Source: UW-Madison Registrar grade reports"
 msgid "footer.uptime"
 msgstr "{percent}% Uptime"
 
+#. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.schoolAndPage"
+msgstr "{school} · {page}"
+
 #. A semester, such as Fall 2025. {year} is the four-digit year.
 #. js-lingui-explicit-id
 #: src/i18n/term-name.messages.ts

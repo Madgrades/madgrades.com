@@ -71,10 +71,8 @@ import SourcesCalculation from "../../../ui/sources-calculation/sources-calculat
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { gpaChartMessages } from "../../../ui/gpa-chart/gpa-chart.messages.ts";
-import {
-  ComparePicker,
-  type ComparePickerLabels,
-} from "../../../islands/compare-picker/compare-picker.tsx";
+import { ComparePicker } from "../../../islands/compare-picker/compare-picker.tsx";
+import { comparePickerLabels } from "../../../islands/compare-picker/compare-picker-labels.ts";
 import { comparePickerMessages as pm } from "../../../islands/compare-picker/compare-picker.messages.ts";
 import {
   headingListings,
@@ -781,16 +779,6 @@ const gpaTermHrefs = gpa.terms.map((term) => {
 const compareHeading = t(pm.headingAdd, {
   course: courseListings.main.label,
 });
-const pickerLabels: ComparePickerLabels = {
-  searchLabel: t(pm.searchLabel),
-  searchPlaceholder: t(pm.searchPlaceholder),
-  hint: t(pm.hint),
-  noResults: t(pm.noResults),
-  unavailable: t(pm.unavailable),
-  current: t(pm.current),
-  browseAll: t(pm.browseAll),
-  mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
-};
 ---
 
 <div
@@ -1208,7 +1196,7 @@ const pickerLabels: ComparePickerLabels = {
       excludeCodes={[course.code]}
       defaultHeading={compareHeading}
       defaultFallbackHref={compareHref}
-      labels={pickerLabels}
+      labels={comparePickerLabels()}
     />
   </OverlaySheet>
 </div>

@@ -176,7 +176,7 @@ function syncWithHistory(): void {
 }
 
 /** The URL a GET submission of `form` loads. */
-function getUrl(form: HTMLFormElement): string {
+export function formSubmissionUrl(form: HTMLFormElement): string {
   const url = new URL(form.action);
   const fields = new URLSearchParams();
   for (const [key, value] of new FormData(form)) {
@@ -245,7 +245,7 @@ export function watchOverlays(styles: string): void {
       overlayEntryOnTop()
     ) {
       event.preventDefault();
-      location.replace(getUrl(form));
+      location.replace(formSubmissionUrl(form));
     }
   });
   addEventListener("popstate", syncWithHistory);

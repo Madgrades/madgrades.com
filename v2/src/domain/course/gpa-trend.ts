@@ -1,4 +1,4 @@
-import { gpaOf, gradedTotal } from "../grades/grades.ts";
+import { gpaOf, gradedTotal, type GradeCounts } from "../grades/grades.ts";
 import type { Term } from "../terms/term.ts";
 import type { GpaPoint } from "./course-view.ts";
 
@@ -13,14 +13,25 @@ import type { GpaPoint } from "./course-view.ts";
  *   term, so a flat course gets no line;
  * - the line stays on the 0 to 4 scale at both ends. A line that runs past
  *   4.0 is fitting grades piled up at A, which a straight line can't
- *   describe (63 courses at 0.65).
+ *   describe (63 courses at 0.65);
+ * - a single step doesn't fit clearly better (#717): BIC(line) minus
+ *   BIC(step) is at most `maxStepEvidence`, 6 being "strong" evidence on
+ *   Kass and Raftery's scale (JASA 1995). A step makes a high R² too, so
+ *   without this PSYCH 202 got one line through two flat eras. 208 courses
+ *   become 186.
  */
 export const gpaTrendRule = {
   minTerms: 8,
   minYears: 6,
   minFit: 0.65,
   minChange: 0.15,
+  /** Terms each side of a step's break. */
+  minStepSide: 2,
+  maxStepEvidence: 6,
 } as const;
+
+/** How many years at each end the caption averages. */
+export const captionYears = 3;
 
 /** One term's GPA and how many students it averages. */
 export interface TrendPoint {
@@ -118,6 +129,60 @@ export function fitGpaLine(points: readonly TrendPoint[]): GpaLine | undefined {
   };
 }
 
+/** The students-weighted sum of squares around the weighted mean. */
+function weightedSpread(points: readonly TrendPoint[]): number {
+  let weight = 0;
+  let sum = 0;
+  for (const point of points) {
+    weight += point.students;
+    sum += point.students * point.gpa;
+  }
+  if (weight <= 0) {
+    return 0;
+  }
+  const mean = sum / weight;
+  return points.reduce(
+    (spread, point) => spread + point.students * (point.gpa - mean) ** 2,
+    0,
+  );
+}
+
+/**
+ * How much better one step (two flat eras, the break anywhere with at least
+ * `minStepSide` terms each side) fits than a straight line: BIC(line) minus
+ * BIC(step), where each BIC is n ln(RSS / W) + k ln n on the n graded terms,
+ * RSS weighted by students and W the total weight, so each term counts as
+ * one observation. The line has 2 parameters, the step 4 (two means, the
+ * break, and its location). Positive favours the step. A screening rule,
+ * not a test (#683). Undefined when there are too few terms for a step.
+ */
+export function stepEvidence(
+  points: readonly TrendPoint[],
+): number | undefined {
+  const side = gpaTrendRule.minStepSide;
+  const n = points.length;
+  if (n < side * 2) {
+    return undefined;
+  }
+  const spread = weightedSpread(points);
+  const lineResidual = spread * (1 - (fitGpaLine(points)?.fit ?? 0));
+  let stepResidual = Number.POSITIVE_INFINITY;
+  for (let split = side; split <= n - side; split += 1) {
+    stepResidual = Math.min(
+      stepResidual,
+      weightedSpread(points.slice(0, split)) +
+        weightedSpread(points.slice(split)),
+    );
+  }
+  if (lineResidual <= 0) {
+    return Number.NEGATIVE_INFINITY;
+  }
+  if (stepResidual <= 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+  return n * Math.log(lineResidual / stepResidual) - (4 - 2) * Math.log(n);
+}
+
 /** The course's trend line when it qualifies under `gpaTrendRule`. */
 export function courseTrendLine(
   points: readonly TrendPoint[],
@@ -135,9 +200,71 @@ export function courseTrendLine(
     line.fit >= gpaTrendRule.minFit &&
     Math.abs(line.end - line.start) >= gpaTrendRule.minChange &&
     onScale(line.start) &&
-    onScale(line.end)
+    onScale(line.end) &&
+    (stepEvidence(points) ?? 0) <= gpaTrendRule.maxStepEvidence
     ? line
     : undefined;
+}
+
+/** The weighted average GPA of the graded terms in some calendar years. */
+export interface PeriodAverage {
+  /** The first and last years that have graded terms. */
+  readonly firstYear: number;
+  readonly lastYear: number;
+  readonly gpa: number;
+}
+
+/**
+ * The students-weighted GPA of the terms from `fromYear` to `toYear`,
+ * inclusive, with the years those terms actually fall in. Undefined when
+ * none do.
+ */
+export function periodAverage(
+  points: readonly TrendPoint[],
+  fromYear: number,
+  toYear: number,
+): PeriodAverage | undefined {
+  const inside = points.filter(
+    (point) => point.term.year >= fromYear && point.term.year <= toYear,
+  );
+  const weight = inside.reduce((sum, point) => sum + point.students, 0);
+  const first = inside[0];
+  const last = inside.at(-1);
+  if (first === undefined || last === undefined || weight <= 0) {
+    return undefined;
+  }
+  return {
+    firstYear: first.term.year,
+    lastYear: last.term.year,
+    gpa:
+      inside.reduce((sum, point) => sum + point.students * point.gpa, 0) /
+      weight,
+  };
+}
+
+/**
+ * What the caption reads: the average of the first and last `captionYears`
+ * calendar years of the line's terms, so it says what the data did rather
+ * than where the line's ends fall (#717). The course spans at least
+ * `minYears`, so the two never overlap.
+ */
+export function trendEnds(
+  points: readonly TrendPoint[],
+  line: GpaLine,
+): { readonly early: PeriodAverage; readonly late: PeriodAverage } | undefined {
+  const early = periodAverage(
+    points,
+    line.first.year,
+    line.first.year + captionYears - 1,
+  );
+  const late = periodAverage(
+    points,
+    line.last.year - captionYears + 1,
+    line.last.year,
+  );
+  return early === undefined || late === undefined
+    ? undefined
+    : { early, late };
 }
 
 /**
@@ -168,12 +295,25 @@ export function roundToTwentieth(value: number): number {
   return Math.round(value * 20) / 20;
 }
 
+/** Every UW course's grades over one end of the caption, summed. */
+export interface CampusPeriod {
+  readonly firstYear: number;
+  readonly lastYear: number;
+  /** The fall and spring terms summed, oldest first. */
+  readonly terms: readonly Term[];
+  readonly counts: GradeCounts;
+}
+
 /** What the course page draws and says about a qualifying course's trend. */
 export interface CourseTrend {
   readonly line: GpaLine;
+  /** The course's average over its first and last years. */
+  readonly early: PeriodAverage;
+  readonly late: PeriodAverage;
   /**
-   * How much the campus-wide line moved over the same terms, or undefined
-   * when campus grades for them couldn't be loaded.
+   * Every UW course's grades over the same years, or undefined when campus
+   * grades for them couldn't be loaded.
    */
-  readonly campusChange: number | undefined;
+  readonly campus:
+    { readonly early: CampusPeriod; readonly late: CampusPeriod } | undefined;
 }

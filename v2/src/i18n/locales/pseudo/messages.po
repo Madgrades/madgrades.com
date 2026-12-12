@@ -285,6 +285,12 @@ msgstr ""
 msgid "termsIndex.decade"
 msgstr ""
 
+#. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.years"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.range"
@@ -794,6 +800,12 @@ msgstr ""
 msgid "course.allTime"
 msgstr ""
 
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusHeading"
+msgstr ""
+
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
 #: src/ui/timeframe-popover/timeframe-popover.messages.ts
@@ -902,6 +914,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyGpa"
+msgstr ""
+
+#. Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.courseAverages"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1613,6 +1631,12 @@ msgstr ""
 msgid "about.feedback"
 msgstr ""
 
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusPeriod"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
 msgid "about.methodologyProvenance"
@@ -1835,12 +1859,6 @@ msgstr ""
 msgid "privacy.sharingGoogle"
 msgstr ""
 
-#. Caption under the GPA by term chart, read off its trend line, such as 'GPA rose from about 2.7 to 3.2 between 1996 and 2026.' The GPAs are rounded to 0.05.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.course"
-msgstr ""
-
 #. Under a course on the instructor page: their GPA in it and the years they taught it.
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
@@ -2037,6 +2055,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example2"
+msgstr ""
+
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusFootnoteAria"
 msgstr ""
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
@@ -3866,6 +3890,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/flags/demo-flag-page/demo-flag-page.messages.ts
 msgid "demoFlagPage.title"
+msgstr ""
+
+#. Note at the end of the campus footnote: how the caption's 'rose about 0.35' comes from the two GPAs above it.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.campusChange"
 msgstr ""
 
 #. js-lingui-explicit-id

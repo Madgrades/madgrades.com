@@ -456,6 +456,14 @@ describe("GpaChart tooltips", () => {
     expect(withTrend).toMatch(
       /class="gpa-trend-band" x="375" y="0" width="375"/,
     );
+    // Dashed edges mark where it starts and ends, since the tint alone is
+    // close to the page's color.
+    expect(
+      withTrend.match(/class="gpa-trend-band-edge" x1="375"/g),
+    ).toHaveLength(2);
+    expect(
+      withTrend.match(/class="gpa-trend-band-edge" x1="750"/g),
+    ).toHaveLength(2);
     // The line runs from the first column's centre to the last's.
     expect(withTrend).toMatch(
       /class="gpa-trend-line" x1="62.5" y1="[\d.]+" x2="937.5"/,

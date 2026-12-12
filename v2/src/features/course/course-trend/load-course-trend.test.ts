@@ -50,7 +50,7 @@ const campus = (grades: (code: number) => Grades) => {
 };
 
 describe("loadCourseTrend", () => {
-  it("fits the course and the campus over the same terms", async () => {
+  it("averages the course and the campus over the same first and last years", async () => {
     const { api, asked } = campus((code) => ({
       kind: "graded",
       counts: counts(code < 1050 ? 4 : 6),
@@ -58,8 +58,20 @@ describe("loadCourseTrend", () => {
     const trend = await loadCourseTrend(api, rising);
     expect(trend?.line.first.label).toBe("Fall 2000");
     expect(trend?.line.last.label).toBe("Spring 2008");
-    expect(trend?.campusChange).toBeGreaterThan(0.1);
-    expect(asked).toEqual(codes);
+    // Fall 2000 to Fall 2002 (A's 0, 0, 1, 1, 2 of 10), and Spring 2006 to
+    // Spring 2008.
+    expect(trend?.early).toEqual({ firstYear: 2000, lastYear: 2002, gpa: 3.08 });
+    expect(trend?.late.firstYear).toBe(2006);
+    expect(trend?.late.lastYear).toBe(2008);
+    expect(trend?.campus?.early.terms.map((t) => t.code)).toEqual([
+      1012, 1014, 1022, 1024, 1032,
+    ]);
+    expect(trend?.campus?.early.counts.A).toBe(20);
+    expect(trend?.campus?.late.counts.A).toBe(30);
+    // Only the caption's years are asked for.
+    expect(asked).toEqual([
+      1012, 1014, 1022, 1024, 1032, 1064, 1072, 1074, 1082, 1084,
+    ]);
   });
 
   it("asks nothing of the campus for a course that doesn't qualify", async () => {
@@ -72,6 +84,6 @@ describe("loadCourseTrend", () => {
     const { api } = campus(() => noGrades);
     const trend = await loadCourseTrend(api, rising);
     expect(trend?.line).toBeDefined();
-    expect(trend?.campusChange).toBeUndefined();
+    expect(trend?.campus).toBeUndefined();
   });
 });

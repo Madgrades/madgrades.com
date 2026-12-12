@@ -886,14 +886,38 @@ a new entry, not an edit.
   least-squares line through a course's term GPAs, each weighted by the
   students graded, only when the course has at least 8 graded terms over
   at least 6 years, a weighted R² of at least 0.65, a change of at least
-  0.15 GPA between the line's ends, and both ends on the 0 to 4 scale.
-  On course-db 2026-12-11 that is 208 courses (185 rising, 23 falling).
-  R² of 0.5 would have drawn 721, many through noise; 63 more lines ran
-  past 4.0, fitting grades piled up at A. The caption reads the line's
-  ends, rounded to 0.05, with the real first and last years, and compares
-  the campus-wide line over the same terms (from each term's campus
-  grades, which the site already loads for term pages). No r, p-values,
-  step detection or instructor attribution: neighbouring terms share
-  instructors, so tests overstate certainty (#683). Spring 2020 to Spring
-  2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
-  `v2/src/domain/course/gpa-trend.ts`.
+  0.15 GPA between the line's ends, both ends on the 0 to 4 scale, and
+  no single step fitting clearly better. R² of 0.5 would have drawn 721,
+  many through noise; 63 more lines ran past 4.0, fitting grades piled up
+  at A. Spring 2020 to Spring 2021 are shaded and stay in the fit. Rule:
+  `gpaTrendRule` in `v2/src/domain/course/gpa-trend.ts`.
+  - **Step check** (2026-12-11, #717). A course whose grades moved in one
+    step makes a high R² too: PSYCH 202 sits near 2.7 until 2014 and near
+    3.2 after, and got one line that fit neither era. Each qualifying
+    course is also fitted with a one-break step (two weighted means, the
+    break anywhere with at least 2 terms each side), and BIC is compared
+    on the n graded terms, n ln(RSS / W) + k ln n with RSS weighted by
+    students and W the total weight, so each term counts as one
+    observation; the line has k = 2, the step k = 4. No line when
+    BIC(line) minus BIC(step) is above 6, "strong" evidence on Kass and
+    Raftery's scale ("Bayes Factors", JASA 90(430), 1995, section 3.2).
+    It is a screening rule, not a test, as #683 asks. On course-db
+    2026-12-11 the rule draws 186 lines (165 rising, 21 falling), down
+    from 208; a threshold of 2 would draw 164 and 10 would draw 195. Most
+    clearly stepped: NUTR SCI 132 (41.1), PSYCH 202 (40.4), The African
+    Storyteller (39.8); closest kept: Infectious Disease and Human Beings
+    (6.0), Second Semester Japanese (5.8).
+  - **Caption reads the data** (#717). "Average GPA went from about 2.7
+    (1996 to 1998) to about 3.2 (2024 to 2026)": the students-weighted
+    GPA of the graded terms in the first and last 3 calendar years of the
+    line, rounded to 0.05, with the years those terms fall in. The line's
+    ends can sit outside every term (PSYCH 202's started at 2.55, below
+    all its early terms). The campus sentence compares every UW course's
+    A to F grades over the same years, summed, with a footnote mark whose
+    footnote in "Sources & calculation" shows both GPAs as MathML and
+    cites each term's whole Registrar report. Only those years' campus
+    grades are loaded.
+  - **Pandemic band** (#717): the band keeps its tint and gets dashed
+    edges and a dashed swatch border in `--color-text-faint` (5.6:1 on the
+    card in light, 5.2:1 in dark; `CanvasText` in forced colors), since
+    the tint alone is 1.2:1 against the card (WCAG 1.4.11 asks 3:1).

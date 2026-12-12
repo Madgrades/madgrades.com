@@ -337,11 +337,6 @@ msgstr "{course}，{term}，{count, plural, other {# 个班次}}"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
-msgid "course.chartTitleBaselineCompare"
-msgstr "{course}: {baseline} 对比 {selection}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
 msgid "course.chartTitle"
 msgstr "{course}：{selection}"
 
@@ -350,11 +345,6 @@ msgstr "{course}：{selection}"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.sourcesScope"
 msgstr "{course}：{selection}"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.chartTitleCompare"
-msgstr "{course}：整门课程 vs. {selection}"
 
 #. Decade jump link label, such as 2020s.
 #. js-lingui-explicit-id
@@ -645,11 +635,35 @@ msgstr "{term}的成绩已发布"
 msgid "enrollmentHistory.soFarKey"
 msgstr "{term}仍在进行中，人数可能变化。"
 
+#. A semester and an instructor picked, such as 'Fall 2025, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTermInstructor"
+msgstr "{term}，{instructor}"
+
+#. A semester picked, such as 'Fall 2025, all instructors'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTerm"
+msgstr "{term}，所有教师"
+
 #. A semester still in progress, such as 'Fall 2026, so far', in the enrollment chart's tip and table: its count may still change
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.termSoFar"
 msgstr "{term}（截至目前）"
+
+#. A timeframe such as 'Last 5 yrs' chosen and an instructor picked. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframeInstructor"
+msgstr "{timeframe}，{instructor}"
+
+#. A timeframe such as 'Last 5 yrs' chosen, no instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframe"
+msgstr "{timeframe}，所有教师"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -944,6 +958,18 @@ msgstr "所有学期"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
 msgstr "所有学期"
+
+#. An instructor picked, such as 'All semesters, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleInstructor"
+msgstr "所有学期，{instructor}"
+
+#. No semester or instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleScopeAll"
+msgstr "所有学期，所有教师"
 
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
@@ -1832,6 +1858,18 @@ msgstr "自定义范围"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.customRangeLabel"
 msgstr "自定义范围"
+
+#. A custom range of semesters chosen and an instructor picked. The subtitle gives the range. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustomInstructor"
+msgstr "自定义范围，{instructor}"
+
+#. A custom range of semesters chosen, no instructor picked. The subtitle gives the range. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustom"
+msgstr "自定义范围，所有教师"
 
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id
@@ -5268,12 +5306,6 @@ msgstr "整门课程"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.courseCumulative"
 msgstr "整门课程"
-
-#. The grade chart card's header when an instructor or semester is picked.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cardTitleCompare"
-msgstr "整门课程 vs. {selection}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

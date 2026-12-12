@@ -38,7 +38,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(semesters(page)).toHaveValue("Spring 2022");
     await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER (Spring 2022)",
+      "General Physics: Spring 2022, GAGE BONNER",
     );
     await expect(page).toHaveURL(bonnerSpring);
     await expect(
@@ -94,7 +94,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(bonnerSpring);
     await expect(semesters(page)).toHaveValue("Spring 2022");
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER (Spring 2022)",
+      "General Physics: Spring 2022, GAGE BONNER",
     );
     await expect(
       page.locator("[data-filter-results]").first(),
@@ -114,7 +114,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(page).toHaveURL(bonnerSpring);
     await expect(semesters(page)).toHaveValue("Spring 2022");
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER (Spring 2022)",
+      "General Physics: Spring 2022, GAGE BONNER",
     );
     await expect(
       page.locator("[data-filter-results]").first(),
@@ -124,7 +124,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(page).not.toHaveURL(/termCode=/);
     await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER",
+      "General Physics: All semesters, GAGE BONNER",
     );
   });
 
@@ -149,13 +149,13 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(page.locator(".ci-tile.active")).toContainText("GAGE BONNER");
     await expect(semesters(page)).toHaveValue("All semesters");
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER",
+      "General Physics: All semesters, GAGE BONNER",
     );
     // Changing a picker on a prerendered page loads the new selection.
     await pick(semesters(page), "Spring 2022");
     await expect(page).toHaveURL(/termCode=1224/);
     await expect(chartTitle(page)).toHaveText(
-      "General Physics: whole course vs. GAGE BONNER (Spring 2022)",
+      "General Physics: Spring 2022, GAGE BONNER",
     );
   });
 

@@ -578,12 +578,6 @@ msgstr "{season, select, fall {Oto} spring {Pri} summer {Ver} other {}}"
 msgid "subject.usuallySeasonFilter"
 msgstr "{season, select, spring {Suele ser en primavera} other {Suele ser en otoño}}"
 
-#. The grade chart card's header: which semesters and which instructors it counts, such as 'All semesters, all instructors', 'Fall 2025, all instructors' or 'All semesters, Chelsea Andrews'. Keep it on one line on a phone.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.cardTitleScope"
-msgstr "{semesters}, {instructors}"
-
 #. The first line that opens under the enrollment rank tag, above its source. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -641,11 +635,35 @@ msgstr "Ya están las calificaciones de {term}"
 msgid "enrollmentHistory.soFarKey"
 msgstr "{term} está en curso, así que su cifra puede cambiar."
 
+#. A semester and an instructor picked, such as 'Fall 2025, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTermInstructor"
+msgstr "{term}, {instructor}"
+
+#. A semester picked, such as 'Fall 2025, all instructors'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTerm"
+msgstr "{term}, todos los profesores"
+
 #. A semester still in progress, such as 'Fall 2026, so far', in the enrollment chart's tip and table: its count may still change
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
 msgid "enrollmentHistory.termSoFar"
 msgstr "{term}, hasta ahora"
+
+#. A timeframe such as 'Last 5 yrs' chosen and an instructor picked. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframeInstructor"
+msgstr "{timeframe}, {instructor}"
+
+#. A timeframe such as 'Last 5 yrs' chosen, no instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleTimeframe"
+msgstr "{timeframe}, todos los profesores"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -910,12 +928,6 @@ msgstr "Todos los cursos"
 msgid "instructor.cumulative"
 msgstr "Todos los cursos"
 
-#. Second half of the grade chart's header when no instructor is picked, after the semesters and a comma, so it starts lowercase.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.scopeAllInstructors"
-msgstr "todos los profesores"
-
 #. Baseline series label when comparing a single instructor against all instructors within a scoped timeframe.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -942,18 +954,18 @@ msgstr "Todo guardado"
 msgid "termDetail.allSemesters"
 msgstr "Todos los semestres"
 
-#. First half of the grade chart's header when no semester is picked, before a comma and the instructors.
-#. js-lingui-explicit-id
-#: src/features/course/course-page/course-page.messages.ts
-msgid "course.scopeAllSemesters"
-msgstr "Todos los semestres"
-
 #. js-lingui-explicit-id
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
 msgstr "Todos los semestres"
 
-#. The grade chart card's header with no semester or instructor picked. It sits on the first screen, so keep it on one line on a phone.
+#. An instructor picked, such as 'All semesters, Chelsea Andrews'. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleInstructor"
+msgstr "Todos los semestres, {instructor}"
+
+#. No semester or instructor picked. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.cardTitleScopeAll"
@@ -1846,6 +1858,18 @@ msgstr "Rango personalizado"
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.customRangeLabel"
 msgstr "Rango personalizado"
+
+#. A custom range of semesters chosen and an instructor picked. The subtitle gives the range. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustomInstructor"
+msgstr "Período elegido, {instructor}"
+
+#. A custom range of semesters chosen, no instructor picked. The subtitle gives the range. It sits on the first screen. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.cardTitleCustom"
+msgstr "Período elegido, todos los profesores"
 
 #. Disclosure toggle inside course filters for picking a custom start and end semester.
 #. js-lingui-explicit-id

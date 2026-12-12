@@ -419,33 +419,61 @@ for (const [locale, text] of Object.entries(hintText)) {
 }
 
 // The grade chart's header names its semesters and instructors. With no
-// filter it is the first screen's, so it stays one line on a phone in every
-// language and moves nothing down.
-const scopeTitles: Readonly<Record<string, string>> = {
-  "en-US": "All semesters, all instructors",
-  es: "Todos los semestres y profesores",
-  "zh-CN": "所有学期，所有教师",
+// semester or instructor picked it is the first screen's, so it stays one
+// line on a phone in every language and moves nothing down. A remembered
+// timeframe (Last 10 yrs) or a custom range takes the semesters' place.
+const scopeTitles: Readonly<
+  Record<string, readonly (readonly [string, string])[]>
+> = {
+  "en-US": [
+    ["", "All semesters, all instructors"],
+    ["?range=10y", "Last 10 yrs, all instructors"],
+    ["?from=1212&to=1244", "Custom range, all instructors"],
+  ],
+  es: [
+    ["", "Todos los semestres y profesores"],
+    ["?range=10y", "Últimos 10 años, todos los profesores"],
+    ["?from=1212&to=1244", "Período elegido, todos los profesores"],
+  ],
+  "zh-CN": [
+    ["", "所有学期，所有教师"],
+    ["?range=10y", "近 10 年，所有教师"],
+    ["?from=1212&to=1244", "自定义范围，所有教师"],
+  ],
 };
 
-for (const [locale, text] of Object.entries(scopeTitles)) {
+for (const [locale, cases] of Object.entries(scopeTitles)) {
   test.describe(
     `the grade chart header in ${locale}`,
     { tag: "@journey:course" },
     () => {
       test.use({ locale });
 
-      test("is one line at 375x812", async ({ page }) => {
-        await page.setViewportSize({ width: 375, height: 812 });
-        await page.goto(algorithms);
-        await page.evaluate(() => document.fonts.ready);
-        const title = page.locator(".chart-card h2").first();
-        await expect(title).toHaveText(text);
-        const lines = await title.evaluate((el) => {
-          const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
-          return Math.round(el.getBoundingClientRect().height / lineHeight);
+      for (const [query, text] of cases) {
+        test(`"${text}" is one line at 375x812`, async ({ page }) => {
+          await page.setViewportSize({ width: 375, height: 812 });
+          await page.goto(`${algorithms}${query}`);
+          const title = page.locator(".chart-card h2").first();
+          await expect(title).toHaveText(text);
+          // The serif is font-display: optional, so a load that misses it
+          // keeps a wider fallback for the whole page. Load it, then reload
+          // so the cached font draws the heading this test measures.
+          await title.evaluate(async (el) => {
+            const style = getComputedStyle(el);
+            await document.fonts.load(
+              `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`,
+              el.textContent ?? "",
+            );
+          });
+          await page.reload();
+          await page.evaluate(() => document.fonts.ready);
+          const lines = await title.evaluate((el) => {
+            const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+            return Math.round(el.getBoundingClientRect().height / lineHeight);
+          });
+          expect(lines).toBe(1);
         });
-        expect(lines).toBe(1);
-      });
+      }
     },
   );
 }

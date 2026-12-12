@@ -377,10 +377,7 @@ const series: GradeSeries[] = comparing
 // The card's header says which semesters and instructors the chart counts,
 // not the course, since the page title names it. The legend names each
 // series when a filter draws two.
-const scopeCardTitle = scopeTitle(
-  view,
-  scopedActive ? baselineLabel : undefined,
-);
+const scopeCardTitle = scopeTitle(view, effectiveTimeframe);
 const cardTitle = comparing
   ? scopeCardTitle
   : activeSubjectBaseline !== undefined

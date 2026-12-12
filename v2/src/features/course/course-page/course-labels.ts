@@ -1,9 +1,11 @@
 import type { Course, Subject } from "../../../domain/course/course.ts";
 import type { CourseView } from "../../../domain/course/course-view.ts";
 import type { Term } from "../../../domain/terms/term.ts";
+import type { Timeframe } from "../../../domain/terms/timeframe.ts";
 import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
 import { coursePageMessages as m } from "./course-page.messages.ts";
 
 /** The course's codes, such as ["COMP SCI 577"], one per subject. */
@@ -111,32 +113,37 @@ export function selectionLabel(view: CourseView): string {
 /**
  * The grade chart's header: which semesters and which instructors it counts,
  * such as "All semesters, all instructors" or "Fall 2025, Chelsea Andrews".
- * `timeframe` names a narrowed timeframe ("Last 5 yrs") when no semester is
- * picked; without one, the chart counts all semesters.
+ * A picked semester is named; otherwise the timeframe says which semesters.
+ * One whole message per state, so translators never join pieces and a long
+ * language can shorten the ones on the first screen.
  */
 export function scopeTitle(
   view: Pick<CourseView, "instructorOptions" | "termOptions" | "selection">,
-  timeframe: string | undefined,
+  timeframe: Timeframe,
 ): string {
   const instructor = view.instructorOptions.find(
     (i) => i.id === view.selection.instructorId,
-  );
+  )?.name;
   const term = view.termOptions.find((t) => t.code === view.selection.termCode);
-  // Its own message, so a long language can shorten the first screen's line.
-  if (
-    instructor === undefined &&
-    term === undefined &&
-    timeframe === undefined
-  ) {
-    return t(m.cardTitleScopeAll);
+  if (term !== undefined) {
+    return instructor === undefined
+      ? t(m.cardTitleTerm, { term: termName(term) })
+      : t(m.cardTitleTermInstructor, { term: termName(term), instructor });
   }
-  return t(m.cardTitleScope, {
-    semesters:
-      term === undefined
-        ? (timeframe ?? t(m.scopeAllSemesters))
-        : termName(term),
-    instructors: instructor?.name ?? t(m.scopeAllInstructors),
-  });
+  if (timeframe.kind === "custom") {
+    return instructor === undefined
+      ? t(m.cardTitleCustom)
+      : t(m.cardTitleCustomInstructor, { instructor });
+  }
+  if (timeframe.preset === "all") {
+    return instructor === undefined
+      ? t(m.cardTitleScopeAll)
+      : t(m.cardTitleInstructor, { instructor });
+  }
+  const label = t(timeframe.preset === "5y" ? tm.fiveYears : tm.tenYears);
+  return instructor === undefined
+    ? t(m.cardTitleTimeframe, { timeframe: label })
+    : t(m.cardTitleTimeframeInstructor, { timeframe: label, instructor });
 }
 
 /**

@@ -424,7 +424,8 @@ One word per meaning, on every screen and in every language.
 | A to F grades given | grades | students |
 | Average GPA | GPA, average GPA (Avg GPA where space is tight) | grade point |
 | S, U, CR, N, P, I, NW, NR | grades outside A to F | non-letter grades, non-GPA marks |
-| Every semester we have | all semesters, all instructors (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every semester we have | all semesters (a course's grade chart title), whole course (its legend), all courses (instructor, subject), all time (timeframe) | cumulative |
+| Every instructor of a course | all instructors (grade chart title, instructor picker) | whole course |
 
 ### Translations
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Subject } from "../../../domain/course/course.ts";
+import type { Timeframe } from "../../../domain/terms/timeframe.ts";
 import {
   coursePageTitle,
   cumulativeTermRange,
@@ -203,10 +204,11 @@ describe("scopeTitle", () => {
       },
     ],
   } as const;
+  const all = { kind: "preset", preset: "all" } as const;
   const title = (
     instructorId: string | undefined,
     termCode: number | undefined,
-    timeframe?: string,
+    timeframe: Timeframe = all,
   ): string =>
     scopeTitle(
       { ...options, selection: { instructorId, termCode } },
@@ -221,14 +223,22 @@ describe("scopeTitle", () => {
   });
 
   it("names a narrowed timeframe in place of all semesters", () => {
-    expect(title(undefined, undefined, "Last 5 yrs")).toBe(
+    const fiveYears = { kind: "preset", preset: "5y" } as const;
+    const custom = { kind: "custom", fromCode: 1212, toCode: 1244 } as const;
+    expect(title(undefined, undefined, fiveYears)).toBe(
       "Last 5 yrs, all instructors",
     );
-    expect(title("001", undefined, "Last 5 yrs")).toBe(
+    expect(title("001", undefined, fiveYears)).toBe(
       "Last 5 yrs, Chelsea Andrews",
     );
+    expect(title(undefined, undefined, custom)).toBe(
+      "Custom range, all instructors",
+    );
+    expect(title("001", undefined, custom)).toBe(
+      "Custom range, Chelsea Andrews",
+    );
     // A picked semester is narrower than the timeframe, so it wins.
-    expect(title(undefined, 1262, "Last 5 yrs")).toBe(
+    expect(title(undefined, 1262, fiveYears)).toBe(
       "Fall 2025, all instructors",
     );
   });

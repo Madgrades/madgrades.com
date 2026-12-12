@@ -423,10 +423,17 @@ msgstr "{name} no tiene calificaciones en el rango seleccionado. Se muestra todo
 msgid "gradeChart.noNonLetterToCompare"
 msgstr "{name} no tiene calificaciones fuera de A a F para comparar."
 
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
-msgstr "{name}: {gpa}"
+msgstr "{name}: {gpa} ({count, plural, one {# calificación} other {# calificaciones}})"
+
+#. The same tip line when the GPA rests on fewer than 30 A to F grades, so it is less certain; its dot is drawn hollow.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipFewGrades"
+msgstr "{name}: {gpa} (solo {count, plural, one {# calificación} other {# calificaciones}})"
 
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
@@ -796,11 +803,6 @@ msgstr "Todos los semestres"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
 msgstr "Todos los semestres"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.allSemestersFor"
-msgstr "Todos los semestres ({name})"
 
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
@@ -2175,6 +2177,11 @@ msgid "course.instructorLabel"
 msgstr "Profesor"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "Profesor"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.instructors"
 msgstr "Profesores"
@@ -2207,11 +2214,6 @@ msgstr "Profesores"
 #. js-lingui-explicit-id
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
-msgstr "Profesores"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructors"
 msgstr "Profesores"
 
 #. js-lingui-explicit-id

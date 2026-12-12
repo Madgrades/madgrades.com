@@ -55,7 +55,7 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>',
   reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   flag: '<path d="M5 4v17"/><path d="M5 4h12l-2 4.5L17 13H5"/>',
-  dots: '<circle cx="5" cy="16" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2" fill="currentColor" stroke="none"/><path d="m6.5 14.3 4-4.6M13.7 9l3.6 2"/>',
+  dots: '<circle cx="5" cy="16" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="8" r="2" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="2" fill="currentColor" stroke="none"/>',
   table:
     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
   columns:

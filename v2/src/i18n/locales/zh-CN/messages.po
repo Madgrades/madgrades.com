@@ -423,10 +423,17 @@ msgstr "{name} 在所选范围内没有成绩记录，已改显示全部学期�
 msgid "gradeChart.noNonLetterToCompare"
 msgstr "{name}没有可比较的 A 至 F 以外的成绩。"
 
+#. A term's line in the GPA by term chart's tip: the series, its average GPA and how many A to F grades it averages, such as 'Whole course: 3.17 (412 grades)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.tipValue"
-msgstr "{name}：{gpa}"
+msgstr "{name}：{gpa}（{count, plural, other {# 个成绩}}）"
+
+#. The same tip line when the GPA rests on fewer than 30 A to F grades, so it is less certain; its dot is drawn hollow.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tipFewGrades"
+msgstr "{name}：{gpa}（仅 {count, plural, other {# 个成绩}}）"
 
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
@@ -796,11 +803,6 @@ msgstr "所有学期"
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.allSemesters"
 msgstr "所有学期"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.allSemestersFor"
-msgstr "所有学期（{name}）"
 
 #. Timeframe preset showing all historical grades.
 #. js-lingui-explicit-id
@@ -2175,6 +2177,11 @@ msgid "course.instructorLabel"
 msgstr "教师"
 
 #. js-lingui-explicit-id
+#: src/features/course/course-filters/course-filters.messages.ts
+msgid "courseFilters.instructors"
+msgstr "教师"
+
+#. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
 msgid "header.instructors"
 msgstr "教师"
@@ -2208,11 +2215,6 @@ msgstr "教师"
 #: src/features/course/course-instructors/course-instructors.messages.ts
 msgid "course.instructorsTitle"
 msgstr "讲师"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-filters/course-filters.messages.ts
-msgid "courseFilters.instructors"
-msgstr "教师"
 
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts

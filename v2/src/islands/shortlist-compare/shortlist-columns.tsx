@@ -1,3 +1,5 @@
+import { CloseButton } from "../close-button/close-button.tsx";
+import "../../ui/primitives/close-button/close-button.css";
 import type { CSSProperties } from "preact";
 import {
   mostCommonGrade,
@@ -246,29 +248,15 @@ export function ShortlistColumnsTable({
                         compact
                       />
                     )}
-                    <button
-                      type="button"
+                    <CloseButton
+                      size="field"
                       className="shortlist-remove-icon"
-                      aria-label={fillCourse(labels.removeAria, course.title)}
+                      label={fillCourse(labels.removeAria, course.title)}
                       title={labels.remove}
                       onClick={() => {
                         onRemove(course.code);
                       }}
-                    >
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M6 6l12 12M18 6 6 18" />
-                      </svg>
-                    </button>
+                    />
                   </div>
                 </div>
                 <a className="shortlist-col-title" href={course.href}>

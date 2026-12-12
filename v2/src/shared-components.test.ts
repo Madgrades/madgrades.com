@@ -56,8 +56,8 @@ const knownIconForks: Readonly<Record<string, number>> = {
   "islands/search-box/search-box.tsx": 6,
   "islands/shortlist-compare/shortlist-add-course.tsx": 1,
   "islands/shortlist-compare/shortlist-bookmark-button.tsx": 1,
-  "islands/shortlist-compare/shortlist-columns.tsx": 2,
-  "islands/shortlist-compare/shortlist-compare.tsx": 9,
+  "islands/shortlist-compare/shortlist-columns.tsx": 1,
+  "islands/shortlist-compare/shortlist-compare.tsx": 8,
 };
 
 // A close or remove control: the close icon, or a multiplication sign or

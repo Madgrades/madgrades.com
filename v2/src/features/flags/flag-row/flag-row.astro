@@ -20,8 +20,10 @@ interface Props {
   /** A screenshot of the feature, sized so the page never shifts. */
   picture?:
     { src: string; width: number; height: number; alt: string } | undefined;
+  /** The page the feature adds, linked once it is on. */
+  page?: string | undefined;
 }
-const { name, title, summary, stage, on, paused, action, picture } =
+const { name, title, summary, stage, on, paused, action, picture, page } =
   Astro.props;
 const titleId = `flag-${name}`;
 ---
@@ -46,6 +48,11 @@ const titleId = `flag-${name}`;
       </span>
     </h2>
     <p class="flag-summary">{summary}</p>
+    {on && page !== undefined && (
+      <a class="flag-page" href={page} data-flag-page>
+        {t(m.open, { title })}
+      </a>
+    )}
   </div>
   {paused ? (
     <p class="flag-state">{t(m.paused)}</p>
@@ -112,6 +119,13 @@ const titleId = `flag-${name}`;
   .flag-summary {
     margin: 0;
     color: var(--color-text-muted);
+  }
+
+  .flag-page {
+    display: inline-block;
+    margin-top: var(--space-1);
+    font-weight: 600;
+    color: var(--color-link-accent);
   }
 
   .flag-form {

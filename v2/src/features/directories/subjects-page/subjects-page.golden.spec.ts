@@ -5,3 +5,9 @@ defineGolden({
   path: "/subjects",
   selector: ".subjects-directory",
 });
+
+defineGolden({
+  name: "subjects-page-by-courses",
+  path: "/subjects?sort=courses",
+  selector: ".subjects-directory",
+});

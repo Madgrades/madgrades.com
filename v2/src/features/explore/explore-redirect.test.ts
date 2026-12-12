@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { exploreRedirectPath } from "./explore-redirect.ts";
 
 describe("exploreRedirectPath", () => {
-  it("redirects /explore and /explore/course(s) to /search keeping subjects and instructors", () => {
+  it("redirects /explore and /explore/course(s) without filters to the sortable subjects list", () => {
     expect(exploreRedirectPath(undefined, new URLSearchParams())).toBe(
-      "/search",
+      "/subjects",
     );
+    expect(exploreRedirectPath("courses", new URLSearchParams("page=1"))).toBe(
+      "/subjects",
+    );
+  });
+
+  it("redirects a course explore with filters to /search keeping them", () => {
     expect(
       exploreRedirectPath(
         "course",
@@ -14,15 +20,15 @@ describe("exploreRedirectPath", () => {
         ),
       ),
     ).toBe("/search?subjects=266&instructors=0006043085");
-    expect(exploreRedirectPath("courses", new URLSearchParams("page=1"))).toBe(
-      "/search",
-    );
   });
 
-  it("redirects /explore/subject(s) to /subjects", () => {
+  it("redirects /explore/subject(s) to /subjects, sorted by students for v1's grade total sort", () => {
     expect(
       exploreRedirectPath("subject", new URLSearchParams("sort=gpa")),
     ).toBe("/subjects");
+    expect(
+      exploreRedirectPath("subject", new URLSearchParams("sort=gpa_total")),
+    ).toBe("/subjects?sort=students");
     expect(exploreRedirectPath("subjects", new URLSearchParams())).toBe(
       "/subjects",
     );
@@ -54,7 +60,7 @@ describe("exploreRedirectPath", () => {
           "minCountAvg=10&minGpaTotal=10&order=desc&page=3&sort=gpa",
         ),
       ),
-    ).toBe("/search");
+    ).toBe("/subjects");
   });
 
   it("returns undefined for unknown explore segments", () => {

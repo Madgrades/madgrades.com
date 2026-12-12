@@ -158,7 +158,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       /^Social & Behavioral Science\s*Individual and group behavior/,
       /^Social Science\s*Using data to study people/,
       /^Elementary\s*Introductory; usually open to all students/,
-      /^Counts as liberal arts and science credit\s*L&S is the College of Letters & Science/,
+      /^Counts as liberal arts and science credit\s*Builds the College of Letters & Science's liberal arts/,
     ]);
     await expect(block.locator(".stat-badge")).toHaveCount(0);
     // Each note fits one line on desktop and two on a phone.
@@ -201,8 +201,12 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       "https://guide.wisc.edu/pdf/courses.pdf#page=3100",
     );
     // Madgrades' copy opens inline on the site, at the same page.
-    const saved = block.getByRole("link", { name: "Saved copy" });
+    const saved = block.getByRole("link", { name: "Archived copy (PDF)" });
     await expect(saved).toHaveAttribute("href", `${guideCopy}#page=3100`);
+    await expect(saved).toHaveAttribute(
+      "title",
+      "Madgrades' archived copy of this document, in case UW's link changes",
+    );
     // "Source:" sits on the first source link's line, not alone above it.
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
@@ -221,7 +225,9 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     );
   });
 
-  test("the Guide's saved copy opens inline as a PDF", async ({ request }) => {
+  test("the Guide's archived copy opens inline as a PDF", async ({
+    request,
+  }) => {
     // A range, as a PDF viewer asks for #page=N: the whole file is 75 MB.
     const response = await request.get(guideCopy, {
       headers: { range: "bytes=0-1023" },
@@ -237,7 +243,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     ).toBe(404);
   });
 
-  test("UW's enrollment report's saved copy downloads from the site", async ({
+  test("UW's enrollment report's archived copy downloads from the site", async ({
     request,
   }) => {
     const response = await request.get(

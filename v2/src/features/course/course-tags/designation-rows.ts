@@ -60,7 +60,8 @@ const glosses: Readonly<Record<string, MessageDescriptor | undefined>> =
 /**
  * The catalog edition the notes come from, and the pages of its PDF that
  * define the designations. Another edition shows no notes until they are
- * checked against it.
+ * checked against it. A mid-year update PDF of the same edition is assumed
+ * to keep the definitions on the same pages.
  */
 export const glossSource = {
   academicYear: "2026-27",

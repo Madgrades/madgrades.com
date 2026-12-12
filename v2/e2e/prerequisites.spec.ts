@@ -266,13 +266,13 @@ test.describe("where to start", { tag: "@journey:subject" }, () => {
     );
     await expect(section).toContainText("MATH 340");
     await expect(section).toContainText(
-      "Requisite for 3 courses in 3 subjects",
+      "Comes before 3 courses in 3 subjects",
     );
     // MATH 758 needs graduate/professional standing: never a place to start.
     await expect(section).not.toContainText("MATH 758");
     // How it ranks is said in the intro, and where it comes from below.
     await expect(section).toContainText(
-      "ranked by how many other courses list them as a requisite",
+      "ranked by how many other courses list them as a requisite or as one option",
     );
     await expect(section).toContainText("Report a data issue");
     // PSYCH 202 leads to only one course, too few to suggest.

@@ -62,7 +62,7 @@ describe("WhereToStart", () => {
       source,
     });
     expect(html).toContain("Where to start");
-    expect(html).toContain("Requisite for 263 courses in 2 subjects");
+    expect(html).toContain("Comes before 263 courses in 2 subjects");
     expect(html.indexOf("COMP SCI 220")).toBeLessThan(
       html.indexOf("Courses to take next"),
     );
@@ -91,7 +91,7 @@ describe("WhereToStart", () => {
       source,
     });
     expect(html).toContain(
-      "ranked by how many other courses list them as a requisite",
+      "ranked by how many other courses list them as a requisite or as one option",
     );
     expect(html).not.toContain("data-where-to-start-method");
   });

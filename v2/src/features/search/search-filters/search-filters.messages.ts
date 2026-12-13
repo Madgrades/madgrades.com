@@ -26,14 +26,14 @@ export const searchFiltersMessages = {
   },
   catalogTagsSelected: /*i18n*/ {
     id: "searchFilters.catalogTagsSelected",
-    message: "{count} selected",
+    message: "{count, plural, one {# selected} other {# selected}}",
     comment:
       "Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.",
   },
   catalogTagsMeanings: /*i18n*/ {
     id: "searchFilters.catalogTagsMeanings",
     message:
-      "What these tags mean: {year} course catalog, pages {first}–{last}",
+      "What these tags mean: {year} course catalog, pages {first}\u2060–\u2060{last}",
     comment:
       "Source link under the catalog tag filters, opening Madgrades' archived copy of UW-Madison's course catalog (the Guide) PDF at the pages that define the tags, such as 'What these tags mean: 2026–27 course catalog, pages 4–6'. {year} is an academic year; {first} and {last} are page numbers.",
   },

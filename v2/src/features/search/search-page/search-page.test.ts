@@ -353,7 +353,7 @@ describe("SearchPage for a catalog designation's list", () => {
       );
       expect(html).toMatch(/<details class="tag-group[^"]*">[\s\S]*?Breadth/);
       expect(html).toContain(
-        "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4–6",
+        "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4\u2060–\u20606",
       );
     });
 
@@ -373,6 +373,21 @@ describe("SearchPage for a catalog designation's list", () => {
       );
       expect(html).toContain(">2 selected<");
       expect(html).toContain(">1 selected<");
+    });
+
+    it("keeps a link's designations hidden when the API lists none", async () => {
+      const html = await render(
+        listQuery(),
+        makeResults({
+          designations: [genEd],
+          subjects: [],
+          allDesignations: [],
+        }),
+      );
+      expect(html).not.toContain("Course catalog tags");
+      expect(html).toMatch(
+        /<input type="hidden" name="designation" value="core-gened\/social-and-behavioral-science"/,
+      );
     });
 
     it("clears the designations with the other filters", async () => {

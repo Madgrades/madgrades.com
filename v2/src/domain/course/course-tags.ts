@@ -120,6 +120,26 @@ export const glossSource = {
   lastPage: 6,
 } as const;
 
+/**
+ * Designations by their category as the Guide prints it, each category and
+ * its designations in first-seen order. The search keeps a course with any
+ * of one category's designations and every category.
+ */
+export function designationsByCategory(
+  designations: readonly DesignationList[],
+): ReadonlyMap<string, readonly DesignationList[]> {
+  const byCategory = new Map<string, DesignationList[]>();
+  for (const designation of designations) {
+    const group = byCategory.get(designation.category);
+    if (group === undefined) {
+      byCategory.set(designation.category, [designation]);
+    } else {
+      group.push(designation);
+    }
+  }
+  return byCategory;
+}
+
 /** A course's Course Designation line in the newest Guide. */
 export interface CatalogDesignations {
   /** The labels, in printed order; never empty. */

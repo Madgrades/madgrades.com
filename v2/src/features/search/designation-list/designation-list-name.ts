@@ -1,6 +1,7 @@
 import {
   type DesignationList,
   designationLabel,
+  designationsByCategory,
 } from "../../../domain/course/course-tags.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
 import { formatAndList, formatOrList } from "../../../i18n/format.ts";
@@ -28,15 +29,7 @@ export function designationListTitle(
   designations: readonly DesignationList[],
 ): string {
   const texts = designationTexts();
-  const byCategory = new Map<string, DesignationList[]>();
-  for (const designation of designations) {
-    const group = byCategory.get(designation.category);
-    if (group === undefined) {
-      byCategory.set(designation.category, [designation]);
-    } else {
-      group.push(designation);
-    }
-  }
+  const byCategory = designationsByCategory(designations);
   const names = [...byCategory.values()].map((group) => {
     const labelled = group.map((d) => designationLabel(d, texts));
     const label = labelled[0]?.label;

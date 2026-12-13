@@ -2,6 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import {
   type DesignationList,
   designationLabel,
+  designationsByCategory,
 } from "../../../domain/course/course-tags.ts";
 import { designationTexts } from "../../../i18n/designation-label.ts";
 import { t } from "../../../i18n/i18n.ts";
@@ -93,15 +94,7 @@ export function designationGroups(
 ): readonly DesignationGroup[] {
   const texts = designationTexts();
   const checked = new Set(selected);
-  const byCategory = new Map<string, DesignationList[]>();
-  for (const designation of all) {
-    const group = byCategory.get(designation.category);
-    if (group === undefined) {
-      byCategory.set(designation.category, [designation]);
-    } else {
-      group.push(designation);
-    }
-  }
+  const byCategory = designationsByCategory(all);
   return [...byCategory]
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([category, designations]) => {

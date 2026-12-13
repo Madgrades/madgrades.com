@@ -280,6 +280,12 @@ msgstr "{count, plural, one {# other course} other {# other courses}}"
 msgid "requisites.others"
 msgstr "{count, plural, one {# other} other {# others}}"
 
+#. Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTagsSelected"
+msgstr "{count, plural, one {# selected} other {# selected}}"
+
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -469,12 +475,6 @@ msgstr "{count} of {total, plural, one {# course} other {# courses}}"
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryPickOptions"
 msgstr "{count} of {total, plural, one {# option} other {# options}}"
-
-#. Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.catalogTagsSelected"
-msgstr "{count} selected"
 
 #. Screen reader announcement when multiple search suggestions load
 #. js-lingui-explicit-id
@@ -6189,7 +6189,7 @@ msgstr "What information Madgrades collects when you use the website, API, or AI
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.catalogTagsMeanings"
-msgstr "What these tags mean: {year} course catalog, pages {first}–{last}"
+msgstr "What these tags mean: {year} course catalog, pages {first}⁠–⁠{last}"
 
 #. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
 #. js-lingui-explicit-id

@@ -65,7 +65,7 @@ const view: MajorView = {
 };
 
 describe("majorSections", () => {
-  it("shows a row naming no real course as the catalog's text", () => {
+  it("keeps a row naming no real course as a note, apart from the choices", () => {
     const { groups } = majorSections({
       ...view,
       groups: [
@@ -84,13 +84,10 @@ describe("majorSections", () => {
         },
       ],
     });
-    expect(groups[0]?.lines).toEqual([
-      [
-        {
-          courses: [],
-          text: "COMP SCI 6 -8 565 Introduction to Data Visualization",
-        },
-      ],
+    // The unread row is a note, never a choice the plan could pick.
+    expect(groups[0]?.lines).toEqual([]);
+    expect(groups[0]?.notes).toEqual([
+      "COMP SCI 6 -8 565 Introduction to Data Visualization",
     ]);
   });
 

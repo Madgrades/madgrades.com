@@ -27,11 +27,6 @@ export interface CourseEntry {
 /** One way to meet a line: its courses, taken together. */
 export interface OptionEntry {
   readonly courses: readonly CourseEntry[];
-  /**
-   * The catalog's text for a row that names no real course, such as a table
-   * row the Guide's PDF set so the codes couldn't be read, shown as printed.
-   */
-  readonly text?: string;
 }
 
 export interface GroupSection {
@@ -41,6 +36,12 @@ export interface GroupSection {
   /** Each line's options; any one option meets the line. */
   readonly lines: readonly (readonly OptionEntry[])[];
   readonly ranges: readonly CourseRange[];
+  /**
+   * Rows naming no course Madgrades could read, such as a table row the
+   * Guide's PDF set so its codes came out garbled: their text, as course-db
+   * serves it, shown plainly after the courses and never in the plan.
+   */
+  readonly notes: readonly string[];
   /** Put together from pieces of the Guide's table, so the plan never fixes its courses. */
   readonly pieced: boolean;
 }
@@ -108,6 +109,11 @@ export function majorSections(view: MajorView): MajorSections {
   );
   const groups: GroupSection[] = [];
   for (const group of listed) {
+    const notes = group.lines.flatMap((line) =>
+      line.options
+        .filter((option) => option.listings.length === 0 && option.title !== "")
+        .map((option) => option.title),
+    );
     const section: GroupSection = {
       id: `group-${String(group.number)}`,
       heading: groupHeading(group),
@@ -119,19 +125,20 @@ export function majorSections(view: MajorView): MajorSections {
               line.options.map((option) => [option]),
             )
           : group.lines.map((line) => line.options)
-        ).map((options) =>
-          options.map((option): OptionEntry =>
-            option.listings.length === 0 && option.title !== ""
-              ? { courses: [], text: option.title }
-              : {
-                  courses: option.listings.map((listing) =>
-                    entry(listing, option.title),
-                  ),
-                },
-          ),
-        ),
+        )
+          .map((options) =>
+            options
+              .filter((option) => option.listings.length > 0)
+              .map((option): OptionEntry => ({
+                courses: option.listings.map((listing) =>
+                  entry(listing, option.title),
+                ),
+              })),
+          )
+          .filter((options) => options.length > 0),
       ),
       ranges: group.ranges,
+      notes,
       pieced: pieced.has(group.number),
     };
     // A table the Guide breaks over rows or pages comes out as runs of
@@ -146,6 +153,7 @@ export function majorSections(view: MajorView): MajorSections {
         ...previous,
         lines: [...previous.lines, ...section.lines],
         ranges: [...previous.ranges, ...section.ranges],
+        notes: [...previous.notes, ...section.notes],
       };
       continue;
     }

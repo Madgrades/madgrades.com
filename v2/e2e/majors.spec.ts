@@ -281,35 +281,51 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
         "/majors/biology-bs-l-s",
       ]) {
         await page.goto(path);
-        // Every course row on the page: a card's code and name, and a
-        // course Madgrades has no page for.
-        const overlaps = await page.evaluate(() => {
-          const pairs: [Element | null, Element | null][] = [
-            ...document.querySelectorAll("[data-major-group] .row"),
-          ].map((row) => [
-            row.querySelector("[data-row-code]"),
-            row.querySelector("[data-row-name]"),
-          ]);
-          for (const row of document.querySelectorAll(".unlisted")) {
-            pairs.push([
-              row.querySelector(".unlisted-code"),
-              row.querySelector(".unlisted-title"),
-            ]);
+        // Every course row on the page, folded ones too: a card's code and
+        // name, and a course Madgrades has no page for. Each line box of the
+        // code is checked against each of the title's, since on a phone the
+        // two share one inline flow and the title's own box spans them both.
+        const { checked, overlaps } = await page.evaluate(() => {
+          for (const more of document.querySelectorAll("details.more")) {
+            more.setAttribute("open", "");
           }
-          return pairs.flatMap(([code, title]) => {
-            if (code === null || title === null) {
-              return [];
+          const pairs = [
+            ...document.querySelectorAll(
+              "[data-major-group] .directory-row, [data-major-group] .unlisted",
+            ),
+          ].map((row) => [
+            row.querySelector("[data-row-code], .unlisted-code"),
+            row.querySelector("[data-row-name], .unlisted-title"),
+          ]);
+          const meets = (a: DOMRect, b: DOMRect) =>
+            a.right > b.left + 0.5 &&
+            b.right > a.left + 0.5 &&
+            a.bottom > b.top + 0.5 &&
+            b.bottom > a.top + 0.5;
+          const found: string[] = [];
+          let count = 0;
+          for (const [code, title] of pairs) {
+            if (
+              code === null ||
+              code === undefined ||
+              title === null ||
+              title === undefined
+            ) {
+              continue;
             }
-            const a = code.getBoundingClientRect();
-            const b = title.getBoundingClientRect();
-            const apart =
-              a.right <= b.left + 0.5 ||
-              b.right <= a.left + 0.5 ||
-              a.bottom <= b.top + 0.5 ||
-              b.bottom <= a.top + 0.5;
-            return apart ? [] : [code.textContent];
-          });
+            count++;
+            const titleBoxes = [...title.getClientRects()];
+            if (
+              [...code.getClientRects()].some((a) =>
+                titleBoxes.some((b) => meets(a, b)),
+              )
+            ) {
+              found.push(code.textContent);
+            }
+          }
+          return { checked: count, overlaps: found };
         });
+        expect(checked, path).toBeGreaterThan(0);
         expect(overlaps, path).toEqual([]);
       }
     });

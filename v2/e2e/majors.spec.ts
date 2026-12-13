@@ -63,7 +63,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
       "Engineering",
     ]);
     await filter.fill("zzzz");
-    await expect(page.getByText("No majors found.")).toBeVisible();
+    await expect(page.getByText("No majors match that.")).toBeVisible();
   });
 
   test("show a major's groups as compact course rows, with one notice", async ({
@@ -112,10 +112,10 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await page.goto("/majors/communication-arts-ba");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
-      "We couldn't read this major's requirements from the catalog.",
+      "We don't have this major's requirements yet.",
     );
     await expect(
-      empty.getByRole("link", { name: "See its catalog page." }),
+      empty.getByRole("link", { name: "See them in the catalog." }),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
   });
 
@@ -158,9 +158,18 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toHaveCount(1);
     // A group we couldn't read shows no rows, only its folded courses.
     const unread = groups.filter({
-      hasText: "We couldn't tell how many of these you need.",
+      hasText: "The catalog doesn't give a number for this list",
     });
     await expect(unread.first()).toBeVisible();
+    // It says so once, linking the major's catalog page.
+    await expect(
+      unread.first().getByRole("link", {
+        name: "UW-Madison's course catalog (the Guide)",
+      }),
+    ).toHaveAttribute("href", /\.pdf#page=\d+$/);
+    await expect(unread.first().getByText(/doesn't give a number/)).toHaveCount(
+      1,
+    );
     await expect(unread.locator(":scope > .lines")).toHaveCount(0);
     await expect(unread.locator("[data-major-slot]")).toHaveCount(0);
   });
@@ -205,7 +214,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const order = page.locator("[data-major-order]");
     await expect(order).toContainText("Year 1 Fall");
     await expect(order).toContainText(
-      "Only this major's courses, and only the requisites between them. Your degree also needs general education and other requirements",
+      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements.",
     );
     await expect(
       order.locator("[data-major-slot]").filter({ hasText: "Linear Algebra" }),
@@ -372,7 +381,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     expect(response?.status()).toBe(404);
     const missing = page.locator("[data-major-not-found]");
     await expect(missing.locator("h1")).toHaveText(
-      "This major isn't in UW's current course catalog",
+      "This major isn't in UW-Madison's current course catalog",
     );
     await expect(
       missing.getByRole("searchbox", { name: "Search courses and subjects" }),

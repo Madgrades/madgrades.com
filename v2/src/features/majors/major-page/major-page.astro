@@ -38,11 +38,14 @@ const guideHref =
     ? undefined
     : guideArchiveHref(citation.archiveUrl, citation.page);
 const darsHref = "https://registrar.wisc.edu/dars/";
+// The catalog's page for the major, which the notice, an unread list's
+// note and the empty state all link.
+const catalogLink = {
+  href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
+  external: true,
+};
 const noticeLinks = [
-  {
-    href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
-    external: true,
-  },
+  catalogLink,
   { href: darsHref, external: true },
   { href: "https://advising.wisc.edu/find-an-advisor/", external: true },
 ];
@@ -222,15 +225,7 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     <SectionHeader title={t(m.requirementsHeading)} />
     {groups.length === 0 && (
       <p class="no-requirements" data-major-empty>
-        <RichText
-          message={t(m.noRequirements)}
-          links={[
-            {
-              href: guideHref ?? "https://guide.wisc.edu/undergraduate/",
-              external: true,
-            },
-          ]}
-        />
+        <RichText message={t(m.noRequirements)} links={[catalogLink]} />
       </p>
     )}
     {groups.map((group) => {
@@ -298,7 +293,13 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
       return (
         <section class="group" id={group.id} data-major-group>
           <h3 class="group-heading">{group.heading}</h3>
-          <p class:list={["rule", { unstated }]}>{ruleText(group)}</p>
+          <p class:list={["rule", { unstated }]}>
+            {unstated ? (
+              <RichText message={ruleText(group)} links={[catalogLink]} />
+            ) : (
+              ruleText(group)
+            )}
+          </p>
           {shown.length > 0 && <ul class="lines">{shown.map(renderLine)}</ul>}
           {hidden.length > 0 && (
             <details class="more">
@@ -307,7 +308,6 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
                   ? t(m.showCourses, { count: hidden.length })
                   : t(m.showAll, { count: group.lines.length })}
               </summary>
-              {unstated && <p class="unstated-help">{t(m.unstatedHelp)}</p>}
               <ul class="lines">{hidden.map(renderLine)}</ul>
             </details>
           )}
@@ -462,15 +462,13 @@ const slotText = (slot: Exclude<PlanSlot, { kind: "course" }>): string => {
     font-weight: 600;
   }
 
-  .unstated-help {
-    margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-  }
-
   .rule.unstated {
     font-weight: 400;
     color: var(--color-text-muted);
+  }
+
+  .rule.unstated :global(a) {
+    color: inherit;
   }
 
   .lines,

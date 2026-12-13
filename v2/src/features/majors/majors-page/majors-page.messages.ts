@@ -20,7 +20,7 @@ export const majorsPageMessages = {
     id: "majorsPage.schoolAndPage",
     message: "{school} · {page}",
     comment:
-      "Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'",
+      "Line under a major's name on the list of majors when another major has the same name and school: the school, then its page in the catalog, such as 'Page 12 in the catalog'",
   },
   matchingCount: /*i18n*/ {
     id: "majorsPage.matchingCount",
@@ -52,13 +52,13 @@ export const majorsPageMessages = {
   },
   empty: /*i18n*/ {
     id: "majorsPage.empty",
-    message: "No majors found.",
+    message: "No majors match that.",
     comment: "Shown on the list of majors when the filter matches none",
   },
   description: /*i18n*/ {
     id: "majorsPage.description",
     message:
-      "Every UW-Madison major, with the courses each asks for and their grades.",
+      "Every UW-Madison major, with the courses it needs and their grades.",
     comment: "Search engine description of the list of majors",
   },
   jumpNav: /*i18n*/ {
@@ -68,7 +68,7 @@ export const majorsPageMessages = {
   },
   guidePage: /*i18n*/ {
     id: "majorsPage.guidePage",
-    message: "Catalog page {page}",
+    message: "Page {page} in the catalog",
     comment:
       "Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown",
   },

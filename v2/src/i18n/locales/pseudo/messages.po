@@ -121,15 +121,15 @@ msgstr ""
 msgid "requisites.requiredForCount"
 msgstr ""
 
-#. Overview line for a requirement where the catalog's wording didn't say how many of its courses are needed
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.summaryUnstated"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
 msgid "termDetail.courseCount"
+msgstr ""
+
+#. Overview line for a requirement where the catalog gives no number of courses or credits needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryUnstated"
 msgstr ""
 
 #. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
@@ -779,7 +779,7 @@ msgstr ""
 msgid "course.fiveYearBaselineNote"
 msgstr ""
 
-#. Line under a major's name on the list of majors when another major has the same name and school: the school, then the Guide page, such as 'Guide page 12'
+#. Line under a major's name on the list of majors when another major has the same name and school: the school, then its page in the catalog, such as 'Page 12 in the catalog'
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.schoolAndPage"
@@ -1603,12 +1603,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.viewCards"
-msgstr ""
-
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
 msgstr ""
 
 #. Row label at the end of a downloaded chart CSV, before the chart's title and term range.
@@ -4018,12 +4012,6 @@ msgstr ""
 msgid "courseTags.gloss.honors-honors-only-courses-h"
 msgstr ""
 
-#. Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderScope"
-msgstr ""
-
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
 #: src/features/flags/flag-row/flag-row.messages.ts
@@ -4160,6 +4148,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.pageOnly"
+msgstr ""
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5465,15 +5459,15 @@ msgstr ""
 msgid "gpaTrend.campusChange"
 msgstr ""
 
+#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.noneInGuide"
-msgstr ""
-
-#. Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.unstatedHelp"
 msgstr ""
 
 #. Search engine description of a major's page
@@ -5641,6 +5635,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.neededOnlyOther"
+msgstr ""
+
+#. Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderScope"
 msgstr ""
 
 #. Body of the test page for the demo feature flag
@@ -6052,18 +6052,6 @@ msgstr ""
 msgid "courseRequisites.unclearCatalog"
 msgstr ""
 
-#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noRequirements"
-msgstr ""
-
-#. Shown on a requirement group when the Guide's wording didn't say how many are needed
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleUnstated"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary5"
@@ -6072,6 +6060,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingIntro"
+msgstr ""
+
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -6125,15 +6119,15 @@ msgstr ""
 msgid "privacy.intro"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: src/features/privacy/privacy-page/privacy-page.messages.ts
+msgid "privacy.retentionAi"
+msgstr ""
+
 #. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.overviewHeading"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.retentionAi"
 msgstr ""
 
 #. Short note under the list of experimental features

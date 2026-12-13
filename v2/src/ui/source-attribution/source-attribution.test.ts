@@ -94,6 +94,23 @@ describe("SourceAttribution", () => {
     );
   });
 
+  it("shows links that say what they show without a Source: label", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(SourceAttribution, {
+      props: {
+        links: [
+          {
+            label: "Size rank: 2025–26 enrollment report",
+            href: "/sources/enrollment-report/2025-26.xlsx",
+            external: true,
+          },
+        ],
+      },
+    });
+    expect(html).toContain("Size rank: 2025–26 enrollment report");
+    expect(html).not.toContain("Source:");
+  });
+
   it("formats a multi-page PDF range as pp. start–end", async () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(SourceAttribution, {

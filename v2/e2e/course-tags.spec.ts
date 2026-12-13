@@ -68,12 +68,8 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
       "href",
       "/sources/enrollment-report/2025-26.xlsx",
     );
-    // "Source:" shares the link's line and never sits alone.
-    const labelBox = await block.getByText("Source:").boundingBox();
-    const reportBox = await report.boundingBox();
-    const middle = (box: typeof reportBox) =>
-      (box?.y ?? 0) + (box?.height ?? 0) / 2;
-    expect(Math.abs(middle(labelBox) - middle(reportBox))).toBeLessThan(4);
+    // The link says what it shows, so no "Source:" label sits before it.
+    await expect(block.getByText("Source:")).toHaveCount(0);
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
   });
 
@@ -213,16 +209,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
       "title",
       "Madgrades' archived copy of this document, in case UW-Madison's link changes",
     );
-    // "Source:" sits on the first source link's line, not alone above it.
-    const labelBox = await block.getByText("Source:").boundingBox();
-    const linkBox = await block
-      .getByRole("link", {
-        name: "This course's listing: 2026\u2060–\u206027 course catalog, page 3100",
-      })
-      .boundingBox();
-    expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(
-      (linkBox?.height ?? 0) / 2,
-    );
+    await expect(block.getByText("Source:")).toHaveCount(0);
     await expect(block.getByText("Report a data issue")).toHaveCount(1);
     const chart = await page.locator("#grade-chart").boundingBox();
     const tagsBox = await tags.first().boundingBox();

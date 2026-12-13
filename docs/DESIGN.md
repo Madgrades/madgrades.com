@@ -430,6 +430,9 @@ parts.
   and page, with no "From UW's" lead-in (owner, 2026-12-13): "This
   course's listing: 2026–27 course catalog, page 3100", "What these tags
   mean: 2026–27 course catalog, pages 4–6". Page ranges use an en dash.
+  Such links stand alone, with no "Source:" before them, so no line has
+  two colons; "Source:" stays only before bare source names such as the
+  grade reports.
 - Errors say what happened and what to do.
 
 ### Designing new features for students (owner, 2026-12-11)

@@ -21,6 +21,12 @@ export const siteFooterMessages = {
     message: "Labs",
     comment: "Footer link to the page of experimental features visitors can turn on",
   },
+  labsOn: /*i18n*/ {
+    id: "footer.labsOn",
+    message: "{count, plural, other {Labs · # on}}",
+    comment:
+      "The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.",
+  },
   privacy: /*i18n*/ { id: "footer.privacy", message: "Privacy" },
   useClassic: /*i18n*/ {
     id: "footer.useClassic",

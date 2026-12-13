@@ -351,12 +351,6 @@ msgstr "{count, plural, one {Optativa} other {# optativas}} ({credits, plural, o
 msgid "search.exactFor"
 msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, one {Labs #: # experimento activado} other {Labs #: # experimentos activados}}"
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -408,6 +402,12 @@ msgstr "{count, plural, other {# más}}"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {Los # de estos}}"
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
+msgstr "{count, plural, one {Labs · # activado} other {Labs · # activados}}"
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
@@ -3134,12 +3134,6 @@ msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesi
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.lsCredit"
 msgstr "Crédito de L&S"
-
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
-msgstr "Labs"
 
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id

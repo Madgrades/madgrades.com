@@ -71,16 +71,18 @@ describe("PageLayout's beta preview", () => {
     }
   });
 
-  it("counts the visitor's own flags in the header and keeps their pages unindexed", async () => {
+  it("counts the visitor's own flags in the footer and keeps their pages unindexed", async () => {
     const labs: FlagState = {
       on: new Set(["a", "b"]),
       optedIn: ["a", "b"],
       owner: undefined,
     };
     const pill =
-      /<header[^>]*class="[^"]*site-header[\s\S]*<a[^>]*class="labs-pill[^"]*"[^>]*href="\/labs"[^>]*aria-label="Labs 2: 2 experiments on"[\s\S]*<\/header>/;
+      /<footer[^>]*class="[^"]*site-footer[\s\S]*<a[^>]*href="\/labs"[^>]*data-experiments-on[^>]*>\s*Labs · 2 on\s*<\/a>[\s\S]*<\/footer>/;
     const beta = await render("https://beta.madgrades.com", "/", labs);
     expect(beta).toMatch(pill);
+    // Nothing in the header: it looks the same with Labs on or off.
+    expect(beta.slice(0, beta.indexOf("</header>"))).not.toContain("Labs");
     const production = await render("https://madgrades.com", "/", labs);
     expect(production).toMatch(/data-rollout-banner/);
     expect(production).toMatch(pill);
@@ -92,13 +94,13 @@ describe("PageLayout's beta preview", () => {
     });
     expect(owner).not.toContain("beta-banner");
     expect(owner).toMatch(
-      /href="\/flags"[^>]*aria-label="Labs 1: 1 experiment on"/,
+      /href="\/flags"[^>]*data-experiments-on[^>]*>\s*Labs · 1 on\s*</,
     );
   });
 
-  it("shows no Labs pill to a visitor with none on", async () => {
+  it("shows no Labs count to a visitor with none on", async () => {
     const html = await render("https://madgrades.com", "/");
-    expect(html).not.toContain("data-experiments-pill");
+    expect(html).not.toContain("data-experiments-on");
   });
 
   it("shows both for ?beta=1 on a local server", async () => {

@@ -248,8 +248,9 @@ the page, scroll position, Labs flags or NEW bar.
 - Tablets (768px to 1119px): the menu button, the logo, then the box.
 - Desktop: the logo on the left, the search box, the links, the icons on
   the right.
-- The Labs line and the NEW bar never move these sideways; the bar only
-  moves the header down.
+- Labs flags show nothing in the header; the footer's Labs link counts
+  them (owner, 2026-12-13). The NEW bar never moves these sideways; it
+  only moves the header down.
 - Guard: `e2e/header-layout.spec.ts` checks the order and x positions on
   every page kind at 320px, 375px, a tablet and desktop.
 

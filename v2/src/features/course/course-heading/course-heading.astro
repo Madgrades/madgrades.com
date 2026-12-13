@@ -4,21 +4,19 @@
 // what is clickable is what it says), the title in the serif, then the
 // numbers the page is about, the GPA largest, with its letter-scale meaning.
 import type { Grades } from "../../../domain/grades/grades.ts";
-import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
   defaultTimeframe,
   type Timeframe,
   type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
 import type { HeadingListings } from "../course-page/course-labels.ts";
-import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
+import { formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import type { FootnoteRef } from "../../../domain/share/footnote-mark.ts";
-import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
+import GpaFacts from "../../../ui/gpa-facts/gpa-facts.astro";
 import CourseListings from "./course-listings.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
-import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
@@ -83,44 +81,27 @@ const {
   </div>
   <h1>{title}</h1>
   {grades.kind === "graded" && (
-    <div class="facts">
-      <GpaValue gpa={gpaOf(grades.counts)} footnote={footnote}>
-        {scope !== undefined && <Fragment slot="scope">{scope}</Fragment>}
-        <TimeframePopover
-          slot="label"
-          label={gpaLabel ?? t(m.allTimeGpa)}
-          timeframe={timeframe}
-          availability={timeframeAvailability}
-        />
-        {/* Beside the letter scale, not on the grades line, where it would
-            wrap to a line of its own on a phone and push the chart down. */}
-        {driftHint !== undefined && (
-          <a
-            slot="aside"
-            class="drift-hint"
-            href={driftHint.href}
-            data-print-hide
-          >
-            {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
-          </a>
-        )}
-      </GpaValue>
-      <p class="meta">
-        <span title={t(stat.grades, { count: gradedTotal(grades.counts) })}>
-          {t(stat.gradesCompact, {
-            count: formatCompactCount(gradedTotal(grades.counts)),
-          })}
-        </span>
-        {range !== undefined && (
-          <>
-            <span class="meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>{range}</span>
-          </>
-        )}
-      </p>
-    </div>
+    <GpaFacts counts={grades.counts} footnote={footnote} range={range}>
+      {scope !== undefined && <Fragment slot="scope">{scope}</Fragment>}
+      <TimeframePopover
+        slot="label"
+        label={gpaLabel ?? t(m.allTimeGpa)}
+        timeframe={timeframe}
+        availability={timeframeAvailability}
+      />
+      {/* Beside the letter scale, not on the grades line, where it would
+          wrap to a line of its own on a phone and push the chart down. */}
+      {driftHint !== undefined && (
+        <a
+          slot="aside"
+          class="drift-hint"
+          href={driftHint.href}
+          data-print-hide
+        >
+          {t(m.driftHint, { gpa: formatShortGpa(driftHint.gpa) })}
+        </a>
+      )}
+    </GpaFacts>
   )}
   {fallbackNotice !== undefined && (
     <p class="timeframe-notice" role="status">
@@ -172,30 +153,8 @@ const {
     line-height: 1.05;
     letter-spacing: -0.025em;
   }
-  .course-heading .facts {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-2) var(--space-6);
+  .course-heading .gpa-facts {
     margin-top: var(--space-3);
-  }
-  .course-heading .big {
-    font-size: 3.25rem;
-    line-height: 0.85;
-    color: var(--color-heading);
-  }
-  .course-heading .meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-2);
-    margin: 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-  }
-  .meta-sep {
-    color: var(--color-text-faint);
   }
   .drift-hint {
     display: inline-flex;
@@ -222,21 +181,14 @@ const {
     color: var(--color-text-muted);
   }
   @media (max-width: 767px) {
+    .course-heading .gpa-facts {
+      margin-top: var(--space-2);
+    }
     .course-heading .listings {
       min-height: 44px;
     }
     .course-heading h1 {
       font-size: 2rem;
-    }
-    .course-heading .big {
-      font-size: 2.65rem;
-    }
-    .course-heading .facts {
-      gap: var(--space-2) var(--space-4);
-      margin-top: var(--space-2);
-    }
-    .course-heading .meta {
-      font-size: var(--font-size-xs);
     }
   }
 </style>

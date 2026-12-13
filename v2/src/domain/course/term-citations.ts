@@ -97,6 +97,8 @@ export function termReportRow(
 ): TermReportRow {
   return {
     termLabel: entry.termLabel,
+    // Written into the English report email for maintainers, not shown on
+    // the page, so it keeps one fixed format in every language.
     gpa:
       entry.gpa !== undefined && Number.isFinite(entry.gpa)
         ? entry.gpa.toFixed(2)

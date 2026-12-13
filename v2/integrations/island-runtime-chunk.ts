@@ -21,7 +21,7 @@ export const pageScriptOnlyModules = [
   "domain/text-match/text-match.ts",
 ];
 const runtimeModules =
-  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/islands\/icon\/|\/src\/i18n\/format\.ts|vite\/preload-helper)/;
+  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/islands\/icon\/|\/src\/i18n\/(?:format|fill-template)\.ts|vite\/preload-helper)/;
 
 function inRuntime(id: string): boolean {
   return (

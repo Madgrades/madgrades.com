@@ -1,0 +1,93 @@
+---
+// A page's headline GPA row: the big GPA (ui/gpa-value) and under it the
+// grade count and the span of terms, as the course, subject and
+// instructor pages show it. The label, scope and aside slots pass through
+// to GpaValue; the default slot adds to the end of the count line, such as
+// a "Search these courses" link. Without counts (no letter grades) only
+// the count line's other parts show.
+import type { GradeCounts } from "../../domain/grades/grades.ts";
+import { gpaOf, gradedTotal } from "../../domain/grades/grades.ts";
+import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
+import { formatCompactCount } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import GpaValue from "../gpa-value/gpa-value.astro";
+import { statBadgeMessages as stat } from "../stat-badge/stat-badge.messages.ts";
+
+interface Props {
+  counts: GradeCounts | undefined;
+  footnote: FootnoteRef;
+  /** The span of terms the grades cover, such as "Fall 1996 to Spring 2026". */
+  range?: string | undefined;
+}
+const { counts, footnote, range } = Astro.props;
+const total = counts === undefined ? undefined : gradedTotal(counts);
+---
+
+<div class="gpa-facts">
+  {counts !== undefined && (
+    <GpaValue gpa={gpaOf(counts)} footnote={footnote}>
+      <slot name="scope" slot="scope" />
+      <slot name="label" slot="label" />
+      <slot name="aside" slot="aside" />
+    </GpaValue>
+  )}
+  <p class="gpa-facts-meta">
+    {total !== undefined && (
+      <span title={t(stat.grades, { count: total })}>
+        {t(stat.gradesCompact, { count: formatCompactCount(total) })}
+      </span>
+    )}
+    {total !== undefined && range !== undefined && (
+      <span class="gpa-facts-sep" aria-hidden="true">
+        ·
+      </span>
+    )}
+    {range !== undefined && <span>{range}</span>}
+    <slot />
+  </p>
+</div>
+
+<style is:global>
+  /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
+  .gpa-facts {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .gpa-facts .big {
+    font-size: 3.25rem;
+    line-height: 0.85;
+    color: var(--color-heading);
+  }
+
+  .gpa-facts-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .gpa-facts-sep {
+    color: var(--color-text-faint);
+  }
+
+  @media (max-width: 767px) {
+    .gpa-facts {
+      gap: var(--space-2) var(--space-4);
+    }
+
+    .gpa-facts .big {
+      font-size: 2.65rem;
+    }
+
+    .gpa-facts-meta {
+      font-size: var(--font-size-xs);
+    }
+  }
+</style>

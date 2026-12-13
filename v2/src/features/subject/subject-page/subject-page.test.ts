@@ -138,6 +138,7 @@ describe("SubjectPage's Where to start chip", () => {
     const plain = await render({ view });
     const html = await render({ view, whereToStart });
     expect(html).toContain("data-where-to-start-chip");
+    expect(html).toContain("No requisites needed");
     expect(html).toContain(
       'href="/subjects/266/computer-sciences?start=1#courses"',
     );
@@ -181,7 +182,7 @@ describe("SubjectPage's Where to start chip", () => {
       query: { ...query, start: true },
     });
     expect(html).not.toContain("data-where-to-start");
-    expect(html).not.toContain("Where to start");
+    expect(html).not.toContain("No requisites needed");
     expect(html).not.toContain("start=1");
     // A shared link to it shows the whole list.
     expect(html).toContain("Introduction to Algorithms");

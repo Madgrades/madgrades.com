@@ -54,9 +54,9 @@ defineGolden({
 });
 
 // A catalog designation list leading the suggestions (Labs, `catalog-tags`).
-// "humanities" names the list but no fixture course, so every course matches
-// the same words ("gen", "ed") and ranks by students and recency alone; the
-// shot then holds still when the API retunes how it weighs partial matches.
+// "humanities" names the list but matches no fixture course, even with typos,
+// so only "gen" and "ed" rank the courses and the shot holds still when the
+// API retunes how it counts typo and partial matches.
 defineGolden({
   name: "search-box-designation",
   path: "/",

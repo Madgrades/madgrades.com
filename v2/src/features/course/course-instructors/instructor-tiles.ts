@@ -76,7 +76,7 @@ function miniChart(instructor: InstructorSummary): Markup | undefined {
   const bars = chart.bars.map((b) =>
     b.bar === undefined
       ? undefined
-      : markup`<rect class="gc-bar" x="${b.bar.x}" y="${b.bar.y}" width="${chart.barWidth}" height="${b.bar.height}" rx="2"/>`,
+      : markup`<rect x="${b.bar.x}" y="${b.bar.y}" width="${chart.barWidth}" height="${b.bar.height}" rx="2"/>`,
   );
   return markup`<svg class="gc ci-chart${chart.few ? " is-few" : ""}" viewBox="0 0 ${chart.width} ${chart.height}" role="img" aria-label="${label}"><use href="#${axisId}"/>${bars}</svg>`;
 }

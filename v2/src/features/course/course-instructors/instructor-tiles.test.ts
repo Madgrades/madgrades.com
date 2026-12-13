@@ -69,9 +69,7 @@ describe("instructorTilesMarkup", () => {
       // The most common grade reads as the typical grade and conflicts
       // with the average, so no bar or label is singled out.
       expect(labelsIn(chart)).toEqual([]);
-      for (const rect of chart.match(/<rect[^>]*>/g) ?? []) {
-        expect(rect).toContain('class="gc-bar"');
-      }
+      expect(chart).not.toMatch(/<rect[^>]*class=/);
       expect(chart).not.toContain("most common");
     }
   });

@@ -108,7 +108,7 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
                 y: round(baselineY - h),
                 height: round(h),
               },
-        labelX: miniGradeAxis.labels[index]?.x ?? 0,
+        labelX: round(index * slot + slot / 2),
       };
     }),
   };

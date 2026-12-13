@@ -8,6 +8,7 @@ import Icon from "../../../ui/icon/icon.astro";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermsIndex } from "../load-terms-index.ts";
 import { termsIndexPageMessages as m } from "./terms-index-page.messages.ts";
+import "../term-tile.css";
 
 interface Props {
   index: TermsIndex;
@@ -63,11 +64,13 @@ const yearAnchorIds = index.years.map((group) => {
           <ul class="upcoming-list">
             {index.upcoming.map((entry) => (
               <li>
-                <a class="upcoming-row" href={entry.href}>
+                <a class="term-tile upcoming-row" href={entry.href}>
                   <span class="term-label">{termName(entry.term)}</span>
                   <span class="row-right">
                     <StatusPill
-                      tone={entry.status === "directory-only" ? "neutral" : "info"}
+                      tone={
+                        entry.status === "directory-only" ? "neutral" : "info"
+                      }
                       class={entry.status}
                     >
                       {entry.status === "directory-only"
@@ -93,7 +96,7 @@ const yearAnchorIds = index.years.map((group) => {
                 <ul class="term-pills">
                   {group.terms.map((entry) => (
                     <li>
-                      <a class="term-pill" href={entry.href}>
+                      <a class="term-tile term-pill" href={entry.href}>
                         <span class="term-pill-name">
                           {termName(entry.term)}
                         </span>
@@ -193,23 +196,6 @@ const yearAnchorIds = index.years.map((group) => {
     gap: var(--space-3);
     min-height: 56px;
     padding: var(--space-3) var(--space-4);
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .upcoming-row:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .upcoming-row:active {
-    opacity: 0.85;
   }
 
   .term-label {
@@ -268,23 +254,6 @@ const yearAnchorIds = index.years.map((group) => {
     gap: var(--space-2);
     min-height: 44px;
     padding: 0 var(--space-4);
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .term-pill:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .term-pill:active {
-    opacity: 0.85;
   }
 
   .term-pill-name {

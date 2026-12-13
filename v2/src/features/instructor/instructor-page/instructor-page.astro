@@ -41,7 +41,7 @@ import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import SaveImage from "../../../ui/save-image/save-image.astro";
-import ShareButton from "../../../ui/share-button/share-button.astro";
+import EntityHeading from "../../../ui/entity-heading/entity-heading.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
@@ -53,6 +53,7 @@ import {
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
+import ShowAll from "../../../ui/show-all/show-all.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
@@ -202,21 +203,17 @@ const courseDetail = (c: InstructorCourse) => {
   class="container instructor-page"
   {...reportEntityAttributes(entityReportBase)}
 >
-  <header class="heading">
-    <div class="top-row">
-      <nav aria-label={t(m.breadcrumb)} class="eyebrow">
-        <a href="/instructors">{t(header.instructors)}</a>{" "}
-        <span class="eyebrow-sep" aria-hidden="true">
-          /
-        </span>
-      </nav>
-      <ShareButton
-        title={name}
-        timeframe={scoped.effectiveTimeframe}
-        citation={{ kind: "instructor", name }}
-      />
-    </div>
-    <h1>{name}</h1>
+  <EntityHeading
+    title={name}
+    breadcrumbLabel={t(m.breadcrumb)}
+    directory={{ label: t(header.instructors), href: "/instructors" }}
+    share={{
+      title: name,
+      timeframe: scoped.effectiveTimeframe,
+      citation: { kind: "instructor", name },
+    }}
+    notice={fallbackNotice}
+  >
     <div class="facts">
       <span class="scope-trigger">
         <TimeframePopover
@@ -233,12 +230,7 @@ const courseDetail = (c: InstructorCourse) => {
         {t(m.searchCourses)}
       </a>
     </div>
-    {fallbackNotice !== undefined && (
-      <p class="timeframe-notice" role="status">
-        {fallbackNotice}
-      </p>
-    )}
-  </header>
+  </EntityHeading>
 
   {timeline !== undefined && timeline.rows.length > 0 && (
     <InstructorTimeline
@@ -253,37 +245,24 @@ const courseDetail = (c: InstructorCourse) => {
   ) : (
     <section class="courses">
       <SectionHeader title={t(m.courses)} class="courses-head" />
-      {hasMoreCourses && (
-        <input
-          id={coursesExpandId}
-          type="checkbox"
-          class="visually-hidden courses-expand"
-          data-print-expand
-        />
-      )}
-      <div class="course-list">
-        {scoped.courses.map((c) => (
-          <CourseCard
-            title={c.course.title}
-            codes={subjectCodes(c.course, subjects)}
-            href={courseHrefFor(c)}
-            detail={courseDetail(c)}
-            grades={c.grades}
-          />
-        ))}
-      </div>
-      {hasMoreCourses && (
-        <label
-          class="courses-more-toggle"
-          for={coursesExpandId}
-          data-print-hide
-        >
-          <span class="courses-more-label">
-            {t(m.showAllCourses, { count: scoped.courses.length })}
-          </span>
-          <span class="courses-less-label">{t(m.showFewer)}</span>
-        </label>
-      )}
+      <ShowAll
+        id={coursesExpandId}
+        enabled={hasMoreCourses}
+        more={t(m.showAllCourses, { count: scoped.courses.length })}
+        less={t(m.showFewer)}
+      >
+        <div class="course-list">
+          {scoped.courses.map((c) => (
+            <CourseCard
+              title={c.course.title}
+              codes={subjectCodes(c.course, subjects)}
+              href={courseHrefFor(c)}
+              detail={courseDetail(c)}
+              grades={c.grades}
+            />
+          ))}
+        </div>
+      </ShowAll>
     </section>
   )}
   {hasGrades ? (
@@ -394,63 +373,6 @@ const courseDetail = (c: InstructorCourse) => {
     padding-bottom: var(--space-8);
   }
 
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .top-row {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .eyebrow {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1);
-    min-width: 0;
-    margin: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .eyebrow a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast);
-  }
-
-  .eyebrow a:hover {
-    color: var(--color-link-accent);
-    text-decoration-color: currentColor;
-  }
-
-  .eyebrow-sep {
-    color: var(--color-text-faint);
-  }
-
-  h1 {
-    margin: 0;
-    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    overflow-wrap: anywhere;
-  }
-
   .facts {
     display: flex;
     flex-wrap: wrap;
@@ -466,27 +388,6 @@ const courseDetail = (c: InstructorCourse) => {
 
   .range {
     color: var(--color-text-muted);
-  }
-
-  .timeframe-notice {
-    margin: 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-  }
-
-  .search-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: var(--color-link-accent);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--duration-fast);
-  }
-
-  .search-link:hover {
-    text-decoration-color: currentColor;
   }
 
   .courses {
@@ -506,49 +407,14 @@ const courseDetail = (c: InstructorCourse) => {
     min-width: 0;
   }
 
-  .courses-expand:not(:checked) ~ .course-list > :global(:nth-child(n + 11)) {
+  :global(.show-all-input:not(:checked))
+    ~ .course-list
+    > :global(:nth-child(n + 11)) {
     display: none;
   }
 
-  .courses-expand:not(:checked) ~ .courses-more-toggle .courses-less-label {
-    display: none;
-  }
-
-  .courses-expand:checked ~ .courses-more-toggle .courses-more-label {
-    display: none;
-  }
-
-  .courses-expand:focus-visible ~ .courses-more-toggle {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .courses-more-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    min-height: 44px;
+  .courses > :global(.show-all-toggle) {
     margin-top: var(--space-2);
-    padding: 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    background: var(--color-tint);
-    border-radius: 999px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .courses-more-toggle:hover {
-    background: var(--color-button-hover);
-  }
-
-  .courses-more-toggle:active {
-    opacity: 0.75;
   }
 
   .no-grades {
@@ -594,14 +460,6 @@ const courseDetail = (c: InstructorCourse) => {
     .instructor-page {
       gap: var(--space-5);
       padding-top: var(--space-5);
-    }
-
-    h1 {
-      font-size: 2.1rem;
-    }
-
-    .courses-more-toggle {
-      align-self: stretch;
     }
   }
 </style>

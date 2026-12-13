@@ -163,7 +163,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
 
     // Subject page honors the 5y cookie, labels GPA, highlights GPA chart, and has inline popover.
     await page.goto(subjectUrl);
-    await expect(page.locator(".subject-page .heading")).toContainText(
+    await expect(page.locator(".subject-page .entity-heading")).toContainText(
       "Last 5 yrs Avg GPA",
     );
     await expect(
@@ -172,7 +172,7 @@ test.describe("timeframe scoping", { tag: "@journey:course" }, () => {
 
     // Instructor page honors the 5y cookie and shows inline popover.
     await page.goto(instructorUrl);
-    await expect(page.locator(".instructor-page .heading")).toContainText(
+    await expect(page.locator(".instructor-page .entity-heading")).toContainText(
       "Last 5 yrs",
     );
 

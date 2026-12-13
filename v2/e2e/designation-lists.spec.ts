@@ -141,4 +141,46 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     );
     await expect(page.locator(".course-card")).toHaveCount(25);
   });
+
+  test("the search box suggests a list and opens it", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto("/");
+    await page.getByRole("combobox").fill("gen ed social");
+    const group = page.getByRole("group", {
+      name: "Lists from the course catalog",
+    });
+    const option = group.getByRole("option", {
+      name: "Gen Ed: Social & Behavioral Science 8 courses",
+    });
+    await expect(option).toBeVisible();
+    // The words name the list outright, so it leads the suggestions.
+    await expect(page.getByRole("option").first()).toHaveAccessibleName(
+      "Gen Ed: Social & Behavioral Science 8 courses",
+    );
+    await option.click();
+    await expect(page).toHaveURL(socialList);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  });
+
+  test("without the flag, the search box suggests no lists", async ({
+    page,
+  }) => {
+    const suggest = page.waitForResponse((response) =>
+      response.url().includes("/suggest?"),
+    );
+    await page.goto("/");
+    await page.getByRole("combobox").fill("gen ed social");
+    const response = await suggest;
+    expect(new URL(response.url()).searchParams.get("lists")).toBeNull();
+    expect(
+      ((await response.json()) as { designations: unknown[] }).designations,
+    ).toEqual([]);
+    await expect(
+      page.getByRole("group", { name: "Lists from the course catalog" }),
+    ).toHaveCount(0);
+  });
 });

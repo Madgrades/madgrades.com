@@ -11,7 +11,13 @@ function clone(
   firstStart = 367,
   files: readonly [string, string] = pages,
 ): Clone {
-  return { files, lines, firstStart, secondStart: 728 };
+  return {
+    files,
+    lines,
+    firstStart,
+    secondStart: 728,
+    fragment: `block ${String(lines)} at ${String(firstStart)}`,
+  };
 }
 
 describe("newClones", () => {
@@ -46,5 +52,54 @@ describe("newClones", () => {
   it("fails a clone between files that share none on main", () => {
     const fresh = clone(50, 1, ["ui/a/a.astro", "ui/b/b.astro"]);
     expect(newClones([fresh], [clone(248)])).toEqual([fresh]);
+  });
+
+  describe("a block main has in three places", () => {
+    const block = "  cursor: pointer;\n  touch-action: manipulation;";
+    const onMain = (other: string, firstStart: number): Clone => ({
+      files: ["islands/a/a.css", other],
+      lines: 12,
+      firstStart,
+      secondStart: 80,
+      fragment: `  padding: 0;\n${block}\n  transition: none;`,
+    });
+    const base = [
+      onMain("ui/share-button/share-button.astro", 450),
+      onMain("ui/theme/theme.astro", 470),
+    ];
+    const paired = (files: readonly [string, string]): Clone => ({
+      files,
+      lines: 8,
+      firstStart: 88,
+      secondStart: 271,
+      fragment: block.replace(/ {2}/g, "    "),
+    });
+
+    it("passes the two copies left paired anew once the third goes", () => {
+      expect(
+        newClones(
+          [
+            paired([
+              "ui/share-button/share-button.astro",
+              "ui/theme/theme.astro",
+            ]),
+          ],
+          base,
+        ),
+      ).toEqual([]);
+    });
+
+    it("fails a fourth copy pasted into a new file", () => {
+      const pasted = paired([
+        "ui/share-button/share-button.astro",
+        "ui/new/new.css",
+      ]);
+      expect(newClones([pasted], base)).toEqual([pasted]);
+    });
+
+    it("fails a second copy pasted inside a file that has one", () => {
+      const pasted = paired(["ui/theme/theme.astro", "ui/theme/theme.astro"]);
+      expect(newClones([pasted], base)).toEqual([pasted]);
+    });
   });
 });

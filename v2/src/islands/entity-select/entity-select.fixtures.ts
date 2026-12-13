@@ -23,7 +23,13 @@ export function fakeSubjectApi(fail = false): BrowserApi {
   const answer = <T>(value: T) =>
     fail ? Promise.reject(new Error("offline")) : Promise.resolve(value);
   return {
-    suggest: () => answer({ courses: [], subjects: [compSci], instructors: [] }),
+    suggest: () =>
+      answer({
+        courses: [],
+        subjects: [compSci],
+        instructors: [],
+        designations: [],
+      }),
     searchCourses: () => answer([]),
     searchInstructors: () => answer([]),
     searchSubjects: () => answer([compSci]),

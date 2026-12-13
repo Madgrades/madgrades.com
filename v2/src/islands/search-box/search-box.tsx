@@ -21,10 +21,16 @@ import {
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 import {
   coursePath,
+  designationListPath,
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
 import { roughly, type Offering } from "../../domain/course/course-cues.ts";
+import {
+  DesignationOptions,
+  type DesignationLabels,
+} from "./designation-options.tsx";
+import { designationsLead } from "./designation-lead.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -75,7 +81,7 @@ if (typeof document !== "undefined") {
 }
 
 /** The box's text, translated on the server so the island ships no catalog. */
-export interface SearchBoxLabels {
+export interface SearchBoxLabels extends DesignationLabels {
   readonly label: string;
   readonly placeholder: string;
   readonly submit: string;
@@ -130,6 +136,8 @@ export interface SearchBoxProps {
   readonly compareWith?: string;
   /** Other fields a new search keeps, such as the search page's filters. */
   readonly keep?: readonly (readonly [string, string])[];
+  /** Suggest lists of courses by catalog designation (Labs, `catalog-tags`). */
+  readonly designations?: boolean;
   /** For tests and stories: the API to call instead of the real one. */
   readonly client?: BrowserApi;
 }
@@ -332,6 +340,7 @@ export function SearchBox(props: SearchBoxProps) {
         controller.signal,
         undefined,
         props.timeframe,
+        props.designations === true,
       );
       const namesPromise = loadSubjectNames(props.subjectNamesUrl);
 
@@ -349,6 +358,10 @@ export function SearchBox(props: SearchBoxProps) {
             props.compareWith === undefined
               ? result.instructors.slice(0, entitySuggestionCount)
               : [];
+          const nextDesignations =
+            props.compareWith === undefined && props.designations === true
+              ? result.designations.slice(0, entitySuggestionCount)
+              : [];
           setPreviewId(result.courses[0]?.id);
           setHoverPreviewId(undefined);
           setCachedSuggestions(
@@ -358,6 +371,7 @@ export function SearchBox(props: SearchBoxProps) {
               courses: result.courses,
               subjects: nextSubjects,
               instructors: nextInstructors,
+              designations: nextDesignations,
             },
             props.timeframe,
           );
@@ -367,6 +381,7 @@ export function SearchBox(props: SearchBoxProps) {
             courses: result.courses,
             subjects: nextSubjects,
             instructors: nextInstructors,
+            designations: nextDesignations,
           });
           setActive(-1);
           void namesPromise.then((names) => {
@@ -420,10 +435,13 @@ export function SearchBox(props: SearchBoxProps) {
   const ready = suggestions.kind === "ready" ? suggestions : undefined;
   const subjectOptions: readonly Subject[] = ready?.subjects ?? [];
   const instructorOptions: readonly Instructor[] = ready?.instructors ?? [];
+  const designationOptions = ready?.designations ?? [];
   const courses = (ready?.courses ?? []).slice(
     0,
     courseSuggestionCount(
-      subjectOptions.length + instructorOptions.length,
+      subjectOptions.length +
+        instructorOptions.length +
+        designationOptions.length,
       ready?.courses.length ?? 0,
     ),
   );
@@ -440,23 +458,42 @@ export function SearchBox(props: SearchBoxProps) {
     instructorOptions,
     subjects,
   );
-  // One list for the arrow keys, in the order the options are drawn: the
-  // live preview card (when shown), other matches, subjects, instructors.
+  // Catalog lists the words name outright come first; otherwise last.
+  const listsLead =
+    ready !== undefined &&
+    designationsLead(ready.query, designationOptions, labels.designationTexts);
+  const designationHrefs = designationOptions.map((designation) =>
+    designationListPath(designation.slug),
+  );
+  // One list for the arrow keys, in the order the options are drawn: lists
+  // that lead, the live preview card (when shown), other matches, subjects,
+  // instructors, then lists that don't lead.
   const hrefs = [
+    ...(listsLead ? designationHrefs : []),
     ...(hasLive ? [hrefOf(previewCourse)] : []),
     ...otherCourses.map((course) => hrefOf(course)),
     ...subjectOptions.map((subject) => subjectPath(subject)),
     ...instructorOptions.map((instructor) => instructorPath(instructor)),
+    ...(listsLead ? [] : designationHrefs),
   ];
-  const otherStart = hasLive ? 1 : 0;
+  const previewIndex = listsLead ? designationOptions.length : 0;
+  const otherStart = previewIndex + (hasLive ? 1 : 0);
   const subjectStart = otherStart + otherCourses.length;
   const instructorStart = subjectStart + subjectOptions.length;
+  const designationStart = listsLead
+    ? 0
+    : instructorStart + instructorOptions.length;
   const hasList =
     otherCourses.length > 0 ||
     subjectOptions.length > 0 ||
-    instructorOptions.length > 0;
+    instructorOptions.length > 0 ||
+    (designationOptions.length > 0 && !listsLead);
   const empty = hrefs.length === 0;
-  const grouped = subjectOptions.length + instructorOptions.length > 0;
+  const grouped =
+    subjectOptions.length +
+      instructorOptions.length +
+      designationOptions.length >
+    0;
   const showQuickPicks =
     inModalDialog && suggestions.kind === "closed" && query.trim() === "";
   // The list is a listbox only while it has options to choose (or they are
@@ -540,7 +577,7 @@ export function SearchBox(props: SearchBoxProps) {
         if (pickedCourse !== undefined) {
           setPreviewId(pickedCourse.id);
         }
-      } else if (next === 0 && hasLive && topHasLive) {
+      } else if (next === previewIndex && hasLive && topHasLive) {
         setPreviewId(courses[0]?.id);
       }
       const option = document.getElementById(optionId(next));
@@ -590,7 +627,15 @@ export function SearchBox(props: SearchBoxProps) {
       name: "suggestion_choose",
       params: {
         search_box: variant,
-        suggestion_kind: suggestionKindAt(index, subjectStart, instructorStart),
+        suggestion_kind:
+          listsLead && index < previewIndex
+            ? "designation"
+            : suggestionKindAt(
+                index,
+                subjectStart,
+                instructorStart,
+                listsLead ? Number.POSITIVE_INFINITY : designationStart,
+              ),
       },
     });
   }
@@ -839,6 +884,7 @@ export function SearchBox(props: SearchBoxProps) {
           "search-box-results",
           hasLive || loading ? "has-live" : "",
           hasList || loading ? "has-list" : "",
+          listsLead ? "has-lead" : "",
           loading ? "is-loading" : "",
         ]
           .filter(Boolean)
@@ -897,12 +943,24 @@ export function SearchBox(props: SearchBoxProps) {
           </div>
         )}
         {loading && <SearchBoxSkeleton />}
+        {listsLead && (
+          <div className="search-box-lead">
+            <DesignationOptions
+              id={id}
+              designations={designationOptions}
+              start={designationStart}
+              active={active}
+              labels={labels}
+              hover={hover}
+            />
+          </div>
+        )}
         {previewCourse !== undefined &&
           previewCourse.grades?.kind === "graded" && (
             <LiveCourseChart
-              id={optionId(0)}
-              selected={active === 0}
-              onPointerMove={hover(0)}
+              id={optionId(previewIndex)}
+              selected={active === previewIndex}
+              onPointerMove={hover(previewIndex)}
               confident={highConfidence && previewCourse.id === courses[0]?.id}
               course={previewCourse}
               href={hrefOf(previewCourse)}
@@ -1037,6 +1095,16 @@ export function SearchBox(props: SearchBoxProps) {
                 );
               })}
             </div>
+          )}
+          {designationOptions.length > 0 && !listsLead && (
+            <DesignationOptions
+              id={id}
+              designations={designationOptions}
+              start={designationStart}
+              active={active}
+              labels={labels}
+              hover={hover}
+            />
           )}
         </div>
       </div>

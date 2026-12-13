@@ -48,10 +48,10 @@ describe("PrerequisitesPage", () => {
     expect(html).toContain(
       'courses.pdf#page=1958" target="_blank" rel="noopener noreferrer">course catalog (the Guide)</a>',
     );
-    expect(html).toContain('aria-label="PSYCH 202"');
+    expect(html).toMatch(/aria-label="I(&#39;|')ve taken PSYCH 202"/);
     // The Guide's own words, always shown, above its citation.
     expect(html).toMatch(/<blockquote[^>]*>PSYCH 202<\/blockquote>/);
-    expect(html).toContain("From UW&#39;s 2026-27 course catalog, page 1958");
+    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 course catalog, page 1958");
     for (const label of banned) {
       expect(html).not.toContain(label);
     }
@@ -90,7 +90,7 @@ describe("PrerequisitesPage with mixed and/or", () => {
       "ECON 330, page 1019",
       "(ECON 101 and 102) or ECON 111",
       or(and(course("ECON 101"), course("ECON 102")), course("ECON 111")),
-      ["Requisites: ECON 101 and ECON 102.", "Or instead: ECON 111."],
+      ["Requisites: ECON 101 and 102.", "Or instead: ECON 111."],
     ],
     [
       "ECON 435, page 1024",
@@ -101,7 +101,7 @@ describe("PrerequisitesPage with mixed and/or", () => {
         course("ECON 330"),
       ),
       [
-        "Requisites: you need all of these.",
+        "You need all of these:",
         "one of ECON 301 or 311",
         "one of ECON 302 or 312",
         "ECON 330",

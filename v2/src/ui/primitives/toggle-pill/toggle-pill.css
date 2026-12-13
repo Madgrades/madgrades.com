@@ -1,0 +1,59 @@
+/* The one on/off pill: a tinted, bordered chip that turns accent when on,
+   such as the footer's High contrast and a chart's "vs. COMP SCI" baseline
+   (docs/DESIGN.md, "Segmented controls and toggle pills"). On is a pressed
+   button or the current link. Global class names, so they carry the
+   prefix. */
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.25rem 0.7rem;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  background: var(--color-chip-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: var(--duration-fast);
+}
+
+.toggle-pill:hover {
+  color: var(--color-text);
+  background: var(--color-button-hover);
+}
+
+.toggle-pill:active {
+  opacity: 0.75;
+}
+
+.toggle-pill:is([aria-pressed="true"], [aria-current="true"]) {
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.toggle-pill:is([aria-pressed="true"], [aria-current="true"]):hover {
+  opacity: 0.92;
+}
+
+.toggle-pill:is([aria-pressed="true"], [aria-current="true"]):active {
+  opacity: 0.75;
+}
+
+@media (forced-colors: active) {
+  .toggle-pill:is([aria-pressed="true"], [aria-current="true"]) {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+}

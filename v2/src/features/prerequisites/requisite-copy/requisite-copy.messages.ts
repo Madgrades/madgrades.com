@@ -9,8 +9,8 @@ export const requisiteCopyMessages = {
       "A course's requisites as one sentence, in the Guide's style, such as 'Requisites: one of COMP SCI 300 or 320, and one of MATH 320, 340 or 341.'",
   },
   listLead: /*i18n*/ {
-    id: "requisites.listLead",
-    message: "Requisites: you need all of these.",
+    id: "requisites.listLeadNeed",
+    message: "You need all of these:",
     comment:
       "Above a short bulleted list of a course's requisites, used instead of one sentence when they mix 'all of' and 'one of'",
   },
@@ -33,21 +33,21 @@ export const requisiteCopyMessages = {
     comment:
       "One clause of the requisites sentence, as the Guide words a choice, such as 'one of COMP SCI 300 or 320'",
   },
-  oneSubjectCourse: /*i18n*/ {
-    id: "requisites.oneSubjectCourse",
-    message: "one {subject} course",
+  others: /*i18n*/ {
+    id: "requisites.others",
+    message: "{count, plural, one {# other} other {# others}}",
     comment:
-      "A clause of the requisites sentence for a long choice of courses in one subject, listed below it, such as 'one STAT course'",
+      "Last item of a list of course options, standing for the ones not named, such as 'MATH 320, 340, 341, or 3 others'",
   },
-  oneOfCourses: /*i18n*/ {
-    id: "requisites.oneOfCourses",
-    message: "{count, plural, other {one of # courses}}",
+  oneSubjectCourseOf: /*i18n*/ {
+    id: "requisites.oneSubjectCourseOf",
+    message: "one {subject} course ({options})",
     comment:
-      "A clause of the requisites sentence for a long choice of courses in several subjects, listed below it",
+      "Part of a requisites sentence: one course in a subject, with the first few options, such as 'one MATH course (MATH 320, 340, 341, or 3 others)'",
   },
   ways: /*i18n*/ {
-    id: "requisites.ways",
-    message: "{count, plural, other {one of # sets of courses}}",
+    id: "requisites.waysOptions",
+    message: "{count, plural, other {one of # options, shown below}}",
     comment:
       "A clause of the requisites sentence for a choice between sets of courses, shown in full below it",
   },
@@ -64,8 +64,8 @@ export const requisiteCopyMessages = {
       "A row standing for a group of requisites that are all needed, inside a box, such as 'All of: ECON 101 and 102'",
   },
   groupSets: /*i18n*/ {
-    id: "requisites.groupSets",
-    message: "{count, plural, other {One of # sets of courses}}",
+    id: "requisites.groupOptions",
+    message: "{count, plural, other {One of # options}}",
     comment:
       "A row standing for a choice between sets of courses, inside a box",
   },
@@ -86,6 +86,12 @@ export const requisiteCopyMessages = {
       "{count, plural, one {# course in {subjects, plural, one {# subject} other {# subjects}} lists {code} as a requisite.} other {# courses in {subjects, plural, one {# subject} other {# subjects}} list {code} as a requisite.}}",
     comment:
       "How many courses name this one in their requisites, and in how many subjects, such as '23 courses in 6 subjects list COMP SCI 540 as a requisite.'",
+  },
+  requiredForNoneNoYear: /*i18n*/ {
+    id: "requisites.requiredForNoneCatalog",
+    message: "No course in UW's course catalog lists {code} as a requisite.",
+    comment:
+      "Said when no course lists this one as a requisite and the Guide edition isn't known",
   },
   requiredForNone: /*i18n*/ {
     id: "requisites.requiredForNone",

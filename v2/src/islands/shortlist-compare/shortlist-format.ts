@@ -3,10 +3,6 @@ import type { GpaMathBreakdown } from "../../domain/grades/gpa-math.ts";
 import { formatCount, formatShortGpa } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 
-export function fillCount(template: string, count: string): string {
-  return template.replace("{count}", count);
-}
-
 export function fillMax(template: string, max: number): string {
   return template.replace("{max}", String(max));
 }

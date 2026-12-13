@@ -9,7 +9,8 @@ import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import { ShortlistDagger } from "./shortlist-footnotes.tsx";
 import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
-import { fillCount, fillCourse, fillLevel } from "./shortlist-format.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
+import { fillCourse, fillLevel } from "./shortlist-format.ts";
 import {
   formatCompactCount,
   formatShortGpa,
@@ -376,10 +377,9 @@ export function ShortlistColumnsTable({
                 className="shortlist-spec-cell shortlist-spec-val"
               >
                 {course.gradedPerYear > 0
-                  ? fillCount(
-                      labels.perYearCompact,
-                      formatCompactCount(course.gradedPerYear, locale),
-                    )
+                  ? fillTemplate(labels.perYearCompact, {
+                      count: formatCompactCount(course.gradedPerYear, locale),
+                    })
                   : "-"}
               </td>
             ))}

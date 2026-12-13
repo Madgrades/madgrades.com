@@ -1,3 +1,4 @@
+import { formatCount, formatShortGpa } from "../../i18n/format.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import {
   gpaGrades,
@@ -53,8 +54,6 @@ export interface ShortlistCardInput {
   /** Combined grades for shared shortlist courses, or none for the generic card. */
   readonly grades: Grades;
 }
-
-const countFormat = new Intl.NumberFormat("en-US");
 
 function escapeXml(value: string): string {
   return value
@@ -219,9 +218,9 @@ function renderStatsPanel(grades: Grades, label = "AVERAGE GPA"): string {
   }
   const gpa = gpaOf(grades.counts);
   const total = gradedTotal(grades.counts);
-  const gpaText = gpa.toFixed(2);
+  const gpaText = formatShortGpa(gpa, "en");
   const scaleText = gpaScaleText(gpa);
-  const countText = `${countFormat.format(total)} ${total === 1 ? "grade" : "grades"}`;
+  const countText = `${formatCount(total, "en")} ${total === 1 ? "grade" : "grades"}`;
 
   return [
     panel,

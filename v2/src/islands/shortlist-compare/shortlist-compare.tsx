@@ -50,7 +50,8 @@ import {
   shortlistFootnoteRefs,
   type ShortlistFootnoteLabels,
 } from "./shortlist-footnotes.tsx";
-import { fillCount, fillCourse } from "./shortlist-format.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
+import { fillCourse } from "./shortlist-format.ts";
 import {
   formatCompactCount,
   formatCount,
@@ -764,10 +765,9 @@ export function ShortlistCompare({
                   </div>
                   <div className="shortlist-submeta">
                     <span>
-                      {fillCount(
-                        labels.gradesCompact,
-                        formatCompactCount(course.totalGraded, locale),
-                      )}
+                      {fillTemplate(labels.gradesCompact, {
+                        count: formatCompactCount(course.totalGraded, locale),
+                      })}
                     </span>
                     {course.range !== undefined && <span>{course.range}</span>}
                   </div>
@@ -833,10 +833,9 @@ export function ShortlistCompare({
                           />
                         </svg>
                         <span>
-                          {fillCount(
-                            labels.perYear,
-                            formatCount(course.gradedPerYear, locale),
-                          )}
+                          {fillTemplate(labels.perYear, {
+                            count: formatCount(course.gradedPerYear, locale),
+                          })}
                         </span>
                       </span>
                     )}

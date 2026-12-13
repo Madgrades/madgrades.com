@@ -74,11 +74,6 @@ export const quickPickQueries = [
   "MATH 340",
 ] as const;
 
-/** Substitutes a formatted count into a server-translated template string. */
-export function fillCount(template: string, count: string): string {
-  return template.replace("{count}", count);
-}
-
 /** Cached suggestion bundle so repeated or edited queries feel instant. */
 export interface CachedSuggestions {
   readonly courses: readonly CourseSuggestion[];

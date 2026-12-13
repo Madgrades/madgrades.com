@@ -9,6 +9,7 @@ import {
   isTermInBounds,
   type TermBounds,
 } from "../../domain/terms/timeframe.ts";
+import { formatAxisTicks } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import {
   coordinate,
@@ -85,9 +86,8 @@ const height = 250;
 const paired = series.length > 1;
 const axis = gpaAxis();
 const dotsAxis = zoomedGpaAxis(series.flatMap((s) => s.values));
-const dotsHasDecimals = dotsAxis.ticks.some((tick) => !Number.isInteger(tick));
-const formatDotTick = (tick: number) =>
-  dotsHasDecimals ? tick.toFixed(1) : String(tick);
+const axisLabels = formatAxisTicks(axis.ticks);
+const dotsLabels = formatAxisTicks(dotsAxis.ticks);
 const yOf = (value: number) =>
   height - ((value - axis.min) / (axis.max - axis.min)) * height;
 const yDotsOf = (value: number) =>
@@ -261,14 +261,16 @@ const tableRowsHtml = tableRowsMarkup({
     {t(m.axis)}
   </div>
   <div class="y-ticks bars-ticks" aria-hidden="true">
-    {axis.ticks.map((tick) => (
-      <span style={`top:${percent(yOf(tick) / height)}`}>{tick}</span>
+    {axis.ticks.map((tick, index) => (
+      <span style={`top:${percent(yOf(tick) / height)}`}>
+        {axisLabels[index]}
+      </span>
     ))}
   </div>
   <div class="y-ticks dots-ticks" aria-hidden="true">
-    {dotsAxis.ticks.map((tick) => (
+    {dotsAxis.ticks.map((tick, index) => (
       <span style={`top:${percent(yDotsOf(tick) / height)}`}>
-        {formatDotTick(tick)}
+        {dotsLabels[index]}
       </span>
     ))}
   </div>

@@ -235,6 +235,7 @@ describe("drawChart", () => {
       title: "GPA by term",
       subtitle: "Fall 2023 to Fall 2024",
       axisLabel: "GPA",
+      locale: "en",
       terms: ["Fall 2023", "Spring 2024", "Fall 2024"],
       series: [
         {
@@ -270,6 +271,7 @@ describe("drawChart", () => {
       credit: CREDIT,
       title: "GPA comparison",
       axisLabel: "GPA",
+      locale: "en",
       terms: ["Fall 2023", "Spring 2024"],
       series: [
         { legend: "Cumulative", tone: "primary", values: [3.1, 3.2] },

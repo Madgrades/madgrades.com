@@ -1,3 +1,5 @@
+import { formatAxisTicks } from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 import { gpaAxis, zoomedGpaAxis } from "../gpa-chart/gpa-scale.ts";
 import { axisMax, axisTicks } from "../grade-chart/grade-axis.ts";
 
@@ -28,6 +30,8 @@ export interface GpaChartImage {
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly axisLabel: string;
+  /** The page's language, for the axis's tick labels. */
+  readonly locale: Locale;
   readonly terms: readonly string[];
   readonly series: readonly {
     readonly legend: string;
@@ -361,7 +365,7 @@ function drawGpaChart(
           chart.series.flatMap((s) => s.values.map((v) => v ?? undefined)),
         )
       : gpaAxis();
-  const hasDecimals = axis.ticks.some((tick) => !Number.isInteger(tick));
+  const tickLabels = formatAxisTicks(axis.ticks, chart.locale);
   const yOf = (value: number) => {
     const clamped = Math.max(axis.min, Math.min(axis.max, value));
     return bottom - ((clamped - axis.min) / (axis.max - axis.min)) * plotHeight;
@@ -369,7 +373,7 @@ function drawGpaChart(
 
   context.font = `12px ${colors.font}`;
   context.textAlign = "right";
-  for (const tick of axis.ticks) {
+  for (const [index, tick] of axis.ticks.entries()) {
     const y = yOf(tick);
     context.strokeStyle = colors.grid;
     context.lineWidth = 1;
@@ -378,11 +382,7 @@ function drawGpaChart(
     context.lineTo(right, y);
     context.stroke();
     context.fillStyle = colors.muted;
-    context.fillText(
-      hasDecimals ? tick.toFixed(1) : String(tick),
-      left - 10,
-      y + 4,
-    );
+    context.fillText(tickLabels[index] ?? "", left - 10, y + 4);
   }
 
   // Vertical axis label

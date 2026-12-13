@@ -10,7 +10,7 @@ import {
   formatPercent,
   formatShortGpa,
 } from "../../i18n/format.ts";
-import { t } from "../../i18n/i18n.ts";
+import { htmlLang, t } from "../../i18n/i18n.ts";
 import { canonicalUrl } from "../../site/machine-readable/canonical-url.ts";
 import Icon from "../icon/icon.astro";
 import { buildDownloadStem } from "../chart-card/download-filename.ts";
@@ -83,6 +83,7 @@ const chart: ChartImage =
           title: props.title,
           subtitle: props.subtitle,
           axisLabel: t(gpaChartMessages.axis),
+          locale: htmlLang(),
           terms: props.terms,
           series: props.series.map((s) => ({
             legend: s.name,

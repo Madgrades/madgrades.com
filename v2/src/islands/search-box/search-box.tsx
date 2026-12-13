@@ -39,7 +39,6 @@ import {
   courseCode,
   courseSuggestionCount,
   entitySuggestionCount,
-  fillCount,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -55,6 +54,7 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import { formatCompactCount, formatCount } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
@@ -471,7 +471,9 @@ export function SearchBox(props: SearchBoxProps) {
           ? labels.noResults
           : hrefs.length === 1
             ? labels.oneResult
-            : fillCount(labels.resultsCount, String(hrefs.length));
+            : fillTemplate(labels.resultsCount, {
+                count: String(hrefs.length),
+              });
   useEffect(() => {
     // Cleared at once, so the same count is announced again next time.
     if (spoken === "") {
@@ -1231,7 +1233,9 @@ function LiveCourseChart(props: {
                 />
               </svg>
               <span>
-                {fillCount(labels.perYear, formatCount(perYear, locale))}
+                {fillTemplate(labels.perYear, {
+                  count: formatCount(perYear, locale),
+                })}
               </span>
             </span>
           )}
@@ -1269,7 +1273,9 @@ function LiveCourseChart(props: {
             ·
           </span>{" "}
           <span>
-            {fillCount(labels.gradesCount, formatCompactCount(total, locale))}
+            {fillTemplate(labels.gradesCount, {
+              count: formatCompactCount(total, locale),
+            })}
           </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (

@@ -122,21 +122,6 @@
   color: var(--color-text-muted);
 }
 
-.search-box-spark {
-  display: block;
-  flex-shrink: 0;
-}
-
-.search-box-spark rect {
-  fill: var(--color-chart-hist-bar);
-}
-
-
-.search-box-spark-base {
-  stroke: var(--color-divider);
-  stroke-width: 1;
-}
-
 .search-box-message {
   display: flex;
   flex-direction: column;
@@ -326,7 +311,6 @@
   color: var(--color-text-muted);
 }
 
-
 .search-box-live-track {
   display: flex;
   align-items: flex-end;
@@ -342,7 +326,6 @@
   background: var(--color-chart-hist-bar);
   border-radius: 2px 2px 0 0;
 }
-
 
 .search-box-live-grade {
   font-size: 0.72rem;

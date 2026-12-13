@@ -128,7 +128,7 @@ test.describe(
     }) => {
       await page.goto("/subjects/266/computer-sciences");
       const controls = page.getByRole("group", { name: "Filter courses" });
-      const count = page.locator(".catalog-summary .count");
+      const count = page.locator(".catalog-summary .subtitle");
       await expect(count).toHaveText("6 courses");
       await expect(controls.getByRole("link", { name: "Clear" })).toHaveCount(
         0,

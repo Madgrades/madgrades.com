@@ -10,7 +10,8 @@ import { sharesOf, type Grades } from "../../domain/grades/grades.ts";
 import { formatList, formatWholePercent } from "../../i18n/format.ts";
 import { t } from "../../i18n/i18n.ts";
 import { coordinate } from "../chart-geometry/chart-geometry.ts";
-import { sparkShape } from "./grade-spark-shape.ts";
+import { sparkShape } from "../primitives/grade-spark/grade-spark-shape.ts";
+import "../primitives/grade-spark/grade-spark.css";
 import { gradeSparkMessages as m } from "./grade-spark.messages.ts";
 
 interface Props {
@@ -45,7 +46,7 @@ const label =
   >
     <title>{label}</title>
     <line
-      class="base"
+      class="grade-spark-base"
       x1="0"
       x2={shape.width}
       y1={shape.height - 0.5}
@@ -62,23 +63,3 @@ const label =
     ))}
   </svg>
 )}
-
-<style>
-  .grade-spark {
-    display: block;
-    flex-shrink: 0;
-  }
-
-  rect {
-    fill: var(--color-chart-hist-bar);
-  }
-
-  .few rect {
-    fill-opacity: 0.4;
-  }
-
-  .base {
-    stroke: var(--color-divider);
-    stroke-width: 1;
-  }
-</style>

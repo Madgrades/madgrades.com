@@ -429,6 +429,7 @@ msgstr "{count, plural, other {See # more on its page}}"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.designationCourses"
 msgstr "{count} courses"
+
 #. Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -4241,12 +4242,12 @@ msgstr "Privacy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.title"
-msgstr "Privacy Policy"
+msgid "privacy.heading"
+msgstr "Privacy policy"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
-msgid "privacy.heading"
+msgid "privacy.title"
 msgstr "Privacy Policy"
 
 #. Small caps label on a declared program card

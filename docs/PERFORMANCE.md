@@ -475,7 +475,7 @@ each of its courses whole.
 
 Where the 60.3 KB raw went: the tiles' shared midline, baseline and six
 grade labels, 38.0 KB (124 tiles, less 1.8 KB of definitions); bars styled
-from `.ci-chart rect` instead of a class on each, 11.0 KB; the report flag
+from `.ci-chart rect` (now `.gc rect`) instead of a class on each, 11.0 KB; the report flag
 in 240 rows, 11.3 KB (less its 137-byte symbol, which every page now
 carries). Gzip had already squeezed most of that repetition, so the wire
 saving is small and LCP, which is the heading and arrives early, did not

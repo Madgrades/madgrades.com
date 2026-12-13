@@ -7,12 +7,6 @@ export const courseTagsCss = `
 .course-tags {
   gap: var(--space-3);
 }
-.course-tags h2 {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: 600;
-  color: var(--color-heading);
-}
 .course-tag-rows {
   display: grid;
   gap: var(--space-3);

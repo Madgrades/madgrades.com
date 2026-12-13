@@ -131,7 +131,7 @@ describe("SearchBox", () => {
     expect(option).toHaveTextContent("COMP SCI 577");
     expect(option).toHaveTextContent("Fall 2025");
     expect(
-      option.parentElement?.querySelectorAll(".search-box-spark rect"),
+      option.parentElement?.querySelectorAll(".grade-spark rect"),
     ).toHaveLength(7);
     expect(option.textContent).not.toMatch(/\d\.\d\d/);
   });

@@ -52,18 +52,17 @@ const shares =
   initialSpecimen?.grades.kind === "graded"
     ? sharesOf(initialSpecimen.grades.counts)
     : [];
-const peak = Math.max(0, ...shares.map((s) => s.share));
+const tallest = Math.max(0, ...shares.map((s) => s.share));
 const specimenFrames = orderedSpecimens.map((s) => {
   const sShares = s.grades.kind === "graded" ? sharesOf(s.grades.counts) : [];
-  const sPeak = Math.max(0, ...sShares.map((x) => x.share));
+  const sTallest = Math.max(0, ...sShares.map((x) => x.share));
   return {
     href: s.href,
     name: s.name,
     meta: t(stat.gradesCompact, { count: formatCompactCount(s.graded) }),
     bars: sShares.map((x) => ({
-      h: `${String(Math.max(2, (x.share / (sPeak || 1)) * 80))}%`,
+      h: `${String(Math.max(2, (x.share / (sTallest || 1)) * 80))}%`,
       pct: formatWholePercent(x.share),
-      peak: x.share === sPeak,
     })),
   };
 });
@@ -114,11 +113,11 @@ const headlineWords = t(m.headline)
       >
         <div class="bars">
           {shares.map((s) => (
-            <div class:list={["col", { peak: s.share === peak }]}>
+            <div class="col">
               <span class="pct">{formatWholePercent(s.share)}</span>
               <span
                 class="bar"
-                style={`height: ${String(Math.max(2, (s.share / peak) * 80))}%`}
+                style={`height: ${String(Math.max(2, (s.share / tallest) * 80))}%`}
               />
               <span class="grade">{s.grade}</span>
             </div>
@@ -206,7 +205,6 @@ const headlineWords = t(m.headline)
         cols.forEach((col, i) => {
           const b = f.bars[i];
           if (!b) return;
-          col.classList.toggle("peak", Boolean(b.peak));
           const pct = col.querySelector(".pct");
           const bar = col.querySelector(".bar");
           if (pct) pct.textContent = b.pct;
@@ -340,10 +338,6 @@ const headlineWords = t(m.headline)
       box-shadow 300ms ease;
   }
 
-  .peak .bar {
-    background: var(--color-chart-hist-bar-peak);
-  }
-
   .pct {
     font-size: var(--font-size-xs);
     font-weight: 500;
@@ -351,24 +345,11 @@ const headlineWords = t(m.headline)
     transition: opacity 200ms ease;
   }
 
-  .peak .pct {
-    font-weight: 800;
-    color: var(--color-chart-hist-label-peak);
-  }
-
   .grade {
     font-family: var(--font-serif);
     font-size: 1.15rem;
     font-weight: 500;
     color: var(--color-heading);
-  }
-
-  .peak .grade {
-    font-weight: 700;
-    color: var(--color-chart-hist-label-peak);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
   }
 
   .caption {

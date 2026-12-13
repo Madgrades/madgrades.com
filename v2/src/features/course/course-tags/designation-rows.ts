@@ -1,14 +1,14 @@
 import type { MessageDescriptor } from "@lingui/core";
-import type {
-  CatalogDesignation,
-  CatalogDesignations,
+import {
+  type CatalogDesignation,
+  type CatalogDesignations,
+  designationLabel,
 } from "../../../domain/course/course-tags.ts";
+import { designationListPath } from "../../../domain/url/entity-path.ts";
+import { designationTexts } from "../../../i18n/designation-label.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
-import {
-  designationGlossMessages,
-  designationLabelMessages as labels,
-} from "./designation-rows.messages.ts";
+import { designationGlossMessages } from "./designation-rows.messages.ts";
 
 /** One labelled row of a course's details, for one Course Designation. */
 export interface DesignationRow {
@@ -16,39 +16,8 @@ export interface DesignationRow {
   readonly value: string;
   /** What the catalog says the value means, when it defines it. */
   readonly gloss: string | undefined;
-}
-
-// The catalog prints Communication and Quantitative Reasoning under one
-// category ("Comm QR"); each reads as its own requirement.
-function labelFor({ category, value }: CatalogDesignation): string {
-  switch (category) {
-    case "Core GenEd":
-      return t(labels.genEd);
-    case "Breadth":
-      return t(labels.breadth);
-    case "Level":
-      return t(labels.level);
-    case "L&S Credit":
-      return t(labels.lsCredit);
-    case "Comm QR":
-      return t(
-        value.startsWith("Quantitative")
-          ? labels.quantitativeReasoning
-          : labels.communication,
-      );
-    case "Ethnic St":
-      return t(labels.ethnicStudies);
-    case "Frgn Lang":
-      return t(labels.language);
-    case "Honors":
-      return t(labels.honors);
-    case "Grad 50%":
-      return t(labels.graduate);
-    case "Workplace":
-      return t(labels.workplace);
-    default:
-      return category;
-  }
+  /** The list of every course with the designation, when the API names it. */
+  readonly href: string | undefined;
 }
 
 const glosses: Readonly<Record<string, MessageDescriptor | undefined>> =
@@ -86,12 +55,16 @@ export function designationRows(
 export function designationRow(
   designation: CatalogDesignation,
 ): DesignationRow {
-  const { category, value, someSections } = designation;
-  const shown = category === "L&S Credit" ? t(m.lsCredit) : value;
+  const { category, value, someSections, slug } = designation;
+  const { label, value: shown } = designationLabel(
+    designation,
+    designationTexts(),
+  );
   const gloss = glosses[`${category}|${value}`];
   return {
-    label: labelFor(designation),
+    label,
     value: someSections ? t(m.someSections, { tag: shown }) : shown,
     gloss: gloss === undefined ? undefined : t(gloss),
+    href: slug === undefined ? undefined : designationListPath(slug),
   };
 }

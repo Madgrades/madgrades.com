@@ -128,7 +128,7 @@ test.describe(
     }) => {
       await page.goto("/subjects/266/computer-sciences");
       const controls = page.getByRole("group", { name: "Filter courses" });
-      const count = page.locator(".catalog-summary .count");
+      const count = page.locator(".catalog-summary .subtitle");
       await expect(count).toHaveText("6 courses");
       await expect(controls.getByRole("link", { name: "Clear" })).toHaveCount(
         0,
@@ -174,7 +174,9 @@ test.describe(
       await expect(count).toHaveText("3 courses");
 
       // Clear resets both level and term filters.
-      await controls.getByRole("link", { name: "Clear", exact: true }).click();
+      await controls
+        .getByRole("link", { name: "Clear (2)", exact: true })
+        .click();
       await expect(page).toHaveURL("/subjects/266/computer-sciences#courses");
       await expect(count).toHaveText("6 courses");
     });

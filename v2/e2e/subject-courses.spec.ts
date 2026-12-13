@@ -26,7 +26,7 @@ test.describe(
       await expect(olderSummary).toHaveText(
         "Not offered in the last 3 years (3 courses)",
       );
-      await expect(courses.locator(".catalog-summary .count")).toHaveText(
+      await expect(courses.locator(".catalog-summary .subtitle")).toHaveText(
         "4 courses",
       );
       await expect(older).not.toHaveAttribute("open");

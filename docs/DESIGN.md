@@ -118,7 +118,7 @@ reference, not a dashboard.
   and its content. A hairline (`--color-divider`) separates rows only
   where a list needs it.
 - Red is for data. Badger red (`--color-accent`, `#c5050c`) marks the
-  thing that matters: the highlighted bar, the GPA line, the selection,
+  thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
   at rest are ink, and red is never decoration.
 - Tonal fills, not outlines. Chips, fields, buttons and the hovered row
@@ -139,7 +139,7 @@ reference, not a dashboard.
 | Page frame, meta tags, theme script | `PageLayout` | `v2/src/ui/page-layout/` |
 | Public beta preview bar (`beta.madgrades.com`) | `BetaBanner` | `v2/src/ui/beta-banner/` |
 | Header with logo, search, nav, theme toggle | `SiteHeader` | `v2/src/ui/site-header/` |
-| Section heading with optional subtitle and trailing action link | `SectionHeader` | `v2/src/ui/section-header/` |
+| Section heading with optional subtitle, help tip and trailing action link; every section's heading, chart cards included (owner, 2026-12-12): left-aligned serif, one size, muted subtitle below | `SectionHeader` | `v2/src/ui/section-header/` |
 | Footer with credit and badges | `SiteFooter` | `v2/src/ui/site-footer/` |
 | Folded corner in the header's top right that peels back to the latest What's new entries (and the one-time beta welcome) | `PageCorner` | `v2/src/ui/page-corner/` |
 | Grade distribution | `GradeChart` | `v2/src/ui/grade-chart/` |
@@ -163,6 +163,7 @@ reference, not a dashboard.
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
+| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `.chip-list` of `.chip-link`s, each with a `.chip-link-code` and `.chip-link-name` | `v2/src/ui/primitives/chip/` |
 
 ### Usage rules
 
@@ -211,7 +212,8 @@ reference, not a dashboard.
   - a banner or sheet close, labelled "Close" (size `sheet`: 20px glyph,
     48px target).
 - A group of filters clears with a "Clear (N)" text link at the right end
-  of its header row, with no icon before it.
+  of its header row, with no icon before it. `ui/clear-link` draws it, and
+  draws "Reset" too.
 - "Reset" only where the default is not empty, such as a timeframe; an empty
   state that resets the timeframe says "Reset filters".
 - Chart term toggles are not filters and keep their own controls.
@@ -375,6 +377,17 @@ Statistical Practice*.
     heading names the range ("Fall 1996 to Spring 2026"); the footer cites
     the sources through `SourceAttribution` (below). *Check:* both present
     in the card.
+13. **Never single out the most common grade (owner, 2026-12-12).** Never
+    emphasise the most common grade (mode) in a distribution; it reads as
+    the typical grade and conflicts with the average. On PSYCH 202 a dark
+    A bar with a bold, underlined "25.6%" read as "most get an A" beside a
+    2.90 average. Every A to F bar is one colour and every letter and
+    value label one weight and colour, in the grade chart, the instructor
+    tiles, the row sparks and the prerequisites cards alike. A selection
+    the reader made (an instructor or semester drawn against the whole
+    course) keeps its own colour and pattern: that is a selection, not the
+    mode. Labels give every grade's share, never "most common". *Check:*
+    no class, colour or weight on a bar or label chosen by its count.
 
 ### Chart cards: the standard parts (owner, 2026-12-11)
 
@@ -455,6 +468,10 @@ Writing rules:
   first time it appears.
 - Sentence case for labels and buttons; title case only for page titles
   kept for v1 parity.
+- Sentence case for every heading and chart title too (owner,
+  2026-12-12): "Privacy policy", "GPA by term". Proper nouns, course codes
+  and acronyms keep their capitals. `src/i18n/heading-case.test.ts` checks
+  every message whose key ends in Title or Heading.
 - Short beats complete; one line under a title. No stacked noun phrases
   ("offering cadence data notes"), vague hedges or filler ("robust",
   "seamless", "leverage").

@@ -15,6 +15,6 @@ export function comparePickerLabels(): ComparePickerLabels {
     unavailable: t(pm.unavailable),
     current: t(pm.current),
     browseAll: t(pm.browseAll),
-    mostCommonGrade: t(pm.mostCommonGrade, { grade: "{grade}" }),
+    gradeDistribution: t(pm.gradeDistribution, { shares: "{shares}" }),
   };
 }

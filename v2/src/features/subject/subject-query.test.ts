@@ -9,7 +9,7 @@ describe("subjectQueryFromUrl", () => {
   it("reads the explore table's page, sort and order", () => {
     expect(
       subjectQueryFromUrl(new URLSearchParams("page=3&sort=gpa&order=asc")),
-    ).toEqual({ page: 3, sort: "gpa", order: "asc", levels: [] });
+    ).toEqual({ page: 3, sort: "gpa", order: "asc", levels: [], start: false });
   });
 
   it("sorts by A to F grades given, most first, by default", () => {
@@ -19,6 +19,7 @@ describe("subjectQueryFromUrl", () => {
       sort: "gpa_total",
       order: "desc",
       levels: [],
+      start: false,
     });
     expect(subjectPageRequest(query)).toEqual({
       orderBy: "graded desc",
@@ -34,6 +35,7 @@ describe("subjectQueryFromUrl", () => {
         sort: "count_avg",
         order: "asc",
         levels: [],
+        start: false,
       }),
     ).toEqual({ orderBy: "average_graded", offset: 15, pageSize: 15 });
   });
@@ -47,7 +49,25 @@ describe("subjectQueryFromUrl", () => {
       order: "desc",
       termCode: 1272,
       levels: ["200", "500", "600+"],
+      start: false,
     });
+  });
+
+  it("keeps Where to start in the URL on its own, dropping other filters", () => {
+    expect(subjectQueryFromUrl(new URLSearchParams("start=1")).start).toBe(
+      true,
+    );
+    expect(subjectQueryFromUrl(new URLSearchParams("start=yes")).start).toBe(
+      false,
+    );
+    expect(
+      subjectFilterHref("/subjects/266/computer-sciences", {
+        start: true,
+        levels: ["200"],
+        termCode: 1272,
+        hash: "courses",
+      }),
+    ).toBe("/subjects/266/computer-sciences?start=1#courses");
   });
 
   it("accepts 600+, repeated levels params, and ignores invalid values", () => {

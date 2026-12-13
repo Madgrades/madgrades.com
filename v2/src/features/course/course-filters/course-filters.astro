@@ -22,6 +22,8 @@ import {
   type SelectOption,
 } from "../../../islands/option-select/option-select.tsx";
 import OptionSelectNative from "../../../islands/option-select/option-select-native.astro";
+import type { ClearAction } from "../../../ui/clear-link/clear-action.ts";
+import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
@@ -47,10 +49,8 @@ interface Props {
   courseUrl?: string | undefined;
   /** True when the visitor's cookie is non-default, so "All time" needs `?range=all`. */
   hasNonDefaultCookie?: boolean | undefined;
-  /** Optional reset URL shown in the Semesters header when filters are active. */
-  resetHref?: string | undefined;
-  /** Label for the reset link. */
-  resetLabel?: string | undefined;
+  /** Clears or resets the filters, from the right end of the first row. */
+  clear?: { href: string; action: ClearAction } | undefined;
   /** Preserve viewport scroll position across full-page form reload (e.g. Course Compare). */
   preserveScroll?: boolean | undefined;
 }
@@ -66,8 +66,7 @@ const {
   gradedTerms = [],
   courseUrl,
   hasNonDefaultCookie = false,
-  resetHref,
-  resetLabel,
+  clear,
   preserveScroll = false,
 } = Astro.props;
 const name = (field: string) =>
@@ -110,6 +109,10 @@ const allSemesters = t(m.allSemesters);
 const noResults = t(entitySelectMessages.noResults);
 const showTimeframe =
   timeframe !== undefined && courseUrl !== undefined && gradedTerms.length > 1;
+// The link clears the whole group, so it sits on the group's first row;
+// without a timeframe that is Semesters, since the Instructor row's right
+// end links to the instructor's page.
+const clearRow = showTimeframe ? "timeframe" : "semester";
 const presetChoices: readonly { preset: TimeframePreset; label: string }[] = [
   { preset: "all", label: t(tm.all) },
   { preset: "5y", label: t(tm.fiveYears) },
@@ -150,7 +153,12 @@ const customToOptions: readonly SelectOption[] = [
 <div class="course-filters-wrap">
   {showTimeframe && (
     <div class="timeframe-field">
-      <span class="field-label">{t(m.timeframe)}</span>
+      <div class="field-head">
+        <span class="field-label">{t(m.timeframe)}</span>
+        {clearRow === "timeframe" && clear !== undefined && (
+          <ClearLink href={clear.href} action={clear.action} />
+        )}
+      </div>
       <div
         class="timeframe-presets segmented"
         role="group"
@@ -279,11 +287,8 @@ const customToOptions: readonly SelectOption[] = [
     <div class="field" data-picker-field="semester">
       <div class="field-head">
         <span class="field-label">{t(m.semesters)}</span>
-        {resetHref !== undefined && resetLabel !== undefined && (
-          <a class="reset-filters" href={resetHref}>
-            <Icon name="reset" size={13} />
-            <span>{resetLabel}</span>
-          </a>
+        {clearRow === "semester" && clear !== undefined && (
+          <ClearLink href={clear.href} action={clear.action} />
         )}
       </div>
       <OptionSelect
@@ -478,31 +483,6 @@ const customToOptions: readonly SelectOption[] = [
 
   .instructor-page:active {
     opacity: 0.6;
-  }
-
-  .reset-filters {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .reset-filters:hover {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-
-  .reset-filters:active {
-    opacity: 0.7;
   }
 
   .offline {

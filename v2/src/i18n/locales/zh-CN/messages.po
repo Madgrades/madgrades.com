@@ -63,12 +63,6 @@ msgstr "{code} 成绩：只有 {count, plural, other {# 个 A 到 F 成绩}}，�
 msgid "requisites.pageTitle"
 msgstr "{code} 的先修要求：{title}"
 
-#. Accessible name of the desktop graph on a course's requisites page
-#. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-graph/requisite-graph.messages.ts
-msgid "requisites.graphLabel"
-msgstr "{code}：左侧是它的先修要求及这些课程的先修要求，右侧是把它列为先修要求的课程所属的学科"
-
 #. Compact phone filter chip label for one compared course, such as 'COMP SCI 577: All'.
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
@@ -85,6 +79,12 @@ msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleAllLines"
 msgstr "{count, plural, =2 {两项都要修} other {全部 # 项都要修}}"
+
+#. After a list of requisites when the rest aren't named, as in 'MATH 222 and one of CHEM 116, 327, or 329 (and 1 more)'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterAndMoreBracket"
+msgstr "{count, plural, other {（另有 # 项）}}"
 
 #. Legend entry of a chart comparing two series' non-letter grades (S, U, CR, N and the like), such as 'Cumulative · 5,175 non-letter grades'.
 #. js-lingui-explicit-id
@@ -251,6 +251,12 @@ msgstr "{count, plural, other {# 个匹配学科}}"
 msgid "search.otherCount"
 msgstr "{count, plural, other {其他 # 门课程}}"
 
+#. Last item of a list of course options, standing for the ones not named, such as 'MATH 320, 340, 341, or 3 others'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.others"
+msgstr "{count, plural, other {另外 # 门}}"
+
 #. Disclosure trigger showing how many per-term Registrar sources back a multi-term chart.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -301,6 +307,12 @@ msgstr "{count, plural, other {# 个学期}}"
 msgid "courseCues.perYear"
 msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 
+#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.comesBefore"
+msgstr "{count, plural, other {是 # 门课程的前置课程}}，{subjects, plural, other {涉及 # 个学科}}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -319,17 +331,17 @@ msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
 msgid "subject.olderSummary"
 msgstr "{count, plural, other {近 3 年未开设（# 门课程）}}"
 
+#. On a course in the 'Required for' list when some of its other requisites are checked; # counts the requirements left, each one course or a choice of courses
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterPartialCount"
+msgstr "{count, plural, other {部分满足 · 还需 # 门课程}}"
+
 #. Says how many of a requirement group's courses are needed
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.ruleCourses"
 msgstr "{count, plural, other {选 # 门}}"
-
-#. Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.requisiteFor"
-msgstr "{count, plural, other {是 # 门课程的先修要求}}，{subjects, plural, other {涉及 # 个学科}}"
 
 #. Opens the courses of a requirement group whose rule we couldn't read; they start folded
 #. js-lingui-explicit-id
@@ -365,23 +377,17 @@ msgstr "{count, plural, other {另外 # 门}}"
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {以下 # 项全部}}"
 
-#. A clause of the requisites sentence for a long choice of courses in several subjects, listed below it
-#. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.oneOfCourses"
-msgstr "{count, plural, other {# 门课程中的一门}}"
-
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.ways"
-msgstr "{count, plural, other {# 组课程中的一组}}"
+msgid "requisites.waysOptions"
+msgstr "{count, plural, other {# 个选项之一，见下文}}"
 
 #. A row standing for a choice between sets of courses, inside a box
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.groupSets"
-msgstr "{count, plural, other {# 组课程中的一组}}"
+msgid "requisites.groupOptions"
+msgstr "{count, plural, other {# 个选项之一}}"
 
 #. Link to a course's page when its fold lists only its first requisites
 #. js-lingui-explicit-id
@@ -546,10 +552,22 @@ msgstr "{levels}年级身份"
 msgid "majorPage.pageTitle"
 msgstr "{major}：必修课程"
 
+#. Under a GPA in a two-series table on a phone: how many A to F grades it rests on; {n} is the exact number for the plural, {count} the same number compact, such as '1.2K'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesInline"
+msgstr "{count} 个成绩"
+
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.legend"
 msgstr "{name} · GPA {gpa}"
+
+#. The same column header when the table compares two series, such as 'Whole course grades'.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGradesOf"
+msgstr "{name} 成绩数"
 
 #. Note under a comparison chart when one side has no letter grades, such as 'KEVIN STRANG has no A to F grades to compare.'
 #. js-lingui-explicit-id
@@ -1172,6 +1190,12 @@ msgstr "历史平均 GPA"
 msgid "course.allTimeGpaStat"
 msgstr "历史平均 GPA"
 
+#. On a course in the 'Required for' list: what it requires besides this page's course; {needs} is such as 'CHEM 344 and one of MATH 211, 221, or 217'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterAlso"
+msgstr "还需要 {needs}"
+
 #. What UW's course catalog says the course designation 'Humanities' (Breadth) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
@@ -1286,12 +1310,6 @@ msgstr "可以这样问"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.heading"
 msgstr "向你的 AI 助手询问成绩"
-
-#. Chip: that course is taken in the same semester as this one
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.sameTime"
-msgstr "同时修读"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -1497,6 +1515,12 @@ msgstr "按学年浏览"
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.byTerm"
 msgstr "按学期查看"
+
+#. Chip on a course in the 'Required for' list that may be taken in the same semester as this page's course
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterSameTimeOk"
+msgstr "可同时修读"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -2007,14 +2031,8 @@ msgstr "课程数据更新至{term}。"
 #. One line under the Where to start heading on a subject page
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.lineRequisite"
-msgstr "没有先修要求的课程，按有多少其他课程（直接或通过另一门课程）把它们列为先修要求排序。"
-
-#. One plain line under the Requisites heading, for first-years
-#. js-lingui-explicit-id
-#: src/features/course/course-requisites/course-requisites.messages.ts
-msgid "courseRequisites.gloss"
-msgstr "需要先修的课程，来自 UW 课程目录"
+msgid "whereToStart.lineOption"
+msgstr "没有先修要求的课程，按有多少其他课程（直接或通过另一门课程）把它们列为先修要求或选项之一排序。"
 
 #. Key under the GPA by term chart for the shaded Spring 2020 to Spring 2021 terms, when grading rules were different. Keep it short.
 #. js-lingui-explicit-id
@@ -2650,6 +2668,12 @@ msgstr "已有成绩"
 msgid "gradeChart.countGrades"
 msgstr "成绩数"
 
+#. Column header in GPA by term's table: how many A to F grades each term's GPA rests on.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.tableGrades"
+msgstr "成绩数"
+
 #. Row label for the compact grade distribution chart
 #. js-lingui-explicit-id
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
@@ -2814,6 +2838,12 @@ msgstr "我们如何使用信息"
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-humanities-arts"
 msgstr "人类文化、历史与价值观：文学、哲学、音乐、视觉艺术"
+
+#. Screen reader name of the checkbox on a course row of a requisites page, such as 'I've taken COMP SCI 300'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.checkCourse"
+msgstr "我已修过 {name}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
@@ -3481,6 +3511,12 @@ msgstr "报告中无人数"
 msgid "requisites.requiredForNone"
 msgstr "{year} 课程目录中没有课程把 {code} 列为先修要求。"
 
+#. Said when no course lists this one as a requisite and the Guide edition isn't known
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.requiredForNoneCatalog"
+msgstr "UW 课程目录中没有课程把 {code} 列为先修要求。"
+
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.noResults"
@@ -3611,6 +3647,12 @@ msgstr "未找到匹配的课程。"
 msgid "shortlist.addCourseNoResults"
 msgstr "未找到匹配的课程。"
 
+#. On a course in the 'Required for' list that requires nothing besides this page's course
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterNone"
+msgstr "没有其他先修要求"
+
 #. UW-Madison NR grade meaning.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -3709,6 +3751,12 @@ msgstr "非官方信息。选课前请查看<0>威斯康星大学麦迪逊分校
 msgid "prerequisites.exclusionsLabel"
 msgstr "已获得以下课程学分的学生不能选"
 
+#. The Guide's own phrase for courses whose credit keeps a student out of this one; {courses} is a list such as 'ECON 410' or 'COMP SCI 367 or 368'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.exclusionLine"
+msgstr "已获得 {courses} 学分的学生不能修读。"
+
 #. Footer line of prerequisites pages, before the line saying Madgrades isn't part of UW-Madison; links to UW's find an advisor page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -3788,17 +3836,23 @@ msgstr "当一门课的成绩多年来明显上升或下降时，在它的各学
 msgid "flagsPage.subtitle"
 msgstr "仅在此浏览器中开启，其他人看不到。"
 
-#. A clause of the requisites sentence for a long choice of courses in one subject, listed below it, such as 'one STAT course'
+#. Part of a requisites sentence: one course in a subject, with the first few options, such as 'one MATH course (MATH 320, 340, 341, or 3 others)'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.oneSubjectCourse"
-msgstr "一门 {subject} 课程"
+msgid "requisites.oneSubjectCourseOf"
+msgstr "一门 {subject} 课程（{options}）"
 
 #. One clause of the requisites sentence, as the Guide words a choice, such as 'one of COMP SCI 300 or 320'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.oneOf"
 msgstr "{options} 中的一门"
+
+#. Inside 'Also requires …': a choice, such as 'one of MATH 211, 221, or 217'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterOneOf"
+msgstr "{options} 之一"
 
 #. Label of a box of requisite options, any one of which counts
 #. js-lingui-explicit-id
@@ -3835,12 +3889,6 @@ msgstr "以下课程任选一门"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupOneOf"
 msgstr "任选一项：{options}"
-
-#. Chip: this course is one of several options in that requirement
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.oneOption"
-msgstr "可选之一"
 
 #. Line under the order heading on a major's page
 #. js-lingui-explicit-id
@@ -4272,7 +4320,7 @@ msgstr "报告 {term} 的数据问题"
 msgid "language.reportTranslation"
 msgstr "反馈翻译问题"
 
-#. Chip on a course that needs this one in every way, and the label of a box holding one required course
+#. Label of a requisites box holding one course or condition every student needs
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.required"
@@ -4320,12 +4368,6 @@ msgstr "先修要求"
 msgid "courseRequisites.heading"
 msgstr "先修要求"
 
-#. One side of the switch on a course's requisites page: the courses it lists as requisites, with how many
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.tab"
-msgstr "先修要求（{count}）"
-
 #. A fold that opens to the requisites of one course, such as 'What COMP SCI 300 needs'
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-chain-list/requisite-chain-list.messages.ts
@@ -4337,12 +4379,6 @@ msgstr "{code} 的先修要求"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.heading"
 msgstr "{code} 的先修要求"
-
-#. On a course row whose requisites the student's checked courses meet
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.requisitesMet"
-msgstr "已满足先修要求"
 
 #. Column heading in the graph: the requisites of the requisites
 #. js-lingui-explicit-id
@@ -4367,12 +4403,6 @@ msgstr "先修要求：{requisites}。"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.none"
 msgstr "先修要求：无。"
-
-#. Above a short bulleted list of a course's requisites, used instead of one sentence when they mix 'all of' and 'one of'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
-msgid "requisites.listLead"
-msgstr "先修要求：以下全部都需要。"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -4645,8 +4675,8 @@ msgstr "查看每门课程的要求，以及哪些课程要求它。勾选你修
 #. One line on the Labs page saying what the Where to start section on subject pages does
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartSummary"
-msgstr "查看一个学科中哪些课程不需要先修课程，并且通向最多的课程。"
+msgid "flagRegistry.whereToStartSummaryRequisites"
+msgstr "查看一个学科中哪些课程没有先修要求，并且是最多其他课程的前置课程。"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -4938,8 +4968,8 @@ msgstr "请放慢速度"
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
-msgid "flagRegistry.whereToStartAlt"
-msgstr "小课程卡片，显示每门课程通向多少门课程"
+msgid "flagRegistry.whereToStartAltBefore"
+msgstr "小型课程卡片，显示每门课程是多少门课程的前置课程"
 
 #. Line at the foot of a course's requisites page saying which terms the small grade charts cover, such as Fall 1996 to Spring 2026
 #. js-lingui-explicit-id
@@ -5422,6 +5452,12 @@ msgstr "主题"
 msgid "compare.differentYears"
 msgstr "两门课程涵盖的年份不同：{first} 为 {firstRange}，{second} 为 {secondRange}。"
 
+#. Screen reader name of the checkbox on a row for a standing, program or other condition, such as 'This applies to me: Graduate/professional standing'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.checkCondition"
+msgstr "这适用于我：{name}"
+
 #. Help bubble beside the enrollment chart's definition: why its numbers differ from the student counts in the grade charts above it
 #. js-lingui-explicit-id
 #: src/features/course/enrollment-history/enrollment-history.messages.ts
@@ -5549,6 +5585,12 @@ msgstr "开启"
 #: src/islands/compare-picker/compare-picker.messages.ts
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
+
+#. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyFew"
+msgstr "少于 {count} 个成绩"
 
 #. Course level band for numbers below 100
 #. js-lingui-explicit-id
@@ -5852,6 +5894,12 @@ msgstr "vs. 近 5 年"
 msgid "requisites.unclear"
 msgstr "我们无法完整读懂这些先修要求，所以无法替你核对。课程目录的原文在下方。"
 
+#. On a course page's Requisites section when Madgrades couldn't parse the Guide's requisites text
+#. js-lingui-explicit-id
+#: src/features/course/course-requisites/course-requisites.messages.ts
+msgid "courseRequisites.unclearCatalog"
+msgstr "我们无法完整读懂这门课程的先修要求。请在先修要求页面查看威斯康星大学麦迪逊分校课程目录（Guide）的原文。"
+
 #. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -6058,6 +6106,12 @@ msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学�
 msgid "privacy.summary2"
 msgstr "使用网站或 AI 连接器无需注册账号。"
 
+#. Above a short bulleted list of a course's requisites, used instead of one sentence when they mix 'all of' and 'one of'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
+msgid "requisites.listLeadNeed"
+msgstr "以下全部都需要："
+
 #. Above numbered boxes of requisites, each of which is needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -6080,6 +6134,12 @@ msgstr "你还需要"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.stillNeedEach"
 msgstr "你还需要每组各一项："
+
+#. On a course in the 'Required for' list, after a check mark: with this course and the ones checked, the student meets that course's requisites
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.laterMetRow"
+msgstr "你将满足先修要求"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -6106,3 +6166,9 @@ msgstr "你的助手读取的数据和本网站相同：注册办公室公开的
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.rightsTitle"
 msgstr "你的选择与权利"
+
+#. Key under GPA by term beside a tinted swatch: the terms in the chosen timeframe, drawn over a tint; terms outside it are dimmed. Keep it short.
+#. js-lingui-explicit-id
+#: src/ui/gpa-chart/gpa-chart.messages.ts
+msgid "gpaChart.keyWindow"
+msgstr "所选时间段"

@@ -41,6 +41,18 @@ function segmentProblems(page: Page): Promise<Problem[]> {
       const segments = [...group.children].filter(
         (el) => el.getBoundingClientRect().width > 0,
       );
+      // The look comes from ui/primitives/segmented (docs/DESIGN.md).
+      if (!group.classList.contains("segmented")) {
+        problems.push({ control, problem: "track lacks .segmented" });
+      }
+      for (const el of segments) {
+        if (!el.classList.contains("segment")) {
+          problems.push({
+            control,
+            problem: `"${el.textContent.trim()}" lacks .segment`,
+          });
+        }
+      }
       const rects = segments.map((el) => el.getBoundingClientRect());
       segments.forEach((el, i) => {
         const rect = rects[i];

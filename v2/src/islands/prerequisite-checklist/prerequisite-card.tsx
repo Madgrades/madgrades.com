@@ -25,10 +25,15 @@ export interface PrerequisiteCardProps {
         readonly checkLabel: string;
       }
     | undefined;
-  /** A chip beside the code, such as "Required". */
+  /** A chip beside the code, such as "Can be taken at the same time". */
   readonly chip?: string | undefined;
-  /** Marks the card green, with this line at its foot. */
-  readonly metLabel?: string | undefined;
+  /**
+   * A line at the card's foot saying where the course stands, in words and
+   * colour: met, partly met, or what it still needs.
+   */
+  readonly status?:
+    | { readonly state: "met" | "partial" | "open"; readonly text: string }
+    | undefined;
   readonly note?: string | undefined;
 }
 
@@ -42,7 +47,7 @@ export function PrerequisiteCard({
   card,
   tick,
   chip,
-  metLabel,
+  status,
   note,
 }: PrerequisiteCardProps) {
   const checked = tick?.checked === true;
@@ -79,8 +84,23 @@ export function PrerequisiteCard({
           <span className="pq-title">{card.title}</span>
         )}
         {note === undefined ? null : <span className="pq-note">{note}</span>}
-        {metLabel === undefined ? null : (
-          <span className="pq-met">{metLabel}</span>
+        {status === undefined || status.text === "" ? null : (
+          <span className={`pq-status is-${status.state}`} data-prereq-status>
+            {status.state === "met" ? <span aria-hidden="true">✓ </span> : null}
+            {status.state === "partial" ? (
+              // A half-filled circle; not every phone font has U+25D0.
+              <svg
+                className="pq-status-half"
+                viewBox="0 0 10 10"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="5" cy="5" r="4.25" />
+                <path d="M5 .75a4.25 4.25 0 0 1 0 8.5z" />
+              </svg>
+            ) : null}
+            {status.text}
+          </span>
         )}
       </span>
       {miniGradeChart(card.grades) === undefined ? (
@@ -92,7 +112,7 @@ export function PrerequisiteCard({
   );
   return (
     <div
-      className={`pq-card${tick === undefined ? "" : " is-tickable"}${checked ? " is-taken" : ""}${metLabel === undefined ? "" : " is-met"}`}
+      className={`pq-card${tick === undefined ? "" : " is-tickable"}${checked ? " is-taken" : ""}${status?.state === "met" ? " is-met" : ""}`}
       data-prereq-card={card.listing}
     >
       {body}

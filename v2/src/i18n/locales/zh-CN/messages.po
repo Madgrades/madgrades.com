@@ -2054,6 +2054,12 @@ msgstr "课程数据暂时无法获取，请稍后再试。"
 msgid "courseTags.sectionTitle"
 msgstr "课程详情"
 
+#. Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.courseNumber"
+msgstr "课程编号"
+
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -3285,11 +3291,6 @@ msgstr "级别"
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.level"
 msgstr "级别"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.level"
-msgstr "课程级别"
 
 #. One line under the 'L&S credit' group of search filters saying what L&S stands for.
 #. js-lingui-explicit-id

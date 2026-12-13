@@ -2054,6 +2054,12 @@ msgstr "Los datos de cursos no están disponibles ahora. Inténtalo de nuevo en 
 msgid "courseTags.sectionTitle"
 msgstr "Detalles del curso"
 
+#. Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.courseNumber"
+msgstr "Número de curso"
+
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -3284,11 +3290,6 @@ msgstr "Nivel"
 #. js-lingui-explicit-id
 #: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.level"
-msgstr "Nivel"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.level"
 msgstr "Nivel"
 
 #. One line under the 'L&S credit' group of search filters saying what L&S stands for.

@@ -6,7 +6,12 @@ export const searchFiltersMessages = {
     id: "searchFilters.instructors",
     message: "Instructors",
   },
-  level: /*i18n*/ { id: "searchFilters.level", message: "Level" },
+  courseNumber: /*i18n*/ {
+    id: "searchFilters.courseNumber",
+    message: "Course number",
+    comment:
+      "Heading of the search filter that picks courses by the hundreds of their number: 100s, 200s and so on up to 700+. Not the catalog's Level (Elementary, Intermediate, Advanced).",
+  },
   whenOffered: /*i18n*/ {
     id: "searchFilters.whenOffered",
     message: "When offered",

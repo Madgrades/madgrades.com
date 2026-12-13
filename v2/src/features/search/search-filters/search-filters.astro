@@ -64,86 +64,88 @@ const meanings = {
 ---
 
 <form class="search-filters" action="/search" method="get">
-  <div class="head">
-    <h2>{t(m.title)}</h2>
-    {clear !== undefined && (
-      <ClearLink
-        href={clear.href}
-        action={{ kind: "clear", count: clear.count }}
+  <div class="fields">
+    <div class="head">
+      <h2>{t(m.title)}</h2>
+      {clear !== undefined && (
+        <ClearLink
+          href={clear.href}
+          action={{ kind: "clear", count: clear.count }}
+        />
+      )}
+    </div>
+    {query !== "" && <input type="hidden" name="query" value={query} />}
+    {hidden.map(([key, value]) => (
+      <input type="hidden" name={key} value={value} />
+    ))}
+    <fieldset class="field">
+      <legend class="field-label">{t(m.sortBy)}</legend>
+      <ChoiceList type="radio" name="sort" choices={sorts} />
+    </fieldset>
+    <div class="field">
+      <span class="field-label">{t(m.subjects)}</span>
+      <EntitySelect
+        client:visible
+        kind="subject"
+        name="subjects"
+        selected={subjects}
+        labels={entitySelectLabels("subject", t(m.subjects))}
       />
+    </div>
+    <div class="field">
+      <span class="field-label">{t(m.instructors)}</span>
+      <EntitySelect
+        client:visible
+        kind="instructor"
+        name="instructors"
+        selected={instructors}
+        labels={entitySelectLabels("instructor", t(m.instructors))}
+      />
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">{t(m.courseNumber)}</legend>
+      <ChoiceList type="checkbox" name="level" choices={levels} look="pills" />
+    </fieldset>
+    <fieldset class="field">
+      <legend class="field-label field-label-tip">
+        <span>{t(m.whenOffered)}</span>
+        <HelpTip text={t(m.whenOfferedHelp)} align="start" />
+      </legend>
+      <ChoiceList type="radio" name="offering" choices={offerings} />
+    </fieldset>
+    {designationGroups.length > 0 && (
+      <fieldset class="field catalog-tags">
+        <legend class="field-label">{t(m.catalogTags)}</legend>
+        <div class="tag-groups">
+          {designationGroups.map((group) => (
+            <details class="tag-group" open={group.selected > 0}>
+              <summary class="tag-group-head">
+                <span class="choice-text">{group.label}</span>
+                {group.selected > 0 && (
+                  <span class="tag-group-count">
+                    {t(m.catalogTagsSelected, { count: group.selected })}
+                  </span>
+                )}
+                <span class="tag-group-chevron" aria-hidden="true">
+                  <Icon name="chevron-down" size={16} />
+                </span>
+              </summary>
+              {group.gloss !== undefined && (
+                <p class="tag-group-gloss">{group.gloss}</p>
+              )}
+              <ChoiceList
+                type="checkbox"
+                name="designation"
+                choices={group.options}
+                wrap
+              />
+            </details>
+          ))}
+        </div>
+        <SourceAttribution links={[meanings]} />
+      </fieldset>
     )}
   </div>
-  {query !== "" && <input type="hidden" name="query" value={query} />}
-  {hidden.map(([key, value]) => (
-    <input type="hidden" name={key} value={value} />
-  ))}
-  <fieldset class="field">
-    <legend class="field-label">{t(m.sortBy)}</legend>
-    <ChoiceList type="radio" name="sort" choices={sorts} />
-  </fieldset>
-  <div class="field">
-    <span class="field-label">{t(m.subjects)}</span>
-    <EntitySelect
-      client:visible
-      kind="subject"
-      name="subjects"
-      selected={subjects}
-      labels={entitySelectLabels("subject", t(m.subjects))}
-    />
-  </div>
-  <div class="field">
-    <span class="field-label">{t(m.instructors)}</span>
-    <EntitySelect
-      client:visible
-      kind="instructor"
-      name="instructors"
-      selected={instructors}
-      labels={entitySelectLabels("instructor", t(m.instructors))}
-    />
-  </div>
-  <fieldset class="field">
-    <legend class="field-label">{t(m.level)}</legend>
-    <ChoiceList type="checkbox" name="level" choices={levels} look="pills" />
-  </fieldset>
-  <fieldset class="field">
-    <legend class="field-label field-label-tip">
-      <span>{t(m.whenOffered)}</span>
-      <HelpTip text={t(m.whenOfferedHelp)} align="start" />
-    </legend>
-    <ChoiceList type="radio" name="offering" choices={offerings} />
-  </fieldset>
-  {designationGroups.length > 0 && (
-    <fieldset class="field catalog-tags">
-      <legend class="field-label">{t(m.catalogTags)}</legend>
-      <div class="tag-groups">
-        {designationGroups.map((group) => (
-          <details class="tag-group" open={group.selected > 0}>
-            <summary class="tag-group-head">
-              <span class="choice-text">{group.label}</span>
-              {group.selected > 0 && (
-                <span class="tag-group-count">
-                  {t(m.catalogTagsSelected, { count: group.selected })}
-                </span>
-              )}
-              <span class="tag-group-chevron" aria-hidden="true">
-                <Icon name="chevron-down" size={16} />
-              </span>
-            </summary>
-            {group.gloss !== undefined && (
-              <p class="tag-group-gloss">{group.gloss}</p>
-            )}
-            <ChoiceList
-              type="checkbox"
-              name="designation"
-              choices={group.options}
-              wrap
-            />
-          </details>
-        ))}
-      </div>
-      <SourceAttribution links={[meanings]} />
-    </fieldset>
-  )}
   <div class="actions">
     <button class="button button-primary apply" type="submit">
       {t(m.apply)}
@@ -157,10 +159,14 @@ const meanings = {
 </script>
 
 <style>
-  .search-filters {
+  .search-filters,
+  .fields {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .search-filters {
     padding: var(--space-4);
     background: var(--color-tint);
     border-radius: var(--radius-lg);
@@ -293,17 +299,11 @@ const meanings = {
   }
 
   @media (min-width: 768px) {
+    /* In the panel's flow, after every filter: nothing sits on the lists. */
     .actions {
-      position: sticky;
-      bottom: 0;
-      z-index: 2;
       margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
       padding: var(--space-3) var(--space-4) var(--space-4);
-      background: var(--color-tint);
       border-top: 1px solid var(--color-divider);
-      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-      box-shadow: 0 -4px 10px -6px rgb(0 0 0 / 0.1);
-      transition: box-shadow var(--duration-fast);
     }
 
     .search-filters[data-dirty="false"] .apply {
@@ -315,19 +315,28 @@ const meanings = {
     .search-filters[data-dirty="false"] .apply:hover {
       background: var(--color-surface-hover);
     }
-
-    .search-filters[data-dirty="true"] .actions {
-      box-shadow: 0 -6px 16px -6px rgb(0 0 0 / 0.14);
-    }
   }
 
   /* In the phone sheet, which has its own title: no outer card, no duplicate heading. */
+  /* The sheet's body is flush (FilterSheet), so the filters scroll in
+     their own box above Apply filters, which never covers them. */
   @media (max-width: 767px) and (scripting: enabled) {
     .search-filters {
+      flex: 1 1 auto;
+      gap: 0;
+      min-height: 0;
       padding: 0;
       background: none;
       border: 0;
       box-shadow: none;
+    }
+
+    .fields {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: var(--space-3) var(--space-4) var(--space-5);
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     h2 {
@@ -348,11 +357,9 @@ const meanings = {
     }
 
     .actions {
-      position: sticky;
-      bottom: calc(var(--space-5) * -1);
-      z-index: 1;
-      margin: var(--space-2) calc(var(--space-4) * -1) calc(var(--space-5) * -1);
-      padding: var(--space-3) var(--space-4) var(--space-4);
+      flex-shrink: 0;
+      padding: var(--space-3) var(--space-4)
+        calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
       background: var(--color-surface);
       border-top: 1px solid var(--color-divider);
     }

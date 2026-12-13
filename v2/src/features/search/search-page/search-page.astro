@@ -364,7 +364,12 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
   )}
   <div class="columns">
     <aside class="filters">
-      <FilterSheet id="search-filters" active={activeCount} bar={false}>
+      <FilterSheet
+        id="search-filters"
+        active={activeCount}
+        bar={false}
+        body="flush"
+      >
         <SearchFilters
           query={query.query}
           sorts={sorts.map((s) => ({

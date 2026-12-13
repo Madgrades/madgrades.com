@@ -1,10 +1,7 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { track } from "../../api/browser/analytics-events.ts";
-import {
-  createBrowserApi,
-  type BrowserApi,
-} from "../../api/browser/browser-api.ts";
+import type { BrowserApi } from "../../api/browser/browser-api.ts";
 import type { CourseSuggestion } from "../../domain/course/course.ts";
 import {
   gpaGrades,
@@ -26,6 +23,7 @@ import {
   overlayEntryOnTop,
   requestOverlayClose,
 } from "../../ui/primitives/overlay/overlay-history.ts";
+import { useCourseSuggestions } from "../course-suggestions/use-course-suggestions.ts";
 import pickerCss from "./compare-picker.css?inline";
 
 export interface ComparePickerLabels {
@@ -52,13 +50,6 @@ export interface ComparePickerProps {
   readonly onNavigate?: ((url: string) => void) | undefined;
 }
 
-type SearchState =
-  | { readonly kind: "idle" }
-  | { readonly kind: "loading" }
-  | { readonly kind: "ready"; readonly courses: readonly CourseSuggestion[] }
-  | { readonly kind: "failed" };
-
-const debounceMs = 80;
 const pickerLimit = 8;
 
 function courseCodeLabel(course: CourseSuggestion): string {
@@ -163,30 +154,22 @@ export function ComparePicker({
   const [mode, setMode] = useState<ComparePickerMode>(defaultCompareMode);
   const [fallbackHref, setFallbackHref] = useState(defaultFallbackHref);
   const [query, setQuery] = useState("");
-  const [state, setState] = useState<SearchState>({ kind: "idle" });
   const [active, setActive] = useState(-1);
+  const { state, search, cancel, reset } = useCourseSuggestions({
+    limit: pickerLimit,
+    client,
+    onSettle: (found) => {
+      setActive(found !== undefined && found.length > 0 ? 0 : -1);
+    },
+  });
 
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const requestRef = useRef<AbortController | undefined>(undefined);
-  const clientRef = useRef<BrowserApi | undefined>(client);
 
   // The sheet is closed until a click, so the picker's styles stay out of every
   // course page's inline CSS (the 20 KB budget) and arrive with the island.
   useEffect(() => {
     ensurePickerStyles();
-  }, []);
-
-  useEffect(() => {
-    clientRef.current = client;
-  }, [client]);
-
-  useEffect(() => {
-    return () => {
-      clearTimeout(timerRef.current);
-      requestRef.current?.abort();
-    };
   }, []);
 
   /** The shell's dialog this picker is drawn in. */
@@ -202,12 +185,10 @@ export function ComparePicker({
       readonly nextHeading: string;
       readonly nextFallbackHref: string;
     }) {
-      clearTimeout(timerRef.current);
-      requestRef.current?.abort();
+      reset();
       setMode(options.nextMode);
       setFallbackHref(options.nextFallbackHref);
       setQuery("");
-      setState({ kind: "idle" });
       setActive(-1);
       track({
         name: "compare_open",
@@ -252,8 +233,7 @@ export function ComparePicker({
     // The shell closes the sheet (Back, Escape, the backdrop or its close
     // button); a search still running is dropped with it.
     const onClose = () => {
-      clearTimeout(timerRef.current);
-      requestRef.current?.abort();
+      cancel();
       setActive(-1);
     };
     document.addEventListener("click", onDocumentClick);
@@ -271,52 +251,24 @@ export function ComparePicker({
       document.removeEventListener("click", onDocumentClick);
       dialog?.removeEventListener("close", onClose);
     };
-  }, [defaultHeading, defaultFallbackHref]);
+  }, [defaultHeading, defaultFallbackHref, cancel, reset]);
 
   const courses = state.kind === "ready" ? state.courses : [];
   const listId = `${id}-list`;
   const optionId = (index: number) => `${id}-opt-${String(index)}`;
 
   function runSearch(text: string) {
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
-    const trimmed = text.trim();
-    if (trimmed === "") {
-      setState({ kind: "idle" });
+    search(text);
+    if (text.trim() === "") {
       setActive(-1);
-      return;
     }
-    setState({ kind: "loading" });
-    timerRef.current = setTimeout(() => {
-      const controller = new AbortController();
-      requestRef.current = controller;
-      clientRef.current ??= createBrowserApi();
-      void clientRef.current
-        .suggest(trimmed, controller.signal, pickerLimit)
-        .then(
-          (result) => {
-            if (controller.signal.aborted) {
-              return;
-            }
-            setState({ kind: "ready", courses: result.courses });
-            setActive(result.courses.length > 0 ? 0 : -1);
-          },
-          () => {
-            if (!controller.signal.aborted) {
-              setState({ kind: "failed" });
-              setActive(-1);
-            }
-          },
-        );
-    }, debounceMs);
   }
 
   function pick(course: CourseSuggestion) {
     if (excludeCodes.includes(course.code)) {
       return;
     }
-    clearTimeout(timerRef.current);
-    requestRef.current?.abort();
+    cancel();
     const destination = buildPickerDestinationUrl({
       mode,
       picked: { code: course.code, title: course.title },

@@ -21,6 +21,34 @@ export interface CourseCues {
 export type Offering =
   "every-term" | "fall" | "spring" | "summer" | "occasionally";
 
+/** The words for each Offering, in the page's language. */
+export interface OfferingLabels {
+  readonly everyTerm: string;
+  readonly fallOnly: string;
+  readonly springOnly: string;
+  readonly summerOnly: string;
+  readonly occasionally: string;
+}
+
+/** How often a course runs, in words. */
+export function offeringLabel(
+  offering: Offering,
+  labels: OfferingLabels,
+): string {
+  switch (offering) {
+    case "every-term":
+      return labels.everyTerm;
+    case "fall":
+      return labels.fallOnly;
+    case "spring":
+      return labels.springOnly;
+    case "summer":
+      return labels.summerOnly;
+    case "occasionally":
+      return labels.occasionally;
+  }
+}
+
 /**
  * "Every term" when it ran in at least 2 of the 3 falls and 2 of the 3
  * springs; one season when only that season is regular with 0 in the other

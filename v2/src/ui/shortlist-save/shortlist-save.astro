@@ -3,6 +3,7 @@
 // Hidden when JavaScript is off, since the shortlist lives in localStorage.
 import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
+import "../primitives/save-pill/save-pill.css";
 import { shortlistSaveMessages as m } from "./shortlist-save.messages.ts";
 
 interface Props {
@@ -25,7 +26,7 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
 
 <button
   type="button"
-  class:list={["shortlist-save", { compact, "icon-only": iconOnly }]}
+  class:list={["save-pill shortlist-save", { compact, "icon-only": iconOnly }]}
   data-shortlist-save={code}
   data-text-save={saveText}
   data-text-saved={savedText}
@@ -160,65 +161,19 @@ const announcedRemoved = t(m.announcedRemoved, { course: courseTitle });
 </script>
 
 <style>
+  /* The Save pill (ui/primitives/save-pill) at the course page's size. */
   .shortlist-save {
     position: relative;
     z-index: 1;
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
     gap: 0.35rem;
     min-height: 40px;
     padding: 0 0.85rem;
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    line-height: 1;
-    color: var(--color-text-muted);
-    background: var(--color-tint);
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast),
-      transform var(--duration-fast);
-  }
-
-  .shortlist-save:hover:not(:disabled) {
-    color: var(--color-text);
-    background: var(--color-button-hover);
-  }
-
-  .shortlist-save:active:not(:disabled) {
-    opacity: 0.8;
-    transform: scale(0.98);
-  }
-
-  .shortlist-save[aria-pressed="true"] {
-    color: var(--color-link-accent);
-    background: var(--color-accent-soft);
-  }
-
-  .shortlist-save[aria-pressed="true"]:hover {
-    color: var(--color-link-accent);
-    background: var(--color-accent-soft);
-    opacity: 0.9;
-  }
-
-  .shortlist-save:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
   }
 
   .shortlist-save.compact {
     min-height: 36px;
     padding: 0 0.7rem;
-    font-size: var(--font-size-xs);
+    --save-pill-font-size: var(--font-size-xs);
   }
 
   .shortlist-save.icon-only {

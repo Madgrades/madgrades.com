@@ -1,3 +1,4 @@
+import "../../ui/primitives/save-pill/save-pill.css";
 import { fillTemplate } from "../../i18n/fill-template.ts";
 import {
   bookmarkFilledShape,
@@ -45,7 +46,9 @@ export function ShortlistBookmarkButton({
     <button
       type="button"
       className={
-        compact ? "shortlist-bookmark-btn is-compact" : "shortlist-bookmark-btn"
+        compact
+          ? "save-pill shortlist-bookmark-btn is-compact"
+          : "save-pill shortlist-bookmark-btn"
       }
       data-shortlist-bookmark={code}
       aria-pressed={isSaved ? "true" : "false"}

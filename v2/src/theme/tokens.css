@@ -120,6 +120,10 @@
   /* The beta banner on a phone: one 44px row and its 1px border. */
   --beta-banner-height-phone: 32px;
   --duration-fast: 160ms;
+  /* A pill button's fade between rest, hover and press. */
+  --transition-press:
+    background-color var(--duration-fast), color var(--duration-fast),
+    opacity var(--duration-fast), transform var(--duration-fast);
 }
 
 :root[data-theme="dark"] {

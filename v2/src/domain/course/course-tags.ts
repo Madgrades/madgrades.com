@@ -24,6 +24,84 @@ export interface CatalogDesignation {
   readonly value: string;
   /** Whether it holds for some sections only. */
   readonly someSections: boolean;
+  /**
+   * The API's slug for it, such as "core-gened/social-and-behavioral-science",
+   * which names its list of courses; never computed here.
+   */
+  readonly slug: string | undefined;
+}
+
+/** The plain word for each Course Designation category a page shows. */
+export type DesignationLabelKey =
+  | "genEd"
+  | "breadth"
+  | "level"
+  | "lsCredit"
+  | "communication"
+  | "quantitativeReasoning"
+  | "ethnicStudies"
+  | "language"
+  | "honors"
+  | "graduate"
+  | "workplace";
+
+/**
+ * Those words in the page's language, plus the L&S credit designation's
+ * value, which the catalog prints as a name rather than a sentence.
+ */
+export type DesignationTexts = Readonly<
+  Record<DesignationLabelKey | "lsCreditValue", string>
+>;
+
+const labelKeys: Readonly<Record<string, DesignationLabelKey | undefined>> = {
+  "Core GenEd": "genEd",
+  Breadth: "breadth",
+  Level: "level",
+  "L&S Credit": "lsCredit",
+  "Ethnic St": "ethnicStudies",
+  "Frgn Lang": "language",
+  Honors: "honors",
+  "Grad 50%": "graduate",
+  Workplace: "workplace",
+};
+
+/**
+ * A designation's plain label and value, as a course page's row shows them:
+ * "Gen Ed" and "Social & Behavioral Science" for Core GenEd: Social &
+ * Behavioral Science. A category with no plain word keeps its printed name.
+ */
+export function designationLabel(
+  { category, value }: Pick<CatalogDesignation, "category" | "value">,
+  texts: DesignationTexts,
+): { readonly label: string; readonly value: string } {
+  // The catalog prints Communication and Quantitative Reasoning under one
+  // category ("Comm QR"); each reads as its own requirement.
+  const key =
+    category === "Comm QR"
+      ? value.startsWith("Quantitative")
+        ? "quantitativeReasoning"
+        : "communication"
+      : labelKeys[category];
+  return {
+    label: key === undefined ? category : texts[key],
+    value: category === "L&S Credit" ? texts.lsCreditValue : value,
+  };
+}
+
+/**
+ * A catalog designation as a list of courses: every course whose Course
+ * Designation line in the newest Guide has it, such as Core GenEd: Social &
+ * Behavioral Science.
+ */
+export interface DesignationList {
+  /** The API's slug, which `/search?designation=` takes. */
+  readonly slug: string;
+  /** Its category as the Guide prints it, such as "Core GenEd". */
+  readonly category: string;
+  /** Its value as the Guide prints it, such as "Social & Behavioral Science". */
+  readonly value: string;
+  /** How many courses the newest Guide gives it. */
+  readonly courseCount: number;
 }
 
 /** A course's Course Designation line in the newest Guide. */
@@ -49,6 +127,12 @@ export function guideCourseUrl(catalogCode: string): string {
 
 /** The Registrar's page on the Degree Audit Reporting System. */
 export const darsUrl = "https://registrar.wisc.edu/dars/";
+
+/**
+ * The PDF of the Guide's course catalog in use now, which the lists of
+ * courses by designation come from.
+ */
+export const currentGuidePdfUrl = "https://guide.wisc.edu/pdf/courses.pdf";
 
 /** The Guide's PDF, opened at the page that prints the line when known. */
 export function guidePdfHref(line: CatalogDesignations): string {

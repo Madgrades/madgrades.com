@@ -17,6 +17,5 @@ export const searchFiltersMessages = {
     comment:
       "Help tooltip beside the When offered filter explaining the window used to classify cadence labels.",
   },
-  clear: /*i18n*/ { id: "searchFilters.clear", message: "Clear" },
   apply: /*i18n*/ { id: "searchFilters.apply", message: "Apply filters" },
 };

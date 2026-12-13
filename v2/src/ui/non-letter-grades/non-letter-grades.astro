@@ -54,11 +54,6 @@ const {
 const entries =
   nonLetter.kind === "some" ? nonLetterEntries(nonLetter.counts, afTotal) : [];
 const total = nonLetter.kind === "some" ? nonLetterTotal(nonLetter.counts) : 0;
-const topGrade = entries.reduce<(typeof entries)[number] | undefined>(
-  (best, entry) =>
-    best === undefined || entry.count > best.count ? entry : best,
-  undefined,
-)?.grade;
 
 const comparisonEntries =
   comparison?.nonLetter.kind === "some"
@@ -113,12 +108,11 @@ const minifiedCss = minifyCss(nonLetterGradesCss);
           // As long as its labelled share of all grades, on a 0 to 100%
           // track (#726), like the A to F chart's bars.
           const widthPct = Math.round(entry.shareOfAll * 1000) / 10;
-          const isTop = entry.grade === topGrade;
           const meaning = t(nonLetterNameMessage[entry.grade]);
           const definition = t(nonLetterDefinitionMessage[entry.grade]);
           const tipId = `${tipPrefix}-exp-${entry.grade}`;
           return (
-            <li class:list={["bar-row", { top: isTop }]}>
+            <li class="bar-row">
               <div class="row-label">
                 <button
                   type="button"
@@ -136,10 +130,7 @@ const minifiedCss = minifyCss(nonLetterGradesCss);
                 </span>
               </div>
               <div class="bar-track" aria-hidden="true">
-                <span
-                  class:list={["bar-fill", { top: isTop }]}
-                  style={`width:${String(widthPct)}%`}
-                />
+                <span class="bar-fill" style={`width:${String(widthPct)}%`} />
               </div>
               <div class="row-value">
                 <strong>{formatPercent(entry.shareOfAll)}</strong>

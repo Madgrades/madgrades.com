@@ -25,17 +25,29 @@ const line = {
   archiveUrl: "https://example.org/courses.pdf",
   page: 811,
   designations: [
-    { category: "Breadth", value: "Physical Science", someSections: false },
-    { category: "Level", value: "Advanced", someSections: false },
+    {
+      category: "Breadth",
+      value: "Physical Science",
+      someSections: false,
+      slug: "breadth/physical-science",
+    },
+    {
+      category: "Level",
+      value: "Advanced",
+      someSections: false,
+      slug: undefined,
+    },
     {
       category: "L&S Credit",
       value: "L&S Liberal Arts and Science",
       someSections: false,
+      slug: undefined,
     },
     {
       category: "Honors",
       value: "Honors Optional (%)",
       someSections: true,
+      slug: undefined,
     },
   ],
 };
@@ -62,7 +74,7 @@ describe("CourseTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>Course details</h2>");
+    expect(html).toMatch(/<h2[^>]*>Course details<\/h2>/);
     const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
     expect(labels).toEqual([
       "Size",
@@ -72,9 +84,11 @@ describe("CourseTags", () => {
       "Honors",
     ]);
     // Each value on its own line, with the catalog's meaning under it.
+    // A value the API names a list for links to it; the note stays text.
     expect(html).toContain(
-      '<span>Physical Science</span> <span class="course-tag-gloss">The physical world',
+      '<a class="course-tag-list" href="/search?designation=breadth%2Fphysical-science">Physical Science</a> <span class="course-tag-gloss">The physical world',
     );
+    expect(html).toContain("<span>Advanced</span>");
     expect(html).toContain("Honors Optional (%) (some sections)");
     expect(html).not.toContain("stat-badge");
     // The rank's row comes first; the disclaimer and source line come last.
@@ -149,7 +163,7 @@ describe("CourseTags", () => {
     const html = await withLocale("zh-CN", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>课程详情</h2>");
+    expect(html).toMatch(/<h2[^>]*>课程详情<\/h2>/);
     expect(html).toContain("级别");
     expect(html).toContain("出自 UW 2026\u2060–\u206027 课程目录，第 811 页");
     expect(html).toContain("DARS");

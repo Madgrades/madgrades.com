@@ -52,6 +52,7 @@ import {
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import InstructorTimeline from "../instructor-timeline/instructor-timeline.astro";
 import { instructorPageMessages as m } from "./instructor-page.messages.ts";
@@ -251,7 +252,7 @@ const courseDetail = (c: InstructorCourse) => {
     <p class="no-grades">{t(m.noGrades)}</p>
   ) : (
     <section class="courses">
-      <h2>{t(m.courses)}</h2>
+      <SectionHeader title={t(m.courses)} class="courses-head" />
       {hasMoreCourses && (
         <input
           id={coursesExpandId}
@@ -495,12 +496,8 @@ const courseDetail = (c: InstructorCourse) => {
     min-width: 0;
   }
 
-  .courses h2 {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    color: var(--color-heading);
+  .courses > :global(.courses-head) {
+    margin-bottom: 0;
   }
 
   .course-list {
@@ -601,10 +598,6 @@ const courseDetail = (c: InstructorCourse) => {
 
     h1 {
       font-size: 2.1rem;
-    }
-
-    .courses h2 {
-      font-size: var(--font-size-lg);
     }
 
     .courses-more-toggle {

@@ -13,7 +13,7 @@ export interface CardData {
   /** Its A to F grades, drawn as the mini grade chart. */
   readonly grades: Grades;
   /**
-   * Names the chart's most common grade and its count of grades, or says
+   * Gives each grade's share and the count of grades, or says
    * "No grades", shown in the chart's place, when the course has none.
    */
   readonly barsLabel: string;
@@ -50,6 +50,7 @@ export interface ChecklistLabels {
   /** The panels' headings. */
   readonly requisitesHeading: string;
   readonly checkHint: string;
+  /** Unticks every course: "Clear ({count})", filled in the browser. */
   readonly clear: string;
   /** Box labels: one course or condition, a choice, a set. */
   readonly required: string;
@@ -141,6 +142,8 @@ export type RequirementSection =
 
 export interface ChecklistProps {
   readonly labels: ChecklistLabels;
+  /** The page's language, for numbers the island writes. */
+  readonly locale: string;
   /** What a tick on the page's own course is stored as. */
   readonly courseKey: string;
   readonly requirement: RequirementSection;

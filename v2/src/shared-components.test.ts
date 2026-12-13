@@ -48,14 +48,10 @@ const styled = sourceFiles(/(\.(astro|tsx|css)|-css\.ts)$/);
 // ui/icon (`Icon`, `iconMarkup`), so every icon on the site draws the same.
 const iconSvg = /<svg\b[^>]*viewBox="0 0 24 24"/g;
 
-/** Islands that draw icons by hand; islands can't import ui/ yet. */
+/** Islands that draw icons by hand instead of islands/icon. */
 const knownIconForks: Readonly<Record<string, number>> = {
   "islands/compare-picker/compare-picker.tsx": 2,
-  "islands/entity-select/entity-select.tsx": 1,
-  "islands/option-select/option-select.tsx": 1,
   "islands/search-box/search-box.tsx": 6,
-  "islands/shortlist-compare/shortlist-add-course.tsx": 1,
-  "islands/shortlist-compare/shortlist-bookmark-button.tsx": 1,
   "islands/shortlist-compare/shortlist-columns.tsx": 2,
   "islands/shortlist-compare/shortlist-compare.tsx": 9,
 };
@@ -175,8 +171,8 @@ describe("shared components", () => {
   it.each([
     [
       "icons outside ui/icon",
-      // The island close button draws ui/primitives' close shape.
-      markup.filter((file) => !file.startsWith("islands/close-button/")),
+      // The island icon draws ui/primitives' shapes.
+      markup.filter((file) => !file.startsWith("islands/icon/")),
       countOf(iconSvg),
       knownIconForks,
       "ui/icon",

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SuggestResult } from "../../../domain/course/course.ts";
-import {
-  suggestionsWithDesignations,
-  wantsDesignations,
-} from "./designation-suggestions.ts";
+import type { SuggestResult } from "../../domain/course/course.ts";
+import { suggestionsFor, wantedGroups } from "./labs-suggestions.ts";
 
 const result: SuggestResult = {
   courses: [],
@@ -17,27 +14,49 @@ const result: SuggestResult = {
       courseCount: 691,
     },
   ],
+  majors: {
+    majors: [
+      {
+        slug: "computer-sciences-bs",
+        name: "Computer Sciences, BS",
+        degree: "BS",
+        school: "College of Letters & Science",
+        page: undefined,
+      },
+    ],
+    lead: true,
+  },
 };
 
-describe("wantsDesignations", () => {
+describe("wantedGroups", () => {
   it("follows the box's ask alone, since the answer is cached by URL", () => {
-    expect(wantsDesignations(new URLSearchParams("query=gen+ed&lists=1"))).toBe(
-      true,
-    );
-    expect(wantsDesignations(new URLSearchParams("query=gen+ed"))).toBe(false);
-    expect(wantsDesignations(new URLSearchParams("lists=yes"))).toBe(false);
+    expect(
+      wantedGroups(new URLSearchParams("query=gen+ed&lists=1&majors=1")),
+    ).toEqual({ designations: true, majors: true });
+    expect(wantedGroups(new URLSearchParams("query=gen+ed"))).toEqual({
+      designations: false,
+      majors: false,
+    });
+    expect(wantedGroups(new URLSearchParams("lists=yes&majors=on"))).toEqual({
+      designations: false,
+      majors: false,
+    });
   });
 });
 
-describe("suggestionsWithDesignations", () => {
-  it("keeps the API's designations beside the other groups when wanted", () => {
-    expect(suggestionsWithDesignations(result, true)).toBe(result);
+describe("suggestionsFor", () => {
+  it("keeps the API's Labs groups beside the other groups when wanted", () => {
+    expect(
+      suggestionsFor(result, { designations: true, majors: true }),
+    ).toEqual(result);
   });
 
-  it("drops them otherwise and keeps everything else", () => {
-    expect(suggestionsWithDesignations(result, false)).toEqual({
-      ...result,
-      designations: [],
-    });
+  it("drops each one not wanted and keeps everything else", () => {
+    expect(
+      suggestionsFor(result, { designations: false, majors: true }),
+    ).toEqual({ ...result, designations: [] });
+    expect(
+      suggestionsFor(result, { designations: true, majors: false }),
+    ).toEqual({ ...result, majors: undefined });
   });
 });

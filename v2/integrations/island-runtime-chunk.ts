@@ -10,7 +10,7 @@ import type { AstroIntegration } from "astro";
  * island's own CSS is written into the page.
  */
 const runtime =
-  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|vite\/preload-helper)/;
+  /^(?!.*\.css(?:\?|$)).*(?:\/node_modules\/preact\/|\/src\/api\/browser\/|\/src\/domain\/|\/src\/ui\/primitives\/|\/src\/islands\/close-button\/|\/src\/i18n\/format\.ts|vite\/preload-helper)/;
 
 /**
  * Puts the code every island shares into one chunk. Rolldown otherwise

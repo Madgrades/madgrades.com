@@ -53,6 +53,29 @@ describe("DirectoryRow", () => {
     expect(html).not.toContain("GPA");
   });
 
+  it("runs a course code into a wrapping name, keeping its note", async () => {
+    const container = await AstroContainer.create();
+    const html = await withLocale("en", () =>
+      container.renderToString(DirectoryRow, {
+        props: {
+          name: "Calculus and Analytic Geometry 1",
+          code: "MATH 221",
+          href: "/courses/abcd/calculus",
+          grades: sampleGrades,
+          note: "Also listed as E C E 221",
+          inlineCode: true,
+        },
+      }),
+    );
+    expect(html).toContain("inline-code");
+    expect(html).toMatch(
+      /class="inline-label[^"]*"[^>]*>\s*<span class="code course-code[^"]*"[^>]*>MATH 221/,
+    );
+    expect(html).toMatch(/class="name[^"]*"/);
+    expect(html).toContain("Also listed as E C E 221");
+    expect(html).not.toContain("GPA");
+  });
+
   it("says how many courses and when last taught under the name", async () => {
     const container = await AstroContainer.create();
     const render = (activity: unknown) =>

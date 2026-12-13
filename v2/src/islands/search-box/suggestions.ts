@@ -74,18 +74,6 @@ export const quickPickQueries = [
   "MATH 340",
 ] as const;
 
-/** Compact number formatting for dense browser UI labels, such as `11.1K`. */
-const compactNumber = new Intl.NumberFormat("en", {
-  notation: "compact",
-  maximumSignificantDigits: 3,
-});
-
-export function formatCompact(value: number): string {
-  return value < 1000
-    ? Math.round(value).toLocaleString("en")
-    : compactNumber.format(value);
-}
-
 /** Substitutes a formatted count into a server-translated template string. */
 export function fillCount(template: string, count: string): string {
   return template.replace("{count}", count);

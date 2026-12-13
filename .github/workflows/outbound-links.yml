@@ -1,21 +1,20 @@
-# Daily check that every link the v2 site renders to another host still
-# answers: v2/scripts/link-check.ts loads about 200 of the beta's course,
+# Check that every link the v2 site renders to another host still answers:
+# v2/scripts/link-check.ts loads about 200 of the beta's course,
 # prerequisites, major, subject and instructor pages with every Labs
 # experiment on, then requests each distinct outbound link once, a second
 # apart, never guide.wisc.edu. A dead link fails the run and opens or
 # updates the one issue titled "Dead outbound links"; a run with none closes
 # it.
 #
-# It runs on a GitHub-hosted runner, as the required v2 jobs do: this
-# repository is public, so they cost nothing (docs/DECISIONS.md), no
-# self-hosted runner is registered yet, and a hosted runner keeps the
-# check's page loads off a network people share with the API's limits
-# (docs/TESTING.md, "Checks against the beta").
+# Run by hand only: hosted runners are for jobs started by hand (CLAUDE.md,
+# "CI minutes"), and no self-hosted runner is registered yet. Once one is,
+# move the job to it and turn the daily schedule below back on.
 name: Outbound links
 
 on:
-  schedule:
-    - cron: "17 13 * * *"
+  # Daily, once the self-hosted runner is registered:
+  # schedule:
+  #   - cron: "17 13 * * *"
   workflow_dispatch:
 
 permissions: {}

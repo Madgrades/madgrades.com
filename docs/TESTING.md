@@ -18,7 +18,7 @@ local before done (only the relevant ones), CI on every PR, CI with the
 | Page screenshots | visual regressions against today's site, both looks | `SHOTS_DIR=<dir> npm run e2e -- screenshots` | local for UI changes |
 | Performance budgets | page weight, LCP, CLS, TBT, TTFB | `npm run budgets` (CI); `npm run lighthouse` (local, needs the API) | budgets every PR; Lighthouse before merge of UI changes |
 | Server render times | a page that renders slowly on a cache miss | `npm run build && npm run perf` (starts api-v2 in Docker) | every PR, on the self-hosted runner once one is registered (`PERF_RUNNER`) |
-| Outbound links | links to other sites that answer 4xx, 5xx or nothing, on about 200 sampled beta pages with every Labs experiment on; never requests guide.wisc.edu | `node scripts/link-check.ts [--pages 20]` (one request a second) | daily (`.github/workflows/outbound-links.yml`), which opens or updates the "Dead outbound links" issue and closes it once all pass |
+| Outbound links | links to other sites that answer 4xx, 5xx or nothing, on about 200 sampled beta pages with every Labs experiment on; never requests guide.wisc.edu | `node scripts/link-check.ts [--pages 20]` (one request a second) | by hand on a hosted runner (`.github/workflows/outbound-links.yml`; daily once the self-hosted runner is registered), which opens or updates the "Dead outbound links" issue and closes it once all pass |
 
 ## The hermetic stack
 

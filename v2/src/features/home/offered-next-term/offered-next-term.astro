@@ -8,7 +8,7 @@ import { termName } from "../../../i18n/term-name.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { PopularSubject } from "../load-home.ts";
 import { offeredNextTermMessages as m } from "./offered-next-term.messages.ts";
-import "../../../ui/primitives/chip/chip.css";
+import SubjectLinkChips from "../../../ui/subject-link-chips/subject-link-chips.astro";
 
 interface Props {
   nextTerm: Term | undefined;
@@ -33,24 +33,16 @@ const visibleSubjects = subjects.slice(0, 6);
           href: `/search${queryString({ term: nextTerm.code })}`,
         }}
       />
-      <ul class="chip-list">
-        {visibleSubjects.map((subject) => (
-          <li>
-            <a
-              class="chip-link"
-              href={`/search${queryString({
-                subjects: [subject.code],
-                term: nextTerm.code,
-              })}`}
-            >
-              <span class="chip-link-code course-code">
-                {subject.abbreviation}
-              </span>
-              <span class="chip-link-name">{subject.name}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SubjectLinkChips
+        subjects={visibleSubjects.map((subject) => ({
+          abbreviation: subject.abbreviation,
+          name: subject.name,
+          href: `/search${queryString({
+            subjects: [subject.code],
+            term: nextTerm.code,
+          })}`,
+        }))}
+      />
     </section>
   )}
 

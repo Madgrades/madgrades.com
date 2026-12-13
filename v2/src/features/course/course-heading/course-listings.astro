@@ -1,0 +1,82 @@
+---
+// A course's listings in small red capitals, as the course heading and each
+// compared course's card show them; listings past the first few fold under
+// "+N more". No wrapper: the parent lays them out in its own row (the
+// compare card puts its swatch first).
+import { t } from "../../../i18n/i18n.ts";
+import type { HeadingListings } from "../course-page/course-labels.ts";
+import { courseHeadingMessages as m } from "./course-heading.messages.ts";
+import CourseListing from "./course-listing.astro";
+
+interface Props {
+  listings: HeadingListings;
+}
+const { listings } = Astro.props;
+---
+
+{[listings.main, ...listings.also].map((listing) => (
+  <CourseListing listing={listing} />
+))}
+{listings.more.length > 0 && (
+  <details class="listings-more" data-print-expand>
+    <summary class="listings-more-toggle" data-print-hide>
+      {t(m.more, { count: listings.more.length })}
+    </summary>
+    <span class="listings-more-panel">
+      {listings.more.map((listing) => (
+        <CourseListing listing={listing} />
+      ))}
+    </span>
+  </details>
+)}
+
+<style is:global>
+  .listing {
+    color: var(--color-link-accent);
+  }
+  .listing a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+  }
+  .listing a:hover {
+    text-decoration-color: currentColor;
+  }
+  .listings-more,
+  .listings-more-panel {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+  .listings-more-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    list-style: none;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+  }
+  .listings-more-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .listings-more-toggle:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+  .listings-more-toggle:active {
+    opacity: 0.7;
+  }
+  .listings-more-panel .listing,
+  .listings-more-panel .listing .number {
+    color: var(--color-text-muted);
+  }
+</style>

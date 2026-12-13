@@ -22,3 +22,14 @@ defineGolden({
     await page.locator("#sources-course-2").waitFor({ state: "visible" });
   },
 });
+
+// A course with more listings than the card shows folds the rest under
+// "+N more", the course heading's toggle; opened here so both show.
+defineGolden({
+  name: "course-comparison-more-listings",
+  path: "/courses/qtum?compareWith=gmup",
+  selector: ".summary-card >> nth=0",
+  prepare: async (page) => {
+    await page.locator(".summary-card").first().locator("summary").click();
+  },
+});

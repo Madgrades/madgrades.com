@@ -10,16 +10,16 @@ import {
   type Timeframe,
   type TimeframeAvailability,
 } from "../../../domain/terms/timeframe.ts";
-import type { HeadingListings, Listing } from "../course-page/course-labels.ts";
+import type { HeadingListings } from "../course-page/course-labels.ts";
 import { formatCompactCount, formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import type { FootnoteRef } from "../../../domain/share/footnote-mark.ts";
 import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
+import CourseListings from "./course-listings.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
 import ShortlistSave from "../../../ui/shortlist-save/shortlist-save.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
-import { subjectPath } from "../../../domain/url/entity-path.ts";
 import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
 interface Props {
@@ -63,70 +63,12 @@ const {
   saveCode,
   footnote,
 } = Astro.props;
-
-/** "COMP SCI 577" as its subject and its number. */
-function parts(listing: Listing): { subject: string; number: string } {
-  const cut = listing.label.lastIndexOf(" ");
-  return cut < 0
-    ? { subject: listing.label, number: "" }
-    : {
-        subject: listing.label.slice(0, cut),
-        number: listing.label.slice(cut + 1),
-      };
-}
 ---
 
 <header class="course-heading">
   <div class="top-row">
     <div class="listings">
-      {[listings.main, ...listings.also].map((listing) => {
-        const { subject, number } = parts(listing);
-        return (
-          <span class="listing course-code">
-            {listing.subject === undefined ? (
-              <span>{subject}</span>
-            ) : (
-              <a
-                href={
-                  listing.subjectHref ?? subjectPath({ code: listing.subject })
-                }
-              >
-                {subject}
-              </a>
-            )}{" "}
-            <span class="number">{number}</span>
-          </span>
-        );
-      })}
-      {listings.more.length > 0 && (
-        <details class="more-listings" data-print-expand>
-          <summary class="more" data-print-hide>
-            {t(m.more, { count: listings.more.length })}
-          </summary>
-          <span class="more-panel">
-            {listings.more.map((listing) => {
-              const { subject, number } = parts(listing);
-              return (
-                <span class="listing course-code">
-                  {listing.subject === undefined ? (
-                    <span>{subject}</span>
-                  ) : (
-                    <a
-                      href={
-                        listing.subjectHref ??
-                        subjectPath({ code: listing.subject })
-                      }
-                    >
-                      {subject}
-                    </a>
-                  )}{" "}
-                  <span class="number">{number}</span>
-                </span>
-              );
-            })}
-          </span>
-        </details>
-      )}
+      <CourseListings listings={listings} />
     </div>
     <div class="heading-actions" data-print-hide>
       <ShareButton
@@ -216,59 +158,11 @@ function parts(listing: Listing): { subject: string; number: string } {
     min-height: 36px;
     margin: 0;
   }
-  .listing {
-    color: var(--color-link-accent);
-  }
-  .listing a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-  }
-  .listing a:hover {
-    text-decoration-color: currentColor;
-  }
   .course-heading .number {
     color: var(--color-text);
   }
   .course-heading .listing + .listing .number,
   .course-heading .listing + .listing {
-    color: var(--color-text-muted);
-  }
-  .more-listings,
-  .more-panel {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1) var(--space-4);
-  }
-  .more {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    list-style: none;
-    cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: var(--color-border);
-    text-underline-offset: 3px;
-  }
-  .more::-webkit-details-marker {
-    display: none;
-  }
-  .more:hover {
-    color: var(--color-link-hover);
-    text-decoration-color: currentColor;
-  }
-  .more:active {
-    opacity: 0.7;
-  }
-  .more-panel .listing,
-  .more-panel .listing .number {
     color: var(--color-text-muted);
   }
   .course-heading h1 {
@@ -290,26 +184,6 @@ function parts(listing: Listing): { subject: string; number: string } {
     font-size: 3.25rem;
     line-height: 0.85;
     color: var(--color-heading);
-  }
-  /* The grade chart legend's daggers on this page use these too. */
-  .gpa-sup {
-    line-height: 0;
-  }
-  .gpa-footnote {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    margin: -6px -4px -6px -2px;
-    font-size: 0.75em;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: 999px;
-  }
-  .gpa-footnote:hover {
-    color: var(--color-link-accent);
   }
   .course-heading .meta {
     display: flex;

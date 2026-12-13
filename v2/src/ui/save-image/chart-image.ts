@@ -1,4 +1,5 @@
-import { formatAxisTicks, formatWholePercent } from "../../i18n/format.ts";
+import { formatAxisTicks } from "../../i18n/axis-ticks.ts";
+import { formatWholePercent } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 import { gpaAxis, zoomedGpaAxis } from "../gpa-chart/gpa-scale.ts";
 import { axisMax, axisTicks } from "../grade-chart/grade-axis.ts";

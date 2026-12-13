@@ -19,7 +19,6 @@ interface Formats {
   gpa: Intl.NumberFormat;
   shortGpa: Intl.NumberFormat;
   roughGpa: Intl.NumberFormat;
-  tenths: Intl.NumberFormat;
   percent: Intl.NumberFormat;
   wholePercent: Intl.NumberFormat;
   uptime: Intl.NumberFormat;
@@ -48,10 +47,6 @@ function formatsFor(locale: Locale): Formats {
     roughGpa: new Intl.NumberFormat(locale, {
       minimumFractionDigits: 1,
       maximumFractionDigits: 2,
-    }),
-    tenths: new Intl.NumberFormat(locale, {
-      minimumFractionDigits: 1,
-      maximumFractionDigits: 1,
     }),
     percent: new Intl.NumberFormat(locale, {
       style: "percent",
@@ -124,20 +119,6 @@ export function formatShortGpa(value: number, locale?: Locale): string {
 /** A GPA already rounded for a sentence, such as `2.7` or `3.25`. */
 export function formatRoughGpa(value: number, locale?: Locale): string {
   return formats(locale).roughGpa.format(value);
-}
-
-/**
- * A chart axis's tick labels: whole numbers, such as `0` to `4`, or all to
- * one decimal when any tick has one, such as `2.5`, `3.0`, `3.5`.
- */
-export function formatAxisTicks(
-  ticks: readonly number[],
-  locale?: Locale,
-): string[] {
-  const format = ticks.some((tick) => !Number.isInteger(tick))
-    ? formats(locale).tenths
-    : formats(locale).integer;
-  return ticks.map((tick) => format.format(tick));
 }
 
 /** A share of students, such as `27.4%`, from a fraction. */

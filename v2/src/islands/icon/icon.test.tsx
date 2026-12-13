@@ -14,6 +14,8 @@ describe("Icon", () => {
     expect(svg?.getAttribute("viewBox")).toBe("0 0 24 24");
     expect(svg?.getAttribute("width")).toBe("16");
     expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(svg?.getAttribute("stroke-width")).toBe("2");
+    expect(svg?.getAttribute("stroke")).toBe("currentColor");
     expect(svg?.querySelector("path")?.getAttribute("d")).toBe(
       "M12 5v14M5 12h14",
     );

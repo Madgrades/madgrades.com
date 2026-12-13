@@ -61,7 +61,8 @@ describe("instructorTilesMarkup", () => {
       "D",
       "F",
     ]);
-    const charts = tiles.html.match(/<svg class="ci-chart".*?<\/svg>/g) ?? [];
+    const charts =
+      tiles.html.match(/<svg class="gc ci-chart".*?<\/svg>/g) ?? [];
     expect(charts).toHaveLength(3);
     for (const chart of charts) {
       expect(chart).toContain('<use href="#ci-axis"/>');
@@ -94,7 +95,7 @@ describe("instructorTilesMarkup", () => {
         links,
       ),
     );
-    expect(tiles.html).toContain('<svg class="ci-chart few"');
+    expect(tiles.html).toContain('<svg class="gc ci-chart is-few"');
   });
 
   it("defines no axes when no tile has grades", () => {

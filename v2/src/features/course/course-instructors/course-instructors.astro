@@ -3,6 +3,7 @@ import { t } from "../../../i18n/i18n.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
+import "../../../ui/mini-grade-chart/mini-grade-chart.css";
 
 interface Props {
   instructors: readonly InstructorSummary[];
@@ -210,39 +211,11 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     font-variant-numeric: tabular-nums;
   }
 
+  /* The chart's look is ui/mini-grade-chart's; a tile pins it to its
+     bottom. */
   .ci-chart {
-    display: block;
-    width: 100%;
-    height: auto;
     margin-top: auto;
     padding-top: var(--space-1);
-  }
-
-  .ci-mid {
-    stroke: var(--color-border);
-    stroke-width: 1;
-    stroke-dasharray: 2 2;
-    opacity: 0.7;
-  }
-
-  .ci-base {
-    stroke: var(--color-divider);
-    stroke-width: 1;
-  }
-
-  .ci-chart rect {
-    fill: var(--color-chart-hist-bar);
-  }
-
-  .ci-chart.few rect {
-    fill-opacity: 0.4;
-  }
-
-  .ci-grade {
-    text-anchor: middle;
-    font-size: 9px;
-    font-weight: 500;
-    fill: var(--color-chart-axis);
   }
 
   .ci-more-toggle {

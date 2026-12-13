@@ -226,6 +226,46 @@ function drawLegend(
   });
 }
 
+/** Horizontal gridlines across the plot, each with its label at the left. */
+function drawGridlines(
+  context: CanvasRenderingContext2D,
+  colors: ChartColors,
+  left: number,
+  right: number,
+  lines: readonly { readonly y: number; readonly label: string }[],
+): void {
+  context.font = `12px ${colors.font}`;
+  context.textAlign = "right";
+  for (const { y, label } of lines) {
+    context.strokeStyle = colors.grid;
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(left, y);
+    context.lineTo(right, y);
+    context.stroke();
+    context.fillStyle = colors.muted;
+    context.fillText(label, left - 10, y + 4);
+  }
+}
+
+/** The vertical axis's title, turned to read up the plot's left side. */
+function drawAxisLabel(
+  context: CanvasRenderingContext2D,
+  colors: ChartColors,
+  label: string,
+  plotTop: number,
+  plotHeight: number,
+): void {
+  context.save();
+  context.translate(22, plotTop + plotHeight / 2);
+  context.rotate(-Math.PI / 2);
+  context.textAlign = "center";
+  context.fillStyle = colors.muted;
+  context.font = `12px ${colors.font}`;
+  context.fillText(label, 0, 0);
+  context.restore();
+}
+
 function drawGradeChart(
   context: CanvasRenderingContext2D,
   chart: GradeChartImage,
@@ -255,23 +295,16 @@ function drawGradeChart(
   const max = axisMax(maxShare);
   const ticks = axisTicks(max);
 
-  context.font = `12px ${colors.font}`;
-  context.textAlign = "right";
-  for (const tick of ticks) {
-    const y = bottom - (tick / max) * plotHeight;
-    context.strokeStyle = colors.grid;
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(left, y);
-    context.lineTo(right, y);
-    context.stroke();
-    context.fillStyle = colors.muted;
-    context.fillText(
-      formatWholePercent(tick / 100, chart.locale),
-      left - 10,
-      y + 4,
-    );
-  }
+  drawGridlines(
+    context,
+    colors,
+    left,
+    right,
+    ticks.map((tick) => ({
+      y: bottom - (tick / max) * plotHeight,
+      label: formatWholePercent(tick / 100, chart.locale),
+    })),
+  );
 
   const grades = chart.series[0]?.bars.map((b) => b.grade) ?? [];
   const groupWidth = (right - left) / Math.max(1, grades.length);
@@ -352,29 +385,17 @@ function drawGpaChart(
     return bottom - ((clamped - axis.min) / (axis.max - axis.min)) * plotHeight;
   };
 
-  context.font = `12px ${colors.font}`;
-  context.textAlign = "right";
-  for (const [index, tick] of axis.ticks.entries()) {
-    const y = yOf(tick);
-    context.strokeStyle = colors.grid;
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(left, y);
-    context.lineTo(right, y);
-    context.stroke();
-    context.fillStyle = colors.muted;
-    context.fillText(tickLabels[index] ?? "", left - 10, y + 4);
-  }
-
-  // Vertical axis label
-  context.save();
-  context.translate(22, plotTop + plotHeight / 2);
-  context.rotate(-Math.PI / 2);
-  context.textAlign = "center";
-  context.fillStyle = colors.muted;
-  context.font = `12px ${colors.font}`;
-  context.fillText(chart.axisLabel, 0, 0);
-  context.restore();
+  drawGridlines(
+    context,
+    colors,
+    left,
+    right,
+    axis.ticks.map((tick, index) => ({
+      y: yOf(tick),
+      label: tickLabels[index] ?? "",
+    })),
+  );
+  drawAxisLabel(context, colors, chart.axisLabel, plotTop, plotHeight);
 
   const termCount = Math.max(chart.terms.length, 1);
   const slotWidth = plotWidth / termCount;
@@ -482,28 +503,14 @@ function drawCountChart(
   const yOf = (value: number) =>
     bottom - (Math.min(value, chart.max) / chart.max) * plotHeight;
 
-  context.font = `12px ${colors.font}`;
-  context.textAlign = "right";
-  for (const tick of chart.ticks) {
-    const y = yOf(tick.value);
-    context.strokeStyle = colors.grid;
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(left, y);
-    context.lineTo(right, y);
-    context.stroke();
-    context.fillStyle = colors.muted;
-    context.fillText(tick.label, left - 10, y + 4);
-  }
-
-  context.save();
-  context.translate(22, plotTop + plotHeight / 2);
-  context.rotate(-Math.PI / 2);
-  context.textAlign = "center";
-  context.fillStyle = colors.muted;
-  context.font = `12px ${colors.font}`;
-  context.fillText(chart.axisLabel, 0, 0);
-  context.restore();
+  drawGridlines(
+    context,
+    colors,
+    left,
+    right,
+    chart.ticks.map((tick) => ({ y: yOf(tick.value), label: tick.label })),
+  );
+  drawAxisLabel(context, colors, chart.axisLabel, plotTop, plotHeight);
 
   const slotWidth = (right - left) / Math.max(chart.terms.length, 1);
   const barW = Math.min(26, Math.max(3, slotWidth * 0.66));

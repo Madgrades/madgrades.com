@@ -5,6 +5,7 @@ import type { GpaSeries } from "../gpa-chart/gpa-series.ts";
 import { gpaChartMessages } from "../gpa-chart/gpa-chart.messages.ts";
 import type { GradeSeries } from "../grade-chart/grade-series.ts";
 import { gpaOf, sharesOf } from "../../domain/grades/grades.ts";
+import "../chart-card/chart-action.css";
 import {
   formatCount,
   formatPercent,
@@ -133,7 +134,7 @@ const filename = buildDownloadStem(
 {hasData && (
   <button
     type="button"
-    class="save-image"
+    class="chart-action save-image"
     data-save-chart
     data-chart={JSON.stringify(chart)}
     data-filename={filename}
@@ -167,37 +168,6 @@ const filename = buildDownloadStem(
 </script>
 
 <style>
-  /* Matches ChartCard's CSV download button so view switches never shift. */
-  .save-image {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      background var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .save-image:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .save-image:active {
-    opacity: 0.7;
-  }
-
   .save-image[aria-busy="true"] {
     opacity: 0.5;
   }

@@ -499,7 +499,11 @@ const notes = [...layout.notes, ...modeSpans];
     height: calc(var(--label-space) + var(--plot-height));
   }
 
-  .col-label {
+  /* A value over its column or bar: centred, just above it. A pair's
+     labels take this shape on a phone. */
+  .col-label,
+  .bar-label,
+  .col-pair-labels {
     position: absolute;
     left: 50%;
     z-index: 2;
@@ -536,20 +540,6 @@ const notes = [...layout.notes, ...modeSpans];
     display: flex;
     align-items: flex-end;
     min-width: 0;
-  }
-
-  .bar-label {
-    position: absolute;
-    left: 50%;
-    z-index: 2;
-    transform: translateX(-50%);
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-bottom: 0.25rem;
-    line-height: 1.12;
-    white-space: nowrap;
   }
 
   .bar-label strong {
@@ -707,18 +697,9 @@ const notes = [...layout.notes, ...modeSpans];
     }
 
     .col-pair-labels {
-      position: absolute;
-      left: 50%;
-      z-index: 2;
-      transform: translateX(-50%);
-      pointer-events: none;
       display: flex;
-      flex-direction: column;
-      align-items: center;
       padding-bottom: 0.2rem;
-      line-height: 1.12;
       font-size: 0.62rem;
-      white-space: nowrap;
     }
 
     .pair-pct.primary {

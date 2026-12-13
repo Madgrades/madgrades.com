@@ -7,6 +7,7 @@ import { t } from "../../i18n/i18n.ts";
 import Icon from "../icon/icon.astro";
 import SectionHeader from "../section-header/section-header.astro";
 import { chartCardMessages as m } from "./chart-card.messages.ts";
+import "./chart-action.css";
 import { buildDownloadStem } from "./download-filename.ts";
 import "../primitives/segmented/segmented.css";
 
@@ -129,7 +130,7 @@ const hasToolbar =
         {tableToggle && (
           <button
             type="button"
-            class="download-csv"
+            class="chart-action download-csv"
             data-download-csv
             data-csv-filename={csvFilename}
             data-csv-chart={csvChart}
@@ -340,34 +341,6 @@ const hasToolbar =
   .chart-card:not([data-view="table"]) .download-csv,
   .chart-card[data-view="table"] :global([data-save-chart]) {
     display: none;
-  }
-
-  .download-csv {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      color var(--duration-fast),
-      background var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .download-csv:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .download-csv:active {
-    opacity: 0.7;
   }
 
   .segment {

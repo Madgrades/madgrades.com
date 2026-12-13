@@ -66,8 +66,7 @@ test.describe(
       baseURL,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
-      // The Labs line sits under the header's wordmark, so a flag adds no
-      // bar of its own.
+      // The Labs count is in the footer, so a flag adds no bar of its own.
       const psych403 = "/courses/nzbq/psychology-of-personality?rollout=1";
       const tops = async () =>
         Promise.all(
@@ -152,8 +151,8 @@ test.describe(
           const page = await context.newPage();
           await page.goto(psychology);
           // Each top is measured from the course heading's top, so the
-          // click's scroll doesn't matter. The Labs line's own effect on the
-          // header is "Labs flags above the fold" below.
+          // click's scroll doesn't matter. That Labs leaves the header alone
+          // is "Labs flags above the fold" below.
           const top = async (selector: string): Promise<number> =>
             page
               .locator(selector)

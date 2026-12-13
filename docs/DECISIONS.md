@@ -458,7 +458,10 @@ a new entry, not an edit.
   - GA4 gets `flags` (the visitor's own flags) beside `experiment` and
     `variant`; the bar above the header says "2 experiments on".
     (2026-12-11: now a "Labs 2" pill in the header row, so a flag adds no
-    height above the course title, GPA and grade chart; #742.)
+    height above the course title, GPA and grade chart; #742.
+    2026-12-13: the count moved to the footer's Labs link, "Labs · 2 on",
+    and the header shows nothing, so it looks the same with Labs on or
+    off; #899.)
   Alternatives: a hosted service (LaunchDarkly, Unleash, PostHog; money,
   a network call or a client SDK per page, and the site stores nothing),
   Cloudflare Workers splitting by cookie (outside the repo, and the edge

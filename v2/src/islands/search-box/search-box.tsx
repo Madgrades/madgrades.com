@@ -40,7 +40,6 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
-  formatCompact,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -59,6 +58,7 @@ import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
 // box. The results, live preview and open states arrive with the script.
+import { formatCompactCount, formatCount } from "../../i18n/format.ts";
 import "./search-box.css";
 import searchBoxCss from "./search-box-open.css?inline";
 
@@ -1225,7 +1225,7 @@ function LiveCourseChart(props: {
                   fill="currentColor"
                 />
               </svg>
-              <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+              <span>{fillCount(labels.perYear, formatCount(perYear))}</span>
             </span>
           )}
         </div>
@@ -1261,7 +1261,9 @@ function LiveCourseChart(props: {
           <span className="search-box-live-sep" aria-hidden="true">
             ·
           </span>{" "}
-          <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+          <span>
+            {fillCount(labels.gradesCount, formatCompactCount(total))}
+          </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>

@@ -1,9 +1,12 @@
 /**
  * Number and list formatting for every page, through Intl in the request's locale.
  * Never format numbers by hand elsewhere. Islands run in the browser with
- * no request, so there it stays English, which writes numbers the same way.
+ * no request, so there it is English unless the island passes the page's
+ * locale, as each function allows.
  */
-type FormatLocale = "en" | "es" | "zh-CN";
+import type { Locale } from "./locale.ts";
+
+type FormatLocale = Locale;
 
 let localeSource: () => FormatLocale = () => "en";
 
@@ -79,8 +82,7 @@ function formatsFor(locale: FormatLocale): Formats {
 // make and cheap to reuse.
 const cache = new Map<FormatLocale, Formats>();
 
-function formats(): Formats {
-  const locale = localeSource();
+function formats(locale: FormatLocale = localeSource()): Formats {
   let found = cache.get(locale);
   if (found === undefined) {
     found = formatsFor(locale);
@@ -90,45 +92,51 @@ function formats(): Formats {
 }
 
 /** A count, such as `52,865`. */
-export function formatCount(value: number): string {
-  return formats().integer.format(value);
+export function formatCount(value: number, locale?: FormatLocale): string {
+  return formats(locale).integer.format(value);
 }
 
 /** A compact count for dense badges and bars, such as `405K` or `32.5K`. */
-export function formatCompactCount(value: number): string {
+export function formatCompactCount(
+  value: number,
+  locale?: FormatLocale,
+): string {
   return value < 1000
-    ? formats().integer.format(value)
-    : formats().compact.format(value);
+    ? formats(locale).integer.format(value)
+    : formats(locale).compact.format(value);
 }
 
 /** An average count rounded to a whole number, such as `317`. */
-export function formatAverage(value: number): string {
-  return formats().integer.format(value);
+export function formatAverage(value: number, locale?: FormatLocale): string {
+  return formats(locale).integer.format(value);
 }
 
 /** A GPA in tables, such as `2.978`. */
-export function formatGpa(value: number): string {
-  return formats().gpa.format(value);
+export function formatGpa(value: number, locale?: FormatLocale): string {
+  return formats(locale).gpa.format(value);
 }
 
 /** A GPA in chart labels, such as `3.04`. */
-export function formatShortGpa(value: number): string {
-  return formats().shortGpa.format(value);
+export function formatShortGpa(value: number, locale?: FormatLocale): string {
+  return formats(locale).shortGpa.format(value);
 }
 
 /** A GPA already rounded for a sentence, such as `2.7` or `3.25`. */
-export function formatRoughGpa(value: number): string {
-  return formats().roughGpa.format(value);
+export function formatRoughGpa(value: number, locale?: FormatLocale): string {
+  return formats(locale).roughGpa.format(value);
 }
 
 /** A share of students, such as `27.4%`, from a fraction. */
-export function formatPercent(fraction: number): string {
-  return formats().percent.format(fraction);
+export function formatPercent(fraction: number, locale?: FormatLocale): string {
+  return formats(locale).percent.format(fraction);
 }
 
 /** A whole percentage, such as `44%`, from a fraction. */
-export function formatWholePercent(fraction: number): string {
-  return formats().wholePercent.format(fraction);
+export function formatWholePercent(
+  fraction: number,
+  locale?: FormatLocale,
+): string {
+  return formats(locale).wholePercent.format(fraction);
 }
 
 /** An uptime percentage as v1 showed it: `100` or `99.98`. */

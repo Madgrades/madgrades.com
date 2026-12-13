@@ -158,6 +158,7 @@ describe("EnrollmentHistory", () => {
     expect(html).toMatch(
       /<th scope="row"[^>]*>Fall 2025<\/th><td[^>]*>1,302<a class="term-cite" href="#enrollment-term-1262"/,
     );
+    expect(html).toContain("§ links to that term&#39;s Instructional Report.");
     expect(html).toMatch(
       /<td class="source-cell"[^>]*><span class="source-cell-inner"/,
     );

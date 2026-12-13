@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { closeOverlayAround } from "../../ui/primitives/overlay/overlay-history.ts";
 import "../entity-select/entity-select.css";
 import "./option-select.css";
+import { chevronDownShape } from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 
 /**
  * A choice: the value submitted, its name, a detail shown under the name
@@ -269,20 +271,11 @@ export function OptionSelect(props: OptionSelectProps) {
             setSuppressKeyboard(isPhoneViewport());
           }}
         />
-        <svg
+        <Icon
+          shape={chevronDownShape}
+          size={14}
           className="entity-select-chevron"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        />
       </label>
       <ul
         className="entity-select-list"

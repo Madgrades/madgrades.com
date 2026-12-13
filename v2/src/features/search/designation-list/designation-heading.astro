@@ -1,0 +1,63 @@
+---
+// The heading of a catalog designation's list of courses: what the courses
+// count for, as UW's course catalog prints it, how many match (with any other
+// filters), and the one line that cites the catalog.
+import {
+  currentGuidePdfUrl,
+  type DesignationList,
+} from "../../../domain/course/course-tags.ts";
+import { t } from "../../../i18n/i18n.ts";
+import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
+import { designationListTitle } from "./designation-list-name.ts";
+import { designationListMessages as m } from "./designation-list.messages.ts";
+
+interface Props {
+  designations: readonly DesignationList[];
+  /** How many courses match, such as "691 courses". */
+  count: string;
+}
+const { designations, count } = Astro.props;
+---
+
+<div class="designation-heading">
+  <h1>{designationListTitle(designations)}</h1>
+  <p class="designation-count">{count}</p>
+  <SourceAttribution
+    links={[
+      {
+        label: t(m.source),
+        href: currentGuidePdfUrl,
+        external: true,
+      },
+    ]}
+  />
+</div>
+
+<style>
+  .designation-heading {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* The size of the search page's own heading, its count (search-page.astro). */
+  h1 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+  }
+
+  .designation-count {
+    margin: 0;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .designation-heading :global(.source-attribution) {
+    font-weight: 400;
+  }
+
+  @media (max-width: 767px) {
+    h1 {
+      font-size: var(--font-size-md);
+    }
+  }
+</style>

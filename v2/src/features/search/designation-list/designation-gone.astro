@@ -1,0 +1,31 @@
+---
+// What a link to a catalog designation's list shows when the catalog no
+// longer has it, such as an old link after a new catalog renames a Gen Ed
+// area: a plain sentence and the way back to search, never an error page.
+import { t } from "../../../i18n/i18n.ts";
+import Icon from "../../../ui/icon/icon.astro";
+import { designationListMessages as m } from "./designation-list.messages.ts";
+---
+
+<div class="container designation-gone">
+  <h1>{t(m.gone)}</h1>
+  <a class="button" href="/search">
+    <Icon name="search" size={15} />
+    <span>{t(m.searchAll)}</span>
+  </a>
+</div>
+
+<style>
+  .designation-gone {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-8) var(--space-4);
+    text-align: center;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+  }
+</style>

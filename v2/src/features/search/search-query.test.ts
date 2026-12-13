@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { searchQueryFromUrl, sortParams } from "./search-query.ts";
+import {
+  queryWithinLimits,
+  searchQueryFromUrl,
+  sortParams,
+} from "./search-query.ts";
 
 describe("searchQueryFromUrl", () => {
   it("reads v1's search URLs", () => {
@@ -18,7 +22,61 @@ describe("searchQueryFromUrl", () => {
       levels: [],
       termCode: undefined,
       offering: undefined,
+      designations: [],
     });
+  });
+
+  it("reads catalog designations' slugs only with the flag on", () => {
+    const params = new URLSearchParams(
+      "designation=core-gened%2Fsocial-and-behavioral-science&designation=level/elementary",
+    );
+    expect(searchQueryFromUrl(params).designations).toEqual([]);
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toEqual(["core-gened/social-and-behavioral-science", "level/elementary"]);
+  });
+
+  it("keeps a malformed designation for the API to turn down, once", () => {
+    const params = new URLSearchParams(
+      [
+        "designation=level/elementary",
+        "designation=level/elementary",
+        "designation=../etc",
+        "designation=",
+      ].join("&"),
+    );
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toEqual(["level/elementary", "../etc"]);
+  });
+
+  it("keeps the words to the API's limits: 10 different words, 200 bytes", () => {
+    const eleven = "a b c d e f g h i j k";
+    expect(queryWithinLimits(eleven)).toBe("a b c d e f g h i j");
+    // Repeats and case don't count twice; "cs252" is two words.
+    expect(queryWithinLimits("a A a b c d e f g h i j")).toBe(
+      "a A a b c d e f g h i j",
+    );
+    expect(queryWithinLimits("a b c d e f g h i cs252")).toBe(
+      "a b c d e f g h i cs",
+    );
+    // Bytes, not characters: 100 two-byte letters fill the 200.
+    expect(queryWithinLimits("é".repeat(150))).toBe("é".repeat(100));
+    expect(
+      searchQueryFromUrl(new URLSearchParams(`query=${eleven}`)).query,
+    ).toBe("a b c d e f g h i j");
+  });
+
+  it("takes at most five designations", () => {
+    const params = new URLSearchParams(
+      Array.from(
+        { length: 8 },
+        (_, i) => `designation=level/l${String(i)}`,
+      ).join("&"),
+    );
+    expect(
+      searchQueryFromUrl(params, { designations: true }).designations,
+    ).toHaveLength(5);
   });
 
   it("parses single and multiple level, term and offering facets and ignores invalid values", () => {

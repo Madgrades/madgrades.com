@@ -12,10 +12,7 @@ import {
   writeShortlist,
   writeShortlistView,
 } from "../../api/browser/shortlist-storage.ts";
-import {
-  mostCommonGrade,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { type Offering } from "../../domain/course/course-cues.ts";
 import { axisMax, axisTicks } from "../../domain/grades/grade-axis.ts";
 import { gpaGrades, sharesOf } from "../../domain/grades/grades.ts";
 import {
@@ -73,6 +70,7 @@ export interface ShortlistCompareLabels
   readonly retry: string;
   readonly share: string;
   readonly shareTitle: string;
+  /** "Clear ({count})": empties the shortlist. */
   readonly clearAll: string;
   readonly saveAll: string;
   readonly savedAll: string;
@@ -187,7 +185,6 @@ function SmallGradeChart({
     return <p className="shortlist-no-grades">{labels.noGrades}</p>;
   }
   const shares = sharesOf(course.grades.counts);
-  const topGrade = mostCommonGrade(course.grades);
   return (
     <div className="shortlist-chart-wrap">
       <div className="shortlist-chart" aria-hidden="true">
@@ -211,34 +208,23 @@ function SmallGradeChart({
                       2,
                       Math.round(((entry.share * 100) / sharedMax) * 1000) / 10,
                     );
-              const isPeak = entry.count > 0 && grade === topGrade;
               return (
                 <div className="shortlist-bar-col" key={grade}>
                   <div className="shortlist-track-wrap">
                     <div className="shortlist-track">
                       <span
-                        className={
-                          isPeak ? "shortlist-pct peak" : "shortlist-pct"
-                        }
+                        className="shortlist-pct"
                         style={{ bottom: `${String(heightPct)}%` }}
                       >
                         {formatWholePercent(entry.share, locale)}
                       </span>
                       <div
-                        className={
-                          isPeak ? "shortlist-bar peak" : "shortlist-bar"
-                        }
+                        className="shortlist-bar"
                         style={{ height: `${String(heightPct)}%` }}
                       />
                     </div>
                   </div>
-                  <span
-                    className={
-                      isPeak ? "shortlist-grade peak" : "shortlist-grade"
-                    }
-                  >
-                    {grade}
-                  </span>
+                  <span className="shortlist-grade">{grade}</span>
                 </div>
               );
             })}
@@ -649,21 +635,11 @@ export function ShortlistCompare({
                 clearStoredShortlist();
               }}
             >
-              <svg
-                className="shortlist-btn-icon"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-              <span>{labels.clearAll}</span>
+              <span>
+                {fillTemplate(labels.clearAll, {
+                  count: formatCount(codes.length, locale),
+                })}
+              </span>
             </button>
           )}
         </div>

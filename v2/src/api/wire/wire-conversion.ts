@@ -30,6 +30,7 @@ import type {
 } from "../../gen/madgrades/v2/explore_page_pb.ts";
 import type { Instructor as WireInstructor } from "../../gen/madgrades/v2/instructor_pb.ts";
 import type {
+  CourseDesignation,
   MatchedInstructor as WireMatchedInstructor,
   SearchPageCourse,
   SearchPageInstructor,
@@ -55,6 +56,7 @@ import type {
 } from "../../domain/course/course.ts";
 import type {
   CatalogDesignations,
+  DesignationList,
   EnrollmentRank,
 } from "../../domain/course/course-tags.ts";
 import type { CourseView, GpaPoint } from "../../domain/course/course-view.ts";
@@ -382,6 +384,7 @@ export function designationsFromWire(
           category: d.category,
           value: d.value,
           someSections: d.someSections,
+          slug: d.slug === "" ? undefined : d.slug,
         })),
         catalogCode: wire.catalogCode,
         academicYear: wire.academicYear,
@@ -518,6 +521,19 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
     matchingInstructors: page.matchingInstructors.map(
       matchingInstructorFromWire,
     ),
+    designations: page.designations.map(designationListFromWire),
+  };
+}
+
+/** A catalog designation's list of courses, as search names it. */
+export function designationListFromWire(
+  wire: CourseDesignation,
+): DesignationList {
+  return {
+    slug: wire.slug,
+    category: wire.category,
+    value: wire.value,
+    courseCount: wire.courseCount,
   };
 }
 

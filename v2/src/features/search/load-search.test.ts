@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { VisitorApi } from "../../api/server/madgrades-api.ts";
 import { noGrades } from "../../domain/grades/grades.ts";
 import type {
   SearchRequest,
@@ -29,6 +30,7 @@ const view: SearchView = {
   instructors: [],
   compareCourse: undefined,
   correctedQuery: "theatre 100",
+  designations: [],
 };
 
 describe("loadSearch", () => {
@@ -58,6 +60,7 @@ describe("loadSearch", () => {
         termCode: undefined,
         offeringPattern: undefined,
         levels: [],
+        designations: [],
       },
     ]);
     expect(results).toBe(view);
@@ -142,7 +145,7 @@ describe("loadSearch", () => {
       { searchPage: () => Promise.resolve(mixed) },
       searchQueryFromUrl(new URLSearchParams("")),
     );
-    expect(browsed.courses.map((c) => c.code)).toEqual([
+    expect(browsed?.courses.map((c) => c.code)).toEqual([
       "actv",
       "hist",
       "ungr",
@@ -152,7 +155,7 @@ describe("loadSearch", () => {
       { searchPage: () => Promise.resolve(mixed) },
       searchQueryFromUrl(new URLSearchParams("sort=number")),
     );
-    expect(byNumber.courses.map((c) => c.code)).toEqual([
+    expect(byNumber?.courses.map((c) => c.code)).toEqual([
       "ungr",
       "hist",
       "actv",
@@ -190,5 +193,41 @@ describe("loadSearch", () => {
       page: 1,
       levels: [100, 700],
     });
+  });
+
+  it("asks for the catalog designations the URL names, with the other filters", async () => {
+    const requests: SearchRequest[] = [];
+    await loadSearch(
+      {
+        searchPage: (request) => {
+          requests.push(request);
+          return Promise.resolve(view);
+        },
+      },
+      searchQueryFromUrl(
+        new URLSearchParams(
+          "designation=core-gened/social-and-behavioral-science&level=200&sort=number",
+        ),
+        { designations: true },
+      ),
+    );
+    expect(requests[0]).toMatchObject({
+      designations: ["core-gened/social-and-behavioral-science"],
+      levels: [200],
+      sort: "number",
+    });
+  });
+
+  it("is undefined when the API has no such designation", async () => {
+    const api = {
+      searchPage: () => Promise.resolve(undefined),
+    } as unknown as Pick<VisitorApi, "searchPage">;
+    const results = await loadSearch(
+      api,
+      searchQueryFromUrl(new URLSearchParams("designation=level/gone"), {
+        designations: true,
+      }),
+    );
+    expect(results).toBeUndefined();
   });
 });

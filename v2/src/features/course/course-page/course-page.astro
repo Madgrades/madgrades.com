@@ -1498,10 +1498,13 @@ const compareHeading = t(pm.headingAdd, {
     .pill-name {
       flex: 0 1 auto;
       min-width: 0;
-      max-width: 9.5rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      max-width: 12rem;
+      white-space: normal;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+      padding-block: 0.25rem;
+      text-align: start;
     }
 
     .course-page .compare-pill {

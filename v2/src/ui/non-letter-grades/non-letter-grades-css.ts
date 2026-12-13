@@ -209,9 +209,8 @@ export const nonLetterGradesCss = `
 
 .non-letter-grades .meaning {
   color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 /* Expanded mode for courses or selections with only non-letter grades. */

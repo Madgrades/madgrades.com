@@ -46,7 +46,7 @@ const { chips } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
-    max-width: 14rem;
+    max-width: 18rem;
     min-height: 36px;
     padding: 0 var(--space-2) 0 var(--space-3);
     font-size: var(--font-size-sm);
@@ -76,7 +76,11 @@ const { chips } = Astro.props;
   }
 
   .label {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    padding-block: 0.25rem;
+    text-align: start;
   }
 </style>

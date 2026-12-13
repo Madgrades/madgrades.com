@@ -330,8 +330,12 @@ export const courseComparisonCss = `
 
   .course-comparison .pill-label {
     max-width: 13rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    padding-block: 0.25rem;
+    text-align: start;
   }
 
   .course-comparison .filter-columns {

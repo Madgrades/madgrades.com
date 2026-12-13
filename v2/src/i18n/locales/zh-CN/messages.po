@@ -74,6 +74,12 @@ msgstr "{code}：{selection}"
 msgid "course.description"
 msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师查看的平均 GPA。"
 
+#. Overview rule for a requirement whose every part is needed, where some parts let you choose a course
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryAllLines"
+msgstr "{count, plural, =2 {两部分都要修，含可选课程} other {全部 # 部分都要修，含可选课程}}"
+
 #. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -103,6 +109,12 @@ msgstr "{count, plural, other {“{query}”的 # 门课程}}"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.requiredForCount"
 msgstr "{count, plural, other {{subjects, plural, other {# 个学科}}中有 # 门课程把 {code} 列为先修要求。}}"
+
+#. Overview line for a requirement where the catalog's wording didn't say how many of its courses are needed
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryUnstated"
+msgstr "{count, plural, other {列出 # 门课程，要求不明}}"
 
 #. js-lingui-explicit-id
 #: src/features/terms/term-detail-page/term-detail-page.messages.ts
@@ -313,6 +325,12 @@ msgstr "{count, plural, other {每年约 # 名学生获得成绩}}"
 msgid "whereToStart.comesBefore"
 msgstr "{count, plural, other {是 # 门课程的前置课程}}，{subjects, plural, other {涉及 # 个学科}}"
 
+#. Places in one semester of the order for electives, like 'Elective (3 credits) from Electives' or '2 electives (3 credits each) from Electives'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotElective"
+msgstr "{count, plural, other {# 门选修课}}（{count, plural, one {} other {每门 }}{credits} 学分），来自{group}"
+
 #. The results heading when a search is a subject and course number that names a course, such as: Exact match for “bio 130”.
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -395,6 +413,18 @@ msgstr "{count, plural, other {# 个选项之一}}"
 msgid "requisites.foldMore"
 msgstr "{count, plural, other {在其页面查看另外 # 项}}"
 
+#. Overview rule for a requirement asking for credits from a list, like '12 credits from 60 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCredits"
+msgstr "{total, plural, other {从 # 门课程中修 {count} 学分}}"
+
+#. Overview rule for a requirement asking for credits from a list that includes ranges like 'any COMP SCI course 400 to 679'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryCreditsListed"
+msgstr "从所列课程中修 {count} 学分"
+
 #. Compact grade total in badges and cards, such as '73.7K grades'.
 #. js-lingui-explicit-id
 #: src/ui/stat-badge/stat-badge.messages.ts
@@ -410,6 +440,18 @@ msgstr "{count} 条成绩"
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.gradesCount"
 msgstr "{count} 份成绩"
+
+#. Overview rule for a requirement where you choose some courses, like '1 of 5 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryPick"
+msgstr "{total, plural, other {# 门课程中选 {count} 门}}"
+
+#. Overview rule for a requirement where you choose some options, some of them pairs of courses taken together
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryPickOptions"
+msgstr "{total, plural, other {# 个选项中选 {count} 个}}"
 
 #. Screen reader announcement when multiple search suggestions load
 #. js-lingui-explicit-id
@@ -499,6 +541,24 @@ msgstr "近 5 年 {gpa}"
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.barGrades"
 msgstr "{grade}：{share}（{count, plural, other {# 个成绩}}）"
+
+#. Places in one semester of the order for courses you choose from a long list; {count} is how many; {first} and {second} are the two most taken, like 'MATH 320' and '340'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceMore"
+msgstr "{group}：{first}、{second} 或{rest, plural, other {另外 # 门}}中选 {count} 门"
+
+#. Places in one semester of the order for courses you choose; {count} is how many, {group} is the requirement's name, {options} like 'MATH 320, 340, or 341'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoice"
+msgstr "{group}：{options} 中选 {count} 门"
+
+#. Places in one semester of the order for a choice where some options are pairs of courses taken together; {count} is how many, {total} the options
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.slotChoiceOptions"
+msgstr "{group}：{total} 个选项中选 {count} 个"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -852,6 +912,12 @@ msgstr "© 2018–{year} Madgrades 版权所有"
 msgid "course.moreListings"
 msgstr "另有 {count} 个"
 
+#. One line of the overview; <0> links {group}, a requirement's name like 'Foundational math', to its courses; {rule} is like '1 of 5 courses'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.overviewLine"
+msgstr "<0>{group}</0>：{rule}"
+
 #. A line of text under a course's grade chart for UW's 100 largest courses, such as '#2 at UW by enrollment in 2025–26'. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -932,12 +998,6 @@ msgstr "课程的先修要求以行显示，附小型成绩图，并分组放在
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.gpaTrends.pictureAlt"
 msgstr "一张各学期 GPA 图，一条直线穿过各点向上延伸。"
-
-#. Heading of the section that lays a major's core courses out in steps
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderHeading"
-msgstr "满足修课要求的一种可能顺序"
 
 #. Y-axis title of the grade distribution chart: each bar is a grade's share of the series' A to F grades, not of students or of all grades (#727). Kept short to fit beside the chart; matches gradeChart.axisNonLetter.
 #. js-lingui-explicit-id
@@ -1043,6 +1103,12 @@ msgstr "全部"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.filterAll"
 msgstr "全部"
+
+#. Overview rule for a requirement that needs every one of its courses
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.summaryAll"
+msgstr "全部 {count} 门课程"
 
 #. Link from home page popular subjects grid to /explore/subjects.
 #. js-lingui-explicit-id
@@ -1578,6 +1644,12 @@ msgstr "图表视图"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
+
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noticeBody"
+msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
 
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
@@ -3262,12 +3334,6 @@ msgstr "Madgrades 不运营这个网站，也无法为它担保。请谨慎提�
 msgid "header.home"
 msgstr "Madgrades 首页"
 
-#. Warning on a major's page; <0> links to the Guide's page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noticeBody"
-msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
-
 #. Warning under Where to start: links to the Guide, the Degree Audit and advising
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
@@ -3749,7 +3815,7 @@ msgstr "自 {term} 起未开设"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeLead"
-msgstr "非官方信息，可能有误或已过时。"
+msgstr "非官方信息，可能有误。"
 
 #. Shown once under a course's catalog tags. <0> links to the course in UW's official course catalog, the Guide; <1> to the Registrar's page on the Degree Audit Reporting System (DARS).
 #. js-lingui-explicit-id
@@ -3908,11 +3974,11 @@ msgstr "以下课程任选一门"
 msgid "requisites.groupOneOf"
 msgstr "任选一项：{options}"
 
-#. Line under the order heading on a major's page
+#. Heading of the section that lays a major's courses out semester by semester
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.orderSubtitle"
-msgstr "只是一种可能的顺序，不是修课计划：每门课程都排在本页上它需要先修的课程之后。"
+msgid "majorPage.orderHeading"
+msgstr "一种可行的修课顺序"
 
 #. As course.instructorsGrades, under 30 grades, when the tile's chart is drawn faded because it rests on so few, such as 'only 12 grades'.
 #. js-lingui-explicit-id
@@ -3925,6 +3991,12 @@ msgstr "仅 {count} 个成绩"
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.honors-honors-only-courses-h"
 msgstr "仅限已加入荣誉项目的学生"
+
+#. Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.orderScope"
+msgstr "仅含本专业的课程，也只考虑这些课程之间的先修要求。你的学位还需要通识教育等其他要求；请查看你的 <0>Degree Audit (DARS)</0>。"
 
 #. Label on an unfinished feature only the site's owner can turn on
 #. js-lingui-explicit-id
@@ -4880,16 +4952,16 @@ msgstr "再显示 {count} 门"
 msgid "prerequisites.showMore"
 msgstr "再显示 {count} 门"
 
-#. Opens the rest of a long requirement group
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.showMore"
-msgstr "再显示 {count} 项"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showAllLater"
 msgstr "显示全部 {count} 门"
+
+#. Opens the rest of a requirement's choices; the 3 most taken show first, and {count} is how many there are in all
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.showAll"
+msgstr "显示全部 {count} 项"
 
 #. Button below a collapsed course list on a subject page to expand all courses.
 #. js-lingui-explicit-id
@@ -5124,12 +5196,6 @@ msgstr "年级身份"
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.startTyping"
 msgstr "输入文字即可查看结果。"
-
-#. Heading of one column of the order on a major's page
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.step"
-msgstr "第 {number} 步"
 
 #. js-lingui-explicit-id
 #: src/features/search/compare-banner/compare-banner.messages.ts
@@ -5378,7 +5444,7 @@ msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05�
 msgid "requisites.noneInGuide"
 msgstr "课程目录没有列出这门课程的先修要求。"
 
-#. Help tip beside 'We couldn't tell how many of these you need' on a requirement group
+#. Small note at the top of the folded courses of a group marked 'We couldn't tell how many of these you need'
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.unstatedHelp"
@@ -6015,6 +6081,12 @@ msgstr "说明 Madgrades 在网站、API 和 AI 助手连接器中收集哪些�
 msgid "privacy.intro"
 msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，我们收集哪些信息、如何使用这些信息以及你拥有的选择。"
 
+#. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.overviewHeading"
+msgstr "这个专业要求什么"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.retentionAi"
@@ -6126,6 +6198,12 @@ msgstr "工作经历"
 #: src/features/course/course-tags/designation-rows.messages.ts
 msgid "courseTags.gloss.core-gened-communication-literacy"
 msgstr "写作、阅读、口语、倾听和批判性思维"
+
+#. Label of one semester in the order on a major's page, like 'Year 1 Fall'
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.term"
+msgstr "第 {year} 年{season, select, fall {秋季} other {春季}}"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

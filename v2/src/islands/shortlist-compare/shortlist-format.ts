@@ -1,38 +1,7 @@
 import { gpaEquationHtml } from "../../domain/grades/gpa-equation.ts";
 import type { GpaMathBreakdown } from "../../domain/grades/gpa-math.ts";
-
-/** Locale-aware number, GPA and percentage formatting for ShortlistCompare. */
-export function formatNumber(locale: string, value: number): string {
-  return new Intl.NumberFormat(locale).format(value);
-}
-
-export function formatCompact(locale: string, value: number): string {
-  return new Intl.NumberFormat(locale, {
-    notation: "compact",
-    maximumSignificantDigits: 3,
-  }).format(value);
-}
-
-export function formatGpa(locale: string, value: number): string {
-  return new Intl.NumberFormat(locale, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
-export function formatWholePct(locale: string, share: number): string {
-  return new Intl.NumberFormat(locale, {
-    style: "percent",
-    maximumFractionDigits: 0,
-  }).format(share);
-}
-
-export function formatPct(locale: string, share: number): string {
-  return new Intl.NumberFormat(locale, {
-    style: "percent",
-    maximumFractionDigits: 1,
-  }).format(share);
-}
+import { formatCount, formatShortGpa } from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 
 export function fillCount(template: string, count: string): string {
   return template.replace("{count}", count);
@@ -61,12 +30,12 @@ export function fillLevel(template: string, level: number): string {
  */
 export function footnoteEquationHtml(
   math: GpaMathBreakdown,
-  locale: string,
+  locale: Locale,
   aria: string,
 ): string {
   return gpaEquationHtml(math, "block", {
-    count: (value) => formatNumber(locale, value),
-    gpa: (value) => formatGpa(locale, value),
+    count: (value) => formatCount(value, locale),
+    gpa: (value) => formatShortGpa(value, locale),
     label: (spoken) =>
       aria
         .replace("{terms}", spoken.terms)

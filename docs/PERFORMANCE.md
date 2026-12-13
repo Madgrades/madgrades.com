@@ -152,7 +152,8 @@ search get page methods").
   with `client:visible` or `client:idle` (the header search box). Islands
   are Preact (docs/DECISIONS.md).
 - Islands share one runtime chunk (Preact, hooks, the JSX runtime, the
-  suggestions client, Vite's preload helper;
+  suggestions client, the shared primitives and number formats, Vite's
+  preload helper;
   `integrations/island-runtime-chunk.ts`), which the layout's script
   imports, so it downloads with the page and a hydrating island fetches
   only its own file and the renderer, in parallel. Without it Rolldown

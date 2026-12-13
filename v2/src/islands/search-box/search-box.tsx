@@ -36,7 +36,6 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
-  formatCompact,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -52,6 +51,8 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+import { formatCompactCount, formatCount } from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
 // box. The results, live preview and open states arrive with the script.
@@ -105,6 +106,8 @@ export interface SearchBoxProps {
    */
   readonly subjectNamesUrl: string;
   readonly labels: SearchBoxLabels;
+  /** The page's locale, for the numbers inside the translated labels. */
+  readonly locale?: Locale | undefined;
   readonly timeframe?: TimeframePreset | undefined;
   readonly initialQuery?: string;
   /** Focus the box when the page loads, as the home page's does. */
@@ -893,6 +896,7 @@ export function SearchBox(props: SearchBoxProps) {
               href={hrefOf(previewCourse)}
               subjects={subjects}
               labels={labels}
+              locale={props.locale}
             />
           )}
         <div className="search-box-list" hidden={loading}>
@@ -1112,10 +1116,11 @@ function LiveCourseChart(props: {
   readonly href: string;
   readonly subjects: SubjectNames;
   readonly labels: SearchBoxLabels;
+  readonly locale: Locale | undefined;
 }) {
   const { id, selected, onPointerMove, confident, course, href, subjects } =
     props;
-  const { labels } = props;
+  const { labels, locale } = props;
   if (course.grades?.kind !== "graded") {
     return null;
   }
@@ -1220,7 +1225,9 @@ function LiveCourseChart(props: {
                   fill="currentColor"
                 />
               </svg>
-              <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+              <span>
+                {fillCount(labels.perYear, formatCount(perYear, locale))}
+              </span>
             </span>
           )}
         </div>
@@ -1251,7 +1258,9 @@ function LiveCourseChart(props: {
           <span className="search-box-live-sep" aria-hidden="true">
             ·
           </span>{" "}
-          <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+          <span>
+            {fillCount(labels.gradesCount, formatCompactCount(total, locale))}
+          </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>

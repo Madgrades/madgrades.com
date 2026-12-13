@@ -13,6 +13,7 @@ import {
   fillScope,
   footnoteEquationHtml,
 } from "./shortlist-format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 import "./shortlist-footnotes.css";
 
 export interface ShortlistFootnoteLabels {
@@ -73,7 +74,7 @@ interface Props {
   readonly courses: readonly ShortlistCourse[];
   readonly refs: ReadonlyMap<string, FootnoteRef>;
   readonly labels: ShortlistFootnoteLabels;
-  readonly locale: string;
+  readonly locale: Locale;
   readonly timeframe?: Timeframe | undefined;
 }
 

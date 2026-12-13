@@ -74,6 +74,8 @@ describe("majorSections", () => {
         title: "Programming II",
         href: "/courses/abcd/programming-ii",
         grades: { kind: "none" },
+        courseId: "a",
+        taken: 0,
       },
       {
         listing: "COMP SCI 400",
@@ -81,6 +83,8 @@ describe("majorSections", () => {
         title: "Programming III",
         href: "/courses/efgh/programming-iii",
         grades: { kind: "none" },
+        courseId: "b",
+        taken: 0,
       },
       {
         listing: "COMP SCI 999",
@@ -88,6 +92,8 @@ describe("majorSections", () => {
         title: "Guide title of COMP SCI 999",
         href: undefined,
         grades: undefined,
+        courseId: undefined,
+        taken: 0,
       },
     ]);
   });
@@ -98,7 +104,7 @@ describe("majorSections", () => {
     ]);
   });
 
-  it("leaves advice out of the groups and the order", () => {
+  it("leaves advice out of the groups", () => {
     const advised: MajorView = {
       ...view,
       groups: [
@@ -111,12 +117,26 @@ describe("majorSections", () => {
     ]);
   });
 
-  it("orders the courses by their links", () => {
+  it("lists a choice's options most taken first", () => {
+    const card = (listing: string, graded: number) =>
+      [
+        listing,
+        {
+          listing,
+          course: { ...course(listing, listing, listing), graded },
+          grades: { kind: "none" as const },
+        },
+      ] as const;
+    const pick: MajorView = {
+      ...view,
+      groups: [group(1, ["A 1", "B 2", "C 3"], { kind: "courses", count: 1 })],
+      courses: new Map([card("A 1", 10), card("B 2", 500), card("C 3", 90)]),
+    };
     expect(
-      majorSections(view).order.map((step) =>
-        step.courses.map((c) => c.listing),
+      majorSections(pick).groups[0]?.lines.map(
+        (line) => line[0]?.courses[0]?.listing,
       ),
-    ).toEqual([["COMP SCI 300"], ["COMP SCI 400"]]);
+    ).toEqual(["B 2", "C 3", "A 1"]);
   });
 
   it("shows a run of unread groups under one heading as one", () => {

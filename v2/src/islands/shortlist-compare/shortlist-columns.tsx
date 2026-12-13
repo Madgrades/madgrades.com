@@ -6,20 +6,19 @@ import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import { ShortlistDagger } from "./shortlist-footnotes.tsx";
 import { ShortlistBookmarkButton } from "./shortlist-bookmark-button.tsx";
 import type { ShortlistCompareLabels } from "./shortlist-compare.tsx";
+import { fillCount, fillCourse, fillLevel } from "./shortlist-format.ts";
 import {
-  fillCount,
-  fillCourse,
-  fillLevel,
-  formatCompact,
-  formatGpa,
-  formatWholePct,
-} from "./shortlist-format.ts";
+  formatCompactCount,
+  formatShortGpa,
+  formatWholePercent,
+} from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 
 export interface ShortlistColumnsProps {
   readonly courses: readonly ShortlistCourse[];
   readonly sharedMax: number;
   readonly ticks: readonly number[];
-  readonly locale: string;
+  readonly locale: Locale;
   readonly labels: ShortlistCompareLabels;
   readonly isSharedView: boolean;
   readonly savedCodes: ReadonlySet<string>;
@@ -64,7 +63,7 @@ function CompactGradeChart({
   readonly course: ShortlistCourse;
   readonly sharedMax: number;
   readonly ticks: readonly number[];
-  readonly locale: string;
+  readonly locale: Locale;
   readonly labels: ShortlistCompareLabels;
 }) {
   if (course.grades.kind !== "graded") {
@@ -72,7 +71,7 @@ function CompactGradeChart({
   }
   const shares = sharesOf(course.grades.counts);
   const summary = shares
-    .map((entry) => `${entry.grade} ${formatWholePct(locale, entry.share)}`)
+    .map((entry) => `${entry.grade} ${formatWholePercent(entry.share, locale)}`)
     .join(", ");
 
   return (
@@ -105,7 +104,7 @@ function CompactGradeChart({
                       className="shortlist-compact-pct"
                       style={{ bottom: `${String(heightPct)}%` }}
                     >
-                      {formatWholePct(locale, entry.share)}
+                      {formatWholePercent(entry.share, locale)}
                     </span>
                     <div
                       className="shortlist-bar"
@@ -273,7 +272,7 @@ export function ShortlistColumnsTable({
                   <div className="shortlist-gpa-cell">
                     <span className="shortlist-gpa-val-row">
                       <span className="numeral shortlist-gpa-val">
-                        {formatGpa(locale, course.gpa)}
+                        {formatShortGpa(course.gpa, locale)}
                       </span>
                       {labels.footnotes !== undefined && (
                         <ShortlistDagger
@@ -339,7 +338,7 @@ export function ShortlistColumnsTable({
                 className="shortlist-spec-cell shortlist-spec-val"
               >
                 {course.totalGraded > 0
-                  ? formatCompact(locale, course.totalGraded)
+                  ? formatCompactCount(course.totalGraded, locale)
                   : "-"}
               </td>
             ))}
@@ -360,7 +359,7 @@ export function ShortlistColumnsTable({
                 {course.gradedPerYear > 0
                   ? fillCount(
                       labels.perYearCompact,
-                      formatCompact(locale, course.gradedPerYear),
+                      formatCompactCount(course.gradedPerYear, locale),
                     )
                   : "-"}
               </td>

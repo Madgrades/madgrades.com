@@ -1,6 +1,7 @@
 ---
 import { t } from "../../../i18n/i18n.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
+import ShowAll from "../../../ui/show-all/show-all.astro";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
 import { instructorTilesMarkup } from "./instructor-tiles.ts";
@@ -51,22 +52,15 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
 {instructors.length > 0 && (
   <section class="course-instructors">
     <SectionHeader title={t(m.title)} subtitle={t(m.hint)} class="ci-head" />
-    {hasMore && (
-      <input
-        id={expandId}
-        type="checkbox"
-        class="visually-hidden ci-expand"
-        data-print-expand
-        checked={expandInitially}
-      />
-    )}
-    {axes !== undefined && <Fragment set:html={axes.html} />}
-    <div class="ci-grid" set:html={tiles.html} />
-    {hasMore && (
-      <label class="ci-more-toggle" for={expandId} data-print-hide>
-        {t(m.showMore, { count: instructors.length })}
-      </label>
-    )}
+    <ShowAll
+      id={expandId}
+      enabled={hasMore}
+      more={t(m.showMore, { count: instructors.length })}
+      checked={expandInitially}
+    >
+      {axes !== undefined && <Fragment set:html={axes.html} />}
+      <div class="ci-grid" set:html={tiles.html} />
+    </ShowAll>
   </section>
 )}
 
@@ -89,17 +83,8 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     gap: var(--space-3);
   }
 
-  .ci-expand:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
+  .show-all-input:not(:checked) ~ .ci-grid .ci-tile:nth-child(n + 7) {
     display: none;
-  }
-
-  .ci-expand:checked ~ .ci-more-toggle {
-    display: none;
-  }
-
-  .ci-expand:focus-visible ~ .ci-more-toggle {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
   }
 
   .ci-tile {
@@ -199,33 +184,6 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
     padding-top: var(--space-1);
   }
 
-  .ci-more-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    background: var(--color-tint);
-    border-radius: 999px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .ci-more-toggle:hover {
-    background: var(--color-button-hover);
-  }
-
-  .ci-more-toggle:active {
-    opacity: 0.75;
-  }
-
   @media (max-width: 767px) {
     .ci-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -234,10 +192,6 @@ const { axes, tiles } = instructorTilesMarkup(instructors, selectedId, {
 
     .ci-tile {
       padding: var(--space-2) var(--space-3);
-    }
-
-    .ci-more-toggle {
-      align-self: stretch;
     }
   }
 </style>

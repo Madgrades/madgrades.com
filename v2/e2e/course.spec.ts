@@ -506,7 +506,7 @@ test.describe("course", { tag: "@journey:course" }, () => {
     await clearLink.click();
     await expect(page).toHaveURL(/#courses$/);
 
-    const showAllToggle = coursesSection.locator("label.courses-more-toggle");
+    const showAllToggle = coursesSection.locator("label.show-all-toggle");
     if ((await showAllToggle.count()) > 0) {
       await showAllToggle.scrollIntoViewIfNeeded();
       const scrollBefore = await page.evaluate(() => window.scrollY);

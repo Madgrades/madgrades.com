@@ -6,6 +6,7 @@
 // only with the `where-to-start` flag on and only when some course
 // qualifies; its rules are written beside it, so a subject page without
 // it is unchanged (docs/FEATURE-FLAGS.md).
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { TermReportEntity } from "../../../domain/course/data-issue-report.ts";
 import type { GuideCitation } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { guideArchiveHref } from "../../../domain/course/guide-archive.ts";
@@ -44,7 +45,9 @@ const noticeLinks = [
     <SourceAttribution
       links={[
         {
-          label: t(m.citation, { year: source.academicYear }),
+          label: t(m.citation, {
+            year: formatAcademicYear(source.academicYear),
+          }),
           href: source.pdfUrl,
           external: true,
         },

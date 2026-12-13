@@ -37,7 +37,7 @@ describe("WhereToStart", () => {
 
   it("cites the catalog edition and its archived copy, with Report a data issue", async () => {
     const html = await render(source);
-    expect(html).toContain("UW&#39;s 2026-27 course catalog");
+    expect(html).toContain("UW&#39;s 2026\u2060–\u206027 course catalog");
     expect(html).toContain("Archived copy (PDF)");
     expect(html).toContain("Report a data issue");
     expect(html).toContain("registrar.wisc.edu/dars");

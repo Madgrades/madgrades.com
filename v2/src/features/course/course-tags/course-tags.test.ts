@@ -48,7 +48,7 @@ describe("EnrollmentRankTag", () => {
     );
     // Only the rank is bold, as StatBadge's numbers are.
     expect(html).toContain(
-      "<strong>#4</strong> at UW by enrollment in 2025–26",
+      "<strong>#4</strong> at UW by enrollment in 2025\u2060–\u206026",
     );
     expect(html).not.toContain("<details");
     expect(html).not.toContain("<button");
@@ -120,11 +120,11 @@ describe("CourseTags", () => {
     expect(html).toContain(
       'href="https://guide.wisc.edu/pdf/courses.pdf#page=811"',
     );
-    expect(html).toContain("From UW&#39;s 2026–27 course catalog, page 811");
-    expect(html).toContain("Rank: UW enrollment report, 2025–26");
+    expect(html).toContain("From UW&#39;s 2026\u2060–\u206027 course catalog, page 811");
+    expect(html).toContain("Rank: UW enrollment report, 2025\u2060–\u206026");
     // The notes cite the catalog's definitions pages, in the archived copy.
     expect(html).toContain(
-      "Meanings: from UW&#39;s 2026–27 course catalog, pages 4 to 6",
+      "Meanings: from UW&#39;s 2026\u2060–\u206027 course catalog, pages 4 to 6",
     );
     // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
@@ -151,7 +151,7 @@ describe("CourseTags", () => {
     );
     expect(html).toContain("<h2>课程详情</h2>");
     expect(html).toContain("级别");
-    expect(html).toContain("出自 UW 2026–27 课程目录，第 811 页");
+    expect(html).toContain("出自 UW 2026\u2060–\u206027 课程目录，第 811 页");
     expect(html).toContain("DARS");
   });
 
@@ -160,7 +160,7 @@ describe("CourseTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, report } }),
     );
-    expect(html).toContain("UW enrollment report, 2025–26");
+    expect(html).toContain("UW enrollment report, 2025\u2060–\u206026");
     expect(html).not.toContain("Rank:");
     expect(html).not.toContain("data-catalog-tags");
     expect(html).not.toContain("Not official");

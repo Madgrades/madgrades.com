@@ -151,3 +151,8 @@ export function isCurrentPath(
 export function designationListPath(slug: string): string {
   return `/search?${new URLSearchParams({ designation: slug }).toString()}`;
 }
+
+/** A major's page: `/majors/<slug>`, with the program's slug. */
+export function majorPath(slug: string): string {
+  return `/majors/${slug}`;
+}

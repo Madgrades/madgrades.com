@@ -51,6 +51,7 @@ async function render(
   query: SearchQuery,
   results: SearchResults = makeResults(),
   term: Term | undefined = latestTerm,
+  majors = false,
 ): Promise<string> {
   const renderers = await loadRenderers([getContainerRenderer()]);
   const container = await AstroContainer.create({ renderers });
@@ -59,6 +60,7 @@ async function render(
       query,
       results,
       matches: { subjects: [], instructors: [] },
+      majors,
       latestTerm: term,
     },
   });
@@ -315,5 +317,62 @@ describe("SearchPage for a catalog designation's list", () => {
     const html = await render(makeQuery(), makeResults({ total: 42 }));
     expect(html).toMatch(/<h1[^>]*>42 courses<\/h1>/);
     expect(html).not.toContain("designation-heading");
+  });
+});
+
+describe("SearchPage majors (Labs)", () => {
+  const majors = (lead: boolean) =>
+    makeResults({
+      matchingInstructors: [
+        {
+          id: "i1",
+          code: "vzghw",
+          name: "MARC RENAULT",
+          firstTerm: undefined,
+          lastTerm: undefined,
+        },
+      ],
+      majors: {
+        majors: [
+          {
+            slug: "computer-sciences-bs",
+            name: "Computer Sciences, BS",
+            degree: "BS",
+            school: "College of Letters & Science",
+            page: undefined,
+          },
+        ],
+        lead,
+      },
+    });
+  const query = makeQuery({ query: "bs comp sci" });
+  /** The groups above the courses, by their labels, in order. */
+  const groups = (html: string) =>
+    [...html.matchAll(/<nav class="group[^"]*" aria-label="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+
+  it("links the majors the words name, with the school, before the instructors when they lead", async () => {
+    const html = await render(query, majors(true), latestTerm, true);
+    expect(html).toContain('href="/majors/computer-sciences-bs"');
+    expect(html).toContain("College of Letters &amp; Science");
+    expect(groups(html)).toEqual(["Majors", "Instructors"]);
+  });
+
+  it("puts them after the instructors otherwise", async () => {
+    const html = await render(query, majors(false), latestTerm, true);
+    expect(groups(html)).toEqual(["Instructors", "Majors"]);
+  });
+
+  it("shows none without the flag or while picking a course to compare", async () => {
+    expect(await render(query, majors(true))).not.toContain("/majors/");
+    expect(
+      await render(
+        makeQuery({ query: "bs comp sci", compareWith: "rqtd" }),
+        majors(true),
+        latestTerm,
+        true,
+      ),
+    ).not.toContain("/majors/");
   });
 });

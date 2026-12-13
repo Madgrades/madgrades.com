@@ -3415,6 +3415,18 @@ msgstr "主导航"
 msgid "labsExperiments.majors.title"
 msgstr "专业"
 
+#. Heading of the search suggestions that are undergraduate majors, such as Computer Sciences, BS; each opens the major's page.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.majors"
+msgstr "专业"
+
+#. Label of the links to undergraduate majors a search's words name, such as Computer Sciences, BS, above the search results
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.majors"
+msgstr "专业"
+
 #. Browser tab title of the list of majors
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts

@@ -681,7 +681,7 @@ describe("SearchBox", () => {
       expect.any(AbortSignal),
       undefined,
       "5y",
-      false,
+      { designations: false, majors: false },
     );
     expect(preview).toHaveTextContent("Last 5 yrs");
     expect(preview).toHaveTextContent("100 grades");

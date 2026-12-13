@@ -1,6 +1,7 @@
 import type { CourseCues } from "../course/course-cues.ts";
 import type { DesignationList } from "../course/course-tags.ts";
 import type { Grades } from "../grades/grades.ts";
+import type { MajorMatches } from "../program/major.ts";
 import type { Term } from "../terms/term.ts";
 
 /**
@@ -112,6 +113,11 @@ export interface SearchView {
   readonly matchingInstructors?: readonly MatchingInstructor[] | undefined;
   /** The catalog designations the search asked for, in its order. */
   readonly designations: readonly DesignationList[];
+  /**
+   * Majors the words name, on the first page; undefined when none match.
+   * Shown only with the Labs `majors` flag on.
+   */
+  readonly majors?: MajorMatches | undefined;
 }
 
 /** What an explore page asks for. */

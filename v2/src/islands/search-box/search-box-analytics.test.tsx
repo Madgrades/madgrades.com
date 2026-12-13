@@ -2,6 +2,7 @@
 import { afterEach, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import type { MajorMatches } from "../../domain/program/major.ts";
 import type { DesignationList } from "../../domain/course/course-tags.ts";
 import {
   algorithms,
@@ -26,8 +27,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** Courses, one subject and one instructor for every query, and any lists. */
-function mixedApi(designations: readonly DesignationList[] = []): BrowserApi {
+/**
+ * Courses, one subject and one instructor for every query, and any lists
+ * and majors.
+ */
+function mixedApi(
+  designations: readonly DesignationList[] = [],
+  majors?: MajorMatches,
+): BrowserApi {
   return {
     ...fakeApi([algorithms]),
     suggest: () =>
@@ -54,6 +61,7 @@ function mixedApi(designations: readonly DesignationList[] = []): BrowserApi {
           },
         ],
         designations,
+        majors,
       }),
   };
 }
@@ -152,6 +160,55 @@ describe("SearchBox analytics", () => {
       });
       const options = [
         [await screen.findByRole("option", { name: /^Gen Ed/ }), "designation"],
+        [
+          screen.getByRole("option", { name: /Introduction to Algorithms/ }),
+          "course",
+        ],
+        [screen.getByRole("option", { name: /Ada Lovelace/ }), "instructor"],
+      ] as const;
+      for (const [option, kind] of options) {
+        analyticsEvent.mockReset();
+        fireEvent.click(option.firstElementChild ?? option);
+        expect(analyticsEvent).toHaveBeenCalledWith("suggestion_choose", {
+          search_box: "header",
+          suggestion_kind: kind,
+        });
+      }
+      unmount();
+    }
+  });
+
+  it("names a major's kind whether it leads or follows", async () => {
+    for (const lead of [true, false]) {
+      clearSuggestionCache();
+      const { unmount } = render(
+        <SearchBox
+          variant="header"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={mixedApi([], {
+            majors: [
+              {
+                slug: "computer-sciences-bs",
+                name: "Computer Sciences, BS",
+                degree: "BS",
+                school: "",
+                page: undefined,
+              },
+            ],
+            lead,
+          })}
+          majors
+        />,
+      );
+      fireEvent.input(screen.getByRole("combobox"), {
+        target: { value: "bs comp sci" },
+      });
+      const options = [
+        [
+          await screen.findByRole("option", { name: "Computer Sciences, BS" }),
+          "major",
+        ],
         [
           screen.getByRole("option", { name: /Introduction to Algorithms/ }),
           "course",

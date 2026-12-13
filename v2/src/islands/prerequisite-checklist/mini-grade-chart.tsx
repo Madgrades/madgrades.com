@@ -44,14 +44,10 @@ export function MiniGradeChart({
               width={chart.barWidth}
               height={bar.bar.height}
               rx={2}
-              className={`gc-bar${bar.top ? " top" : ""}`}
+              className="gc-bar"
             />
           )}
-          <text
-            x={bar.labelX}
-            y={chart.labelY}
-            className={`gc-grade${bar.top ? " top" : ""}`}
-          >
+          <text x={bar.labelX} y={chart.labelY} className="gc-grade">
             {bar.grade}
           </text>
         </g>

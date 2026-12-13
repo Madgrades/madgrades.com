@@ -49,13 +49,13 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // Only the rank's row, labelled "Size".
     await expect(block.locator("dt")).toHaveText(["Size"]);
     const rank = block.locator("[data-enrollment-rank]");
-    await expect(rank).toHaveText("#4 at UW by enrollment in 2025–26");
+    await expect(rank).toHaveText("#4 at UW by enrollment in 2025\u2060–\u206026");
     // Plain text: nothing to click, focus or hover, and nothing hidden.
     await expect(rank.locator("a, button, summary, [tabindex]")).toHaveCount(0);
     await expect(block.locator("details:not(.report)")).toHaveCount(0);
     await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
     const report = block.getByRole("link", {
-      name: "UW enrollment report, 2025–26",
+      name: "UW enrollment report, 2025\u2060–\u206026",
     });
     await expect(report).toBeVisible();
     await expect(report).toHaveAttribute(
@@ -179,7 +179,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // The notes cite the catalog's definitions pages, in the archived copy.
     await expect(
       block.getByRole("link", {
-        name: "Meanings: from UW's 2026–27 course catalog, pages 4 to 6",
+        name: "Meanings: from UW's 2026\u2060–\u206027 course catalog, pages 4 to 6",
       }),
     ).toHaveAttribute("href", `${guideCopy}#page=4`);
     await expect(page.getByText("Not official, and may be wrong")).toHaveCount(
@@ -194,7 +194,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
       block.getByRole("link", {
-        name: "From UW's 2026–27 course catalog, page 3100",
+        name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
       }),
     ).toHaveAttribute(
       "href",
@@ -211,7 +211,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     const labelBox = await block.getByText("Source:").boundingBox();
     const linkBox = await block
       .getByRole("link", {
-        name: "From UW's 2026–27 course catalog, page 3100",
+        name: "From UW's 2026\u2060–\u206027 course catalog, page 3100",
       })
       .boundingBox();
     expect(Math.abs((labelBox?.y ?? 0) - (linkBox?.y ?? 100))).toBeLessThan(

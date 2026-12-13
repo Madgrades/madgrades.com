@@ -4,6 +4,7 @@
 // with the count of courses that list it, the notice, then the two
 // directions (the checklist island, a switch on phones and side by side on
 // wide screens), the Guide's exact words and the source line.
+import { formatAcademicYear } from "../../../i18n/format.ts";
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { requiredFor } from "../../../domain/prerequisites/required-for.ts";
 import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
@@ -138,9 +139,11 @@ const quote = view.text.replace(/^Requisites:\s*/, "");
         {
           label:
             citation.page === undefined
-              ? t(m.citationNoPage, { year: citation.academicYear })
+              ? t(m.citationNoPage, {
+                  year: formatAcademicYear(citation.academicYear),
+                })
               : t(m.citation, {
-                  year: citation.academicYear,
+                  year: formatAcademicYear(citation.academicYear),
                   page: String(citation.page),
                 }),
           href: guideHref,

@@ -2,10 +2,8 @@
 // Labs (`enrollment-rank`): the "Size" row's value in a course's details
 // (course-tags.astro), plain text, for UW's 100 largest courses. Its source,
 // UW's enrollment report, is on the section's source line.
-import {
-  academicYearLabel,
-  type EnrollmentRank,
-} from "../../../domain/course/course-tags.ts";
+import { formatAcademicYear } from "../../../i18n/format.ts";
+import { type EnrollmentRank } from "../../../domain/course/course-tags.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { richParts } from "../../../ui/rich-text/rich-text.ts";
 import { courseTagsMessages as m } from "./course-tags.messages.ts";
@@ -14,7 +12,7 @@ interface Props {
   rank: EnrollmentRank;
 }
 const { rank } = Astro.props;
-const year = academicYearLabel(rank.academicYear);
+const year = formatAcademicYear(rank.academicYear);
 const label = richParts(t(m.rank, { rank: rank.rank, year }));
 ---
 

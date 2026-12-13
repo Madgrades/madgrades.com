@@ -26,7 +26,8 @@ import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.mes
 import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { TermDetailView } from "../load-term-page.ts";
 import { termDetailPageMessages as m } from "./term-detail-page.messages.ts";
-import "../../../ui/primitives/chip/chip.css";
+import "../term-tile.css";
+import SubjectChips from "../../../ui/subject-chips/subject-chips.astro";
 
 interface Props {
   view: TermDetailView;
@@ -168,18 +169,7 @@ const hasSourcesDisclosure =
   {view.popularSubjects.length > 0 && (
     <section class="section" aria-labelledby="term-subjects">
       <SectionHeader title={t(m.popularSubjects)} headingId="term-subjects" />
-      <ul class="chip-list">
-        {view.popularSubjects.map((subject) => (
-          <li>
-            <a class="chip-link" href={subject.href}>
-              <span class="chip-link-code course-code">
-                {subject.abbreviation}
-              </span>
-              <span class="chip-link-name">{subject.name}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <SubjectChips subjects={view.popularSubjects} />
     </section>
   )}
 
@@ -228,7 +218,7 @@ const hasSourcesDisclosure =
   {(view.previous !== undefined || view.next !== undefined) && (
     <nav class="term-nav" aria-label={t(m.termNav)}>
       {view.previous !== undefined ? (
-        <a class="nav-link prev" href={view.previous.href}>
+        <a class="term-tile nav-link prev" href={view.previous.href}>
           <Icon name="chevron-left" size={18} />
           <span class="nav-text">
             <span class="nav-kicker">{t(m.previousLabel)}</span>
@@ -239,7 +229,7 @@ const hasSourcesDisclosure =
         <span />
       )}
       {view.next !== undefined && (
-        <a class="nav-link next" href={view.next.href}>
+        <a class="term-tile nav-link next" href={view.next.href}>
           <span class="nav-text">
             <span class="nav-kicker">{t(m.nextLabel)}</span>
             <span class="nav-term">{termName(view.next.term)}</span>
@@ -398,28 +388,11 @@ const hasSourcesDisclosure =
     gap: var(--space-2);
     min-height: 56px;
     padding: var(--space-2) var(--space-3);
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-tint);
-    border-radius: var(--radius-md);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
   }
 
   .nav-link.next {
     justify-content: flex-end;
     text-align: right;
-  }
-
-  .nav-link:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-  }
-
-  .nav-link:active {
-    opacity: 0.85;
   }
 
   .nav-text {

@@ -1,0 +1,26 @@
+---
+// A row of subject link chips, such as a term's popular subjects: each
+// the subject's short code and name, linking to a filtered list. The look
+// is ui/primitives/chip's.
+import "../primitives/chip/chip.css";
+
+interface Props {
+  subjects: readonly {
+    readonly abbreviation: string;
+    readonly name: string;
+    readonly href: string;
+  }[];
+}
+const { subjects } = Astro.props;
+---
+
+<ul class="chip-list">
+  {subjects.map((subject) => (
+    <li>
+      <a class="chip-link" href={subject.href}>
+        <span class="chip-link-code course-code">{subject.abbreviation}</span>
+        <span class="chip-link-name">{subject.name}</span>
+      </a>
+    </li>
+  ))}
+</ul>

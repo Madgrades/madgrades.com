@@ -423,6 +423,13 @@ parts.
 - No em-dashes; use a period or a colon.
 - Numbers and names over adjectives.
 - Keep the school name "UW-Madison" untranslated in localized catalogs (such as `zh-CN`).
+- Name the school "UW-Madison" or "UW-Madison's", never a bare "UW"
+  (owner, 2026-12-13). Names that contain UW, such as the student project
+  "UW Course Map", stay as they are. Guard: `src/i18n/university-name.test.ts`.
+- Source links say what the reader finds there, then the plain source name
+  and page, with no "From UW's" lead-in (owner, 2026-12-13): "This
+  course's listing: 2026–27 course catalog, page 3100", "What these tags
+  mean: 2026–27 course catalog, pages 4–6". Page ranges use an en dash.
 - Errors say what happened and what to do.
 
 ### Designing new features for students (owner, 2026-12-11)

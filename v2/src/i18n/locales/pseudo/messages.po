@@ -884,7 +884,7 @@ msgstr ""
 msgid "enrollmentHistory.termSoFar"
 msgstr ""
 
-#. The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW-Madison by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW-Madison by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankFallSpring"
@@ -1059,7 +1059,7 @@ msgstr ""
 msgid "courseCues.cues"
 msgstr ""
 
-#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW courses it rose about 0.3 in that time.'
+#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW-Madison courses it rose about 0.3 in that time.'
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campus"
@@ -1263,7 +1263,7 @@ msgstr ""
 msgid "course.allTime"
 msgstr ""
 
-#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW-Madison courses (1996 to 1998 and 2024 to 2026)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusHeading"
@@ -2015,6 +2015,12 @@ msgstr ""
 msgid "error.text"
 msgstr ""
 
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' designations), then the source.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr ""
+
 #. Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -2025,6 +2031,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.requisitesTitle"
+msgstr ""
+
+#. Source link to the Guide edition the requisites come from: what the link shows, then the source
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -2309,7 +2321,7 @@ msgstr ""
 msgid "courseTags.row.ethnicStudies"
 msgstr ""
 
-#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW-Madison course, 1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusPeriod"
@@ -2517,30 +2529,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.subtitle"
-msgstr ""
-
-#. Source link to the Guide's PDF when its page is unknown
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.citationNoPage"
-msgstr ""
-
-#. Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceFromNoPage"
-msgstr ""
-
-#. Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.citation"
-msgstr ""
-
-#. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'From UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceFrom"
 msgstr ""
 
 #. Small caps label on a general education requirement card
@@ -2886,7 +2874,7 @@ msgstr ""
 msgid "ai.example2"
 msgstr ""
 
-#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusFootnoteAria"
@@ -3410,12 +3398,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.heading"
-msgstr ""
-
-#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'Meanings: from UW's 2026–27 course catalog, pages 4 to 6'. {year} is an academic year; {first} and {last} are page numbers.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.glossSource"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4312,12 +4294,6 @@ msgstr ""
 msgid "search.quickFilters"
 msgstr ""
 
-#. The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankSourceLink"
-msgstr ""
-
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
@@ -5095,10 +5071,16 @@ msgstr ""
 msgid "home.fallbackRange"
 msgstr ""
 
-#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by fall and spring enrollment in 2025–26'.
+#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW-Madison by fall and spring enrollment in 2025–26'.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.sizeLabel"
+msgstr ""
+
+#. Source link under a course's enrollment rank: what it backs ('Size rank'), then the source. It opens Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5610,6 +5592,30 @@ msgstr ""
 msgid "search.designation.gone"
 msgstr ""
 
+#. Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFromNoPage"
+msgstr ""
+
+#. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'This course's listing: 2026–27 course catalog, page 3100': what the link shows, then the source. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFrom"
+msgstr ""
+
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.citationNoPage"
+msgstr ""
+
+#. Source link to the Guide's PDF at the page with this course, such as 'This course's requisites: 2026-27 course catalog, page 834': what the link shows, then the source
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.citation"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -5844,12 +5850,6 @@ msgstr ""
 msgid "search.offering.spring"
 msgstr ""
 
-#. Source link under a course's enrollment rank, to Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
@@ -5949,22 +5949,10 @@ msgstr ""
 msgid "sourceAttribution.guide"
 msgstr ""
 
-#. Source link to the Guide edition the prerequisites come from
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.citation"
-msgstr ""
-
-#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW-Madison's 2026-27 course catalog, page 757'.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
-msgstr ""
-
-#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
-#. js-lingui-explicit-id
-#: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.source"
 msgstr ""
 
 #. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
@@ -6123,6 +6111,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.intro"
+msgstr ""
+
+#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'What these tags mean: 2026–27 course catalog, pages 4–6': what the link shows, then the source. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.glossSource"
 msgstr ""
 
 #. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below

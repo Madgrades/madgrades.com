@@ -6,7 +6,6 @@
 import type { PrerequisitesView } from "../../../domain/prerequisites/prerequisites-view.ts";
 import type { RequiredFor } from "../../../domain/prerequisites/required-for.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
-import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import type { RequisiteChain } from "../requisite-chain.ts";
 import {
@@ -37,12 +36,15 @@ const layout = requisiteGraphLayout(
 );
 /** Room above the boxes for the column headings. */
 const head = 28;
+const columnWidth = (layout.width - nodeWidth) / 3;
+// A heading only over a column that has boxes.
 const headings = [
   { x: 0, label: t(m.columnTheirs) },
   { x: 1, label: t(m.columnRequisites) },
   { x: 3, label: t(m.columnRequiredFor) },
-];
-const columnWidth = (layout.width - nodeWidth) / 3;
+].filter((heading) =>
+  layout.nodes.some((node) => Math.abs(node.x - heading.x * columnWidth) < 1),
+);
 const centerId = view.course.code;
 const show = layout.nodes.length > 1;
 ---
@@ -51,8 +53,8 @@ const show = layout.nodes.length > 1;
   <figure class="rg" data-requisite-graph>
     <svg
       viewBox={`0 0 ${String(layout.width)} ${String(layout.height + head)}`}
-      role="img"
-      aria-label={t(m.label, { code })}
+      aria-hidden="true"
+      focusable="false"
     >
       {headings.map((heading) => (
         <text class="rg-head" x={heading.x * columnWidth} y={14}>
@@ -99,7 +101,7 @@ const show = layout.nodes.length > 1;
           return node.href === undefined ? (
             <g>{box}</g>
           ) : (
-            <a class="rg-node" href={node.href}>
+            <a class="rg-node" href={node.href} tabindex="-1">
               <title>{`${node.label}: ${node.detail}`}</title>
               {box}
             </a>
@@ -107,7 +109,7 @@ const show = layout.nodes.length > 1;
         })}
         {layout.hidden.map((column) => (
           <text class="rg-more" x={column.x + 10} y={layout.height - 6}>
-            {t(m.more, { count: formatCount(column.count) })}
+            {t(m.more, { count: column.count })}
           </text>
         ))}
       </g>

@@ -1140,3 +1140,14 @@ a new entry, not an edit.
   - **Labs sections below the chart share one pattern**: an h2, the content
     shown directly (enrollment is no longer behind a toggle) and any deeper
     page linked at the end.
+- **Requisites follow-up** (2026-12-12, #779). The course page's Requisites
+  section drops its course rows: three courses picked out of their groups
+  read as if they were the requisites. It keeps the summary, any exclusion
+  as one translated sentence, the count and the link. Long choices name
+  their first three options and count the rest ("one MATH course (MATH 320,
+  340, 341, or 3 others)"). The main way is the first one through courses,
+  in the boxes and the sentence alike. Where to start's count is transitive,
+  so its cards say "Comes before N courses", not "Requisite for". The
+  desktop graph is decorative (the rows carry the content), so it is hidden
+  from screen readers and out of the Tab order. Rows in "Required for" say
+  the relationship in full ("PSYCH 202 is one option").

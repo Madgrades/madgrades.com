@@ -19,7 +19,7 @@ async function render(shown: PrerequisitesView): Promise<string> {
 }
 
 describe("CourseRequisites", () => {
-  it("shows the summary, the first rows both ways and a link to the page", async () => {
+  it("shows the summary, the count and a link, with no rows out of their groups", async () => {
     const html = await render(
       view(
         Coverage.FULL,
@@ -33,13 +33,12 @@ describe("CourseRequisites", () => {
       ),
     );
     expect(html).toMatch(/<h2[^>]*>Requisites<\/h2>/);
-    expect(html).toContain(
-      "Courses you need to take first, from UW&#39;s course catalog",
-    );
-    // Mixed "and" and "or" read as a list, never one long sentence.
-    expect(html).toContain("Requisites: you need all of these.");
+    // One line under the heading: the requisites themselves.
+    expect(html).not.toContain("Courses you need to take first");
+    expect(html).toContain("You need all of these:");
     expect(html).toContain("<li>one of ECON 301 or 311</li>");
-    expect(html.match(/class="cr-text"/g)?.length ?? 0).toBe(6);
+    // Rows picked out of their groups would read as the requisites.
+    expect(html).not.toContain("ECON 435");
     expect(html).toContain(
       "4 courses in 2 subjects list PSYCH 403 as a requisite.",
     );
@@ -50,17 +49,38 @@ describe("CourseRequisites", () => {
     expect(html).not.toContain("leads to");
   });
 
-  it("says what the Guide won't allow, in its words, with codes linked", async () => {
+  it("says what the Guide won't allow in one sentence, with codes linked", async () => {
     // ECON 400, page 1022: "Not open to students with credit for ECON 410."
     const html = await render(
       view(Coverage.FULL, "ECON 310", course("ECON 310"), {
         exclusions: ["ECON 410"],
       }),
     );
-    expect(html).toContain("data-course-exclusion");
-    expect(html).toContain("Not open to students with credit for");
-    expect(html).toMatch(/<a href="\/courses\/[a-z0-9]+\/[^"]*">ECON 410<\/a>/);
-    // An excluded course is never shown as a requisite.
-    expect(html).not.toMatch(/class="cr-code"[^>]*>ECON 410/);
+    expect(html).toMatch(
+      /<strong>Not open to students with credit for <a href="\/courses\/[a-z0-9]+\/[^"]*">ECON 410<\/a>\.<\/strong>/,
+    );
+    // The summary names only the requisite, never the excluded course.
+    expect(html).toContain("Requisites: ECON 310.");
+    expect(html).not.toMatch(/Requisites:[^<]*ECON 410/);
+  });
+
+  it("says when it couldn't read the requisites, and names none as needed", async () => {
+    const html = await render(
+      view(Coverage.PARTIAL, "PSYCH 202 or consent of instructor", {
+        type: "unparsed",
+        text: "PSYCH 202 or consent of instructor",
+      }),
+    );
+    expect(html).toContain(
+      "We couldn&#39;t fully read this course&#39;s requisites.",
+    );
+    expect(html).not.toContain("Requisites: PSYCH 202");
+  });
+
+  it("says no course lists it, with no year when the Guide's is unknown", async () => {
+    const html = await render(view(Coverage.NONE, "", undefined));
+    expect(html).toContain("Requisites: none.");
+    expect(html).toContain("lists PSYCH 403 as a requisite.");
+    expect(html).not.toContain("the  Guide");
   });
 });

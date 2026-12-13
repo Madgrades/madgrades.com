@@ -1,0 +1,26 @@
+---
+// One listing chip: the subject a link to that subject, the number plain
+// text, so what is clickable is what it says.
+import { subjectPath } from "../../../domain/url/entity-path.ts";
+import type { Listing } from "../course-page/course-labels.ts";
+
+interface Props {
+  listing: Listing;
+}
+const { listing } = Astro.props;
+// "COMP SCI 577" as its subject and its number.
+const cut = listing.label.lastIndexOf(" ");
+const subject = cut < 0 ? listing.label : listing.label.slice(0, cut);
+const number = cut < 0 ? "" : listing.label.slice(cut + 1);
+---
+
+<span class="listing course-code">
+  {listing.subject === undefined ? (
+    <span>{subject}</span>
+  ) : (
+    <a href={listing.subjectHref ?? subjectPath({ code: listing.subject })}>
+      {subject}
+    </a>
+  )}{" "}
+  <span class="number">{number}</span>
+</span>

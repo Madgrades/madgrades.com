@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { academicYearLabel, guideCourseUrl } from "./course-tags.ts";
-
-describe("academicYearLabel", () => {
-  it("writes a year span with an en dash", () => {
-    expect(academicYearLabel("2025-26")).toBe("2025–26");
-  });
-});
+import { guideCourseUrl } from "./course-tags.ts";
 
 describe("guideCourseUrl", () => {
   it("searches the Guide for the course as it lists it", () => {

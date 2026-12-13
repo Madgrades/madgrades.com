@@ -1,27 +1,13 @@
+import { fewGradesBelow, gradedTotal } from "../../../domain/grades/grades.ts";
 import {
-  fewGradesBelow,
-  gpaGrades,
-  gradedTotal,
-  sharesOf,
-} from "../../../domain/grades/grades.ts";
+  miniGradeAxis,
+  miniGradeChart,
+} from "../../../domain/grades/mini-grade-chart.ts";
 import { formatList, formatWholePercent } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
-import { coordinate } from "../../../ui/chart-geometry/chart-geometry.ts";
 import { attr, markup, type Markup } from "../../../ui/markup/markup.ts";
 import { courseInstructorsMessages as m } from "./course-instructors.messages.ts";
 import type { InstructorSummary } from "./instructor-summaries.ts";
-
-// Every mini bar chart shares the same 0 to 100% vertical scale so tiles
-// compare honestly side by side.
-const chartWidth = 182;
-const chartHeight = 80;
-const plotTop = 4;
-const plotHeight = 60;
-const baselineY = plotTop + plotHeight;
-const midY = plotTop + plotHeight / 2;
-const labelY = 77;
-const slotWidth = chartWidth / 7;
-const barWidth = 18;
 
 /** Where a tile's links go, from the course page's filters. */
 export interface TileLinks {
@@ -55,19 +41,18 @@ function gradesLabel(count: number): string {
     : t(m.grades, { count });
 }
 
-const gradeX = (index: number) => coordinate(index * slotWidth + slotWidth / 2);
-
 const axisId = "ci-axis";
 
 /**
- * What every chart draws alike: the midline, the baseline and the grade
- * labels. A tile draws it by reference and adds its bars, so over a hundred
- * tiles don't each repeat it.
+ * What every chart draws alike (domain/grades/mini-grade-chart.ts): the
+ * midline, the baseline and the grade labels. A tile draws it by reference
+ * and adds its bars, so over a hundred tiles don't each repeat it.
  */
 function axisMarkup(): Markup {
-  return markup`<g id="${axisId}"><path class="ci-mid" d="M0,${midY}H${chartWidth}"/><path class="ci-base" d="M0,${baselineY}H${chartWidth}"/>${gpaGrades.map(
-    (grade, index) =>
-      markup`<text x="${gradeX(index)}" y="${labelY}" class="ci-grade">${grade}</text>`,
+  const axis = miniGradeAxis;
+  return markup`<g id="${axisId}"><path class="gc-mid" d="M0,${axis.midY}H${axis.width}"/><path class="gc-base" d="M0,${axis.baselineY}H${axis.width}"/>${axis.labels.map(
+    (label) =>
+      markup`<text x="${label.x}" y="${axis.labelY}" class="gc-grade">${label.grade}</text>`,
   )}</g>`;
 }
 
@@ -78,27 +63,22 @@ function axisMarkup(): Markup {
  * (#720).
  */
 function miniChart(instructor: InstructorSummary): Markup | undefined {
-  const shares =
-    instructor.grades.kind === "graded"
-      ? sharesOf(instructor.grades.counts)
-      : [];
-  if (shares.length === 0) {
+  const chart = miniGradeChart(instructor.grades);
+  if (chart === undefined) {
     return undefined;
   }
-  const few = (gradeCount(instructor) ?? 0) < fewGradesBelow;
   const label = t(m.chartShares, {
     name: instructor.name,
     shares: formatList(
-      shares.map((s) => `${s.grade} ${formatWholePercent(s.share)}`),
+      chart.shares.map((s) => `${s.grade} ${formatWholePercent(s.share)}`),
     ),
   });
-  const bars = shares.map((s, index) => {
-    const h = s.count === 0 ? 0 : Math.max(1.5, s.share * plotHeight);
-    return h > 0
-      ? markup`<rect x="${coordinate(index * slotWidth + (slotWidth - barWidth) / 2)}" y="${coordinate(baselineY - h)}" width="${barWidth}" height="${coordinate(h)}" rx="2"/>`
-      : undefined;
-  });
-  return markup`<svg class="ci-chart${few ? " few" : ""}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="${label}"><use href="#${axisId}"/>${bars}</svg>`;
+  const bars = chart.bars.map((b) =>
+    b.bar === undefined
+      ? undefined
+      : markup`<rect class="gc-bar" x="${b.bar.x}" y="${b.bar.y}" width="${chart.barWidth}" height="${b.bar.height}" rx="2"/>`,
+  );
+  return markup`<svg class="gc ci-chart${chart.few ? " is-few" : ""}" viewBox="0 0 ${chart.width} ${chart.height}" role="img" aria-label="${label}"><use href="#${axisId}"/>${bars}</svg>`;
 }
 
 /** The tiles and the shared chart parts they draw by reference. */
@@ -136,9 +116,8 @@ export function instructorTilesMarkup(
     return markup`<article class="ci-tile${active ? " active" : ""}"><a class="ci-focus" href="${links.filterHref(instructor)}" aria-label="${focusLabel}"${attr("aria-current", active ? "true" : undefined)}></a><div class="ci-top"><a class="ci-profile" href="${links.profileHref(instructor)}">${instructor.name}</a>${active ? markup`<span class="card-badge">${showing}</span>` : undefined}</div>${meta}${chart}</article>`;
   })}`;
   // Not drawn itself (`hidden` does not hide SVG); `<use>` draws its parts.
-  const axes =
-    charts.some((chart) => chart !== undefined)
-      ? markup`<svg style="display:none"><defs>${axisMarkup()}</defs></svg>`
-      : undefined;
+  const axes = charts.some((chart) => chart !== undefined)
+    ? markup`<svg style="display:none"><defs>${axisMarkup()}</defs></svg>`
+    : undefined;
   return { axes, tiles };
 }

@@ -61,14 +61,17 @@ describe("instructorTilesMarkup", () => {
       "D",
       "F",
     ]);
-    const charts = tiles.html.match(/<svg class="ci-chart".*?<\/svg>/g) ?? [];
+    const charts =
+      tiles.html.match(/<svg class="gc ci-chart".*?<\/svg>/g) ?? [];
     expect(charts).toHaveLength(3);
     for (const chart of charts) {
       expect(chart).toContain('<use href="#ci-axis"/>');
       // The most common grade reads as the typical grade and conflicts
       // with the average, so no bar or label is singled out.
       expect(labelsIn(chart)).toEqual([]);
-      expect(chart).not.toMatch(/<rect[^>]*class=/);
+      for (const rect of chart.match(/<rect[^>]*>/g) ?? []) {
+        expect(rect).toContain('class="gc-bar"');
+      }
       expect(chart).not.toContain("most common");
     }
   });
@@ -94,7 +97,7 @@ describe("instructorTilesMarkup", () => {
         links,
       ),
     );
-    expect(tiles.html).toContain('<svg class="ci-chart few"');
+    expect(tiles.html).toContain('<svg class="gc ci-chart is-few"');
   });
 
   it("defines no axes when no tile has grades", () => {

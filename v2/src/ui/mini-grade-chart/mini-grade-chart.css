@@ -1,6 +1,7 @@
-/* The prerequisites cards' mini grade chart (domain/grades/
-   mini-grade-chart.ts), in the instructor tiles' colours. Global, since the
-   checklist island draws it outside Astro's scope. */
+/* The mini grade chart (domain/grades/mini-grade-chart.ts) of the
+   prerequisites cards and the course page's instructor tiles. Global, since
+   the checklist island and the tiles' markup string draw it outside
+   Astro's scope. */
 .gc {
   display: block;
   width: 100%;

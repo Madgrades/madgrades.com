@@ -1,5 +1,6 @@
 import {
   fewGradesBelow,
+  gpaGrades,
   gradedTotal,
   sharesOf,
   type GpaGrade,
@@ -7,8 +8,8 @@ import {
   type Grades,
 } from "./grades.ts";
 
-// A mini bar chart of a course's A to F grades for the prerequisites cards,
-// the size and scale of the instructor tiles'. Every one shares the same
+// A mini bar chart of A to F grades, for the prerequisites cards and the
+// course page's instructor tiles. Every one shares the same
 // 0 to 100% vertical scale, with a dashed guide at 50%, so cards compare
 // honestly side by side. Every bar is drawn alike: the most common grade is
 // never singled out, since it reads as the typical grade and conflicts with
@@ -51,6 +52,28 @@ export interface MiniGradeChart {
 
 const round = (value: number) => Math.round(value * 10) / 10;
 
+/** What every mini chart draws alike: its box, guide, baseline and labels. */
+export interface MiniGradeAxis {
+  readonly width: number;
+  readonly height: number;
+  readonly midY: number;
+  readonly baselineY: number;
+  readonly labelY: number;
+  readonly labels: readonly { readonly grade: GpaGrade; readonly x: number }[];
+}
+
+export const miniGradeAxis: MiniGradeAxis = {
+  width,
+  height,
+  midY: plotTop + plotHeight / 2,
+  baselineY,
+  labelY: 77,
+  labels: gpaGrades.map((grade, index) => ({
+    grade,
+    x: round(index * slot + slot / 2),
+  })),
+};
+
 /** The mini chart of `grades`, or undefined when there are none. */
 export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
   if (grades.kind === "none") {
@@ -66,9 +89,9 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
     width,
     height,
     barWidth,
-    midY: plotTop + plotHeight / 2,
+    midY: miniGradeAxis.midY,
     baselineY,
-    labelY: 77,
+    labelY: miniGradeAxis.labelY,
     shares,
     total,
     few,
@@ -85,7 +108,7 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
                 y: round(baselineY - h),
                 height: round(h),
               },
-        labelX: round(index * slot + slot / 2),
+        labelX: miniGradeAxis.labels[index]?.x ?? 0,
       };
     }),
   };

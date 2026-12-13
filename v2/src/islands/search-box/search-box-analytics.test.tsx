@@ -2,6 +2,7 @@
 import { afterEach, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/preact";
 import type { BrowserApi } from "../../api/browser/browser-api.ts";
+import type { DesignationList } from "../../domain/course/course-tags.ts";
 import {
   algorithms,
   algorithmsWithGrades,
@@ -25,8 +26,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** Courses, one subject and one instructor for every query. */
-function mixedApi(): BrowserApi {
+/** Courses, one subject and one instructor for every query, and any lists. */
+function mixedApi(designations: readonly DesignationList[] = []): BrowserApi {
   return {
     ...fakeApi([algorithms]),
     suggest: () =>
@@ -52,6 +53,7 @@ function mixedApi(): BrowserApi {
             gpa: undefined,
           },
         ],
+        designations,
       }),
   };
 }
@@ -124,6 +126,47 @@ describe("SearchBox analytics", () => {
         search_box: "header",
         suggestion_kind: kind,
       });
+    }
+  });
+
+  it("names a catalog list's kind whether it leads or follows", async () => {
+    const socialScience: DesignationList = {
+      slug: "core-gened/social-and-behavioral-science",
+      category: "Core GenEd",
+      value: "Social & Behavioral Science",
+      courseCount: 691,
+    };
+    for (const query of ["gen ed social", "gen ed soc"]) {
+      clearSuggestionCache();
+      const { unmount } = render(
+        <SearchBox
+          variant="header"
+          subjectNamesUrl={noSubjectNames}
+          labels={searchBoxLabels}
+          client={mixedApi([socialScience])}
+          designations
+        />,
+      );
+      fireEvent.input(screen.getByRole("combobox"), {
+        target: { value: query },
+      });
+      const options = [
+        [await screen.findByRole("option", { name: /^Gen Ed/ }), "designation"],
+        [
+          screen.getByRole("option", { name: /Introduction to Algorithms/ }),
+          "course",
+        ],
+        [screen.getByRole("option", { name: /Ada Lovelace/ }), "instructor"],
+      ] as const;
+      for (const [option, kind] of options) {
+        analyticsEvent.mockReset();
+        fireEvent.click(option.firstElementChild ?? option);
+        expect(analyticsEvent).toHaveBeenCalledWith("suggestion_choose", {
+          search_box: "header",
+          suggestion_kind: kind,
+        });
+      }
+      unmount();
     }
   });
 

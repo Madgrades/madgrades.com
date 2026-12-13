@@ -572,6 +572,7 @@ export function suggestFromWire(response: SuggestResponse): SuggestResult {
     courses: response.courses.map(courseSuggestionFromWire),
     subjects: response.subjects.map(subjectFromWire),
     instructors: response.instructors.map(suggestInstructorFromWire),
+    designations: response.designations.map(designationListFromWire),
   };
 }
 

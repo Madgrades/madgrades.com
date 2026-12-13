@@ -3,6 +3,7 @@ import type {
   Instructor,
   Subject,
 } from "../../domain/course/course.ts";
+import type { DesignationList } from "../../domain/course/course-tags.ts";
 import type { SuggestionKind } from "../../api/browser/analytics-events.ts";
 import type { TimeframePreset } from "../../domain/terms/timeframe.ts";
 
@@ -16,24 +17,28 @@ export type Suggestions =
       readonly courses: readonly CourseSuggestion[];
       readonly subjects: readonly Subject[];
       readonly instructors: readonly Instructor[];
+      readonly designations: readonly DesignationList[];
     }
   | { readonly kind: "failed"; readonly query: string };
 
 /**
  * What kind of page the option at `index` opens, in the order the list draws
- * them: courses, then subjects from `subjectStart`, then instructors from
- * `instructorStart`.
+ * them: courses, then subjects from `subjectStart`, instructors from
+ * `instructorStart` and catalog designation lists from `designationStart`.
  */
 export function suggestionKindAt(
   index: number,
   subjectStart: number,
   instructorStart: number,
+  designationStart: number,
 ): SuggestionKind {
   return index < subjectStart
     ? "course"
     : index < instructorStart
       ? "subject"
-      : "instructor";
+      : index < designationStart
+        ? "instructor"
+        : "designation";
 }
 
 /** How many subjects and instructors the box suggests beside courses. */
@@ -79,6 +84,7 @@ export interface CachedSuggestions {
   readonly courses: readonly CourseSuggestion[];
   readonly subjects: readonly Subject[];
   readonly instructors: readonly Instructor[];
+  readonly designations: readonly DesignationList[];
 }
 
 const maxSuggestionCache = 50;

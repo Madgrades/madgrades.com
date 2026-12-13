@@ -62,7 +62,7 @@ import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
 import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
-import ShareButton from "../../../ui/share-button/share-button.astro";
+import EntityHeading from "../../../ui/entity-heading/entity-heading.astro";
 import SourceAttribution from "../../../ui/source-attribution/source-attribution.astro";
 import SourcesCalculation from "../../../ui/sources-calculation/sources-calculation.astro";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
@@ -75,6 +75,7 @@ import {
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
 import { timeframePopoverMessages as pm } from "../../../ui/timeframe-popover/timeframe-popover.messages.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
+import ShowAll from "../../../ui/show-all/show-all.astro";
 import { subjectCodes } from "../../course/course-page/course-labels.ts";
 import {
   subjectFilterHref,
@@ -340,11 +341,18 @@ const partitionedGroups = groups.map((group) => {
   return {
     bucket: group.bucket,
     total: group.courses.length,
-    visibleCourses,
-    overflowCourses,
+    // Rows past the first N sit in their own list, hidden until Show all.
+    lists: [
+      { rows: visibleCourses, overflow: false },
+      { rows: overflowCourses, overflow: true },
+    ].filter((list) => list.rows.length > 0),
     isOverflow: visibleCourses.length === 0,
   };
 });
+/** A row's codes, or the course's own when the row's listing has none. */
+function rowCodes(row: (typeof listRows)[number]): readonly string[] {
+  return row.codes.length > 0 ? row.codes : subjectCodes(row.course, subjects);
+}
 const offeredCount =
   latestTerm === undefined
     ? 0
@@ -446,26 +454,24 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
   class="container subject-page"
   {...reportEntityAttributes(entityReportBase)}
 >
-  <header class="heading">
-    <div class="top-row">
-      <nav aria-label={t(m.breadcrumb)} class="eyebrow">
-        <a href="/subjects">{t(header.subjects)}</a>{" "}
-        <span class="eyebrow-sep" aria-hidden="true">
-          /
-        </span>{" "}
-        <span class="abbr course-code">{subject.abbreviation}</span>
-      </nav>
-      <ShareButton
-        title={displayName}
-        timeframe={effectiveTimeframe}
-        citation={{
-          kind: "subject",
-          name: displayName,
-          abbreviation: subject.abbreviation,
-        }}
-      />
-    </div>
-    <h1>{displayName}</h1>
+  <EntityHeading
+    title={displayName}
+    breadcrumbLabel={t(m.breadcrumb)}
+    directory={{ label: t(header.subjects), href: "/subjects" }}
+    share={{
+      title: displayName,
+      timeframe: effectiveTimeframe,
+      citation: {
+        kind: "subject",
+        name: displayName,
+        abbreviation: subject.abbreviation,
+      },
+    }}
+    notice={fallbackNotice}
+  >
+    <span slot="crumb" class="abbr course-code">
+      {subject.abbreviation}
+    </span>
     <div class="facts">
       {scoped.grades.kind === "graded" && (
         <GpaValue
@@ -499,12 +505,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </a>
       </p>
     </div>
-    {fallbackNotice !== undefined && (
-      <p class="timeframe-notice" role="status">
-        {fallbackNotice}
-      </p>
-    )}
-  </header>
+  </EntityHeading>
 
   {!hasGrades ? (
     <p class="no-grades">{t(m.noGrades)}</p>
@@ -700,83 +701,56 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
         </div>
       ) : (
         <>
-          {hasMoreCourses && (
-            <input
-              id={coursesExpandId}
-              type="checkbox"
-              class="visually-hidden courses-expand"
-              data-print-expand
-            />
-          )}
-          {olderLastTerm !== undefined && (
-            <p class="older-note">
-              {t(m.allOlderNote, { term: termName(olderLastTerm) })}
-            </p>
-          )}
-          <div class="levels">
-            {partitionedGroups.map((group) => (
-              <section
-                class:list={[
-                  "level-group",
-                  { "level-group-overflow": group.isOverflow },
-                ]}
-                id={`level-${group.bucket}`}
-              >
-                <div class="level-head">
-                  <h3>
-                    {t(m.levelHeading, { level: levelSelectKey[group.bucket] })}
-                  </h3>
-                  <span class="level-count">{formatCount(group.total)}</span>
-                </div>
-                {group.visibleCourses.length > 0 && (
-                  <div class="course-list">
-                    {group.visibleCourses.map((row) => (
-                      <CourseCard
-                        title={row.course.title}
-                        codes={
-                          row.codes.length > 0
-                            ? row.codes
-                            : subjectCodes(row.course, subjects)
-                        }
-                        href={coursePath(row.course)}
-                        cues={row.cues}
-                        lastTaughtCue={split.kind === "all-older"}
-                      />
-                    ))}
+          <ShowAll
+            id={coursesExpandId}
+            enabled={hasMoreCourses}
+            more={t(m.showAllCount, { count: listRows.length })}
+            less={t(m.showFewer)}
+          >
+            {olderLastTerm !== undefined && (
+              <p class="older-note">
+                {t(m.allOlderNote, { term: termName(olderLastTerm) })}
+              </p>
+            )}
+            <div class="levels">
+              {partitionedGroups.map((group) => (
+                <section
+                  class:list={[
+                    "level-group",
+                    { "level-group-overflow": group.isOverflow },
+                  ]}
+                  id={`level-${group.bucket}`}
+                >
+                  <div class="level-head">
+                    <h3>
+                      {t(m.levelHeading, {
+                        level: levelSelectKey[group.bucket],
+                      })}
+                    </h3>
+                    <span class="level-count">{formatCount(group.total)}</span>
                   </div>
-                )}
-                {group.overflowCourses.length > 0 && (
-                  <div class="course-list course-overflow">
-                    {group.overflowCourses.map((row) => (
-                      <CourseCard
-                        title={row.course.title}
-                        codes={
-                          row.codes.length > 0
-                            ? row.codes
-                            : subjectCodes(row.course, subjects)
-                        }
-                        href={coursePath(row.course)}
-                        cues={row.cues}
-                        lastTaughtCue={split.kind === "all-older"}
-                      />
-                    ))}
-                  </div>
-                )}
-              </section>
-            ))}
-          </div>
-          {hasMoreCourses && (
-            <label
-              class="courses-more-toggle"
-              for={coursesExpandId}
-              data-print-hide
-            >
-              <span class="courses-more-label">
-                {t(m.showAllCount, { count: listRows.length })}
-              </span>
-              <span class="courses-less-label">{t(m.showFewer)}</span>
-            </label>
-          )}
+                  {group.lists.map(({ rows, overflow }) => (
+                    <div
+                      class:list={[
+                        "course-list",
+                        { "course-overflow": overflow },
+                      ]}
+                    >
+                      {rows.map((row) => (
+                        <CourseCard
+                          title={row.course.title}
+                          codes={rowCodes(row)}
+                          href={coursePath(row.course)}
+                          cues={row.cues}
+                          lastTaughtCue={split.kind === "all-older"}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </ShowAll>
           {olderRows.length > 0 && (
             <details class="older" id="older-courses" data-print-expand>
               <summary class="older-summary">
@@ -787,11 +761,7 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 {olderRows.map((row) => (
                   <CourseCard
                     title={row.course.title}
-                    codes={
-                      row.codes.length > 0
-                        ? row.codes
-                        : subjectCodes(row.course, subjects)
-                    }
+                    codes={rowCodes(row)}
                     href={coursePath(row.course)}
                     cues={row.cues}
                     lastTaughtCue
@@ -881,66 +851,14 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     padding-bottom: var(--space-8);
   }
 
-  .heading {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .top-row {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .eyebrow {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-1);
-    min-width: 0;
-    margin: 0;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-  }
-
-  .eyebrow a {
-    color: inherit;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast);
-  }
-
-  .eyebrow a:hover {
-    color: var(--color-link-accent);
-    text-decoration-color: currentColor;
-  }
-
-  .eyebrow-sep {
-    color: var(--color-text-faint);
+  /* Long subject names wrap to a short measure. */
+  .subject-page :global(.entity-heading h1) {
+    max-width: 30ch;
   }
 
   .abbr {
     margin: 0;
     color: var(--color-link-accent);
-  }
-
-  h1 {
-    margin: 0;
-    max-width: 30ch;
-    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
   }
 
   /* Positioned, so on a phone the GPA scale's help bubble spans the row. */
@@ -969,27 +887,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text-muted);
   }
 
-  .timeframe-notice {
-    margin: var(--space-1) 0 0;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-  }
-
-  .search-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: var(--color-link-accent);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    transition: text-decoration-color var(--duration-fast);
-  }
-
-  .search-link:hover {
-    text-decoration-color: currentColor;
-  }
-
   .overall-grades {
     display: flex;
     flex-direction: column;
@@ -1003,14 +900,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-divider);
     scroll-margin-top: calc(var(--header-height) + var(--space-2));
-  }
-
-  /* Keep the hidden expand checkbox fixed to the viewport so clicking the
-     bottom "Show all N courses" label never scrolls up to focus it. */
-  .courses-expand {
-    position: fixed;
-    top: 0;
-    left: 0;
   }
 
   .catalog-bar {
@@ -1123,49 +1012,9 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     flex-direction: column;
   }
 
-  .courses-expand:not(:checked) ~ .levels .level-group-overflow,
-  .courses-expand:not(:checked) ~ .levels .course-overflow {
+  :global(.show-all-input:not(:checked)) ~ .levels .level-group-overflow,
+  :global(.show-all-input:not(:checked)) ~ .levels .course-overflow {
     display: none;
-  }
-
-  .courses-expand:not(:checked) ~ .courses-more-toggle .courses-less-label {
-    display: none;
-  }
-
-  .courses-expand:checked ~ .courses-more-toggle .courses-more-label {
-    display: none;
-  }
-
-  .courses-expand:focus-visible ~ .courses-more-toggle {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .courses-more-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    background: var(--color-tint);
-    border-radius: 999px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .courses-more-toggle:hover {
-    background: var(--color-button-hover);
-  }
-
-  .courses-more-toggle:active {
-    opacity: 0.75;
   }
 
   .older {
@@ -1246,10 +1095,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
       padding-top: var(--space-5);
     }
 
-    h1 {
-      font-size: 2.1rem;
-    }
-
     .facts :global(.big) {
       font-size: 2.75rem;
     }
@@ -1279,10 +1124,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     .level-group,
     .overall-grades {
       scroll-margin-top: calc(var(--header-height-phone) + var(--space-3));
-    }
-
-    .courses-more-toggle {
-      align-self: stretch;
     }
 
     .gpa-trend {

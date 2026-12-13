@@ -99,6 +99,16 @@
   text-wrap: pretty;
 }
 
+/* A catalog list's name wraps rather than hiding its value. */
+.search-box-option-designation .search-box-title {
+  white-space: normal;
+}
+
+/* Lists the words name outright come first, set off from the courses. */
+.search-box-lead {
+  border-bottom: 1px solid var(--color-border);
+}
+
 /* Quiet cues per course; suggestions never rank by GPA. */
 .search-box-level {
   flex-shrink: 0;
@@ -389,6 +399,20 @@
     max-height: 28rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  /* Leading lists span both columns, and the panel scrolls as one. */
+  .search-box-results.has-lead {
+    overflow-y: auto;
+  }
+
+  .search-box-results.has-lead > .search-box-lead {
+    grid-column: 1 / -1;
+  }
+
+  .search-box-results.has-lead.has-live.has-list .search-box-live,
+  .search-box-results.has-lead.has-live.has-list .search-box-list {
+    max-height: none;
+    overflow: visible;
   }
 }
 

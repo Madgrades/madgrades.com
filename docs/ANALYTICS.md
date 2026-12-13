@@ -36,7 +36,7 @@ launch.
 | Event | When | Params |
 | --- | --- | --- |
 | `search_submit` | the search box goes to results, or Enter opens a sure match | `search_box` (`hero`, `header`), `search_target` (`results`, `top_match`) |
-| `suggestion_choose` | a suggestion is picked, by click or Enter | `search_box`, `suggestion_kind` (`course`, `subject`, `instructor`) |
+| `suggestion_choose` | a suggestion is picked, by click or Enter | `search_box`, `suggestion_kind` (`course`, `subject`, `instructor`, `designation` for a list of courses from the catalog) |
 | `course_filter_change` | a course page filter changes | `filter_name` (`instructor`, `term`, `timeframe`, `term_range`) |
 | `compare_open` | the compare picker opens | `compare_mode` (`add`, `replace-first`, `replace-second`) |
 | `shortlist_add`, `shortlist_remove` | a course goes in or out of the shortlist | none |

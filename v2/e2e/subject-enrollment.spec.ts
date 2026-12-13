@@ -136,7 +136,7 @@ test.describe("subject above the fold", { tag: "@journey:subject" }, () => {
         const boxes = await Promise.all(
           [
             page.getByRole("heading", { level: 1 }),
-            page.locator(".heading .gpa"),
+            page.locator(".entity-heading .gpa"),
             page.locator("#overall-grades figure.grade-chart").first(),
           ].map((locator) => locator.boundingBox()),
         );

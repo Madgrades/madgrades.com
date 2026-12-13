@@ -8,6 +8,7 @@ import type { InstructorTimeline } from "../../../domain/instructor/instructor-t
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
 import SectionHeader from "../../../ui/section-header/section-header.astro";
+import ShowAll from "../../../ui/show-all/show-all.astro";
 import { instructorTimelineMessages as m } from "./instructor-timeline.messages.ts";
 import { timelineRowsMarkup } from "./timeline-rows.ts";
 
@@ -26,45 +27,41 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
 {timeline.rows.length > 0 && timeline.terms.length > 0 && (
   <section class="instructor-timeline">
     <SectionHeader title={t(m.heading)} subtitle={t(m.hint)} class="head" />
-    {hasMore && (
-      <input id={expandId} type="checkbox" class="visually-hidden it-expand" />
-    )}
-    <div
-      class="timeline-scroll"
-      role="region"
-      aria-label={t(m.regionLabel)}
-      tabindex="0"
+    <ShowAll
+      id={expandId}
+      enabled={hasMore}
+      more={t(m.showAllCourses, { count: timeline.rows.length })}
+      less={t(m.showFewer)}
     >
-      <table class="timeline-grid">
-        <thead>
-          <tr>
-            <th scope="col" class="course-col corner">
-              {t(m.courseColumn)}
-            </th>
-            {timeline.terms.map((term) => (
-              <th scope="col" class="term-col" title={termName(term)}>
-                <span class="season" aria-hidden="true">
-                  {t(m.shortSeason, { season: term.season })}
-                </span>
-                <span class="year" aria-hidden="true">
-                  {String(term.year)}
-                </span>
-                <span class="visually-hidden">{termName(term)}</span>
+      <div
+        class="timeline-scroll"
+        role="region"
+        aria-label={t(m.regionLabel)}
+        tabindex="0"
+      >
+        <table class="timeline-grid">
+          <thead>
+            <tr>
+              <th scope="col" class="course-col corner">
+                {t(m.courseColumn)}
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody set:html={rowsHtml} />
-      </table>
-    </div>
-    {hasMore && (
-      <label class="it-more-toggle" for={expandId}>
-        <span class="it-more-label">
-          {t(m.showAllCourses, { count: timeline.rows.length })}
-        </span>
-        <span class="it-less-label">{t(m.showFewer)}</span>
-      </label>
-    )}
+              {timeline.terms.map((term) => (
+                <th scope="col" class="term-col" title={termName(term)}>
+                  <span class="season" aria-hidden="true">
+                    {t(m.shortSeason, { season: term.season })}
+                  </span>
+                  <span class="year" aria-hidden="true">
+                    {String(term.year)}
+                  </span>
+                  <span class="visually-hidden">{termName(term)}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody set:html={rowsHtml} />
+        </table>
+      </div>
+    </ShowAll>
   </section>
 )}
 
@@ -240,56 +237,11 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
     background: var(--color-divider);
   }
 
-  .it-expand:not(:checked):is(.instructor-timeline, .instructor-timeline *)
+  .show-all-input:not(:checked):is(.instructor-timeline, .instructor-timeline *)
     ~ .timeline-scroll:is(.instructor-timeline, .instructor-timeline *)
     tbody:is(.instructor-timeline, .instructor-timeline *)
     tr:nth-child(n + 9):is(.instructor-timeline, .instructor-timeline *) {
     display: none;
-  }
-
-  .it-expand:not(:checked):is(.instructor-timeline, .instructor-timeline *)
-    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *)
-    .it-less-label:is(.instructor-timeline, .instructor-timeline *) {
-    display: none;
-  }
-
-  .it-expand:checked:is(.instructor-timeline, .instructor-timeline *)
-    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *)
-    .it-more-label:is(.instructor-timeline, .instructor-timeline *) {
-    display: none;
-  }
-
-  .it-expand:focus-visible:is(.instructor-timeline, .instructor-timeline *)
-    ~ .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 2px;
-  }
-
-  .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    align-self: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-4);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text);
-    background: var(--color-tint);
-    border-radius: 999px;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  .it-more-toggle:hover:is(.instructor-timeline, .instructor-timeline *) {
-    background: var(--color-button-hover);
-  }
-
-  .it-more-toggle:active:is(.instructor-timeline, .instructor-timeline *) {
-    opacity: 0.75;
   }
 
   @media (max-width: 767px) {
@@ -301,10 +253,6 @@ const rowsHtml = timelineRowsMarkup(timeline, instructorId, subjects).html;
 
     .term-col:is(.instructor-timeline, .instructor-timeline *) {
       min-width: 48px;
-    }
-
-    .it-more-toggle:is(.instructor-timeline, .instructor-timeline *) {
-      align-self: stretch;
     }
   }
 </style>

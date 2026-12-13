@@ -820,14 +820,14 @@ describe("MadgradesApi health", () => {
     const fake = fakeApi(() => Promise.resolve("v1"), "41845b0f4376");
     expect(
       await new MadgradesApi(fake.transport).currentVersion(1_000),
-    ).toEqual({ dataVersion: "v1", buildRevision: "41845b0f4376" });
+    ).toStrictEqual({ dataVersion: "v1", buildRevision: "41845b0f4376" });
   });
 
   it("has no build commit when api-v2 reports none", async () => {
     const fake = fakeApi(() => Promise.resolve("v1"));
     expect(
       await new MadgradesApi(fake.transport).currentVersion(1_000),
-    ).toEqual({ dataVersion: "v1", buildRevision: undefined });
+    ).toStrictEqual({ dataVersion: "v1", buildRevision: undefined });
   });
 
   it("has no current release while GetVersion fails", async () => {

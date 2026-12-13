@@ -370,7 +370,8 @@ export class MadgradesApi {
     return this.#version.getVersion({ name: "version" }, { timeoutMs }).then(
       (v) => ({
         dataVersion: v.dataVersion,
-        // Empty from an image built before the field, or outside CI.
+        // Protobuf reads a field the answer lacks as "", so an image built
+        // before the field, or outside CI, gives "".
         buildRevision: v.buildRevision === "" ? undefined : v.buildRevision,
       }),
       () => undefined,

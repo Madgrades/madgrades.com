@@ -887,11 +887,11 @@ msgstr "{term}，所有教师"
 msgid "enrollmentHistory.termSoFar"
 msgstr "{term}（截至目前）"
 
-#. The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
+#. The 'Size' row's value in a course's details, for UW's 100 largest courses, such as '#2 at UW-Madison by fall and spring enrollment in 2025–26', or 'Tied for #30 at UW-Madison by fall and spring enrollment in 2025–26' when another course has the same enrollment and so the same rank. <0>…</0> wraps the rank, which is shown in bold. {year} is an academic year such as 2025–26.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankFallSpring"
-msgstr "{tied, select, yes {{year} UW 秋季与春季选课人数并列<0>第 {rank} 名</0>} other {{year} UW 秋季与春季选课人数<0>第 {rank} 名</0>}}"
+msgstr "{tied, select, yes {{year} UW-Madison 秋季与春季选课人数并列<0>第 {rank} 名</0>} other {{year} UW-Madison 秋季与春季选课人数<0>第 {rank} 名</0>}}"
 
 #. A timeframe such as 'Last 5 yrs' chosen and an instructor picked. It is the grade chart card's header, saying which semesters and instructors the chart counts. Keep it on one line on a phone.
 #. js-lingui-explicit-id
@@ -1012,7 +1012,7 @@ msgstr "在多个院系下列出的课程（跨院系合开）只计一次，各
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts
 msgid "labsExperiments.catalogTags.pictureAlt"
-msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看 UW 官方课程目录和 DARS。"
+msgstr "课程成绩图下方的小标签，例如“Breadth: Humanities”和“Level: Intermediate”，并提示查看 UW-Madison 官方课程目录和 DARS。"
 
 #. Description of the experiment's screenshot on the Labs page
 #. js-lingui-explicit-id
@@ -1062,11 +1062,11 @@ msgstr "关于 Madgrades：一个展示 UW-Madison 课程成绩分布的开源�
 msgid "courseCues.cues"
 msgstr "课程概况"
 
-#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW courses it rose about 0.3 in that time.'
+#. Second sentence of the trend caption: how the average GPA of every UW-Madison course changed over the same years, such as 'Across all UW-Madison courses it rose about 0.3 in that time.'
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campus"
-msgstr "同期 UW 全部课程的 GPA {direction, select, rose {上升约 {change}} fell {下降约 {change}} other {基本持平}}。"
+msgstr "同期 UW-Madison 全部课程的 GPA {direction, select, rose {上升约 {change}} fell {下降约 {change}} other {基本持平}}。"
 
 #. js-lingui-explicit-id
 #: src/ui/filter-chips/filter-chips.messages.ts
@@ -1266,11 +1266,11 @@ msgstr "全部时期"
 msgid "course.allTime"
 msgstr "全部时期"
 
-#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW courses (1996 to 1998 and 2024 to 2026)'.
+#. Heading of the footnote explaining the trend caption's campus figure, such as 'All UW-Madison courses (1996 to 1998 and 2024 to 2026)'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusHeading"
-msgstr "UW 全部课程（{startYears} 和 {endYears}）"
+msgstr "UW-Madison 全部课程（{startYears} 和 {endYears}）"
 
 #. Label beside an average GPA when showing all historical grades, such as '3.42 All-time Avg GPA'.
 #. js-lingui-explicit-id
@@ -2012,6 +2012,12 @@ msgstr "课程"
 msgid "error.text"
 msgstr "课程数据暂时无法获取，请稍后再试。"
 
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now: what the link shows (the courses' designations), then the source.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr "课程类别：当前课程目录"
+
 #. Heading of a section under a course's grade chart that lists facts about the course: its size rank at UW and what UW's course catalog (the Guide) says it counts toward.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
@@ -2023,6 +2029,12 @@ msgstr "课程详情"
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.requisitesTitle"
 msgstr "课程先修要求"
+
+#. Source link to the Guide edition the requisites come from: what the link shows, then the source
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.citation"
+msgstr "课程先修要求：{year} 课程目录"
 
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
@@ -2306,11 +2318,11 @@ msgstr "发邮件至 hello@madgrades.com"
 msgid "courseTags.row.ethnicStudies"
 msgstr "族裔研究"
 
-#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW course, 1996 to 1998'.
+#. Small heading above one GPA calculation in the campus footnote, such as 'Every A to F grade in every UW-Madison course, 1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusPeriod"
-msgstr "UW 全部课程的所有 A 至 F 成绩，{years}"
+msgstr "UW-Madison 全部课程的所有 A 至 F 成绩，{years}"
 
 #. js-lingui-explicit-id
 #: src/features/about/about-page/about-page.messages.ts
@@ -2386,7 +2398,7 @@ msgstr "仅秋季"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankCounted"
-msgstr "秋季与春季学期开课第 10 天的选课人数之和，数据来自 UW 的 Data, Academic Planning and Institutional Research 办公室。不含夏季学期；两个学期都选这门课的学生计为两次。"
+msgstr "秋季与春季学期开课第 10 天的选课人数之和，数据来自 UW-Madison 的 Data, Academic Planning and Institutional Research 办公室。不含夏季学期；两个学期都选这门课的学生计为两次。"
 
 #. Phone-width label for the beta feedback mailto link; keep very short
 #. js-lingui-explicit-id
@@ -2516,30 +2528,6 @@ msgstr "起始学期"
 msgid "majorPage.subtitle"
 msgstr "出自威斯康星大学麦迪逊分校 {year} 课程目录（Guide）"
 
-#. Source link to the Guide's PDF when its page is unknown
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.citationNoPage"
-msgstr "出自 UW {year} 课程目录"
-
-#. Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceFromNoPage"
-msgstr "出自 UW {year} 课程目录"
-
-#. Source link to the Guide's PDF at the page with this course, such as 'From UW's 2026-27 course catalog, page 834'
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.citation"
-msgstr "出自 UW {year} 课程目录，第 {page} 页"
-
-#. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'From UW's 2026–27 course catalog, page 3100'. {year} is an academic year; {page} a page number.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.catalogSourceFrom"
-msgstr "出自 UW {year} 课程目录，第 {page} 页"
-
 #. Small caps label on a general education requirement card
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -2566,7 +2554,7 @@ msgstr "参与进来"
 #. js-lingui-explicit-id
 #: src/features/home/student-projects/projects.ts
 msgid "project.enrollalert"
-msgstr "课程一有空位立即通知你。与 UW Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
+msgstr "课程一有空位立即通知你。与 UW-Madison Course Search & Enroll 实时同步，让你安心，也让你有最大机会抢到理想的课。"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -2883,11 +2871,11 @@ msgstr "GPA 的计算方式"
 msgid "ai.example2"
 msgstr "ECON 101 历年的成绩分布有什么变化？"
 
-#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW courses' sentence.
+#. Screen-reader label of the footnote mark (a dagger) after the trend caption's 'Across all UW-Madison courses' sentence.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
 msgid "gpaTrend.campusFootnoteAria"
-msgstr "UW 全部课程数字的计算方法"
+msgstr "UW-Madison 全部课程数字的计算方法"
 
 #. Link to /about#methodology at the bottom of the sources disclosure.
 #. js-lingui-explicit-id
@@ -3372,7 +3360,7 @@ msgstr "Madgrades 本着<0>开放数据</0>的精神重新发布公开记录。�
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.archivedCopyTitle"
-msgstr "Madgrades 存档的本文档副本，以防 UW 的链接变更"
+msgstr "Madgrades 存档的本文档副本，以防 UW-Madison 的链接变更"
 
 #. js-lingui-explicit-id
 #: src/ui/site-header/site-header.messages.ts
@@ -3408,12 +3396,6 @@ msgstr "专业"
 #: src/features/majors/majors-page/majors-page.messages.ts
 msgid "majorsPage.heading"
 msgstr "专业"
-
-#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'Meanings: from UW's 2026–27 course catalog, pages 4 to 6'. {year} is an academic year; {first} and {last} are page numbers.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.glossSource"
-msgstr "含义：出自 UW {year} 课程目录，第 {first} 至 {last} 页"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts
@@ -3598,7 +3580,7 @@ msgstr "{year} 课程目录中没有课程把 {code} 列为先修要求。"
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.requiredForNoneCatalog"
-msgstr "UW 课程目录中没有课程把 {code} 列为先修要求。"
+msgstr "UW-Madison 课程目录中没有课程把 {code} 列为先修要求。"
 
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -4308,12 +4290,6 @@ msgstr "如有问题或隐私请求，请联系：<0>hello@madgrades.com</0>。"
 #: src/features/search/search-page/search-page.messages.ts
 msgid "search.quickFilters"
 msgstr "快捷筛选"
-
-#. The same source link as 'UW enrollment report, {year}', when it shares a source line with the Guide's links: 'Rank' says it is the source of the enrollment rank shown above. {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankSourceLink"
-msgstr "排名：UW 选课人数报告，{year}"
 
 #. Short link label for the raw Registrar CSV file.
 #. js-lingui-explicit-id
@@ -5092,11 +5068,17 @@ msgstr "登录状态：API 网站使用 Cookie 保持你的登录状态，这是
 msgid "home.fallbackRange"
 msgstr "自1996年起"
 
-#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW by fall and spring enrollment in 2025–26'.
+#. Label of a row in the 'Course details' section; its value is the course's enrollment rank at UW, such as '#4 at UW-Madison by fall and spring enrollment in 2025–26'.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.sizeLabel"
 msgstr "规模"
+
+#. Source link under a course's enrollment rank: what it backs ('Size rank'), then the source. It opens Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.rankDocument"
+msgstr "规模排名：{year} 选课人数报告"
 
 #. js-lingui-explicit-id
 #: src/ui/page-layout/page-layout.messages.ts
@@ -5537,7 +5519,7 @@ msgstr "教务处会隐去人数少于 5 人的班级的成绩（显示为 ***�
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.pageDescription"
-msgstr "UW-Madison {code}（{title}）的先修要求，以及把它列为先修要求的课程，来自 UW {year} 课程目录，并附每门课程的成绩。"
+msgstr "UW-Madison {code}（{title}）的先修要求，以及把它列为先修要求的课程，来自 UW-Madison {year} 课程目录，并附每门课程的成绩。"
 
 #. Description of a screenshot.
 #. js-lingui-explicit-id
@@ -5606,6 +5588,30 @@ msgstr "这门课程"
 #: src/features/search/designation-list/designation-list.messages.ts
 msgid "search.designation.gone"
 msgstr "课程目录中的这个列表已不存在。"
+
+#. Source link under a course's details when the page is unknown, opening UW's course catalog (the Guide) PDF. {year} is an academic year such as 2026–27.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFromNoPage"
+msgstr "本课程条目：{year} 课程目录"
+
+#. Source link under a course's details, opening UW's course catalog (the Guide) PDF at the page that prints the course's designations, such as 'This course's listing: 2026–27 course catalog, page 3100': what the link shows, then the source. {year} is an academic year; {page} a page number.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.catalogSourceFrom"
+msgstr "本课程条目：{year} 课程目录，第 {page} 页"
+
+#. Source link to the Guide's PDF when its page is unknown
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.citationNoPage"
+msgstr "本课程的先修要求：{year} 课程目录"
+
+#. Source link to the Guide's PDF at the page with this course, such as 'This course's requisites: 2026-27 course catalog, page 834': what the link shows, then the source
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.citation"
+msgstr "本课程的先修要求：{year} 课程目录，第 {page} 页"
 
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
@@ -5847,12 +5853,6 @@ msgstr "通常秋季开设"
 msgid "search.offering.spring"
 msgstr "通常春季开设"
 
-#. Source link under a course's enrollment rank, to Madgrades' copy of the university's published list of its 100 largest courses (from UW–Madison's office of Data, Academic Planning & Institutional Research). {year} is an academic year such as 2025–26.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
-msgid "courseTags.rankDocument"
-msgstr "UW 选课人数报告，{year}"
-
 #. js-lingui-explicit-id
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.pageTitle"
@@ -5950,25 +5950,13 @@ msgstr "UW-Madison 学期"
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guide"
-msgstr "UW {year} 课程目录"
+msgstr "UW-Madison {year} 课程目录"
 
-#. Source link to the Guide edition the prerequisites come from
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.citation"
-msgstr "UW {year} 课程目录"
-
-#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.
+#. Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW-Madison's 2026-27 course catalog, page 757'.
 #. js-lingui-explicit-id
 #: src/ui/source-attribution/source-attribution.messages.ts
 msgid "sourceAttribution.guideWithPage"
-msgstr "UW {year} 课程目录，第 {page} 页"
-
-#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
-#. js-lingui-explicit-id
-#: src/features/search/designation-list/designation-list.messages.ts
-msgid "search.designation.source"
-msgstr "UW 当前的课程目录"
+msgstr "UW-Madison {year} 课程目录，第 {page} 页"
 
 #. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
@@ -6121,6 +6109,12 @@ msgstr "说明 Madgrades 在网站、API 和 AI 助手连接器中收集哪些�
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.intro"
 msgstr "说明当你使用 Madgrades 网站、API 或 AI 助手连接器时，我们收集哪些信息、如何使用这些信息以及你拥有的选择。"
+
+#. Source link under a course's details for the short notes under each row, opening Madgrades' archived copy of UW's course catalog (the Guide) PDF at the pages that define its course designations, such as 'What these tags mean: 2026–27 course catalog, pages 4–6': what the link shows, then the source. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/course/course-tags/course-tags.messages.ts
+msgid "courseTags.glossSource"
+msgstr "这些标签的含义：{year} 课程目录，第 {first}–{last} 页"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

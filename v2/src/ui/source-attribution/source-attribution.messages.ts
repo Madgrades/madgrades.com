@@ -12,13 +12,13 @@ export const sourceAttributionMessages = {
   },
   guideWithPage: /*i18n*/ {
     id: "sourceAttribution.guideWithPage",
-    message: "UW's {year} course catalog, page {page}",
+    message: "UW-Madison's {year} course catalog, page {page}",
     comment:
-      "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW's 2026-27 course catalog, page 757'.",
+      "Link to the page of UW-Madison's Undergraduate Guide PDF a page quotes, such as 'UW-Madison's 2026-27 course catalog, page 757'.",
   },
   guide: /*i18n*/ {
     id: "sourceAttribution.guide",
-    message: "UW's {year} course catalog",
+    message: "UW-Madison's {year} course catalog",
     comment:
       "Link to UW-Madison's Undergraduate Guide PDF a page quotes when no page number is recorded.",
   },
@@ -157,7 +157,7 @@ export const sourceAttributionMessages = {
   archivedCopyTitle: /*i18n*/ {
     id: "sourceAttribution.archivedCopyTitle",
     message:
-      "Madgrades' archived copy of this document, in case UW's link changes",
+      "Madgrades' archived copy of this document, in case UW-Madison's link changes",
     comment:
       "Tooltip on an 'Archived copy' source link: it opens Madgrades' own saved copy of a university document, which stays the same if the university moves or replaces the original.",
   },

@@ -48,7 +48,9 @@ test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
     // Madgrades' copy of the newest catalog: the Guide no longer serves
     // its own PDFs.
     await expect(
-      page.getByRole("link", { name: "UW's current course catalog" }),
+      page.getByRole("link", {
+        name: "Course designations: current course catalog",
+      }),
     ).toHaveAttribute(
       "href",
       "/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",

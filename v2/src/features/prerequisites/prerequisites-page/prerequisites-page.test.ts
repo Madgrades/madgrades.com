@@ -52,7 +52,7 @@ describe("PrerequisitesPage", () => {
     // The Guide's own words, always shown, above its citation.
     expect(html).toMatch(/<blockquote[^>]*>PSYCH 202<\/blockquote>/);
     expect(html).toContain(
-      "From UW&#39;s 2026\u2060–\u206027 course catalog, page 1958",
+      "This course&#39;s requisites: 2026\u2060–\u206027 course catalog, page 1958",
     );
     for (const label of banned) {
       expect(html).not.toContain(label);

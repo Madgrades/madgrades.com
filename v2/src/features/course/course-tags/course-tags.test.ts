@@ -61,12 +61,12 @@ describe("EnrollmentRankTag", () => {
     );
     // Only the rank is bold, as StatBadge's numbers are.
     expect(html).toContain(
-      "<strong>#4</strong> at UW by fall and spring enrollment in 2025\u2060–\u206026",
+      "<strong>#4</strong> at UW-Madison by fall and spring enrollment in 2025\u2060–\u206026",
     );
     expect(html).not.toContain("Tied");
     // What it counts sits under it, in words.
     expect(html).toContain(
-      "Fall plus spring enrollment on the 10th day of classes, from UW&#39;s Data, Academic Planning and Institutional Research office. Summer isn&#39;t counted, and a student who takes the course both terms counts twice.",
+      "Fall plus spring enrollment on the 10th day of classes, from UW-Madison&#39;s Data, Academic Planning and Institutional Research office. Summer isn&#39;t counted, and a student who takes the course both terms counts twice.",
     );
     expect(html).not.toContain("<details");
     expect(html).not.toContain("<button");
@@ -82,7 +82,7 @@ describe("EnrollmentRankTag", () => {
       container.renderToString(EnrollmentRankTag, { props: { rank: tied } }),
     );
     expect(html).toContain(
-      "Tied for <strong>#30</strong> at UW by fall and spring enrollment in 2025\u2060–\u206026",
+      "Tied for <strong>#30</strong> at UW-Madison by fall and spring enrollment in 2025\u2060–\u206026",
     );
   });
 });
@@ -111,9 +111,9 @@ describe("CourseTags", () => {
     expect(html).toContain("Honors Optional (%) (some sections)");
     expect(html).not.toContain("stat-badge");
     // The rank's row comes first; the disclaimer and source line come last.
-    expect(html.indexOf("at UW by fall and spring enrollment")).toBeLessThan(
-      html.indexOf("Physical Science"),
-    );
+    expect(
+      html.indexOf("at UW-Madison by fall and spring enrollment"),
+    ).toBeLessThan(html.indexOf("Physical Science"));
     expect(html.indexOf("</dl>")).toBeLessThan(html.indexOf("Not official"));
     expect(html.indexOf("Not official")).toBeLessThan(
       html.indexOf("source-attribution"),
@@ -127,7 +127,7 @@ describe("CourseTags", () => {
     );
     expect([...html.matchAll(/<dt>/g)]).toHaveLength(4);
     expect(html).not.toContain(">Size<");
-    expect(html).not.toContain("Rank:");
+    expect(html).not.toContain("Size rank:");
   });
 
   it("says once that the tags aren't official, linking the Guide and DARS", async () => {
@@ -154,12 +154,12 @@ describe("CourseTags", () => {
       'href="/sources/guide/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf#page=811"',
     );
     expect(html).toContain(
-      "From UW&#39;s 2026\u2060–\u206027 course catalog, page 811",
+      "This course&#39;s listing: 2026\u2060–\u206027 course catalog, page 811",
     );
-    expect(html).toContain("Rank: UW enrollment report, 2025\u2060–\u206026");
+    expect(html).toContain("Size rank: 2025\u2060–\u206026 enrollment report");
     // The notes cite the catalog's definitions pages, in the archived copy.
     expect(html).toContain(
-      "Meanings: from UW&#39;s 2026\u2060–\u206027 course catalog, pages 4 to 6",
+      "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4–6",
     );
     // Madgrades' archived copy, served by the site.
     expect(html).toContain('href="/sources/enrollment-report/2025-26.xlsx"');
@@ -173,7 +173,7 @@ describe("CourseTags", () => {
     );
     expect(html).toContain(
       encodeURIComponent(
-        `UW enrollment report, 100 largest courses 2025-26 (#4): ${rank.archiveUrl}`,
+        `UW-Madison enrollment report, 100 largest courses 2025-26 (#4): ${rank.archiveUrl}`,
       ),
     );
     expect(html).not.toContain("—");
@@ -186,17 +186,18 @@ describe("CourseTags", () => {
     );
     expect(html).toMatch(/<h2[^>]*>课程详情<\/h2>/);
     expect(html).toContain("级别");
-    expect(html).toContain("出自 UW 2026\u2060–\u206027 课程目录，第 811 页");
+    expect(html).toContain(
+      "本课程条目：2026\u2060–\u206027 课程目录，第 811 页",
+    );
     expect(html).toContain("DARS");
   });
 
-  it("drops the 'Rank:' prefix when the rank is the only source", async () => {
+  it("cites the size rank alone when it is the only source", async () => {
     const container = await AstroContainer.create();
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, report } }),
     );
-    expect(html).toContain("UW enrollment report, 2025\u2060–\u206026");
-    expect(html).not.toContain("Rank:");
+    expect(html).toContain("Size rank: 2025\u2060–\u206026 enrollment report");
     expect(html).not.toContain("data-catalog-tags");
     expect(html).not.toContain("Not official");
     expect([...html.matchAll(/<dt>/g)]).toHaveLength(1);

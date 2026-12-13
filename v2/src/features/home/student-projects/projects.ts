@@ -31,7 +31,7 @@ export const projects: readonly Project[] = [
     description: /*i18n*/ {
       id: "project.madenroll",
       message:
-        "Track UW course and section availability with email alerts for seat openings.",
+        "Track UW-Madison course and section availability with email alerts for seat openings.",
     },
     url: "https://madenroll.com",
     added: "2026-04-05",
@@ -86,7 +86,7 @@ export const projects: readonly Project[] = [
     description: /*i18n*/ {
       id: "project.enrollalert",
       message:
-        "Get notified instantly when seats open up in your courses. Real-time updates synced with UW Course Search & Enroll give you peace of mind and the best chance to snag that perfect class.",
+        "Get notified instantly when seats open up in your courses. Real-time updates synced with UW-Madison's Course Search & Enroll give you peace of mind and the best chance to snag that perfect class.",
     },
     url: "https://enrollalert.com",
     added: "2025-11-22",

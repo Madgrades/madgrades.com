@@ -52,19 +52,19 @@ describe("gpaTrendCaption", () => {
     expect(gpaTrendCaption(trend(2.712, 3.226, [0, 31]))).toEqual({
       course:
         "Average GPA went from about 2.7 (1996 to 1998) to about 3.25 (2024 to 2026).",
-      campus: "Across all UW courses it rose about 0.3 in that time.",
+      campus: "Across all UW-Madison courses it rose about 0.3 in that time.",
     });
   });
 
   it("says a campus fall", () => {
     expect(gpaTrendCaption(trend(3.4, 3.1, [40, 28])).campus).toBe(
-      "Across all UW courses it fell about 0.1 in that time.",
+      "Across all UW-Madison courses it fell about 0.1 in that time.",
     );
   });
 
   it("says campus stayed about the same when it moved under 0.025", () => {
     expect(gpaTrendCaption(trend(2.5, 3, [10, 12])).campus).toBe(
-      "Across all UW courses it stayed about the same in that time.",
+      "Across all UW-Madison courses it stayed about the same in that time.",
     );
   });
 

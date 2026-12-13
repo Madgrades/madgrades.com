@@ -132,10 +132,50 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
     await hydrated(page);
     await expect(box).toBeChecked();
 
-    // Clear takes it back, in both tabs.
-    await page.getByRole("button", { name: "Clear" }).click();
+    // Clear says how many of this page's rows are checked and takes them
+    // back, in both tabs.
+    await page.getByRole("button", { name: "Clear (1)", exact: true }).click();
     await expect(result).toHaveCount(0);
     await expect(other.locator("[data-prereq-result]")).toHaveCount(0);
+  });
+
+  test("Clear counts and removes only this page's checks", async ({ page }) => {
+    await turnOn(page, "prerequisites");
+    await page.goto(psych403Prerequisites);
+    // Checks from other courses' pages share the same storage.
+    await page.evaluate((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify(["course:elsewhere1", "course:elsewhere2"]),
+      );
+    }, storageKey);
+    await page.reload();
+    await hydrated(page);
+    const clear = page.getByRole("button", { name: /^Clear \(\d+\)$/ });
+    await expect(clear).toHaveCount(0);
+
+    await page.getByRole("checkbox", { name: "PSYCH 202" }).check();
+    await expect(clear).toHaveText("Clear (1)");
+    await clear.click();
+    await expect(clear).toHaveCount(0);
+    const kept: unknown = JSON.parse(
+      (await page.evaluate((key) => localStorage.getItem(key), storageKey)) ??
+        "[]",
+    );
+    expect(kept).toEqual(["course:elsewhere1", "course:elsewhere2"]);
+
+    // MATH 340's own tick, made on a page that lists it, is not a row on
+    // MATH 340's page, nor is a condition only a later course names (COMP
+    // SCI 566's graduate standing).
+    await page.evaluate((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify(["course:gmup", "standing:graduate-professional"]),
+      );
+    }, storageKey);
+    await page.goto("/courses/gmup/prerequisites");
+    await hydrated(page);
+    await expect(clear).toHaveCount(0);
   });
 
   test("follow the course route a student has checked", async ({ page }) => {

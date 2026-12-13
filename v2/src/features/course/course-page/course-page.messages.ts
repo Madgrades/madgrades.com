@@ -174,6 +174,12 @@ export const coursePageMessages = {
     id: "course.clearFilters",
     message: "Clear filters",
   },
+  resetFiltersAction: /*i18n*/ {
+    id: "course.resetFiltersAction",
+    comment:
+      "Button in the empty chart when going back to the default filters also puts the timeframe back to all time.",
+    message: "Reset filters",
+  },
   viewAllTerms: /*i18n*/ {
     id: "course.viewAllTerms",
     message: "View all terms",

@@ -30,10 +30,6 @@ export const shortlistCompareMessages = {
       "Short verb label for opening the Share drawer with QR code and link",
     message: "Share",
   },
-  clearAll: /*i18n*/ {
-    id: "shortlist.clearAll",
-    message: "Clear all",
-  },
   saveAll: /*i18n*/ {
     id: "shortlist.saveAll",
     message: "Save all to my shortlist",

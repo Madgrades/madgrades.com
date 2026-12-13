@@ -59,6 +59,7 @@ import { gpaSeries } from "../../../ui/gpa-chart/gpa-series.ts";
 import GpaValue from "../../../ui/gpa-value/gpa-value.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import type { GradeSeries } from "../../../ui/grade-chart/grade-series.ts";
+import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import SaveImage from "../../../ui/save-image/save-image.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
@@ -645,10 +646,16 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
                 );
               })}
             {hasActiveFilter && (
-              <a class="clear-link" href={clearFiltersHref}>
-                <Icon name="reset" size={13} />
-                <span>{t(m.clearFilters)}</span>
-              </a>
+              <ClearLink
+                href={clearFiltersHref}
+                action={{
+                  kind: "clear",
+                  count:
+                    selectedLevels.length +
+                    (filteringByTerm ? 1 : 0) +
+                    (filteringBySeason ? 1 : 0),
+                }}
+              />
             )}
           </div>
         )}
@@ -1037,35 +1044,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
     color: var(--color-text-muted);
   }
 
-  .clear-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: 40px;
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-underline-offset: 3px;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color var(--duration-fast),
-      text-decoration-color var(--duration-fast),
-      transform var(--duration-fast);
-  }
-
-  .clear-link:hover {
-    color: var(--color-heading);
-    text-decoration-color: currentColor;
-  }
-
-  .clear-link:active {
-    transform: scale(0.98);
-  }
-
   .controls {
     display: flex;
     flex-wrap: wrap;
@@ -1320,10 +1298,6 @@ const levelSelectKey: Readonly<Record<LevelBucket, string>> = {
 
     .chip {
       padding: 0 0.7rem;
-    }
-
-    .clear-link {
-      padding: 0 var(--space-1);
     }
 
     .level-group,

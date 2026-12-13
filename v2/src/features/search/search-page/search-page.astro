@@ -337,7 +337,11 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           subjects={validSubjects}
           instructors={results.instructors}
           hidden={kept}
-          clearHref={clearHref}
+          clear={
+            clearHref === undefined
+              ? undefined
+              : { href: clearHref, count: activeCount }
+          }
         />
       </FilterSheet>
       <AdSlot placement="sidebar" />
@@ -414,8 +418,7 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
           </div>
           {clearHref !== undefined && (
             <a class="button" href={clearHref}>
-              <Icon name="reset" size={15} />
-              <span>{t(m.clearFilters)}</span>
+              {t(m.clearFilters)}
             </a>
           )}
         </div>

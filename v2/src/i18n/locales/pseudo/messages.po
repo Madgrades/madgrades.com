@@ -1700,32 +1700,10 @@ msgstr ""
 msgid "ai.claude"
 msgstr ""
 
-#. Link to clear active course filters on a subject page.
+#. Text link at the end of a filter group's header row that removes every filter in the group. {count} is how many are set, such as Clear (2).
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.clearFilters"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.clear"
-msgstr ""
-
-#. Button that removes every course the student marked as taken
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.clear"
-msgstr ""
-
-#. Button that empties the filter box on the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.clear"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.clearAll"
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -1747,6 +1725,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
+msgstr ""
+
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4494,9 +4478,21 @@ msgstr ""
 msgid "requisites.none"
 msgstr ""
 
+#. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
+#. js-lingui-explicit-id
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.reset"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
+msgstr ""
+
+#. Button in the empty chart when going back to the default filters also puts the timeframe back to all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFiltersAction"
 msgstr ""
 
 #. js-lingui-explicit-id

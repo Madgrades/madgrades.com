@@ -128,7 +128,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     await expect(
       page.getByRole("button", { name: "Remove Mathematics" }),
     ).toBeVisible();
-    await page.getByRole("link", { name: "Clear", exact: true }).click();
+    await page.getByRole("link", { name: "Clear (1)", exact: true }).click();
     await expect(page).toHaveURL(/query=calculus/);
     await expect(page).not.toHaveURL(/subjects/);
     await expect(page.locator(".course-card").first()).toBeVisible();

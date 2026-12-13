@@ -17,6 +17,7 @@ import {
   formatWholePercent,
 } from "../../../i18n/format.ts";
 import { htmlLang, t } from "../../../i18n/i18n.ts";
+import { clearLinkMessages } from "../../../ui/clear-link/clear-link.messages.ts";
 import { courseCardMessages } from "../../../ui/course-card/course-card.messages.ts";
 import type {
   CardData,
@@ -219,13 +220,14 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
     partial[count] = t(m.laterPartial, { count });
   }
   return {
+    locale: htmlLang(),
     labels: {
       // No count: a choice of 12 courses needs one of them, not 12.
       requisitesTab: t(m.requisitesHeading),
       requiredForTab: t(m.requiredForTab, { count: view.later.length }),
       requisitesHeading: t(m.requisitesHeading),
       checkHint: t(m.checkHint),
-      clear: t(m.clear),
+      clear: t(clearLinkMessages.clear, { count: "{count}" }),
       required: t(m.required),
       oneOfThese: t(m.oneOfThese),
       allOfThese: t(m.allOfThese),

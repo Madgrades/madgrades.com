@@ -109,11 +109,6 @@ export const prerequisitesPageMessages = {
     message: "Check what you've taken to see what's left",
     comment: "One line above the first checkbox of a course's requisites",
   },
-  clear: /*i18n*/ {
-    id: "prerequisites.clear",
-    message: "Clear",
-    comment: "Button that removes every course the student marked as taken",
-  },
   done: /*i18n*/ {
     id: "prerequisites.done",
     message: "Done",

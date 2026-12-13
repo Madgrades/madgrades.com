@@ -153,6 +153,7 @@ describe("drawChart", () => {
     const chart: GradeChartImage = {
       kind: "grades",
       credit: CREDIT,
+      locale: "en",
       title: "Introduction to Algorithms: Cumulative",
       subtitle: "Fall 2020 to Spring 2026",
       series: [
@@ -185,6 +186,7 @@ describe("drawChart", () => {
     const chart: GradeChartImage = {
       kind: "grades",
       credit: CREDIT,
+      locale: "en",
       title: "Cumulative vs. BOYUAN ZOU (Spring 2025)",
       subtitle: "Spring 2025",
       series: [
@@ -210,6 +212,7 @@ describe("drawChart", () => {
     const chart: GradeChartImage = {
       kind: "grades",
       credit: CREDIT,
+      locale: "en",
       title: "Comparison",
       series: [
         { legend: "Cumulative", tone: "primary", bars },
@@ -226,6 +229,22 @@ describe("drawChart", () => {
     );
     expect(stripeStrokes.length).toBeGreaterThan(6);
     expect(mock.ctx.globalAlpha).toBe(1);
+  });
+
+  it("writes the axis ticks in the page's language", () => {
+    const chart: GpaChartImage = {
+      kind: "gpa",
+      credit: CREDIT,
+      title: "GPA",
+      axisLabel: "GPA",
+      locale: "es",
+      terms: ["Fall 2023", "Fall 2024"],
+      series: [{ legend: "GPA", tone: "primary", values: [3.2, 3.5] }],
+    };
+    const dots = mockContext();
+    drawChart(dots.ctx, chart, colors, 900, 520, "dots");
+    expect(dots.texts).toContain("3,0");
+    expect(dots.texts).not.toContain("3.0");
   });
 
   it("draws a GPA chart in bars mode and dots mode with gaps preserved", () => {

@@ -1,4 +1,8 @@
-import { formatCount, formatShortGpa } from "../../i18n/format.ts";
+import {
+  formatCount,
+  formatShortGpa,
+  formatWholePercent,
+} from "../../i18n/format.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import {
   gpaGrades,
@@ -165,7 +169,7 @@ function renderBarChart(
     const barHeight = item.share > 0 ? Math.max(6, rawHeight) : 2;
     const y = chartBottom - barHeight;
     const fill = isPeak ? colorHistBarPeak : colorHistBar;
-    const pct = Math.round(item.share * 100);
+    const pct = formatWholePercent(item.share, "en");
     const centerX = x + Math.round(barWidth / 2);
 
     const elements = [
@@ -181,7 +185,7 @@ function renderBarChart(
     }
     if (showPercentLabels) {
       elements.push(
-        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="${isPeak ? "800" : "500"}" fill="${isPeak ? colorHistLabelPeak : colorMuted}">${pct}%</text>`,
+        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="${isPeak ? "800" : "500"}" fill="${isPeak ? colorHistLabelPeak : colorMuted}">${pct}</text>`,
       );
     }
     return elements.join("\n");

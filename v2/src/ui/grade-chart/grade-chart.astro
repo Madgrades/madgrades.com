@@ -166,7 +166,9 @@ const notes = [...layout.notes, ...modeSpans];
         </div>
         <div class="y-ticks">
           {bars.ticks.map((tick) => (
-            <span style={`bottom:${percent(tick / bars.max)}`}>{tick}%</span>
+            <span style={`bottom:${percent(tick / bars.max)}`}>
+              {formatWholePercent(tick / 100)}
+            </span>
           ))}
         </div>
         <div class="plot-area">

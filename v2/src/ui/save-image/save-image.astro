@@ -94,6 +94,7 @@ const chart: ChartImage =
       : {
           kind: "grades",
           credit,
+          locale: htmlLang(),
           title: props.title,
           subtitle: props.subtitle,
           series: props.series.flatMap((s) =>

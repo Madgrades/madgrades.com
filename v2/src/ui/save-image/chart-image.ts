@@ -1,4 +1,4 @@
-import { formatAxisTicks } from "../../i18n/format.ts";
+import { formatAxisTicks, formatWholePercent } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 import { gpaAxis, zoomedGpaAxis } from "../gpa-chart/gpa-scale.ts";
 import { axisMax, axisTicks } from "../grade-chart/grade-axis.ts";
@@ -8,6 +8,8 @@ export interface GradeChartImage {
   readonly kind: "grades";
   /** The page the image came from and its source, printed in a corner. */
   readonly credit: string;
+  /** The page's language, for the axis's tick labels. */
+  readonly locale: Locale;
   readonly title: string;
   readonly subtitle?: string | undefined;
   readonly series: readonly {
@@ -265,7 +267,11 @@ function drawGradeChart(
     context.lineTo(right, y);
     context.stroke();
     context.fillStyle = colors.muted;
-    context.fillText(`${String(tick)}%`, left - 10, y + 4);
+    context.fillText(
+      formatWholePercent(tick / 100, chart.locale),
+      left - 10,
+      y + 4,
+    );
   }
 
   const grades = chart.series[0]?.bars.map((b) => b.grade) ?? [];

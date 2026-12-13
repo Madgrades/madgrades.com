@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  formatAxisTicks,
   formatAcademicYear,
   formatAverage,
+  formatAxisTicks,
   formatCampusDate,
   formatCompactCount,
   formatCount,

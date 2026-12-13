@@ -83,8 +83,16 @@ describe("gpaTrendCaption", () => {
       ...trend(2.5, 3, undefined),
       early: { firstYear: 1996, lastYear: 1999, gpa: 2.5, grades: 64 },
     };
+    // Only the thin end is named.
     expect(gpaTrendCaption(thin).fewGrades).toBe(
-      "These averages rest on only 64 and 900 grades, so the change may be partly chance.",
+      "The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.",
+    );
+    const bothThin = {
+      ...thin,
+      late: { firstYear: 2024, lastYear: 2026, gpa: 3, grades: 72 },
+    };
+    expect(gpaTrendCaption(bothThin).fewGrades).toBe(
+      "The 1996 to 1999 and 2024 to 2026 averages rest on only 64 and 72 grades, so the change may be partly chance.",
     );
     const enough = {
       ...thin,

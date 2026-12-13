@@ -510,6 +510,12 @@ msgstr ""
 msgid "termsIndex.decade"
 msgstr ""
 
+#. Sentence after the trend caption's averages when one or both rest on fewer than 100 A to F grades, naming only the thin ones, such as 'The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.' {startYears} and {endYears} are year spans from gpaTrend.years; {start} and {end} are the grade counts behind the first and last years' averages.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.fewGradesEnds"
+msgstr ""
+
 #. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
@@ -5536,12 +5542,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
-msgstr ""
-
-#. Sentence after the trend caption's averages when either rests on fewer than 100 A to F grades, such as 'These averages rest on only 64 and 310 grades, so the change may be partly chance.' {early} and {late} are the grade counts behind the first and last years' averages.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.fewGrades"
 msgstr ""
 
 #. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'

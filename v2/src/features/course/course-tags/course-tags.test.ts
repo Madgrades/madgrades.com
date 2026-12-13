@@ -66,7 +66,7 @@ describe("EnrollmentRankTag", () => {
     expect(html).not.toContain("Tied");
     // What it counts sits under it, in words.
     expect(html).toContain(
-      "Fall plus spring enrollment on the 10th day of classes, from UW&#39;s Data, Academic Planning and Institutional Research office. Summer isn&#39;t counted, and a student in both terms counts twice.",
+      "Fall plus spring enrollment on the 10th day of classes, from UW&#39;s Data, Academic Planning and Institutional Research office. Summer isn&#39;t counted, and a student who takes the course both terms counts twice.",
     );
     expect(html).not.toContain("<details");
     expect(html).not.toContain("<button");

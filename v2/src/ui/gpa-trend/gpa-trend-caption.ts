@@ -47,11 +47,16 @@ export function gpaTrendCaption(trend: CourseTrend): {
     end: formatRoughGpa(roundToTwentieth(late.gpa)),
     endYears: trendYears(late),
   });
+  const thinStart = early.grades < gpaTrendRule.hedgeEndGradesBelow;
+  const thinEnd = late.grades < gpaTrendRule.hedgeEndGradesBelow;
   const fewGrades =
-    Math.min(early.grades, late.grades) < gpaTrendRule.hedgeEndGradesBelow
+    thinStart || thinEnd
       ? t(m.fewGrades, {
-          early: formatCount(early.grades),
-          late: formatCount(late.grades),
+          ends: thinStart && thinEnd ? "both" : thinStart ? "start" : "end",
+          startYears: trendYears(early),
+          endYears: trendYears(late),
+          start: formatCount(early.grades),
+          end: formatCount(late.grades),
         })
       : undefined;
   const moved = campusChange(trend);

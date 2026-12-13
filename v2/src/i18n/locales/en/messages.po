@@ -510,6 +510,12 @@ msgstr "{course}: {selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}s"
 
+#. Sentence after the trend caption's averages when one or both rest on fewer than 100 A to F grades, naming only the thin ones, such as 'The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.' {startYears} and {endYears} are year spans from gpaTrend.years; {start} and {end} are the grade counts behind the first and last years' averages.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.fewGradesEnds"
+msgstr "{ends, select, both {The {startYears} and {endYears} averages rest on only {start} and {end} grades, so the change may be partly chance.} start {The {startYears} average rests on only {start} grades, so the change may be partly chance.} other {The {endYears} average rests on only {end} grades, so the change may be partly chance.}}"
+
 #. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
@@ -2395,7 +2401,7 @@ msgstr "Fall only"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankCounted"
-msgstr "Fall plus spring enrollment on the 10th day of classes, from UW's Data, Academic Planning and Institutional Research office. Summer isn't counted, and a student in both terms counts twice."
+msgstr "Fall plus spring enrollment on the 10th day of classes, from UW's Data, Academic Planning and Institutional Research office. Summer isn't counted, and a student who takes the course both terms counts twice."
 
 #. Phone-width label for the beta feedback mailto link; keep very short
 #. js-lingui-explicit-id
@@ -5537,12 +5543,6 @@ msgstr "The website uses Google Analytics to understand how it is used, and Goog
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "Theme"
-
-#. Sentence after the trend caption's averages when either rests on fewer than 100 A to F grades, such as 'These averages rest on only 64 and 310 grades, so the change may be partly chance.' {early} and {late} are the grade counts behind the first and last years' averages.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.fewGrades"
-msgstr "These averages rest on only {early} and {late} grades, so the change may be partly chance."
 
 #. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
 #. js-lingui-explicit-id

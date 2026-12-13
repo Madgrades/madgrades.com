@@ -513,6 +513,12 @@ msgstr "{course}：{selection}"
 msgid "termsIndex.decade"
 msgstr "{decade}年代"
 
+#. Sentence after the trend caption's averages when one or both rest on fewer than 100 A to F grades, naming only the thin ones, such as 'The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.' {startYears} and {endYears} are year spans from gpaTrend.years; {start} and {end} are the grade counts behind the first and last years' averages.
+#. js-lingui-explicit-id
+#: src/ui/gpa-trend/gpa-trend.messages.ts
+msgid "gpaTrend.fewGradesEnds"
+msgstr "{ends, select, both {{startYears} 和 {endYears} 的平均值仅基于 {start} 和 {end} 个成绩，因此这一变化可能部分出于偶然。} start {{startYears} 的平均值仅基于 {start} 个成绩，因此这一变化可能部分出于偶然。} other {{endYears} 的平均值仅基于 {end} 个成绩，因此这一变化可能部分出于偶然。}}"
+
 #. A span of calendar years in the GPA trend caption and its footnote, such as '1996 to 1998'.
 #. js-lingui-explicit-id
 #: src/ui/gpa-trend/gpa-trend.messages.ts
@@ -2398,7 +2404,7 @@ msgstr "仅秋季"
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/course-tags.messages.ts
 msgid "courseTags.rankCounted"
-msgstr "秋季与春季学期开课第 10 天的选课人数之和，数据来自 UW 的 Data, Academic Planning and Institutional Research 办公室。不含夏季学期；两个学期都选课的学生计为两次。"
+msgstr "秋季与春季学期开课第 10 天的选课人数之和，数据来自 UW 的 Data, Academic Planning and Institutional Research 办公室。不含夏季学期；两个学期都选这门课的学生计为两次。"
 
 #. Phone-width label for the beta feedback mailto link; keep very short
 #. js-lingui-explicit-id
@@ -5540,12 +5546,6 @@ msgstr "网站使用 Google Analytics 了解使用情况，并使用 Google AdSe
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.theme"
 msgstr "主题"
-
-#. Sentence after the trend caption's averages when either rests on fewer than 100 A to F grades, such as 'These averages rest on only 64 and 310 grades, so the change may be partly chance.' {early} and {late} are the grade counts behind the first and last years' averages.
-#. js-lingui-explicit-id
-#: src/ui/gpa-trend/gpa-trend.messages.ts
-msgid "gpaTrend.fewGrades"
-msgstr "这两个平均值仅基于 {early} 和 {late} 个成绩，因此这一变化可能部分出于偶然。"
 
 #. Line above the compared charts when the two courses' grades span different terms, such as 'These cover different years: COMP SCI 300 from Fall 2017 to Spring 2026, PSYCH 202 from Fall 1996 to Spring 2026.'
 #. js-lingui-explicit-id

@@ -7,11 +7,11 @@ export const gpaTrendMessages = {
       "Caption under the GPA by term chart's trend line: the course's average GPA over its first and last three years of grades, such as 'Average GPA went from about 2.7 (1996 to 1998) to about 3.2 (2024 to 2026).' The GPAs are rounded to 0.05; the years in brackets come from gpaTrend.years.",
   },
   fewGrades: /*i18n*/ {
-    id: "gpaTrend.fewGrades",
+    id: "gpaTrend.fewGradesEnds",
     message:
-      "These averages rest on only {early} and {late} grades, so the change may be partly chance.",
+      "{ends, select, both {The {startYears} and {endYears} averages rest on only {start} and {end} grades, so the change may be partly chance.} start {The {startYears} average rests on only {start} grades, so the change may be partly chance.} other {The {endYears} average rests on only {end} grades, so the change may be partly chance.}}",
     comment:
-      "Sentence after the trend caption's averages when either rests on fewer than 100 A to F grades, such as 'These averages rest on only 64 and 310 grades, so the change may be partly chance.' {early} and {late} are the grade counts behind the first and last years' averages.",
+      "Sentence after the trend caption's averages when one or both rest on fewer than 100 A to F grades, naming only the thin ones, such as 'The 1996 to 1999 average rests on only 64 grades, so the change may be partly chance.' {startYears} and {endYears} are year spans from gpaTrend.years; {start} and {end} are the grade counts behind the first and last years' averages.",
   },
   years: /*i18n*/ {
     id: "gpaTrend.years",

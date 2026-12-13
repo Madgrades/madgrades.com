@@ -28,13 +28,16 @@ import type { GpaPoint } from "./course-view.ts";
  *   A to F grades, even widened: a line through terms that each graded a
  *   handful overstates what is known (#717 review). 186 become 176.
  * - the course holds at least `minGrades` A to F grades in all, so a small
- *   course shows its dots alone: grade points spread about 0.9 within a
- *   course, so under 100 grades a GPA is uncertain by about 0.1 or more,
- *   most of the `minChange` a line needs. `minTerms` keeps a line off any
- *   course with fewer than 3 terms (statistics review, 2026-12-13).
- * The caption hedges below `hedgeEndGradesBelow` grades at either end: two
- *   ends of 100 grades each differ by chance by about 0.13 (one standard
- *   error), close to `minChange`.
+ *   course shows its dots alone (statistics review, 2026-12-13): grade
+ *   points spread about 0.9 within a course, so under 100 grades its GPA
+ *   is uncertain by about 0.1 or more, most of the `minChange` a line
+ *   needs. With both ends at 30 or more, this drops courses of 60 to 99
+ *   grades. (A course with fewer than 3 terms never qualifies anyway:
+ *   `minTerms` is 8.)
+ * The caption hedges when an end holds under `hedgeEndGradesBelow` grades:
+ *   two ends of 100 grades each differ by chance by about 0.13 (one
+ *   standard error), close to `minChange`. That assumes independent
+ *   grades; terms vary more than that (#683), so it is a lower bound.
  */
 export const gpaTrendRule = {
   minTerms: 8,

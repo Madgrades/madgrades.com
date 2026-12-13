@@ -9,7 +9,7 @@ export const courseTagsMessages = {
   rankCounted: /*i18n*/ {
     id: "courseTags.rankCounted",
     message:
-      "Fall plus spring enrollment on the 10th day of classes, from UW's Data, Academic Planning and Institutional Research office. Summer isn't counted, and a student in both terms counts twice.",
+      "Fall plus spring enrollment on the 10th day of classes, from UW's Data, Academic Planning and Institutional Research office. Summer isn't counted, and a student who takes the course both terms counts twice.",
     comment:
       "Note under a course's enrollment rank saying what the rank counts: students enrolled in fall and in spring added together, as counted on the 10th day of classes by UW–Madison's office of Data, Academic Planning & Institutional Research (DAPIR).",
   },

@@ -21,6 +21,21 @@ async function turnOn(
 }
 
 test.describe("Course details", { tag: "@journey:course" }, () => {
+  test("a course off UW's largest-courses list, with catalog tags off, has no details section and none of its CSS", async ({
+    page,
+  }) => {
+    // COMP SCI 566 isn't on the 2025-26 list in the fixture.
+    const response = await page.goto(
+      "/courses/pmlx/introduction-to-computer-vision",
+    );
+    const html = (await response?.text()) ?? "";
+    expect(html).not.toContain("data-enrollment-rank");
+    expect(html).not.toContain("data-catalog-tags");
+    expect(html).not.toContain("course-tags");
+    expect(html).not.toContain(".course-tag-rank{");
+    expect(html).not.toContain("at UW by fall and spring enrollment");
+  });
+
   test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
     page,
   }) => {
@@ -39,7 +54,7 @@ test.describe("Course details", { tag: "@journey:course" }, () => {
       "#4 at UW by fall and spring enrollment in 2025\u2060–\u206026",
     );
     await expect(block.locator("dd").first()).toContainText(
-      "Summer isn't counted, and a student in both terms counts twice.",
+      "Summer isn't counted, and a student who takes the course both terms counts twice.",
     );
     // Plain text: nothing to click, focus or hover, and nothing hidden.
     await expect(rank.locator("a, button, summary, [tabindex]")).toHaveCount(0);

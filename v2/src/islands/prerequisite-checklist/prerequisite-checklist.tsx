@@ -71,7 +71,7 @@ interface Uncheck {
 }
 
 /**
- * One button per checked course a warning names, right under it, so the
+ * One button per checked course the warning names, right under it, so the
  * student can undo the check where they read about it; it unchecks the
  * course everywhere, as its own checkbox does.
  */
@@ -113,17 +113,17 @@ function Result({
   context,
   notice,
   warning,
-  uncheck,
+  onSeeAbove,
 }: {
   readonly tree: Requirement;
   readonly context: TreeContext & { ticks: ReadonlySet<string> };
   readonly notice: ComponentChildren;
   /** Set when a checked course keeps the student out of this one. */
   readonly warning: string | undefined;
-  readonly uncheck: Uncheck;
+  /** Takes the student to the exclusions box, where the warning is. */
+  readonly onSeeAbove: () => void;
 }) {
   const { labels, ticks } = context;
-  const resultRef = useRef<HTMLDivElement>(null);
   const { groups: needed, otherWays } = stillNeeded(tree, ticks);
   const met = needed.length === 0;
   // Nothing to say until something is checked: the line above the first
@@ -133,8 +133,23 @@ function Result({
   }
   const status = (() => {
     // Credit for an excluded course outweighs any requisites met.
+    // The warning and its Uncheck buttons are said once, in the box above;
+    // here a short line points there.
     if (warning !== undefined) {
-      return <p className="pq-result-line is-warning">{warning}</p>;
+      return (
+        <p className="pq-result-line is-excluded">
+          {labels.excludedAbove}{" "}
+          <a
+            href="#exclusions"
+            onClick={(event) => {
+              event.preventDefault();
+              onSeeAbove();
+            }}
+          >
+            {labels.excludedAboveLink}
+          </a>
+        </p>
+      );
     }
     if (met) {
       return <p className="pq-result-line">{labels.met}</p>;
@@ -177,15 +192,10 @@ function Result({
     <div
       className={`pq-result${met && warning === undefined ? " is-met" : ""}`}
       data-js-only
-      ref={resultRef}
-      tabIndex={-1}
     >
       <div role="status" aria-live="polite" data-prereq-result>
         {status}
       </div>
-      {warning === undefined ? null : (
-        <UncheckButtons uncheck={uncheck} fallback={resultRef} />
-      )}
       <div className="pq-result-notice">{notice}</div>
     </div>
   );
@@ -346,6 +356,7 @@ function Exclusions({
   warning,
   uncheck,
   undone,
+  box,
 }: {
   readonly exclusions: ChecklistProps["exclusions"];
   readonly label: string;
@@ -354,11 +365,13 @@ function Exclusions({
   readonly uncheck: Uncheck;
   /** Said to screen readers once a course is unchecked with a button. */
   readonly undone: string;
+  /** Takes focus after the last uncheck, and from the result's link. */
+  readonly box: { current: HTMLDivElement | null };
 }) {
-  const box = useRef<HTMLDivElement>(null);
   return (
     <div
       className={`pq-exclusions${warning === undefined ? "" : " is-warning"}`}
+      id="exclusions"
       data-prereq-exclusions
       ref={box}
       tabIndex={-1}
@@ -379,8 +392,8 @@ function Exclusions({
       <p className="pq-hint">{gloss}</p>
       {warning === undefined ? null : (
         <>
-          {/* Shown on arrival, not announced: the result says it as the
-              checks change, and the region below says each uncheck. */}
+          {/* Shown on arrival, not announced: the result's line says it as
+              the checks change, and the region below says each uncheck. */}
           <p className="pq-exclusions-warning">{warning}</p>
           <UncheckButtons uncheck={uncheck} fallback={box} />
         </>
@@ -505,6 +518,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
   const excluded = excludedCards.map((card) => card.listing);
   // The courses unchecked with a button, the last said to screen readers;
   // one checked again leaves the list, so unchecking it again is said again.
+  const exclusionsBox = useRef<HTMLDivElement>(null);
   const [undone, setUndone] = useState<readonly CardData[]>([]);
   const undoneNow = undone.filter((card) => !current.has(card.key));
   const uncheck: Uncheck = {
@@ -555,6 +569,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           warning={warning}
           uncheck={uncheck}
           undone={undoneLine}
+          box={exclusionsBox}
         />
       ) : null}
       {props.later.length === 0 ? null : (
@@ -602,7 +617,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 context={{ ...context, ticks: current }}
                 notice={props.notice}
                 warning={warning}
-                uncheck={uncheck}
+                onSeeAbove={() => {
+                  exclusionsBox.current?.scrollIntoView({ block: "center" });
+                  exclusionsBox.current?.focus({ preventScroll: true });
+                }}
               />
             </>
           ) : requirement.kind === "unclear" ? (

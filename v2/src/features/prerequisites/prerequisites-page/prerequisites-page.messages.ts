@@ -228,6 +228,18 @@ export const prerequisitesPageMessages = {
     comment:
       "Warning on the 'Not open to students with credit for' block when the student marked one of those courses as taken",
   },
+  excludedAbove: /*i18n*/ {
+    id: "requisites.excludedAbove",
+    message: "You checked a course that rules this one out.",
+    comment:
+      "In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows",
+  },
+  excludedAboveLink: /*i18n*/ {
+    id: "requisites.excludedAboveLink",
+    message: "See the note above.",
+    comment:
+      "Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it",
+  },
   uncheckExcluded: /*i18n*/ {
     id: "requisites.uncheckExcluded",
     message: "Uncheck {course}",

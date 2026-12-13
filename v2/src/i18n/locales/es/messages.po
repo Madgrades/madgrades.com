@@ -4827,6 +4827,12 @@ msgstr "Mira cuántos estudiantes tomaron los cursos de una materia cada otoño 
 msgid "labsExperiments.majors.summary"
 msgstr "Mira los cursos que pide una carrera, con las calificaciones de cada curso y un orden para cursarlos."
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr "Consulta la nota de arriba."
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -6279,6 +6285,12 @@ msgstr "Solo puedes iniciar sesión en la API con GitHub. Al hacerlo, recibimos 
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
 msgstr "Marcaste {courses} como cursado, así que no puedes tomar también este curso por créditos."
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
+msgstr "Marcaste un curso que te impide tomar este."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

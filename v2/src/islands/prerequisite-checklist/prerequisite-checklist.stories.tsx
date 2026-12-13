@@ -36,6 +36,8 @@ const labels: ChecklistLabels = {
   },
   excluded:
     "You checked {courses} as taken, so you can't also take this course for credit.",
+  excludedAbove: "You checked a course that rules this one out.",
+  excludedAboveLink: "See the note above.",
   uncheckExcluded: "Uncheck {course}",
   uncheckedExcluded: "{course} is no longer checked as taken.",
   exclusionGloss:

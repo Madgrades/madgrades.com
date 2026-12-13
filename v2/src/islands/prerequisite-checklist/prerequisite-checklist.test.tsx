@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, waitFor } from "@testing-library/preact";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readTicks, writeTicks } from "../../api/browser/prerequisite-ticks.ts";
 import type { PrerequisiteChecklistProps } from "./prerequisite-checklist.tsx";
 import { PrerequisiteChecklist } from "./prerequisite-checklist.tsx";
@@ -40,7 +40,31 @@ describe("PrerequisiteChecklist's exclusions warning", () => {
     localStorage.clear();
   });
 
-  it("offers to uncheck the course it names, under the warning and under the result", async () => {
+  it("says it once, with the Uncheck button, and the result points up to it", async () => {
+    writeTicks(new Set(["course:chem109", "course:mgeo"]));
+    const { container, getAllByRole, getByRole } = render(
+      <PrerequisiteChecklist {...props} />,
+    );
+    await waitFor(() => {
+      expect(container.textContent).toContain(warningOf("CHEM 109"));
+    });
+    expect(container.textContent.split(warningOf("CHEM 109"))).toHaveLength(2);
+    expect(getAllByRole("button", { name: /^Uncheck/ })).toHaveLength(1);
+    const block = container.querySelector("[data-prereq-exclusions]");
+    expect(block?.querySelector("[data-prereq-uncheck]")).not.toBeNull();
+    const result = container.querySelector("[data-prereq-result]");
+    expect(result?.textContent).toBe(
+      "You checked a course that rules this one out. See the note above.",
+    );
+    // The link takes focus to the box with the warning.
+    const scroll = vi.fn();
+    Object.defineProperty(block, "scrollIntoView", { value: scroll });
+    fireEvent.click(getByRole("link", { name: "See the note above." }));
+    expect(scroll).toHaveBeenCalled();
+    expect(document.activeElement).toBe(block);
+  });
+
+  it("unchecks only that course, everywhere, and says so", async () => {
     writeTicks(new Set(["course:chem109", "course:mgeo"]));
     const { container, getAllByRole } = render(
       <PrerequisiteChecklist {...props} />,
@@ -48,23 +72,16 @@ describe("PrerequisiteChecklist's exclusions warning", () => {
     await waitFor(() => {
       expect(container.textContent).toContain(warningOf("CHEM 109"));
     });
-    expect(getAllByRole("button", { name: "Uncheck CHEM 109" })).toHaveLength(
-      2,
-    );
-    expect(getAllByRole("button", { name: /^Uncheck/ })).toHaveLength(2);
-
     await act(() => {
       fireEvent.click(
         first(getAllByRole("button", { name: "Uncheck CHEM 109" })),
       );
     });
-    // Only that check goes; the warning and every button with it.
     expect([...readTicks()]).toEqual(["course:mgeo"]);
     await waitFor(() => {
       expect(container.textContent).not.toContain("You checked");
     });
-    expect(container.querySelectorAll("[data-prereq-uncheck]")).toHaveLength(0);
-    // Focus stays where the button was, and the change is said.
+    // Focus stays in the box the button was in.
     const block = container.querySelector("[data-prereq-exclusions]");
     await waitFor(() => {
       expect(document.activeElement).toBe(block);
@@ -74,7 +91,7 @@ describe("PrerequisiteChecklist's exclusions warning", () => {
     );
   });
 
-  it("moves focus to the next course's button, then back to the result's box", async () => {
+  it("moves focus to the next course's button, then to the box", async () => {
     writeTicks(new Set(["course:chem109", "course:chem115", "course:mgeo"]));
     const { container, queryAllByRole } = render(
       <PrerequisiteChecklist {...props} />,
@@ -82,33 +99,30 @@ describe("PrerequisiteChecklist's exclusions warning", () => {
     await waitFor(() => {
       expect(container.textContent).toContain(warningOf("CHEM 109, CHEM 115"));
     });
-    const result = container.querySelector(".pq-result");
-    const underResult = () =>
-      [...(result?.querySelectorAll("button") ?? [])].filter((button) =>
-        button.textContent.startsWith("Uncheck"),
-      );
+    const buttons = () => queryAllByRole("button", { name: /^Uncheck/ });
     await act(() => {
-      fireEvent.click(first(underResult()));
+      fireEvent.click(first(buttons()));
     });
     await waitFor(() => {
-      expect(underResult().map((button) => button.textContent)).toEqual([
+      expect(buttons().map((button) => button.textContent)).toEqual([
         "Uncheck CHEM 115",
       ]);
     });
     await waitFor(() => {
-      expect(document.activeElement).toBe(underResult()[0]);
+      expect(document.activeElement).toBe(buttons()[0]);
     });
     // Each uncheck is said, even with the warning still showing.
     const said = container.querySelector("[data-prereq-undone]");
     expect(said?.textContent).toBe("CHEM 109 is no longer checked as taken.");
     await act(() => {
-      fireEvent.click(first(underResult()));
+      fireEvent.click(first(buttons()));
     });
+    const block = container.querySelector("[data-prereq-exclusions]");
     await waitFor(() => {
-      expect(document.activeElement).toBe(result);
+      expect(document.activeElement).toBe(block);
     });
     expect(said?.textContent).toBe("CHEM 115 is no longer checked as taken.");
-    expect(queryAllByRole("button", { name: /^Uncheck/ })).toHaveLength(0);
+    expect(buttons()).toHaveLength(0);
   });
 
   it("forgets an uncheck once the course is checked again", async () => {

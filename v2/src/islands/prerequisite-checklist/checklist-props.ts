@@ -90,6 +90,10 @@ export interface ChecklistLabels {
   };
   /** Warns that a ticked course keeps the student out; has `{courses}`. */
   readonly excluded: string;
+  /** The result's pointer to the warning above, before its link. */
+  readonly excludedAbove: string;
+  /** The link to the warning above. */
+  readonly excludedAboveLink: string;
   /** The button that unchecks an excluded course; has `{course}`. */
   readonly uncheckExcluded: string;
   /** Said once it's unchecked; has `{course}`. */

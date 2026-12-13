@@ -610,6 +610,14 @@ label.pq-card .pq-check {
   overflow-wrap: anywhere;
 }
 
-.pq-result-line.is-warning {
-  color: var(--color-accent);
+/* A muted pointer to the warning above, not a second warning. */
+.pq-result-line.is-excluded {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.pq-result-line.is-excluded a {
+  font-weight: 700;
+  color: inherit;
 }

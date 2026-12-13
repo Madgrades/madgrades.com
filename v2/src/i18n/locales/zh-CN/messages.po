@@ -4827,6 +4827,12 @@ msgstr "在学科的课程列表下方查看每个秋季和春季有多少学生
 msgid "labsExperiments.majors.summary"
 msgstr "查看一个专业要求的课程、每门课的成绩，以及一种修课顺序。"
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr "请看上方的说明。"
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -6279,6 +6285,12 @@ msgstr "你只能通过 GitHub 登录 API。登录后，我们会接收并保存
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
 msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学分。"
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
+msgstr "你勾选的某门课使你不能修这门课。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

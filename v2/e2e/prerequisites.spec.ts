@@ -197,9 +197,14 @@ test.describe("requisites pages", { tag: "@journey:course" }, () => {
       "You checked MATH 341 as taken, so you can't also take this course for credit.",
     );
     const uncheck = page.getByRole("button", { name: "Uncheck MATH 341" });
-    // Under the warning above the lists and under the result.
-    await expect(uncheck).toHaveCount(2);
-    await uncheck.first().focus();
+    // Said once, in the box above the lists; the result points to it.
+    await expect(uncheck).toHaveCount(1);
+    await expect(page.locator("[data-prereq-result]")).toHaveText(
+      "You checked a course that rules this one out. See the note above.",
+    );
+    await page.getByRole("link", { name: "See the note above." }).click();
+    await expect(exclusions).toBeFocused();
+    await uncheck.focus();
     await page.keyboard.press("Enter");
     await expect(uncheck).toHaveCount(0);
     await expect(page.getByText("You checked MATH 341")).toHaveCount(0);

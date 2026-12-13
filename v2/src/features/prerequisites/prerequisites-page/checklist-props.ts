@@ -253,6 +253,8 @@ export function checklistProps(view: PrerequisitesView): ChecklistProps {
         onlyOther: t(m.neededOnlyOther),
       },
       excluded: t(m.excluded, { courses: "{courses}" }),
+      excludedAbove: t(m.excludedAbove),
+      excludedAboveLink: t(m.excludedAboveLink),
       uncheckExcluded: t(m.uncheckExcluded, { course: "{course}" }),
       uncheckedExcluded: t(m.uncheckedExcluded, { course: "{course}" }),
       exclusionGloss: t(m.exclusionGloss, {

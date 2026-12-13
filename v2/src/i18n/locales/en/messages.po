@@ -50,15 +50,17 @@ msgstr "{category}: {value}"
 msgid "nonLetterGrades.codeLabel"
 msgstr "{code} ({name})"
 
+#. Label of a course card's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabel"
-msgstr "{code} grades: most common {grade}, {percent}% of {count, plural, one {# A to F grade} other {# A to F grades}}"
+msgstr "{code} grades, {count, plural, one {# A to F grade} other {# A to F grades}}: {shares}"
 
+#. As prerequisites.barsLabel, for a course with fewer than 30 A to F grades, whose chart is drawn faded.
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.barsLabelFew"
-msgstr "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from; most common {grade}"
+msgstr "{code} grades: only {count, plural, one {# A to F grade} other {# A to F grades}}, too few to read much from: {shares}"
 
 #. Browser tab title of a course's requisites page; {code} such as COMP SCI 400, {title} its name. 'Requisites' is the Guide's own label
 #. js-lingui-explicit-id
@@ -674,6 +676,12 @@ msgstr "{name}: {gpa} ({count, plural, one {# grade} other {# grades}})"
 msgid "gpaChart.tipFewGrades"
 msgstr "{name}: {gpa} (only {count, plural, one {# grade} other {# grades}})"
 
+#. Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.
+#. js-lingui-explicit-id
+#: src/features/course/course-instructors/course-instructors.messages.ts
+msgid "course.instructorsChartShares"
+msgstr "{name}: {shares}"
+
 #. As gradeChart.modeSpans, naming the series in a comparison, such as 'RICHARD MOSS: A to F grades from Spring 2007 to Spring 2009; non-letter grades from Fall 2009 to Spring 2011.'
 #. js-lingui-explicit-id
 #: src/ui/grade-chart/grade-chart.messages.ts
@@ -685,11 +693,6 @@ msgstr "{name}: A to F grades are from {letter}. Grades outside A to F are from 
 #: src/ui/grade-chart/grade-chart.messages.ts
 msgid "gradeChart.countGradesNamed"
 msgstr "{name}: grades"
-
-#. js-lingui-explicit-id
-#: src/features/course/course-instructors/course-instructors.messages.ts
-msgid "course.instructorsChartLabel"
-msgstr "{name}: most common grade {grade}, {percent}%"
 
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -891,6 +894,18 @@ msgstr "{years} years · {firstYear} to {lastYear}"
 #: src/features/instructor/instructor-page/instructor-page.messages.ts
 msgid "instructor.courseYearsGrades"
 msgstr "{years}, {few, select, yes {only {count, plural, one {# grade} other {# grades}}} other {{count, plural, one {# grade} other {# grades}}}}"
+
+#. Line under the GPA by term table saying what the § mark after each term's GPA does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.grades"
+msgstr "§ links to that term's grade report and GPA calculation."
+
+#. Line under the students enrolled table saying what the § mark after each term's count does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.enrollment"
+msgstr "§ links to that term's Instructional Report."
 
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -1691,33 +1706,11 @@ msgstr "Classic"
 msgid "ai.claude"
 msgstr "Claude"
 
-#. Link to clear active course filters on a subject page.
+#. Text link at the end of a filter group's header row that removes every filter in the group. {count} is how many are set, such as Clear (2).
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.clearFilters"
-msgstr "Clear"
-
-#. js-lingui-explicit-id
-#: src/features/search/search-filters/search-filters.messages.ts
-msgid "searchFilters.clear"
-msgstr "Clear"
-
-#. Button that removes every course the student marked as taken
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "prerequisites.clear"
-msgstr "Clear"
-
-#. Button that empties the filter box on the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.clear"
-msgstr "Clear"
-
-#. js-lingui-explicit-id
-#: src/islands/shortlist-compare/shortlist-compare.messages.ts
-msgid "shortlist.clearAll"
-msgstr "Clear all"
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.clear"
+msgstr "Clear ({count})"
 
 #. js-lingui-explicit-id
 #: src/features/search/search-page/search-page.messages.ts
@@ -1738,6 +1731,12 @@ msgstr "Clear instructor"
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
 msgid "searchBox.clear"
+msgstr "Clear search"
+
+#. Button that empties the filter box on the list of majors
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.clear"
 msgstr "Clear search"
 
 #. js-lingui-explicit-id
@@ -2696,17 +2695,23 @@ msgstr "Grade distribution"
 msgid "compare.gradeTitle"
 msgstr "Grade distribution: {first} vs {second}"
 
-#. A tiny bar chart of a course's grades; {grade} is a letter such as A or AB.
+#. A tiny bar chart of a course's grades; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
-msgid "gradeSpark.label"
-msgstr "Grade distribution: most common grade {grade}"
+msgid "gradeSpark.shares"
+msgstr "Grade distribution: {shares}"
 
-#. As gradeSpark.label, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
+#. Accessible label on a search result's mini grade distribution; {shares} lists each letter grade's share, such as 'A 30%, AB 15%, B 25%, BC 13%, C 10%, D 4%, F 2%'.
+#. js-lingui-explicit-id
+#: src/islands/compare-picker/compare-picker.messages.ts
+msgid "comparePicker.gradeDistribution"
+msgstr "Grade distribution: {shares}"
+
+#. As gradeSpark.shares, for a course with fewer than 30 A to F grades, whose tiny chart is drawn faded because it rests on so few.
 #. js-lingui-explicit-id
 #: src/ui/grade-spark/grade-spark.messages.ts
 msgid "gradeSpark.labelFew"
-msgstr "Grade distribution: most common grade {grade} (only {count, plural, one {# grade} other {# grades}})"
+msgstr "Grade distribution: {shares} (only {count, plural, one {# grade} other {# grades}})"
 
 #. Note on a course the requirement needs a minimum grade in
 #. js-lingui-explicit-id
@@ -3438,12 +3443,6 @@ msgstr "Methodology"
 #: src/features/home/home-hero/home-hero.messages.ts
 msgid "home.moreBelow"
 msgstr "More below"
-
-#. Accessible label on the mini grade distribution preview bars.
-#. js-lingui-explicit-id
-#: src/islands/compare-picker/compare-picker.messages.ts
-msgid "comparePicker.mostCommonGrade"
-msgstr "Most common: {grade}"
 
 #. Sort choice: the subjects that list the most courses, or the instructors who taught the most courses, first.
 #. js-lingui-explicit-id
@@ -4491,10 +4490,22 @@ msgstr "Requisites: {requisites}."
 msgid "requisites.none"
 msgstr "Requisites: none."
 
+#. Text link that puts filters back to their defaults, used where a default is not empty, such as the timeframe.
+#. js-lingui-explicit-id
+#: src/ui/clear-link/clear-link.messages.ts
+msgid "clearLink.reset"
+msgstr "Reset"
+
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
 msgid "course.resetFilters"
 msgstr "Reset"
+
+#. Button in the empty chart when going back to the default filters also puts the timeframe back to all time.
+#. js-lingui-explicit-id
+#: src/features/course/course-page/course-page.messages.ts
+msgid "course.resetFiltersAction"
+msgstr "Reset filters"
 
 #. js-lingui-explicit-id
 #: src/features/course/course-page/course-page.messages.ts
@@ -4943,12 +4954,6 @@ msgstr "Shortlist needs JavaScript to read your saved courses from this browser.
 #: src/features/course/course-filters/course-filters.messages.ts
 msgid "courseFilters.show"
 msgstr "Show"
-
-#. Button under a Where to start list that shows its other courses
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.showMore"
-msgstr "Show {count} more"
 
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -5938,7 +5943,7 @@ msgstr "UW's {year} course catalog, page {page}"
 msgid "search.designation.source"
 msgstr "UW's current course catalog"
 
-#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"
@@ -6179,7 +6184,7 @@ msgstr "Where each number comes from"
 msgid "ai.data"
 msgstr "Where the data comes from"
 
-#. Heading of a subject page section listing good first courses
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.heading"

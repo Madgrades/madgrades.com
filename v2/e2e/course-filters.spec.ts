@@ -159,28 +159,31 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     );
   });
 
-  test("Reset appears for semester-only, instructor-only, and both filters", async ({
+  // With the timeframe at its default, going back only empties the term
+  // and instructor, so the link says Clear and how many (docs/DESIGN.md).
+  test("Clear (N) appears for semester-only, instructor-only, and both filters", async ({
     page,
   }) => {
+    const clear = page.getByRole("link", { name: /^Clear \(\d+\)$/ });
     await page.goto(physics104Url);
-    await expect(page.getByRole("link", { name: "Reset" })).toHaveCount(0);
+    await expect(clear).toHaveCount(0);
 
-    for (const filteredUrl of [
-      `${physics104Url}?termCode=${spring2022}`,
-      `${physics104Url}?instructorId=${bonner}`,
-      bonnerSpring,
-    ]) {
+    for (const [filteredUrl, count] of [
+      [`${physics104Url}?termCode=${spring2022}`, 1],
+      [`${physics104Url}?instructorId=${bonner}`, 1],
+      [bonnerSpring, 2],
+    ] as const) {
       await page.goto(filteredUrl);
-      const reset = page.getByRole("link", { name: "Reset" });
-      await expect(reset).toBeVisible();
-      await reset.click();
-      await expect(page).toHaveURL(physics104Url);
+      await expect(clear).toHaveText(`Clear (${String(count)})`);
       await expect(page.getByRole("link", { name: "Reset" })).toHaveCount(0);
+      await clear.click();
+      await expect(page).toHaveURL(physics104Url);
+      await expect(clear).toHaveCount(0);
     }
   });
 
   for (const width of [360, 390]) {
-    test(`Reset stays inside a ${String(width)}px viewport without horizontal overflow`, async ({
+    test(`Clear stays inside a ${String(width)}px viewport without horizontal overflow`, async ({
       page,
     }, info) => {
       test.skip(info.project.name !== "phone", "phone widths only");
@@ -229,9 +232,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(clearTerm).toBeVisible();
     await clearTerm.click();
     await expect(page).toHaveURL(`${physics104Url}?instructorId=${bonner}`);
-    await expect(
-      page.getByRole("button", { name: "Semester" }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Semester" })).toBeVisible();
     await expect(page.locator(".quick-pills a.reset-pill")).toBeVisible();
   });
 
@@ -331,9 +332,7 @@ test.describe("course filters", { tag: "@journey:course" }, () => {
     await expect(
       sheet.locator('[data-picker-field="instructor"]'),
     ).toBeVisible();
-    await expect(
-      sheet.locator('[data-picker-field="semester"]'),
-    ).toBeVisible();
+    await expect(sheet.locator('[data-picker-field="semester"]')).toBeVisible();
 
     const instInput = picker(page, "Instructor");
     await expect(instInput).toHaveAttribute("inputmode", "none");

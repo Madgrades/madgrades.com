@@ -90,7 +90,7 @@ export const gpaChartMessages = {
     id: "gpaChart.termCiteAria",
     message: "View {term}'s GPA calculation and sources",
     comment:
-      "Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.",
+      "Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.",
   },
   sourceReportAria: /*i18n*/ {
     id: "gpaChart.sourceReportAria",

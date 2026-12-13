@@ -118,7 +118,7 @@ reference, not a dashboard.
   and its content. A hairline (`--color-divider`) separates rows only
   where a list needs it.
 - Red is for data. Badger red (`--color-accent`, `#c5050c`) marks the
-  thing that matters: the highlighted bar, the GPA line, the selection,
+  thing that matters: the selected series, the GPA line, the selection,
   the hovered link, focus rings. Plain bars are a muted warm grey, links
   at rest are ink, and red is never decoration.
 - Tonal fills, not outlines. Chips, fields, buttons and the hovered row
@@ -148,7 +148,7 @@ reference, not a dashboard.
 | Text page hero (h1, subline, main action) and its cards | `ContentHero`, `ContentCard` | `v2/src/ui/content-page/` |
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
-| Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
+| Icons | `Icon` (inline SVG); islands use `islands/icon` with the shapes from `ui/primitives/icon` | `v2/src/ui/icon/` |
 | Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Removable chips for the filters a page shows (a FilterSheet's summary) | `FilterChips` | `v2/src/ui/filter-chips/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
@@ -212,7 +212,8 @@ reference, not a dashboard.
   - a banner or sheet close, labelled "Close" (size `sheet`: 20px glyph,
     48px target).
 - A group of filters clears with a "Clear (N)" text link at the right end
-  of its header row, with no icon before it.
+  of its header row, with no icon before it. `ui/clear-link` draws it, and
+  draws "Reset" too.
 - "Reset" only where the default is not empty, such as a timeframe; an empty
   state that resets the timeframe says "Reset filters".
 - Chart term toggles are not filters and keep their own controls.
@@ -376,6 +377,17 @@ Statistical Practice*.
     heading names the range ("Fall 1996 to Spring 2026"); the footer cites
     the sources through `SourceAttribution` (below). *Check:* both present
     in the card.
+13. **Never single out the most common grade (owner, 2026-12-12).** Never
+    emphasise the most common grade (mode) in a distribution; it reads as
+    the typical grade and conflicts with the average. On PSYCH 202 a dark
+    A bar with a bold, underlined "25.6%" read as "most get an A" beside a
+    2.90 average. Every A to F bar is one colour and every letter and
+    value label one weight and colour, in the grade chart, the instructor
+    tiles, the row sparks and the prerequisites cards alike. A selection
+    the reader made (an instructor or semester drawn against the whole
+    course) keeps its own colour and pattern: that is a selection, not the
+    mode. Labels give every grade's share, never "most common". *Check:*
+    no class, colour or weight on a bar or label chosen by its count.
 
 ### Chart cards: the standard parts (owner, 2026-12-11)
 

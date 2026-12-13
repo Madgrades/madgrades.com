@@ -1,8 +1,9 @@
 export const whereToStartMessages = {
-  heading: /*i18n*/ {
+  chip: /*i18n*/ {
     id: "whereToStart.heading",
     message: "Where to start",
-    comment: "Heading of a subject page section listing good first courses",
+    comment:
+      "Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on",
   },
   line: /*i18n*/ {
     id: "whereToStart.lineOption",
@@ -22,11 +23,6 @@ export const whereToStartMessages = {
       "{count, plural, one {Comes before # course} other {Comes before # courses}} {subjects, plural, one {in # subject} other {in # subjects}}",
     comment:
       "Line on a course card: how many courses list it as a prerequisite, directly or through other courses, offered in the last 5 years",
-  },
-  showMore: /*i18n*/ {
-    id: "whereToStart.showMore",
-    message: "Show {count} more",
-    comment: "Button under a Where to start list that shows its other courses",
   },
   notice: /*i18n*/ {
     id: "whereToStart.notice",

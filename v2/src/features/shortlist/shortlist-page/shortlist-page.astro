@@ -21,6 +21,7 @@ import {
   timeframeGpaLabel,
   timeframeShortLabel,
 } from "../../../ui/timeframe-popover/timeframe-labels.ts";
+import { clearLinkMessages } from "../../../ui/clear-link/clear-link.messages.ts";
 import GpaEquationStyle from "../../../ui/gpa-equation/gpa-equation-style.astro";
 import ShareDrawer from "../../../ui/share-button/share-drawer.astro";
 import TimeframePopover from "../../../ui/timeframe-popover/timeframe-popover.astro";
@@ -52,7 +53,7 @@ const labels: ShortlistCompareLabels = {
   retry: t(cm.retry),
   share: t(cm.share),
   shareTitle: t(isSharedView ? m.sharedHeading : m.heading),
-  clearAll: t(cm.clearAll),
+  clearAll: t(clearLinkMessages.clear, { count: "{count}" }),
   saveAll: t(cm.saveAll),
   savedAll: t(cm.savedAll),
   viewMine: t(cm.viewMine),

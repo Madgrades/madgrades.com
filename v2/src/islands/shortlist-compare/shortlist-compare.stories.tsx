@@ -15,7 +15,7 @@ const labels: ShortlistCompareLabels = {
   retry: "Try again",
   share: "Share",
   shareTitle: "My shortlist",
-  clearAll: "Clear all",
+  clearAll: "Clear ({count})",
   saveAll: "Save all to my shortlist",
   savedAll: "All saved",
   viewMine: "View my shortlist",

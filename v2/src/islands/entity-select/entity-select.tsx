@@ -8,6 +8,8 @@ import {
   type BrowserApi,
 } from "../../api/browser/browser-api.ts";
 import "./entity-select.css";
+import { chevronDownShape } from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 
 /** A chosen subject or instructor: its ID for the URL and its name. */
 export interface EntityOption {
@@ -279,20 +281,11 @@ export function EntitySelect(props: EntitySelectProps) {
         {options.kind === "loading" ? (
           <span className="spinner entity-select-spinner" aria-hidden="true" />
         ) : (
-          <svg
+          <Icon
+            shape={chevronDownShape}
+            size={14}
             className="entity-select-chevron"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          />
         )}
       </label>
       <ul

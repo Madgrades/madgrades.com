@@ -1,16 +1,18 @@
-import { mostCommonGrade } from "../course/course-cues.ts";
 import {
   fewGradesBelow,
   gradedTotal,
   sharesOf,
   type GpaGrade,
+  type GradeShare,
   type Grades,
 } from "./grades.ts";
 
 // A mini bar chart of a course's A to F grades for the prerequisites cards,
 // the size and scale of the instructor tiles'. Every one shares the same
 // 0 to 100% vertical scale, with a dashed guide at 50%, so cards compare
-// honestly side by side.
+// honestly side by side. Every bar is drawn alike: the most common grade is
+// never singled out, since it reads as the typical grade and conflicts with
+// the average.
 const width = 182;
 const height = 80;
 const plotTop = 4;
@@ -22,11 +24,6 @@ const barWidth = 18;
 /** One grade's bar and label, in view box units to one decimal. */
 export interface MiniGradeBar {
   readonly grade: GpaGrade;
-  /**
-   * Whether it's the most common grade, highlighted. Never on a chart of
-   * few grades, where the peak is too uncertain to point at.
-   */
-  readonly top: boolean;
   /** The bar, absent for a grade never given. */
   readonly bar:
     | { readonly x: number; readonly y: number; readonly height: number }
@@ -44,9 +41,8 @@ export interface MiniGradeChart {
   readonly baselineY: number;
   readonly labelY: number;
   readonly bars: readonly MiniGradeBar[];
-  readonly top: GpaGrade;
-  /** The top grade's share, 0 to 1. */
-  readonly topShare: number;
+  /** Each grade's share, A to F, for the chart's label. */
+  readonly shares: readonly GradeShare[];
   /** A to F grades in all. */
   readonly total: number;
   /** Whether `total` is under `fewGradesBelow`. */
@@ -57,8 +53,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
 
 /** The mini chart of `grades`, or undefined when there are none. */
 export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
-  const top = mostCommonGrade(grades);
-  if (grades.kind === "none" || top === undefined) {
+  if (grades.kind === "none") {
     return undefined;
   }
   const total = gradedTotal(grades.counts);
@@ -74,8 +69,7 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
     midY: plotTop + plotHeight / 2,
     baselineY,
     labelY: 77,
-    top,
-    topShare: shares.find((share) => share.grade === top)?.share ?? 0,
+    shares,
     total,
     few,
     bars: shares.map((share, index) => {
@@ -83,7 +77,6 @@ export function miniGradeChart(grades: Grades): MiniGradeChart | undefined {
       const h = share.count === 0 ? 0 : Math.max(1.5, share.share * plotHeight);
       return {
         grade: share.grade,
-        top: !few && share.grade === top,
         bar:
           h === 0
             ? undefined

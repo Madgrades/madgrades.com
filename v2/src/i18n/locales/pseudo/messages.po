@@ -4929,12 +4929,6 @@ msgstr ""
 msgid "courseFilters.show"
 msgstr ""
 
-#. Button under a Where to start list that shows its other courses
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.showMore"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.showMore"
@@ -6152,7 +6146,7 @@ msgstr ""
 msgid "ai.data"
 msgstr ""
 
-#. Heading of a subject page section listing good first courses
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
 #. js-lingui-explicit-id
 #: src/features/subject/where-to-start/where-to-start.messages.ts
 msgid "whereToStart.heading"

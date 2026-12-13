@@ -148,7 +148,7 @@ reference, not a dashboard.
 | Text page hero (h1, subline, main action) and its cards | `ContentHero`, `ContentCard` | `v2/src/ui/content-page/` |
 | Subject and number chip | `SubjectChip` | `v2/src/ui/subject-chip/` |
 | Menu of links ("Explore ▾") | `DropdownMenu` | `v2/src/ui/dropdown-menu/` |
-| Icons | `Icon` (inline SVG) | `v2/src/ui/icon/` |
+| Icons | `Icon` (inline SVG); islands use `islands/icon` with the shapes from `ui/primitives/icon` | `v2/src/ui/icon/` |
 | Ad slot with reserved size (sidebar, or inline after results on phones) | `AdSlot` | `v2/src/ui/ad-slot/` |
 | Removable chips for the filters a page shows (a FilterSheet's summary) | `FilterChips` | `v2/src/ui/filter-chips/` |
 | Course search box (island) | `SearchBox` | `v2/src/islands/search-box/` |
@@ -163,6 +163,7 @@ reference, not a dashboard.
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
+| A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `.chip-list` of `.chip-link`s, each with a `.chip-link-code` and `.chip-link-name` | `v2/src/ui/primitives/chip/` |
 
 ### Usage rules
 

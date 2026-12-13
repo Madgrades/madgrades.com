@@ -90,6 +90,7 @@ import {
   type NonLetterGrades,
 } from "../../domain/grades/non-letter-grades.ts";
 import { termCodeOf, type Season, type Term } from "../../domain/terms/term.ts";
+import { majorMatchesFromWire } from "./program-wire.ts";
 
 /** The ID in a resource name, such as `266` in `subjects/266`. */
 export function idOf(name: string): string {
@@ -522,6 +523,7 @@ export function searchViewFromWire(page: ShowSearchPageResponse): SearchView {
       matchingInstructorFromWire,
     ),
     designations: page.designations.map(designationListFromWire),
+    majors: majorMatchesFromWire(page.matchingPrograms),
   };
 }
 
@@ -573,6 +575,7 @@ export function suggestFromWire(response: SuggestResponse): SuggestResult {
     subjects: response.subjects.map(subjectFromWire),
     instructors: response.instructors.map(suggestInstructorFromWire),
     designations: response.designations.map(designationListFromWire),
+    majors: majorMatchesFromWire(response.programs),
   };
 }
 

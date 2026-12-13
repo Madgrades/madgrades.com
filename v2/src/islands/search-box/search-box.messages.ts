@@ -30,6 +30,12 @@ export const searchBoxMessages = {
       "Heading of the search suggestions that are lists of courses from UW's course catalog, such as every course that counts for Core GenEd: Social & Behavioral Science.",
     message: "Lists from the course catalog",
   },
+  majors: /*i18n*/ {
+    id: "searchBox.majors",
+    comment:
+      "Heading of the search suggestions that are undergraduate majors, such as Computer Sciences, BS; each opens the major's page.",
+    message: "Majors",
+  },
   designationName: /*i18n*/ {
     id: "searchBox.designationName",
     comment:

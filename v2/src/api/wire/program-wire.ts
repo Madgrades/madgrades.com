@@ -5,11 +5,13 @@ import {
   type RequirementGroup as WireGroup,
 } from "../../gen/madgrades/v2/program_pb.ts";
 import type { ShowProgramPageResponse } from "../../gen/madgrades/v2/program_page_pb.ts";
+import type { SearchPagePrograms } from "../../gen/madgrades/v2/search_page_pb.ts";
 import type {
   CourseLink,
   GroupRule,
   LinkKind,
   MajorCourse,
+  MajorMatches,
   MajorSummary,
   MajorView,
   RequirementGroup,
@@ -32,6 +34,27 @@ export function majorSummaryFromWire(program: Program): MajorSummary {
       page,
     }),
     page,
+  };
+}
+
+/**
+ * The majors among the programs a search's words name, as /majors lists
+ * them (the site has pages for majors only), or undefined when there are
+ * none. They lead only when the API's first program is a major the site
+ * shows, since the lead is about that program.
+ */
+export function majorMatchesFromWire(
+  programs: SearchPagePrograms | undefined,
+): MajorMatches | undefined {
+  const shown = (programs?.programs ?? []).filter(
+    (program) => program.kind === Program_Kind.MAJOR && program.found,
+  );
+  if (programs === undefined || shown.length === 0) {
+    return undefined;
+  }
+  return {
+    majors: shown.map(majorSummaryFromWire),
+    lead: programs.lead && shown[0] === programs.programs[0],
   };
 }
 

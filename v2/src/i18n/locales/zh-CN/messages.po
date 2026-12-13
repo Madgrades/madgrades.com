@@ -3415,6 +3415,18 @@ msgstr "Madgrades 存档的本文档副本，以防 UW 的链接变更"
 msgid "header.navigation"
 msgstr "主导航"
 
+#. Heading of the search suggestions that are undergraduate majors, such as Computer Sciences, BS; each opens the major's page.
+#. js-lingui-explicit-id
+#: src/islands/search-box/search-box.messages.ts
+msgid "searchBox.majors"
+msgstr "专业"
+
+#. Label of the links to undergraduate majors a search's words name, such as Computer Sciences, BS, above the search results
+#. js-lingui-explicit-id
+#: src/features/search/entity-matches/entity-matches.messages.ts
+msgid "entityMatches.majors"
+msgstr "专业"
+
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id
 #: src/site/flags/labs-experiments.messages.ts

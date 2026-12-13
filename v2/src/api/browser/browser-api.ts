@@ -13,8 +13,8 @@ export interface BrowserApi {
     signal: AbortSignal,
     limit?: number,
     range?: TimeframePreset,
-    /** Catalog designation lists too (Labs, `catalog-tags`). */
-    designations?: boolean,
+    /** The Labs groups to add; none when left out. */
+    groups?: LabsGroups,
   ): Promise<SuggestResult>;
   searchCourses(
     query: string,
@@ -44,12 +44,23 @@ export const suggestionCount = 8;
  */
 export const designationsParam = "lists";
 
+/** The parameter a search box adds to `/suggest` for majors (Labs, `majors`), as `designationsParam` does. */
+export const majorsParam = "majors";
+
+/** The groups a search box adds to its suggestions, each behind a Labs flag. */
+export interface LabsGroups {
+  /** Catalog designation lists (`catalog-tags`). */
+  readonly designations: boolean;
+  /** Majors (`majors`). */
+  readonly majors: boolean;
+}
+
 /** The combined suggestion route on this site's own origin. */
 export function suggestPath(
   query: string,
   limit?: number,
   range?: TimeframePreset,
-  designations = false,
+  groups?: LabsGroups,
 ): string {
   const params = new URLSearchParams({ query });
   if (limit !== undefined) {
@@ -58,9 +69,12 @@ export function suggestPath(
   if (range !== undefined && range !== "all") {
     params.set("range", range);
   }
-  // The route adds designations only for a visitor with the flag.
-  if (designations) {
+  // The route adds each Labs group only when its parameter asks.
+  if (groups?.designations === true) {
     params.set(designationsParam, "1");
+  }
+  if (groups?.majors === true) {
+    params.set(majorsParam, "1");
   }
   return `/suggest?${params.toString()}`;
 }
@@ -86,8 +100,8 @@ export function createBrowserApi(): BrowserApi {
     return (await response.json()) as T;
   }
   return {
-    suggest: (query, signal, limit, range, designations) =>
-      getJson(suggestPath(query, limit, range, designations), signal),
+    suggest: (query, signal, limit, range, groups) =>
+      getJson(suggestPath(query, limit, range, groups), signal),
     searchCourses: (query, signal) =>
       getJson(suggestionPath("courses", query), signal),
     searchInstructors: (query, signal) =>

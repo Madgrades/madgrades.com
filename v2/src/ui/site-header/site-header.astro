@@ -126,6 +126,7 @@ const links: readonly {
               variant="header"
               timeframe={Astro.locals.timeframePreset}
               designations={isFlagOn(Astro.locals.flags, "catalog-tags")}
+              majors={isFlagOn(Astro.locals.flags, "majors")}
               {...search}
               {...(bar === undefined
                 ? {}

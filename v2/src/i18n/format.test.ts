@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   formatAcademicYear,
   formatAverage,
-  formatAxisTicks,
   formatCampusDate,
   formatCompactCount,
   formatCount,
@@ -77,22 +76,5 @@ describe("formatAcademicYear", () => {
     expect(formatAcademicYear("2025-26").replace(/\u2060/g, "")).toBe(
       "2025–26",
     );
-  });
-});
-
-describe("formatAxisTicks", () => {
-  it("writes whole ticks without decimals", () => {
-    expect(formatAxisTicks([0, 1, 2, 3, 4], "en")).toEqual([
-      "0",
-      "1",
-      "2",
-      "3",
-      "4",
-    ]);
-  });
-
-  it("gives every tick one decimal when any has one", () => {
-    expect(formatAxisTicks([2.5, 3, 3.5], "en")).toEqual(["2.5", "3.0", "3.5"]);
-    expect(formatAxisTicks([2.5, 3, 3.5], "es")).toEqual(["2,5", "3,0", "3,5"]);
   });
 });

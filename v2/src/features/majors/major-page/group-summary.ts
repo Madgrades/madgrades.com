@@ -21,7 +21,7 @@ export type GroupSummary =
       readonly count: number;
       readonly total: number | undefined;
     }
-  /** A list whose rule we couldn't read: "15 courses listed, rule unclear". */
+  /** A list whose rule we couldn't read: "15 courses, no number given". */
   | { readonly kind: "unstated"; readonly total: number };
 
 /** Most courses the overview names before it counts them instead. */

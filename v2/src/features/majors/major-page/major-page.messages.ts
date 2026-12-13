@@ -34,7 +34,7 @@ export const majorPageMessages = {
     message:
       "Check the <0>course catalog</0> and your <1>Degree Audit (DARS)</1>, and ask your <2>academic advisor</2>.",
     comment:
-      "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page",
+      "Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW-Madison's find-an-advisor page",
   },
   overviewHeading: /*i18n*/ {
     id: "majorPage.overviewHeading",
@@ -57,7 +57,7 @@ export const majorPageMessages = {
   summaryAllLines: /*i18n*/ {
     id: "majorPage.summaryAllLines",
     message:
-      "{count, plural, =2 {Both parts, some with a choice of course} other {All # parts, some with a choice of course}}",
+      "{count, plural, =2 {Both parts, with a choice of course} other {All # parts, some with a choice of course}}",
     comment:
       "Overview rule for a requirement whose every part is needed, where some parts let you choose a course",
   },
@@ -89,7 +89,7 @@ export const majorPageMessages = {
   summaryUnstated: /*i18n*/ {
     id: "majorPage.summaryUnstated",
     message:
-      "{count, plural, one {# course, check the catalog for what you need} other {# courses, check the catalog for how many you need}}",
+      "{count, plural, one {# course, no number given} other {# courses, no number given}}",
     comment:
       "Overview line for a requirement where the catalog gives no number of courses or credits needed",
   },
@@ -102,7 +102,7 @@ export const majorPageMessages = {
   orderScope: /*i18n*/ {
     id: "majorPage.orderScope",
     message:
-      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all.",
+      "This shows only this major's courses. Each comes after the other major courses it needs first, but not after courses from outside the major. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all.",
     comment:
       "Line above the semester-by-semester order on a major's page; <0> links to the Registrar's DARS page",
   },
@@ -162,7 +162,7 @@ export const majorPageMessages = {
   ruleUnstated: /*i18n*/ {
     id: "majorPage.ruleUnstated",
     message:
-      "The catalog doesn't give a number for this list, so we don't count it as required. Check <0>UW-Madison's course catalog (the Guide)</0> for what you need.",
+      "We couldn't find a number for this list in the catalog, so we don't count it as required or put it in the order. Check the <0>course catalog</0> for what you need.",
     comment:
       "Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major",
   },
@@ -220,7 +220,7 @@ export const majorPageMessages = {
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",
     message:
-      "We don't have this major's requirements yet. <0>See them in the catalog.</0>",
+      "We couldn't read this major's requirements. <0>See them in the catalog.</0>",
     comment:
       "Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide",
   },

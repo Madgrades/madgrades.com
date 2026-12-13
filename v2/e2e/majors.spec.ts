@@ -80,6 +80,11 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const notice = page.locator("[data-major-notice]");
     await expect(notice).toHaveCount(1);
     await expect(notice).toContainText("Not official and may be wrong.");
+    // The source line just names the catalog and its page, with no
+    // thousands separator.
+    await expect(page.locator(".major-head .subtitle")).toHaveText(
+      /^\d{4}\u2060?–\u2060?\d{2} course catalog, page \d+$/,
+    );
     for (const name of [
       "course catalog",
       "Degree Audit (DARS)",
@@ -112,7 +117,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     await page.goto("/majors/communication-arts-ba");
     const empty = page.locator("[data-major-empty]");
     await expect(empty).toContainText(
-      "We don't have this major's requirements yet.",
+      "We couldn't read this major's requirements.",
     );
     await expect(
       empty.getByRole("link", { name: "See them in the catalog." }),
@@ -158,18 +163,18 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     ).toHaveCount(1);
     // A group we couldn't read shows no rows, only its folded courses.
     const unread = groups.filter({
-      hasText: "The catalog doesn't give a number for this list",
+      hasText: "We couldn't find a number for this list in the catalog",
     });
     await expect(unread.first()).toBeVisible();
     // It says so once, linking the major's catalog page.
     await expect(
       unread.first().getByRole("link", {
-        name: "UW-Madison's course catalog (the Guide)",
+        name: "course catalog",
       }),
     ).toHaveAttribute("href", /\.pdf#page=\d+$/);
-    await expect(unread.first().getByText(/doesn't give a number/)).toHaveCount(
-      1,
-    );
+    await expect(
+      unread.first().getByText(/couldn't find a number/),
+    ).toHaveCount(1);
     await expect(unread.locator(":scope > .lines")).toHaveCount(0);
     await expect(unread.locator("[data-major-slot]")).toHaveCount(0);
   });
@@ -214,7 +219,7 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     const order = page.locator("[data-major-order]");
     await expect(order).toContainText("Year 1 Fall");
     await expect(order).toContainText(
-      "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements.",
+      "This shows only this major's courses. Each comes after the other major courses it needs first, but not after courses from outside the major.",
     );
     await expect(
       order.locator("[data-major-slot]").filter({ hasText: "Linear Algebra" }),

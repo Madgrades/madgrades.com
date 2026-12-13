@@ -1645,7 +1645,7 @@ msgstr ""
 msgid "ai.chatgpt"
 msgstr ""
 
-#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW-Madison's find-an-advisor page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeBody"
@@ -2014,6 +2014,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
+msgstr ""
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4156,12 +4162,6 @@ msgstr ""
 msgid "instructorsDir.pageOnly"
 msgstr ""
 
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.pageOfPages"
@@ -5465,12 +5465,6 @@ msgstr ""
 msgid "gpaTrend.campusChange"
 msgstr ""
 
-#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleUnstated"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.noneInGuide"
@@ -6047,6 +6041,12 @@ msgstr ""
 msgid "course.compareToLast5Years"
 msgstr ""
 
+#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.unclear"
@@ -6058,6 +6058,12 @@ msgstr ""
 msgid "courseRequisites.unclearCatalog"
 msgstr ""
 
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary5"
@@ -6066,12 +6072,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingIntro"
-msgstr ""
-
-#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noRequirements"
 msgstr ""
 
 #. js-lingui-explicit-id

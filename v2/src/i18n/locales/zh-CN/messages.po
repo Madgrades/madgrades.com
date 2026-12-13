@@ -92,7 +92,7 @@ msgstr "{codes}：UW-Madison 课程成绩分布，以及按学期或授课教师
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryAllLines"
-msgstr "{count, plural, =2 {两部分都要修，部分可选课程} other {全部 # 部分都要修，部分可选课程}}"
+msgstr "{count, plural, =2 {两部分都要修，其中有可自选的课程} other {全部 # 部分都要修，其中部分可自选课程}}"
 
 #. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
 #. js-lingui-explicit-id
@@ -133,7 +133,7 @@ msgstr "{count, plural, other {开设 # 门课程}}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryUnstated"
-msgstr "{count, plural, other {# 门课程，需修多少请查看课程目录}}"
+msgstr "{count, plural, other {# 门课程，未给出数量}}"
 
 #. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
 #. js-lingui-explicit-id
@@ -1648,11 +1648,11 @@ msgstr "图表视图"
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
 
-#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW-Madison's find-an-advisor page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeBody"
-msgstr "Madgrades 自动解读课程目录，可能出错。请查看官方<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>（教务处对你的学位还缺什么的核查），并向你的<2>学业顾问</2>确认。"
+msgstr "请查看<0>课程目录</0>和你的 <1>Degree Audit (DARS)</1>，并咨询你的<2>学业顾问</2>。"
 
 #. Line on a card for a condition Madgrades can't check, such as class standing
 #. js-lingui-explicit-id
@@ -2018,6 +2018,12 @@ msgstr "计入研究生院“50% 研究生课程”的规定"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
 msgstr "课程"
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "课程目录，第 {page} 页"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -4159,12 +4165,6 @@ msgstr "第 {page} 页"
 msgid "instructorsDir.pageOnly"
 msgstr "第 {page} 页"
 
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
-msgstr "课程目录第 {page} 页"
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.pageOfPages"
@@ -5468,12 +5468,6 @@ msgstr "测试页面"
 msgid "gpaTrend.campusChange"
 msgstr "说明中给出的是后期 GPA 减去前期 GPA，四舍五入到 0.05。"
 
-#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleUnstated"
-msgstr "课程目录没有给出这份清单需要修多少，所以我们不把它算作必修。请查看 <0>UW-Madison 的课程目录（Guide）</0>了解你需要修什么。"
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.noneInGuide"
@@ -5650,7 +5644,7 @@ msgstr "这项要求"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.orderScope"
-msgstr "这里只列出本专业的课程，每门课排在它的先修课之后。你的学位还有通识教育等其他要求，你的 <0>Degree Audit (DARS)</0> 会全部列出。"
+msgstr "这里只列出本专业的课程。每门课排在它需要先修的本专业课程之后，但不考虑专业以外的先修课。你的学位还有通识教育等其他要求，你的 <0>Degree Audit (DARS)</0> 会全部列出。"
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id
@@ -6050,6 +6044,12 @@ msgstr "vs. 近 5 年"
 msgid "course.compareToLast5Years"
 msgstr "vs. 近 5 年"
 
+#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr "我们没能在课程目录中找到这份清单需要修多少，所以不把它算作必修，也不排进顺序。请查看<0>课程目录</0>了解你需要修什么。"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.unclear"
@@ -6061,6 +6061,12 @@ msgstr "我们无法完整读懂这些先修要求，所以无法替你核对。
 msgid "courseRequisites.unclearCatalog"
 msgstr "我们无法完整读懂这门课程的先修要求。请在先修要求页面查看威斯康星大学麦迪逊分校课程目录（Guide）的原文。"
 
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr "我们没能读取这个专业的要求。<0>请在课程目录中查看。</0>"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary5"
@@ -6070,12 +6076,6 @@ msgstr "我们不会出售你的个人信息。"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingIntro"
 msgstr "我们不会出售你的个人信息。我们仅与协助运行 Madgrades 的服务商共享必要信息，且仅用于该目的："
-
-#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noRequirements"
-msgstr "我们还没有这个专业的要求。<0>请在课程目录中查看。</0>"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts

@@ -89,7 +89,7 @@ msgstr "{codes} UW Madison course grade distribution and average GPA over time o
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryAllLines"
-msgstr "{count, plural, =2 {Both parts, some with a choice of course} other {All # parts, some with a choice of course}}"
+msgstr "{count, plural, =2 {Both parts, with a choice of course} other {All # parts, some with a choice of course}}"
 
 #. Says every line of a requirement group is needed, when some lines are a choice shown as a 'One of these' box
 #. js-lingui-explicit-id
@@ -130,7 +130,7 @@ msgstr "{count, plural, one {# course offered} other {# courses offered}}"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.summaryUnstated"
-msgstr "{count, plural, one {# course, check the catalog for what you need} other {# courses, check the catalog for how many you need}}"
+msgstr "{count, plural, one {# course, no number given} other {# courses, no number given}}"
 
 #. Under a subject's or instructor's name in the /subjects and /instructors lists when no semester is known: how many courses the subject lists or the instructor taught.
 #. js-lingui-explicit-id
@@ -1645,7 +1645,7 @@ msgstr "Chart view"
 msgid "ai.chatgpt"
 msgstr "ChatGPT"
 
-#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW's find-an-advisor page
+#. Warning on a major's page, after 'Not official and may be wrong.'; <0> links to the catalog's (the Guide's) page for the major, <1> to the Registrar's DARS page, <2> to UW-Madison's find-an-advisor page
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.noticeBody"
@@ -2015,6 +2015,12 @@ msgstr "Counts toward the Graduate School's 50% graduate coursework rule"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
 msgstr "Course"
+
+#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
+#. js-lingui-explicit-id
+#: src/features/majors/majors-page/majors-page.messages.ts
+msgid "majorsPage.guidePage"
+msgstr "Course catalog, page {page}"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -4156,12 +4162,6 @@ msgstr "Page {page}"
 msgid "instructorsDir.pageOnly"
 msgstr "Page {page}"
 
-#. Line under a major's name on the list of majors that tells apart majors with the same name when the school is unknown
-#. js-lingui-explicit-id
-#: src/features/majors/majors-page/majors-page.messages.ts
-msgid "majorsPage.guidePage"
-msgstr "Page {page} in the catalog"
-
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.pageOfPages"
@@ -5465,12 +5465,6 @@ msgstr "Test page"
 msgid "gpaTrend.campusChange"
 msgstr "The caption gives the later GPA minus the earlier one, rounded to 0.05."
 
-#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.ruleUnstated"
-msgstr "The catalog doesn't give a number for this list, so we don't count it as required. Check <0>UW-Madison's course catalog (the Guide)</0> for what you need."
-
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.noneInGuide"
@@ -5647,7 +5641,7 @@ msgstr "This requirement"
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
 msgid "majorPage.orderScope"
-msgstr "This shows only this major's courses, each after its prerequisites. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all."
+msgstr "This shows only this major's courses. Each comes after the other major courses it needs first, but not after courses from outside the major. Your degree also has general education and other requirements. Your <0>Degree Audit (DARS)</0> lists them all."
 
 #. Body of the test page for the demo feature flag
 #. js-lingui-explicit-id
@@ -6047,6 +6041,12 @@ msgstr "vs. Last 5 yrs"
 msgid "course.compareToLast5Years"
 msgstr "vs. Last 5 yrs"
 
+#. Shown once on a requirement group when the catalog gives no number of courses or credits needed; its courses start folded. <0> links to the catalog's page for the major
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.ruleUnstated"
+msgstr "We couldn't find a number for this list in the catalog, so we don't count it as required or put it in the order. Check the <0>course catalog</0> for what you need."
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.unclear"
@@ -6058,6 +6058,12 @@ msgstr "We couldn't fully read these requisites, so we can't check them for you.
 msgid "courseRequisites.unclearCatalog"
 msgstr "We couldn't fully read this course's requisites. See the exact words from UW-Madison's course catalog (the Guide) on the requisites page."
 
+#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
+#. js-lingui-explicit-id
+#: src/features/majors/major-page/major-page.messages.ts
+msgid "majorPage.noRequirements"
+msgstr "We couldn't read this major's requirements. <0>See them in the catalog.</0>"
+
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.summary5"
@@ -6067,12 +6073,6 @@ msgstr "We do not sell your personal information."
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.sharingIntro"
 msgstr "We do not sell your personal information. We share it only with the providers that help us run Madgrades, and only for that purpose:"
-
-#. Shown in place of the required courses when none could be read; the tag links to the major's page in the Guide
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.noRequirements"
-msgstr "We don't have this major's requirements yet. <0>See them in the catalog.</0>"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts

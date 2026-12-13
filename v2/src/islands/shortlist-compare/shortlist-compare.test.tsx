@@ -392,6 +392,45 @@ describe("ShortlistCompare", () => {
     },
   );
 
+  it("gives each card detail its own grid row so the labels line up across cards", () => {
+    const [first, second] = sampleCourses;
+    if (first === undefined || second === undefined) {
+      throw new Error("two sample courses");
+    }
+    const { container } = render(
+      <ShortlistCompare
+        labels={labels}
+        locale="en"
+        isSharedView
+        initialView="cards"
+        sharedCourses={[
+          {
+            ...first,
+            catalogLevel: "Advanced",
+            genEd: [
+              { label: "Breadth", value: "Natural Science", href: undefined },
+            ],
+          },
+          // Has a number level but nothing from the catalog.
+          second,
+        ]}
+      />,
+    );
+    const grid = container.querySelector<HTMLElement>(".shortlist-grid");
+    expect(grid?.style.getPropertyValue("--card-rows")).toBe("7");
+    for (const card of container.querySelectorAll(".shortlist-col")) {
+      const rows = [
+        ...card.querySelectorAll<HTMLElement>(".shortlist-details"),
+      ].map((details) => details.style.gridRow);
+      expect(rows).toEqual(["6", "7"]);
+    }
+    // An unlinked label is plain text, and the second card gets a Gen Ed dash.
+    expect(screen.getByText("Breadth: Natural Science").tagName).toBe("SPAN");
+    expect(
+      screen.getByText("No Gen Ed or breadth in the course catalog"),
+    ).toHaveClass("visually-hidden");
+  });
+
   it("allows removing courses from a shared shortlist without mutating localStorage", () => {
     writeShortlist(["gxsj"]);
     const replaceState = vi.spyOn(window.history, "replaceState");

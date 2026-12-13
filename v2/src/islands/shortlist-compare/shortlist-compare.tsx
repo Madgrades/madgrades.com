@@ -450,10 +450,16 @@ export function ShortlistCompare({
   const ticks = axisTicks(sharedMax);
   // A detail row shows only when some course has its data, so the cards'
   // rows line up with the table's and a Labs row stays off with its flag.
-  const showGenEd = courses.some((course) => course.genEd !== undefined);
-  const showCatalogLevel = courses.some(
-    (course) => course.catalogLevel !== undefined,
-  );
+  const detailRows = [
+    ...(courses.some((course) => course.catalogLevel !== undefined)
+      ? [{ label: labels.levelLabel, Cell: LevelCell }]
+      : []),
+    ...(courses.some((course) => course.genEd !== undefined)
+      ? [{ label: labels.genEdLabel, Cell: GenEdCell }]
+      : []),
+  ];
+  // The card rows every course has: codes, title, GPA, chart and facts.
+  const cardRows = 5;
 
   const savedSet = new Set(savedCodes);
   const footnoteRefs = shortlistFootnoteRefs(courses);
@@ -599,11 +605,8 @@ export function ShortlistCompare({
         />
       ) : (
         <div
-          className={
-            showGenEd || showCatalogLevel
-              ? "shortlist-grid has-details"
-              : "shortlist-grid"
-          }
+          className="shortlist-grid"
+          style={{ "--card-rows": String(cardRows + detailRows.length) }}
         >
           {courses.map((course) => (
             <article className="shortlist-col" key={course.code}>
@@ -766,26 +769,24 @@ export function ShortlistCompare({
                 </div>
               )}
 
-              {(showGenEd || showCatalogLevel) && (
-                <dl className="shortlist-details">
-                  {showCatalogLevel && (
-                    <div className="shortlist-detail-row">
-                      <dt>{labels.levelLabel}</dt>
-                      <dd>
-                        <LevelCell course={course} labels={labels} />
-                      </dd>
-                    </div>
-                  )}
-                  {showGenEd && (
-                    <div className="shortlist-detail-row">
-                      <dt>{labels.genEdLabel}</dt>
-                      <dd>
-                        <GenEdCell course={course} labels={labels} />
-                      </dd>
-                    </div>
-                  )}
+              {detailRows.map(({ label, Cell }, index) => (
+                // Each detail is its own subgrid row, so its label lines up
+                // across the cards whatever the rows above hold.
+                <dl
+                  key={label}
+                  className={
+                    index === 0
+                      ? "shortlist-details shortlist-details-first"
+                      : "shortlist-details"
+                  }
+                  style={{ gridRow: String(cardRows + index + 1) }}
+                >
+                  <dt>{label}</dt>
+                  <dd>
+                    <Cell course={course} labels={labels} />
+                  </dd>
                 </dl>
-              )}
+              ))}
             </article>
           ))}
         </div>

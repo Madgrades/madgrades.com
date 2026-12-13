@@ -69,15 +69,15 @@ export function GenEdCell({
   }
   return (
     <span className="shortlist-detail-stack">
-      {course.genEd.map((item) => {
+      {course.genEd.map((item, index) => {
         const text = fillTemplate(labels.genEdItem, {
           label: item.label,
           value: item.value,
         });
         return item.href === undefined ? (
-          <span key={text}>{text}</span>
+          <span key={index}>{text}</span>
         ) : (
-          <a key={text} className="course-tag-list" href={item.href}>
+          <a key={index} className="course-tag-list" href={item.href}>
             {text}
           </a>
         );

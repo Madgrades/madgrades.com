@@ -209,7 +209,7 @@ export const nonLetterGradesCss = `
 
 .non-letter-grades .meaning {
   color: var(--color-text-muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 

@@ -42,6 +42,12 @@ const { chips } = Astro.props;
     scrollbar-width: none;
   }
 
+  /* Each chip keeps its width and the row scrolls; a chip never squeezes
+     its label into broken words. */
+  .filter-chips > li {
+    flex-shrink: 0;
+  }
+
   .chip {
     display: inline-flex;
     align-items: center;
@@ -78,7 +84,7 @@ const { chips } = Astro.props;
   .label {
     white-space: normal;
     line-height: 1.15;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
     padding-block: 0.25rem;
     text-align: start;

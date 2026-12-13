@@ -329,10 +329,10 @@ export const courseComparisonCss = `
   }
 
   .course-comparison .pill-label {
-    max-width: 13rem;
+    max-width: 16rem;
     white-space: normal;
     line-height: 1.15;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
     padding-block: 0.25rem;
     text-align: start;

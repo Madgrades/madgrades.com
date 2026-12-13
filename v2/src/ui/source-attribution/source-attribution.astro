@@ -395,8 +395,12 @@ const citationRows = isMultiTerm
   .source-attribution .source-line.is-inline :is(.label, .head) {
     white-space: normal;
   }
+  /* Padding grows each link's tap target to 24px tall without moving the
+     text: an inline box's padding doesn't change its line, and the 28px
+     lines keep neighbouring targets apart (WCAG 2.5.8). */
   .source-attribution .source-line.is-inline a {
     display: inline;
+    padding-block: 5px;
   }
   .source-attribution .source-line.is-inline a .icon {
     margin-inline-start: 0.25rem;

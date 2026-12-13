@@ -20,24 +20,10 @@ async function turnOn(
   ]);
 }
 
-test.describe("Labs course tags", { tag: "@journey:course" }, () => {
-  test("with both off, the course page has no tags and none of their CSS", async ({
-    page,
-  }) => {
-    const response = await page.goto(psychology);
-    const html = (await response?.text()) ?? "";
-    expect(html).not.toContain("data-enrollment-rank");
-    expect(html).not.toContain("data-catalog-tags");
-    expect(html).not.toContain(".course-tag-rank{");
-    expect(html).not.toContain("at UW by enrollment");
-  });
-
+test.describe("Course details", { tag: "@journey:course" }, () => {
   test("the enrollment rank is plain text under the grade chart, its source on the source line", async ({
     page,
-    context,
-    baseURL,
   }) => {
-    await turnOn(context, baseURL, ["enrollment-rank"]);
     await page.goto(psychology);
     await expect(
       page.locator(".course-heading [data-enrollment-rank]"),
@@ -49,7 +35,12 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     // Only the rank's row, labelled "Size".
     await expect(block.locator("dt")).toHaveText(["Size"]);
     const rank = block.locator("[data-enrollment-rank]");
-    await expect(rank).toHaveText("#4 at UW by enrollment in 2025\u2060–\u206026");
+    await expect(rank).toHaveText(
+      "#4 at UW by fall and spring enrollment in 2025\u2060–\u206026",
+    );
+    await expect(block.locator("dd").first()).toContainText(
+      "Summer isn't counted, and a student in both terms counts twice.",
+    );
     // Plain text: nothing to click, focus or hover, and nothing hidden.
     await expect(rank.locator("a, button, summary, [tabindex]")).toHaveCount(0);
     await expect(block.locator("details:not(.report)")).toHaveCount(0);
@@ -76,7 +67,7 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
     context,
     baseURL,
   }, info) => {
-    await turnOn(context, baseURL, ["enrollment-rank", "catalog-tags"]);
+    await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
     const block = page.locator(".course-tags");
     await expect(block.locator("dt")).toHaveText([
@@ -143,7 +134,6 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
   }, info) => {
     await turnOn(context, baseURL, ["catalog-tags"]);
     await page.goto(psychology);
-    await expect(page.locator("[data-enrollment-rank]")).toHaveCount(0);
     // One labelled row per designation, each with the catalog's meaning
     // under its value, and no chips.
     const block = page.locator(".course-tags");
@@ -190,7 +180,10 @@ test.describe("Labs course tags", { tag: "@journey:course" }, () => {
       block.getByRole("link", { name: "Degree Audit (DARS)" }),
     ).toHaveAttribute("href", "https://registrar.wisc.edu/dars/");
     await expect(
-      block.getByRole("link", { name: "course catalog (the Guide)", exact: true }),
+      block.getByRole("link", {
+        name: "course catalog (the Guide)",
+        exact: true,
+      }),
     ).toHaveAttribute("href", "https://guide.wisc.edu/search/?P=PSYCH%20202");
     await expect(
       block.getByRole("link", {

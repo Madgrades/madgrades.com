@@ -990,7 +990,11 @@ a new entry, not an edit.
   step detection or instructor attribution: neighbouring terms share
   instructors, so tests overstate certainty (#683). Spring 2020 to Spring
   2021 are shaded and stay in the fit. Rule: `gpaTrendRule` in
-  `v2/src/domain/course/gpa-trend.ts`.
+  `v2/src/domain/course/gpa-trend.ts`. Launched to everyone on
+  2026-12-13; a statistics review then added `minGrades` (100 A to F
+  grades in all, so a small course shows its dots alone) and a hedge in
+  the caption when either end rests on fewer than 100 grades ("the change
+  may be partly chance").
 - **Prerequisites pages check only what they read in full, in the
   browser** (2026-12-11, #690, #649). Labs (`prerequisites`) gives a
   course with course links a page at `/courses/<code>/prerequisites`.

@@ -142,6 +142,7 @@ describe("coursePageCourseFromWire course tags", () => {
       ...baseCourse,
       enrollmentRank: create(EnrollmentRankSchema, {
         rank: 4,
+        tied: true,
         students: 2394,
         academicYear: "2025-26",
         url: "https://uwmadison.box.com/s/example",
@@ -169,6 +170,7 @@ describe("coursePageCourseFromWire course tags", () => {
     });
     expect(parsed?.view.enrollmentRank).toEqual({
       rank: 4,
+      tied: true,
       students: 2394,
       academicYear: "2025-26",
       url: "https://uwmadison.box.com/s/example",

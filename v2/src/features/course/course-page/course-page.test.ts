@@ -1175,9 +1175,10 @@ describe("CoursePage requisites", () => {
   });
 });
 
-describe("CoursePage Labs course tags", () => {
+describe("CoursePage course tags", () => {
   const enrollmentRank: EnrollmentRank = {
     rank: 4,
+    tied: false,
     students: 2394,
     academicYear: "2025-26",
     url: "https://uwmadison.box.com/s/example",

@@ -366,6 +366,7 @@ export function enrollmentRankFromWire(
     ? undefined
     : {
         rank: wire.rank,
+        tied: wire.tied,
         students: wire.students,
         academicYear: wire.academicYear,
         url: wire.url,

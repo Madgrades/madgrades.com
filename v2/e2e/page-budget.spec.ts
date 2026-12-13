@@ -19,8 +19,10 @@ const pages = [
     // includes each tile's and spark's grade count (#724) and the GPA by
     // term chart's COVID-19 band (#722). The fixture carries each term's PDF
     // page and CSV lines, as a release does, so every term has a citation
-    // row.
-    maxRawKb: 655,
+    // row. 705 KB on 2026-12-13, once the enrollment rank, students enrolled
+    // each term (a bar per term, its table and per-term sources) and the
+    // GPA trend went on for everyone.
+    maxRawKb: 740,
     maxRenderMs: 25,
   },
   {

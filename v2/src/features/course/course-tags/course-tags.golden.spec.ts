@@ -1,12 +1,12 @@
 import { defineGolden } from "../../../../e2e/golden.ts";
 
-// PSYCH 202 with both Labs course tags on, under the grade chart: the rank
-// tag, then the catalog tags with their disclaimer.
+// PSYCH 202 with the Labs catalog tags on, under the grade chart: the rank
+// row, then the catalog tags with their disclaimer.
 const prepare = async (page: import("@playwright/test").Page) => {
   await page.context().addCookies([
     {
       name: "mg_labs",
-      value: "enrollment-rank_catalog-tags",
+      value: "catalog-tags",
       url: page.url(),
     },
   ]);

@@ -1,21 +1,16 @@
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { defineGolden } from "../../../../e2e/golden.ts";
 
-// Opened, on a course with most terms since Fall 2006, with the Labs
-// experiment turned on first.
+// On a course with most terms since Fall 2006, scrolled to.
+const course = "/courses/gxsj/introduction-to-algorithms";
+
 async function open(page: Page): Promise<void> {
-  const row = page.locator("[data-flag='enrollment-history']");
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-  await page.goto("/courses/gxsj/introduction-to-algorithms", {
-    waitUntil: "networkidle",
-  });
   await page.locator("[data-enrollment-history]").scrollIntoViewIfNeeded();
 }
 
 defineGolden({
   name: "enrollment-history",
-  path: "/labs",
+  path: course,
   selector: "[data-enrollment-history]",
   prepare: open,
 });
@@ -23,7 +18,7 @@ defineGolden({
 // Its sources: the one-line credit, folded.
 defineGolden({
   name: "enrollment-history-sources",
-  path: "/labs",
+  path: course,
   selector: "[data-enrollment-history] .source-attribution",
   prepare: open,
 });
@@ -32,7 +27,7 @@ defineGolden({
 // page, CSV lines and data issue report.
 defineGolden({
   name: "enrollment-history-citations",
-  path: "/labs",
+  path: course,
   selector: "[data-enrollment-history] .source-attribution",
   prepare: async (page) => {
     await open(page);
@@ -43,7 +38,7 @@ defineGolden({
 // The table view, with each term's sources.
 defineGolden({
   name: "enrollment-history-table",
-  path: "/labs",
+  path: course,
   selector: "[data-enrollment-history] .chart-card",
   projects: ["phone"],
   prepare: async (page) => {

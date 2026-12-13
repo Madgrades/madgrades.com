@@ -45,7 +45,7 @@ other visitors no page weight.
   (the owner) or `/labs` (everyone else). It sits in the header's one row,
   beside the menu button on phones, so turning a flag on moves nothing on
   the page (#742).
-- **GA4.** Every event carries `flags`, such as `demo-flag,gpa-trends`
+- **GA4.** Every event carries `flags`, such as `demo-flag,catalog-tags`
   (docs/ANALYTICS.md).
 
 ### With the Caddy split and Cloudflare
@@ -89,7 +89,7 @@ Set `MADGRADES_FLAGS_OFF` in the host's `.env` to the flag names,
 separated by commas (or `*` for every flag), and restart the site:
 
 ```sh
-cd ~/madgrades && echo 'MADGRADES_FLAGS_OFF=gpa-trends' >> .env \
+cd ~/madgrades && echo 'MADGRADES_FLAGS_OFF=catalog-tags' >> .env \
   && docker compose up -d site
 ```
 
@@ -108,13 +108,13 @@ the line and restart to undo.
 2. **Hide the code path.** In the page or component:
 
    ```astro
-   {isFlagOn(Astro.locals.flags, "gpa-trends") && <GpaTrends ... />}
+   {isFlagOn(Astro.locals.flags, "catalog-tags") && <CatalogTags ... />}
    ```
 
    A whole new route answers 404 while off:
 
    ```astro
-   if (!isFlagOn(Astro.locals.flags, "gpa-trends")) {
+   if (!isFlagOn(Astro.locals.flags, "majors")) {
      return Astro.rewrite("/404");
    }
    ```

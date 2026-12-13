@@ -6,6 +6,8 @@
 export interface EnrollmentRank {
   /** The rank, from 1 for the largest course. */
   readonly rank: number;
+  /** Whether another course shares the rank: DAPIR gives ties one number. */
+  readonly tied: boolean;
   /** Students enrolled on the 10th day of class, fall and spring together. */
   readonly students: number;
   /** The academic year, such as "2025-26". */

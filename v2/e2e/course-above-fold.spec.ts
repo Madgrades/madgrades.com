@@ -80,15 +80,13 @@ test.describe(
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(0);
       const off = await tops();
-      await page
-        .context()
-        .addCookies([
-          {
-            name: "mg_labs",
-            value: "enrollment-history_prerequisites",
-            url: baseURL ?? "",
-          },
-        ]);
+      await page.context().addCookies([
+        {
+          name: "mg_labs",
+          value: "prerequisites",
+          url: baseURL ?? "",
+        },
+      ]);
       await page.goto(psych403);
       await expect(page.locator("[data-course-requisites]")).toHaveCount(1);
       const on = await tops();
@@ -123,13 +121,14 @@ test("Where to start leaves the subject's course list where it was", async ({
   expect(Math.abs((await coursesTop()) - off)).toBeLessThanOrEqual(4);
 });
 
-// PSYCH 202 has both Labs course tags in the fixture: UW's enrollment rank
-// and the Guide's designations. Its all-time GPA also differs from its last
-// 5 years', so its heading shows the "last 5 yrs" hint.
+// PSYCH 202 has both kinds of course details row in the fixture: UW's
+// enrollment rank, shown to everyone, and the Guide's designations (Labs).
+// Its all-time GPA also differs from its last 5 years', so its heading
+// shows the "last 5 yrs" hint.
 const psychology = "/courses/ngri/introduction-to-psychology";
 
 test.describe(
-  "course above the fold with Labs tags",
+  "course above the fold with its details",
   { tag: "@journey:course" },
   () => {
     for (const [name, width, height] of [
@@ -169,21 +168,19 @@ test.describe(
               );
           const gpa = await top(".course-heading .gpa");
           const chart = await top("#grade-chart");
-          let tag = -1;
-          if (flags !== "") {
-            tag = await top("[data-enrollment-rank]");
-          }
+          const tag = await top("[data-enrollment-rank]");
           await context.close();
           return { gpa, chart, tag };
         }
 
         const off = await tops("");
-        const on = await tops("enrollment-rank_catalog-tags");
+        const on = await tops("catalog-tags");
         expect(off.gpa).toBeGreaterThan(0);
         expect(off.chart).toBeGreaterThan(off.gpa);
         expect(Math.abs(on.gpa - off.gpa)).toBeLessThanOrEqual(4);
         expect(Math.abs(on.chart - off.chart)).toBeLessThanOrEqual(4);
-        // Nothing new above the GPA or the chart: the tags come after it.
+        // Nothing above the GPA or the chart: the details come after it.
+        expect(off.tag).toBeGreaterThan(off.chart);
         expect(on.tag).toBeGreaterThan(on.chart);
       });
     }

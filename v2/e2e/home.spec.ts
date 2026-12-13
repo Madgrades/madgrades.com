@@ -229,7 +229,7 @@ test.describe("home", { tag: "@journey:home" }, () => {
     await expect(
       section.getByRole("heading", { name: /^Offered in / }),
     ).toBeVisible();
-    const firstChip = section.locator(".chip").first();
+    const firstChip = section.locator(".chip-link").first();
     await expect(firstChip).toBeVisible();
     await expect(firstChip).toHaveAttribute(
       "href",

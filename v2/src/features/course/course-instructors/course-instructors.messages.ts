@@ -39,9 +39,11 @@ export const courseInstructorsMessages = {
     id: "course.instructorsShowingLabel",
     message: "Showing {name}, clear chart filter",
   },
-  chartLabel: /*i18n*/ {
-    id: "course.instructorsChartLabel",
-    message: "{name}: most common grade {grade}, {percent}%",
+  chartShares: /*i18n*/ {
+    id: "course.instructorsChartShares",
+    message: "{name}: {shares}",
+    comment:
+      "Accessible label of an instructor's mini grade chart; {shares} lists each letter grade's share, such as 'A 40%, AB 20%, B 20%, BC 10%, C 5%, D 3%, F 2%'.",
   },
   showMore: /*i18n*/ {
     id: "course.instructorsMore",

@@ -1,0 +1,71 @@
+---
+// The text link that clears or resets a group of filters, at the right end
+// of the group's header row (docs/DESIGN.md, "Close, Clear and Reset").
+// "Clear (N)" empties the group; "Reset" is only for a group whose default
+// is not empty, such as a timeframe, and carries the reset icon.
+import { formatCount } from "../../i18n/format.ts";
+import { t } from "../../i18n/i18n.ts";
+import Icon from "../icon/icon.astro";
+import type { ClearAction } from "./clear-action.ts";
+import { clearLinkMessages as m } from "./clear-link.messages.ts";
+
+interface Props {
+  href: string;
+  action: ClearAction;
+  class?: string | undefined;
+  [data: `data-${string}`]: string | undefined;
+}
+
+const { href, action, class: className, ...rest } = Astro.props;
+---
+
+<a class:list={["clear-link", className]} href={href} {...rest}>
+  {action.kind === "reset" && <Icon name="reset" size={13} />}
+  <span>
+    {action.kind === "reset"
+      ? t(m.reset)
+      : t(m.clear, { count: formatCount(action.count) })}
+  </span>
+</a>
+
+<style>
+  .clear-link {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-color: var(--color-border);
+    text-underline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color var(--duration-fast),
+      text-decoration-color var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+
+  /* A header row is shorter than a finger; the target reaches 44px tall
+     and a little to each side without moving the row. */
+  .clear-link::before {
+    position: absolute;
+    inset: 50% -0.5rem auto;
+    height: 44px;
+    content: "";
+    transform: translateY(-50%);
+  }
+
+  .clear-link:hover {
+    color: var(--color-link-hover);
+    text-decoration-color: currentColor;
+  }
+
+  .clear-link:active {
+    opacity: 0.7;
+  }
+</style>

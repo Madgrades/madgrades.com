@@ -15,6 +15,7 @@ delete this section. Rules: docs/DESIGN.md, "Charts and statistics" and
 - [ ] Sensible rounding; modelled numbers say "about"; no causal claims
 - [ ] Compared series share one scale and time range, or say they don't
 - [ ] Told apart by color plus shape or pattern; light, dark and high contrast checked
+- [ ] No grade singled out for being the most common (mode): every A to F bar one colour, every label one weight and colour
 - [ ] Fitted lines only under a rule in docs/DECISIONS.md
 - [ ] Time range in the heading; sources through `SourceAttribution` with per-term citations to the archived PDF and page (no one-off source lines or raw GitHub links)
 - [ ] Report a data issue, Table view and CSV download

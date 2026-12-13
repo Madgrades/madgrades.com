@@ -15,6 +15,7 @@ import {
   gridPath,
   percent,
 } from "../chart-geometry/chart-geometry.ts";
+import TermCiteKey from "../term-cite-key/term-cite-key.astro";
 import TermReportScript from "../term-report-link/term-report-script.astro";
 import GpaTrendMarks from "../gpa-trend/gpa-trend-marks.astro";
 import { trendMarks } from "../gpa-trend/trend-marks.ts";
@@ -367,6 +368,7 @@ const tableRowsHtml = tableRowsMarkup({
     </table>
     {reportable && <TermReportScript />}
   </div>
+  {citationIdPrefix !== undefined && hasSources && <TermCiteKey of="grades" />}
 </figure>
 
 <script>

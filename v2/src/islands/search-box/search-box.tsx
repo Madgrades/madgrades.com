@@ -24,11 +24,7 @@ import {
   instructorPath,
   subjectPath,
 } from "../../domain/url/entity-path.ts";
-import {
-  mostCommonGrade,
-  roughly,
-  type Offering,
-} from "../../domain/course/course-cues.ts";
+import { roughly, type Offering } from "../../domain/course/course-cues.ts";
 import {
   loadExamples,
   loadSubjectNames,
@@ -40,7 +36,6 @@ import {
   courseSuggestionCount,
   entitySuggestionCount,
   fillCount,
-  formatCompact,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -56,6 +51,8 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+import { formatCompactCount, formatCount } from "../../i18n/format.ts";
+import type { Locale } from "../../i18n/locale.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
 // box. The results, live preview and open states arrive with the script.
@@ -109,6 +106,8 @@ export interface SearchBoxProps {
    */
   readonly subjectNamesUrl: string;
   readonly labels: SearchBoxLabels;
+  /** The page's locale, for the numbers inside the translated labels. */
+  readonly locale?: Locale | undefined;
   readonly timeframe?: TimeframePreset | undefined;
   readonly initialQuery?: string;
   /** Focus the box when the page loads, as the home page's does. */
@@ -897,6 +896,7 @@ export function SearchBox(props: SearchBoxProps) {
               href={hrefOf(previewCourse)}
               subjects={subjects}
               labels={labels}
+              locale={props.locale}
             />
           )}
         <div className="search-box-list" hidden={loading}>
@@ -1116,10 +1116,11 @@ function LiveCourseChart(props: {
   readonly href: string;
   readonly subjects: SubjectNames;
   readonly labels: SearchBoxLabels;
+  readonly locale: Locale | undefined;
 }) {
   const { id, selected, onPointerMove, confident, course, href, subjects } =
     props;
-  const { labels } = props;
+  const { labels, locale } = props;
   if (course.grades?.kind !== "graded") {
     return null;
   }
@@ -1129,7 +1130,6 @@ function LiveCourseChart(props: {
     return null;
   }
   const peak = Math.max(...gpaGrades.map((grade) => counts[grade]), 1);
-  const topGrade = mostCommonGrade(course.grades);
   const perYear =
     course.gradedPerYear !== undefined ? roughly(course.gradedPerYear) : 0;
   const code = courseCode(course, subjects);
@@ -1225,7 +1225,9 @@ function LiveCourseChart(props: {
                   fill="currentColor"
                 />
               </svg>
-              <span>{fillCount(labels.perYear, perYear.toLocaleString())}</span>
+              <span>
+                {fillCount(labels.perYear, formatCount(perYear, locale))}
+              </span>
             </span>
           )}
         </div>
@@ -1236,21 +1238,16 @@ function LiveCourseChart(props: {
           const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
-          const isTop = grade === topGrade;
           return (
             <div key={grade} className="search-box-live-col">
-              <span className={`search-box-live-pct${isTop ? " top" : ""}`}>
-                {sharePct}%
-              </span>
+              <span className="search-box-live-pct">{sharePct}%</span>
               <div className="search-box-live-track">
                 <div
-                  className={`search-box-live-bar${isTop ? " top" : ""}`}
+                  className="search-box-live-bar"
                   style={{ height: `${String(barPct)}%` }}
                 />
               </div>
-              <span className={`search-box-live-grade${isTop ? " top" : ""}`}>
-                {grade}
-              </span>
+              <span className="search-box-live-grade">{grade}</span>
             </div>
           );
         })}
@@ -1261,7 +1258,9 @@ function LiveCourseChart(props: {
           <span className="search-box-live-sep" aria-hidden="true">
             ·
           </span>{" "}
-          <span>{fillCount(labels.gradesCount, formatCompact(total))}</span>
+          <span>
+            {fillCount(labels.gradesCount, formatCompactCount(total, locale))}
+          </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (
           <span>{course.lastTermLabel}</span>
@@ -1340,9 +1339,8 @@ function SuggestionSpark(props: {
   const height = 22;
   const slot = width / gpaGrades.length;
   const bar = 6;
-  const top = mostCommonGrade(grades);
   const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-  if (top === undefined || peak === 0) {
+  if (peak === 0) {
     return null;
   }
   return (
@@ -1394,7 +1392,6 @@ function SuggestionSpark(props: {
               width={bar}
               height={h}
               rx="1"
-              className={grade === top ? "top" : undefined}
             />
           );
         })}

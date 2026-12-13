@@ -12,9 +12,8 @@
   margin: calc(-1 * var(--space-3)) 0 0;
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
 
 .share-drawer .drawer-body {

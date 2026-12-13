@@ -144,8 +144,9 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
     - `src/shared-components.test.ts` fails when a file holds more of a
       fork than its listed count: a hand-drawn 24x24 icon outside
       `ui/icon`, a close or remove "x" outside the components that own it,
-      chip or pill styles outside `ui/` and the theme, or a colour literal
-      outside the theme. Islands draw their "x" with
+      chip or pill styles outside `ui/` and the theme, a colour literal
+      outside the theme, or a breadcrumb or back link outside
+      `ui/breadcrumb`. Islands draw their "x" with
       `islands/close-button`, the Preact twin of `ui/close-button`, and
       their icons with `islands/icon`, the twin of `ui/icon`. Where
       no shared component exists yet, a file

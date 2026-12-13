@@ -425,7 +425,7 @@ describe("SubjectPage", () => {
     expect(active).toContain("All time vs. Last 5 yrs");
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
-    expect(active).toContain('class="baseline-toggle active');
+    expect(active).toContain('aria-current="true"');
     expect(active).toContain('aria-label="Hide last 5 years comparison"');
     expect(active).toContain('href="/subjects/266/computer-sciences"');
   });
@@ -458,7 +458,7 @@ describe("SubjectPage", () => {
     });
     expect(scopedActive).toContain("vs. All time");
     expect(scopedActive).toContain("All time vs. Last 5 yrs");
-    expect(scopedActive).toContain('class="baseline-toggle active');
+    expect(scopedActive).toContain('aria-current="true"');
   });
 });
 

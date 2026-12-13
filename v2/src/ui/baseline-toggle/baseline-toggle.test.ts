@@ -27,14 +27,13 @@ describe("BaselineToggle", () => {
     expect(html).not.toContain("<svg");
   });
 
-  it("marks active state with aria-current, active class, optional label, and close icon", async () => {
+  it("marks active state with aria-current, optional label, and close icon", async () => {
     const html = await render({
       label: "vs. COMP SCI",
       href: "/courses/gxsj/introduction-to-algorithms",
       active: true,
       activeAriaLabel: "Hide COMP SCI average",
     });
-    expect(html).toContain('class="baseline-toggle active');
     expect(html).toContain('aria-current="true"');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain("<svg");

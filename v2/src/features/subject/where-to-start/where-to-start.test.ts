@@ -5,8 +5,6 @@ import WhereToStart from "./where-to-start.astro";
 
 const source: GuideCitation = {
   academicYear: "2026-27",
-  pdfUrl:
-    "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
   archiveUrl:
     "https://github.com/Madgrades/madgrades-pdf-archive/blob/3390783/catalog/2026-27-spring/courses.pdf",
   page: undefined,

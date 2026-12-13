@@ -118,11 +118,10 @@ export function majorViewFromWire(
     isMajor: program.kind === Program_Kind.MAJOR,
     found: program.found,
     citation:
-      source === undefined || source.url === ""
+      source === undefined || source.archiveUrl === ""
         ? undefined
         : {
             academicYear: source.academicYear,
-            pdfUrl: source.url,
             archiveUrl: source.archiveUrl,
             page: source.page > 0 ? source.page : undefined,
           },

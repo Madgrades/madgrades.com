@@ -183,13 +183,19 @@ export const guideAssets: ReadonlyMap<string, string> = new Map([
 const ASSET_RE = /^([0-9a-f]{64})\.pdf$/;
 
 /**
- * The site's copy of the newest Guide course catalog archived, which the
- * lists of courses by designation come from.
+ * The Guide course catalog the lists of courses by designation come from,
+ * as course-db's newest catalog edition: bump it with the API's data.
  */
+export const currentGuideCourses = "2026-27-spring-courses.pdf";
+
+/** The site's copy of `currentGuideCourses`. */
 export const currentGuideCoursesHref = ((): string => {
-  const [sha] = [...guideAssets].findLast(([, name]) =>
-    name.endsWith("-courses.pdf"),
-  ) ?? [""];
+  const sha = [...guideAssets].find(
+    ([, name]) => name === currentGuideCourses,
+  )?.[0];
+  if (sha === undefined) {
+    throw new Error(`no archived Guide PDF ${currentGuideCourses}`);
+  }
   return `/sources/guide/${sha}.pdf`;
 })();
 

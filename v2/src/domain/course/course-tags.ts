@@ -114,9 +114,10 @@ export interface CatalogDesignations {
   readonly catalogCode: string;
   /** The Guide's academic year, such as "2026-27". */
   readonly academicYear: string;
-  /** The Guide's PDF that prints the line. */
-  readonly url: string;
-  /** Madgrades' archived copy of the PDF. */
+  /**
+   * Madgrades' archived copy of the PDF that prints the line, the one link:
+   * the Guide no longer serves its own.
+   */
   readonly archiveUrl: string;
   /** The PDF's page that prints the line, from 1, when known. */
   readonly page: number | undefined;

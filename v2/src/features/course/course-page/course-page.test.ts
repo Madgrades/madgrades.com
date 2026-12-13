@@ -1186,7 +1186,6 @@ describe("CoursePage Labs course tags", () => {
   const designations: CatalogDesignations = {
     catalogCode: "COMP SCI 577",
     academicYear: "2026-27",
-    url: "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     archiveUrl:
       "https://github.com/Madgrades/madgrades-pdf-archive/releases/download/archive-assets/1e291db01da04bd7acd3366d1d71d2b03ea67ad45e1cf4d101f85513638e2b5c.pdf",
     page: 811,

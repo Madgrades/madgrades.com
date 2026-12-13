@@ -37,13 +37,15 @@ function files(dir: string): string[] {
     if (statSync(path).isDirectory()) {
       return skipped.has(name) ? [] : files(path);
     }
-    return /\.(astro|tsx?|css|md|json)$/.test(name) ? [path] : [];
+    return /\.(astro|[cm]?[jt]sx?|css|md|json|ya?ml|html|po)$/.test(name)
+      ? [path]
+      : [];
   });
 }
 
 it("links no Guide PDF by its own URL", () => {
   const self = fileURLToPath(import.meta.url);
-  const found = ["src", "e2e", "scripts", "docs", "../docs"]
+  const found = ["src", "e2e", "scripts", "public", "docs", "../docs"]
     .map((dir) => join(root, dir))
     .filter((dir) => statSync(dir, { throwIfNoEntry: false })?.isDirectory())
     .flatMap(files)

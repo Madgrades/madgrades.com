@@ -79,8 +79,10 @@ export interface CourseLink {
 /** Where the Guide prints the major. */
 export interface GuideCitation {
   readonly academicYear: string;
-  readonly pdfUrl: string;
-  /** Madgrades' saved copy of the PDF, or empty when there is none. */
+  /**
+   * Madgrades' archived copy of the PDF, the one link: the Guide no longer
+   * serves its own.
+   */
   readonly archiveUrl: string;
   readonly page: number | undefined;
 }

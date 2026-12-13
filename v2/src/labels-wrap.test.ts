@@ -13,10 +13,6 @@ const allowed: Record<string, readonly [number, string]> = {
     "the picker's text input, which can't wrap",
   ],
   "ui/share-button/share-drawer.css": [2, "the shared URL's host and path"],
-  "islands/search-box/search-box-open.css": [
-    2,
-    "search suggestion titles until #874 lands",
-  ],
 };
 
 const truncation = /text-overflow:\s*ellipsis|textOverflow|line-clamp/g;

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
+  formatAcademicYear,
   formatAverage,
   formatCampusDate,
   formatCompactCount,
@@ -63,6 +64,17 @@ describe("dates", () => {
     expect(formatCampusDate(evening)).toBe("December 10, 2026");
     expect(formatCampusDate(new Date("2026-12-10T15:00:00Z"))).toBe(
       "December 10, 2026",
+    );
+  });
+});
+
+describe("formatAcademicYear", () => {
+  it("writes the span with an en dash that never breaks across lines", () => {
+    expect(formatAcademicYear("2025-26")).toBe("2025\u2060–\u206026");
+    expect(formatAcademicYear("2026–27")).toBe("2026\u2060–\u206027");
+    // A word joiner leaves no break opportunity on either side of the dash.
+    expect(formatAcademicYear("2025-26").replace(/\u2060/g, "")).toBe(
+      "2025–26",
     );
   });
 });

@@ -1,5 +1,7 @@
 ---
 import { apiForRequest } from "../../api/server/site-api.ts";
+import MajorNotFound from "../../features/majors/major-not-found/major-not-found.astro";
+import { majorNotFoundMessages as notFound } from "../../features/majors/major-not-found/major-not-found.messages.ts";
 import MajorPage from "../../features/majors/major-page/major-page.astro";
 import { majorPageMessages as m } from "../../features/majors/major-page/major-page.messages.ts";
 import { t } from "../../i18n/i18n.ts";
@@ -24,17 +26,34 @@ const [chrome, major] = await Promise.all([
   api.majorPage(slug),
 ]);
 // Minors and certificates are programs too; this page is for majors.
-if (major?.isMajor !== true) {
+if (major !== undefined && !major.isMajor) {
   return Astro.rewrite("/404");
+}
+// A slug the newest catalog doesn't have is often a renamed or
+// discontinued major's old link: still a 404, with a way on.
+if (major === undefined) {
+  Astro.response.status = 404;
 }
 ---
 
-<PageLayout
-  title={t(m.pageTitle, { major: major.name })}
-  description={t(m.description, { major: major.name })}
-  active={undefined}
-  chrome={chrome}
-  noindex
->
-  <MajorPage major={major} />
-</PageLayout>
+{major === undefined ? (
+  <PageLayout
+    title={t(notFound.title)}
+    description={t(notFound.text)}
+    active={undefined}
+    chrome={chrome}
+    noindex
+  >
+    <MajorNotFound slug={slug} />
+  </PageLayout>
+) : (
+  <PageLayout
+    title={t(m.pageTitle, { major: major.name })}
+    description={t(m.description, { major: major.name })}
+    active={undefined}
+    chrome={chrome}
+    noindex
+  >
+    <MajorPage major={major} />
+  </PageLayout>
+)}

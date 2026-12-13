@@ -4,7 +4,6 @@
 export const enrollmentHistoryCss = `
 .enrollment-history {
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-divider);
 }
 .enrollment-history .eh-chart {
   display: grid;

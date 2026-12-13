@@ -22,12 +22,6 @@ const bareUw = /\bUW\b(?!-Madison| Madison)/;
 /** Names that contain "UW" and are quoted as they are. */
 const allowedNames = /UW Course Map/g;
 
-/** Message ids allowed a bare "UW" for now, each with the reason. */
-const allowedIds = new Set([
-  // The majors pages' copy is being rewritten in its own change.
-  "majorNotFound.title",
-]);
-
 interface Message {
   readonly id: string;
   readonly text: string;
@@ -63,10 +57,7 @@ function translations(locale: string): Message[] {
 
 function bare(messages: Message[]): string[] {
   return messages
-    .filter(
-      ({ id, text }) =>
-        !allowedIds.has(id) && bareUw.test(text.replace(allowedNames, "")),
-    )
+    .filter(({ text }) => bareUw.test(text.replace(allowedNames, "")))
     .map(({ id, text }) => `${id}: ${text}`);
 }
 

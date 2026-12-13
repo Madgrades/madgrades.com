@@ -164,11 +164,14 @@ a local api-v2 and written straight into `v2/.env`, never printed.
 ### Agent identities
 
 Agents have no production credentials. They build and test locally and
-open PRs; only the coordinator deploys.
+open PRs; a merge to main is what deploys the site (below).
 
 ## Deploying
 
-Only the coordinator deploys, in batches.
+Merging to main is shipping: every merge reaches madgrades.com within a
+few minutes, so a change is ready for students before it enters the merge
+queue. Ship each change as it lands; holding finished work back to deploy
+it in a batch only delays it.
 
 - v1: merging a change under `v1/` to main runs `prod.yml`.
 - v2: the `v2` workflow publishes `ghcr.io/madgrades/site-v2` from main,
@@ -190,7 +193,9 @@ Only the coordinator deploys, in batches.
   one, takes traffic once its healthcheck (`/healthz`, 200 when the server
   is up and api-v2 answers) passes, and the old one finishes its requests
   in flight on SIGTERM (docs/DECISIONS.md).
-- Deploy the API before site code that depends on it.
+- api-v2 is deployed separately, through a pin pull request in
+  Madgrades/dockerfiles. Deploy the API before site code that depends on
+  it.
 - After a deploy: check main's latest completed CI run, run the e2e suite
   with `BASE_URL` set to the live site, verify reported fixes there.
 
@@ -208,8 +213,16 @@ The site stores no data. Course data releases belong to the API
 ## Versions
 
 The v2 server reports its commit in the footer's revision badge
-(`PUBLIC_GIT_REV`, set at build). Fingerprinted assets under `/_astro/` are
-immutable for a year. HTML is revalidated by browsers every time and, for
+(`PUBLIC_GIT_REV`, set at build), and `/version.json` reports what a site
+serves: `{"dataVersion", "apiRevision", "siteRevision"}`, the course-db
+release, the api-v2 commit and the site commit (503 while api-v2 doesn't
+answer). Use it to confirm a deploy rather than guessing from timing.
+On madgrades.com a plain request may get the classic v1 app, which has no
+`/version.json`; ask for the new variant with `?variant=new` or the
+`mg_variant=new` cookie, and send the check cookie (`madgrades_check`,
+docs/TESTING.md) so the check isn't counted as a visitor.
+
+Fingerprinted assets under `/_astro/` are immutable for a year. HTML is revalidated by browsers every time and, for
 English pages on the beta, kept by Cloudflare for five minutes (see "Edge
 cache").
 

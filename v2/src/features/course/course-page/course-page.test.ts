@@ -1129,7 +1129,7 @@ describe("CoursePage grades outside A to F comparison scope", () => {
 
 describe("CoursePage enrollment history", () => {
   const allTerms = { instructorId: undefined, termCode: undefined };
-  it("shows nothing about enrollment without the flag's data", async () => {
+  it("shows nothing about enrollment without enrollment data", async () => {
     const html = await render(allTerms);
     expect(html).not.toContain("enrollment-history");
     expect(html).not.toContain("Students enrolled each term");
@@ -1175,9 +1175,10 @@ describe("CoursePage requisites", () => {
   });
 });
 
-describe("CoursePage Labs course tags", () => {
+describe("CoursePage course tags", () => {
   const enrollmentRank: EnrollmentRank = {
     rank: 4,
+    tied: false,
     students: 2394,
     academicYear: "2025-26",
     url: "https://uwmadison.box.com/s/example",

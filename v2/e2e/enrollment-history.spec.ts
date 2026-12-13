@@ -1,31 +1,16 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-// The enrollment history Labs experiment on a course page (introduction to
-// algorithms, which the fixture has for most terms since Fall 2006).
+// The enrollment history on a course page (introduction to algorithms,
+// which the fixture has for most terms since Fall 2006).
 const course = "/courses/gxsj/introduction-to-algorithms";
 
-async function turnOn(page: Page): Promise<void> {
-  await page.goto("/labs");
-  const row = page.locator("[data-flag='enrollment-history']");
-  await row.getByRole("button", { name: "Turn on" }).click();
-  await expect(row).toHaveAttribute("data-flag-on", "");
-}
-
 test.describe("enrollment history", { tag: "@journey:course" }, () => {
-  test("is absent from the course page while off", async ({ page }) => {
-    const response = await page.goto(course);
-    const html = (await response?.text()) ?? "";
-    expect(html).not.toContain("enrollment-history");
-    await expect(page.locator("[data-enrollment-history]")).toHaveCount(0);
-  });
-
   test("shows a chart of students each term below the grades", async ({
     page,
   }) => {
-    await turnOn(page);
     await page.goto(course);
     const history = page.locator("[data-enrollment-history]");
-    // Shown directly, like every Labs section below the chart: no toggle.
+    // Shown directly, like every section below the chart: no toggle.
     await expect(history.locator(":scope > summary")).toHaveCount(0);
     const grades = await page.locator("#grade-chart").boundingBox();
     const shown = await history.boundingBox();
@@ -117,7 +102,6 @@ test.describe("enrollment history", { tag: "@journey:course" }, () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
-      await turnOn(page);
       for (const path of [
         "/courses/pmlx/introduction-to-computer-vision",
         course,

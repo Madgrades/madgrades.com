@@ -15,11 +15,11 @@ const term = (code: number): Term => {
   }
   return found;
 };
-/** 10 students, `a` of them with an A and the rest a B. */
+/** 100 students, `a` tenths of them with an A and the rest a B. */
 const counts = (a: number): GradeCounts => ({
-  A: a,
+  A: a * 10,
   AB: 0,
-  B: 10 - a,
+  B: (10 - a) * 10,
   BC: 0,
   C: 0,
   D: 0,
@@ -58,21 +58,21 @@ describe("loadCourseTrend", () => {
     const trend = await loadCourseTrend(api, rising);
     expect(trend?.line.first.label).toBe("Fall 2000");
     expect(trend?.line.last.label).toBe("Spring 2008");
-    // Fall 2000 to Fall 2002 (A's 0, 0, 1, 1, 2 of 10), and Spring 2006 to
+    // Fall 2000 to Fall 2002 (A's 0, 0, 1, 1, 2 tenths), and Spring 2006 to
     // Spring 2008.
     expect(trend?.early).toEqual({
       firstYear: 2000,
       lastYear: 2002,
       gpa: 3.08,
-      grades: 50,
+      grades: 500,
     });
     expect(trend?.late.firstYear).toBe(2006);
     expect(trend?.late.lastYear).toBe(2008);
     expect(trend?.campus?.early.terms.map((t) => t.code)).toEqual([
       1012, 1014, 1022, 1024, 1032,
     ]);
-    expect(trend?.campus?.early.counts.A).toBe(20);
-    expect(trend?.campus?.late.counts.A).toBe(30);
+    expect(trend?.campus?.early.counts.A).toBe(200);
+    expect(trend?.campus?.late.counts.A).toBe(300);
     // Only the caption's years are asked for.
     expect(asked).toEqual([
       1012, 1014, 1022, 1024, 1032, 1064, 1072, 1074, 1082, 1084,

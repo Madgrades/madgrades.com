@@ -131,7 +131,7 @@ async function rows(page: Page, paths: readonly string[]): Promise<Row[]> {
 
 async function turnOnLabs(page: Page): Promise<void> {
   await page.goto("/labs");
-  for (const name of ["prerequisites", "gpa-trends", "majors"]) {
+  for (const name of ["prerequisites", "catalog-tags", "majors"]) {
     const flag = page.locator(`[data-flag='${name}']`);
     await flag.getByRole("button", { name: "Turn on" }).click();
     await expect(flag).toHaveAttribute("data-flag-on", "");

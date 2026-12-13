@@ -108,6 +108,18 @@ export interface DesignationList {
   readonly courseCount: number;
 }
 
+/**
+ * The catalog edition the notes on designations come from, and the pages of
+ * its PDF that define them. Another edition shows no notes until they are
+ * checked against it. A mid-year update PDF of the same edition is assumed
+ * to keep the definitions on the same pages.
+ */
+export const glossSource = {
+  academicYear: "2026-27",
+  firstPage: 4,
+  lastPage: 6,
+} as const;
+
 /** A course's Course Designation line in the newest Guide. */
 export interface CatalogDesignations {
   /** The labels, in printed order; never empty. */

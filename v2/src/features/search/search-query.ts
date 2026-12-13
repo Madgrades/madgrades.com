@@ -34,7 +34,10 @@ export interface SearchQuery {
   readonly levels: readonly CourseLevel[];
   readonly termCode: number | undefined;
   readonly offering: OfferingFilter | undefined;
-  /** Catalog designations' slugs, from the API; a course must have all. */
+  /**
+   * Catalog designations' slugs, from the API: a course needs at least one
+   * of each category's, such as Breadth: Humanities or Literature.
+   */
   readonly designations: readonly string[];
 }
 
@@ -72,8 +75,11 @@ function termCodeParam(params: URLSearchParams): number | undefined {
   return undefined;
 }
 
-/** The most catalog designations one search takes. */
-const maxDesignations = 5;
+/**
+ * The most catalog designations one search takes: more than the Guide's
+ * 36, so the filter can check them all.
+ */
+const maxDesignations = 40;
 
 // Every slug goes to the API as given, so a malformed one gets the same
 // "list doesn't exist" page as one the catalog dropped.

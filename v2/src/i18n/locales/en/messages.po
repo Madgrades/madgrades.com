@@ -470,6 +470,12 @@ msgstr "{count} of {total, plural, one {# course} other {# courses}}"
 msgid "majorPage.summaryPickOptions"
 msgstr "{count} of {total, plural, one {# option} other {# options}}"
 
+#. Beside a collapsible group of catalog tag checkboxes, such as Breadth, saying how many of its boxes are checked, such as '2 selected'.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTagsSelected"
+msgstr "{count} selected"
+
 #. Screen reader announcement when multiple search suggestions load
 #. js-lingui-explicit-id
 #: src/islands/search-box/search-box.messages.ts
@@ -1374,6 +1380,12 @@ msgstr "Apply"
 msgid "searchFilters.apply"
 msgstr "Apply filters"
 
+#. One line under the 'Breadth' group of search filters saying what breadth designations are for.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.breadth"
+msgstr "Areas of study some schools and colleges require you to cover"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.description"
@@ -1818,6 +1830,12 @@ msgstr "Communication"
 msgid "prerequisites.communicationA"
 msgstr "Communication A"
 
+#. Name of a group of catalog tag filters holding UW-Madison's Communication A and B and Quantitative Reasoning A and B requirements, which the course catalog lists under one category.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.group.commQr"
+msgstr "Communication and Quantitative Reasoning"
+
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "prerequisites.communicationB"
@@ -1999,6 +2017,12 @@ msgstr "Count"
 msgid "courseTags.lsCreditValue"
 msgstr "Counts as liberal arts and science credit"
 
+#. One line under the 'Graduate work' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.graduate"
+msgstr "Counts toward the Graduate School's 50% graduate coursework rule"
+
 #. What UW's course catalog says the course designation 'Counts toward 50% graduate coursework requirement' (Grad 50%) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
 #: src/features/course/course-tags/designation-rows.messages.ts
@@ -2009,6 +2033,12 @@ msgstr "Counts toward the Graduate School's 50% graduate coursework rule"
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.courseColumn"
 msgstr "Course"
+
+#. Heading of a group of search filters for the labels UW-Madison's course catalog (the Guide) gives courses, such as Gen Ed, Breadth and Level, each a collapsible list of checkboxes.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTags"
+msgstr "Course catalog tags"
 
 #. js-lingui-explicit-id
 #: src/site/not-found.messages.ts
@@ -2052,6 +2082,12 @@ msgstr "Courses"
 #: src/features/subject/subject-page/subject-page.messages.ts
 msgid "subject.courses"
 msgstr "Courses"
+
+#. One line under the 'Language' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.language"
+msgstr "Courses in a language other than English, by semester of study"
 
 #. js-lingui-explicit-id
 #: src/features/terms/terms-index-page/terms-index-page.messages.ts
@@ -2865,6 +2901,12 @@ msgstr "High contrast"
 msgid "courseTags.row.honors"
 msgstr "Honors"
 
+#. One line under the catalog's 'Level' group of search filters (Elementary, Intermediate, Advanced), which is not the course number.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.level"
+msgstr "How advanced the course is, as the College of Letters & Science rates it"
+
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.example3"
@@ -3246,6 +3288,12 @@ msgstr "Level"
 msgid "searchFilters.level"
 msgstr "Level"
 
+#. One line under the 'L&S credit' group of search filters saying what L&S stands for.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.lsCredit"
+msgstr "Liberal arts and science credit in the College of Letters & Science"
+
 #. js-lingui-explicit-id
 #: src/ui/theme-toggle/theme-toggle.messages.ts
 msgid "theme.light"
@@ -3255,6 +3303,12 @@ msgstr "Light"
 #: src/features/privacy/privacy-page/privacy-page.messages.ts
 msgid "privacy.collectRequestsText"
 msgstr "Like most websites, our servers automatically receive technical information with each request, such as your IP address and the page or lookup you asked for. We use it to keep the service running and to stop any one visitor from overloading it."
+
+#. One line under the 'Workplace' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.workplace"
+msgstr "Links workplace experience to learning in an academic program"
 
 #. What UW's course catalog says the course designation 'Workplace Experience' (Workplace) means, shown in small type under it. Shortened from the catalog's own definition; keep its terms.
 #. js-lingui-explicit-id
@@ -4459,6 +4513,12 @@ msgstr "Required for"
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.requiredForTab"
 msgstr "Required for ({count})"
+
+#. One line under the 'Communication and Quantitative Reasoning' group of search filters saying what the requirements are.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.commQr"
+msgstr "Requirements in writing and speaking, and in math, statistics or logic"
 
 #. Column heading in the graph
 #. js-lingui-explicit-id
@@ -6125,6 +6185,12 @@ msgstr "What information Madgrades collects across the website, API, and AI assi
 msgid "privacy.intro"
 msgstr "What information Madgrades collects when you use the website, API, or AI assistant connector, how we use it, and the choices you have."
 
+#. Source link under the catalog tag filters, opening Madgrades' archived copy of UW-Madison's course catalog (the Guide) PDF at the pages that define the tags, such as 'What these tags mean: 2026–27 course catalog, pages 4–6'. {year} is an academic year; {first} and {last} are page numbers.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.catalogTagsMeanings"
+msgstr "What these tags mean: {year} course catalog, pages {first}–{last}"
+
 #. Heading of the short list at the top of a major's page, one line per requirement, each linking to its courses below
 #. js-lingui-explicit-id
 #: src/features/majors/major-page/major-page.messages.ts
@@ -6213,6 +6279,12 @@ msgstr "Where the data comes from"
 #: src/site/flags/flag-registry.messages.ts
 msgid "flagRegistry.whereToStartTitle"
 msgstr "Where to start in a subject"
+
+#. One line under the 'Honors' group of search filters.
+#. js-lingui-explicit-id
+#: src/features/search/search-filters/search-filters.messages.ts
+msgid "searchFilters.groupGloss.honors"
+msgstr "Whether and how the course gives honors credit"
 
 #. js-lingui-explicit-id
 #: src/site/whats-new/whats-new-entries.ts

@@ -1,0 +1,152 @@
+---
+// A list of filter choices, the checked ones tinted: rows with a check mark,
+// as radio buttons for one choice (sort, when offered) or checkboxes for any
+// number (catalog tags), or checkbox pills for short labels (levels).
+import Icon from "../../../ui/icon/icon.astro";
+
+export interface FilterOption {
+  readonly label: string;
+  readonly value: string;
+  readonly selected: boolean;
+}
+
+interface Props {
+  type: "radio" | "checkbox";
+  name: string;
+  choices: readonly FilterOption[];
+  /** Rows, or pills that sit side by side for short labels. */
+  look?: "rows" | "pills";
+  /** Lets long labels wrap to more lines, as the catalog's values do. */
+  wrap?: boolean;
+}
+const { type, name, choices, look = "rows", wrap = false } = Astro.props;
+const pills = look === "pills";
+---
+
+<ul class={pills ? "level-list" : "sort-list"}>
+  {choices.map((choice) => (
+    <li>
+      <label class:list={[pills ? "level-choice" : "sort-choice", { wrap }]}>
+        <input
+          class="visually-hidden choice-input"
+          type={type}
+          name={name}
+          value={choice.value}
+          checked={choice.selected}
+        />
+        <span class:list={{ "choice-text": !pills }}>{choice.label}</span>
+        {!pills && (
+          <span class="choice-check" aria-hidden="true">
+            <Icon name="check" size={16} />
+          </span>
+        )}
+      </label>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .sort-list,
+  .level-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sort-list {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .level-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .sort-choice,
+  .level-choice {
+    position: relative;
+    align-items: center;
+    padding: 0 var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--duration-fast);
+  }
+
+  .sort-choice {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+  }
+
+  .level-choice {
+    display: inline-flex;
+    justify-content: center;
+    min-height: 36px;
+    border-radius: 999px;
+  }
+
+  .sort-choice:hover,
+  .sort-choice:active,
+  .level-choice:hover,
+  .level-choice:active {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+
+  .sort-choice:has(.choice-input:checked),
+  .level-choice:has(.choice-input:checked) {
+    font-weight: 700;
+    color: var(--color-heading);
+    background: var(--color-accent-soft);
+  }
+
+  .sort-choice:has(.choice-input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .level-choice:has(.choice-input:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .choice-check {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0;
+    color: var(--color-link-accent);
+  }
+
+  .choice-input:checked ~ .choice-check {
+    opacity: 1;
+  }
+
+  /* Long catalog values wrap to more lines. */
+  .wrap {
+    padding-block: var(--space-2);
+    padding-inline-start: var(--space-5);
+  }
+
+  /* In the phone sheet, rows as tall as a thumb. */
+  @media (max-width: 767px) and (scripting: enabled) {
+    .sort-choice {
+      min-height: 48px;
+    }
+
+    .level-list {
+      gap: var(--space-2);
+    }
+
+    .level-choice {
+      min-height: 44px;
+      background: var(--color-tint);
+    }
+  }
+</style>

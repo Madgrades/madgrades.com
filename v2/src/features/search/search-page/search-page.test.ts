@@ -313,6 +313,77 @@ describe("SearchPage for a catalog designation's list", () => {
     expect(html).not.toMatch(/GPA/);
   });
 
+  describe("with every designation listed (Labs)", () => {
+    const humanities = {
+      slug: "breadth/humanities",
+      category: "Breadth",
+      value: "Humanities",
+      courseCount: 619,
+    };
+    const literature = {
+      slug: "breadth/literature",
+      category: "Breadth",
+      value: "Literature",
+      courseCount: 366,
+    };
+    const advanced = {
+      slug: "level/advanced",
+      category: "Level",
+      value: "Advanced",
+      courseCount: 1500,
+    };
+    const allDesignations = [advanced, genEd, humanities, literature];
+
+    it("checks a link's designation in the panel instead of hiding it", async () => {
+      const html = await render(
+        listQuery(),
+        makeResults({ designations: [genEd], subjects: [], allDesignations }),
+      );
+      expect(html).toContain("Course catalog tags");
+      expect(html).toMatch(
+        /type="checkbox" name="designation" value="core-gened\/social-and-behavioral-science" checked/,
+      );
+      expect(html).toMatch(
+        /type="checkbox" name="designation" value="breadth\/humanities"(?! checked)/,
+      );
+      expect(html).not.toContain('type="hidden" name="designation"');
+      // The checked group starts open; the others start closed.
+      expect(html).toMatch(
+        /<details class="tag-group[^"]*" open>[\s\S]*?Gen Ed/,
+      );
+      expect(html).toMatch(/<details class="tag-group[^"]*">[\s\S]*?Breadth/);
+      expect(html).toContain(
+        "What these tags mean: 2026\u2060–\u206027 course catalog, pages 4–6",
+      );
+    });
+
+    it("heads two groups' choices as alternatives within and all across", async () => {
+      const html = await render(
+        makeQuery({
+          designations: [humanities.slug, advanced.slug, literature.slug],
+        }),
+        makeResults({
+          designations: [humanities, advanced, literature],
+          subjects: [],
+          allDesignations,
+        }),
+      );
+      expect(html).toMatch(
+        /<h1[^>]*>Courses that count for Breadth: Humanities or Literature and Level: Advanced<\/h1>/,
+      );
+      expect(html).toContain(">2 selected<");
+      expect(html).toContain(">1 selected<");
+    });
+
+    it("clears the designations with the other filters", async () => {
+      const html = await render(
+        listQuery({ levels: [300] }),
+        makeResults({ designations: [genEd], subjects: [], allDesignations }),
+      );
+      expect(html).toMatch(/class="clear-link[^"]*"[^>]*href="\/search"/);
+    });
+  });
+
   it("keeps the count as the heading without a designation", async () => {
     const html = await render(makeQuery(), makeResults({ total: 42 }));
     expect(html).toMatch(/<h1[^>]*>42 courses<\/h1>/);

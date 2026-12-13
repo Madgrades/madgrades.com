@@ -202,9 +202,6 @@ export function ShortlistColumnsTable({
                 className="shortlist-col shortlist-col-head"
               >
                 <div className="shortlist-col-head-top">
-                  <div className="shortlist-codes course-code">
-                    <span>{course.listings[0]}</span>
-                  </div>
                   <div className="shortlist-col-head-actions">
                     {isSharedView && (
                       <ShortlistBookmarkButton
@@ -229,14 +226,12 @@ export function ShortlistColumnsTable({
                       }}
                     />
                   </div>
-                </div>
-                {course.listings.length > 1 && (
-                  <div className="shortlist-codes shortlist-codes-more course-code">
-                    {course.listings.slice(1).map((listing) => (
+                  <div className="shortlist-codes course-code">
+                    {course.listings.map((listing) => (
                       <span key={listing}>{listing}</span>
                     ))}
                   </div>
-                )}
+                </div>
                 <a className="shortlist-col-title" href={course.href}>
                   {course.title}
                 </a>

@@ -163,6 +163,7 @@ reference, not a dashboard.
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
 | Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
 | One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
+| Save a course to the shortlist: a tinted pill, accent once saved (course pages, search rows, a shared shortlist) | `ShortlistSave` on server pages; `.save-pill` for its look, which the shortlist island's bookmark shares | `v2/src/ui/shortlist-save/`, `v2/src/ui/primitives/save-pill/` |
 | A row of links to filtered lists, such as a term's popular subjects: tinted round chips with the subject's code, wrapping on wide screens and scrolling on phones | `SubjectLinkChips` (its look, `.chip-list` of `.chip-link`s, is in `ui/primitives/chip/`) | `v2/src/ui/subject-link-chips/` |
 
 ### Usage rules

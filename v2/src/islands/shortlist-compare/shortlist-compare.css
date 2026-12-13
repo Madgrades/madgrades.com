@@ -301,34 +301,18 @@
   container-type: inline-size;
 }
 
-/* The actions sit at the end of the first code's row, as on a card; a
-   cross-listing's other codes follow on their own row. A narrow column
-   breaks the code at a space to keep the actions there, and only a column
-   too narrow for its longest word wraps them onto a row of their own, so
-   they never run into the next column (#634). It is the container Save's
-   compact query reads: containment does not apply to the table cell around
-   it. */
+/* The actions float at the end of the codes' first line, as on a card,
+   and the codes flow around them. The first code may break at a space to
+   stay beside them, as COMP over SCI 577: a phone column has 50 to 76px
+   beside the two 48px targets, and a two-word subject needs about 78px.
+   A cross-listing's other codes stay whole, after it. A column too narrow
+   for the first code's first word gets the actions on their own row above
+   the codes, so they never run into the next column (#634). It is the
+   container Save's compact query reads: containment does not apply to the
+   table cell around it. */
 .shortlist-col-head-top {
   container-type: inline-size;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-/* No width of its own, so the row wraps only when the code's longest word
-   cannot fit beside the actions; the code then takes what is left. */
-.shortlist-col-head-top .shortlist-codes {
-  flex: 1 1 0;
-  min-width: min-content;
-  padding-top: 0.2rem;
-}
-
-.shortlist-codes-more {
-  padding-top: 0;
-  margin-bottom: var(--space-2);
+  display: flow-root;
 }
 
 .shortlist-col-head-actions {
@@ -337,6 +321,31 @@
   align-items: center;
   gap: var(--space-4);
   margin-inline-start: auto;
+}
+
+/* The margins leave room for the buttons' 48px targets, which reach 8px
+   past each chip, so no code sits under one. */
+.shortlist-col-head-top > .shortlist-col-head-actions {
+  float: right;
+  display: flex;
+  margin: 0 0 var(--space-2) var(--space-2);
+}
+
+/* The bottom padding, like the actions' bottom margin, keeps the title a
+   step below whichever is taller. */
+.shortlist-col-head-top .shortlist-codes {
+  display: block;
+  padding: 0.2rem 0 var(--space-2);
+  line-height: 1.6;
+}
+
+.shortlist-col-head-top .shortlist-codes > span {
+  display: inline-block;
+  margin-inline-end: var(--space-2);
+}
+
+.shortlist-col-head-top .shortlist-codes > span:first-child {
+  display: inline;
 }
 
 /* A 48px target around each 32px chip: a transparent border, unpainted,

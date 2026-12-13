@@ -49,8 +49,25 @@ function headProblems(page: Page, onCodesRow: boolean): Promise<string[]> {
       if (buttons.length < 2) {
         problems.push(`${name}: expected Save and remove buttons`);
       }
-      // A code may break at a space to stay beside the buttons, so each of
-      // its lines is checked on its own.
+      // The first code may break at a space to stay beside the buttons, so
+      // each of its lines is checked on its own. A cross-listing's other
+      // codes stay whole.
+      codes.slice(1).forEach((code) => {
+        if (code.getClientRects().length > 1) {
+          problems.push(`${name}: "${code.textContent.trim()}" wraps`);
+        }
+      });
+      // The buttons never come between one course's codes.
+      const lines = codes.flatMap((code) => [...code.getClientRects()]);
+      for (const button of buttons) {
+        const box = button.getBoundingClientRect();
+        if (
+          lines.some((line) => line.bottom <= box.top) &&
+          lines.some((line) => line.top >= box.bottom)
+        ) {
+          problems.push(`${name}: ${button.className} between its codes`);
+        }
+      }
       for (const code of codes) {
         for (const box of code.getClientRects()) {
           if (!inside(box, column)) {

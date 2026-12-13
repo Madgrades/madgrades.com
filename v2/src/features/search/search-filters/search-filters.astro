@@ -27,7 +27,8 @@ interface Props {
   offerings: readonly FilterOption[];
   subjects: readonly EntityOption[];
   instructors: readonly EntityOption[];
-  hidden: Readonly<Record<string, string>>;
+  /** Parameters the form keeps as they are, in order; a name may repeat. */
+  hidden: readonly (readonly [string, string])[];
   /** Empties every filter; how many are set. */
   clear: { href: string; count: number } | undefined;
 }
@@ -54,7 +55,7 @@ const {
     )}
   </div>
   {query !== "" && <input type="hidden" name="query" value={query} />}
-  {Object.entries(hidden).map(([key, value]) => (
+  {hidden.map(([key, value]) => (
     <input type="hidden" name={key} value={value} />
   ))}
   <fieldset class="field">

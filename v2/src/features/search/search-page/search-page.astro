@@ -26,6 +26,8 @@ import {
   type HighlightSegment,
 } from "../highlight-match.ts";
 import CompareBanner from "../compare-banner/compare-banner.astro";
+import DesignationHeading from "../designation-list/designation-heading.astro";
+import { designationName } from "../designation-list/designation-list-name.ts";
 import EntityMatches from "../entity-matches/entity-matches.astro";
 import type { EntityMatches as Matches } from "../load-matches.ts";
 import type { SearchResults } from "../load-search.ts";
@@ -54,6 +56,7 @@ const urlFor = (changes: Partial<SearchQuery>) => {
     subjects: next.subjects,
     instructors: next.instructors,
     level: next.levels.map(String),
+    designation: next.designations,
     term: next.termCode,
     offering: next.offering,
     ...sortParams(next.sort),
@@ -133,6 +136,14 @@ const termChipLabel =
       ? t(m.offeredTerm, { term: termName(latestTerm) })
       : t(m.offeredTerm, { term: String(query.termCode) });
 const chips = [
+  ...results.designations.map((designation) => ({
+    label: designationName(designation),
+    wrap: true,
+    removeHref: urlFor({
+      designations: query.designations.filter((s) => s !== designation.slug),
+      page: 1,
+    }),
+  })),
   ...validSubjects.map((subject) => ({
     label: subject.label,
     removeHref: urlFor({
@@ -174,6 +185,7 @@ const chips = [
       ]),
 ];
 const activeCount =
+  results.designations.length +
   validSubjects.length +
   results.instructors.length +
   query.levels.length +
@@ -187,13 +199,19 @@ const clearHref =
         subjects: [],
         instructors: [],
         levels: [],
+        designations: [],
         termCode: undefined,
         offering: undefined,
         sort: "relevance",
         page: 1,
       });
-const kept: Record<string, string> =
-  query.compareWith === undefined ? {} : { compareWith: query.compareWith };
+// The filter form changes the filters it shows and keeps these as they are.
+const kept: readonly (readonly [string, string])[] = [
+  ...query.designations.map((slug) => ["designation", slug] as const),
+  ...(query.compareWith === undefined
+    ? []
+    : [["compareWith", query.compareWith] as const]),
+];
 // The instructors come with the courses, from ShowSearchPage.
 const resolvedMatches: Matches = {
   subjects: matches.subjects,
@@ -247,6 +265,7 @@ const detailFor = (course: CourseCardView): MatchedDetail | undefined => {
   };
 };
 const allCoursesActive =
+  results.designations.length === 0 &&
   validSubjects.length === 0 &&
   query.instructors.length === 0 &&
   query.levels.length === 0 &&
@@ -266,6 +285,7 @@ const canonicalQuickFilters: readonly {
           subjects: [],
           instructors: [],
           levels: [],
+          designations: [],
           termCode: undefined,
           offering: undefined,
           page: 1,
@@ -348,7 +368,14 @@ const adIndex = Math.min(adAfter, results.courses.length) - 1;
     </aside>
     <section class="results">
       <div class="heading">
-        <h1>{count}</h1>
+        {results.designations.length > 0 ? (
+          <DesignationHeading
+            designations={results.designations}
+            count={count}
+          />
+        ) : (
+          <h1>{count}</h1>
+        )}
         <FilterSheetButton sheet="search-filters" active={activeCount} />
       </div>
       {quickFilters.length > 0 && (

@@ -1,0 +1,144 @@
+import { expect, test, type BrowserContext } from "@playwright/test";
+
+// Lists of courses by catalog designation (Labs, `catalog-tags`): the search
+// page filtered to a designation, linked from a course page's "Course
+// details" rows. In the e2e fixture (e2e/fixture/), the 2026-27 Guide gives
+// Core GenEd: Social & Behavioral Science to 8 courses, PSYCH 202 among them.
+const psychology = "/courses/ngri/introduction-to-psychology";
+const socialScience = "core-gened/social-and-behavioral-science";
+const socialList = `/search?designation=${encodeURIComponent(socialScience)}`;
+const heading =
+  "Courses that count for Gen Ed: Social & Behavioral Science";
+
+async function turnOnCatalogTags(
+  context: BrowserContext,
+  baseURL: string | undefined,
+): Promise<void> {
+  await context.addCookies([
+    { name: "mg_labs", value: "catalog-tags", url: baseURL ?? "" },
+  ]);
+}
+
+test.describe("Catalog designation lists", { tag: "@journey:search" }, () => {
+  test("a course's Gen Ed value opens the list of courses that count for it", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto(psychology);
+    const genEd = page
+      .locator(".course-tags .course-tag-row")
+      .filter({ has: page.locator("dt", { hasText: "Gen Ed" }) });
+    // The value is a plain underlined link; its note stays text.
+    const link = genEd.getByRole("link", {
+      name: "Social & Behavioral Science",
+    });
+    await expect(link).toHaveAttribute("href", socialList);
+    await expect(link).toHaveCSS("text-decoration-line", "underline");
+    await expect(genEd.locator(".course-tag-gloss a")).toHaveCount(0);
+
+    await link.click();
+    await expect(page).toHaveURL(socialList);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.locator(".designation-count")).toHaveText("8 courses");
+    const cards = page.locator(".course-card");
+    await expect(cards).toHaveCount(8);
+    await expect(cards.filter({ hasText: "PSYCH 202" })).toHaveCount(1);
+    // One line cites the catalog, and it never says "Guide" on its own.
+    await expect(
+      page.getByRole("link", { name: "UW's current course catalog" }),
+    ).toHaveAttribute("href", "https://guide.wisc.edu/pdf/courses.pdf");
+    await expect(page.locator(".search-page")).not.toContainText(/\bGuide\b/);
+    // The search page's sorts, and no GPA sort.
+    await expect(page.locator('input[name="sort"]')).toHaveCount(3);
+    await expect(page.locator(".search-filters").getByText(/GPA/)).toHaveCount(
+      0,
+    );
+    // The designation is a removable chip, like a subject.
+    await expect(
+      page.getByRole("link", {
+        name: "Remove filter Gen Ed: Social & Behavioral Science",
+      }),
+    ).toHaveAttribute("href", "/search");
+
+    // One Back returns to the course.
+    await page.goBack();
+    await expect(page).toHaveURL(psychology);
+  });
+
+  test("the list keeps the other filters, and its count follows them", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    await page.goto(`${socialList}&level=200`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    const count = Number(
+      /^(\d+)/.exec(
+        (await page.locator(".designation-count").textContent()) ?? "",
+      )?.[1],
+    );
+    expect(count).toBeLessThan(8);
+    await expect(page.locator(".course-card")).toHaveCount(count);
+    // Removing the level keeps the designation.
+    await page
+      .locator('.quick-filters a[aria-current="true"]', { hasText: "200s" })
+      .click();
+    await expect(page).toHaveURL(socialList);
+    await expect(page.locator(".designation-count")).toHaveText("8 courses");
+  });
+
+  test("a list the catalog doesn't have says so and links back to search", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    const response = await page.goto("/search?designation=level%2Fgone");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "This course catalog list doesn't exist anymore.",
+    );
+    // Searching from here leaves the list behind rather than coming back.
+    await expect(
+      page.locator('form[role="search"] input[name="designation"]'),
+    ).toHaveCount(0);
+    await page.getByRole("link", { name: "Search all courses" }).click();
+    await expect(page).toHaveURL("/search");
+    await expect(page.locator(".course-card").first()).toBeVisible();
+  });
+
+  test("a malformed list is gone too, and a long query keeps a list", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await turnOnCatalogTags(context, baseURL);
+    const malformed = await page.goto("/search?designation=..%2Fetc");
+    expect(malformed?.status()).toBe(404);
+    const words = "a b c d e f g h i j k l";
+    const long = await page.goto(
+      `${socialList}&query=${encodeURIComponent(words)}`,
+    );
+    expect(long?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+  });
+
+  test("with the flag off, the course page links nothing and search ignores the list", async ({
+    page,
+  }) => {
+    await page.goto(psychology);
+    await expect(page.locator("[data-catalog-tags]")).toHaveCount(0);
+    await expect(page.locator(`a[href*="designation="]`)).toHaveCount(0);
+
+    const response = await page.goto(socialList);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator(".designation-heading")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(
+      heading,
+    );
+    await expect(page.locator(".course-card")).toHaveCount(25);
+  });
+});

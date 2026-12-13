@@ -34,6 +34,8 @@ export interface SearchQuery {
   readonly levels: readonly CourseLevel[];
   readonly termCode: number | undefined;
   readonly offering: OfferingFilter | undefined;
+  /** Catalog designations' slugs, from the API; a course must have all. */
+  readonly designations: readonly string[];
 }
 
 function levelsParam(params: URLSearchParams): readonly CourseLevel[] {
@@ -70,11 +72,60 @@ function termCodeParam(params: URLSearchParams): number | undefined {
   return undefined;
 }
 
+/** The most catalog designations one search takes. */
+const maxDesignations = 5;
+
+// Every slug goes to the API as given, so a malformed one gets the same
+// "list doesn't exist" page as one the catalog dropped.
+function designationsParam(params: URLSearchParams): readonly string[] {
+  return listParam(params, "designation", Number.MAX_SAFE_INTEGER)
+    .map((slug) => slug.trim())
+    .filter((slug) => slug !== "")
+    .slice(0, maxDesignations);
+}
+
+/** The API's limits on a search's words (api-v2 `Query::parse`). */
+const maxQueryBytes = 200;
+const maxQueryWords = 10;
+const utf8 = new TextEncoder();
+
+/**
+ * The typed words as far as the API takes them: up to its 10th different
+ * word, and at most 200 bytes of UTF-8. The API splits words as runs of
+ * letters or of digits, so "cs252" is two.
+ */
+export function queryWithinLimits(text: string): string {
+  const seen = new Set<string>();
+  let end = text.length;
+  for (const match of text.matchAll(/\p{L}+|\p{N}+/gu)) {
+    seen.add(match[0].toLowerCase());
+    if (seen.size > maxQueryWords) {
+      end = match.index;
+      break;
+    }
+  }
+  let bytes = 0;
+  let kept = "";
+  for (const char of text.slice(0, end)) {
+    bytes += utf8.encode(char).length;
+    if (bytes > maxQueryBytes) {
+      break;
+    }
+    kept += char;
+  }
+  return kept.trim();
+}
+
 /**
  * Parses a search URL. Instructors the API doesn't know are ignored, as v1
- * ignored them; the API leaves them out of its chips.
+ * ignored them; the API leaves them out of its chips. `designation` is read
+ * only with `designations` on (the Labs `catalog-tags` flag) and ignored
+ * otherwise.
  */
-export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
+export function searchQueryFromUrl(
+  params: URLSearchParams,
+  options: { readonly designations: boolean } = { designations: false },
+): SearchQuery {
   const sort = choiceParam(params, "sort", [
     "relevance",
     "number",
@@ -82,7 +133,7 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
   ] as const);
   const order = choiceParam(params, "order", ["asc", "desc"] as const);
   return {
-    query: (params.get("query") ?? "").trim().slice(0, 200),
+    query: queryWithinLimits((params.get("query") ?? "").trim()),
     page: pageParam(params),
     subjects: subjectsParam(params, "subjects"),
     instructors: instructorsParam(params, "instructors"),
@@ -98,6 +149,7 @@ export function searchQueryFromUrl(params: URLSearchParams): SearchQuery {
     levels: levelsParam(params),
     termCode: termCodeParam(params),
     offering: choiceParam(params, "offering", offeringChoices),
+    designations: options.designations ? designationsParam(params) : [],
   };
 }
 

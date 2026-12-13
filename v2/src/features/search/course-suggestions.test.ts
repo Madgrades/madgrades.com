@@ -34,6 +34,7 @@ function view(
     instructors: [],
     compareCourse: undefined,
     correctedQuery: undefined,
+    designations: [],
   };
 }
 

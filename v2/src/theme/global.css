@@ -356,7 +356,8 @@ select.field-input {
 p a,
 .content-card li a,
 .about-page li a,
-.ai-page li a {
+.ai-page li a,
+.course-tag-list {
   text-decoration: underline;
   text-decoration-color: var(--link-underline-color, var(--color-text-faint));
   text-decoration-thickness: var(--link-underline-width, 1px);
@@ -366,7 +367,8 @@ p a,
 p a:hover,
 .content-card li a:hover,
 .about-page li a:hover,
-.ai-page li a:hover {
+.ai-page li a:hover,
+.course-tag-list:hover {
   text-decoration-color: currentColor;
 }
 

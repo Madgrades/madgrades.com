@@ -1190,7 +1190,7 @@ describe("CoursePage Labs course tags", () => {
     archiveUrl: "https://example.org/courses.pdf",
     page: 811,
     designations: [
-      { category: "Level", value: "Advanced", someSections: false },
+      { category: "Level", value: "Advanced", someSections: false, slug: undefined },
     ],
   };
   const unfiltered = { instructorId: undefined, termCode: undefined };

@@ -38,6 +38,12 @@ msgstr ""
 msgid "course.offeringCadence"
 msgstr ""
 
+#. A designation of UW's course catalog: {category} is its plain label from a course page's 'Course details' rows (such as Gen Ed, already translated), then {value}, its value quoted from the catalog in English, such as Social & Behavioral Science. Used in the list's heading and its removable filter chip.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.name"
+msgstr ""
+
 #. Table row label pairing a UW-Madison grade code with its plain-language meaning, such as 'S (Satisfactory)'.
 #. js-lingui-explicit-id
 #: src/ui/non-letter-grades/non-letter-grades.messages.ts
@@ -1514,7 +1520,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for a breadth requirement. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.breadth"
 msgstr ""
 
@@ -1815,7 +1821,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for UW's Communication requirement (Communication A or B). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.communication"
 msgstr ""
 
@@ -2001,7 +2007,7 @@ msgstr ""
 
 #. The value of the 'L&S credit' row in a course's details, from the course catalog's 'L&S Liberal Arts and Science' designation: the course counts as Liberal Arts and Science credit toward degrees in the College of Letters & Science (L&S).
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/course-tags.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.lsCreditValue"
 msgstr ""
 
@@ -2077,6 +2083,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/instructor/instructor-timeline/instructor-timeline.messages.ts
 msgid "instructorTimeline.regionLabel"
+msgstr ""
+
+#. Heading of a list of courses that UW's course catalog gives a designation, such as: Courses that count for Gen Ed: Social & Behavioral Science. {designations} is one or more of them, each named as in the search.designation.name message, joined as a list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.title"
 msgstr ""
 
 #. Heading of the list of courses whose requisites name this one; the Guide has no word for this direction, so it is said literally
@@ -2305,7 +2317,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for UW's Ethnic Studies requirement. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.ethnicStudies"
 msgstr ""
 
@@ -2545,7 +2557,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for a general education area (Core GenEd). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.genEd"
 msgstr ""
 
@@ -2791,7 +2803,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for the Graduate School's rule on graduate-level coursework. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.graduate"
 msgstr ""
 
@@ -2855,7 +2867,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for how the course gives honors credit. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.honors"
 msgstr ""
 
@@ -3098,7 +3110,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for liberal arts and science credit in the College of Letters & Science (L&S). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.lsCredit"
 msgstr ""
 
@@ -3133,7 +3145,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for a course in a language other than English, by semester. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.language"
 msgstr ""
 
@@ -3235,15 +3247,15 @@ msgstr ""
 msgid "shortlist.levelLabel"
 msgstr ""
 
+#. Label of a row in a course's 'Course details' section, for the course's level in the College of Letters & Science. Its value is quoted from UW's course catalog.
+#. js-lingui-explicit-id
+#: src/i18n/designation-label.messages.ts
+msgid "courseTags.row.level"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/search/search-filters/search-filters.messages.ts
 msgid "searchFilters.level"
-msgstr ""
-
-#. Label of a row in a course's 'Course details' section, for the course's level in the College of Letters & Science. Its value is quoted from UW's course catalog.
-#. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
-msgid "courseTags.row.level"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -4245,7 +4257,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for UW's Quantitative Reasoning requirement (A or B). Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.quantitativeReasoning"
 msgstr ""
 
@@ -4630,6 +4642,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/directories/instructors-page/instructors-page.messages.ts
 msgid "instructorsDir.searchButton"
+msgstr ""
+
+#. Button that opens search with every course.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.searchAll"
 msgstr ""
 
 #. js-lingui-explicit-id
@@ -5568,6 +5586,12 @@ msgstr ""
 msgid "prerequisites.neededOnlyCourse"
 msgstr ""
 
+#. Shown when a link names a list of courses that UW's course catalog no longer has, such as an old link to a Gen Ed list.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.gone"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/features/home/leave-site-dialog/leave-site-dialog.messages.ts
 msgid "leave.intro"
@@ -5913,6 +5937,12 @@ msgstr ""
 msgid "sourceAttribution.guideWithPage"
 msgstr ""
 
+#. Source link under a list of courses with a designation, after the label 'Source:', opening the PDF of UW's course catalog that is in use now. A name, not a sentence.
+#. js-lingui-explicit-id
+#: src/features/search/designation-list/designation-list.messages.ts
+msgid "search.designation.source"
+msgstr ""
+
 #. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6179,7 +6209,7 @@ msgstr ""
 
 #. Label of a row in a course's 'Course details' section, for whether the course includes workplace experience. Its value is quoted from UW's course catalog.
 #. js-lingui-explicit-id
-#: src/features/course/course-tags/designation-rows.messages.ts
+#: src/i18n/designation-label.messages.ts
 msgid "courseTags.row.workplace"
 msgstr ""
 

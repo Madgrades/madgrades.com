@@ -14,7 +14,11 @@ import {
   warmupPaths,
 } from "./cache-warmup.ts";
 import { checkKeyFromCookies } from "./check-key.ts";
-import { MadgradesApi, type VisitorApi } from "./madgrades-api.ts";
+import {
+  MadgradesApi,
+  type ApiVersion,
+  type VisitorApi,
+} from "./madgrades-api.ts";
 import { createServerTransport } from "./transport.ts";
 import { visitorAddress } from "./visitor-address.ts";
 
@@ -103,8 +107,11 @@ export function apiAnswers(): Promise<boolean> {
   return api.answers(2_000);
 }
 
-/** The release api-v2 serves now, or undefined when it doesn't answer. */
-export function apiDataVersion(): Promise<string | undefined> {
+/**
+ * The release api-v2 serves now and the commit it was built from, or
+ * undefined when it doesn't answer.
+ */
+export function apiVersion(): Promise<ApiVersion | undefined> {
   return api.currentVersion(2_000);
 }
 

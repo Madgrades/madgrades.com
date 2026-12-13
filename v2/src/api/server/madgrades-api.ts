@@ -166,6 +166,14 @@ export function isUnknownDesignation(error: unknown): boolean {
   );
 }
 
+/** What api-v2 says about itself in GetVersion. */
+export interface ApiVersion {
+  /** The course-db release it serves. */
+  readonly dataVersion: string;
+  /** The git commit it was built from, if it reports one. */
+  readonly buildRevision: string | undefined;
+}
+
 export class MadgradesApi {
   readonly #metadataCache = new ResponseCache(500);
   readonly #queryCache: ResponseCache;
@@ -354,12 +362,17 @@ export class MadgradesApi {
   }
 
   /**
-   * The release api-v2 serves now, asked afresh rather than the cached
-   * one pages use, or undefined when it doesn't answer within `timeoutMs`.
+   * The release api-v2 serves now and the commit it was built from, asked
+   * afresh rather than the cached release pages use, or undefined when it
+   * doesn't answer within `timeoutMs`.
    */
-  currentVersion(timeoutMs: number): Promise<string | undefined> {
+  currentVersion(timeoutMs: number): Promise<ApiVersion | undefined> {
     return this.#version.getVersion({ name: "version" }, { timeoutMs }).then(
-      (v) => v.dataVersion,
+      (v) => ({
+        dataVersion: v.dataVersion,
+        // Empty from an image built before the field, or outside CI.
+        buildRevision: v.buildRevision === "" ? undefined : v.buildRevision,
+      }),
       () => undefined,
     );
   }

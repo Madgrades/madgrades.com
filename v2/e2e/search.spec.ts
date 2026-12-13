@@ -17,7 +17,7 @@ test.describe("search", { tag: "@journey:search" }, () => {
     const suggestion = page.getByRole("option").first();
     await expect(suggestion).toBeVisible();
     await expect(
-      suggestion.locator(".search-box-live-bar, .search-box-spark rect"),
+      suggestion.locator(".search-box-live-bar, .grade-spark rect"),
     ).toHaveCount(7);
     // Suggestions never rank by GPA: a level, no GPA badge.
     await expect(suggestion).not.toContainText(/\d\.\d\d/);

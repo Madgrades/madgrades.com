@@ -4,9 +4,9 @@ import {
   gradedTotal,
   type GpaGrade,
   type Grades,
-} from "../../domain/grades/grades.ts";
+} from "../../../domain/grades/grades.ts";
 
-/** A grade spark's drawing: 7 tiny bars, A to F, in a 60 by 28 box. */
+/** A grade spark's drawing: 7 tiny bars, A to F, 60 by 28 by default. */
 export interface SparkShape {
   readonly width: number;
   readonly height: number;
@@ -29,9 +29,14 @@ export interface SparkShape {
  * grade and conflicts with the average; undefined with no
  * grades, so nothing is drawn rather than empty bars.
  */
-export function sparkShape(grades: Grades): SparkShape | undefined {
-  const width = 60;
-  const height = 28;
+export function sparkShape(
+  grades: Grades,
+  size: { readonly width: number; readonly height: number } = {
+    width: 60,
+    height: 28,
+  },
+): SparkShape | undefined {
+  const { width, height } = size;
   const slot = width / gpaGrades.length;
   const barWidth = 6;
   if (grades.kind === "none") {

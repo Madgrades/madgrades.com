@@ -1,6 +1,7 @@
 import type { TargetedKeyboardEvent } from "preact";
 import { CloseButton } from "../close-button/close-button.tsx";
 import "../../ui/primitives/close-button/close-button.css";
+import "../../ui/primitives/grade-spark/grade-spark.css";
 import { useEffect, useId, useRef, useState } from "preact/hooks";
 import { loadPage } from "../../ui/primitives/overlay/overlay-history.ts";
 import { track } from "../../api/browser/analytics-events.ts";
@@ -51,7 +52,12 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
-import { formatCompactCount, formatCount } from "../../i18n/format.ts";
+import { sparkShape } from "../../ui/primitives/grade-spark/grade-spark-shape.ts";
+import {
+  formatCompactCount,
+  formatCount,
+  formatWholePercent,
+} from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
@@ -1235,12 +1241,13 @@ function LiveCourseChart(props: {
       <div className="search-box-live-bars" aria-hidden="true">
         {gpaGrades.map((grade) => {
           const count = counts[grade];
-          const sharePct = Math.round((count / total) * 100);
           const barPct =
             count === 0 ? 0 : Math.max(6, Math.round((count / peak) * 100));
           return (
             <div key={grade} className="search-box-live-col">
-              <span className="search-box-live-pct">{sharePct}%</span>
+              <span className="search-box-live-pct">
+                {formatWholePercent(count / total, locale)}
+              </span>
               <div className="search-box-live-track">
                 <div
                   className="search-box-live-bar"
@@ -1335,12 +1342,8 @@ function SuggestionSpark(props: {
   if (grades?.kind !== "graded") {
     return null;
   }
-  const width = 56;
-  const height = 22;
-  const slot = width / gpaGrades.length;
-  const bar = 6;
-  const peak = Math.max(...gpaGrades.map((grade) => grades.counts[grade]));
-  if (peak === 0) {
+  const shape = sparkShape(grades, { width: 56, height: 22 });
+  if (shape === undefined) {
     return null;
   }
   return (
@@ -1367,34 +1370,29 @@ function SuggestionSpark(props: {
       onClick={onToggle}
     >
       <svg
-        className="search-box-spark"
-        width={width}
-        height={height}
-        viewBox={`0 0 ${String(width)} ${String(height)}`}
+        className={shape.few ? "grade-spark few" : "grade-spark"}
+        width={shape.width}
+        height={shape.height}
+        viewBox={`0 0 ${String(shape.width)} ${String(shape.height)}`}
         aria-hidden="true"
       >
         <line
-          className="search-box-spark-base"
+          className="grade-spark-base"
           x1="0"
-          x2={width}
-          y1={height - 0.5}
-          y2={height - 0.5}
+          x2={shape.width}
+          y1={shape.height - 0.5}
+          y2={shape.height - 0.5}
         />
-        {gpaGrades.map((grade, index) => {
-          const count = grades.counts[grade];
-          const h =
-            count === 0 ? 0 : Math.max(1, (count / peak) * (height - 2));
-          return (
-            <rect
-              key={grade}
-              x={index * slot + (slot - bar) / 2}
-              y={height - 1 - h}
-              width={bar}
-              height={h}
-              rx="1"
-            />
-          );
-        })}
+        {shape.bars.map((b) => (
+          <rect
+            key={b.grade}
+            x={b.x}
+            y={b.y}
+            width={shape.barWidth}
+            height={b.h}
+            rx="1"
+          />
+        ))}
       </svg>
     </button>
   );

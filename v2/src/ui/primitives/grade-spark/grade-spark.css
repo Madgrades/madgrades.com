@@ -1,0 +1,19 @@
+/* A grade spark (ui/grade-spark, and the search box's suggestions): 7 tiny
+   bars, A to F, on a base line. Faded under fewGradesBelow grades. */
+.grade-spark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.grade-spark rect {
+  fill: var(--color-chart-hist-bar);
+}
+
+.grade-spark.few rect {
+  fill-opacity: 0.4;
+}
+
+.grade-spark-base {
+  stroke: var(--color-divider);
+  stroke-width: 1;
+}

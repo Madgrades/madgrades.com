@@ -46,8 +46,8 @@ describe("MajorsPage", () => {
   it("says which school offers a major, or its catalog page for a shared name", async () => {
     const html = await render();
     expect(html).toContain("College of Letters &amp; Science");
-    expect(html).toContain("Catalog page 12");
-    expect(html).toContain("Catalog page 40");
+    expect(html).toContain("Page 12 in the catalog");
+    expect(html).toContain("Page 40 in the catalog");
     // Biology's name is its own, and its school unknown: no line.
     expect(html).not.toMatch(/Biology, BS<\/span><span class="note/);
   });
@@ -67,8 +67,8 @@ describe("MajorsPage", () => {
 
   it("tells apart majors with the same name and school by catalog page", async () => {
     const html = await render();
-    expect(html).toContain("School of Nursing · Catalog page 70");
-    expect(html).toContain("School of Nursing · Catalog page 72");
+    expect(html).toContain("School of Nursing · Page 70 in the catalog");
+    expect(html).toContain("School of Nursing · Page 72 in the catalog");
   });
 
   it("shows the empty line and hides the letters when nothing matches", async () => {

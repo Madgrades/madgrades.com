@@ -3,14 +3,14 @@
 export const majorNotFoundMessages = {
   title: /*i18n*/ {
     id: "majorNotFound.title",
-    message: "This major isn't in UW's current course catalog",
+    message: "This major isn't in UW-Madison's current course catalog",
     comment:
       "Heading and browser tab title when a major's page doesn't exist, often because the major was renamed or discontinued",
   },
   text: /*i18n*/ {
     id: "majorNotFound.text",
     message:
-      "It may have been renamed or discontinued. Find it in the list of majors, or search for its courses.",
+      "It may have been renamed or dropped. Look for it in the list of majors, or search for its courses.",
     comment: "Line under the heading on a missing major's page",
   },
   allMajors: /*i18n*/ {

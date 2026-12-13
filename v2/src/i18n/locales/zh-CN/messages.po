@@ -351,12 +351,6 @@ msgstr "{count, plural, other {# 门选修课}}（{count, plural, one {} other {
 msgid "search.exactFor"
 msgstr "{count, plural, other {“{query}”的精确匹配}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, other {实验室 #：已开启 # 项实验}}"
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -408,6 +402,12 @@ msgstr "{count, plural, other {另外 # 门}}"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {以下 # 项全部}}"
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
+msgstr "{count, plural, other {实验室 · 已开启 # 项}}"
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
@@ -483,6 +483,12 @@ msgstr "有 {count} 条建议"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr "{course}（{selection}）"
+
+#. Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckedExcluded"
+msgstr "{course} 已不再勾选为已修。"
 
 #. Accessible label for a filled cell in the instructor teaching timeline.
 #. js-lingui-explicit-id
@@ -3135,12 +3141,6 @@ msgstr "保障服务安全与可用，包括限制过高频次的使用。"
 msgid "courseTags.row.lsCredit"
 msgstr "L&S 学分"
 
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
-msgstr "实验室"
-
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -4821,6 +4821,12 @@ msgstr "在学科的课程列表下方查看每个秋季和春季有多少学生
 msgid "labsExperiments.majors.summary"
 msgstr "查看一个专业要求的课程、每门课的成绩，以及一种修课顺序。"
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr "请看上方的说明。"
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -5741,6 +5747,12 @@ msgstr "开启"
 msgid "comparePicker.hint"
 msgstr "输入学科、课号或课程名称以选择课程。"
 
+#. Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckExcluded"
+msgstr "取消勾选 {course}"
+
 #. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6267,6 +6279,12 @@ msgstr "你只能通过 GitHub 登录 API。登录后，我们会接收并保存
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
 msgstr "你把 {courses} 勾选为已修，所以不能再修这门课获得学分。"
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
+msgstr "你勾选的某门课使你不能修这门课。"
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

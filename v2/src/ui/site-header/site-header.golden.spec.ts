@@ -35,15 +35,11 @@ defineGolden({
 
 // Saved courses (a two-digit count, the widest badge): the compact
 // shortlist button beside the search button, the logo still centred; below
-// 375px the logo shows without its wordmark, with Labs on too.
+// 375px the logo shows without its wordmark.
 const saved = Array.from({ length: 12 }, (_, i) => `test${String(i)}`);
-for (const [width, labs] of [
-  [320, false],
-  [375, false],
-  [320, true],
-] as const) {
+for (const width of [320, 375]) {
   defineGolden({
-    name: `site-header-shortlist-${String(width)}${labs ? "-labs" : ""}`,
+    name: `site-header-shortlist-${String(width)}`,
     path: "/courses/gxsj",
     projects: ["phone"],
     selector: "header.site-header",
@@ -55,12 +51,6 @@ for (const [width, labs] of [
           JSON.stringify({ v: 1, codes }),
         );
       }, saved);
-      if (labs) {
-        // The mg_labs cookie needs no key, unlike the owner's.
-        await page
-          .context()
-          .addCookies([{ name: "mg_labs", value: "majors", url: page.url() }]);
-      }
       await page.reload({ waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
     },

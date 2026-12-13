@@ -351,12 +351,6 @@ msgstr "{count, plural, one {Optativa} other {# optativas}} ({credits, plural, o
 msgid "search.exactFor"
 msgstr "{count, plural, one {Coincidencia exacta para “{query}”} other {Coincidencias exactas para “{query}”}}"
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr "{count, plural, one {Labs #: # experimento activado} other {Labs #: # experimentos activados}}"
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -408,6 +402,12 @@ msgstr "{count, plural, other {# más}}"
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
 msgstr "{count, plural, other {Los # de estos}}"
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
+msgstr "{count, plural, one {Labs · # activado} other {Labs · # activados}}"
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
 #. js-lingui-explicit-id
@@ -483,6 +483,12 @@ msgstr "{count} sugerencias disponibles"
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
 msgstr "{course} ({selection})"
+
+#. Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckedExcluded"
+msgstr "{course} ya no está marcado como cursado."
 
 #. Accessible label for a filled cell in the instructor teaching timeline.
 #. js-lingui-explicit-id
@@ -3135,12 +3141,6 @@ msgstr "Mantener el servicio seguro y disponible, incluido limitar el uso excesi
 msgid "courseTags.row.lsCredit"
 msgstr "Crédito de L&S"
 
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
-msgstr "Labs"
-
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -4821,6 +4821,12 @@ msgstr "Mira cuántos estudiantes tomaron los cursos de una materia cada otoño 
 msgid "labsExperiments.majors.summary"
 msgstr "Mira los cursos que pide una carrera, con las calificaciones de cada curso y un orden para cursarlos."
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr "Consulta la nota de arriba."
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -5741,6 +5747,12 @@ msgstr "Activar"
 msgid "comparePicker.hint"
 msgstr "Escribe una materia, número o título para elegir un curso."
 
+#. Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckExcluded"
+msgstr "Desmarcar {course}"
+
 #. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6267,6 +6279,12 @@ msgstr "Solo puedes iniciar sesión en la API con GitHub. Al hacerlo, recibimos 
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
 msgstr "Marcaste {courses} como cursado, así que no puedes tomar también este curso por créditos."
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
+msgstr "Marcaste un curso que te impide tomar este."
 
 #. js-lingui-explicit-id
 #: src/features/privacy/privacy-page/privacy-page.messages.ts

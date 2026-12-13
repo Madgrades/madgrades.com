@@ -348,12 +348,6 @@ msgstr ""
 msgid "search.exactFor"
 msgstr ""
 
-#. Read by screen readers for the header's Labs pill; links to the list of experimental features this visitor turned on. Start with the pill's visible text (the Labs label and the number), so voice control users can say what they see.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labsOn"
-msgstr ""
-
 #. Folded group at the bottom of a subject's course list: courses not taught in the last 3 academic years. Its count is not part of the course count beside the Courses heading.
 #. js-lingui-explicit-id
 #: src/features/subject/subject-page/subject-page.messages.ts
@@ -404,6 +398,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/requisite-copy/requisite-copy.messages.ts
 msgid "requisites.groupAll"
+msgstr ""
+
+#. The footer's Labs link while this visitor has experimental features turned on, with how many are on. Keep short.
+#. js-lingui-explicit-id
+#: src/ui/site-footer/site-footer.messages.ts
+msgid "footer.labsOn"
 msgstr ""
 
 #. A clause of the requisites sentence for a choice between sets of courses, shown in full below it
@@ -479,6 +479,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/course/course-comparison/course-comparison.messages.ts
 msgid "compare.legend"
+msgstr ""
+
+#. Announced to screen readers after the student taps 'Uncheck {course}' under the exclusions warning
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckedExcluded"
 msgstr ""
 
 #. Accessible label for a filled cell in the instructor teaching timeline.
@@ -3132,12 +3138,6 @@ msgstr ""
 msgid "courseTags.row.lsCredit"
 msgstr ""
 
-#. Short pill in the header while this visitor has experimental features turned on, beside the number of them; links to the Labs page. Keep very short.
-#. js-lingui-explicit-id
-#: src/ui/site-header/site-header.messages.ts
-msgid "header.labs"
-msgstr ""
-
 #. Footer link to the page of experimental features visitors can turn on
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
@@ -4818,6 +4818,12 @@ msgstr ""
 msgid "labsExperiments.majors.summary"
 msgstr ""
 
+#. Link after 'You checked a course that rules this one out.'; scrolls to the note that names the course and offers to uncheck it
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAboveLink"
+msgstr ""
+
 #. One line on the Labs page saying what the prerequisites pages do
 #. js-lingui-explicit-id
 #: src/site/flags/flag-registry.messages.ts
@@ -5738,6 +5744,12 @@ msgstr ""
 msgid "comparePicker.hint"
 msgstr ""
 
+#. Button under the warning that a course the student checked as taken keeps them out of this one; unchecks that course everywhere on Madgrades. {course} is a code such as 'CHEM 109'
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.uncheckExcluded"
+msgstr ""
+
 #. Key under GPA by term beside a hollow dot or faded bar: a term whose GPA rests on fewer than {count} (30) A to F grades, so it is less certain. Keep it short.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
@@ -6263,6 +6275,12 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.excludedWarning"
+msgstr ""
+
+#. In the result box, when the student checked a course that keeps them out of this one; a link to the full note above follows
+#. js-lingui-explicit-id
+#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
+msgid "requisites.excludedAbove"
 msgstr ""
 
 #. js-lingui-explicit-id

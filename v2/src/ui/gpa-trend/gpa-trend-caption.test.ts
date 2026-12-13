@@ -52,6 +52,7 @@ describe("gpaTrendCaption", () => {
     expect(gpaTrendCaption(trend(2.712, 3.226, [0, 31]))).toEqual({
       course:
         "Average GPA went from about 2.7 (1996 to 1998) to about 3.25 (2024 to 2026).",
+      fewGrades: undefined,
       campus: "Across all UW courses it rose about 0.3 in that time.",
     });
   });
@@ -72,8 +73,24 @@ describe("gpaTrendCaption", () => {
     expect(gpaTrendCaption(trend(2.5, 3, undefined))).toEqual({
       course:
         "Average GPA went from about 2.5 (1996 to 1998) to about 3.0 (2024 to 2026).",
+      fewGrades: undefined,
       campus: undefined,
     });
+  });
+
+  it("says the change may be partly chance when an end rests on under 100 grades", () => {
+    const thin = {
+      ...trend(2.5, 3, undefined),
+      early: { firstYear: 1996, lastYear: 1999, gpa: 2.5, grades: 64 },
+    };
+    expect(gpaTrendCaption(thin).fewGrades).toBe(
+      "These averages rest on only 64 and 900 grades, so the change may be partly chance.",
+    );
+    const enough = {
+      ...thin,
+      early: { ...thin.early, grades: 100 },
+    };
+    expect(gpaTrendCaption(enough).fewGrades).toBeUndefined();
   });
 
   it("names a single year once", () => {

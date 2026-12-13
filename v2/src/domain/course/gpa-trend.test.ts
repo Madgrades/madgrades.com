@@ -97,6 +97,17 @@ describe("courseTrendLine", () => {
     ).toBeDefined();
   });
 
+  it(`needs ${String(gpaTrendRule.minGrades)} grades in all`, () => {
+    // 8 terms a year apart, each end's 3 years over 30 grades: a small
+    // course shows its dots alone until it holds 100 grades.
+    const sized = (students: number) =>
+      course(16, 0.05)
+        .filter((_, i) => i % 2 === 0)
+        .map((point) => ({ ...point, students }));
+    expect(courseTrendLine(sized(12))).toBeUndefined();
+    expect(courseTrendLine(sized(13))).toBeDefined();
+  });
+
   it(`needs ${String(gpaTrendRule.minYears)} years`, () => {
     // 12 terms, Fall 2000 to Spring 2006: six years. 11 terms end in Fall 2005.
     expect(courseTrendLine(course(12, 0.05))).toBeDefined();

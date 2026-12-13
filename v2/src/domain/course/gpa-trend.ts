@@ -27,6 +27,14 @@ import type { GpaPoint } from "./course-view.ts";
  * - both of the caption's ends (`trendEnds`) hold at least `fewGradesBelow`
  *   A to F grades, even widened: a line through terms that each graded a
  *   handful overstates what is known (#717 review). 186 become 176.
+ * - the course holds at least `minGrades` A to F grades in all, so a small
+ *   course shows its dots alone: grade points spread about 0.9 within a
+ *   course, so under 100 grades a GPA is uncertain by about 0.1 or more,
+ *   most of the `minChange` a line needs. `minTerms` keeps a line off any
+ *   course with fewer than 3 terms (statistics review, 2026-12-13).
+ * The caption hedges below `hedgeEndGradesBelow` grades at either end: two
+ *   ends of 100 grades each differ by chance by about 0.13 (one standard
+ *   error), close to `minChange`.
  */
 export const gpaTrendRule = {
   minTerms: 8,
@@ -36,6 +44,8 @@ export const gpaTrendRule = {
   /** Terms each side of a step's break. */
   minStepSide: 2,
   maxStepEvidence: 6,
+  minGrades: 100,
+  hedgeEndGradesBelow: 100,
 } as const;
 
 /** How many years at each end the caption averages, at least. */
@@ -199,7 +209,11 @@ export function stepEvidence(
 export function courseTrendLine(
   points: readonly TrendPoint[],
 ): GpaLine | undefined {
-  if (points.length < gpaTrendRule.minTerms) {
+  if (
+    points.length < gpaTrendRule.minTerms ||
+    points.reduce((sum, point) => sum + point.students, 0) <
+      gpaTrendRule.minGrades
+  ) {
     return undefined;
   }
   const line = fitGpaLine(points);

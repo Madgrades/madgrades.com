@@ -74,7 +74,7 @@ describe("CourseTags", () => {
     const html = await withLocale("en", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>Course details</h2>");
+    expect(html).toMatch(/<h2[^>]*>Course details<\/h2>/);
     const labels = [...html.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => m[1]);
     expect(labels).toEqual([
       "Size",
@@ -163,7 +163,7 @@ describe("CourseTags", () => {
     const html = await withLocale("zh-CN", () =>
       container.renderToString(CourseTags, { props: { rank, line, report } }),
     );
-    expect(html).toContain("<h2>课程详情</h2>");
+    expect(html).toMatch(/<h2[^>]*>课程详情<\/h2>/);
     expect(html).toContain("级别");
     expect(html).toContain("出自 UW 2026\u2060–\u206027 课程目录，第 811 页");
     expect(html).toContain("DARS");

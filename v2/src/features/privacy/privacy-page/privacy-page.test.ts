@@ -12,7 +12,7 @@ describe("PrivacyPage", () => {
   it("renders the privacy policy heading, contact email, and key disclosures", async () => {
     const html = await render("en");
     expect(html).toContain("<h1");
-    expect(html).toContain("Privacy Policy");
+    expect(html).toContain("Privacy policy");
     expect(html).toContain('href="mailto:hello@madgrades.com"');
     expect(html).toContain("We do not sell your personal information.");
     expect(html).toContain("never see the rest of your conversation");

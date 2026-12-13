@@ -6,6 +6,7 @@
 // disclaimer and one source line naming where each comes from. Nothing is
 // hidden behind a click or hover.
 import { formatAcademicYear } from "../../../i18n/format.ts";
+import SectionHeader from "../../../ui/section-header/section-header.astro";
 import type { DataIssueContext } from "../../../domain/course/data-issue-report.ts";
 import {
   darsUrl,
@@ -101,7 +102,7 @@ if (rank !== undefined) {
 ---
 
 <section class="course-details course-tags">
-  <h2>{t(m.sectionTitle)}</h2>
+  <SectionHeader title={t(m.sectionTitle)} />
   <dl class="course-tag-rows">
     {rank !== undefined && (
       <div class="course-tag-row">

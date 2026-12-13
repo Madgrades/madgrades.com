@@ -851,7 +851,7 @@ describe("CoursePage source citations", () => {
     const gpaSection = html.slice(html.indexOf('id="gpa-by-term"'));
     // Fall 2024 is the instructor's term: their GPA is cited, with their counts.
     expect(gpaSection).toMatch(
-      /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
+      /<th scope="row"[^>]*>Fall 2024<\/th><td[^>]*>3\.35(?:<span class="graded-inline"[^>]*>[^<]*<\/span>)?<\/td><td class="graded-cell"[^>]*>[^<]*<\/td><td[^>]*>4\.00<a class="term-cite" href="#gpa-term-1252"/,
     );
     expect(gpaSection).toMatch(
       /<li id="gpa-term-1252"[^>]*>[\s\S]*?<math class="math math-inline" aria-label="GPA: \(10 × 4\.0 \+ 0 × 3\.5 \+ 0 × 3\.0 \+ 0 × 2\.5 \+ 0 × 2\.0 \+ 0 × 1\.0 \+ 0 × 0\) divided by 10 equals 4\.00">[\s\S]*?<mn class="math-result">4\.00<\/mn>/,
@@ -981,6 +981,10 @@ describe("CoursePage subject baseline comparison", () => {
     expect(active).toContain("All time · ");
     expect(active).toContain("Last 5 yrs · ");
     expect(active).toContain('aria-label="Hide last 5 years overlay"');
+    // A line under the chart gives the terms each series counts.
+    expect(active).toContain(
+      "Last 5 yrs: this course&#39;s A to F grades, Fall 2024 to Spring 2026. All time: Fall 1996 to Spring 2026.",
+    );
   });
 
   it("overlays the parent subject average against the course when subjectBaseline is provided", async () => {
@@ -992,9 +996,17 @@ describe("CoursePage subject baseline comparison", () => {
     expect(html).toContain("COMP SCI 577 vs. COMP SCI average");
     expect(html).toContain("COMP SCI average · ");
     expect(html).toContain("COMP SCI 577 · ");
-    expect(html).toContain('class="baseline-toggle active');
+    expect(html).toContain('aria-current="true"');
     expect(html).toContain('aria-label="Hide COMP SCI average"');
     expect(html).toContain('href="/courses/gxsj/introduction-to-algorithms"');
+    // The average's name links to its subject, and a line under the chart
+    // says what it counts.
+    expect(html).toMatch(
+      /<a class="legend-link[^"]*" href="\/subjects\/266\/computer-sciences">COMP SCI average<\/a>/,
+    );
+    expect(html).toContain(
+      "COMP SCI average: every A to F grade in COMP SCI courses, Fall 1996 to Spring 2026, including this course&#39;s.",
+    );
   });
 
   it("preserves active timeframe URL params in the baseline toggle link", async () => {

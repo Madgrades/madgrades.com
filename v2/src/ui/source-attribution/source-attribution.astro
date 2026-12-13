@@ -5,6 +5,7 @@
 // Registrar with an expandable per-term citation list; cumulative fallback
 // links to the Registrar archive repositories. A page quoting the Guide
 // links to its edition's page instead.
+import { formatAcademicYear } from "../../i18n/format.ts";
 import {
   buildDataIssueLinks,
   type DataIssueContext,
@@ -139,9 +140,9 @@ if (guide !== undefined) {
   singleTermLinks.push({
     label:
       guide.page === undefined
-        ? t(m.guide, { year: guide.academicYear })
+        ? t(m.guide, { year: formatAcademicYear(guide.academicYear) })
         : t(m.guideWithPage, {
-            year: guide.academicYear,
+            year: formatAcademicYear(guide.academicYear),
             page: String(guide.page),
           }),
     href: guide.href,
@@ -198,24 +199,29 @@ const citationRows = isMultiTerm
 <div class:list={["source-attribution", { "has-citations": isMultiTerm }]}>
   {isSingleTerm ? (
     <p class="source-line is-inline">
-      <span class="label">{t(m.label)}</span>
       <span class="links">
         {singleTermLinks.map((link, index) => (
           <>
-            {index > 0 && (
-              <span class="sep" aria-hidden="true">
-                ·
-              </span>
-            )}
-            <a
-              href={link.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={archivedTitle(link)}
-            >
-              <span>{link.label}</span>
-              <Icon name="external" size={11} />
-            </a>
+            {index > 0 && " "}
+            <span class="item">
+              {index === 0 && <span class="label">{t(m.label)} </span>}
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={archivedTitle(link)}
+              >
+                <span class="head">{link.label}</span>
+                {/* A word joiner keeps the icon on the last word's line. */}
+                {"\u2060"}
+                <Icon name="external" size={11} />
+              </a>
+              {index < singleTermLinks.length - 1 && (
+                <span class="sep" aria-hidden="true">
+                  ·
+                </span>
+              )}
+            </span>
           </>
         ))}
       </span>
@@ -229,17 +235,21 @@ const citationRows = isMultiTerm
       <summary class="citations-trigger">
         {scope !== undefined && (
           <>
-            <span class="scope">{scope}</span>
-            <span class="sep" aria-hidden="true">
-              ·
+            <span class="item">
+              <span class="scope">{scope}</span>
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
             </span>
           </>
         )}
-        <span class="credit">
-          {t(m.label)} {t(m.registrar)}
-        </span>
-        <span class="sep" aria-hidden="true">
-          ·
+        <span class="item">
+          <span class="credit">
+            {t(m.label)} {t(m.registrar)}
+          </span>
+          <span class="sep" aria-hidden="true">
+            ·
+          </span>
         </span>
         <span class="citations-count">
           <span>{t(m.termSourcesCount, { count: citations.length })}</span>
@@ -269,19 +279,14 @@ const citationRows = isMultiTerm
             </span>{" "}
             {semesterScopeLabel}
           </>
-        )}
-      </span>
-      <span class="sep lead-sep" aria-hidden="true">
-        ·
+        )}{" "}
+        <span class="sep lead-sep" aria-hidden="true">
+          ·
+        </span>
       </span>
       <span class="links">
         {cumulativeLinks.map((link, index) => (
-          <>
-            {index > 0 && (
-              <span class="sep" aria-hidden="true">
-                ·
-              </span>
-            )}
+          <span class="item">
             {link.external ? (
               <a href={link.href} target="_blank" rel="noopener noreferrer">
                 <span>{link.label}</span>
@@ -290,7 +295,12 @@ const citationRows = isMultiTerm
             ) : (
               <a href={link.href}>{link.label}</a>
             )}
-          </>
+            {index < cumulativeLinks.length - 1 && (
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+          </span>
         ))}
       </span>
     </p>
@@ -364,14 +374,46 @@ const citationRows = isMultiTerm
   .source-line {
     display: flex;
   }
-  /* "Source:" and its links flow as one wrapping line, so the label never
-     sits alone on a phone. */
+  /* "Source:" and its links flow as text. Only the label and link text
+     wrap, so the label stays with the first link and each link's last
+     word, icon and dot stay together ("página 3100 ↗ ·"). */
+  .source-attribution .source-line.is-inline {
+    display: block;
+    /* Lines as far apart as the wrapping links were (24px plus a 4px
+       gap), without the gap's half above the first line and below the
+       last. */
+    margin-block: calc(var(--space-1) / -2);
+    line-height: calc(24px + var(--space-1));
+  }
   .source-attribution .source-line.is-inline .links {
     display: contents;
+  }
+  .source-attribution .source-line.is-inline .item {
+    display: inline;
+    white-space: nowrap;
+  }
+  .source-attribution .source-line.is-inline :is(.label, .head) {
+    white-space: normal;
+  }
+  .source-attribution .source-line.is-inline a {
+    display: inline;
+  }
+  .source-attribution .source-line.is-inline a .icon {
+    margin-inline-start: 0.25rem;
+  }
+  .source-attribution .source-line.is-inline .sep {
+    margin-inline-start: 0.4rem;
   }
   .source-attribution .sep {
     color: var(--color-text-faint);
     user-select: none;
+  }
+  /* A link and the dot after it wrap together, so a wrapped line never
+     starts with a dot. */
+  .source-attribution .item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
   }
   :is(.source-line a, .report-trigger, .citation-links a) {
     display: inline-flex;

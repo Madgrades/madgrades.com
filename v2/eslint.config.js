@@ -189,7 +189,7 @@ export default defineConfig(
             {
               regex: {
                 pattern:
-                  "className|kind|name|role|type|autoComplete|id|key|variant|method|action|aria-autocomplete|block|search_target",
+                  "className|kind|name|role|type|autoComplete|id|key|variant|size|method|action|aria-autocomplete|block|search_target",
               },
             },
           ],

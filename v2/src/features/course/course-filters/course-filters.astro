@@ -27,6 +27,7 @@ import ClearLink from "../../../ui/clear-link/clear-link.astro";
 import Icon from "../../../ui/icon/icon.astro";
 import { timeframeSwitchHref } from "../../../ui/timeframe-toggle/timeframe-switch.ts";
 import { timeframeToggleMessages as tm } from "../../../ui/timeframe-toggle/timeframe-toggle.messages.ts";
+import "../../../ui/primitives/segmented/segmented.css";
 import { courseFiltersMessages as m } from "./course-filters.messages.ts";
 
 interface Props {
@@ -159,7 +160,7 @@ const customToOptions: readonly SelectOption[] = [
         )}
       </div>
       <div
-        class="timeframe-presets"
+        class="timeframe-presets segmented"
         role="group"
         aria-label={t(m.timeframe)}
         data-segmented
@@ -167,7 +168,7 @@ const customToOptions: readonly SelectOption[] = [
         {presetChoices.map((choice) =>
           choice.preset === activePreset ? (
             <span
-              class="timeframe-option current"
+              class="segment"
               data-course-timeframe={choice.preset}
               aria-current="true"
             >
@@ -175,7 +176,7 @@ const customToOptions: readonly SelectOption[] = [
             </span>
           ) : (
             <a
-              class="timeframe-option"
+              class="segment"
               href={presetHref(choice.preset)}
               data-course-timeframe={choice.preset}
             >
@@ -372,43 +373,11 @@ const customToOptions: readonly SelectOption[] = [
   .timeframe-presets {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 2px;
-    background: var(--color-chip-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
   }
 
-  .timeframe-option {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    text-wrap: balance;
+  .timeframe-presets .segment {
     min-height: 34px;
     padding: 0.25rem 0.4rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: calc(var(--radius-md) - 2px);
-    transition:
-      background-color var(--duration-fast),
-      color var(--duration-fast),
-      opacity var(--duration-fast);
-  }
-
-  a.timeframe-option:hover {
-    color: var(--color-text);
-  }
-
-  a.timeframe-option:active {
-    opacity: 0.75;
-  }
-
-  .timeframe-option.current {
-    color: var(--color-text);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-subtle);
   }
 
   .custom-range {
@@ -468,7 +437,7 @@ const customToOptions: readonly SelectOption[] = [
   }
 
   @media (max-width: 767px) {
-    .timeframe-option {
+    .timeframe-presets .segment {
       min-height: 40px;
     }
 

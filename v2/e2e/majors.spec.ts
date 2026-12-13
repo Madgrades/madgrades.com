@@ -238,6 +238,27 @@ test.describe("Majors in Labs", { tag: "@journey:flags" }, () => {
     expect(cut).toBe(0);
   });
 
+  test("an old major's link says so, and leads to the list and a search", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: "mg_labs", value: "majors", url: baseURL ?? "" },
+    ]);
+    const response = await page.goto("/majors/basket-weaving-ba");
+    expect(response?.status()).toBe(404);
+    const missing = page.locator("[data-major-not-found]");
+    await expect(missing.locator("h1")).toHaveText(
+      "This major isn't in UW's current course catalog",
+    );
+    await expect(
+      missing.getByRole("searchbox", { name: "Search courses and subjects" }),
+    ).toHaveValue("basket weaving");
+    await missing.getByRole("link", { name: "See all majors" }).click();
+    await expect(page).toHaveURL(/\/majors$/);
+  });
+
   test("a program that isn't a major is not found", async ({
     page,
     context,

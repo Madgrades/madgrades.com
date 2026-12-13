@@ -59,6 +59,7 @@ import {
   formatPct,
   formatWholePct,
 } from "./shortlist-format.ts";
+import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
 export interface ShortlistCompareLabels
@@ -559,21 +560,21 @@ export function ShortlistCompare({
         )}
         <div className="shortlist-actions">
           <div
-            className="shortlist-view-toggle"
+            className="segmented"
             role="group"
             data-segmented
             aria-label={labels.viewLabel}
           >
             <button
               type="button"
-              className="shortlist-view-btn"
+              className="segment"
               aria-pressed={view === shortlistViews.columns}
               onClick={() => {
                 handleViewChange(shortlistViews.columns);
               }}
             >
               <svg
-                className="shortlist-view-icon"
+                className="icon shortlist-view-icon"
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"
@@ -591,14 +592,14 @@ export function ShortlistCompare({
             </button>
             <button
               type="button"
-              className="shortlist-view-btn"
+              className="segment"
               aria-pressed={view === shortlistViews.cards}
               onClick={() => {
                 handleViewChange(shortlistViews.cards);
               }}
             >
               <svg
-                className="shortlist-view-icon"
+                className="icon shortlist-view-icon"
                 width="14"
                 height="14"
                 viewBox="0 0 24 24"

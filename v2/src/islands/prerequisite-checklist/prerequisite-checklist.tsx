@@ -7,7 +7,6 @@ import {
 } from "../../api/browser/prerequisite-ticks.ts";
 import { previewCount } from "../../domain/paging/preview-count.ts";
 import {
-  isMet,
   neededGroupKind,
   stillNeeded,
 } from "../../domain/prerequisites/checklist.ts";
@@ -16,6 +15,7 @@ import {
   type Requirement,
 } from "../../domain/prerequisites/requirement.ts";
 import { toggleTick } from "../../domain/prerequisites/ticks.ts";
+import { laterStatus, needsWords, type NeedsWords } from "./later-status.ts";
 import type {
   ChecklistProps,
   LaterData,
@@ -23,6 +23,7 @@ import type {
 } from "./checklist-props.ts";
 import { PrerequisiteCard } from "./prerequisite-card.tsx";
 import { RequirementTree, type TreeContext } from "./requirement-tree.tsx";
+import "../../ui/primitives/segmented/segmented.css";
 import "./prerequisite-checklist.css";
 
 /** How a requirement's open groups read: codes for courses, labels for the rest. */
@@ -62,10 +63,13 @@ function Result({
   tree,
   context,
   notice,
+  warning,
 }: {
   readonly tree: Requirement;
   readonly context: TreeContext & { ticks: ReadonlySet<string> };
   readonly notice: ComponentChildren;
+  /** Set when a checked course keeps the student out of this one. */
+  readonly warning: string | undefined;
 }) {
   const { labels, ticks } = context;
   const { groups: needed, otherWays } = stillNeeded(tree, ticks);
@@ -76,6 +80,10 @@ function Result({
     return null;
   }
   const status = (() => {
+    // Credit for an excluded course outweighs any requisites met.
+    if (warning !== undefined) {
+      return <p className="pq-result-line is-warning">{warning}</p>;
+    }
     if (met) {
       return <p className="pq-result-line">{labels.met}</p>;
     }
@@ -115,7 +123,7 @@ function Result({
   })();
   return (
     <div
-      className={`pq-result${met && ticks.size > 0 ? " is-met" : ""}`}
+      className={`pq-result${met && warning === undefined ? " is-met" : ""}`}
       data-js-only
     >
       <div role="status" aria-live="polite" data-prereq-result>
@@ -134,11 +142,14 @@ const coursePreview = 3;
 function LaterGroup({
   group,
   labels,
-  met,
+  status,
 }: {
   readonly group: LaterGroupData;
   readonly labels: ChecklistProps["labels"];
-  readonly met: (item: LaterData) => boolean;
+  readonly status: (item: LaterData) => {
+    state: "met" | "partial" | "open";
+    text: string;
+  };
 }) {
   const [expanded, setExpanded] = useState(false);
   const preview = previewCount(group.courses.length, coursePreview);
@@ -152,8 +163,8 @@ function LaterGroup({
             key={item.card.listing}
             card={item.card}
             tick={undefined}
-            chip={item.chip}
-            metLabel={met(item) ? labels.requirementMet : undefined}
+            chip={item.sameTime ? labels.laterStatus.sameTime : undefined}
+            status={status(item)}
           />
         ))}
       </div>
@@ -176,32 +187,54 @@ function Later({
   later,
   labels,
   ticks,
-  ownMet,
+  conditions,
   courseKey,
   hidden,
 }: {
   readonly later: readonly LaterGroupData[];
   readonly labels: ChecklistProps["labels"];
-  readonly ticks: ReadonlySet<string> | undefined;
-  readonly ownMet: boolean;
+  /** What's checked, empty before the page runs or under a warning. */
+  readonly ticks: ReadonlySet<string>;
+  readonly conditions: ChecklistProps["conditions"];
   readonly courseKey: string;
   readonly hidden: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  // This course counts as taken once its own requirement is met or it was
-  // ticked on another page; then a course whose requisites those ticks
-  // meet is marked.
-  const counted =
-    ticks === undefined
-      ? undefined
-      : ownMet || ticks.has(courseKey)
-        ? new Set([...ticks, courseKey])
-        : undefined;
-  const met = (item: LaterData) =>
-    counted !== undefined &&
-    item.requirement !== undefined &&
-    isMet(item.requirement, counted);
-  const metCount = later.flatMap((group) => group.courses.filter(met)).length;
+  const copy = labels.laterStatus;
+  const words: NeedsWords = {
+    locale: copy.locale,
+    oneOf: copy.oneOf,
+    others: copy.others,
+    andMore: copy.andMore,
+    condition: (node) =>
+      node.kind === "condition"
+        ? (conditions[node.key]?.label ?? node.key)
+        : "",
+  };
+  // Each row is read as if this course were taken, as the line above them
+  // says: "With COMP SCI 300 and the courses you checked".
+  const status = (item: LaterData) => {
+    const { state, groups } = laterStatus(item.requirement, courseKey, ticks);
+    const needs = needsWords(groups, words);
+    // A partly met row only counts what's left; the course's own page
+    // names it.
+    const text =
+      state === "met"
+        ? copy.met
+        : state === "partial"
+          ? (copy.partial[groups.length] ?? "")
+          : needs === ""
+            ? copy.none
+            : copy.also.replace(
+                // eslint-disable-next-line lingui/no-unlocalized-strings -- a placeholder, not copy
+                "{needs}",
+                needs,
+              );
+    return { state, text };
+  };
+  const metCount = later.flatMap((group) =>
+    group.courses.filter((item) => status(item).state === "met"),
+  ).length;
   const preview = previewCount(later.length, subjectPreview);
   const shown = expanded ? later : later.slice(0, preview);
   return (
@@ -226,7 +259,7 @@ function Later({
             key={group.heading}
             group={group}
             labels={labels}
-            met={met}
+            status={status}
           />
         ))}
         {!expanded && later.length > preview ? (
@@ -312,15 +345,36 @@ function Switch({
       id: "required-for-tab",
     },
   ];
+  // The tabs pattern: one Tab stop, and the arrow keys move between sides.
+  const onKeyDown = (event: KeyboardEvent) => {
+    // eslint-disable-next-line lingui/no-unlocalized-strings
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(event.key)) {
+      return;
+    }
+    event.preventDefault();
+    const other = sides.find((side) => side.kind !== tab);
+    if (other !== undefined) {
+      onChange(other.kind);
+      document.getElementById(other.id)?.focus();
+    }
+  };
   return (
-    <div className="pq-switch" role="tablist" data-segmented data-js-only>
+    <div
+      className="pq-switch segmented"
+      role="tablist"
+      data-segmented
+      data-js-only
+    >
       {sides.map((side) => (
         <button
           key={side.kind}
           type="button"
           role="tab"
+          tabIndex={tab === side.kind ? 0 : -1}
+          onKeyDown={onKeyDown}
           id={side.id}
-          className={`pq-switch-side${tab === side.kind ? " is-current" : ""}`}
+          className="segment pq-switch-side"
           aria-selected={tab === side.kind}
           aria-controls={side.kind}
           data-prereq-tab={side.kind}
@@ -382,8 +436,6 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
       writeTicks(toggleTick(readTicks(), key));
     },
   };
-  const ownMet =
-    requirement.kind === "understood" && isMet(requirement.tree, current);
   const excluded = props.exclusions
     .filter((card) => current.has(card.key))
     .map((card) => card.listing);
@@ -399,6 +451,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
     ...props.exclusions.map((card) => card.key),
   ]);
   const pageTicks = [...current].filter((key) => pageKeys.has(key)).length;
+  const warning =
+    excluded.length === 0
+      ? undefined
+      : labels.excluded.replace("{courses}", excluded.join(", "));
   return (
     <div className="pq-checklist">
       {props.exclusions.length > 0 ? (
@@ -406,11 +462,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           exclusions={props.exclusions}
           label={props.exclusionsLabel}
           gloss={labels.exclusionGloss}
-          warning={
-            excluded.length === 0
-              ? undefined
-              : labels.excluded.replace("{courses}", excluded.join(", "))
-          }
+          warning={warning}
         />
       ) : null}
       {props.later.length === 0 ? null : (
@@ -456,6 +508,7 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
                 tree={requirement.tree}
                 context={{ ...context, ticks: current }}
                 notice={props.notice}
+                warning={warning}
               />
             </>
           ) : requirement.kind === "unclear" ? (
@@ -486,8 +539,10 @@ export function PrerequisiteChecklist(props: PrerequisiteChecklistProps) {
           <Later
             later={props.later}
             labels={labels}
-            ticks={ticks}
-            ownMet={ownMet}
+            ticks={
+              warning === undefined && ticks !== undefined ? ticks : new Set()
+            }
+            conditions={props.conditions}
             courseKey={props.courseKey}
             hidden={tab !== "required-for"}
           />

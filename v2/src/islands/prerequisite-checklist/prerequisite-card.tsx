@@ -25,8 +25,9 @@ export interface PrerequisiteCardProps {
    */
   readonly aside?: string | undefined;
   /**
-   * A line at the card's foot saying where the course stands, in words and
-   * colour: met, partly met, or what it still needs.
+   * A plain line at the card's foot saying where the course stands: met
+   * (with a check), partly met (with a half circle), or what it still
+   * needs.
    */
   readonly status?:
     | { readonly state: "met" | "partial" | "open"; readonly text: string }

@@ -3,13 +3,13 @@
 // requisites sentence, rows for the courses it names and, one level down,
 // folds of its own. Rows use the checklist's row styles, which the
 // island's CSS sets on the page.
-import { miniGradeChart } from "../../../domain/grades/mini-grade-chart.ts";
 import { requisiteListings } from "../../../domain/prerequisites/prerequisites-view.ts";
 import { requisiteSummary } from "../../../domain/prerequisites/requisite-summary.ts";
 import { coursePath } from "../../../domain/url/entity-path.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { GradeSpark } from "../../../islands/prerequisite-checklist/grade-spark.tsx";
 import Icon from "../../../ui/icon/icon.astro";
+import { sparkShape } from "../../../ui/primitives/grade-spark/grade-spark-shape.ts";
 import { cardData } from "../prerequisites-page/checklist-props.ts";
 import type { ChainFold } from "../requisite-chain.ts";
 import { summaryLines } from "../requisite-copy/requisite-copy.ts";
@@ -66,7 +66,7 @@ const href = coursePath(view.course);
               <span class="pq-title">{row.title}</span>
             )}
           </span>
-          {miniGradeChart(row.grades) === undefined ? (
+          {sparkShape(row.grades) === undefined ? (
             <span class="pq-no-grades">{row.barsLabel}</span>
           ) : (
             <GradeSpark grades={row.grades} label={row.barsLabel} />

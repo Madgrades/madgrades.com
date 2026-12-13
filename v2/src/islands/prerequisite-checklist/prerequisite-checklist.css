@@ -434,7 +434,7 @@ label.pq-card .pq-check {
   fill: currentcolor;
 }
 
-/* The subject page cards' grade spark, at its own size, by the text. */
+/* "No grades" in the grade spark's place, at least as wide. */
 .pq-no-grades {
   flex-shrink: 0;
   min-width: 60px;

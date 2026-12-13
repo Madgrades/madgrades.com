@@ -19,6 +19,7 @@ export type IconName =
   | "chevron-left"
   | "chevron-right"
   | "chevron-down"
+  | "plus"
   | "help"
   | "info"
   | "download"

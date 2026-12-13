@@ -9,6 +9,7 @@ import {
   type CloseButtonSize,
 } from "../../ui/primitives/close-button/close-button-size.ts";
 import { closeShape } from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 
 interface CloseButtonProps {
   readonly size: CloseButtonSize;
@@ -38,19 +39,7 @@ export function CloseButton({
       title={title}
       onClick={onClick}
     >
-      <svg
-        className="icon"
-        width={glyph}
-        height={glyph}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={{ __html: closeShape }}
-      />
+      <Icon shape={closeShape} size={glyph} />
     </button>
   );
 }

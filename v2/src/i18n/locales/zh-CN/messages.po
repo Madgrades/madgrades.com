@@ -889,6 +889,18 @@ msgstr "{years}年 · {firstYear}至{lastYear}"
 msgid "instructor.courseYearsGrades"
 msgstr "{years}，{few, select, yes {仅 {count} 个成绩} other {{count} 个成绩}}"
 
+#. Line under the GPA by term table saying what the § mark after each term's GPA does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.grades"
+msgstr "§ 链接到该学期的成绩报告和 GPA 计算。"
+
+#. Line under the students enrolled table saying what the § mark after each term's count does; keep the § as it is.
+#. js-lingui-explicit-id
+#: src/ui/term-cite-key/term-cite-key.messages.ts
+msgid "termCiteKey.enrollment"
+msgstr "§ 链接到该学期的教学报告。"
+
 #. js-lingui-explicit-id
 #: src/ui/site-footer/site-footer.messages.ts
 msgid "footer.copyright"
@@ -5905,7 +5917,7 @@ msgstr "UW {year} 课程目录"
 msgid "sourceAttribution.guideWithPage"
 msgstr "UW {year} 课程目录，第 {page} 页"
 
-#. Accessible label for the dagger beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
+#. Accessible label for the § mark beside a term's GPA in the GPA by term table; it opens that term's row, with its grade counts and Registrar report, in the chart's sources.
 #. js-lingui-explicit-id
 #: src/ui/gpa-chart/gpa-chart.messages.ts
 msgid "gpaChart.termCiteAria"

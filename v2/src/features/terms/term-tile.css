@@ -1,0 +1,22 @@
+/* A tinted tappable tile on the term pages: the index's upcoming rows and
+   term pills, and a term's previous and next links. Global, so both pages
+   share one copy; each page sets the tile's own size and layout. */
+.term-tile {
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-tint);
+  border-radius: var(--radius-md);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast),
+    opacity var(--duration-fast);
+}
+
+.term-tile:hover {
+  color: var(--color-text);
+  background: var(--color-surface-hover);
+}
+
+.term-tile:active {
+  opacity: 0.85;
+}

@@ -59,6 +59,17 @@ import {
   formatWholePercent,
 } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
+import {
+  bookmarkShape,
+  calendarShape,
+  cardsShape,
+  checkShape,
+  closeShape,
+  columnsShape,
+  shareShape,
+  usersShape,
+} from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 import "../../ui/primitives/segmented/segmented.css";
 import "./shortlist-compare.css";
 
@@ -423,20 +434,11 @@ export function ShortlistCompare({
             : "shortlist-empty shortlist-local-mount"
         }
       >
-        <svg
+        <Icon
+          shape={bookmarkShape}
+          size={28}
           className="shortlist-empty-icon"
-          width="28"
-          height="28"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.75"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" />
-        </svg>
+        />
         <h2>{isSharedView ? labels.sharedEmpty : labels.emptyTitle}</h2>
         <p>{labels.emptyBody}</p>
         {canAddMore && (
@@ -492,24 +494,11 @@ export function ShortlistCompare({
               onClick={handleSaveShared}
               disabled={allSaved}
             >
-              <svg
+              <Icon
+                shape={allSaved ? checkShape : bookmarkShape}
+                size={15}
                 className="shortlist-btn-icon"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {allSaved ? (
-                  <path d="m5 12 5 5 9-10" />
-                ) : (
-                  <path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" />
-                )}
-              </svg>
+              />
               <span className="shortlist-label-box">
                 <span className="shortlist-label">
                   {allSaved ? labels.savedAll : labels.saveAll}
@@ -561,21 +550,11 @@ export function ShortlistCompare({
                 handleViewChange(shortlistViews.columns);
               }}
             >
-              <svg
-                className="icon shortlist-view-icon"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M9 4v16M15 4v16" />
-              </svg>
+              <Icon
+                shape={columnsShape}
+                size={14}
+                className="shortlist-view-icon"
+              />
               <span>{labels.viewColumns}</span>
             </button>
             <button
@@ -586,23 +565,11 @@ export function ShortlistCompare({
                 handleViewChange(shortlistViews.cards);
               }}
             >
-              <svg
-                className="icon shortlist-view-icon"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="4" width="7" height="7" rx="1.5" />
-                <rect x="14" y="4" width="7" height="7" rx="1.5" />
-                <rect x="3" y="13" width="7" height="7" rx="1.5" />
-                <rect x="14" y="13" width="7" height="7" rx="1.5" />
-              </svg>
+              <Icon
+                shape={cardsShape}
+                size={14}
+                className="shortlist-view-icon"
+              />
               <span>{labels.viewCards}</span>
             </button>
           </div>
@@ -611,22 +578,7 @@ export function ShortlistCompare({
             className="button shortlist-btn"
             onClick={handleShare}
           >
-            <svg
-              className="shortlist-btn-icon"
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7" />
-              <path d="m16 6-4-4-4 4" />
-              <path d="M12 2v13" />
-            </svg>
+            <Icon shape={shareShape} size={15} className="shortlist-btn-icon" />
             <span>{labels.share}</span>
           </button>
           {!isSharedView && (
@@ -637,6 +589,11 @@ export function ShortlistCompare({
                 clearStoredShortlist();
               }}
             >
+              <Icon
+                shape={closeShape}
+                size={15}
+                className="shortlist-btn-icon"
+              />
               <span>
                 {fillTemplate(labels.clearAll, {
                   count: formatCount(codes.length, locale),
@@ -756,46 +713,21 @@ export function ShortlistCompare({
                   <div className="shortlist-cadence-head">
                     {course.offering !== undefined && (
                       <span className="shortlist-cadence">
-                        <svg
+                        <Icon
+                          shape={calendarShape}
+                          size={13}
                           className="shortlist-fact-icon"
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <rect x="3" y="5" width="18" height="16" rx="2" />
-                          <path d="M16 3v4M8 3v4M3 10h18" />
-                        </svg>
+                        />
                         <span>{offeringLabel(course.offering, labels)}</span>
                       </span>
                     )}
                     {course.gradedPerYear > 0 && (
                       <span className="shortlist-size">
-                        <svg
+                        <Icon
+                          shape={usersShape}
+                          size={13}
                           className="shortlist-fact-icon"
-                          width="13"
-                          height="13"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <circle cx="12" cy="8" r="3" fill="currentColor" />
-                          <circle cx="5" cy="10" r="2" fill="currentColor" />
-                          <circle cx="19" cy="10" r="2" fill="currentColor" />
-                          <path
-                            d="M6 20a6 6 0 0 1 12 0zM1 19a4 4 0 0 1 5-4M23 19a4 4 0 0 0-5-4"
-                            fill="currentColor"
-                          />
-                        </svg>
+                        />
                         <span>
                           {fillTemplate(labels.perYear, {
                             count: formatCount(course.gradedPerYear, locale),

@@ -17,3 +17,13 @@ defineGolden({
   path: "/courses/gxsj/introduction-to-algorithms?baseline=subject",
   selector: ".course-page",
 });
+
+// The heading's listings past the first three, opened from "+N more".
+defineGolden({
+  name: "course-heading-more-listings",
+  path: "/courses/qtum",
+  selector: "header.course-heading",
+  prepare: async (page) => {
+    await page.locator("header.course-heading summary").first().click();
+  },
+});

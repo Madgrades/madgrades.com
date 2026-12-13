@@ -7,6 +7,7 @@ import { t } from "../../i18n/i18n.ts";
 import type { FootnoteRef } from "../../domain/share/footnote-mark.ts";
 import GpaScale from "../gpa-scale/gpa-scale.astro";
 import { gpaValueMessages as m } from "./gpa-value.messages.ts";
+import "./gpa-footnote.css";
 
 interface Props {
   gpa: number;
@@ -99,27 +100,8 @@ const aside = Astro.slots.has("aside")
     text-transform: uppercase;
     color: var(--color-text-muted);
   }
-  .gpa-sup {
-    line-height: 0;
-  }
-  .gpa-footnote {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
-    margin: -6px -4px -6px -2px;
-    font-size: 0.75em;
-    font-weight: 500;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    border-radius: 999px;
-  }
   .eyebrow .gpa-footnote {
     font-size: 0.9em;
-  }
-  .gpa-footnote:hover {
-    color: var(--color-link-accent);
   }
   .gpa-text :global(.gpa-scale) {
     font-size: var(--font-size-sm);

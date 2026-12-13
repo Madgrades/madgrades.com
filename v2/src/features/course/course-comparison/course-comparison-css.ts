@@ -116,12 +116,12 @@ export const courseComparisonCss = `
   background: var(--color-chart-bar);
 }
 
-.course-comparison .more-listings, .course-comparison .more-panel {
+.course-comparison .listings-more, .course-comparison .listings-more-panel {
   align-items: center;
   gap: var(--space-1) var(--space-2);
 }
 
-.course-comparison .cc-more {
+.course-comparison .listings-more-toggle {
   font-size: var(--font-size-sm);
 }
 

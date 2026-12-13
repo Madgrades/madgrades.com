@@ -8,7 +8,7 @@
 import { minifyCss } from "../../../ui/inline-style/minify-css.ts";
 import { alignGpa } from "../../../domain/course/compare-gpa.ts";
 import { gpaOf, gradedTotal } from "../../../domain/grades/grades.ts";
-import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import { coursePath } from "../../../domain/url/entity-path.ts";
 import { formatCompactCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
@@ -36,7 +36,7 @@ import type { DataIssueContext } from "../../../domain/course/data-issue-report.
 import { termSourceMap } from "../../../domain/course/term-source.ts";
 import { statBadgeMessages as stat } from "../../../ui/stat-badge/stat-badge.messages.ts";
 import CourseFilters from "../course-filters/course-filters.astro";
-import { courseHeadingMessages as headingMessages } from "../course-heading/course-heading.messages.ts";
+import CourseListings from "../course-heading/course-listings.astro";
 import {
   headingListings,
   selectionLabel,
@@ -301,51 +301,7 @@ const minifiedCss = minifyCss(courseComparisonCss);
               class:list={["swatch", column.course.tone]}
               aria-hidden="true"
             />
-            {[column.course.listings.main, ...column.course.listings.also].map(
-              (listing) => (
-                <span class="listing course-code">
-                  {listing.subject === undefined ? (
-                    <span>{listing.label}</span>
-                  ) : (
-                    <a
-                      href={
-                        listing.subjectHref ??
-                        subjectPath({ code: listing.subject })
-                      }
-                    >
-                      {listing.label}
-                    </a>
-                  )}
-                </span>
-              ),
-            )}
-            {column.course.listings.more.length > 0 && (
-              <details class="more-listings" data-print-expand>
-                <summary class="cc-more" data-print-hide>
-                  {t(headingMessages.more, {
-                    count: column.course.listings.more.length,
-                  })}
-                </summary>
-                <span class="more-panel">
-                  {column.course.listings.more.map((listing) => (
-                    <span class="listing course-code">
-                      {listing.subject === undefined ? (
-                        <span>{listing.label}</span>
-                      ) : (
-                        <a
-                          href={
-                            listing.subjectHref ??
-                            subjectPath({ code: listing.subject })
-                          }
-                        >
-                          {listing.label}
-                        </a>
-                      )}
-                    </span>
-                  ))}
-                </span>
-              </details>
-            )}
+            <CourseListings listings={column.course.listings} />
           </div>
           <a
             class="button cc-replace"

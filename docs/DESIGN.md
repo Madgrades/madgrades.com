@@ -161,6 +161,8 @@ reference, not a dashboard.
 | Filters: inline, a bottom sheet on phones | `FilterSheet` (wraps `OverlaySheet`) | `v2/src/ui/filter-sheet/` |
 | Menus anchored to a trigger: a dropdown on wide screens, a bottom sheet on phones | `<details data-overlay-menu>` with `OverlayMenuHead`, wired by `overlay-menu.ts` | `v2/src/ui/overlay-sheet/`, `v2/src/ui/primitives/overlay/` |
 | Subject or instructor picker (island) | `EntitySelect` | `v2/src/islands/entity-select/` |
+| Two to four mutually exclusive choices (Chart \| Table, a timeframe, theme): a tinted track of segments, the chosen one raised | `.segmented` and `.segment` | `v2/src/ui/primitives/segmented/` |
+| One on/off setting (High contrast, a chart's "vs." baseline): a bordered pill, accent when on | `.toggle-pill` | `v2/src/ui/primitives/toggle-pill/` |
 
 ### Usage rules
 
@@ -185,6 +187,20 @@ reference, not a dashboard.
   404 page.
 - No sign-in: the site has no accounts.
 
+### Page widths (owner, 2026-12-12)
+
+- Two widths only, set by PageLayout's `width` prop; no page or feature
+  sets a max-width on its page column. `src/ui/page-layout/page-width.test.ts`
+  fails if one does.
+- `width="wide"` (the default, `--container-width`): course, subject,
+  instructor, the directories (subjects, instructors, majors, terms),
+  search, compare, shortlist, a major, requisites.
+- `width="reading"` (`--reading-width`, 42rem, about 70 characters):
+  about, privacy, what's new, AI, Labs, flags, and pages like them.
+- The column is always centred in the window and everything in it is
+  left-aligned. Only the home hero, empty states and the 404 and 500
+  messages may centre their content.
+
 ### Close, Clear and Reset (owner, 2026-12-12)
 - An "x" icon button, from `ui/close-button`, appears in three places only:
   - a single field, labelled "Clear search" (size `field`: 14px glyph, 44px
@@ -199,6 +215,19 @@ reference, not a dashboard.
 - "Reset" only where the default is not empty, such as a timeframe; an empty
   state that resets the timeframe says "Reset filters".
 - Chart term toggles are not filters and keep their own controls.
+
+### Segmented controls and toggle pills
+
+- Every segmented control uses `ui/primitives/segmented`: the track is
+  `.segmented` with `data-segmented` (`e2e/segmented-controls.spec.ts`
+  checks every one), and each choice is a `.segment` button or link. The
+  chosen segment is the one with `aria-pressed="true"`,
+  `aria-current="true"` or `aria-selected="true"`, so its state and its
+  look are one thing.
+- A control sets only its own layout (a grid for equal widths), size and
+  type scale; colours and press feedback come from the shared file.
+- One on/off setting is a `.toggle-pill` from `ui/primitives/toggle-pill`,
+  on when `aria-pressed` or `aria-current` is true.
 
 ### Header (owner, 2026-12-12)
 

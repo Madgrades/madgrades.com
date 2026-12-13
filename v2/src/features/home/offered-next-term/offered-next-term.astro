@@ -53,7 +53,6 @@ const visibleSubjects = subjects.slice(0, 6);
 
 <style>
   .offered-next-term {
-    max-width: calc(var(--container-width) + 2 * var(--space-4));
     padding-top: var(--space-2);
   }
 
@@ -102,11 +101,10 @@ const visibleSubjects = subjects.slice(0, 6);
   }
 
   .name {
-    overflow: hidden;
     font-size: var(--font-size-sm);
     font-weight: 550;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: break-word;
+    text-wrap: balance;
   }
 
   @media (max-width: 767px) {

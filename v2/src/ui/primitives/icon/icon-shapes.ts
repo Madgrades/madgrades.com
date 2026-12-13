@@ -2,6 +2,9 @@
 // `.icon` style; shapes that fill say so themselves.
 import type { IconName } from "./icon-name.ts";
 
+/** The "x", on its own so islands can draw it without the whole table. */
+export const closeShape = '<path d="M6 6l12 12M18 6 6 18"/>';
+
 export const iconShapes: Readonly<Record<IconName, string>> = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="currentColor"/>',
@@ -42,7 +45,7 @@ export const iconShapes: Readonly<Record<IconName, string>> = {
   check: '<path d="m5 12 5 5 9-10"/>',
   sliders:
     '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
-  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  close: closeShape,
   bookmark: '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z"/>',
   "bookmark-filled":
     '<path d="M6 4h12a1 1 0 0 1 1 1v16l-7-4-7 4V5a1 1 0 0 1 1-1z" fill="currentColor"/>',

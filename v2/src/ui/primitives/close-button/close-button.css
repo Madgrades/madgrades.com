@@ -1,0 +1,63 @@
+/* The one "x" control's look, shared by ui/close-button (Astro) and
+   islands/close-button (Preact) so both draw and hit the same
+   (docs/DESIGN.md, "Close, Clear and Reset"). Global class names, so they
+   carry the component's prefix. */
+.close-button {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--color-text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.close-button[hidden] {
+  display: none;
+}
+
+.close-button-sheet {
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--color-text);
+}
+
+.close-button-field {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* The segment stays 34px wide so two active filter pills still share a
+   375px row; the target reaches 44px tall above and below it, never
+   sideways onto the chip's own label. */
+.close-button-chip {
+  min-width: 34px;
+  color: inherit;
+}
+
+.close-button-chip::before {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: max(100%, 44px);
+  content: "";
+  transform: translateY(-50%);
+}
+
+@media (hover: hover) {
+  .close-button-sheet:hover,
+  .close-button-field:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
+}
+
+.close-button:active {
+  opacity: 0.7;
+}

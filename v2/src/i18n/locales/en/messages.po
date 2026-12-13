@@ -3745,6 +3745,12 @@ msgstr "No Report"
 msgid "nonLetterGrades.definition.NR"
 msgstr "No Report: grade was not submitted when the Registrar report was published."
 
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.chipNoRequisites"
+msgstr "No requisites needed"
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -6165,12 +6171,6 @@ msgstr "Where each number comes from"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "Where the data comes from"
-
-#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.heading"
-msgstr "Where to start"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id

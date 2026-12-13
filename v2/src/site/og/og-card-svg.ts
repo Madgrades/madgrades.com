@@ -1,3 +1,8 @@
+import {
+  formatCount,
+  formatShortGpa,
+  formatWholePercent,
+} from "../../i18n/format.ts";
 import { gpaScalePlace } from "../../domain/grades/gpa-scale.ts";
 import {
   gpaGrades,
@@ -51,8 +56,6 @@ export interface ShortlistCardInput {
   /** Combined grades for shared shortlist courses, or none for the generic card. */
   readonly grades: Grades;
 }
-
-const countFormat = new Intl.NumberFormat("en-US");
 
 function escapeXml(value: string): string {
   return value
@@ -161,7 +164,7 @@ function renderBarChart(
     const rawHeight = Math.round((item.share / ceiling) * maxBarHeight);
     const barHeight = item.share > 0 ? Math.max(6, rawHeight) : 2;
     const y = chartBottom - barHeight;
-    const pct = Math.round(item.share * 100);
+    const pct = formatWholePercent(item.share, "en");
     const centerX = x + Math.round(barWidth / 2);
 
     const elements = [
@@ -172,7 +175,7 @@ function renderBarChart(
     );
     if (showPercentLabels) {
       elements.push(
-        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="500" fill="${colorMuted}">${pct}%</text>`,
+        `<text x="${centerX}" y="${y - 10}" text-anchor="middle" font-family="${sansFont}" font-size="19" font-weight="500" fill="${colorMuted}">${pct}</text>`,
       );
     }
     return elements.join("\n");
@@ -209,9 +212,9 @@ function renderStatsPanel(grades: Grades, label = "AVERAGE GPA"): string {
   }
   const gpa = gpaOf(grades.counts);
   const total = gradedTotal(grades.counts);
-  const gpaText = gpa.toFixed(2);
+  const gpaText = formatShortGpa(gpa, "en");
   const scaleText = gpaScaleText(gpa);
-  const countText = `${countFormat.format(total)} ${total === 1 ? "grade" : "grades"}`;
+  const countText = `${formatCount(total, "en")} ${total === 1 ? "grade" : "grades"}`;
 
   return [
     panel,

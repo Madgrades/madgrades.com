@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { defineGolden } from "../../../../e2e/golden.ts";
 
-// MATH's course list narrowed by the "Where to start" chip, with the Labs
+// MATH's course list narrowed by the "No requisites needed" chip, with the Labs
 // experiment turned on first.
 defineGolden({
   name: "where-to-start",

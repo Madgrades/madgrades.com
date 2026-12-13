@@ -4,7 +4,7 @@ import {
   designationLabel,
 } from "../../domain/course/course-tags.ts";
 import { designationListPath } from "../../domain/url/entity-path.ts";
-import { fillCount } from "./suggestions.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 
 /** The text of the catalog designation group, translated on the server. */
 export interface DesignationLabels {
@@ -98,12 +98,11 @@ export function DesignationOptions(props: Props) {
             <span className="search-box-level">
               {designation.courseCount === 1
                 ? labels.designationOneCourse
-                : fillCount(
-                    labels.designationCourses,
-                    designation.courseCount.toLocaleString(
+                : fillTemplate(labels.designationCourses, {
+                    count: designation.courseCount.toLocaleString(
                       labels.designationLocale,
                     ),
-                  )}
+                  })}
             </span>
           </a>
         );

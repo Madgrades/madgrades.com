@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/preact-vite";
+import "../../ui/primitives/grade-spark/grade-spark.css";
 import type { Requirement } from "../../domain/prerequisites/requirement.ts";
 import type { CardData, ChecklistLabels } from "./checklist-props.ts";
 import { PrerequisiteChecklist } from "./prerequisite-checklist.tsx";

@@ -3748,6 +3748,12 @@ msgstr "未报告"
 msgid "nonLetterGrades.definition.NR"
 msgstr "未报告：教务处成绩报告发布时该成绩尚未提交。"
 
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.chipNoRequisites"
+msgstr "无需先修课程"
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -6168,12 +6174,6 @@ msgstr "每个数字的来源"
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
 msgstr "数据来源"
-
-#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.heading"
-msgstr "从哪里开始"
 
 #. Name of an experiment on the Labs page
 #. js-lingui-explicit-id

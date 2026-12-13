@@ -192,7 +192,7 @@ test.describe("WCAG 2.2 AA accessibility", { tag: "@journey:a11y" }, () => {
         {
           path: "/courses/gxsj",
           selectors: [
-            ".course-heading .meta span",
+            ".course-heading .gpa-facts-meta span",
             ".op-term",
             ".op-term.offered",
             ".shortlist-save",
@@ -335,7 +335,7 @@ test.describe("WCAG 2.2 AA accessibility", { tag: "@journey:a11y" }, () => {
           path: "/courses/gxsj",
           selectors: [
             "h1",
-            ".course-heading .meta span",
+            ".course-heading .gpa-facts-meta span",
             ".op-term",
             ".op-term.offered",
             ".shortlist-save",

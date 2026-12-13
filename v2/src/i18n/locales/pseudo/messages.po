@@ -3745,6 +3745,12 @@ msgstr ""
 msgid "nonLetterGrades.definition.NR"
 msgstr ""
 
+#. Filter chip on a subject page's course list: narrows it to courses that need no other course first, ranked by how many later courses build on them
+#. js-lingui-explicit-id
+#: src/features/subject/where-to-start/where-to-start.messages.ts
+msgid "whereToStart.chipNoRequisites"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: src/islands/entity-select/entity-select.messages.ts
 msgid "entitySelect.noResults"
@@ -6164,12 +6170,6 @@ msgstr ""
 #. js-lingui-explicit-id
 #: src/features/ai/ai-page/ai-page.messages.ts
 msgid "ai.data"
-msgstr ""
-
-#. Filter chip on a subject page's course list: narrows it to courses that need no other course first and that many later courses build on
-#. js-lingui-explicit-id
-#: src/features/subject/where-to-start/where-to-start.messages.ts
-msgid "whereToStart.heading"
 msgstr ""
 
 #. Name of an experiment on the Labs page

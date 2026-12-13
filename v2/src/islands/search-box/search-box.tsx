@@ -41,7 +41,6 @@ import {
   courseCode,
   courseSuggestionCount,
   entitySuggestionCount,
-  fillCount,
   getCachedSuggestions,
   isCoarsePointer,
   isHighConfidenceMatch,
@@ -57,6 +56,7 @@ import {
   type TryChip,
 } from "./suggestions.ts";
 import { injectStyle } from "../../ui/primitives/inject-style/inject-style.ts";
+import { fillTemplate } from "../../i18n/fill-template.ts";
 import { sparkShape } from "../../ui/primitives/grade-spark/grade-spark-shape.ts";
 import {
   formatCompactCount,
@@ -64,6 +64,14 @@ import {
   formatWholePercent,
 } from "../../i18n/format.ts";
 import type { Locale } from "../../i18n/locale.ts";
+import {
+  calendarShape,
+  chevronLeftShape,
+  chevronRightShape,
+  searchShape,
+  usersShape,
+} from "../../ui/primitives/icon/icon-shapes.ts";
+import { Icon } from "../icon/icon.tsx";
 // What the server renders (the field, its buttons and the hero's chips) is
 // styled with the page, so a tap before hydration already finds a styled
 // box. The results, live preview and open states arrive with the script.
@@ -514,7 +522,9 @@ export function SearchBox(props: SearchBoxProps) {
           ? labels.noResults
           : hrefs.length === 1
             ? labels.oneResult
-            : fillCount(labels.resultsCount, String(hrefs.length));
+            : fillTemplate(labels.resultsCount, {
+                count: String(hrefs.length),
+              });
   useEffect(() => {
     // Cleared at once, so the same count is announced again next time.
     if (spoken === "") {
@@ -670,16 +680,7 @@ export function SearchBox(props: SearchBoxProps) {
               closeFocus(event.detail === 0);
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="m15 18-6-6 6-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <Icon shape={chevronLeftShape} size={20} />
           </button>
         )}
         <div className="search-box-field">
@@ -801,27 +802,7 @@ export function SearchBox(props: SearchBoxProps) {
             {suggestions.kind === "loading" ? (
               <span className="spinner" aria-hidden="true" />
             ) : (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="11"
-                  cy="11"
-                  r="7"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                />
-                <path
-                  d="m20 20-3.5-3.5"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <Icon shape={searchShape} size={16} />
             )}
           </button>
         </div>
@@ -1234,42 +1215,21 @@ function LiveCourseChart(props: {
             {course.title}
           </span>
         </div>
-        <svg
+        <Icon
+          shape={chevronRightShape}
+          size={18}
           className="search-box-live-chevron"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
-          <path
-            d="m9 6 6 6-6 6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        />
       </div>
       {(course.offering !== undefined || perYear > 0) && (
         <div className="search-box-live-cues">
           {course.offering !== undefined && (
             <span className="search-box-live-cue">
-              <svg
+              <Icon
+                shape={calendarShape}
+                size={13}
                 className="search-box-live-cue-icon"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="3" y="5" width="18" height="16" rx="2" />
-                <path d="M16 3v4M8 3v4M3 10h18" />
-              </svg>
+              />
               <span>{offeringLabel(course.offering, labels)}</span>
             </span>
           )}
@@ -1283,28 +1243,15 @@ function LiveCourseChart(props: {
           )}
           {perYear > 0 && (
             <span className="search-box-live-cue">
-              <svg
+              <Icon
+                shape={usersShape}
+                size={13}
                 className="search-box-live-cue-icon"
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="8" r="3" fill="currentColor" />
-                <circle cx="5" cy="10" r="2" fill="currentColor" />
-                <circle cx="19" cy="10" r="2" fill="currentColor" />
-                <path
-                  d="M6 20a6 6 0 0 1 12 0zM1 19a4 4 0 0 1 5-4M23 19a4 4 0 0 0-5-4"
-                  fill="currentColor"
-                />
-              </svg>
+              />
               <span>
-                {fillCount(labels.perYear, formatCount(perYear, locale))}
+                {fillTemplate(labels.perYear, {
+                  count: formatCount(perYear, locale),
+                })}
               </span>
             </span>
           )}
@@ -1338,7 +1285,9 @@ function LiveCourseChart(props: {
             ·
           </span>{" "}
           <span>
-            {fillCount(labels.gradesCount, formatCompactCount(total, locale))}
+            {fillTemplate(labels.gradesCount, {
+              count: formatCompactCount(total, locale),
+            })}
           </span>
         </span>{" "}
         {course.lastTermLabel !== undefined && (

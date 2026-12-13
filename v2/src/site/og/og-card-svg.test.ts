@@ -73,6 +73,19 @@ describe("renderGradeOgSvg", () => {
   });
 });
 
+describe("OG card GPA", () => {
+  it("rounds the GPA as the page does, half up", () => {
+    // 40.5 / 20 = 2.025, which toFixed(2) wrote as "2.02".
+    const svg = renderGradeOgSvg({
+      range: undefined,
+      eyebrow: "MATH 101",
+      title: "Algebra",
+      grades: gradesFromCounts({ A: 0, AB: 1, B: 0, BC: 0, C: 18, D: 1, F: 0 }),
+    });
+    expect(svg).toContain(">2.03<");
+  });
+});
+
 describe("OG card credit", () => {
   const grades = gradesFromCounts({
     A: 3,

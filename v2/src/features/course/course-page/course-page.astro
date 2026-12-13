@@ -39,11 +39,16 @@ import {
   type Timeframe,
   type TimeframeSource,
 } from "../../../domain/terms/timeframe.ts";
-import { coursePath, subjectPath } from "../../../domain/url/entity-path.ts";
+import {
+  courseCanonicalPath,
+  coursePath,
+  subjectPath,
+} from "../../../domain/url/entity-path.ts";
 import { queryString } from "../../../domain/url/url-params.ts";
 import { formatCount } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
 import { termName } from "../../../i18n/term-name.ts";
+import { siteHeaderMessages as header } from "../../../ui/site-header/site-header.messages.ts";
 import GpaChart from "../../../ui/gpa-chart/gpa-chart.astro";
 import GradeChart from "../../../ui/grade-chart/grade-chart.astro";
 import {
@@ -869,6 +874,13 @@ const tagsReport: DataIssueContext = {
       Sources block, so its anchor exists whenever the GPA does. */}
   <CourseHeading
     title={title}
+    trail={{
+      above: [{ label: t(header.courses), href: "/search" }],
+      page: {
+        label: courseListings.main.label,
+        href: courseCanonicalPath(course),
+      },
+    }}
     listings={courseListings}
     grades={headlineIsSelection ? scoped.grades : scoped.cumulative}
     timeframe={effectiveTimeframe}
@@ -1315,7 +1327,6 @@ const tagsReport: DataIssueContext = {
   .course-page {
     gap: var(--space-6);
     min-width: 0;
-    padding-top: var(--space-7);
     padding-bottom: var(--space-8);
   }
 
@@ -1457,7 +1468,6 @@ const tagsReport: DataIssueContext = {
   @media (max-width: 767px) {
     .course-page {
       gap: var(--space-4);
-      padding-top: var(--space-5);
     }
 
     .course-page .quick-pills {

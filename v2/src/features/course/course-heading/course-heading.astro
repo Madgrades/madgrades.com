@@ -1,5 +1,6 @@
 ---
-// The course's name as a reference entry: its listings above in small red
+// The course's name as a reference entry: the breadcrumb to it with the
+// page's actions beside it, a cross-listed course's listings in small red
 // capitals (each subject a link to that subject, the number plain text, so
 // what is clickable is what it says), the title in the serif, then the
 // numbers the page is about, the GPA largest, with its letter-scale meaning.
@@ -12,7 +13,9 @@ import {
 import type { HeadingListings } from "../course-page/course-labels.ts";
 import { formatShortGpa } from "../../../i18n/format.ts";
 import { t } from "../../../i18n/i18n.ts";
+import type { BreadcrumbTrail } from "../../../site/machine-readable/structured-data.ts";
 import type { FootnoteRef } from "../../../domain/share/footnote-mark.ts";
+import Breadcrumb from "../../../ui/breadcrumb/breadcrumb.astro";
 import GpaFacts from "../../../ui/gpa-facts/gpa-facts.astro";
 import CourseListings from "./course-listings.astro";
 import ShareButton from "../../../ui/share-button/share-button.astro";
@@ -22,6 +25,7 @@ import { courseHeadingMessages as m } from "./course-heading.messages.ts";
 
 interface Props {
   title: string;
+  trail: BreadcrumbTrail;
   listings: HeadingListings;
   /** The grades the hero numbers describe (all-time or active timeframe). */
   grades: Grades;
@@ -49,6 +53,7 @@ interface Props {
 }
 const {
   title,
+  trail,
   listings,
   grades,
   timeframe = defaultTimeframe,
@@ -64,10 +69,7 @@ const {
 ---
 
 <header class="course-heading">
-  <div class="top-row">
-    <div class="listings">
-      <CourseListings listings={listings} />
-    </div>
+  <Breadcrumb trail={trail}>
     <div class="heading-actions" data-print-hide>
       <ShareButton
         title={title}
@@ -78,7 +80,14 @@ const {
         <ShortlistSave code={saveCode} courseTitle={title} compact />
       )}
     </div>
-  </div>
+  </Breadcrumb>
+  {/* The breadcrumb names the main listing, so a course listed once
+      needs no line of listings; a cross-listed one shows them all. */}
+  {listings.also.length > 0 && (
+    <div class="listings">
+      <CourseListings listings={listings} />
+    </div>
+  )}
   <h1>{title}</h1>
   {grades.kind === "graded" && (
     <GpaFacts counts={grades.counts} footnote={footnote} range={range}>
@@ -116,12 +125,6 @@ const {
     flex-direction: column;
     gap: var(--space-2);
   }
-  .course-heading .top-row {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-4);
-  }
   .heading-actions {
     display: inline-flex;
     flex-shrink: 0;
@@ -133,10 +136,8 @@ const {
     flex: 1;
     flex-wrap: wrap;
     align-items: baseline;
-    align-content: center;
     gap: var(--space-1) var(--space-4);
     min-width: 0;
-    min-height: 36px;
     margin: 0;
   }
   .course-heading .number {
@@ -183,9 +184,6 @@ const {
   @media (max-width: 767px) {
     .course-heading .gpa-facts {
       margin-top: var(--space-2);
-    }
-    .course-heading .listings {
-      min-height: 44px;
     }
     .course-heading h1 {
       font-size: 2rem;

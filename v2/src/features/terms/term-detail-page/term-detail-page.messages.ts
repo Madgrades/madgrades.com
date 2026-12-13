@@ -17,10 +17,6 @@ export const termDetailPageMessages = {
     message:
       "UW-Madison courses listed for {term}. UW-Madison does not publish summer grade reports.",
   },
-  allSemesters: /*i18n*/ {
-    id: "termDetail.allSemesters",
-    message: "All semesters",
-  },
   statusGraded: /*i18n*/ {
     id: "termDetail.statusGraded",
     message: "Graded",

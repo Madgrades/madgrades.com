@@ -1179,12 +1179,6 @@ msgstr "Todos los profesores"
 msgid "courseFilters.allInstructorsIn"
 msgstr "Todos los profesores ({term})"
 
-#. Link from a major's page to the list of majors
-#. js-lingui-explicit-id
-#: src/features/majors/major-page/major-page.messages.ts
-msgid "majorPage.allMajors"
-msgstr "Todas las carreras"
-
 #. Label of a box of requisites that are all needed
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
@@ -1207,11 +1201,6 @@ msgstr "Todos: {items}"
 #: src/islands/shortlist-compare/shortlist-compare.messages.ts
 msgid "shortlist.savedAll"
 msgstr "Todo guardado"
-
-#. js-lingui-explicit-id
-#: src/features/terms/term-detail-page/term-detail-page.messages.ts
-msgid "termDetail.allSemesters"
-msgstr "Todos los semestres"
 
 #. The grade chart's grey series beside a picked semester, in its legend, tips and table headers: every semester's grades from all instructors.
 #. js-lingui-explicit-id
@@ -1435,12 +1424,6 @@ msgstr "GPA promedio"
 msgid "searchBox.closeSearch"
 msgstr "Atrás"
 
-#. Accessible name of the breadcrumb's link back to the course page
-#. js-lingui-explicit-id
-#: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
-msgid "requisites.backTo"
-msgstr "Volver a {code}"
-
 #. js-lingui-explicit-id
 #: src/ui/chart-card/chart-card.messages.ts
 msgid "chartCard.bars"
@@ -1497,16 +1480,10 @@ msgstr "Además del sistema de extracción, también rehicimos el backend y el f
 msgid "share.citeBibtex"
 msgstr "BibTeX"
 
-#. Accessible label for the breadcrumb trail above a subject heading.
+#. Accessible label for the trail at the top of a page, such as 'Subjects / COMP SCI', that says where the page sits in the site.
 #. js-lingui-explicit-id
-#: src/features/subject/subject-page/subject-page.messages.ts
-msgid "subject.breadcrumb"
-msgstr "Ruta de navegación"
-
-#. Accessible label for the breadcrumb trail above an instructor heading.
-#. js-lingui-explicit-id
-#: src/features/instructor/instructor-page/instructor-page.messages.ts
-msgid "instructor.breadcrumb"
+#: src/ui/breadcrumb/breadcrumb.messages.ts
+msgid "breadcrumb.label"
 msgstr "Ruta de navegación"
 
 #. Label of a row in a course's 'Course details' section, for a breadth requirement. Its value is quoted from UW's course catalog.
@@ -4463,7 +4440,7 @@ msgstr "Requisito de ({count})"
 msgid "requisites.graphRequisites"
 msgstr "Requisitos"
 
-#. Last step of the breadcrumb 'COMP SCI 540 > Requisites' at the top of a course's requisites page
+#. Last step of the breadcrumb 'Courses / COMP SCI 540 / Requisites' at the top of a course's requisites page
 #. js-lingui-explicit-id
 #: src/features/prerequisites/prerequisites-page/prerequisites-page.messages.ts
 msgid "requisites.crumb"

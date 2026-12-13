@@ -205,11 +205,6 @@ export const majorPageMessages = {
     comment:
       "Opens the courses of a requirement group whose rule we couldn't read; they start folded",
   },
-  allMajors: /*i18n*/ {
-    id: "majorPage.allMajors",
-    message: "All majors",
-    comment: "Link from a major's page to the list of majors",
-  },
   noRequirements: /*i18n*/ {
     id: "majorPage.noRequirements",
     message:

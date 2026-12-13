@@ -44,7 +44,8 @@ describe("island runtime chunk", () => {
     })
       .filter(
         (file) =>
-          /\.(ts|tsx)$/.test(file) && !/\.(test|stories|fixtures)\./.test(file),
+          /\.(ts|tsx)$/.test(file) &&
+          !/\.(test|spec|stories|fixtures)\./.test(file),
       )
       .map((file) => join(islands, file));
     const used = new Set(
